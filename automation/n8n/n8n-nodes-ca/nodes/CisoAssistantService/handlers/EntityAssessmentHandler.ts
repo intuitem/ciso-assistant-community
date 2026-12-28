@@ -20,6 +20,8 @@ export class EntityAssessmentHandler extends BaseResourceHandler {
       switch (operation) {
         case "create":
           return await this.create();
+        case "getByName":
+          return await this.getByNameOp();
         case "list":
           return await this.list();
         default:
@@ -69,10 +71,26 @@ export class EntityAssessmentHandler extends BaseResourceHandler {
     return this.createResource(body);
   }
 
+  private async getByNameOp(): Promise<IDataObject> {
+    const filters: Record<string, string> = {};
+    const perimeterId = this.getParameter<string>(
+      "entityAssessmentPerimeterId",
+      "",
+    );
+    const folderId = this.getParameter<string>("entityAssessmentFolderId", "");
+    if (perimeterId) filters.perimeter = perimeterId;
+    if (folderId) filters.folder = folderId;
+    return this.getByName(
+      this.getParameter<string>("entityAssessmentName"),
+      filters,
+    );
+  }
+
   private async list(): Promise<IDataObject> {
+    const folderIdFilter = this.getParameter<string>("folderIdFilter", "");
     const entityIdFilter = this.getParameter<string>("entityIdFilter", "");
     return this.listResources(
-      undefined,
+      folderIdFilter,
       undefined,
       entityIdFilter ? { entity: entityIdFilter } : {},
     );

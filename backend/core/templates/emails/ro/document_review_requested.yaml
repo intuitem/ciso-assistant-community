@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Documentul '${document_name}' așteaptă revizuirea dvs."
+body: |
+  Bună ziua,
+
+  ${actor_name} a trimis spre revizuire o versiune a următorului document:
+
+  - Document: ${document_name}
+  - Versiune: ${version_number}
+  - Rezumatul modificărilor: ${change_summary}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a o aproba sau a solicita modificări: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

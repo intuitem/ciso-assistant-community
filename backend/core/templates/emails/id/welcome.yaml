@@ -1,0 +1,23 @@
+subject: "Selamat datang di CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Selamat datang di CISO Assistant!
+
+  **Platform Manajemen GRC all-in-one Anda**
+
+  Anda telah diberi akses ke CISO Assistant. Untuk memulai, gunakan tautan di bawah untuk mengatur kata sandi Anda:
+
+  [Atur kata sandi saya](${set_password_url})
+
+  Jika Anda mengalami masalah dengan tautan tersebut, salin dan tempel URL berikut ke browser Anda:
+  ${set_password_url}
+
+  Tautan ini hanya dapat digunakan satu kali. Jika sudah kedaluwarsa, buka [instans Anda](${ciso_assistant_url}) dan minta reset kata sandi.
+
+  Jika Anda, atau organisasi Anda, tidak membuat permintaan ini, Anda dapat mengabaikan email ini.
+
+  Pelajari lebih lanjut tentang CISO Assistant [di sini](https://intuitem.com/).
+
+  Hormat kami,
+  Tim CISO Assistant

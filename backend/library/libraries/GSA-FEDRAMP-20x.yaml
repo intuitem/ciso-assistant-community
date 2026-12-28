@@ -1,0 +1,625 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:intuitem:risk:library:fedramp-20x
+locale: en
+ref_id: GSA-FEDRAMP-20x
+name: GSA FedRAMP 20x
+description: The Federal Risk and Authorization Management Program (FedRAMP) provides
+  a standardized approach to security authorizations for Cloud Service Offerings.
+  This library covers the FedRAMP 20x Key Security Indicators (KSIs) from the FedRAMP
+  Consolidated Rules for 2026.
+copyright: 'Source: FedRAMP Consolidated Rules for 2026 (CR26 v33), https://github.com/FedRAMP/rules.
+  US government work. Not endorsed by FedRAMP or GSA.'
+version: 1
+publication_date: 2026-12-01
+provider: US General Services Administration
+packager: intuitem
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:fedramp-20x
+    ref_id: GSA-FEDRAMP-20x
+    name: GSA FedRAMP 20x
+    description: The Federal Risk and Authorization Management Program (FedRAMP) provides
+      a standardized approach to security authorizations for Cloud Service Offerings.
+      This library covers the FedRAMP 20x Key Security Indicators (KSIs) from the
+      FedRAMP Consolidated Rules for 2026.
+    implementation_groups_definition:
+    - ref_id: A
+      name: Class A
+      description: 'Adequate for use in pilots, during configuration and testing,
+        or for extremely low or negligible risk use cases such as processing public
+        information or getting started with very few users.
+
+        This group holds the 3 required Key Security Indicators. Providers must also
+        address any 5 optional ones of their choice (FRC-CLA-KSI): add Class C to
+        see them all.'
+    - ref_id: B
+      name: Class B
+      description: 'Adequate for use in most Low impact agency information systems
+        and some Moderate or High impact agency information systems with appropriate
+        compensating controls.
+
+        This group holds the 40 required Key Security Indicators. The other 6 are
+        optional.'
+    - ref_id: C
+      name: Class C
+      description: 'Adequate for use in most Low or Moderate impact agency information
+        systems and some High impact agency information systems with appropriate compensating
+        controls.
+
+        All 46 Key Security Indicators are required.'
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-ced
+      assessable: false
+      depth: 1
+      ref_id: KSI-CED
+      name: Cybersecurity Education
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-ced-rat
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-ced
+      ref_id: KSI-CED-RAT
+      name: Reviewing All Training
+      description: The effectiveness of relevant cybersecurity education and training
+        is persistently reviewed, including at least general training for all employees,
+        role-specific training for employees in high risk roles, training for development
+        and engineering staff on secure software delivery, and training for staff
+        involved with incident response or disaster recovery.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt
+      assessable: false
+      depth: 1
+      ref_id: KSI-CMT
+      name: Change Management
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt-lmc
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt
+      ref_id: KSI-CMT-LMC
+      name: Logging Changes
+      description: Modifications to the cloud service offering are logged and monitored.
+      implementation_groups:
+      - A
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt-rmv
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt
+      ref_id: KSI-CMT-RMV
+      name: Redeploying vs Modifying
+      description: Changes to machine-based information resources are executed through
+        the redeployment of version controlled resources rather than direct modification
+        wherever reasonable.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt-rvp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt
+      ref_id: KSI-CMT-RVP
+      name: Reviewing Change Procedures
+      description: The effectiveness of documented change management procedures is
+        persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt-vtd
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cmt
+      ref_id: KSI-CMT-VTD
+      name: Validating Throughout Deployment
+      description: Persistent testing and validation of changes throughout deployment
+        is automated.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      assessable: false
+      depth: 1
+      ref_id: KSI-CNA
+      name: Cloud Native Architecture
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-dfp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-DFP
+      name: Defining Functionality and Privileges
+      description: The functionality and privileges for infrastructure and services
+        are strictly defined.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-eis
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-EIS
+      name: Enforcing Intended State
+      description: Automated services are used to persistently assess the security
+        of all machine-based information resources and automatically enforce their
+        intended operational state.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-ibp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-IBP
+      name: Implementing Best Practices
+      description: The use and configuration of third-party machine-based information
+        resources is persistently compared against the original provider's best practices
+        and guidance.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-mat
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-MAT
+      name: Minimizing Attack Surface
+      description: Machine-based information resources are persistently reviewed to
+        ensure they have a minimal attack surface and that lateral movement is minimized
+        if compromised.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-ofa
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-OFA
+      name: Optimizing for Availability
+      description: Machine-based information resources are persistently reviewed to
+        ensure they are appropriately optimized for high availability and rapid recovery.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-rnt
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-RNT
+      name: Restricting Network Traffic
+      description: Machine-based information resources are persistently reviewed to
+        ensure they are appropriately configured to limit inbound and outbound network
+        traffic.
+      implementation_groups:
+      - A
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-rvp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-RVP
+      name: Reviewing Protections
+      description: The effectiveness of protection against denial of service attacks
+        and other unwanted activity for machine-based information resources is persistently
+        reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna-uln
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-cna
+      ref_id: KSI-CNA-ULN
+      name: Using Logical Networking
+      description: Logical networking and related capabilities are used and persistently
+        reviewed to enforce traffic flow controls.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      assessable: false
+      depth: 1
+      ref_id: KSI-IAM
+      name: Identity and Access Management
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-aam
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-AAM
+      name: Automating Account Management
+      description: The lifecycle and privileges of all accounts, roles, and groups
+        are securely managed using automation.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-apm
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-APM
+      name: Adopting Passwordless Methods
+      description: Secure passwordless methods are used for user authentication and
+        authorization when feasible, otherwise strong passwords with phishing-resistant
+        MFA is used.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-elp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-ELP
+      name: Ensuring Least Privilege
+      description: Identity and access management measures are used and persistently
+        reviewed to ensure each user or device can only access the resources they
+        need.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-jit
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-JIT
+      name: Authorizing Just-in-Time
+      description: A least-privileged, role and attribute-based, and just-in-time
+        security authorization model is used and persistently reviewed for all user
+        and non-user accounts and services.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-snu
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-SNU
+      name: Securing Non-User Authentication
+      description: Appropriately secure authentication methods are used and persistently
+        reviewed for non-user accounts and services.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam-sus
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-iam
+      ref_id: KSI-IAM-SUS
+      name: Responding to Suspicious Activity
+      description: Accounts with privileged access are disabled or otherwise secured
+        in response to suspicious activity.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr
+      assessable: false
+      depth: 1
+      ref_id: KSI-INR
+      name: Incident Response
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr-aar
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr
+      ref_id: KSI-INR-AAR
+      name: Generating After Action Reports
+      description: Incident after action reports are generated and lessons learned
+        are persistently incorporated.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr-rir
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr
+      ref_id: KSI-INR-RIR
+      name: Reviewing Incident Response Procedures
+      description: The effectiveness of documented incident response procedures is
+        persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr-rpi
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-inr
+      ref_id: KSI-INR-RPI
+      name: Reviewing Past Incidents
+      description: Past incidents are persistently reviewed for patterns or vulnerabilities
+        that were not previously apparent or identified.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      assessable: false
+      depth: 1
+      ref_id: KSI-MLA
+      name: Monitoring, Logging, and Auditing
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla-ala
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      ref_id: KSI-MLA-ALA
+      name: Authorizing Log Access
+      description: A least-privileged, role and attribute-based, and just-in-time
+        access authorization model is used and persistently reviewed for access to
+        log data based on organizationally defined data sensitivity.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla-evc
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      ref_id: KSI-MLA-EVC
+      name: Evaluating Configurations
+      description: The configuration of machine-based information resources, especially
+        infrastructure as code, is persistently evaluated and tested.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla-let
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      ref_id: KSI-MLA-LET
+      name: Logging Event Types
+      description: A list of information resources and event types that will be logged,
+        monitored, and audited is maintained and persistently reviewed to ensure these
+        activities occur.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla-osm
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      ref_id: KSI-MLA-OSM
+      name: Operating SIEM Capability
+      description: A Security Information and Event Management (SIEM) or similar system(s)
+        is used and persistently reviewed for centralized, tamper-resistant logging
+        of events, activities, and changes.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla-rvl
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-mla
+      ref_id: KSI-MLA-RVL
+      name: Reviewing Logs
+      description: Logs are persistently reviewed and audited.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      assessable: false
+      depth: 1
+      ref_id: KSI-PIY
+      name: Policy and Inventory
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy-giv
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      ref_id: KSI-PIY-GIV
+      name: Generating Inventories
+      description: Authoritative sources are used to automatically generate real-time
+        inventories of all information resources when needed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy-res
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      ref_id: KSI-PIY-RES
+      name: Reviewing Executive Support
+      description: Executive support for achieving the provider's security goals is
+        persistently reviewed and demonstrated.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy-ris
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      ref_id: KSI-PIY-RIS
+      name: Reviewing Investments in Security
+      description: The effectiveness of the provider's investments in achieving security
+        goals is persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy-rsd
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      ref_id: KSI-PIY-RSD
+      name: Reviewing Security in the SDLC
+      description: The effectiveness of building security and privacy considerations
+        into the Software Development Lifecycle and aligning with CISA Secure By Design
+        principles is persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy-rvd
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-piy
+      ref_id: KSI-PIY-RVD
+      name: Reviewing Vulnerability Disclosures
+      description: The effectiveness of the provider's vulnerability disclosure program
+        is persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl
+      assessable: false
+      depth: 1
+      ref_id: KSI-RPL
+      name: Recovery Planning
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl-abo
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl
+      ref_id: KSI-RPL-ABO
+      name: Aligning Backups with Objectives
+      description: The alignment of machine-based information resource backups with
+        defined recovery objectives is persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl-arp
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl
+      ref_id: KSI-RPL-ARP
+      name: Aligning Recovery Plan
+      description: The alignment of recovery plans with defined recovery objectives
+        is persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl-rro
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl
+      ref_id: KSI-RPL-RRO
+      name: Reviewing Recovery Objectives
+      description: The desired Recovery Time Objectives (RTO) and Recovery Point Objectives
+        (RPO) are defined and persistently reviewed for alignment with the provider's
+        business needs and capabilities.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl-trc
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-rpl
+      ref_id: KSI-RPL-TRC
+      name: Testing Recovery Capabilities
+      description: The capability to recover from incidents and contingencies aligned
+        with defined recovery objectives is persistently tested.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-scr
+      assessable: false
+      depth: 1
+      ref_id: KSI-SCR
+      name: Supply Chain Risk
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-scr-mit
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-scr
+      ref_id: KSI-SCR-MIT
+      name: Mitigating Supply Chain Risk
+      description: Potential supply chain risks are persistently identified, reviewed,
+        and mitigated.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-scr-mon
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-scr
+      ref_id: KSI-SCR-MON
+      name: Monitoring Supply Chain Risk
+      description: Third party software information resources are automatically monitored
+        for upstream vulnerabilities using mechanisms that may include contractual
+        notification requirements or active monitoring services.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      assessable: false
+      depth: 1
+      ref_id: KSI-SVC
+      name: Service Configuration
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-acm
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-ACM
+      name: Automating Configuration Management
+      description: The configuration of machine-based information resources is managed
+        using automation and persistently reviewed for drift.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-asm
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-ASM
+      name: Automating Secret Management
+      description: Management, protection, and regular rotation of digital keys, certificates,
+        and other secrets is automated and persistently reviewed.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-eis
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-EIS
+      name: Evaluating and Improving Security
+      description: Information resources are persistently evaluated for opportunities
+        to improve security and those improvements are persistently made.
+      implementation_groups:
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-prr
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-PRR
+      name: Preventing Residual Risk
+      description: Plans, procedures, and the state of information resources are persistently
+        reviewed after making changes to limit and remove unwanted residual elements
+        that would likely negatively affect the confidentiality, integrity, or availability
+        of federal customer data.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-rud
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-RUD
+      name: Removing Unwanted Data
+      description: Unwanted federal customer data is removed promptly when requested
+        by an agency in alignment with customer agreements, including from backups
+        if appropriate; this typically applies when a customer spills information
+        or when a customer seeks to remove information from a service due to a change
+        in usage.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-sin
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-SIN
+      name: Securing Information
+      description: Information is encrypted or otherwise secured from unwanted access
+        or modification.
+      implementation_groups:
+      - A
+      - B
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-vcm
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-VCM
+      name: Validating Communications
+      description: The authenticity and integrity of communications between machine-based
+        information resources is persistently validated using automation.
+      implementation_groups:
+      - C
+    - urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc-vri
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:fedramp-20x:ksi-svc
+      ref_id: KSI-SVC-VRI
+      name: Validating Resource Integrity
+      description: Use cryptographic methods to validate the integrity of machine-based
+        information resources.
+      implementation_groups:
+      - B
+      - C

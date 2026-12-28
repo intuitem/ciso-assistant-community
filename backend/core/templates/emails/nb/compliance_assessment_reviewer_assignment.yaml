@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du er lagt til som gjennomgår av «${assessment_name}»"
+body: |
+  Hei,
+
+  Du er lagt til som gjennomgår av følgende revisjon:
+
+  - Navn: ${assessment_name}
+  - Beskrivelse: ${assessment_description}
+  - Rammeverk: ${framework_name}
+  - Status: ${assessment_status}
+  - Frist: ${assessment_due_date}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå denne revisjonen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

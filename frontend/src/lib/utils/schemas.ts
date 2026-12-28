@@ -51,6 +51,7 @@ const CURRENCY_SYMBOLS = [
 	'NT$',
 	'฿',
 	'MYR',
+	'₴',
 	'XPF'
 ] as const;
 
@@ -502,6 +503,8 @@ export const AssetSchema = z.object({
 	vulnerabilities: z.string().uuid().optional().array().optional(),
 	incidents: z.string().uuid().optional().array().optional(),
 	organisation_objectives: z.string().uuid().optional().array().optional(),
+	is_internet_facing: z.boolean().default(false),
+	is_crown_jewel: z.boolean().default(false),
 	is_business_function: z.boolean().default(false),
 	dora_licenced_activity: z.string().optional().nullable(),
 	dora_criticality_assessment: z.string().default('eba_BT:x21'),
@@ -545,6 +548,7 @@ export const UserEditSchema = z.object({
 	is_active: z.boolean().optional(),
 	keep_local_login: z.boolean().optional(),
 	can_connect_apps: z.boolean().optional(),
+	can_use_pat: z.boolean().optional(),
 	has_mfa_enabled: z.boolean().optional(),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
@@ -556,6 +560,7 @@ export const UserCreateSchema = z.object({
 	language: z.string().optional().default(''),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	can_connect_apps: z.boolean().optional(),
+	can_use_pat: z.boolean().optional().default(true),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
 		.union([z.literal('').transform(() => null), z.iso.date()])
@@ -755,6 +760,7 @@ export const GeneralSettingsSchema = z.object({
 	personal_folders: z.boolean().default(false).optional(),
 	allow_assignments_to_entities: z.boolean().default(false).optional(),
 	enforce_mfa: z.boolean().default(false).optional(),
+	default_can_use_pat: z.boolean().default(true).optional(),
 	default_language: z.string().default('en').optional(),
 	default_date_format: z.string().default('auto').optional(),
 	report_timezone: z.string().default('UTC').optional(),
@@ -873,11 +879,16 @@ export const PortalSettingsSchema = z.object({
 	audience_groups: z.array(z.string().uuid()).optional(),
 	is_public: z.boolean().default(false),
 	is_primary: z.boolean().default(false),
+	access_terms: z.string().max(5000).default(''),
+	access_link_days: z.number().default(7),
 	branding: z
 		.object({
 			logo_url: z.string().optional(),
 			accent_color: z.string().optional(),
-			tagline: z.string().optional()
+			tagline: z.string().optional(),
+			description: z.string().optional(),
+			contact_email: z.string().optional(),
+			indexable: z.boolean().optional()
 		})
 		.default({})
 });
@@ -886,20 +897,23 @@ export const SnapshotCreateSchema = z.object({
 	name: z.string(),
 	folder: z.string().uuid().optional(),
 	source_audit: z.string().uuid(),
-	implementation_groups: z.string().optional().array().optional()
+	implementation_groups: z.string().optional().array().optional(),
+	show_requirements: z.boolean().default(false)
 });
 
 export const SnapshotEditSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	implementation_groups: z.string().optional().array().optional(),
-	display_mode: z.enum(['both', 'score', 'result']).default('both')
+	display_mode: z.enum(['both', 'score', 'result']).default('both'),
+	show_requirements: z.boolean().default(false)
 });
 
 export const SSOSettingsSchema = z.object({
 	is_enabled: z.boolean().default(false).optional(),
 	force_sso: z.boolean().default(false).optional(),
 	slo_enabled: z.boolean().default(false).optional(),
+	auto_login: z.boolean().default(false).optional(),
 	jit_provisioning_enabled: z.boolean().default(false).optional(),
 	default_user_groups: z.array(z.string().uuid()).optional(),
 	provider: z.string().default('saml'),
@@ -937,6 +951,7 @@ export const SSOSettingsSchema = z.object({
 	name_id_encrypted: z.boolean().optional().nullable(),
 	reject_deprecated_algorithm: z.boolean().optional().nullable(),
 	reject_idp_initiated_sso: z.boolean().optional().nullable(),
+	trust_name_id_as_email: z.boolean().optional().default(false),
 	signature_algorithm: z.string().optional().nullable(),
 	want_assertion_encrypted: z.boolean().optional().nullable(),
 	want_assertion_signed: z.boolean().optional().nullable(),
@@ -2050,6 +2065,7 @@ export const AccreditationSchema = z.object({
 	expiry_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	linked_collection: z.string().uuid().optional().nullable(),
 	checklist: z.string().uuid().optional().nullable(),
+	asset: z.string().uuid().optional().nullable(),
 	decision_evidence: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
 	filtering_labels: z.array(z.string().uuid().optional()).optional()
@@ -2088,6 +2104,7 @@ export const ProjectSchema = z.object({
 	linked_collection: z.string().uuid().optional().nullable(),
 	create_collection: z.boolean().optional().default(true),
 	parent_project: z.string().uuid().optional().nullable(),
+	main_asset: z.string().uuid().optional().nullable(),
 	tolerances: z.record(z.string(), z.unknown()).optional(),
 	observation: z.string().optional().nullable(),
 	filtering_labels: z.array(z.string().uuid().optional()).optional(),
@@ -2236,7 +2253,8 @@ export const teamSchema = z.object({
 	folder: z.string(),
 	members: z.array(z.string().uuid().optional()).optional(),
 	leader: z.string().uuid().optional().nullable(),
-	deputies: z.array(z.string().uuid().optional()).optional()
+	deputies: z.array(z.string().uuid().optional()).optional(),
+	user_groups: z.array(z.string().uuid().optional()).optional()
 });
 
 export const DocumentContainerSchema = z.object({

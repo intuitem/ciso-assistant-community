@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly, fade, scale } from 'svelte/transition';
+	import { fly, fade, scale } from '#lib/components/utils/transitions.js';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -8,6 +8,7 @@
 	import { formatDate } from '#lib/utils/datetime.js';
 	import type { ChatMessage } from './types';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import WidgetRenderer from './widgets/WidgetRenderer.svelte';
 	import {
 		getView,
 		getMessages,
@@ -227,6 +228,9 @@
 					<MarkdownRenderer content={message.content} />
 				</div>
 			{/if}
+			{#each message.widgets ?? [] as widget}
+				<WidgetRenderer {widget} />
+			{/each}
 			{#if message.pendingAction}
 				{@render pendingActionCard(message)}
 			{/if}
@@ -295,7 +299,8 @@
 				</button>
 				<button
 					onclick={retryLastMessage}
-					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100"
+					disabled={isTyping || isStreaming}
+					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100 disabled:cursor-default disabled:hover:text-gray-300"
 					title={m.chatRetry()}
 				>
 					<i class="fa-solid fa-rotate-right text-[10px]"></i>
@@ -709,7 +714,7 @@
 {#if view === 'window'}
 	<div
 		transition:fly={{ y: 20, duration: 200 }}
-		class="fixed bottom-6 right-6 z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
+		class="fixed bottom-6 right-6 max-md:inset-2 max-md:h-auto max-md:w-auto md:max-h-[calc(100dvh-3rem)] z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
 			rounded-2xl bg-surface-50-950 shadow-2xl"
 	>
 		<!-- Header -->

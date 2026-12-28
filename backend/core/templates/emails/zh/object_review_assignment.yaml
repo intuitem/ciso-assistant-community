@@ -1,0 +1,13 @@
+subject: "CISO Assistant：已被添加为审核人：${object_type}“${object_name}”"
+body: |
+  您好，
+
+  您已被添加为以下项目的审核人：
+
+  - 类型：${object_type}
+  - 名称：${object_name}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户进行审核：[审核此项目](${object_url})
+
+  谢谢。

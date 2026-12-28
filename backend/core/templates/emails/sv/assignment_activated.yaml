@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Ditt uppdrag för '${assessment_name}' har startat"
+body: |
+  Hej,
+
+  Ditt uppdrag för följande revision har startat och väntar på dina svar:
+
+  - Revision: ${assessment_name}
+  - Ramverk: ${framework_name}
+  - Förfallodatum: ${due_date}
+
+  Logga in på din CISO Assistant-portal för att påbörja din bedömning: [Gå till CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Tack.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: na '${portal_name}' čakajú žiadosti o prístup"
+body: |
+  Dobrý deň,
+
+  Návštevník centra dôvery '${portal_name}' požiadal o dokument, ktorý vyžaduje vaše schválenie.
+
+  Prihláste sa do CISO Assistant a žiadosť schváľte alebo zamietnite: [Otvoriť žiadosti o prístup](${ciso_assistant_url}/portal-editor/requests)
+
+  Pre toto centrum dôvery dostanete najviac jeden e-mail denne.
+
+  Ďakujeme.

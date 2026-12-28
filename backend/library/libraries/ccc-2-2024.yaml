@@ -1,0 +1,2055 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:intuitem:risk:library:ccc-2-2024
+locale: en
+ref_id: ccc-2-2024
+name: Cloud Cybersecurity Controls (CCC-2:2024)
+description: 'NCA Cloud Cybersecurity Controls (CCC-2:2024), the 2024 edition of the
+  cloud extension to the Essential Cybersecurity Controls (ECC). 4 main domains /
+  24 subdomains. Cloud Service Providers (CSP): 37 main controls and 94 subcontrols;
+  Cloud Service Tenants (CST): 18 main controls and 26 subcontrols. CSP and CST are
+  modelled as implementation groups. Each subdomain carries its official objective;
+  each subcontrol is a separate assessable requirement under its parent control. Annex
+  A assigns the controls to four levels by data classification: a requirement is mandatory
+  at all four levels unless its annotation says otherwise. The Arabic version of the
+  document is the binding one. Source: https://cdn.nca.gov.sa/api/files/public/upload/6d5408a3-d8e6-4e96-963b-2c7198e5b7c2_CCC-2-2024-EN-.pdf'
+copyright: "\xA9 NCA"
+version: 1
+publication_date: 2026-12-25
+provider: NCA
+packager: community
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:ccc-2-2024
+    ref_id: ccc-2-2024
+    name: Cloud Cybersecurity Controls (CCC-2:2024)
+    description: 'NCA Cloud Cybersecurity Controls (CCC-2:2024), the 2024 edition
+      of the cloud extension to the Essential Cybersecurity Controls (ECC). 4 main
+      domains / 24 subdomains. Cloud Service Providers (CSP): 37 main controls and
+      94 subcontrols; Cloud Service Tenants (CST): 18 main controls and 26 subcontrols.
+      CSP and CST are modelled as implementation groups. Each subdomain carries its
+      official objective; each subcontrol is a separate assessable requirement under
+      its parent control. Annex A assigns the controls to four levels by data classification:
+      a requirement is mandatory at all four levels unless its annotation says otherwise.
+      The Arabic version of the document is the binding one. Source: https://cdn.nca.gov.sa/api/files/public/upload/6d5408a3-d8e6-4e96-963b-2c7198e5b7c2_CCC-2-2024-EN-.pdf'
+    implementation_groups_definition:
+    - ref_id: CSP
+      name: Cloud Service Provider
+      description: Controls applicable to Cloud Service Providers (P marker in the
+        control ID).
+    - ref_id: CST
+      name: Cloud Service Tenant
+      description: Controls applicable to Cloud Service Tenants (T marker in the control
+        ID).
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      assessable: false
+      depth: 1
+      ref_id: '1'
+      name: Cybersecurity Governance
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      ref_id: 1-1
+      name: Cybersecurity Roles and Responsibilities
+      description: "To ensure that the roles and responsibilities are defined for\
+        \ all parties participating in implementing the cloud cybersecurity controls,\
+        \ including the roles and responsibilities of the head of the CSP and CST\
+        \ or his/her delegate, referred to in these controls as the \u201CAuthorizing\
+        \ Official.\u201D"
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1
+      ref_id: 1-1-P-1
+      description: 'In addition to the ECC control 1-4-1, the Authorizing Official
+        shall also identify, document, and approve:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-p-1
+      ref_id: 1-1-P-1-1
+      description: Cybersecurity roles and RACI assignment for all stakeholders of
+        the cloud services including the Authorizing Official's roles and responsibilities.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1
+      ref_id: 1-1-T-1
+      description: 'In addition to the ECC control 1-4-1, the Authorizing Official
+        shall also identify, document, and approve:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-1-t-1
+      ref_id: 1-1-T-1-1
+      description: Cybersecurity roles and RACI assignment for all stakeholders of
+        the cloud services including the Authorizing Official's roles and responsibilities.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      ref_id: 1-2
+      name: Cybersecurity Risk Management
+      description: "To ensure managing cybersecurity risks in a methodological approach\
+        \ in order to protect the CSP\u2019s and CST\u2019s information and technology\
+        \ assets as per entity-related policies and procedures, and related laws and\
+        \ regulations."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2
+      ref_id: 1-2-P-1
+      description: 'Cybersecurity risk management methodology mentioned in the ECC
+        Subdomain 1-5, shall also include for the CSP, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1
+      ref_id: 1-2-P-1-1
+      description: Defining acceptable risk levels for the cloud services and clarifying
+        them to the CST if they are related to the CST.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1
+      ref_id: 1-2-P-1-2
+      description: Considering data and information classification in cybersecurity
+        risk management methodology.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-p-1
+      ref_id: 1-2-P-1-3
+      description: Developing cybersecurity risk register for cloud services and monitoring
+        it periodically according to the risks.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2
+      ref_id: 1-2-T-1
+      description: 'Cybersecurity risk management methodology mentioned in the ECC
+        Subdomain 1-5 shall also include for the CST, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1
+      ref_id: 1-2-T-1-1
+      description: Defining acceptable risk levels for the cloud services.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1
+      ref_id: 1-2-T-1-2
+      description: Considering data and information classification accredited by CST
+        in cybersecurity risk management methodology.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-2-t-1
+      ref_id: 1-2-T-1-3
+      description: Developing cybersecurity risk register for cloud services and monitoring
+        it periodically according to the risks.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      ref_id: 1-3
+      name: Compliance with Cybersecurity Standards, Laws, and Regulations
+      description: "To ensure that the CSPs\u2019 and CSTs\u2019 cybersecurity program\
+        \ is in compliance with related laws and regulations."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3
+      ref_id: 1-3-P-1
+      description: 'In addition to the ECC control 1-7-1, the CSP legislative and
+        regulatory compliance should include as a minimum with the following requirements:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-p-1
+      ref_id: 1-3-P-1-1
+      description: Continuous compliance with all laws, regulations, instructions,
+        decisions, regulatory frameworks and controls, and mandates regarding cybersecurity
+        in the Kingdom
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3
+      ref_id: 1-3-T-1
+      description: 'In addition to the ECC control 1-7-1, the CST legislative and
+        regulatory compliance should include as a minimum with the following requirements:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-3-t-1
+      ref_id: 1-3-T-1-1
+      description: Continuous or real-time compliance monitoring of the CSP with relevant
+        cybersecurity legislation and contract clauses.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      ref_id: 1-4
+      name: Cybersecurity in Human Resources
+      description: To ensure that cybersecurity risks and requirements related to
+        personnel (employees and contractors) are managed efficiently prior to employment,
+        during employment and after termination/separation as per entity-related policies
+        and procedures, and related laws and regulations.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4
+      ref_id: 1-4-P-1
+      description: 'In addition to Subcontrols in the ECC controls 1-9-3 and 1-9-4,
+        the following requirements should be covered prior and during the professional
+        relationship of personnel with the CSP as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1
+      ref_id: 1-4-P-1-1
+      description: "Positions of cybersecurity functions in CSP\u2019s data centers\
+        \ within the Kingdom must be filled with qualified and suitable Saudi nationals."
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1
+      ref_id: 1-4-P-1-2
+      description: Screening or vetting candidates of personnel working inside the
+        Kingdom who have access to Cloud Technology Stack, periodically.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-1
+      ref_id: 1-4-P-1-3
+      description: Cybersecurity policies as a prerequisite to access to Cloud Technology
+        Stack, signed and appropriately approved.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4
+      ref_id: 1-4-P-2
+      description: "In addition to Subcontrols in the ECC control 1-9-5, the following\
+        \ requirements should be in place, as a minimum, for the termination/completion\
+        \ of a human resource\u2019s professional relationship with the CSP:"
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-2-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-p-2
+      ref_id: 1-4-P-2-1
+      description: Assurance that assets owned by the entity (especially those with
+        security exposure) are accounted for and returned upon termination.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4
+      ref_id: 1-4-T-1
+      description: 'In addition to Subcontrols in the ECC control 1-9-3, the following
+        requirements should be covered prior the professional relationship of staff
+        with the CST shall cover, at a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-4-t-1
+      ref_id: 1-4-T-1-1
+      description: Screening or vetting candidates of personnel with access to Cloud
+        Service sensitive functions (Key Management, Service Administration, Access
+        Control).
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1
+      ref_id: 1-5
+      name: Cybersecurity in Change Management
+      description: To ensure that cybersecurity requirements are included in change
+        management methodology and procedures in order to protect the confidentiality,
+        integrity and availability of information and technology assets as per CSPs
+        policies and procedures, and related laws and regulations.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5
+      ref_id: 1-5-P-1
+      description: Cybersecurity requirements for change management within the CSP
+        shall be identified, documented, and approved.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5
+      ref_id: 1-5-P-2
+      description: Cybersecurity requirements for change management within the CSP
+        shall be applied
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5
+      ref_id: 1-5-P-3
+      description: 'Cybersecurity for change management in the CSP shall cover, as
+        a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-3-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-3
+      ref_id: 1-5-P-3-1
+      description: Processes and procedures to securely implement changes (planned
+        works) in production systems, with priority given to cybersecurity observations.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-3-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-3
+      ref_id: 1-5-P-3-2
+      description: 'Process for the implementation of cybersecurity exceptional changes
+        (e.g.: changes during incident restoration).'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5-p-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:1-5
+      ref_id: 1-5-P-4
+      description: Cybersecurity requirements for change management within the CSP
+        shall be applied and reviewed periodically.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      assessable: false
+      depth: 1
+      ref_id: '2'
+      name: Cybersecurity Defense
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-1
+      name: Asset Management
+      description: To ensure that the CSP and CST has an accurate and detailed inventory
+        of information and technology assets in order to support the entity cybersecurity
+        and operational requirements to maintain the confidentiality, integrity and
+        availability of information and technology assets.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1
+      ref_id: 2-1-P-1
+      description: 'In addition to controls in the ECC control 2-1, the CSP shall
+        cover the following additional controls for cybersecurity requirements for
+        cybersecurity event logs and monitoring management, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-p-1
+      ref_id: 2-1-P-1-1
+      description: Inventory of all information and technology assets using suitable
+        techniques such as Configuration Management Database (CMDB) or similar capability
+        containing an inventory of all technical assets.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-p-1
+      ref_id: 2-1-P-1-2
+      description: Identifying assets owners and involving them in the asset management
+        lifecycle.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1
+      ref_id: 2-1-T-1
+      description: 'In addition to controls in the ECC control 2-1, the CST shall
+        cover the following additional controls for cybersecurity requirements for
+        cybersecurity event logs and monitoring management, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-1-t-1
+      ref_id: 2-1-T-1-1
+      description: Inventory of all cloud services and information and technology
+        assets related to the cloud services.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-2
+      name: Identity and Access Management
+      description: To ensure the secure and restricted logical access to information
+        and technology assets in order to prevent unauthorized access and allow only
+        authorized access for users which are necessary to accomplish assigned tasks.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2
+      ref_id: 2-2-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-2-3, the CSP shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for identity and access management requirements, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-1
+      description: Identity and access management of generic accounts credentials
+        for accountability cannot be assigned for a specific individual.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-2
+      description: Secure session management, including session authenticity, session
+        lockout, and session timeout termination.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-3
+      description: Multi-factor authentication for privileged users, and candidates
+        of personnel with access to Cloud Technology Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-4
+      description: Formal process to detect and prevent unauthorized access (e.g.,
+        unsuccessful login attempt threshold).
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-5
+      description: 'Utilizing secure methods and algorithms for saving and processing
+        passwords, such as: Secure Hashing functions.'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-6
+      description: "Secure management of third- party personnel\u2019s accounts."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-7
+      description: Access control enforced to management systems, administrative consoles.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-8
+      description: Masking of displayed authentication inputs, especially passwords,
+        to prevent shoulder surfing.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-9
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-9
+      description: "Getting CST\u2019s approval before accessing any CST-related asset\
+        \ by the CSP or CSP\u2019s third parties."
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-10
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-10
+      description: Capability to immediately interrupt a remote access session and
+        prevent any future access for a user.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-11
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-11
+      description: Provision to CSTs of multi-factor authentication services for privileged
+        cloud users.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1-12
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-p-1
+      ref_id: 2-2-P-1-12
+      description: Assurance of restricted and controlled access to storage systems
+        and means (such as Storage Area Network (SAN)).
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2
+      ref_id: 2-2-T-1
+      description: 'In addition to Subcontrols in the ECC control 2-2-3, the CST shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for identity and access management requirements, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      ref_id: 2-2-T-1-1
+      description: Identity and access management for all cloud credentials along
+        their full lifecycle.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      ref_id: 2-2-T-1-2
+      description: Confidentiality of cloud user identification, cloud credential
+        and cloud access rights information, including the requirement on users to
+        keep them private (for employed, third party and CST personnel).
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      ref_id: 2-2-T-1-3
+      description: Secure session management, including session authenticity, session
+        lockout, and session timeout termination on the cloud.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      ref_id: 2-2-T-1-4
+      description: Multi-factor authentication for privileged cloud users.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-2-t-1
+      ref_id: 2-2-T-1-5
+      description: Formal process to detect and prevent unauthorized access to cloud
+        (such as a threshold of unsuccessful login attempts).
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-3
+      name: Information System and Information Processing Facilities Protection
+      description: To ensure the protection of information systems and information
+        processing facilities (including workstations and infrastructures) against
+        cyber risks.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3
+      ref_id: 2-3-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-3-3, the CSP shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for information system and processing facilities protection requirements,
+        as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-1
+      description: "Ensuring that all configurations are applied in accordance with\
+        \ CSP\u2019s cybersecurity standards."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-2
+      description: Assurance of separation and isolation of data, environments, and
+        information systems across CSTs, to prevent data commingling.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-3
+      description: Adopting cybersecurity principles for technical system configurations
+        adhering to the minimum functionality principle.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-4
+      description: Ability of the Cloud Technology Stacks to securely handle input
+        validation, exceptions and failure.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-5
+      description: Full isolation of security functions and applications from other
+        functions and applications in the Cloud Technology Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-6
+      description: Notification to CSTs with cybersecurity requirements provided by
+        the CSP that are useable by the CST.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-7
+      description: Detection and prevention of unauthorized changes to software programs,
+        and systems.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-8
+      description: Complete isolation and protection of multiple guest environments.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-9
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-9
+      description: The community cloud services provided to CSTs (government entities
+        and CNI entities) shall be isolated from any other cloud computing provided
+        to entities outside the scope of work.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Not applicable**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1-10
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-p-1
+      ref_id: 2-3-P-1-10
+      description: "Modern technologies, such as Endpoint Detection and Response (EDR)\
+        \ technologies, to ensure that the information servers and devices of CSP\u2019\
+        s information processing systems and devices of are ready for rapid response\
+        \ to incidents."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3
+      ref_id: 2-3-T-1
+      description: 'In addition to Subcontrols in the ECC control 2-3-3, the CST shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for information system and processing facilities protection requirements,
+        as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-3-t-1
+      ref_id: 2-3-T-1-1
+      description: Verifying that the CSP isolates the community cloud services provided
+        to CSTs (government entities and CNI entities) from any other cloud computing
+        provided to entities outside the scope of work.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Not applicable**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-4
+      name: Networks Security Management
+      description: "To ensure the protection of CSP\u2019s and CST\u2019s network\
+        \ from cyber risks."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4
+      ref_id: 2-4-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-5-3, the CSP shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for networks security management requirements, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-1
+      description: Monitoring of traffic across the external and internal networks
+        to detect anomalies.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-2
+      description: Network isolation and protection of Cloud Technology Stack network
+        from other internal and external networks.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-3
+      description: Protection from denial-of-service attacks (including Distributed
+        Denial of Service (DDoS)).
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-4
+      description: Protection of data transmitted through the network; from and to
+        the Cloud Technology Stack network using cryptography primitives; for management
+        and administrative access.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-5
+      description: Access control between different network segments.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-p-1
+      ref_id: 2-4-P-1-6
+      description: Isolation between cloud service delivery network, cloud management
+        network and CSP enterprise network.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4
+      ref_id: 2-4-T-1
+      description: 'In addition to Subcontrols in the ECC control 2-5-3, the CST shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for networks security management requirements, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-4-t-1
+      ref_id: 2-4-T-1-1
+      description: Protecting the connection channel with CSP.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-5
+      name: Mobile Devices Security
+      description: "To ensure the protection of mobile devices (including laptops,\
+        \ smartphones, and tablets) from cyber risks and to ensure the secure handling\
+        \ of the CSPs\u2019 and CSTs\u2019 information (including sensitive information)\
+        \ while utilizing mobile devices."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5
+      ref_id: 2-5-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-6-3, the CSP shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for mobile device security, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1
+      ref_id: 2-5-P-1-1
+      description: Inventory of all end user and mobile devices.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1
+      ref_id: 2-5-P-1-2
+      description: Centralized mobile device security management.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1
+      ref_id: 2-5-P-1-3
+      description: Screen looking for end user devices.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-p-1
+      ref_id: 2-5-P-1-4
+      description: Data sanitation and secure disposal for end-user devices, especially
+        for those with exposure to the Cloud Technology Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5
+      ref_id: 2-5-T-1
+      description: 'In addition to Subcontrols in the ECC control 2-6-3, the CST shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for mobile device security, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-5-t-1
+      ref_id: 2-5-T-1-1
+      description: Data sanitation and secure disposal for end-user devices with access
+        to the cloud services.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-6
+      name: Data and Information Protection
+      description: "To ensure the confidentiality, integrity and availability of CSPs\u2019\
+        \ and CSTs\u2019 data and information as per entity-related policies and procedures,\
+        \ and related laws and regulations."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6
+      ref_id: 2-6-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-7-3, the CSP shall
+        cover the following additional Subcontrols for cybersecurity requirements
+        for data and information protection requirements, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      ref_id: 2-6-P-1-1
+      description: "Prohibiting the use of Cloud Technology Stack\u2019s data in any\
+        \ environment other than production environment, except after applying strict\
+        \ controls for protecting that data, such as data masking or data scrambling\
+        \ techniques."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      ref_id: 2-6-P-1-2
+      description: Provision to CSTs of securely data storage processes, procedures,
+        and technologies to comply with related legal and regulatory requirements.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      ref_id: 2-6-P-1-3
+      description: "Disposal of CST\u2019s data should be performed in a secure manner\
+        \ on termination or expiry of the contract with the CSP."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      ref_id: 2-6-P-1-4
+      description: "Commitment to maintain the confidentiality of the CST\u2019s data\
+        \ and information, according to related legal and regulatory requirements."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-p-1
+      ref_id: 2-6-P-1-5
+      description: Providing CSTs with secure means to export and transfer data and
+        virtual infrastructure.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6
+      ref_id: 2-6-T-1
+      description: "In addition to Subcontrols in the ECC control 2-7-3, the CST shall\
+        \ cover the following additional Subcontrols for cybersecurity requirements\
+        \ for protecting CST\u2019s data and information in cloud computing, as a\
+        \ minimum:"
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-t-1
+      ref_id: 2-6-T-1-1
+      description: Exit Strategy to ensure means for secure disposal of data on termination
+        or expiry of the contract with the CSP.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-6-t-1
+      ref_id: 2-6-T-1-2
+      description: Using secure means to export and transfer data and virtual infrastructure.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-7
+      name: Cryptography
+      description: To ensure the proper and efficient use of cryptography to protect
+        information assets as per policies, procedures, and related laws and regulations.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7
+      ref_id: 2-7-P-1
+      description: 'In addition to Subcontrols in the ECC control 2-8-3, the CSP shall
+        cover the following additional Subcontrols for cryptography, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-p-1
+      ref_id: 2-7-P-1-1
+      description: Technical mechanisms and cryptographic primitives for strong encryption,
+        in according to the advanced level in the National Cryptographic Standards
+        (NCS-1:2020).
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-p-1
+      ref_id: 2-7-P-1-2
+      description: Certification authority and issuance capability in a secure manner,
+        or usage of certificates from a trusted certification authority.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7
+      ref_id: 2-7-T-1
+      description: 'In addition to subcontrols in the ECC control 2-8-3, the CST shall
+        cover the following additional subcontrols for cryptography, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-t-1
+      ref_id: 2-7-T-1-1
+      description: Technical mechanisms and cryptographic primitives for strong encryption,
+        in according to the advanced level in the National Cryptographic Standards
+        (NCS-1:2020).
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-7-t-1
+      ref_id: 2-7-T-1-2
+      description: Encryption of data and information transferred to or transferred
+        out of the cloud according to the relevant law and regulatory requirements.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-8
+      name: Backup and Recovery Management
+      description: "To ensure the protection of CSPs\u2019 data and information including\
+        \ information systems and software configurations from cyber risks as per\
+        \ entity-related policies and procedures, and related laws and regulations."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8
+      ref_id: 2-8-P-1
+      description: 'In addition to subcontrols in the ECC control 2-9-3, the CSP shall
+        cover the following additional subcontrols for cybersecurity requirements
+        for backup and recovery management, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8-p-1
+      ref_id: 2-8-P-1-1
+      description: "Securing access, storage and transfer of CST\u2019s data backups\
+        \ and its mediums, and protecting it against damage, amendment, or unauthorized\
+        \ access."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-8-p-1
+      ref_id: 2-8-P-1-2
+      description: Securing access, storage and transfer of Cloud Technology Stack
+        backups and its mediums, and protecting it against damage, amendment, or unauthorized
+        access.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-9
+      name: Vulnerabilities Management
+      description: To ensure timely detection and effective remediation of technical
+        vulnerabilities to prevent or minimize the probability of exploiting these
+        vulnerabilities to launch cyber attacks against the CSP and CST.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9
+      ref_id: 2-9-P-1
+      description: 'In addition to subcontrols in the ECC control 2-10-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for vulnerability management requirements, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-p-1
+      ref_id: 2-9-P-1-1
+      description: Assessing and remediating vulnerabilities on external components
+        of Cloud Technology Stack at least once every month, and at least once every
+        three months for internal components of Cloud Technology Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-p-1
+      ref_id: 2-9-P-1-2
+      description: Notification to CSTs of identified vulnerabilities that may affecting
+        them, and safeguards in place.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9
+      ref_id: 2-9-T-1
+      description: 'In addition to subcontrols in the ECC control 2-10-3, the CST
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for vulnerability management requirements, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-t-1
+      ref_id: 2-9-T-1-1
+      description: Assessing and remediating vulnerabilities cloud services and at
+        least once every three months.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-9-t-1
+      ref_id: 2-9-T-1-2
+      description: Management of CSP-notified vulnerabilities safeguards in place.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-10
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-10
+      name: Penetration Testing
+      description: "To assess and evaluate the efficiency of the CSP\u2019s cybersecurity\
+        \ defense capabilities through simulated cyber-attacks to discover unknown\
+        \ weaknesses within the technical infrastructure that may lead to a cyber\
+        \ breach."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-10-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-10
+      ref_id: 2-10-P-1
+      description: 'In addition to subcontrols in the ECC control 2-11-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for penetration testing, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-10-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-10-p-1
+      ref_id: 2-10-P-1-1
+      description: Scope of penetration tests must cover Cloud Technology Stack and
+        must be conducted at least once every six months.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-11
+      name: Cybersecurity Event Logs and Monitoring Management
+      description: "Ensure timely collection, analysis, and monitoring of cybersecurity\
+        \ event logs for the proactive detection and effective management of cyber-attacks\
+        \ to prevent or minimize the impact on the CSPs\u2019 and CSTs\u2019 business."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11
+      ref_id: 2-11-P-1
+      description: 'In addition to subcontrols in the ECC control 2-12-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for cybersecurity event logs and monitoring management, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-1
+      description: Activating and protecting event logs and audit trails of Cloud
+        Technology Stack.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-2
+      description: Activating and collecting login attempts history.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-3
+      description: Activating and protecting all event logs of activities and operations
+        performed by the CSP at the tenant level in order to support forensic analysis.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-4
+      description: Protecting cybersecurity event logs from alteration, disclosure,
+        destruction and unauthorized access and unauthorized release, in accordance
+        with regulatory, or law requirements.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-5
+      description: Continuous cybersecurity events monitoring using SIEM technique
+        covering the full Cloud Technology Stack.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-6
+      description: Reviewing cybersecurity event logs and audit trails periodically,
+        covering CSP events in the Cloud Technology Stack.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-7
+      description: Automated monitoring and logging of remote access sessions event
+        logs.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1-8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-p-1
+      ref_id: 2-11-P-1-8
+      description: Secure handling of user-related data found in the audit trails
+        and the cybersecurity event logs.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11
+      ref_id: 2-11-T-1
+      description: 'In addition to subcontrols in the ECC control 2-12-3, the CST
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for cybersecurity event logs and monitoring management, as a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-t-1
+      ref_id: 2-11-T-1-1
+      description: Activating and collecting of login event logs, and cybersecurity
+        event logs on assets related to cloud services.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-t-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-11-t-1
+      ref_id: 2-11-T-1-2
+      description: Monitoring shall include all activated cybersecurity logs on the
+        cloud services of the CST.
+      annotation: 'Levels (Annex A, Table 3):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-12
+      name: Cybersecurity Incident and Threat Management
+      description: Ensure timely identification and detection of cybersecurity incidents
+        and their effective management and proactive response to cybersecurity threats
+        to prevent or minimize the impact of the impacts resulting on the business
+        of the CSPs.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12
+      ref_id: 2-12-P-1
+      description: 'In addition to subcontrols in the ECC control 2-13-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for cybersecurity incident and threat management, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-1
+      description: Subscribing in authorized and specialized entities and groups to
+        stay up-to-date on Cybersecurity threats, common practices, and key know-how.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-2
+      description: Training for employees and third-party personnel to respond to
+        cybersecurity incidents, in line with their roles and responsibilities.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-3
+      description: Periodically testing the incident response capability.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-4
+      description: Root Cause Analysis of cybersecurity incidents and developing plans
+        to address them.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-5
+      description: Support the CST in cases legal proceedings and forensics, protecting
+        the chain of custody that falls under the management and responsibility of
+        the CSP, in accordance with the related law and regulatory requirements.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-6
+      description: Real-time reporting to the CST of incidents that may affect CST;
+        if the incident is discovered.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-7
+      description: Support for CSTs to handle security incidents according to the
+        agreement between the CSP and CST.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1-8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-12-p-1
+      ref_id: 2-12-P-1-8
+      description: Measuring and monitoring cybersecurity incident metrics and monitor
+        compliance with contracts and legislative requirements.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-13
+      name: Physical Security
+      description: "To ensure the protection of CSPs\u2019 information and technology\
+        \ assets from unauthorized physical access, loss, theft, and damage."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13
+      ref_id: 2-13-P-1
+      description: 'In addition to subcontrols in the ECC control 2-14-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for physical security, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1
+      ref_id: 2-13-P-1-1
+      description: "Continual monitoring of access to CSP\u2019s sites and buildings."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1
+      ref_id: 2-13-P-1-2
+      description: Preventing unauthorized access to devices in the Cloud Technology
+        Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-13-p-1
+      ref_id: 2-13-P-1-3
+      description: Disposal of cloud infrastructure hardware, in particular, storage
+        equipment (external or internal), by adopting relevant legislation and best
+        practices.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-14
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-14
+      name: Web Application Security
+      description: Ensure the protection of external web applications of the CSP from
+        cyber risks.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-14-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-14
+      ref_id: 2-14-P-1
+      description: 'In addition to subcontrols in the ECC control 2-15-3, the CSP
+        shall cover the following additional subcontrols for cybersecurity requirements
+        for web application security, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-14-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-14-p-1
+      ref_id: 2-14-P-1-1
+      description: "Protecting information involved in application service transactions\
+        \ against possible risks (e.g.: incomplete transmission, mis-routing, unauthorized\
+        \ message alteration, unauthorized disclosure\u2026.)."
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-15
+      name: Key Management
+      description: "Ensure secure management of CSPs\u2019 and CSTs\u2019 cryptographic\
+        \ keys to protect confidentiality, integrity and availability of information\
+        \ and technical assets."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-P-1
+      description: Cybersecurity requirements for key management process within the
+        CSP shall be identified, documented, and approved.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-P-2
+      description: Cybersecurity requirements for key management process within the
+        CSP shall be applied.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-P-3
+      description: 'In addition to the ECC Subcontrol 2-8-3-2, cybersecurity requirements
+        for key management within the CSP shall cover, at minimum, the following:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3
+      ref_id: 2-15-P-3-1
+      description: Ensure well-defined ownership for cryptographic keys.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3
+      ref_id: 2-15-P-3-2
+      description: A secure cryptographic key retrieval mechanism in case of cryptographic
+        key lost (such as backup of keys and enforcement of trusted key storage, strictly
+        external to cloud).
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-3
+      ref_id: 2-15-P-3-3
+      description: Activating and monitoring of all audit trails of keys.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-p-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-P-4
+      description: Cybersecurity requirements for key management within the CSP shall
+        be applied and reviewed periodically.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-T-1
+      description: Cybersecurity requirements for key management within the CST shall
+        be identified, documented, and approved.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-T-2
+      description: Cybersecurity requirements for key management within the CST shall
+        applied.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-T-3
+      description: 'In addition to the ECC Subcontrol 2-8-3-2, cybersecurity requirements
+        for key management within the CST shall cover, at minimum, the following:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-3-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-3
+      ref_id: 2-15-T-3-1
+      description: Ensure well-defined ownership for cryptographic keys.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-3-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-3
+      ref_id: 2-15-T-3-2
+      description: A secure data retrieval mechanism in case of cryptographic encryption
+        key lost (such as backup of keys and enforcement of trusted key storage, strictly
+        external to cloud).
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15-t-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-15
+      ref_id: 2-15-T-4
+      description: Cybersecurity requirements for key management within the CST shall
+        be applied and reviewed periodically.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-16
+      name: System Development Security
+      description: "Ensure CSPs\u2019 systems are developed, integrated, and deployed\
+        \ in a secure manner."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16
+      ref_id: 2-16-P-1
+      description: Cybersecurity requirements for system development within the CSP
+        shall be identified, documented, and approved.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16
+      ref_id: 2-16-P-2
+      description: Cybersecurity requirements for system development within the CSP
+        shall be applied.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16
+      ref_id: 2-16-P-3
+      description: 'Cybersecurity requirements for system development within the CSP
+        shall include as a minimum the following controls along the development lifecycle:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-3-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-3
+      ref_id: 2-16-P-3-1
+      description: Considering cybersecurity requirements of the Cloud Technology
+        Stack and relevant systems in the design and implementation of the cloud computing
+        services.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-3-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-3
+      ref_id: 2-16-P-3-2
+      description: Protecting system development environments, testing environments
+        (including data used in testing environment), and integration platforms.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16-p-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-16
+      ref_id: 2-16-P-4
+      description: Cybersecurity requirements for system development within the CSP
+        shall be applied and reviewed periodically.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2
+      ref_id: 2-17
+      name: Storage Media Security
+      description: "Ensure CSPs\u2019 secure handling of information and data on physical\
+        \ media."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17
+      ref_id: 2-17-P-1
+      description: Cybersecurity requirements for usage of information and data media
+        within the CSP shall be identified, documented, and approved.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17
+      ref_id: 2-17-P-2
+      description: Cybersecurity requirements for usage of information and data media
+        within the CSP shall be applied.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17
+      ref_id: 2-17-P-3
+      description: 'Cybersecurity requirements for usage of information and data media
+        within the CSP shall cover, at minimum, the following:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-1
+      description: Enforcement of sanitization of media, prior to disposal or reuse.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-2
+      description: Using secure means when disposing of media.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-3
+      description: Provision to maintain confidentiality and integrity of data on
+        removable media.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-4
+      description: Human readable labelling of media, to explain its classification
+        and the sensitivity of the information it contains.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-5
+      description: Controlled and physically secure storage of removable media.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3-6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-3
+      ref_id: 2-17-P-3-6
+      description: Restriction and control of usage of portable media inside the Cloud
+        Technology Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17-p-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:2-17
+      ref_id: 2-17-P-4
+      description: Cybersecurity requirements for usage of information and data media
+        within the CSP shall be applied and reviewed periodically.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3
+      assessable: false
+      depth: 1
+      ref_id: '3'
+      name: Cybersecurity Resilience
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3
+      ref_id: 3-1
+      name: Cybersecurity Resilience Aspects of Business Continuity Management (BCM)
+      description: "To ensure the inclusion of the cybersecurity resiliency requirements\
+        \ within the CSPs\u2019 and CSTs\u2019 business continuity management and\
+        \ to remediate and minimize the impacts on systems, information processing\
+        \ facilities and critical e-services from disasters caused by cybersecurity\
+        \ incidents."
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1
+      ref_id: 3-1-P-1
+      description: 'In addition to subcontrols in the ECC control 3-1-3, the CSP shall
+        cover the following additional subcontrols for cybersecurity requirements
+        for cybersecurity resilience aspects of business continuity management, as
+        a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-p-1
+      ref_id: 3-1-P-1-1
+      description: Developing and implementing disaster recovery and business continuity
+        procedures in a secure manner.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-p-1
+      ref_id: 3-1-P-1-2
+      description: Developing and implementing procedures to ensure resilience and
+        continuity of cybersecurity systems dedicated to the protection of Cloud Technology
+        Stack.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-t-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1
+      ref_id: 3-1-T-1
+      description: 'In addition to subcontrols in the ECC control 3-1-3, the CST shall
+        cover the following additional subcontrols for cybersecurity requirements
+        for cybersecurity resilience aspects of business continuity management, as
+        a minimum:'
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-t-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:3-1-t-1
+      ref_id: 3-1-T-1-1
+      description: Developing and implementing disaster recovery and business continuity
+        procedures related to cloud computing, in a secure manner.
+      implementation_groups:
+      - CST
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4
+      assessable: false
+      depth: 1
+      ref_id: '4'
+      name: Third-Party Cybersecurity
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4
+      ref_id: 4-1
+      name: Supply Chain and Third-Party Cybersecurity
+      description: To ensure the protection of assets against the cybersecurity risks
+        related to third-parties including outsourcing and managed services as per
+        policies and procedures, and related laws and regulations.
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1
+      ref_id: 4-1-P-1
+      description: 'In addition to implementing the ECC controls 4-1-2 and 4-1-3,
+        the CSP shall cover the following additional subcontrols for third-party cybersecurity
+        requirements, as a minimum:'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1-1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1
+      ref_id: 4-1-P-1-1
+      description: Ensure that the CSP fulfills NCA's requests to remove software
+        or services, provided by third-party providers that may be considered a cybersecurity
+        threat to national entities, from the marketplace provided to CSTs.
+      annotation: 'Levels (Annex A, Table 2):
+
+        * Mandatory: Level 1 (top secret), Level 2 (secret), Level 3 (confidential)
+
+        * **Optional (recommended)**: Level 4 (public)'
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1-2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1
+      ref_id: 4-1-P-1-2
+      description: Requirement to provide security documentation for any equipment
+        or services from suppliers and third-party providers.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1-3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1
+      ref_id: 4-1-P-1-3
+      description: Third-party providers compliant with law and regulatory requirements
+        relevant to their scope.
+      implementation_groups:
+      - CSP
+    - urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1-4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:ccc-2-2024:4-1-p-1
+      ref_id: 4-1-P-1-4
+      description: Risk management and security governance on third-party providers
+        as part of general cybersecurity risk management and governance.
+      implementation_groups:
+      - CSP

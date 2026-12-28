@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Sprejetje tveganja '${acceptance_name}': ${decision}"
+body: |
+  Pozdravljeni,
+
+  Sprejetje tveganja, ki zajema scenarije tveganj, katerih lastnik ste, ima novo stanje:
+
+  - Ime: ${acceptance_name}
+  - Stanje: ${decision}
+  - Odločil(a): ${actor_name}
+  - Utemeljitev: ${justification}
+  - Scenariji tveganj: ${risk_scenarios}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

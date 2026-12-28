@@ -1,0 +1,11 @@
+subject: "CISO Assistant: der venter adgangsanmodninger på '${portal_name}'"
+body: |
+  Hej,
+
+  En besøgende i trust center '${portal_name}' har anmodet om et dokument, som kræver din godkendelse.
+
+  Log ind på CISO Assistant for at godkende eller afvise anmodningen: [Åbn adgangsanmodningerne](${ciso_assistant_url}/portal-editor/requests)
+
+  Du får højst én e-mail om dagen for dette trust center.
+
+  Tak.

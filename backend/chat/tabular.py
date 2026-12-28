@@ -144,7 +144,8 @@ class TabularDigest:
 
 
 def normalize_header(header) -> str:
-    return str(header).strip().lower() if header is not None else ""
+    """Name of a column as consumers read it: "Start Date" is start_date."""
+    return str(header).strip().lower().replace(" ", "_") if header is not None else ""
 
 
 def header_signature(normalized_headers: list[str]) -> str:
@@ -281,7 +282,7 @@ def map_columns(
     for header in normalized_headers:
         if not header:
             continue
-        target_field = known.get(header) or known.get(header.replace(" ", "_"))
+        target_field = known.get(header)
         if target_field:
             mapped[header] = target_field
         else:
@@ -293,12 +294,16 @@ def extract_records(doc, mapping: dict[str, str]) -> list[dict]:
     """Extract recognized columns as consumer-ready records, keyed by their
     source header — consumers resolve aliases themselves (a canonical key may
     stand for several columns, e.g. cost). Dates are ISO-formatted, mirroring
-    data_wizard's normalize_datetime_columns."""
+    data_wizard's normalize_datetime_columns, and percent-formatted progress
+    cells are read as percentages."""
     import datetime
+
+    from data_wizard.views import percent_cells
 
     records: list[dict] = []
     headers: list[str] = []
-    for row in _iter_document_rows(doc):
+    row_indexes: list[int] = []
+    for row_index, row in enumerate(_iter_document_rows(doc)):
         values = ["" if v is None else v for v in row]
         if not any(str(v).strip() for v in values):
             continue
@@ -315,8 +320,21 @@ def extract_records(doc, mapping: dict[str, str]) -> list[dict]:
                 value = value.isoformat()
             record[header] = value
         records.append(record)
+        row_indexes.append(row_index)
         if len(records) >= MAX_COUNTED_ROWS:
             break
+
+    progress = {
+        h: i for i, h in enumerate(headers) if mapping.get(h) == "progress_field"
+    }
+    if records and progress and doc.content_type != "text/csv":
+        with doc.file.open("rb") as fh:
+            workbook = io.BytesIO(fh.read())
+        for header, column in progress.items():
+            # Not past the last record: the sheet can be far longer than the limit.
+            percents = percent_cells(workbook, 0, column, max_row=row_indexes[-1] + 1)
+            for record, row_index in zip(records, row_indexes):
+                record[header] = percents.get(row_index, record[header])
     return records
 
 

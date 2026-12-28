@@ -7,13 +7,13 @@
 	import TreeView from './TreeView.svelte';
 	let { tree } = $props();
 	const { name, children, uuid, viewable } = tree;
-	let expanded = $state(_expansionState[name] || false);
+	let expanded = $state(_expansionState[uuid] || false);
 
 	// Generate href from uuid if it exists
 	const href = uuid ? `/domain-analytics/details/${uuid}/` : null;
 
 	const toggleExpansion = () => {
-		expanded = _expansionState[name] = !expanded;
+		expanded = _expansionState[uuid] = !expanded;
 	};
 </script>
 

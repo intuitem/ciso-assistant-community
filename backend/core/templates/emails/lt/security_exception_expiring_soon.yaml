@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Saugumo išimčių galiojimas baigiasi po ${days_remaining} d."
+body: |
+  Sveiki,
+
+  Saugumo išimčių, kurių galiojimas baigiasi po ${days_remaining} d., skaičius: ${exception_count}:
+
+  ${exception_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir atnaujintumėte šias saugumo išimtis: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

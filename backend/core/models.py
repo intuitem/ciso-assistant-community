@@ -13,7 +13,17 @@ from functools import reduce
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
-from typing import Self, Union, List, Optional, Literal, Tuple, Final, Iterable
+from typing import (
+    ClassVar,
+    Self,
+    Union,
+    List,
+    Optional,
+    Literal,
+    Tuple,
+    Final,
+    Iterable,
+)
 import statistics
 
 from django.contrib.contenttypes.models import ContentType
@@ -47,7 +57,7 @@ from django.utils.translation import gettext_lazy as _
 from structlog import get_logger
 from django.utils.timezone import now
 
-from iam.models import Folder, FolderMixin, User
+from iam.models import Folder, FolderMixin, User, UserGroup
 from custom_fields.host import CustomFieldsMixin
 
 from library.helpers import (
@@ -57,7 +67,7 @@ from library.helpers import (
     update_translations_in_object,
 )
 
-from core.utils import duration_day_unit
+from core.utils import UserGroupCodename, duration_day_unit
 from core.utils import format_currency as _fmt_currency
 from core.utils import get_global_currency
 from core.quick_form_scoring import (
@@ -3193,6 +3203,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         PERSONAL_DATA_CATEGORY = "personal_data.category", "personalDataCategory"
         ENTITY_SCORE_PROVIDER = "entity_score.provider", "entityScoreProvider"
         ASSET_LIFECYCLE_STAGE = "asset.lifecycle_stage", "assetLifecycleStage"
+        ASSET_SECURITY_TIER = "asset.security_tier", "assetSecurityTier"
 
     DEFAULT_ROTO_RISK_ORIGINS = [
         {
@@ -3637,6 +3648,28 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         },
     ]
 
+    # Most critical first: `order` ranks the tiers.
+    DEFAULT_ASSET_SECURITY_TIERS = [
+        {
+            "name": "critical",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "important",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "standard",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+    ]
+
     DEFAULT_ENTITY_SCORE_PROVIDERS = [
         {
             "name": "SecurityScorecard",
@@ -3768,18 +3801,92 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         verbose_name=_("Translations"),
         help_text=_("JSON field to store translations for different languages"),
     )
+    # Vocabularies that are only listed get one neutral tint.
+    NEUTRAL_HEXCOLOR = "#e5e7eb"
+    hexcolor = models.CharField(
+        max_length=7,
+        blank=True,
+        default=NEUTRAL_HEXCOLOR,
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],
+        verbose_name=_("Color"),
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name=_("Order"))
 
     fields_to_check = ["name", "field_path"]
 
+    # Mirrored in migration 0212: update both together.
+    DEFAULT_HEXCOLORS = {
+        FieldPath.PROJECT_STATUS: {
+            "draft": "#e5e7eb",
+            "initiated": "#bfdbfe",
+            "planning": "#a5b4fc",
+            "in_progress": "#93c5fd",
+            "on_hold": "#fcd34d",
+            "closing": "#d8b4fe",
+            "closed": "#86efac",
+            "cancelled": "#fca5a5",
+        },
+        FieldPath.PROJECT_HEALTH: {
+            "green": "#86efac",
+            "amber": "#fcd34d",
+            "red": "#fca5a5",
+        },
+        FieldPath.ACCREDITATION_STATUS: {
+            "draft": "#e5e7eb",
+            "in_progress": "#93c5fd",
+            "accredited": "#86efac",
+            "not_accredited": "#fca5a5",
+            "obsolete": "#fdba74",
+        },
+        FieldPath.ACCREDITATION_CATEGORY: {
+            "accreditation_simplified": "#7dd3fc",
+            "accreditation_elaborated": "#93c5fd",
+            "accreditation_advanced": "#a5b4fc",
+            "accreditation_sensitive": "#fcd34d",
+            "accreditation_restricted": "#fca5a5",
+            "other": "#e5e7eb",
+        },
+        FieldPath.ASSET_SECURITY_TIER: {
+            "critical": "#fca5a5",
+            "important": "#fcd34d",
+            "standard": "#86efac",
+        },
+    }
+    # Owned by the organisation once seeded: set on insert, never on update.
+    USER_OWNED_FIELDS = {"is_visible", "hexcolor", "order"}
+
+    class Meta:
+        ordering = ["field_path", "order", "name"]
+
+    @classmethod
+    def default_hexcolor(cls, field_path: str, name: str) -> str:
+        colors = cls.DEFAULT_HEXCOLORS.get(field_path)
+        if colors is not None:
+            return colors.get(name, cls.NEUTRAL_HEXCOLOR)
+        return cls.NEUTRAL_HEXCOLOR
+
+    @classmethod
+    def next_order(cls, field_path: str) -> int:
+        top = cls.objects.filter(field_path=field_path).aggregate(
+            top=models.Max("order")
+        )["top"]
+        return (top or 0) + 1
+
     @classmethod
     def _seed_defaults(cls, items):
-        # is_visible is user-controlled — only set on insert, never on update.
         for item in items:
+            seeded = {
+                "order": cls.next_order(item["field_path"]),
+                "hexcolor": cls.default_hexcolor(item["field_path"], item["name"]),
+                **item,
+            }
             cls.objects.update_or_create(
                 name=item["name"],
                 field_path=item["field_path"],
-                defaults={k: v for k, v in item.items() if k != "is_visible"},
-                create_defaults=item,
+                defaults={
+                    k: v for k, v in item.items() if k not in cls.USER_OWNED_FIELDS
+                },
+                create_defaults=seeded,
             )
 
     @classmethod
@@ -3792,7 +3899,16 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def create_default_qualifications(cls):
-        cls._seed_defaults(cls.DEFAULT_QUALIFICATIONS)
+        # Same labels as frontend/messages, minus those two terms share in a language.
+        translations = json.loads(
+            (Path(__file__).parent / "qualification_translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls._seed_defaults(
+            {**item, "translations": translations[item["name"]]}
+            for item in cls.DEFAULT_QUALIFICATIONS
+        )
 
     @classmethod
     def create_default_accreditations_status(cls):
@@ -3823,6 +3939,10 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         cls._seed_defaults(cls.DEFAULT_ASSET_LIFECYCLE_STAGES)
 
     @classmethod
+    def create_default_asset_security_tiers(cls):
+        cls._seed_defaults(cls.DEFAULT_ASSET_SECURITY_TIERS)
+
+    @classmethod
     def create_default_metric_units(cls):
         cls._seed_defaults(cls.DEFAULT_METRIC_UNITS)
 
@@ -3841,6 +3961,12 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     def __str__(self) -> str:
         return self._display(self.get_name_translated or self.name)
+
+    def save(self, *args, **kwargs):
+        # New values without an explicit rank go last in their field.
+        if self._state.adding and not self.order:
+            self.order = self.next_order(self.field_path)
+        super().save(*args, **kwargs)
 
 
 class Threat(
@@ -4472,8 +4598,13 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
 
     @property
     def safe_display_str(self):
-        fallback_ref = ":".join(self.urn.split(":")[5:])
-        return self.display_short if self.display_short else fallback_ref
+        if self.display_short:
+            return self.display_short
+        description = self.get_description_translated
+        description = description.strip() if isinstance(description, str) else ""
+        if description:
+            return description if len(description) <= 80 else f"{description[:79]}…"
+        return ":".join(self.urn.split(":")[5:])
 
     @property
     def get_typical_evidence_translated(self) -> str:
@@ -4675,6 +4806,13 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
             "Even when the person submitting could make the change themselves, "
             "an accepted review is needed before anything is written."
         ),
+    )
+    # Instance-owned: disabling a form removes it from the assessment menus
+    # without unloading the library that carries it.
+    enabled = models.BooleanField(
+        default=True,
+        verbose_name=_("Enabled"),
+        help_text=_("Offer this form when assessing an object or publishing it."),
     )
     ref_id_prefix = models.CharField(
         max_length=8,
@@ -5457,9 +5595,21 @@ class Asset(
         limit_choices_to={"field_path": Terminology.FieldPath.ASSET_LIFECYCLE_STAGE},
         verbose_name=_("Lifecycle stage"),
     )
+    # Written only by core.asset_tiers.set_asset_tier, which keeps the history.
+    security_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="assets_security_tier",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
     observation = models.TextField(null=True, blank=True, verbose_name=_("Observation"))
 
     is_business_function = models.BooleanField("is_business_function", default=False)
+    is_internet_facing = models.BooleanField(_("Internet-facing"), default=False)
+    is_crown_jewel = models.BooleanField(_("Crown jewel"), default=False)
     dora_licenced_activity = models.CharField(
         max_length=50,
         choices=dora.DORA_LICENSED_ACTIVITY_CHOICES,
@@ -6257,6 +6407,68 @@ class Asset(
             item["reality"] = display_capabilities.get(key)
 
         return result
+
+
+class AssetTierChange(AbstractBaseModel):
+    """One change of an asset's security tier. Append-only."""
+
+    class Source(models.TextChoices):
+        ASSESSMENT = "assessment", "assessment"
+        OVERRIDE = "override", "override"
+        MANUAL = "manual", "manual"
+
+    IAM_SCOPE_FIELD = "asset"
+
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.CASCADE,
+        related_name="tier_changes",
+        verbose_name=_("Asset"),
+    )
+    tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        related_name="+",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
+    previous_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Previous tier"),
+    )
+    source = models.CharField(
+        max_length=20, choices=Source.choices, verbose_name=_("Source")
+    )
+    value = models.FloatField(null=True, blank=True, verbose_name=_("Value"))
+    response = models.ForeignKey(
+        "core.QuickFormResponse",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Assessment"),
+    )
+    changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="asset_tier_changes",
+        verbose_name=_("Changed by"),
+    )
+    note = models.TextField(blank=True, default="", verbose_name=_("Note"))
+
+    class Meta:
+        verbose_name = _("Asset tier change")
+        verbose_name_plural = _("Asset tier changes")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.asset}: {self.previous_tier} → {self.tier}"
 
 
 class AssetClass(NameDescriptionMixin, FolderMixin):
@@ -7573,7 +7785,8 @@ class Comment(AbstractBaseModel, FolderMixin):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.created_at}"
+        # No author: readers who cannot view them still get this string.
+        return f"Comment on {self.created_at}"
 
 
 class Commitment(AbstractBaseModel, FolderMixin):
@@ -10152,8 +10365,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None, reset_status: bool = False
+        self, baseline: Self | None = None, reset_status: bool = False, user=None
     ) -> list["RequirementAssessment"]:
+        """When `user` is given, the baseline's evidences and controls they cannot
+        view are left out."""
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
             framework=self.framework
@@ -10280,6 +10495,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         baseline_assessment.is_score_overridden
                     )
                     assessment.observation = baseline_assessment.observation
+                    # What the respondent answered, which the result was drawn from.
+                    assessment.respondent_alignment = (
+                        baseline_assessment.respondent_alignment
+                    )
                     updates.append(assessment)
 
                     # Store M2M operations for later
@@ -10303,11 +10522,27 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         "is_scored",
                         "is_score_overridden",
                         "observation",
+                        "respondent_alignment",
                     ],
                     batch_size=1000,
                 )
 
             # Handle M2M relationships
+            if user:
+                from iam.models import RoleAssignment
+
+                viewable_evidences, viewable_controls = (
+                    set(RoleAssignment.get_viewable_object_ids(user, model))
+                    for model in (Evidence, AppliedControl)
+                )
+                m2m_operations = [
+                    (
+                        assessment,
+                        [e for e in evidences if e.id in viewable_evidences],
+                        [c for c in controls if c.id in viewable_controls],
+                    )
+                    for assessment, evidences, controls in m2m_operations
+                ]
             for assessment, evidences, controls in m2m_operations:
                 assessment.evidences.set(evidences)
                 assessment.applied_controls.set(controls)
@@ -12446,6 +12681,9 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
         default=Status.DRAFT,
         verbose_name=_("Status"),
     )
+    last_sent_at = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name=_("Last sent at")
+    )
 
     class Meta:
         permissions = [
@@ -12461,6 +12699,17 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
     def __str__(self) -> str:
         actors = ", ".join(str(a) for a in self.actor.all())
         return f"{self.compliance_assessment} - v{self.compliance_assessment.version}:{actors}"
+
+    @property
+    def last_submission(self):
+        """The respondent's latest hand-back, if any. Reopening a closed round also
+        records a "submitted" event, but that one is the reviewer's."""
+        events = list(self.events.all())
+        for event, previous in zip(events, [*events[1:], None]):
+            reopened = previous and previous.event_type == self.Status.CLOSED
+            if event.event_type == self.Status.SUBMITTED and not reopened:
+                return event
+        return None
 
     def get_visible_requirement_assessments(self, hidden_urns=None, lightweight=False):
         """Assigned requirement assessments in the audit scope and not hidden."""
@@ -13087,7 +13336,14 @@ class QuickFormResponse(
 
     def seed_answers(self) -> None:
         """One empty Answer per question still in the form, like audits do at
-        creation, so progress counting and the renderer see every question."""
+        creation, so progress counting and the renderer see every question.
+
+        Every way of starting a response ends here, inside its transaction, and a
+        domain import does not: the one place that refuses a disabled form."""
+        from rest_framework.exceptions import ValidationError as APIValidationError
+
+        if not self.quick_form.enabled:
+            raise APIValidationError({"error": "quickFormDisabled"})
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
@@ -13713,6 +13969,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ("rejected", "Rejected"),
         ("revoked", "Revoked"),
     ]
+    DECIDED_STATES = ("accepted", "rejected", "revoked")
 
     auto_ref_id_prefix = "RAC"
     auto_ref_id_parent = "folder"
@@ -13787,6 +14044,15 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             self.name,
         )
 
+    def _lock_risk_scenarios(self):
+        """Lock the scenarios, always in the same order: acceptances that share one
+        must decide on its treatment in turn, each seeing the state the other saved."""
+        return (
+            RiskScenario.objects.select_for_update()
+            .filter(pk__in=self.risk_scenarios.values("pk"))
+            .order_by("pk")
+        )
+
     def set_state(self, state):
         # Scenario treatments and the acceptance state must move together, so all
         # writes are wrapped in a single transaction.
@@ -13795,7 +14061,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             if state == "accepted":
                 self.accepted_at = timezone.now()
                 # iterate over the risk scenarios to set their treatment to accepted
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     scenario.treatment = "accept"
                     scenario.save()
             if state == "rejected":
@@ -13805,7 +14071,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
                 # revert the treatment set on acceptance, leaving scenarios that have
                 # since moved to another treatment, or are still covered by another
                 # accepted acceptance, untouched
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     if scenario.treatment != "accept":
                         continue
                     still_accepted = (
@@ -14415,6 +14681,69 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         help_text="The members of the team",
     )
     team_email = models.EmailField(verbose_name="Team Email", blank=True, null=True)
+    user_groups = models.ManyToManyField(
+        UserGroup,
+        related_name="teams",
+        blank=True,
+        verbose_name="User groups",
+        help_text="The leader, deputies and members of the team get the permissions "
+        "of these user groups.",
+    )
+
+    # Cannot be assigned to a team: administration stays an explicit, direct
+    # membership, which every admin-only check and last-admin guard reads.
+    UNASSIGNABLE_USER_GROUP: ClassVar[Final[str]] = (
+        UserGroupCodename.ADMINISTRATOR.value
+    )
+
+    @classmethod
+    def for_user(cls, user: User) -> QuerySet[Team]:
+        """The teams `user` leads, deputises or belongs to."""
+        return cls.objects.filter(
+            Q(leader=user)
+            | Q(id__in=cls.deputies.through.objects.filter(user=user).values("team"))
+            | Q(id__in=cls.members.through.objects.filter(user=user).values("team"))
+        )
+
+    @classmethod
+    def inherited_user_groups(cls, user: User) -> QuerySet[UserGroup]:
+        """The user groups `user` inherits from the teams they are in. A third
+        party inherits none, whatever the team: its rights come from respondent
+        groups only."""
+        if user.is_third_party:
+            return UserGroup.objects.none()
+        return UserGroup.objects.filter(cls.inheritable(), teams__in=cls.for_user(user))
+
+    @classmethod
+    def inheritable(cls, path: str = "") -> Q:
+        """Keeps the user groups a team passes on: all but the administrator
+        group. `path` is the lookup leading to the user group, when the
+        queryset is not on user groups itself."""
+        prefix = f"{path}__" if path else ""
+        return ~Q(
+            **{
+                f"{prefix}builtin": True,
+                f"{prefix}name": cls.UNASSIGNABLE_USER_GROUP,
+            }
+        )
+
+    @classmethod
+    def inherited_user_group_ids(
+        cls, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, set[uuid.UUID]]:
+        user_ids = list(user_ids)
+        assigned = cls.user_groups.through.objects.filter(cls.inheritable("usergroup"))
+        group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+        for person in ("leader", "deputies", "members"):
+            rows = assigned.filter(
+                **{
+                    f"team__{person}__in": user_ids,
+                    f"team__{person}__is_third_party": False,
+                }
+            ).values_list(f"team__{person}", "usergroup_id")
+            for user_id, group_id in rows:
+                group_ids[user_id].add(group_id)
+        return dict(group_ids)
 
     def get_emails(self) -> list[str]:
         emails = []
@@ -14511,12 +14840,7 @@ class Actor(AbstractBaseModel):
             actors.append(user.actor)
 
         group_actors = cls.objects.filter(
-            Q(
-                team__in=Team.objects.filter(
-                    Q(leader=user) | Q(deputies=user) | Q(members=user)
-                )
-            )
-            | Q(entity__representatives__user=user)
+            Q(team__in=Team.for_user(user)) | Q(entity__representatives__user=user)
         ).distinct()
 
         return actors + list(group_actors)
@@ -14558,6 +14882,14 @@ class PresetJourney(NameDescriptionMixin, FolderMixin):
     )
     applied_version = models.IntegerField(default=1)
     sequence = models.PositiveIntegerField(default=1)
+    project = models.ForeignKey(
+        "pmbok.Project",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="journeys",
+        verbose_name=_("Project"),
+    )
     object_refs = models.JSONField(default=dict)
     applied_at = models.DateTimeField(auto_now_add=True)
     applied_by = models.ForeignKey(
@@ -14579,6 +14911,11 @@ class PresetJourneyStep(AbstractBaseModel):
         IN_PROGRESS = "in_progress", _("In Progress")
         DONE = "done", _("Done")
         SKIPPED = "skipped", _("Skipped")
+        NOT_APPLICABLE = "not_applicable", _("Not applicable")
+
+    class Kind(models.TextChoices):
+        ACTIVITY = "activity", _("Activity")
+        GATE = "gate", _("Gate")
 
     journey = models.ForeignKey(
         PresetJourney, related_name="steps", on_delete=models.CASCADE
@@ -14592,6 +14929,19 @@ class PresetJourneyStep(AbstractBaseModel):
     target_ref = models.CharField(max_length=100, blank=True, null=True)
     target_url = models.CharField(max_length=255, blank=True, null=True)
     target_params = models.JSONField(null=True, blank=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.ACTIVITY)
+    phase = models.CharField(max_length=50, blank=True, default="")
+    tiers = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=_("Security tiers that need this step; empty means all"),
+    )
+    # GFKs do not cascade; this cleans up the step's links on delete.
+    produced_links = GenericRelation(
+        ProducedObjectLink,
+        content_type_field="source_content_type",
+        object_id_field="source_object_id",
+    )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.NOT_STARTED
     )
@@ -14622,6 +14972,14 @@ class PresetJourneyStep(AbstractBaseModel):
         locale = locale.split("-")[0]
         locale_translations = translations.get(locale, {})
         return locale_translations.get("description", self.description)
+
+    @property
+    def get_phase_translated(self) -> str:
+        translations = self.translations if self.translations else {}
+        locale = get_language() or "en"
+        locale = locale.split("-")[0]
+        locale_translations = translations.get(locale, {})
+        return locale_translations.get("phase", self.phase)
 
     def __str__(self):
         return f"{self.journey.name} - {self.title}"
@@ -14899,7 +15257,7 @@ class DemoManifest(models.Model):
 
 auditlog.register(
     Team,
-    m2m_fields={"members", "deputies"},
+    m2m_fields={"members", "deputies", "user_groups"},
     exclude_fields=common_exclude,
 )
 auditlog.register(

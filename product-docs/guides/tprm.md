@@ -138,7 +138,7 @@ Click "Save" to apply the changes made to the questionnaire.
 
 #### 23. Send Questionnaire
 
-Click "Send questionnaire" to distribute the assessment to the representatives.
+Click "Send questionnaire" to distribute the assessment to the representatives. The page then shows **Last sent** with the date and time of the latest email, resends included.
 
 ![Send Questionnaire](https://static.guidde.com/v0/qg%2FIEuhINveF1g6sYuIJ0IpcFfUJDz2%2FhLVvBdoDyaNiZmFPgBPi4z%2Fpi9Lsg6LYnG1eFxw5k4P7t_doc.png?alt=media\&token=ac3a71bc-3d0f-49e7-b671-b47a3aad744a)
 

@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Se le ha asignado a '${control_name}'"
+body: |
+  Hola,
+
+  Se le ha asignado al siguiente control:
+
+  - Nombre: ${control_name}
+  - Descripción: ${control_description}
+  - ID de referencia: ${control_ref_id}
+  - Estado: ${control_status}
+  - Prioridad: ${control_priority}
+  - ETA: ${control_eta}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para ver y gestionar este control: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

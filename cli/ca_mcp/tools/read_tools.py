@@ -2441,6 +2441,7 @@ async def get_documents(
         return success_response(
             result,
             "get_documents",
+            "Call read_document to read a document's content. "
             "Use update_document to edit metadata or markdown content, "
             "or create_document for a new one",
         )

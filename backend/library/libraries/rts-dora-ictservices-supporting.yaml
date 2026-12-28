@@ -10,10 +10,24 @@ description: These RTS specify parts of the governance arrangements, risk manage
   continuity throughout the life cycle of contractual arrangements with such ICT third-party
   service providers.
 copyright: EUROPEAN COMMISSION
-version: 1
+version: 2
 publication_date: 2024-06-13
 provider: EUROPEAN COMMISSION
 packager: intuitem
+translations:
+  hu:
+    name: "RTS a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFAjtott, kritikus\
+      \ vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1sok ig\xE9nybev\xE9\
+      tel\xE9re vonatkoz\xF3 szab\xE1lyzat meghat\xE1roz\xE1s\xE1r\xF3l"
+    description: "Ezek a szab\xE1lyoz\xE1stechnikai standardok meghat\xE1rozz\xE1\
+      k az ir\xE1ny\xEDt\xE1si rendszereknek, a kock\xE1zatkezel\xE9snek \xE9s a bels\u0151\
+      \ kontrollkeretnek azokat az elemeit, amelyekkel a p\xE9nz\xFCgyi szervezeteknek\
+      \ a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k ig\xE9nybev\xE9tele tekintet\xE9\
+      ben rendelkezni\xFCk kell. C\xE9ljuk annak biztos\xEDt\xE1sa, hogy a p\xE9nz\xFC\
+      gyi szervezetek az ilyen harmadik f\xE9l IKT-szolg\xE1ltat\xF3kkal k\xF6t\xF6\
+      tt szerz\u0151d\xE9ses meg\xE1llapod\xE1sok teljes \xE9letciklusa sor\xE1n k\xE9\
+      zben tarts\xE1k m\u0171k\xF6d\xE9si kock\xE1zataikat, inform\xE1ci\xF3biztons\xE1\
+      gukat \xE9s \xFCzletmenet-folytonoss\xE1gukat."
 objects:
   framework:
     urn: urn:intuitem:risk:framework:rts-dora-ictservices-supporting
@@ -26,12 +40,32 @@ objects:
       entities remain in control of their operational risks, information security
       and business continuity throughout the life cycle of contractual arrangements
       with such ICT third-party service providers.
+    translations:
+      hu:
+        name: "RTS a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFAjtott,\
+          \ kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1\
+          sok ig\xE9nybev\xE9tel\xE9re vonatkoz\xF3 szab\xE1lyzat meghat\xE1roz\xE1\
+          s\xE1r\xF3l"
+        description: "Ezek a szab\xE1lyoz\xE1stechnikai standardok meghat\xE1rozz\xE1\
+          k az ir\xE1ny\xEDt\xE1si rendszereknek, a kock\xE1zatkezel\xE9snek \xE9\
+          s a bels\u0151 kontrollkeretnek azokat az elemeit, amelyekkel a p\xE9nz\xFC\
+          gyi szervezeteknek a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k ig\xE9nybev\xE9\
+          tele tekintet\xE9ben rendelkezni\xFCk kell. C\xE9ljuk annak biztos\xEDt\xE1\
+          sa, hogy a p\xE9nz\xFCgyi szervezetek az ilyen harmadik f\xE9l IKT-szolg\xE1\
+          ltat\xF3kkal k\xF6t\xF6tt szerz\u0151d\xE9ses meg\xE1llapod\xE1sok teljes\
+          \ \xE9letciklusa sor\xE1n k\xE9zben tarts\xE1k m\u0171k\xF6d\xE9si kock\xE1\
+          zataikat, inform\xE1ci\xF3biztons\xE1gukat \xE9s \xFCzletmenet-folytonoss\xE1\
+          gukat."
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-1
       assessable: false
       depth: 1
       ref_id: Article 1
       description: Overall risk profile and complexity
+      translations:
+        hu:
+          description: "\xC1ltal\xE1nos kock\xE1zati profil \xE9s \xF6sszetetts\xE9\
+            g"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node3
       assessable: true
       depth: 2
@@ -42,6 +76,17 @@ objects:
         \ entity, and the nature, scale and elements of increased or reduced complexity\
         \ of its services, activities and operations, including elements relating\
         \ to:"
+      translations:
+        hu:
+          description: "A harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFAjtott,\
+            \ kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1\
+            sok ig\xE9nybev\xE9tel\xE9re vonatkoz\xF3 szab\xE1lyzatban (a tov\xE1\
+            bbiakban: szab\xE1lyzat) figyelembe kell venni a p\xE9nz\xFCgyi szervezet\
+            \ m\xE9ret\xE9t \xE9s \xE1ltal\xE1nos kock\xE1zati profilj\xE1t, valamint\
+            \ szolg\xE1ltat\xE1sainak, tev\xE9kenys\xE9geinek \xE9s m\u0171k\xF6d\xE9\
+            s\xE9nek jelleg\xE9t, l\xE9pt\xE9k\xE9t, tov\xE1bb\xE1 szolg\xE1ltat\xE1\
+            sai nagyobb vagy kisebb m\xE9rt\xE9k\u0171 \xF6sszetetts\xE9g\xE9nek elemeit,\
+            \ t\xF6bbek k\xF6z\xF6tt a k\xF6vetkez\u0151kh\xF6z kapcsol\xF3d\xF3an:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.a
       assessable: true
       depth: 3
@@ -51,6 +96,14 @@ objects:
         \ on the use of ICT services supporting critical or important functions provided\
         \ by ICT third-party service providers (the \u2018contractual arrangement\u2019\
         ) between the financial entity and the ICT third-party service provider;"
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFAjtott,\
+            \ kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1\
+            sok ig\xE9nybev\xE9tel\xE9re vonatkoz\xF3an a p\xE9nz\xFCgyi szervezet\
+            \ \xE9s a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 k\xF6z\xF6tt l\xE9trej\xF6\
+            tt szerz\u0151d\xE9ses meg\xE1llapod\xE1sban (a tov\xE1bbiakban: szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1s) foglalt IKT-szolg\xE1ltat\xE1sok t\xEDpusa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.b
       assessable: true
       depth: 3
@@ -58,6 +111,10 @@ objects:
       ref_id: 1.b
       description: the location of the ICT third-party service provider or the location
         of its parent company;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 szerinti hely vagy\
+            \ az anyav\xE1llalat szerinti hely;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.c
       assessable: true
       depth: 3
@@ -68,6 +125,13 @@ objects:
         State or in a third country, also considering the location from where the
         ICT services are provided and the location where the data is processed and
         stored;
+      translations:
+        hu:
+          description: "a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sokat ny\xFAjt\xF3, harmadik f\xE9l IKT-szolg\xE1ltat\xF3 valamely\
+            \ tag\xE1llamban vagy harmadik orsz\xE1gban tal\xE1lhat\xF3-e, tekintettel\
+            \ az IKT-szolg\xE1ltat\xE1sok ny\xFAjt\xE1s\xE1nak, valamint az adatok\
+            \ kezel\xE9s\xE9nek \xE9s t\xE1rol\xE1s\xE1nak hely\xE9re is;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.d
       assessable: true
       depth: 3
@@ -75,6 +139,10 @@ objects:
       ref_id: 1.d
       description: the nature of the data shared with the ICT third-party service
         provider;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3val megosztott adatok\
+            \ jellege;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.e
       assessable: true
       depth: 3
@@ -82,6 +150,11 @@ objects:
       ref_id: 1.e
       description: whether the ICT third-party service provider is part of the same
         group as the financial entity to which the services are provided;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 ugyanahhoz a csoporthoz\
+            \ tartozik-e, mint az a p\xE9nz\xFCgyi szervezet, amelynek a szolg\xE1\
+            ltat\xE1st ny\xFAjtj\xE1k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.f
       assessable: true
       depth: 3
@@ -92,6 +165,15 @@ objects:
         in a Member State or subject to the oversight framework under Chapter V, Section
         II, of Regulation (EU) 2022/2554, and the use of ICT third-party service providers
         that are not;
+      translations:
+        hu:
+          description: "a valamely tag\xE1llam illet\xE9kes hat\xF3s\xE1ga \xE1ltal\
+            \ enged\xE9lyezett, nyilv\xE1ntart\xE1sba vett, illetve fel\xFCgyelete\
+            \ vagy felvigy\xE1z\xE1sa al\xE1 tartoz\xF3, vagy az (EU) 2022/2554 rendelet\
+            \ V. fejezet\xE9nek II. szakasza szerinti felvigy\xE1z\xE1si keretrendszer\
+            \ hat\xE1lya al\xE1 tartoz\xF3 harmadik f\xE9l IKT-szolg\xE1ltat\xF3k\
+            \ ig\xE9nybev\xE9tele, valamint az eml\xEDtetteknek meg nem felel\u0151\
+            \ harmadik f\xE9l IKT-szolg\xE1ltat\xF3k ig\xE9nybev\xE9tele;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.g
       assessable: true
       depth: 3
@@ -101,6 +183,13 @@ objects:
         registered or subject to supervision or oversight by a supervisory authority
         in a third country, and the use of ICT third-party service providers that
         are not;
+      translations:
+        hu:
+          description: "harmadik orsz\xE1g fel\xFCgyeleti hat\xF3s\xE1ga \xE1ltal\
+            \ enged\xE9lyezett, nyilv\xE1ntart\xE1sba vett, illetve fel\xFCgyelete\
+            \ vagy felvigy\xE1z\xE1sa al\xE1 tartoz\xF3 harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3k ig\xE9nybev\xE9tele, valamint az eml\xEDtetteknek meg nem felel\u0151\
+            \ harmadik f\xE9l IKT-szolg\xE1ltat\xF3k ig\xE9nybev\xE9tele;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.h
       assessable: true
       depth: 3
@@ -109,6 +198,11 @@ objects:
       description: whether the provision of ICT services supporting critical or important
         functions are concentrated to a single ICT third-party service provider or
         a small number of such service providers;
+      translations:
+        hu:
+          description: "a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok ny\xFAjt\xE1sa egyetlen vagy kis sz\xE1m\xFA harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3n\xE1l \xF6sszpontosul-e;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.i
       assessable: true
       depth: 3
@@ -117,6 +211,12 @@ objects:
       description: the transferability of the ICT services supporting critical or
         important functions to another ICT third-party service provider, including
         as a result of technology specificities;
+      translations:
+        hu:
+          description: "a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok m\xE1s harmadik f\xE9l IKT-szolg\xE1ltat\xF3ra val\xF3, t\xF6\
+            bbek k\xF6z\xF6tt technol\xF3giai saj\xE1toss\xE1gok miatti \xE1truh\xE1\
+            zhat\xF3s\xE1ga;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:1.j
       assessable: true
       depth: 3
@@ -125,11 +225,21 @@ objects:
       description: "the potential impact of disruptions in the provision of the ICT\
         \ services supporting critical or important functions on the continuity of\
         \ the financial entity\u2019s activities and on the availability of its services."
+      translations:
+        hu:
+          description: "a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok ny\xFAjt\xE1s\xE1ban bek\xF6vetkez\u0151 zavarok \xE1ltal\
+            \ a p\xE9nz\xFCgyi szervezet tev\xE9kenys\xE9g\xE9nek folytonoss\xE1g\xE1\
+            ra \xE9s szolg\xE1ltat\xE1sainak rendelkez\xE9sre \xE1ll\xE1s\xE1ra gyakorolt\
+            \ lehets\xE9ges hat\xE1s."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-2
       assessable: false
       depth: 1
       ref_id: Article 2
       description: Group application
+      translations:
+        hu:
+          description: "Csoportra val\xF3 alkalmaz\xE1s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node15
       assessable: true
       depth: 2
@@ -140,11 +250,23 @@ objects:
         policy is implemented consistently in all financial entities that are part
         of the group and is adequate for the effective application of this Regulation
         at all relevant levels of the group.
+      translations:
+        hu:
+          description: "E rendelet szubkonszolid\xE1lt vagy konszolid\xE1lt alapon\
+            \ t\xF6rt\xE9n\u0151 alkalmaz\xE1sa eset\xE9n a csoport konszolid\xE1\
+            lt vagy szubkonszolid\xE1lt p\xE9nz\xFCgyi kimutat\xE1sainak elk\xE9sz\xED\
+            t\xE9s\xE9\xE9rt felel\u0151s anyav\xE1llalat biztos\xEDtja, hogy a csoporthoz\
+            \ tartoz\xF3 valamennyi p\xE9nz\xFCgyi szervezet k\xF6vetkezetesen alkalmazza\
+            \ a szab\xE1lyzatot, \xE9s az a csoport valamennyi relev\xE1ns szintj\xE9\
+            n megfelel\u0151 legyen e rendelet hat\xE9kony alkalmaz\xE1s\xE1hoz."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-3
       assessable: false
       depth: 1
       ref_id: Article 3
       description: Governance arrangements
+      translations:
+        hu:
+          description: "Ir\xE1ny\xEDt\xE1si rendszerek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.1
       assessable: true
       depth: 2
@@ -155,6 +277,15 @@ objects:
         in a timely manner and as soon as it is possible within the relevant contractual
         arrangements. The financial entity shall document the planned timeline for
         the implementation.
+      translations:
+        hu:
+          description: "A vezet\u0151 test\xFClet \xE9vente legal\xE1bb egyszer fel\xFC\
+            lvizsg\xE1lja \xE9s sz\xFCks\xE9g eset\xE9n aktualiz\xE1lja a szab\xE1\
+            lyzatot. A szab\xE1lyzat m\xF3dos\xEDt\xE1sait kell\u0151 id\u0151ben\
+            \ \xE9s a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1sokt\xF3l f\xFC\
+            gg\u0151en a lehet\u0151 leghamarabb v\xE9gre kell hajtani. A p\xE9nz\xFC\
+            gyi szervezet dokument\xE1lja a v\xE9grehajt\xE1s tervezett \xFCtemterv\xE9\
+            t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.2
       assessable: true
       depth: 2
@@ -163,6 +294,14 @@ objects:
       description: The policy shall establish or refer to a methodology for determining
         which ICT services support critical or important functions. The policy shall
         also specify when this assessment is to be conducted and reviewed.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatba bele kell foglalni azt a m\xF3dszertant,\
+            \ amellyel meghat\xE1rozhat\xF3, hogy mely IKT-szolg\xE1ltat\xE1sok t\xE1\
+            mogatnak kritikus vagy fontos funkci\xF3kat vagy a szab\xE1lyzatban hivatkozni\
+            \ kell erre a m\xF3dszertanra. A szab\xE1lyzatban tov\xE1bb\xE1 meg kell\
+            \ hat\xE1rozni, hogy mikor kell elv\xE9gezni \xE9s fel\xFClvizsg\xE1lni\
+            \ ezt az \xE9rt\xE9kel\xE9st."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.3
       assessable: true
       depth: 2
@@ -174,6 +313,17 @@ objects:
         are maintained within the financial entity to effectively oversee the relevant
         contractual arrangements, including the ICT services provided under those
         arrangements.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban egy\xE9rtelm\u0171en meg kell hat\xE1rozni\
+            \ a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1sok j\xF3v\xE1hagy\xE1\
+            s\xE1ra, ir\xE1ny\xEDt\xE1s\xE1ra, ellen\u0151rz\xE9s\xE9re \xE9s dokument\xE1\
+            l\xE1s\xE1ra vonatkoz\xF3 bels\u0151 felel\u0151ss\xE9gi k\xF6r\xF6ket,\
+            \ \xE9s biztos\xEDtani kell, hogy a p\xE9nz\xFCgyi szervezeten bel\xFC\
+            l megfelel\u0151 k\xE9szs\xE9gek, tapasztalatok \xE9s ismeretek \xE1lljanak\
+            \ rendelkez\xE9sre a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1\
+            sok \u2013 \xE9s az e meg\xE1llapod\xE1sok alapj\xE1n ny\xFAjtott IKT-szolg\xE1\
+            ltat\xE1sok \u2013 hat\xE9kony felvigy\xE1z\xE1s\xE1hoz."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.4
       assessable: true
       depth: 2
@@ -185,6 +335,17 @@ objects:
         sufficient resources to ensure that the financial entity complies with all
         its legal and regulatory requirements regarding the ICT services supporting
         critical or important functions that are provided.
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezet arra vonatkoz\xF3 v\xE9gs\u0151\
+            \ felel\u0151ss\xE9g\xE9nek s\xE9relme n\xE9lk\xFCl, hogy hat\xE9konyan\
+            \ fel\xFCgyeli a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1sokat,\
+            \ a szab\xE1lyzat el\u0151\xEDrja, hogy a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3nak elegend\u0151 er\u0151forr\xE1ssal kell rendelkeznie annak\
+            \ biztos\xEDt\xE1s\xE1hoz, hogy a p\xE9nz\xFCgyi szervezet megfeleljen\
+            \ a ny\xFAjtott kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sokra vonatkoz\xF3 valamennyi jogi \xE9s szab\xE1lyoz\xE1si k\xF6\
+            vetelm\xE9nynek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.5
       assessable: true
       depth: 2
@@ -197,6 +358,20 @@ objects:
         out the reporting lines to the management body, including the nature of the
         information to report and the documents to provide. It shall also set out
         the frequency of such reporting.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban egy\xE9rtelm\u0171en meg kell hat\xE1rozni\
+            \ egy feladatk\xF6rt vagy a fels\u0151 vezet\xE9s egy tagj\xE1t, amely/aki\
+            \ felel\u0151s a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1sok\
+            \ ellen\u0151rz\xE9s\xE9\xE9rt. A szab\xE1lyzatban meg kell hat\xE1rozni,\
+            \ hogy az eml\xEDtett feladatk\xF6rben elj\xE1r\xF3 szem\xE9lynek vagy\
+            \ a fels\u0151 vezet\xE9s tagj\xE1nak hogyan kell egy\xFCttm\u0171k\xF6\
+            dnie a kontrollfunkci\xF3kkal, kiv\xE9ve, ha a feladatk\xF6r vagy a tag\
+            \ a kontrollfunkci\xF3 r\xE9sz\xE9t k\xE9pezi, \xE9s meg kell hat\xE1\
+            rozni a vezet\u0151 test\xFCletnek t\xF6rt\xE9n\u0151 jelent\xE9st\xE9\
+            tel \xFAtvonalait, bele\xE9rtve a jelentend\u0151 inform\xE1ci\xF3k jelleg\xE9\
+            t \xE9s a beny\xFAjtand\xF3 dokumentumokat. A szab\xE1lyzatban meg kell\
+            \ hat\xE1rozni az eml\xEDtett jelent\xE9st\xE9tel gyakoris\xE1g\xE1t is."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.6
       assessable: true
       depth: 2
@@ -204,6 +379,11 @@ objects:
       ref_id: '3.6'
       description: 'The policy shall ensure that the contractual arrangements are
         consistent with the following:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatnak biztos\xEDtania kell, hogy a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1sok \xF6sszhangban legyenek a k\xF6vetkez\u0151\
+            kkel:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.6.a
       assessable: true
       depth: 3
@@ -211,6 +391,10 @@ objects:
       ref_id: 3.6.a
       description: the ICT risk management framework referred to in Article 6 of Regulation
         (EU) 2022/2554;
+      translations:
+        hu:
+          description: "az (EU) 2022/2554 rendelet 6. cikke szerinti IKT-kock\xE1\
+            zatkezel\xE9si keretrendszer;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.6.b
       assessable: true
       depth: 3
@@ -218,6 +402,10 @@ objects:
       ref_id: 3.6.b
       description: ' the information security policy referred to in Article 9(4) of
         Regulation (EU) 2022/2554;'
+      translations:
+        hu:
+          description: "az (EU) 2022/2554 rendelet 9. cikk\xE9nek (4) bekezd\xE9se\
+            \ szerinti inform\xE1ci\xF3s biztons\xE1gi szab\xE1lyzat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.6.c
       assessable: true
       depth: 3
@@ -225,6 +413,10 @@ objects:
       ref_id: 3.6.c
       description: the ICT business continuity policy referred to in Article 11 of
         Regulation (EU) 2022/2554;
+      translations:
+        hu:
+          description: "az (EU) 2022/2554 rendelet 11. cikke szerinti IKT-\xFCzletmenetfolytonoss\xE1\
+            gi politika;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.6.d
       assessable: true
       depth: 3
@@ -232,6 +424,11 @@ objects:
       ref_id: 3.6.d
       description: ' the requirements on incident reporting set out in Article 19
         of Regulation (EU) 2022/2554.'
+      translations:
+        hu:
+          description: "az (EU) 2022/2554 rendelet 19. cikk\xE9ben meghat\xE1rozott\
+            \ biztons\xE1gi esem\xE9nyek bejelent\xE9s\xE9re vonatkoz\xF3 k\xF6vetelm\xE9\
+            nyek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.7
       assessable: true
       depth: 2
@@ -240,12 +437,23 @@ objects:
       description: The policy shall require that ICT services supporting critical
         or important functions provided by ICT third party service providers are subject
         to independent review and are included in the audit plan.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban el\u0151 kell \xEDrni, hogy a harmadik\
+            \ f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFAjtott, kritikus vagy fontos\
+            \ funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1sokat f\xFCggetlen\
+            \ fel\xFClvizsg\xE1latnak kell al\xE1vetni, \xE9s e fel\xFClvizsg\xE1\
+            latokat bele kell foglalni az ellen\u0151rz\xE9si tervbe."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.8
       assessable: true
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-3
       ref_id: '3.8'
       description: 'The policy shall explicitly specify that the contractual arrangements:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban kifejezetten rendelkezni kell arr\xF3l,\
+            \ hogy a szerz\u0151d\xE9ses meg\xE1llapod\xE1s:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.8.a
       assessable: true
       depth: 3
@@ -253,6 +461,11 @@ objects:
       ref_id: 3.8.a
       description: do not relieve the financial entity and its management body of
         its regulatory obligations and its responsibilities to its clients;
+      translations:
+        hu:
+          description: "nem mentes\xEDti a p\xE9nz\xFCgyi szervezetet \xE9s annak\
+            \ vezet\u0151 test\xFClet\xE9t szab\xE1lyoz\xE1si k\xF6telezetts\xE9gei\
+            \ \xE9s \xFCgyfeleivel szembeni felel\u0151ss\xE9ge al\xF3l;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.8.b
       assessable: true
       depth: 3
@@ -260,6 +473,11 @@ objects:
       ref_id: 3.8.b
       description: are not to prevent effective supervision of a financial entity
         and are not to contravene any supervisory restrictions on services and activities;
+      translations:
+        hu:
+          description: "nem akad\xE1lyozhatja a p\xE9nz\xFCgyi szervezet hat\xE9kony\
+            \ fel\xFCgyelet\xE9t, \xE9s nem s\xE9rtheti a szolg\xE1ltat\xE1sokra \xE9\
+            s tev\xE9kenys\xE9gekre vonatkoz\xF3 fel\xFCgyeleti korl\xE1toz\xE1sokat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.8.c
       assessable: true
       depth: 3
@@ -267,6 +485,11 @@ objects:
       ref_id: 3.8.c
       description: ' are to require that the ICT third party service providers cooperate
         with the competent authorities;'
+      translations:
+        hu:
+          description: "tartalmaz arra vonatkoz\xF3 el\u0151\xEDr\xE1st, hogy a harmadik\
+            \ f\xE9l IKT-szolg\xE1ltat\xF3k egy\xFCttm\u0171k\xF6dnek az illet\xE9\
+            kes hat\xF3s\xE1gokkal;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:3.8.d
       assessable: true
       depth: 3
@@ -275,12 +498,25 @@ objects:
       description: are to require that the financial entity, its auditors, and competent
         authorities have effective access to data and premises relating to the use
         of ICT services supporting critical or important functions.
+      translations:
+        hu:
+          description: "tartalmaz arra vonatkoz\xF3 el\u0151\xEDr\xE1st, hogy a p\xE9\
+            nz\xFCgyi szervezet, annak ellen\u0151rei \xE9s az illet\xE9kes hat\xF3\
+            s\xE1gok sz\xE1m\xE1ra t\xE9nyleges hozz\xE1f\xE9r\xE9st kell biztos\xED\
+            tani a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok ig\xE9nybev\xE9tel\xE9vel kapcsolatos adatokhoz \xE9s helyis\xE9\
+            gekhez."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-4
       assessable: false
       depth: 1
       ref_id: Article 4
       description: Main phases of the life cycle for the adoption and use of contractual
         arrangements
+      translations:
+        hu:
+          description: "Az \xE9letciklus f\u0151 szakaszai a szerz\u0151d\xE9ses meg\xE1\
+            llapod\xE1sok elfogad\xE1s\xE1val \xE9s alkalmaz\xE1s\xE1val \xF6sszef\xFC\
+            gg\xE9sben"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node34
       assessable: true
       depth: 2
@@ -288,6 +524,13 @@ objects:
       description: 'The policy shall specify the requirements, including the rules,
         the responsibilities and the processes, for each main phase of the lifecycle
         of the contractual arrangement, covering at least the following:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni a szerz\u0151d\xE9\
+            ses meg\xE1llapod\xE1s \xE9letciklus\xE1nak egyes f\u0151 szakaszaira\
+            \ vonatkoz\xF3 k\xF6vetelm\xE9nyeket, bele\xE9rtve a szab\xE1lyokat, a\
+            \ felel\u0151ss\xE9gi k\xF6r\xF6ket \xE9s a folyamatokat, legal\xE1bb\
+            \ a k\xF6vetkez\u0151kre kiterjed\u0151en:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.a
       assessable: true
       depth: 3
@@ -297,6 +540,13 @@ objects:
         as appropriate, in the decision-making process on the use of ICT services
         supporting critical or important functions provided by ICT third-party service
         providers;
+      translations:
+        hu:
+          description: "a vezet\u0151 test\xFClet felel\u0151ss\xE9gi k\xF6rei, bele\xE9\
+            rtve adott esetben a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1ltal ny\xFA\
+            jtott, kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok ig\xE9nybev\xE9tel\xE9vel kapcsolatos d\xF6nt\xE9shozatali\
+            \ folyamatban val\xF3 r\xE9szv\xE9tel\xE9t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.b
       assessable: true
       depth: 3
@@ -306,6 +556,14 @@ objects:
         the due diligence as set out in Articles 5 and 6 and the approval process
         regarding new or material changes to contractual arrangements as set out in
         Article 8(4);
+      translations:
+        hu:
+          description: "a szerz\u0151d\xE9ses meg\xE1llapod\xE1sok megtervez\xE9se,\
+            \ bele\xE9rtve a kock\xE1zat\xE9rt\xE9kel\xE9st, az 5. \xE9s a 6. cikkben\
+            \ meghat\xE1rozott \xE1tvil\xE1g\xEDt\xE1st, valamint a 8. cikk (4) bekezd\xE9\
+            se szerinti, a szerz\u0151d\xE9ses meg\xE1llapod\xE1sok \xFAj vagy l\xE9\
+            nyeges m\xF3dos\xEDt\xE1saira vonatkoz\xF3 j\xF3v\xE1hagy\xE1si elj\xE1\
+            r\xE1st;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.c
       assessable: true
       depth: 3
@@ -313,6 +571,11 @@ objects:
       ref_id: 4.c
       description: the involvement of business units, internal controls and other
         relevant units in respect of contractual arrangements;
+      translations:
+        hu:
+          description: "az \xFCzleti egys\xE9gek, a bels\u0151kontroll-egys\xE9gek\
+            \ \xE9s m\xE1s relev\xE1ns egys\xE9gek r\xE9szv\xE9tele a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1sokkal \xF6sszef\xFCgg\xE9sben;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.d
       assessable: true
       depth: 3
@@ -321,6 +584,12 @@ objects:
       description: the implementation, monitoring and management of contractual arrangements
         as referred to in Articles 7, 8 and 9, including at consolidated and sub-consolidated
         level, where applicable;
+      translations:
+        hu:
+          description: "a szerz\u0151d\xE9ses meg\xE1llapod\xE1sok v\xE9grehajt\xE1\
+            sa, nyomon k\xF6vet\xE9se \xE9s ir\xE1ny\xEDt\xE1sa a 7., 8. \xE9s 9.\
+            \ cikkben eml\xEDtettek szerint, adott esetben a konszolid\xE1lt \xE9\
+            s szubkonszolid\xE1lt szint vonatkoz\xE1s\xE1ban is;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.e
       assessable: true
       depth: 3
@@ -329,6 +598,12 @@ objects:
       description: the documentation and record-keeping, taking into account the requirements
         with regard to the register of information laid down in Article 28(3) of Regulation
         (EU) 2022/2554;
+      translations:
+        hu:
+          description: "dokument\xE1ci\xF3 \xE9s nyilv\xE1ntart\xE1s, figyelembe v\xE9\
+            ve az (EU) 2022/2554 rendelet 28. cikk\xE9nek (3) bekezd\xE9s\xE9ben az\
+            \ inform\xE1ci\xF3-nyilv\xE1ntart\xE1sra vonatkoz\xF3an meghat\xE1rozott\
+            \ k\xF6vetelm\xE9nyeket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:4.f
       assessable: true
       depth: 3
@@ -336,11 +611,18 @@ objects:
       ref_id: 4.f
       description: the exit strategies and termination processes as set out in Article
         10.
+      translations:
+        hu:
+          description: "a 10. cikkben meghat\xE1rozott kil\xE9p\xE9si strat\xE9gi\xE1\
+            k \xE9s megsz\xFCntet\xE9si elj\xE1r\xE1sok."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-5
       assessable: false
       depth: 1
       ref_id: Article 5
       description: Ex-ante risk assessment
+      translations:
+        hu:
+          description: "El\u0151zetes kock\xE1zat\xE9rt\xE9kel\xE9s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.1
       assessable: true
       depth: 2
@@ -348,6 +630,11 @@ objects:
       ref_id: '5.1'
       description: The policy shall require that the business needs of the financial
         entity are defined before a contractual arrangement is concluded.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban el\u0151 kell \xEDrni, hogy a p\xE9nz\xFC\
+            gyi szervezet \xFCzleti ig\xE9nyeit a szerz\u0151d\xE9ses meg\xE1llapod\xE1\
+            s megk\xF6t\xE9se el\u0151tt meg kell hat\xE1rozni."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2
       assessable: true
       depth: 2
@@ -356,6 +643,12 @@ objects:
       description: The policy shall require that a risk assessment is conducted at
         financial entity level and, where applicable, at consolidated and sub-consolidated
         level before a contractual arrangement is concluded.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban rendelkezni kell arr\xF3l, hogy a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1s megk\xF6t\xE9se el\u0151tt kock\xE1zat\xE9\
+            rt\xE9kel\xE9st kell v\xE9gezni a p\xE9nz\xFCgyi szervezet szintj\xE9\
+            n, valamint adott esetben konszolid\xE1lt \xE9s szubkonszolid\xE1lt szinten."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       assessable: true
       depth: 2
@@ -367,65 +660,112 @@ objects:
         on the financial entity and all the risks posed by the provision of those
         ICT services supporting critical or important functions by ICT third-party
         service providers, including the following:'
+      translations:
+        hu:
+          description: "A kock\xE1zat\xE9rt\xE9kel\xE9snek figyelembe kell vennie\
+            \ az (EU) 2022/2554 rendeletben meghat\xE1rozott valamennyi vonatkoz\xF3\
+            \ k\xF6vetelm\xE9nyt \xE9s az alkalmazand\xF3 \xE1gazati uni\xF3s jogszab\xE1\
+            lyokat. Figyelembe kell vennie mindenekel\u0151tt a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3k \xE1ltal a kritikus vagy fontos funkci\xF3k t\xE1mogat\xE1s\xE1\
+            hoz ny\xFAjtott IKT-szolg\xE1ltat\xE1sok p\xE9nz\xFCgyi szervezetre gyakorolt\
+            \ hat\xE1s\xE1t, valamint a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k \xE1\
+            ltal kritikus vagy fontos funkci\xF3k t\xE1mogat\xE1s\xE1hoz ny\xFAjtott,\
+            \ eml\xEDtett IKT-szolg\xE1ltat\xE1sokb\xF3l ered\u0151 kock\xE1zatokat,\
+            \ t\xF6bbek k\xF6z\xF6tt a k\xF6vetkez\u0151ket:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.a
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.a
       description: operational risks;
+      translations:
+        hu:
+          description: "m\u0171k\xF6d\xE9si kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.b
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.b
       description: legal risks;
+      translations:
+        hu:
+          description: "jogi kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.c
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.c
       description: ICT risks;
+      translations:
+        hu:
+          description: "IKT-kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.d
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.d
       description: reputational risks;
+      translations:
+        hu:
+          description: "reput\xE1ci\xF3s kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.e
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.e
       description: risks linked to the protection of confidential or personal data;
+      translations:
+        hu:
+          description: "a bizalmas vagy szem\xE9lyes adatok v\xE9delm\xE9hez kapcsol\xF3\
+            d\xF3 kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.f
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.f
       description: risks linked to the availability of data;
+      translations:
+        hu:
+          description: "az adatok rendelkez\xE9sre \xE1ll\xE1s\xE1val kapcsolatos\
+            \ kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.g
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.g
       description: risks linked to the location where the data is processed and stored;
+      translations:
+        hu:
+          description: "az adatkezel\xE9s \xE9s az adatt\xE1rol\xE1s hely\xE9hez kapcsol\xF3\
+            d\xF3 kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.h
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.h
       description: risks linked to the location of the ICT third-party service provider;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 hely\xE9b\u0151l ered\u0151\
+            \ kock\xE1zatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:5.2.i
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node44
       ref_id: 5.2.i
       description: ICT concentration risks at entity level.
+      translations:
+        hu:
+          description: "IKT-koncentr\xE1ci\xF3s kock\xE1zatok a szervezet szintj\xE9\
+            n."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-6
       assessable: false
       depth: 1
       ref_id: Article 6
       description: Due diligence
+      translations:
+        hu:
+          description: "\xC1tvil\xE1g\xEDt\xE1s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1
       assessable: true
       depth: 2
@@ -437,6 +777,16 @@ objects:
         an intragroup ICT service provider, and shall require that the financial entity
         assesses, before entering into a contractual arrangement, whether the ICT
         third-party service provider:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban megfelel\u0151 \xE9s ar\xE1nyos elj\xE1\
+            r\xE1st kell meghat\xE1rozni a leend\u0151 harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3k kiv\xE1laszt\xE1s\xE1ra \xE9s \xE9rt\xE9kel\xE9s\xE9re, figyelembe\
+            \ v\xE9ve, hogy a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 csoporton bel\xFC\
+            li IKT-szolg\xE1ltat\xF3-e, \xE9s el\u0151 kell \xEDrni, hogy a p\xE9\
+            nz\xFCgyi szervezetnek a szerz\u0151d\xE9ses meg\xE1llapod\xE1s megk\xF6\
+            t\xE9se el\u0151tt \xE9rt\xE9kelnie kell, hogy a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.a
       assessable: true
       depth: 3
@@ -448,6 +798,16 @@ objects:
         and, if applicable, the required authorisations or registrations to provide
         the ICT services supporting the critical or important function in a reliable
         and professional manner;
+      translations:
+        hu:
+          description: "rendelkezik-e \xFCzleti h\xEDrn\xE9vvel, megfelel\u0151 k\xE9\
+            pess\xE9gekkel, szak\xE9rtelemmel \xE9s kell\u0151 p\xE9nz\xFCgyi, hum\xE1\
+            n \xE9s technikai er\u0151forr\xE1sokkal, inform\xE1ci\xF3biztons\xE1\
+            gi el\u0151\xEDr\xE1sokkal, megfelel\u0151 szervezeti fel\xE9p\xEDt\xE9\
+            ssel, kock\xE1zatkezel\xE9ssel \xE9s bels\u0151 kontrollokkal, valamint\
+            \ adott esetben a kritikus vagy fontos funkci\xF3t t\xE1mogat\xF3 IKT-szolg\xE1\
+            ltat\xE1sok megb\xEDzhat\xF3 \xE9s professzion\xE1lis ny\xFAjt\xE1s\xE1\
+            hoz sz\xFCks\xE9ges enged\xE9lyekkel vagy regisztr\xE1ci\xF3val;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.b
       assessable: true
       depth: 3
@@ -456,6 +816,14 @@ objects:
       description: has the ability to monitor relevant technological developments
         and identify ICT security leading practices and implement them where appropriate
         to have an effective and sound digital operational resilience framework;
+      translations:
+        hu:
+          description: "k\xE9pes-e arra, hogy nyomon k\xF6vesse a relev\xE1ns technol\xF3\
+            giai fejlem\xE9nyeket, azonos\xEDtsa az IKT-biztons\xE1ggal kapcsolatos\
+            \ legfontosabb gyakorlatokat, \xE9s adott esetben alkalmazza azokat annak\
+            \ \xE9rdek\xE9ben, hogy a digit\xE1lis m\u0171k\xF6d\xE9si rezilienci\xE1\
+            ra vonatkoz\xF3an hat\xE9kony \xE9s megb\xEDzhat\xF3 keretet biztos\xED\
+            tson;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.c
       assessable: true
       depth: 3
@@ -463,6 +831,11 @@ objects:
       ref_id: 6.1.c
       description: uses or intends to use ICT sub-contractors to perform the ICT services
         supporting critical or important functions or material parts thereof;
+      translations:
+        hu:
+          description: "ig\xE9nybe vesz-e vagy tervez-e ig\xE9nybe venni kritikus\
+            \ vagy fontos funkci\xF3kat vagy azok \xE9rdemi r\xE9szeit t\xE1mogat\xF3\
+            \ IKT-szolg\xE1ltat\xE1sokat ny\xFAjt\xF3 IKT-alv\xE1llalkoz\xF3kat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.d
       assessable: true
       depth: 3
@@ -474,6 +847,17 @@ objects:
         including embargos and sanctions, that may impact the ability of the ICT third-party
         service provider to provide the ICT services or the financial entity to receive
         those ICT services;
+      translations:
+        hu:
+          description: "harmadik orsz\xE1gban tal\xE1lhat\xF3-e vagy az adatkezel\xE9\
+            st \xE9s -t\xE1rol\xE1st harmadik orsz\xE1gban v\xE9gzi-e, \xE9s amennyiben\
+            \ igen, ez a gyakorlat befoly\xE1solja-e a m\u0171k\xF6d\xE9si vagy reput\xE1\
+            ci\xF3s kock\xE1zatok szintj\xE9t, vagy annak kock\xE1zat\xE1t, hogy olyan\
+            \ korl\xE1toz\xF3 int\xE9zked\xE9sek \u2013 t\xF6bbek k\xF6z\xF6tt embarg\xF3\
+            k \xE9s szankci\xF3k \u2013 hat\xE1lya al\xE1 tartozik, amelyek befoly\xE1\
+            solhatj\xE1k a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 azon k\xE9pess\xE9\
+            g\xE9t, hogy IKT-szolg\xE1ltat\xE1sokat ny\xFAjtson, vagy hogy a p\xE9\
+            nz\xFCgyi szervezet ig\xE9nybe vegye ezeket az IKT-szolg\xE1ltat\xE1sokat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.e
       assessable: true
       depth: 3
@@ -483,6 +867,13 @@ objects:
         possible to conduct audits at the ICT third-party service provider, including
         onsite, by the financial entity itself, appointed third parties, and competent
         authorities;
+      translations:
+        hu:
+          description: "elfogadja-e azokat a szerz\u0151d\xE9ses meg\xE1llapod\xE1\
+            sokat, amelyek biztos\xEDtj\xE1k, hogy a p\xE9nz\xFCgyi szervezet, a kijel\xF6\
+            lt harmadik felek \xE9s az illet\xE9kes hat\xF3s\xE1gok t\xE9nylegesen\
+            \ ellen\u0151rz\xE9st v\xE9gezhessenek a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3n\xE1l, bele\xE9rtve a helysz\xEDni ellen\u0151rz\xE9seket is;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.1.f
       assessable: true
       depth: 3
@@ -492,6 +883,13 @@ objects:
         \ rights and children\u2019s rights, including the prohibition of child labour,\
         \ respects applicable principles on environmental protection, and ensures\
         \ appropriate working conditions."
+      translations:
+        hu:
+          description: "etikus \xE9s t\xE1rsadalmilag felel\u0151s m\xF3don j\xE1\
+            r-e el, tiszteletben tartja-e az emberi jogokat \xE9s a gyermekek jogait,\
+            \ bele\xE9rtve a gyermekmunka tilalm\xE1t, tov\xE1bb\xE1 az alkalmazand\xF3\
+            \ k\xF6rnyezetv\xE9delmi elveket, \xE9s megfelel\u0151 munkak\xF6r\xFC\
+            lm\xE9nyeket biztos\xEDt-e."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.2
       assessable: true
       depth: 2
@@ -504,6 +902,19 @@ objects:
         \ require that the due diligence process includes an assessment of the existence\
         \ of risk mitigation and business continuity measures and of how their functioning\
         \ within the ICT third-party service provider is ensured."
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni a harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3k kock\xE1zatkezel\xE9si keretrendszer\xE9nek hat\xE9\
+            konys\xE1g\xE1val kapcsolatban elv\xE1rt megb\xEDzhat\xF3s\xE1gi szintet\
+            \ a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 \xE1ltal ny\xFAjtand\xF3, kritikus\
+            \ vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1sok tekintet\xE9\
+            ben. A szab\xE1lyzatban el\u0151 kell \xEDrni, hogy az \xE1tvil\xE1g\xED\
+            t\xE1si folyamatnak mag\xE1ban kell foglalnia a kock\xE1zatcs\xF6kkent\u0151\
+            \ \xE9s az \xFCzletmenet-folytonoss\xE1gi int\xE9zked\xE9sek megl\xE9\
+            t\xE9nek, valamint annak az \xE9rt\xE9kel\xE9s\xE9t, hogy a harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3 mik\xE9nt biztos\xEDtja azok alkalmaz\xE1s\xE1\
+            t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3
       assessable: true
       depth: 2
@@ -513,6 +924,14 @@ objects:
         \ and assessing the prospective ICT third-party service providers and shall\
         \ indicate which of the following elements are to be used for the required\
         \ level of assurance on the ICT third-party service provider\u2019s performance:"
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni a leend\u0151 harmadik\
+            \ f\xE9l IKT-szolg\xE1ltat\xF3k kiv\xE1laszt\xE1s\xE1ra \xE9s \xE9rt\xE9\
+            kel\xE9s\xE9re vonatkoz\xF3 \xE1tvil\xE1g\xEDt\xE1si elj\xE1r\xE1st, \xE9\
+            s ismertetni kell, hogy a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 teljes\xED\
+            tm\xE9ny\xE9re vonatkoz\xF3 elv\xE1rt megb\xEDzhat\xF3s\xE1gi szint el\xE9\
+            r\xE9s\xE9hez az al\xE1bbiak k\xF6z\xFCl melyiket kell alkalmazni:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3.a
       assessable: true
       depth: 3
@@ -520,6 +939,10 @@ objects:
       ref_id: 6.3.a
       description: audits or independent assessments performed by the financial entity
         itself or on its behalf;
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet \xE1ltal vagy nev\xE9ben v\xE9\
+            gzett ellen\u0151rz\xE9sek vagy f\xFCggetlen \xE9rt\xE9kel\xE9sek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3.b
       assessable: true
       depth: 3
@@ -527,6 +950,11 @@ objects:
       ref_id: 6.3.b
       description: the use of independent audit reports made on request by the ICT
         third-party service provider;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 k\xE9r\xE9s\xE9re\
+            \ k\xE9sz\xEDtett f\xFCggetlen ellen\u0151rz\xE9si jelent\xE9sek felhaszn\xE1\
+            l\xE1sa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3.c
       assessable: true
       depth: 3
@@ -534,12 +962,21 @@ objects:
       ref_id: 6.3.c
       description: the use of audit reports made by the internal audit function of
         the ICT third- party service provider;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 bels\u0151 ellen\u0151\
+            rz\xE9si egys\xE9ge \xE1ltal k\xE9sz\xEDtett ellen\u0151rz\xE9si jelent\xE9\
+            sek felhaszn\xE1l\xE1sa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3.d
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3
       ref_id: 6.3.d
       description: the use of appropriate third-party certifications;
+      translations:
+        hu:
+          description: "harmadik f\xE9l \xE1ltali megfelel\u0151 tan\xFAs\xEDt\xE1\
+            s haszn\xE1lata;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.3.e
       assessable: true
       depth: 3
@@ -547,6 +984,12 @@ objects:
       ref_id: 6.3.e
       description: the use of other relevant information available to the financial
         entity or other information provided by the ICT third-party service provider.
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet rendelkez\xE9s\xE9re \xE1ll\xF3\
+            \ egy\xE9b relev\xE1ns inform\xE1ci\xF3k, vagy a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3 \xE1ltal ny\xFAjtott egy\xE9b inform\xE1ci\xF3k felhaszn\xE1\
+            l\xE1sa."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:6.4
       assessable: true
       depth: 2
@@ -556,11 +999,22 @@ objects:
         \ on the ICT third- party service provider\u2019s performance, taking into\
         \ account the elements listed in\nparagraph 3, points (a) to (e). Where appropriate,\
         \ more than one element listed in those points shall be used."
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezeteknek \u2013 figyelembe v\xE9ve\
+            \ a (3) bekezd\xE9s a)\u2013e) pontj\xE1ban felsorolt elemeket \u2013\
+            \ biztos\xEDtaniuk kell, hogy a harmadik f\xE9l IKT-szolg\xE1ltat\xF3\
+            \ teljes\xEDtm\xE9ny\xE9nek megb\xEDzhat\xF3s\xE1ga megfelel\u0151 szint\u0171\
+            \ legyen. Adott esetben az eml\xEDtett pontokban felsoroltak k\xF6z\xFC\
+            l egyn\xE9l t\xF6bbet kell felhaszn\xE1lni."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-7
       assessable: false
       depth: 1
       ref_id: Article 7
       description: Conflicts of interest
+      translations:
+        hu:
+          description: "\xD6sszef\xE9rhetetlens\xE9g"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:7.1
       assessable: true
       depth: 2
@@ -572,6 +1026,16 @@ objects:
 
         providers that are to be taken before entering relevant contractual arrangements
         and shall provide for an ongoing monitoring of such conflicts of interest.'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni a harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3k ig\xE9nybev\xE9tel\xE9b\u0151l ered\u0151 t\xE9\
+            nyleges vagy esetleges \xF6sszef\xE9rhetetlens\xE9gek azonos\xEDt\xE1\
+            sa, megel\u0151z\xE9se \xE9s kezel\xE9se c\xE9lj\xE1b\xF3l a relev\xE1\
+            ns szerz\u0151d\xE9ses meg\xE1llapod\xE1sok megk\xF6t\xE9se el\u0151tt\
+            \ meghozand\xF3 megfelel\u0151 int\xE9zked\xE9seket, \xE9s biztos\xED\
+            tani kell az eml\xEDtett \xF6sszef\xE9rhetetlens\xE9gek folyamatos nyomon\
+            \ k\xF6vet\xE9s\xE9t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:7.2
       assessable: true
       depth: 2
@@ -583,11 +1047,22 @@ objects:
 
         conditions, including the financial conditions, for the ICT services are to
         be taken objectively.'
+      translations:
+        hu:
+          description: "Amennyiben a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3\
+            \ IKT-szolg\xE1ltat\xE1sokat csoporton bel\xFCli IKT-szolg\xE1ltat\xF3\
+            k ny\xFAjtj\xE1k, a szab\xE1lyzatban meg kell hat\xE1rozni, hogy az IKT-szolg\xE1\
+            ltat\xE1sok felt\xE9teleire \u2013 t\xF6bbek k\xF6z\xF6tt a p\xE9nz\xFC\
+            gyi felt\xE9telekre \u2013 vonatkoz\xF3 d\xF6nt\xE9seket objekt\xEDv m\xF3\
+            don kell meghozni."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-8
       assessable: false
       depth: 1
       ref_id: Article 8
       description: Contractual clauses
+      translations:
+        hu:
+          description: "Szerz\u0151d\xE9ses rendelkez\xE9sek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.1
       assessable: true
       depth: 2
@@ -600,6 +1075,16 @@ objects:
         Regulation (EU) 2022/2554. The policy shall also include elements regarding
         requirements referred to in Article 1(1), point (a), of Regulation (EU) 2022/2554,
         as well as other relevant Union and national law as appropriate.'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban rendelkezni kell arr\xF3l, hogy a relev\xE1\
+            ns szerz\u0151d\xE9ses meg\xE1llapod\xE1st \xEDr\xE1sba kell foglalni,\
+            \ \xE9s annak tartalmaznia kell az (EU) 2022/2554 rendelet 30. cikk\xE9\
+            nek (2) \xE9s (3) bekezd\xE9s\xE9ben eml\xEDtett valamennyi elemet. A\
+            \ szab\xE1lyzatnak tartalmaznia kell tov\xE1bb\xE1 az (EU) 2022/2554 rendelet\
+            \ 1. cikke (1) bekezd\xE9s\xE9nek a) pontj\xE1ban eml\xEDtett k\xF6vetelm\xE9\
+            nyekkel, valamint adott esetben az egy\xE9b vonatkoz\xF3 uni\xF3s \xE9\
+            s nemzeti jogszab\xE1lyokkal kapcsolatos elemeket is."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2
       assessable: true
       depth: 2
@@ -612,12 +1097,27 @@ objects:
         audits, and to perform tests on ICT. For that purpose, the policy shall require
         that the financial entity uses the following methods, without prejudice to
         the ultimate responsibility of the financial entity:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni, hogy a relev\xE1\
+            ns szerz\u0151d\xE9ses meg\xE1llapod\xE1soknak tartalmazniuk kell a p\xE9\
+            nz\xFCgyi szervezet inform\xE1ci\xF3khoz val\xF3 hozz\xE1f\xE9r\xE9ssel,\
+            \ vizsg\xE1latok \xE9s ellen\u0151rz\xE9sek v\xE9grehajt\xE1s\xE1val,\
+            \ valamint IKT-tesztek elv\xE9gz\xE9s\xE9vel kapcsolatos jog\xE1t. E c\xE9\
+            lb\xF3l \u2013 \xE9s a p\xE9nz\xFCgyi szervezet v\xE9gs\u0151 felel\u0151\
+            ss\xE9g\xE9nek s\xE9relme n\xE9lk\xFCl \u2013 a szab\xE1lyzatban el\u0151\
+            \ kell \xEDrni, hogy a p\xE9nz\xFCgyi szervezetnek alkalmaznia kell a\
+            \ k\xF6vetkez\u0151 m\xF3dszereket:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2.a
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2
       ref_id: 8.2.a
       description: its own internal audit or an audit by an appointed third party;
+      translations:
+        hu:
+          description: "saj\xE1t bels\u0151 ellen\u0151rz\xE9se vagy kijel\xF6lt harmadik\
+            \ f\xE9l \xE1ltal v\xE9gzett ellen\u0151rz\xE9s;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2.b
       assessable: true
       depth: 3
@@ -628,12 +1128,26 @@ objects:
         financial entities or firms that use ICT services of the same ICT third-party
         service provider and that are performed by those contracting financial entities
         or firms or by a third party appointed by them;
+      translations:
+        hu:
+          description: "adott esetben olyan csoportos ellen\u0151rz\xE9sek \xE9s csoportos\
+            \ IKT-tesztel\xE9s, bele\xE9rtve a fenyeget\xE9s alap\xFA behatol\xE1\
+            si tesztel\xE9st is, amelyeket az ugyanazon harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3 \xE1ltal ny\xFAjtott IKT-szolg\xE1ltat\xE1sokat ig\xE9nybe vev\u0151\
+            \ k\xFCl\xF6nb\xF6z\u0151 szerz\u0151d\u0151 p\xE9nz\xFCgyi szervezetek\
+            \ vagy v\xE1llalkoz\xE1sok k\xF6z\xF6sen szerveznek, \xE9s ezek a szerz\u0151\
+            d\u0151 p\xE9nz\xFCgyi szervezetek vagy v\xE1llalkoz\xE1sok, vagy az \xE1\
+            ltaluk kijel\xF6lt harmadik f\xE9l v\xE9geznek el;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2.c
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2
       ref_id: 8.2.c
       description: where appropriate, third-party certifications;
+      translations:
+        hu:
+          description: "adott esetben harmadik f\xE9l \xE1ltali tan\xFAs\xEDt\xE1\
+            s;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.2.d
       assessable: true
       depth: 3
@@ -641,6 +1155,12 @@ objects:
       ref_id: 8.2.d
       description: where appropriate, internal or third-party audit reports made available
         by the ICT third-party service provider.
+      translations:
+        hu:
+          description: "adott esetben a harmadik f\xE9l IKT-szolg\xE1ltat\xF3 \xE1\
+            ltal rendelkez\xE9sre bocs\xE1tott bels\u0151 ellen\u0151rz\xE9si jelent\xE9\
+            sek vagy harmadik f\xE9l \xE1ltal k\xE9sz\xEDtett ellen\u0151rz\xE9si\
+            \ jelent\xE9sek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3
       assessable: true
       depth: 2
@@ -650,6 +1170,14 @@ objects:
         referred to in paragraph 2, point (c), or audit reports referred to in point
         (d) of that paragraph.  The policy shall only permit the use of the methods
         referred to in paragraph 2, points (c) and (d), where the financial entity:'
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezet nem t\xE1maszkodhat hosszabb ideig\
+            \ kiz\xE1r\xF3lag a (2) bekezd\xE9s c) pontj\xE1ban eml\xEDtett tan\xFA\
+            s\xEDt\xE1sra vagy az eml\xEDtett bekezd\xE9s d) pontj\xE1ban eml\xED\
+            tett ellen\u0151rz\xE9si jelent\xE9sekre. A szab\xE1lyzat csak akkor teheti\
+            \ lehet\u0151v\xE9 a (2) bekezd\xE9s c) \xE9s d) pontj\xE1ban eml\xED\
+            tett m\xF3dszerek alkalmaz\xE1s\xE1t, ha a p\xE9nz\xFCgyi szervezet:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.a
       assessable: true
       depth: 3
@@ -657,6 +1185,11 @@ objects:
       ref_id: 8.3.a
       description: is satisfied with the audit plan of the ICT third-party service
         provider for the relevant contractual arrangements;
+      translations:
+        hu:
+          description: "a relev\xE1ns szerz\u0151d\xE9ses meg\xE1llapod\xE1ssal \xF6\
+            sszef\xFCgg\xE9sben megfelel\u0151nek tartja a harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3 ellen\u0151rz\xE9si terv\xE9t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.b
       assessable: true
       depth: 3
@@ -665,6 +1198,13 @@ objects:
       description: ensures that the scope of the certifications or audit reports cover
         the systems and key controls identified by it and ensures compliance with
         relevant regulatory requirements;
+      translations:
+        hu:
+          description: "biztos\xEDtja, hogy a tan\xFAs\xEDtv\xE1nyok vagy az ellen\u0151\
+            rz\xE9si jelent\xE9sek hat\xE1lya kiterjedjen az \xE1ltala azonos\xED\
+            tott rendszerekre \xE9s kulcsfontoss\xE1g\xFA kontrollokra, \xE9s biztos\xED\
+            tja a relev\xE1ns szab\xE1lyoz\xE1si k\xF6vetelm\xE9nyeknek val\xF3 megfelel\xE9\
+            st;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.c
       assessable: true
       depth: 3
@@ -673,6 +1213,12 @@ objects:
       description: thoroughly assesses the content of the certifications or audit
         reports on an ongoing basis and verifies that the reports or certifications
         are not obsolete;
+      translations:
+        hu:
+          description: "folyamatosan elv\xE9gzi a tan\xFAs\xEDtv\xE1nyok vagy ellen\u0151\
+            rz\xE9si jelent\xE9sek tartalm\xE1nak r\xE9szletes \xE9rt\xE9kel\xE9s\xE9\
+            t, \xE9s ellen\u0151rzi, hogy a jelent\xE9sek vagy tan\xFAs\xEDtv\xE1\
+            nyok nem avultak-e el;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.d
       assessable: true
       depth: 3
@@ -680,12 +1226,22 @@ objects:
       ref_id: 8.3.d
       description: ensures that key systems and controls are covered in future versions
         of the certification or audit report;
+      translations:
+        hu:
+          description: "biztos\xEDtja, hogy a tan\xFAs\xEDtv\xE1nyok vagy az ellen\u0151\
+            rz\xE9si jelent\xE9sek k\xE9s\u0151bbi v\xE1ltozatai kiterjedjenek a kulcsfontoss\xE1\
+            g\xFA rendszerekre \xE9s kontrollokra;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.e
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3
       ref_id: 8.3.e
       description: is satisfied with the aptitude of the certifying or auditing party;
+      translations:
+        hu:
+          description: "meggy\u0151z\u0151dik arr\xF3l, hogy a tan\xFAs\xEDt\xE1st\
+            \ vagy az ellen\u0151rz\xE9st v\xE9gz\u0151 f\xE9l alkalmas a feladat\
+            \ elv\xE9gz\xE9s\xE9re;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.f
       assessable: true
       depth: 3
@@ -694,6 +1250,14 @@ objects:
       description: is satisfied that the certifications are issued, and the audits
         are performed against widely recognised relevant professional standards and
         include a test of the operational effectiveness of the key controls in place;
+      translations:
+        hu:
+          description: "meggy\u0151z\u0151dik arr\xF3l, hogy a tan\xFAs\xEDtv\xE1\
+            nyok kibocs\xE1t\xE1sa \xE9s az ellen\u0151rz\xE9sek elv\xE9gz\xE9se sz\xE9\
+            les k\xF6rben elismert relev\xE1ns szakmai norm\xE1k alapj\xE1n t\xF6\
+            rt\xE9nik, \xE9s r\xE9sz\xE9t k\xE9pezi a megl\xE9v\u0151 kulcsfontoss\xE1\
+            g\xFA kontrollok m\u0171k\xF6d\xE9si hat\xE9konys\xE1g\xE1nak vizsg\xE1\
+            lata;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.g
       assessable: true
       depth: 3
@@ -703,6 +1267,13 @@ objects:
         reasonable and legitimate from a risk management perspective, modifications
         of the scope of the certifications or audit reports to other relevant systems
         and controls;
+      translations:
+        hu:
+          description: "szerz\u0151d\xE9sben foglalt joga, hogy kock\xE1zatkezel\xE9\
+            si szempontb\xF3l \xE9szszer\u0171 \xE9s jogszer\u0171 gyakoris\xE1ggal\
+            \ k\xE9rje a tan\xFAs\xEDtv\xE1nyok vagy ellen\u0151rz\xE9si jelent\xE9\
+            sek hat\xE1ly\xE1nak m\xE1s relev\xE1ns rendszerekre \xE9s kontrollokra\
+            \ val\xF3 kiterjeszt\xE9s\xE9t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.3.h
       assessable: true
       depth: 3
@@ -711,6 +1282,13 @@ objects:
       description: has the contractual right to perform individual and pooled audits
         at its discretion with regard to the contractual arrangements and execute
         those rights in line with the agreed frequency.
+      translations:
+        hu:
+          description: "szerz\u0151d\xE9sben foglalt joga, hogy saj\xE1t bel\xE1t\xE1\
+            sa szerint egyedi \xE9s csoportos ellen\u0151rz\xE9seket v\xE9gezzen a\
+            \ szerz\u0151d\xE9ses meg\xE1llapod\xE1sok tekintet\xE9ben, \xE9s ezeket\
+            \ a jogokat a meg\xE1llapod\xE1sban r\xF6gz\xEDtett gyakoris\xE1ggal hajtsa\
+            \ v\xE9gre."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:8.4
       assessable: true
       depth: 2
@@ -719,11 +1297,23 @@ objects:
       description: The policy shall ensure that material changes to the contractual
         agreement are to be formalised in a written document which is dated and signed
         by all parties and shall specify the renewal process for the contractual arrangements.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban rendelkezni kell arr\xF3l, hogy a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1s l\xE9nyeges m\xF3dos\xEDt\xE1sait valamennyi\
+            \ f\xE9l \xE1ltal al\xE1\xEDrt \xE9s keltezett \xEDr\xE1sos dokumentumban\
+            \ formaliz\xE1lj\xE1k, \xE9s meg kell hat\xE1rozni a szerz\u0151d\xE9\
+            ses meg\xE1llapod\xE1sok meghosszabb\xEDt\xE1s\xE1nak elj\xE1r\xE1s\xE1\
+            t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-9
       assessable: false
       depth: 1
       ref_id: Article 9
       description: Monitoring of the contractual arrangements
+      translations:
+        hu:
+          description: "A szerz\u0151d\xE9ses meg\xE1llapod\xE1sok nyomon k\xF6vet\xE9\
+            se"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.1
       assessable: true
       depth: 2
@@ -738,6 +1328,23 @@ objects:
         \ policies and procedures. The policy shall also specify measures that apply\
         \ when service level agreements are not met, including contractual penalties\
         \ where appropriate."
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban el\u0151 kell \xEDrni, hogy a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1sokban meg kell hat\xE1rozni a harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3k teljes\xEDtm\xE9ny\xE9nek folyamatos nyomon k\xF6\
+            vet\xE9s\xE9re szolg\xE1l\xF3 int\xE9zked\xE9seket \xE9s f\u0151 mutat\xF3\
+            kat, t\xF6bbek k\xF6z\xF6tt azokat az int\xE9zked\xE9seket, amelyek az\
+            \ adatok \xE9s inform\xE1ci\xF3k bizalmas kezel\xE9s\xE9re, rendelkez\xE9\
+            sre \xE1ll\xE1s\xE1ra, integrit\xE1s\xE1ra \xE9s hiteless\xE9g\xE9re vonatkoz\xF3\
+            \ k\xF6vetelm\xE9nyeknek val\xF3 megfelel\xE9s, valamint a harmadik f\xE9\
+            l IKT-szolg\xE1ltat\xF3k \xE1ltali, a p\xE9nz\xFCgyi szervezet vonatkoz\xF3\
+            \ szab\xE1lyzatainak \xE9s elj\xE1r\xE1sainak val\xF3 megfelel\xE9s nyomon\
+            \ k\xF6vet\xE9s\xE9re ir\xE1nyulnak. A szab\xE1lyzatban meg kell hat\xE1\
+            rozni azokat az int\xE9zked\xE9seket is \u2013 bele\xE9rtve adott esetben\
+            \ a szerz\u0151d\xE9ses szankci\xF3kat \u2013, amelyek akkor alkalmazand\xF3\
+            k, ha a szolg\xE1ltat\xE1si szintre vonatkoz\xF3 meg\xE1llapod\xE1sokat\
+            \ nem tartj\xE1k be."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2
       assessable: true
       depth: 2
@@ -749,6 +1356,17 @@ objects:
         \ and quality standards in line with the contractual arrangement and the financial\
         \ entity\u2019s own policies. The policy shall, in particular, ensure the\
         \ following:"
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban rendelkezni kell arr\xF3l, hogy a p\xE9\
+            nz\xFCgyi szervezetnek milyen m\xF3don kell \xE9rt\xE9kelnie azt, hogy\
+            \ a kritikus vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1\
+            sok biztos\xEDt\xE1s\xE1hoz ig\xE9nybe vett harmadik f\xE9l IKT-szolg\xE1\
+            ltat\xF3k betartj\xE1k-e a szerz\u0151d\xE9ses meg\xE1llapod\xE1ssal \xE9\
+            s a p\xE9nz\xFCgyi szervezet saj\xE1t szab\xE1lyzat\xE1val \xF6sszhangban\
+            \ lev\u0151 megfelel\u0151 teljes\xEDtm\xE9ny- \xE9s min\u0151s\xE9gi\
+            \ el\u0151\xEDr\xE1sokat. A szab\xE1lyzatban rendelkezni kell mindenekel\u0151\
+            tt arr\xF3l, hogy:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2.a
       assessable: true
       depth: 3
@@ -760,6 +1378,16 @@ objects:
         ICT security and reports
 
         on business continuity measures and testing;'
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k tev\xE9kenys\xE9\
+            g\xFCkkel \xE9s szolg\xE1ltat\xE1saikkal \xF6sszef\xFCgg\xE9sben megfelel\u0151\
+            \ jelent\xE9seket \u2013 t\xF6bbek k\xF6z\xF6tt id\u0151szakos jelent\xE9\
+            seket, esem\xE9nyjelent\xE9seket, szolg\xE1ltat\xE1sny\xFAjt\xE1si jelent\xE9\
+            seket, az IKT-biztons\xE1gr\xF3l sz\xF3l\xF3 jelent\xE9seket, valamint\
+            \ az \xFCzletmenet-folytonoss\xE1gi int\xE9zked\xE9sekr\u0151l \xE9s tesztel\xE9\
+            sr\u0151l sz\xF3l\xF3 jelent\xE9seket \u2013 ny\xFAjtsanak be a p\xE9\
+            nz\xFCgyi szervezetnek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2.b
       assessable: true
       depth: 3
@@ -769,6 +1397,13 @@ objects:
         \ with key performance indicators, key control indicators, audits, self-certifications\
         \ and independent reviews in line with the financial entity\u2019s ICT risk\
         \ management\nframework;"
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k teljes\xEDtm\xE9\
+            ny\xE9t f\u0151 teljes\xEDtm\xE9nymutat\xF3k, f\u0151 kontrollmutat\xF3\
+            k, ellen\u0151rz\xE9sek, \xF6ntan\xFAs\xEDt\xE1sok \xE9s f\xFCggetlen\
+            \ fel\xFClvizsg\xE1latok r\xE9v\xE9n \xE9rt\xE9kelj\xE9k a p\xE9nz\xFC\
+            gyi szervezet IKT-kock\xE1zatkezel\xE9si keretrendszer\xE9vel \xF6sszhangban;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2.c
       assessable: true
       depth: 3
@@ -776,6 +1411,11 @@ objects:
       ref_id: 9.2.c
       description: that the financial entity receives other relevant information from
         the ICT third-party service providers;
+      translations:
+        hu:
+          description: "a harmadik f\xE9l IKT-szolg\xE1ltat\xF3k tov\xE1bb\xEDts\xE1\
+            k a p\xE9nz\xFCgyi szervezetnek az egy\xE9b relev\xE1ns inform\xE1ci\xF3\
+            kat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2.d
       assessable: true
       depth: 3
@@ -783,6 +1423,12 @@ objects:
       ref_id: 9.2.d
       description: that the financial entity is notified, where appropriate, of ICT-related
         incidents and operational or security payment-related incidents;
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet adott esetben \xE9rtes\xEDt\xE9\
+            st kapjon az IKT-vonatkoz\xE1s\xFA esem\xE9nyekr\u0151l, valamint a p\xE9\
+            nzforgalmi vonatkoz\xE1s\xFA m\u0171k\xF6d\xE9si zavarokr\xF3l vagy biztons\xE1\
+            gi esem\xE9nyekr\u0151l;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.2.e
       assessable: true
       depth: 3
@@ -790,6 +1436,11 @@ objects:
       ref_id: 9.2.e
       description: that an independent review and audits verifying compliance with
         legal and regulatory requirements and policies are performed
+      translations:
+        hu:
+          description: "sor ker\xFClj\xF6n a jogi \xE9s szab\xE1lyoz\xE1si k\xF6vetelm\xE9\
+            nyeknek \xE9s el\u0151\xEDr\xE1soknak val\xF3 megfelel\xE9st ellen\u0151\
+            rz\u0151 f\xFCggetlen fel\xFClvizsg\xE1latra \xE9s ellen\u0151rz\xE9sekre."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.3
       assessable: true
       depth: 2
@@ -798,6 +1449,13 @@ objects:
       description: "The policy shall specify that the assessment referred to in paragraph\
         \ 2 is to be documented and its results to be used to update the financial\
         \ entity\u2019s risk assessment referred to in Article 6."
+      translations:
+        hu:
+          description: "A szab\xE1lyzatban meg kell hat\xE1rozni, hogy a (2) bekezd\xE9\
+            sben eml\xEDtett \xE9rt\xE9kel\xE9st dokument\xE1lni kell, \xE9s annak\
+            \ eredm\xE9nyeit fel kell haszn\xE1lni a p\xE9nz\xFCgyi szervezet 6. cikk\
+            \ szerinti kock\xE1zat\xE9rt\xE9kel\xE9s\xE9nek aktualiz\xE1l\xE1s\xE1\
+            hoz."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:9.4
       assessable: true
       depth: 2
@@ -812,11 +1470,31 @@ objects:
         measures is to be monitored in order to ensure that they are effectively complied
         with within a defined timeframe, taking into account the materiality of the
         shortcomings.
+      translations:
+        hu:
+          description: "A szab\xE1lyzatba bele kell foglalni azokat a megfelel\u0151\
+            \ int\xE9zked\xE9seket, amelyeket a p\xE9nz\xFCgyi szervezetnek abban\
+            \ az esetben kell hoznia, ha a kritikus vagy fontos funkci\xF3kat t\xE1\
+            mogat\xF3 IKT-szolg\xE1ltat\xE1sok ny\xFAjt\xE1s\xE1val, illetve a szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1soknak vagy jogi k\xF6vetelm\xE9nyeknek val\xF3\
+            \ megfelel\xE9ssel kapcsolatban a harmadik f\xE9l IKT-szolg\xE1ltat\xF3\
+            kn\xE1l hi\xE1nyoss\xE1gokat t\xE1r fel, ide\xE9rtve az IKT-vonatkoz\xE1\
+            s\xFA esem\xE9nyeket \xE9s a p\xE9nzforgalmi vonatkoz\xE1s\xFA m\u0171\
+            k\xF6d\xE9si zavarokat vagy biztons\xE1gi esem\xE9nyeket is. Meg kell\
+            \ hat\xE1rozni tov\xE1bb\xE1 az eml\xEDtett int\xE9zked\xE9sek nyomon\
+            \ k\xF6vet\xE9s\xE9nek m\xF3dj\xE1t, biztos\xEDtva, hogy azokat \u2013\
+            \ figyelembe v\xE9ve a hi\xE1nyoss\xE1gok l\xE9nyegess\xE9g\xE9t \u2013\
+            \ meghat\xE1rozott hat\xE1rid\u0151n bel\xFCl eredm\xE9nyesen v\xE9grehajts\xE1\
+            k."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-10
       assessable: false
       depth: 1
       ref_id: Article 10
       description: Exit from and termination of the contractual arrangements
+      translations:
+        hu:
+          description: "A szerz\u0151d\xE9ses meg\xE1llapod\xE1sb\xF3l val\xF3 kil\xE9\
+            p\xE9s \xE9s a meg\xE1llapod\xE1s megsz\xFCntet\xE9se"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node101
       assessable: true
       depth: 2
@@ -828,24 +1506,44 @@ objects:
         plan. When
 
         establishing the exit plan, the following shall be taken into account:'
+      translations:
+        hu:
+          description: "A szab\xE1lyzatba bele kell foglalni az egyes szerz\u0151\
+            d\xE9ses meg\xE1llapod\xE1sokra vonatkoz\xF3 dokument\xE1lt kil\xE9p\xE9\
+            si tervre, valamint a dokument\xE1lt kil\xE9p\xE9si terv rendszeres fel\xFC\
+            lvizsg\xE1lat\xE1ra \xE9s tesztel\xE9s\xE9re vonatkoz\xF3 k\xF6vetelm\xE9\
+            nyeket. A kil\xE9p\xE9si terv kidolgoz\xE1sakor a k\xF6vetkez\u0151ket\
+            \ kell figyelembe venni:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:10.a
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node101
       ref_id: 10.a
       description: unforeseen and persistent service interruptions;
+      translations:
+        hu:
+          description: "a szolg\xE1ltat\xE1sny\xFAjt\xE1s el\u0151re nem l\xE1that\xF3\
+            \ \xE9s tart\xF3s zavara;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:10.b
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node101
       ref_id: 10.b
       description: inappropriate or failed service delivery;
+      translations:
+        hu:
+          description: "nem megfelel\u0151 vagy sikertelen szolg\xE1ltat\xE1sny\xFA\
+            jt\xE1s;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:10.c
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node101
       ref_id: 10.c
       description: the unexpected termination of the contractual arrangement.
+      translations:
+        hu:
+          description: "a szerz\u0151d\xE9ses meg\xE1llapod\xE1s v\xE1ratlan megsz\xFC\
+            ntet\xE9se."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node105
       assessable: true
       depth: 2
@@ -854,14 +1552,30 @@ objects:
         scenarios and reasonable assumptions and shall have a planned implementation
         schedule compatible with the exit and termination terms established in the
         contractual arrangements.
+      translations:
+        hu:
+          description: "A kil\xE9p\xE9si tervnek re\xE1lisnak, megval\xF3s\xEDthat\xF3\
+            nak kell lennie, megalapozott forgat\xF3k\xF6nyveken \xE9s \xE9szszer\u0171\
+            \ felt\xE9telez\xE9seken kell alapulnia, \xE9s olyan tervezett v\xE9grehajt\xE1\
+            si \xFCtemtervvel kell rendelkeznie, amely \xF6sszeegyeztethet\u0151 a\
+            \ szerz\u0151d\xE9ses meg\xE1llapod\xE1sokban meghat\xE1rozott kil\xE9\
+            p\xE9si \xE9s megsz\xFCntet\xE9si felt\xE9telekkel."
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-11
       assessable: false
       depth: 1
       ref_id: Article 11
       description: Entry into force
+      translations:
+        hu:
+          description: "Hat\xE1lybal\xE9p\xE9s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:node107
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ictservices-supporting:article-11
       description: This Regulation shall enter into force on the twentieth day following
         its publication in the Official Journal of the European Union.
+      translations:
+        hu:
+          description: "Ez a rendelet az Eur\xF3pai Uni\xF3 Hivatalos Lapj\xE1ban\
+            \ val\xF3 kihirdet\xE9s\xE9t k\xF6vet\u0151 huszadik napon l\xE9p hat\xE1\
+            lyba."

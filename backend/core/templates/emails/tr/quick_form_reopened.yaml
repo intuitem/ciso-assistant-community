@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${response_name}' hızlı formu yeniden açıldı"
+body: |
+  Merhaba,
+
+  Aşağıdaki hızlı form yanıtı, değişiklik yapmanız için size geri gönderildi:
+
+  - Yanıt: ${response_name}
+  - Form: ${quick_form_name}
+  - Gözden geçirenin notu: ${observation}
+
+  Yanıtlarınızı güncellemek için lütfen CISO Assistant'ta oturum açın: [Formu aç](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Teşekkür ederiz.

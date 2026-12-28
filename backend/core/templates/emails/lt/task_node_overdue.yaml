@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Pavėluotų užduočių: ${task_count}"
+body: |
+  Sveiki,
+
+  Šių užduočių terminas praleistas, jos dar neįvykdytos:
+
+  ${task_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad užbaigtumėte arba atnaujintumėte šias užduotis: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

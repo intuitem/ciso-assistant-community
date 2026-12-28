@@ -7,7 +7,7 @@ description: Annexes to the REGULATION (EU) 2024/2847 OF THE EUROPEAN PARLIAMENT
   with digital elements and amending Regulations (EU) No 168/2013 and (EU) No 2019/1020
   and Directive (EU) 2020/1828 (Cyber Resilience Act)
 copyright: European Union law
-version: 4
+version: 5
 publication_date: 2024-06-25
 provider: EU
 packager: intuitem
@@ -19,6 +19,13 @@ translations:
 
       Herkunft: Die Anforderungstexte und Überschriften wurden aus der amtlichen deutschen Sprachfassung in der konsolidierten EUR-Lex-Fassung 02024R2847-20241120 übernommen. Automatisierte Zuordnung und Prüfung durch den KI-Assistenten; keine maschinelle Übersetzung des Rechtstexts. Die Bibliotheksmetadaten wurden mit KI-Unterstützung formuliert. Maßgeblich sind die im Amtsblatt veröffentlichten Fassungen. Quelle: https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024R2847-20241120
     copyright: Recht der Europäischen Union
+  hu:
+    name: Kiberrezilienciáról szóló rendelet – mellékletek (CRA)
+    description: A digitális elemeket tartalmazó termékekre vonatkozó horizontális kiberbiztonsági követelményekről,
+      valamint a 168/2013/EU és az (EU) 2019/1020 rendelet, és az (EU) 2020/1828 irányelv módosításáról
+      (a kiberrezilienciáról szóló rendelet) szóló, 2024. október 23-i (EU) 2024/2847 európai parlamenti
+      és tanácsi rendelet mellékletei.
+    copyright: Az Európai Unió joga
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cra-resolution-annexes
@@ -39,6 +46,9 @@ objects:
         de:
           name: ANHANG I
           description: GRUNDLEGENDE CYBERSECURITYANFORDERUNGEN
+        hu:
+          name: I. MELLÉKLET
+          description: ALAPVETŐ KIBERBIZTONSÁGI KÖVETELMÉNYEK
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1
       assessable: false
       depth: 2
@@ -52,6 +62,9 @@ objects:
           name: Teil I
           description: Cybersicherheitsanforderungen in Bezug auf die Eigenschaften von Produkten mit digitalen
             Elementen
+        hu:
+          name: I. rész
+          description: A digitális elemeket tartalmazó termékek jellemzőire vonatkozó kiberbiztonsági követelmények
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.1
       assessable: true
       depth: 3
@@ -63,6 +76,9 @@ objects:
         de:
           description: Produkte mit digitalen Elementen werden so konzipiert, entwickelt und hergestellt, dass
             sie angesichts der Risiken ein angemessenes Cybersicherheitsniveau gewährleisten.
+        hu:
+          description: A digitális elemeket tartalmazó termékeket úgy kell megtervezni, fejleszteni és gyártani,
+            hogy a kockázatok alapján megfelelő szintű kiberbiztonságot biztosítsanak.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2
       assessable: false
       depth: 3
@@ -74,6 +90,9 @@ objects:
         de:
           description: Auf der Grundlage der Bewertung der Cybersicherheitsrisiken gemäß Artikel 13 Absatz 2
             müssen Produkte mit digitalen Elementen, soweit zutreffend,
+        hu:
+          description: 'A 13. cikk (2) bekezdésében említett kiberbiztonsági kockázatértékelés alapján és adott
+            esetben a digitális elemeket tartalmazó termékeknek a következő feltételeknek kell megfelelniük:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.a
       assessable: true
       depth: 4
@@ -83,6 +102,8 @@ objects:
       translations:
         de:
           description: ohne bekannte ausnutzbare Schwachstellen auf dem Markt bereitgestellt werden,
+        hu:
+          description: azokat ismert, kihasználható sérülékenységek nélkül kell forgalmazni;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.b
       assessable: true
       depth: 4
@@ -98,6 +119,11 @@ objects:
             zwischen dem Hersteller und dem gewerblichen Nutzer in Bezug auf ein maßgeschneidertes Produkt mit
             digitalen Elementen nichts anderes vereinbart wurde, und die Möglichkeit bieten, das Produkt in
             seinen ursprünglichen Zustand zurückzusetzen,
+        hu:
+          description: azokat biztonságos alapértelmezett konfigurációval kell forgalmazni – kivéve, ha egy
+            digitális elemeket tartalmazó, testre szabott termékkel kapcsolatban a gyártó és az üzleti felhasználó
+            között ettől eltérő megállapodás születik –, beleértve a termék eredeti állapotba való visszaállításának
+            lehetőségét is;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.c
       assessable: true
       depth: 4
@@ -115,6 +141,12 @@ objects:
             innerhalb eines angemessenen Zeitrahmens installiert werden sowie über einen klaren und benutzerfreundlichen
             Opt-out-Mechanismus verfügen, bei dem die Nutzer über verfügbare Aktualisierungen informiert werden
             und sie vorübergehend verschieben können;
+        hu:
+          description: biztosítaniuk kell, hogy a sérülékenységeket biztonsági frissítések révén kezelni lehessen,
+            beleértve adott esetben az alapértelmezett beállításként lehetővé tett, megfelelő időkereten belül
+            telepített automatikus biztonsági frissítéseket, egyértelmű és könnyen használható kívülmaradási
+            mechanizmussal, a rendelkezésre álló frissítésekről a felhasználóknak küldött értesítések révén,
+            és amelyek telepítését a felhasználó ideiglenesen elhalaszthatja;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.d
       assessable: true
       depth: 4
@@ -128,6 +160,10 @@ objects:
           description: durch geeignete Kontrollmechanismen Schutz vor unbefugtem Zugriff bieten, darunter u.
             a. zumindest Authentifizierungs-, Identitäts- oder Zugangsverwaltungssysteme, und einen möglicherweise
             unbefugten Zugriff melden,
+        hu:
+          description: megfelelő ellenőrzési mechanizmusok – többek között hitelesítési, személyazonosság-kezelési
+            vagy hozzáférés-kezelési rendszerek – révén biztosítaniuk kell a jogosulatlan hozzáféréssel szembeni
+            védelmet, és jelenteniük kell az esetleges jogosulatlan hozzáférést;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.e
       assessable: true
       depth: 4
@@ -143,6 +179,10 @@ objects:
             oder sonstiger Daten schützen, z. B. durch Verschlüsselung relevanter Daten, die gespeichert sind
             oder gerade verwendet oder übermittelt werden, durch modernste Mechanismen und durch den Einsatz
             anderer technischer Mittel,
+        hu:
+          description: védeniük kell a tárolt, továbbított vagy más módon feldolgozott személyes vagy egyéb
+            adatok titkosságát, így például a releváns inaktív vagy továbbítás alatt álló adatok legkorszerűbb
+            mechanizmusok révén történő titkosításával, és egyéb technikai eszközök használatával;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.f
       assessable: true
       depth: 4
@@ -156,6 +196,10 @@ objects:
           description: die Integrität gespeicherter, übermittelter oder anderweitig verarbeiteter Daten, ob
             personenbezogener oder sonstiger Daten, Befehle, Programme und Konfigurationen vor einer vom Nutzer
             nicht genehmigten Manipulation oder Veränderung schützen und deren Beschädigung melden,
+        hu:
+          description: védeniük kell a tárolt, továbbított vagy más módon feldolgozott személyes vagy egyéb
+            adatok, parancsok, programok és konfigurációk integritását a felhasználó által nem engedélyezett
+            bármely manipulációval vagy módosítással szemben, és jelenteniük kell a sérülésekről;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.g
       assessable: true
       depth: 4
@@ -168,6 +212,10 @@ objects:
           description: die Verarbeitung personenbezogener oder sonstiger Daten auf solche, die angemessen und
             von Bedeutung sind, und auf das für die Zweckbestimmung des Produkts mit digitalen Elementen erforderliche
             Maß beschränken („Datenminimierung“),
+        hu:
+          description: kizárólag olyan személyes vagy egyéb adatokat dolgozhatnak fel, amelyek megfelelőek,
+            relevánsak és a digitális elemeket tartalmazó termék rendeltetése szempontjából szükséges mértékre
+            korlátozódnak („adattakarékosság”);
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.h
       assessable: true
       depth: 4
@@ -181,6 +229,10 @@ objects:
           description: die Verfügbarkeit wesentlicher und grundlegender Funktionen, auch nach einem Sicherheitsvorfall,
             einschließlich über Abwehr- und Eindämmungsmaßnahmen gegen Überlastungsangriffe auf Server (Denial-of-Service-Angriffe),
             sicherstellen,
+        hu:
+          description: védeniük kell az alapvető és alapszintű funkciók rendelkezésre állását, incidenst követően
+            is, beleértve a szolgáltatásmegtagadási támadásokkal szembeni ellenállóképességet biztosító és az
+            azok mérséklésére szolgáló intézkedéseket;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.i
       assessable: true
       depth: 4
@@ -192,6 +244,10 @@ objects:
         de:
           description: die negativen Auswirkungen von den Produkten selbst oder von vernetzten Geräten auf die
             Verfügbarkeit der von anderen Geräten oder Netzen bereitgestellten Dienste minimieren,
+        hu:
+          description: minimálisra kell csökkenteniük a maguk a termékek vagy a csatlakoztatott eszközök által
+            az egyéb eszközök vagy hálózatok által nyújtott szolgáltatások elérhetőségére gyakorolt negatív
+            hatást;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.j
       assessable: true
       depth: 4
@@ -203,6 +259,9 @@ objects:
         de:
           description: so konzipiert, entwickelt und hergestellt werden, dass sie — auch bei externen Schnittstellen
             — möglichst geringe Angriffsflächen bieten,
+        hu:
+          description: azokat úgy kell megtervezni, fejleszteni és gyártani, hogy minél kisebb legyen a támadási
+            felület, beleértve a külső interfészeket is;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.k
       assessable: true
       depth: 4
@@ -214,6 +273,9 @@ objects:
         de:
           description: so konzipiert, entwickelt und hergestellt werden, dass die Auswirkungen eines Sicherheitsvorfalls
             durch geeignete Mechanismen und Techniken zur Minderung der möglichen Ausnutzung verringert werden,
+        hu:
+          description: azokat úgy kell megtervezni, fejleszteni és gyártani, hogy a sérülékenységek kihasználhatóságát
+            mérséklő megfelelő mechanizmusok és technikák alkalmazásával csökkentsék az incidensek hatását;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.l
       assessable: true
       depth: 4
@@ -227,6 +289,10 @@ objects:
           description: sicherheitsbezogene Informationen durch Aufzeichnung und/oder Überwachung einschlägiger
             interner Vorgänge wie Zugang zu Daten, Diensten oder Funktionen und Änderungen daran bereitstellen
             und den Nutzern einen Opt-out-Mechanismus zur Verfügung stellen,
+        hu:
+          description: biztonsággal kapcsolatos információkat kell szolgáltatniuk a releváns belső tevékenységek
+            rögzítése és nyomon követése révén, beleértve az adatokhoz, szolgáltatásokhoz vagy funkciókhoz való
+            hozzáférést vagy azok módosítását, a felhasználó számára kínált elutasítási mechanizmussal;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.m
       assessable: true
       depth: 4
@@ -240,6 +306,10 @@ objects:
           description: den Nutzern die Möglichkeit bieten, alle Daten und Einstellungen dauerhaft sicher und
             einfach zu löschen, und, wenn diese Daten auf andere Produkte oder Systeme übertragen werden können,
             sicherstellen, dass dies auf sichere Weise geschieht.
+        hu:
+          description: tegyék lehetővé a felhasználók számára, hogy bármikor biztonságosan és könnyen eltávolítsák
+            az összes adatot és beállítást, és amennyiben az ilyen adatok továbbíthatók más termékekbe vagy
+            rendszerekbe, biztosítsák, hogy ez biztonságos módon elvégezhető legyen.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2
       assessable: false
       depth: 2
@@ -251,6 +321,9 @@ objects:
         de:
           name: Teil II
           description: Anforderungen an die Behandlung von Schwachstellen
+        hu:
+          name: II. rész
+          description: A sérülékenységek kezelésére vonatkozó követelmények
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node20
       assessable: false
       depth: 3
@@ -259,6 +332,8 @@ objects:
       translations:
         de:
           description: Die Hersteller von Produkten mit digitalen Elementen müssen
+        hu:
+          description: 'A digitális elemeket tartalmazó termékek gyártóinak a következő feltételeknek kell megfelelniük:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.1
       assessable: true
       depth: 4
@@ -273,6 +348,10 @@ objects:
           description: Schwachstellen und Komponenten der Produkte mit digitalen Elementen ermitteln und dokumentieren,
             u. a. durch Erstellung einer Software-Stückliste in einem gängigen maschinenlesbaren Format, aus
             der zumindest die obersten Abhängigkeiten der Produkte hervorgehen;
+        hu:
+          description: azonosítaniuk és dokumentálniuk kell a digitális elemeket tartalmazó termékben található
+            sérülékenységeket és alkotóelemeket, többek között egy általánosan használt és géppel olvasható
+            formátumú szoftveranyagjegyzék elkészítésével, amely kiterjed legalább a termék felső szintű függőségeire;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.2
       assessable: true
       depth: 4
@@ -288,6 +367,11 @@ objects:
             unverzüglich Schwachstellen behandeln und beheben, unter anderem durch Bereitstellung von Sicherheitsaktualisierungen;
             soweit technisch machbar, müssen neue Sicherheitsaktualisierungen getrennt von den Funktionsaktualisierungen
             bereitgestellt werden;
+        hu:
+          description: a digitális elemeket tartalmazó termékekre jelentett kockázatokkal kapcsolatban haladéktalanul
+            kezelniük és orvosolniuk kell a sérülékenységeket, többek között biztonsági frissítések biztosításával;
+            amennyiben műszakilag megvalósítható, az új biztonsági frissítéseket a funkcionalitási frissítésektől
+            elkülönítve kell biztosítani;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.3
       assessable: true
       depth: 4
@@ -299,6 +383,9 @@ objects:
         de:
           description: die Sicherheit des Produkts mit digitalen Elementen regelmäßig und wirksam testen und
             überprüfen;
+        hu:
+          description: el kell végezniük a digitális elemeket tartalmazó termék biztonságának hatékony és rendszeres
+            tesztelését és felülvizsgálatát;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.4
       assessable: true
       depth: 4
@@ -324,6 +411,16 @@ objects:
             auf die Sicherheit überwiegen, können sie die Veröffentlichung von Informationen über eine behobene
             Schwachstelle so lange aufschieben, bis den Nutzern die Möglichkeit gegeben wurde, den entsprechenden
             Patch anzuwenden;
+        hu:
+          description: a biztonsági frissítés rendelkezésre bocsátását követően meg kell osztaniuk és nyilvánosan
+            közzé kell tenniük a kijavított sérülékenységekre vonatkozó információkat, beleértve a sérülékenységek
+            leírását, azokat az információkat, amelyek lehetővé teszik a felhasználók számára az érintett digitális
+            elemeket tartalmazó termék azonosítását, a sérülékenységek hatásait és súlyosságát, valamint azokat
+            a közérthető és elérhető információkat, amelyek segítenek a felhasználónak orvosolni a sérülékenységeket;
+            kellően indokolt esetekben, amennyiben a gyártók úgy ítélik meg, hogy a közzététel biztonsági kockázatai
+            meghaladják a biztonsági előnyöket, elhalaszthatják a kijavított sérülékenységre vonatkozó információk
+            nyilvánosságra hozatalát mindaddig, amíg a felhasználók lehetőséget nem kaptak a vonatkozó hibajavító
+            csomag telepítésére;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.5
       assessable: true
       depth: 4
@@ -334,6 +431,8 @@ objects:
       translations:
         de:
           description: eine Strategie für die koordinierte Offenlegung von Schwachstellen aufstellen und umsetzen;
+        hu:
+          description: az összehangolt sérülékenység-feltárásra vonatkozó politikát kell bevezetniük és végrehajtaniuk;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.6
       assessable: true
       depth: 4
@@ -349,6 +448,11 @@ objects:
             in ihrem Produkt mit digitalen Elementen und darin enthaltenen Komponenten Dritter zu erleichtern,
             und dazu u. a. eine Kontaktadresse für die Meldung der in dem Produkt mit digitalen Elementen entdeckten
             Schwachstellen angeben;
+        hu:
+          description: intézkedéseket kell hozniuk annak érdekében, hogy megkönnyítsék a digitális elemeket
+            tartalmazó termékükben, valamint a termékben található, harmadik féltől származó alkotóelemekben
+            lévő potenciális sérülékenységekre vonatkozó információk megosztását, többek között olyan elérhetőség
+            megadásával, ahol a digitális elemeket tartalmazó termékben felfedezett sérülékenységek bejelenthetők;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.7
       assessable: true
       depth: 4
@@ -363,6 +467,10 @@ objects:
           description: Mechanismen für die sichere Verbreitung von Aktualisierungen für Produkte mit digitalen
             Elementen bereitstellen, damit Schwachstellen rechtzeitig und im Falle von Sicherheitsaktualisierungen
             gegebenenfalls automatisch behoben oder eingedämmt werden;
+        hu:
+          description: a digitális elemeket tartalmazó termékekre vonatkozó frissítések biztonságos terjesztésére
+            szolgáló mechanizmusokat kell rendelkezésre bocsátaniuk a sérülékenységek időben – és biztonsági
+            frissítések esetében automatikusan – történő javítása vagy csökkentése érdekében;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.2.8
       assessable: true
       depth: 4
@@ -379,6 +487,12 @@ objects:
             in Bezug auf ein maßgeschneidertes Produkt mit digitalen Elementen nichts anderes vereinbart wurde
             — kostenlos verbreitet werden, zusammen mit Hinweisen und einschlägigen Informationen, auch über
             zu treffende mögliche Maßnahmen.
+        hu:
+          description: biztosítaniuk kell, hogy amennyiben rendelkezésre állnak biztonsági frissítések az azonosított
+            biztonsági problémák kezelése érdekében, azokat késedelem nélkül és ingyenesen terjesszék – hacsak
+            egy digitális elemeket tartalmazó, testre szabott termékkel kapcsolatban a gyártó és az üzleti felhasználó
+            erről nem állapodik meg másként –, a felhasználók számára releváns – többek között a lehetséges
+            meghozandó intézkedésekre vonatkozó – információkat biztosító tájékoztató üzenetek kíséretében.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2
       assessable: false
       depth: 1
@@ -389,6 +503,9 @@ objects:
         de:
           name: ANHANG II
           description: INFORMATIONEN UND ANLEITUNGEN FÜR DEN NUTZER
+        hu:
+          name: II. MELLÉKLET
+          description: FELHASZNÁLÓI TÁJÉKOZTATÁS ÉS HASZNÁLATI ÚTMUTATÓ
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node30
       assessable: false
       depth: 2
@@ -397,6 +514,8 @@ objects:
       translations:
         de:
           description: 'Dem Produkt mit digitalen Elementen muss mindestens Folgendes beigefügt sein:'
+        hu:
+          description: 'A digitális elemeket tartalmazó termékhez csatolni kell legalább a következőket:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.1
       assessable: true
       depth: 3
@@ -411,6 +530,10 @@ objects:
           description: Name, eingetragener Handelsname oder eingetragene Handelsmarke des Herstellers, die Postanschrift,
             E-Mail-Adresse oder andere digitale Kontaktmöglichkeit und, falls vorhanden, Website, unter denen
             der Hersteller erreichbar ist;
+        hu:
+          description: a gyártó nevét, bejegyzett kereskedelmi nevét vagy bejegyzett védjegyét, postai címét,
+            e-mail-címét vagy egyéb digitális elérhetőségét, valamint – amennyiben rendelkezésre áll – azt a
+            honlapot, amelyen keresztül a gyártóval fel lehet venni a kapcsolatot;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.2
       assessable: true
       depth: 3
@@ -425,6 +548,10 @@ objects:
           description: die zentrale Kontaktstelle, bei der Informationen über Schwachstellen des Produkts mit
             digitalen Elementen gemeldet werden können und entgegengenommen werden und das Konzept für die koordinierte
             Offenlegung von Schwachstellen zu finden ist;
+        hu:
+          description: az egyablakos kapcsolattartó pontot, ahol a digitális elemeket tartalmazó termék sérülékenységére
+            vonatkozó információk bejelenthetők és kaphatók, és ahol elérhető a gyártó összehangolt sérülékenységfeltárásra
+            vonatkozó politikája;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.3
       assessable: true
       depth: 3
@@ -436,6 +563,9 @@ objects:
         de:
           description: Name und Typ sowie alle zusätzlichen Informationen, die eine eindeutige Identifizierung
             des Produkts mit digitalen Elementen ermöglichen;
+        hu:
+          description: a digitális elemeket tartalmazó termék nevét és típusát, valamint minden olyan további
+            információt, amely lehetővé teszi annak egyedi azonosítását;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.4
       assessable: true
       depth: 3
@@ -449,6 +579,10 @@ objects:
           description: die Zweckbestimmung des Produkts mit digitalen Elementen, einschließlich des vom Hersteller
             bereitgestellten Sicherheitsumfelds, sowie die Hauptfunktionen des Produkts und Informationen über
             die Sicherheitseigenschaften;
+        hu:
+          description: a digitális elemeket tartalmazó termék rendeltetését, beleértve a gyártó által biztosított
+            biztonsági környezetet, valamint a termék alapvető funkcióit és a biztonsági jellemzőkre vonatkozó
+            információkat;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.5
       assessable: true
       depth: 3
@@ -462,6 +596,10 @@ objects:
           description: alle bekannten oder vorhersehbaren Umstände im Zusammenhang mit der Zweckbestimmung des
             Produkts mit digitalen Elementen oder dessen vernünftigerweise vorhersehbaren Fehlanwendung, die
             zu erheblichen Cybersicherheitsrisiken führen können;
+        hu:
+          description: bármely ismert vagy előre látható, a digitális elemeket tartalmazó termék rendeltetésszerű
+            vagy észszerűen előrelátható rendellenes használatával összefüggő körülményt, amely jelentős kiberbiztonsági
+            kockázatokhoz vezethet;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.6
       assessable: true
       depth: 3
@@ -471,6 +609,8 @@ objects:
       translations:
         de:
           description: gegebenenfalls die Internetadresse, unter der die EU-Konformitätserklärung abrufbar ist;
+        hu:
+          description: adott esetben azt az internetcímet, ahol az EU-megfelelőségi nyilatkozat elérhető;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.7
       assessable: true
       depth: 3
@@ -484,6 +624,10 @@ objects:
           description: die Art der vom Hersteller angebotenen technischen Sicherheitsunterstützung und das Enddatum
             des Unterstützungszeitraums, in dem die Nutzer die Behebung von Schwachstellen und den Erhalt von
             Sicherheitsaktualisierungen erwarten können;
+        hu:
+          description: a gyártó által kínált műszaki biztonsági támogatás típusát és azon támogatási időszak
+            záró dátumát, amely alatt a felhasználók számíthatnak a sérülékenységek kezelésére és a biztonsági
+            frissítésekre;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8
       assessable: true
       depth: 3
@@ -495,6 +639,9 @@ objects:
         de:
           description: ausführliche Anleitungen oder eine Internetadresse, unter der auf solche ausführlichen
             Anleitungen und Informationen verwiesen wird, dazu,
+        hu:
+          description: 'részletes útmutatót vagy az ilyen részletes útmutatóra hivatkozó internetcímet, valamint
+            az alábbiakra vonatkozó információkat:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.a
       assessable: true
       depth: 4
@@ -506,6 +653,9 @@ objects:
         de:
           description: welche Maßnahmen bei der ersten Inbetriebnahme und während der gesamten Lebensdauer des
             Produkts mit digitalen Elementen getroffen werden müssen, um dessen sichere Verwendung sicherzustellen,
+        hu:
+          description: a biztonságos használat biztosítása érdekében az első üzembe helyezés során és a digitális
+            elemeket tartalmazó termék teljes élettartama alatt szükséges intézkedések;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.b
       assessable: true
       depth: 4
@@ -517,6 +667,8 @@ objects:
         de:
           description: wie sich Änderungen am Produkt mit digitalen Elementen auf die Datensicherheit auswirken
             können,
+        hu:
+          description: a digitális elemeket tartalmazó termék módosítása hogyan befolyásolhatja az adatok biztonságát;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.c
       assessable: true
       depth: 4
@@ -526,6 +678,8 @@ objects:
       translations:
         de:
           description: wie sicherheitsrelevante Aktualisierungen installiert werden können,
+        hu:
+          description: hogyan telepíthetők a biztonsági vonatkozású frissítések;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.d
       assessable: true
       depth: 4
@@ -537,6 +691,9 @@ objects:
         de:
           description: wie eine sichere Außerbetriebnahme des Produkts mit digitalen Elementen erfolgt und wie
             Nutzerdaten sicher entfernt werden können;
+        hu:
+          description: a digitális elemeket tartalmazó termék biztonságos leszerelése, beleértve a felhasználói
+            adatok biztonságos eltávolításának módjára vonatkozó információkat is;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.e
       assessable: true
       depth: 4
@@ -548,6 +705,9 @@ objects:
         de:
           description: wie die Standardeinstellung, die die automatische Installation von Sicherheitsaktualisierungen
             gemäß Anhang I Teil I Buchstabe c ermöglicht, deaktiviert werden kann;
+        hu:
+          description: hogyan kapcsolható ki az I. melléklet I. része 2. pontjának c) alpontjában előírt, a
+            biztonsági frissítések automatikus telepítését lehetővé tevő alapértelmezett beállítás;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.8.f
       assessable: true
       depth: 4
@@ -561,6 +721,11 @@ objects:
           description: wie der Integrator die grundlegenden Cybersicherheitsanforderungen in Anhang I und die
             Anforderungen an die technische Dokumentation in Anhang VII erfüllen kann, wenn das Produkt mit
             digitalen Elementen für die Integration in andere Produkte mit digitalen Elementen bestimmt ist;
+        hu:
+          description: amennyiben a digitális elemeket tartalmazó terméket digitális elemeket tartalmazó más
+            termékekbe történő integrálásra szánják, az ahhoz szükséges információk, hogy a integrálást végző
+            fél megfeleljen az I. mellékletben meghatározott alapvető kiberbiztonsági követelményeknek és a
+            VII. mellékletben meghatározott dokumentációs követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.9
       assessable: true
       depth: 3
@@ -573,6 +738,9 @@ objects:
         de:
           description: für den Fall, dass der Hersteller dem Nutzer die Software-Stückliste zur Verfügung stellt,
             wo auf die Software-Stückliste zugegriffen werden kann.
+        hu:
+          description: Ha a gyártó úgy dönt, hogy a szoftveranyagjegyzéket a felhasználó rendelkezésére bocsátja,
+            tájékoztatás arról, hogy hol érhető el a szoftveranyagjegyzék.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3
       assessable: false
       depth: 1
@@ -583,6 +751,9 @@ objects:
         de:
           name: ANHANG III
           description: WICHTIGE PRODUKTE MIT DIGITALEN ELEMENTEN
+        hu:
+          name: III. MELLÉKLET
+          description: DIGITÁLIS ELEMEKET TARTALMAZÓ FONTOS TERMÉKEK
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1
       assessable: false
       depth: 2
@@ -592,6 +763,8 @@ objects:
       translations:
         de:
           name: Klasse I
+        hu:
+          name: I. osztály
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.1
       assessable: true
       depth: 3
@@ -604,6 +777,10 @@ objects:
           description: Identitätsmanagementsysteme sowie Software und Hardware für die Verwaltung privilegierter
             Zugänge bzw. Zugriffe, einschließlich Lesegeräte für die Authentifizierung und Zugangskontrolle,
             auch biometrische Lesegeräte
+        hu:
+          description: személyazonosság-kezelő rendszerek és emelt szintű hozzáférést kezelő szoftverek és hardverek,
+            beleértve a hitelesítő és a hozzáférés-ellenőrző leolvasókat, ideértve a biometrikus leolvasókat
+            is;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.2
       assessable: true
       depth: 3
@@ -613,6 +790,8 @@ objects:
       translations:
         de:
           description: eigenständige und eingebettete Browser
+        hu:
+          description: Önálló és beágyazott böngészők
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.3
       assessable: true
       depth: 3
@@ -622,6 +801,8 @@ objects:
       translations:
         de:
           description: Passwort-Manager
+        hu:
+          description: Jelszókezelők
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.4
       assessable: true
       depth: 3
@@ -631,6 +812,9 @@ objects:
       translations:
         de:
           description: Software für die Suche, Entfernung und Quarantäne von Schadsoftware
+        hu:
+          description: Rosszindulatú szoftverek keresésére, eltávolítására vagy karanténba helyezésére szolgáló
+            szoftverek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.5
       assessable: true
       depth: 3
@@ -640,6 +824,8 @@ objects:
       translations:
         de:
           description: Produkte mit digitalen Elementen mit der Funktion eines virtuellen privaten Netzes (VPN)
+        hu:
+          description: Virtuális magánhálózat (VPN) funkcióval rendelkező, digitális elemeket tartalmazó termékek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.6
       assessable: true
       depth: 3
@@ -649,6 +835,8 @@ objects:
       translations:
         de:
           description: Netzmanagementsysteme
+        hu:
+          description: Hálózatkezelő rendszerek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.7
       assessable: true
       depth: 3
@@ -658,6 +846,8 @@ objects:
       translations:
         de:
           description: Systeme für die Verwaltung von Sicherheitsinformationen und -ereignissen (SIEM)
+        hu:
+          description: Biztonsági információkat és eseményeket kezelő (SIEM) rendszerek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.8
       assessable: true
       depth: 3
@@ -667,6 +857,8 @@ objects:
       translations:
         de:
           description: Bootmanager
+        hu:
+          description: Rendszerbetöltés-vezérlő programok
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.9
       assessable: true
       depth: 3
@@ -676,6 +868,9 @@ objects:
       translations:
         de:
           description: Public-Key-Infrastrukturen und Software für die Ausstellung digitaler Zertifikate
+        hu:
+          description: Nyilvános kulcsú infrastruktúra és elektronikus tanúsítványok kibocsátására szolgáló
+            szoftverek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.9'
       assessable: true
       depth: 3
@@ -685,6 +880,8 @@ objects:
       translations:
         de:
           description: physische und virtuelle Netzschnittstellen
+        hu:
+          description: Fizikai és virtuális hálózati interfészek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.10
       assessable: true
       depth: 3
@@ -694,6 +891,8 @@ objects:
       translations:
         de:
           description: Betriebssysteme
+        hu:
+          description: Operációs rendszerek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.11
       assessable: true
       depth: 3
@@ -703,6 +902,8 @@ objects:
       translations:
         de:
           description: Router, Modems für die Internetanbindung und Switches
+        hu:
+          description: Routerek, internetcsatlakozásra szánt modemek és kapcsolók
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.12
       assessable: true
       depth: 3
@@ -712,6 +913,8 @@ objects:
       translations:
         de:
           description: Mikroprozessoren mit sicherheitsrelevanten Funktionen
+        hu:
+          description: Biztonsági funkciókkal rendelkező mikroprocesszorok
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.13
       assessable: true
       depth: 3
@@ -721,6 +924,8 @@ objects:
       translations:
         de:
           description: Mikrocontroller mit sicherheitsrelevanten Funktionen
+        hu:
+          description: Biztonsági funkciókkal rendelkező mikrovezérlők
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.14
       assessable: true
       depth: 3
@@ -732,6 +937,9 @@ objects:
         de:
           description: anwendungsspezifische integrierte Schaltungen (ASIC) und FPGA (Field Programmable Gate
             Array) mit sicherheitsrelevanten Funktionen
+        hu:
+          description: Biztonsági funkciókkal rendelkező, alkalmazásspecifikus integrált áramkörök (ASIC) és
+            a felhasználás helyén programozható logikai kapumátrixok (FPGA)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.15
       assessable: true
       depth: 3
@@ -741,6 +949,8 @@ objects:
       translations:
         de:
           description: virtuelle Assistenten für die intelligente häusliche Umgebung mit allgemeinem Zweck
+        hu:
+          description: Általános célú intelligens otthoni virtuális asszisztensek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.16
       assessable: true
       depth: 3
@@ -752,6 +962,9 @@ objects:
         de:
           description: Produkte für die intelligente häusliche Umgebung mit Sicherheitsfunktionen, einschließlich
             intelligenter Türschlösser, Sicherheitskameras, Babyüberwachungssysteme und Alarmanlagen
+        hu:
+          description: Biztonsági funkciókkal rendelkező intelligens otthoni termékek, beleértve az intelligens
+            ajtózárakat, a biztonsági kamerákat, a babafigyelő rendszereket és a riasztórendszereket
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.17
       assessable: true
       depth: 3
@@ -767,6 +980,11 @@ objects:
             mit dem Internet verbundenes Spielzeug, das unter die Richtlinie 2009/48/EG des Europäischen Parlaments und des Rates fällt und über Funktionen zur sozialen Interaktion (z. B. sprechen oder filmen) oder zur Ortung verfügt
 
             (4) Richtlinie 2009/48/EG des Europäischen Parlaments und des Rates vom 18. Juni 2009 über die Sicherheit von Spielzeug (ABl. L 170 vom 30.6.2009, S. 1).
+        hu:
+          description: |-
+            A 2009/48/EK európai parlamenti és tanácsi irányelv hatálya alá tartozó, internetre csatlakoztatott játékok, amelyek szociális interaktív funkciókkal, így például beszéddel vagy videofelvétellel, vagy helymeghatározó funkciókkal rendelkeznek
+
+            (4) Az Európai Parlament és a Tanács 2009/48/EK irányelve (2009. június 18.) a játékok biztonságáról (HL L 170., 2009.6.30., 1. o.).
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.1.18
       assessable: true
       depth: 3
@@ -780,6 +998,11 @@ objects:
           description: am Körper tragbare Produkte, die zum Zwecke der Gesundheitsüberwachung (z. B. Tracking)
             bestimmt sind und nicht unter die Verordnungen (EU) 2017/745 oder (EU) 2017/746 fallen, oder am
             Körper tragbare Produkte, die für die Verwendung durch und für Kinder bestimmt sind
+        hu:
+          description: Emberi testen viselhető vagy elhelyezhető, személyes használatra szánt termékek, amelyek
+            egészségügyi megfigyelési, így például nyomkövetési célt szolgálnak, és amelyekre az (EU) 2017/745
+            vagy az (EU) 2017/746 rendelet nem alkalmazandó, vagy a gyermekek általi használatra és gyermekek
+            részére készült, személyes használatra szánt, viselhető termékek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.2
       assessable: false
       depth: 2
@@ -789,6 +1012,8 @@ objects:
       translations:
         de:
           name: Klasse II
+        hu:
+          name: II. osztály
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.2.1
       assessable: true
       depth: 3
@@ -800,6 +1025,9 @@ objects:
         de:
           description: Hypervisoren und Container-Runtime-Systeme, die eine virtualisierte Ausführung von Betriebssystemen
             und ähnlichen Umgebungen unterstützen
+        hu:
+          description: Az operációs rendszerek és hasonló környezetek virtualizált végrehajtását támogató hipervizorok
+            és konténeres futtatókörnyezetek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.2.2
       assessable: true
       depth: 3
@@ -809,6 +1037,8 @@ objects:
       translations:
         de:
           description: Firewalls, Intrusion-Detection-Systeme und Intrusion-Prevention-Systeme
+        hu:
+          description: Tűzfalak, behatolásérzékelő és megelőző rendszerek
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.2.3
       assessable: true
       depth: 3
@@ -818,6 +1048,8 @@ objects:
       translations:
         de:
           description: manipulationssichere Mikroprozessoren
+        hu:
+          description: Nem manipulálható mikroprocesszorok
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:3.2.4
       assessable: true
       depth: 3
@@ -827,6 +1059,8 @@ objects:
       translations:
         de:
           description: manipulationssichere Mikrocontroller
+        hu:
+          description: Nem manipulálható mikrovezérlők
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:4
       assessable: false
       depth: 1
@@ -837,6 +1071,9 @@ objects:
         de:
           name: ANHANG IV
           description: KRITISCHE PRODUKTE MIT DIGITALEN ELEMENTEN
+        hu:
+          name: IV. MELLÉKLET
+          description: DIGITÁLIS ELEMEKET TARTALMAZÓ KRITIKUS FONTOSSÁGÚ TERMÉKEK
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:4.1
       assessable: true
       depth: 2
@@ -846,6 +1083,8 @@ objects:
       translations:
         de:
           description: Hardwaregeräte mit Sicherheitsboxen
+        hu:
+          description: Biztonsági zárakkal ellátott hardvereszközök
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:4.2
       assessable: true
       depth: 2
@@ -861,6 +1100,11 @@ objects:
             Smart-Meter-Gateways in intelligenten Messsystemen im Sinne des Artikels 2 Nummer 23 der Richtlinie (EU) 2019/944 des Europäischen Parlaments und des Rates sowie andere Geräte für fortgeschrittene Sicherheitszwecke, einschließlich der sicheren Kryptoverarbeitung
 
             (5) Richtlinie (EU) 2019/944 des Europäischen Parlaments und des Rates vom 5. Juni 2019 mit gemeinsamen Vorschriften für den Elektrizitätsbinnenmarkt und zur Änderung der Richtlinie 2012/27/EU (ABl. L 158 vom 14.6.2019, S. 125).
+        hu:
+          description: |-
+            Az (EU) 2019/944 európai parlamenti és tanácsi irányelv 2. cikkének 23. pontjában foglalt meghatározás szerinti okos mérési rendszereken belüli intelligens fogyasztásmérő átjárók (smart meter gateways), valamint a fejlett biztonsági célokra, többek között biztonságos kriptográfiára szolgáló egyéb biztonságos rejtjelező eszközök
+
+            (5) Az Európai Parlament és a Tanács (EU) 2019/944 irányelve (2019. június 5.) a villamos energia belső piacára vonatkozó közös szabályokról és a 2012/27/EU irányelv módosításáról (HL L 158., 2019.6.14., 125. o.).
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:4.3
       assessable: true
       depth: 2
@@ -870,6 +1114,8 @@ objects:
       translations:
         de:
           description: Chipkarten oder ähnliche Geräte, einschließlich Sicherheitselemente
+        hu:
+          description: Intelligens kártyák vagy hasonló eszközök, beleértve a biztonságos elemeket is
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5
       assessable: false
       depth: 1
@@ -880,6 +1126,9 @@ objects:
         de:
           name: ANHANG V
           description: EU-KONFORMITÄTSERKLÄRUNG
+        hu:
+          name: V. MELLÉKLET
+          description: EU-MEGFELELŐSÉGI NYILATKOZAT
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node77
       assessable: false
       depth: 2
@@ -889,6 +1138,9 @@ objects:
       translations:
         de:
           description: 'Die EU-Konformitätserklärung gemäß Artikel 28 enthält alle folgenden Angaben:'
+        hu:
+          description: 'A 28. cikkben említett EU-megfelelőségi nyilatkozatnak tartalmaznia kell a következő
+            információk mindegyikét:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.1
       assessable: true
       depth: 3
@@ -900,6 +1152,9 @@ objects:
         de:
           description: den Namen und den Typ sowie alle zusätzlichen Informationen, die eine eindeutige Identifizierung
             des Produkts mit digitalen Elementen ermöglichen
+        hu:
+          description: A digitális elemeket tartalmazó termék neve és típusa, valamint minden olyan további
+            információ, amely lehetővé teszi annak egyedi azonosítását
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.2
       assessable: true
       depth: 3
@@ -909,6 +1164,8 @@ objects:
       translations:
         de:
           description: den Namen und die Anschrift des Herstellers oder seines Bevollmächtigten
+        hu:
+          description: A gyártó vagy meghatalmazott képviselőjének neve és címe
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.3
       assessable: true
       depth: 3
@@ -920,6 +1177,9 @@ objects:
         de:
           description: eine Erklärung darüber, dass der Anbieter die alleinige Verantwortung für die Ausstellung
             der EU-Konformitätserklärung trägt
+        hu:
+          description: Arra vonatkozó nyilatkozat, hogy az EU-megfelelőségi nyilatkozat kiadására a szolgáltató
+            kizárólagos felelőssége mellett kerül sor
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.4
       assessable: true
       depth: 3
@@ -931,6 +1191,9 @@ objects:
         de:
           description: den Gegenstand der Erklärung (Bezeichnung des Produkts mit digitalen Elementen zwecks
             Rückverfolgbarkeit, gegebenenfalls mit Foto)
+        hu:
+          description: A nyilatkozat tárgya (a digitális elemeket tartalmazó termék azonosítása a nyomonkövethetőség
+            biztosítására, amely adott esetben fényképet is tartalmazhat)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.5
       assessable: true
       depth: 3
@@ -942,6 +1205,9 @@ objects:
         de:
           description: eine Erklärung, dass der oben beschriebene Gegenstand der Erklärung den einschlägigen
             Harmonisierungsrechtsvorschriften der Union entspricht
+        hu:
+          description: Nyilatkozat, amely szerint a fent ismertetett nyilatkozat tárgya megfelel a vonatkozó
+            uniós harmonizációs jogszabályoknak
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.6
       assessable: true
       depth: 3
@@ -953,6 +1219,10 @@ objects:
         de:
           description: Verweise auf die verwendeten einschlägigen harmonisierten Normen oder sonstigen gemeinsamen
             Spezifikationen oder die Cybersicherheitszertifizierung, für die die Konformität erklärt wird
+        hu:
+          description: Hivatkozás bármely alkalmazott releváns harmonizált szabványra vagy bármely más olyan
+            közös előírásra vagy kiberbiztonsági tanúsításra, amellyel kapcsolatban megfelelőségi nyilatkozatra
+            került sor
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.7
       assessable: true
       depth: 3
@@ -964,6 +1234,9 @@ objects:
         de:
           description: gegebenenfalls den Namen und die Kennnummer der notifizierten Stelle, eine Beschreibung
             des durchgeführten Konformitätsbewertungsverfahrens und die Kennnummer der ausgestellten Bescheinigung
+        hu:
+          description: Adott esetben a bejelentett szervezet neve és azonosító száma, az elvégzett megfelelőségértékelési
+            eljárás leírása és a kiadott tanúsítvány azonosítása
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:5.8
       assessable: true
       depth: 3
@@ -981,6 +1254,12 @@ objects:
             Unterzeichnet für und im Namen von:
             (Ort und Datum der Ausstellung)
             (Name, Funktion) (Unterschrift):
+        hu:
+          description: |-
+            További információk:
+            A nyilatkozat a következő nevében és megbízásából kerül aláírásra:
+            (a kiállítás helye és dátuma):
+            (név, beosztás) (aláírás)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:6
       assessable: false
       depth: 1
@@ -991,6 +1270,9 @@ objects:
         de:
           name: ANHANG VI
           description: VEREINFACHTE EU-KONFORMITÄTSERKLÄRUNG
+        hu:
+          name: VI. MELLÉKLET
+          description: EGYSZERŰSÍTETT EU-MEGFELELŐSÉGI NYILATKOZAT
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node87
       assessable: false
       depth: 2
@@ -1000,6 +1282,9 @@ objects:
       translations:
         de:
           description: 'Die vereinfachte EU-Konformitätserklärung nach Artikel 13 Absatz 20 hat folgenden Wortlaut:'
+        hu:
+          description: 'A 13. cikk (20) bekezdésében említett egyszerűsített EU-megfelelőségi nyilatkozat szövege
+            a következő:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node88
       assessable: true
       depth: 2
@@ -1010,6 +1295,9 @@ objects:
         de:
           description: |-
             Hiermit erklärt … [Name des Herstellers], dass der Typ des Produkts mit digitalen Elementen … [Bezeichnung des Typs des Produkts mit digitalen Elementen] der Verordnung (EU) 2024/2847 entspricht.
+        hu:
+          description: … [gyártó neve] kijelenti, hogy a(z) … [digitális elemet tartalmazó terméktípus megnevezése]
+            típusú, digitális elemeket tartalmazó termék megfelel az (EU) 2024/2847 rendeletnek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node89
       assessable: true
       depth: 2
@@ -1020,6 +1308,9 @@ objects:
         de:
           description: 'Der vollständige Text der EU-Konformitätserklärung kann unter der folgenden Internetadresse
             abgerufen werden: …'
+        hu:
+          description: 'Az EU-megfelelőségi nyilatkozat teljes szövege elérhető a következő internetes címen:
+            …'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7
       assessable: false
       depth: 1
@@ -1030,6 +1321,9 @@ objects:
         de:
           name: ANHANG VII
           description: INHALT DER TECHNISCHEN DOKUMENTATION
+        hu:
+          name: VII. MELLÉKLET
+          description: A MŰSZAKI DOKUMENTÁCIÓ TARTALMA
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node91
       assessable: true
       depth: 2
@@ -1041,6 +1335,9 @@ objects:
         de:
           description: 'Die in Artikel 31 genannte technische Dokumentation muss mindestens die folgenden Informationen
             enthalten, soweit sie für das betreffende Produkt mit digitalen Elementen von Bedeutung sind:'
+        hu:
+          description: 'A 31. cikkben említett műszaki dokumentációnak a releváns digitális elemeket tartalmazó
+            termékre vonatkozóan legalább a következő információkat kell tartalmaznia:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.1
       assessable: true
       depth: 3
@@ -1050,6 +1347,8 @@ objects:
       translations:
         de:
           description: eine allgemeine Beschreibung des Produkts mit digitalen Elementen, einschließlich
+        hu:
+          description: 'a digitális elemeket tartalmazó termék általános leírása, ideértve a következőket:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.1.a
       assessable: true
       depth: 4
@@ -1059,6 +1358,8 @@ objects:
       translations:
         de:
           description: seiner Zweckbestimmung,
+        hu:
+          description: annak rendeltetése;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.1.b
       assessable: true
       depth: 4
@@ -1069,6 +1370,8 @@ objects:
         de:
           description: Softwareversionen, die sich auf die Erfüllung der grundlegenden Cybersicherheitsanforderungen
             auswirken,
+        hu:
+          description: az alapvető kiberbiztonsági követelményeknek való megfelelést befolyásoló szoftververziók;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.1.c
       assessable: true
       depth: 4
@@ -1081,6 +1384,9 @@ objects:
         de:
           description: 'wenn es sich bei dem Produkt mit digitalen Elementen um ein Hardwareprodukt handelt:
             Fotografien oder Abbildungen, aus denen äußere Merkmale, Kennzeichnungen und innerer Aufbau hervorgehen;'
+        hu:
+          description: amennyiben a digitális elemeket tartalmazó termék hardvertermék, a külső jellemzőket,
+            a jelölést és a belső elrendezést ábrázoló fényképek vagy illusztrációk;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.1.d
       assessable: true
       depth: 4
@@ -1090,6 +1396,8 @@ objects:
       translations:
         de:
           description: Informationen und Anleitungen für die Nutzer gemäß Anhang II;
+        hu:
+          description: a II. mellékletben meghatározott felhasználói tájékoztatás és használati útmutató;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.2
       assessable: true
       depth: 3
@@ -1101,6 +1409,9 @@ objects:
         de:
           description: eine Beschreibung der Konzeption, Entwicklung und Herstellung des Produkts mit digitalen
             Elementen und der Verfahren zur Behandlung von Schwachstellen, einschließlich
+        hu:
+          description: 'a digitális elemeket tartalmazó termék tervezésének, fejlesztésének, gyártásának és
+            sérülékenységségkezelési folyamatainak leírása, ideértve a következőket:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.2.a
       assessable: true
       depth: 4
@@ -1116,6 +1427,11 @@ objects:
             Elementen, gegebenenfalls mit Zeichnungen und Schemata und/oder einer Beschreibung der Systemarchitektur,
             aus der hervorgeht, wie Softwarekomponenten aufeinander aufbauen, miteinander zusammenwirken und
             sich in die Gesamtverarbeitung integrieren;
+        hu:
+          description: szükséges információk a digitális elemeket tartalmazó termék tervezéséről és fejlesztéséről,
+            beleértve adott esetben a rajzokat és sémákat és a rendszer architektúrájának leírását, amely elmagyarázza,
+            hogy a szoftver-alkotóelemek hogyan épülnek egymásra, illetve hogyan épülnek be egymásba, és hogyan
+            integrálódnak a teljes adatkezelésbe;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.2.b
       assessable: true
       depth: 4
@@ -1134,6 +1450,11 @@ objects:
             für die koordinierte Offenlegung von Schwachstellen, des Nachweises der Bereitstellung einer Kontaktadresse
             für die Meldung der Schwachstellen und einer Beschreibung der gewählten technischen Lösungen für
             die sichere Verbreitung von Aktualisierungen;
+        hu:
+          description: a gyártó által bevezetett sérülékenységkezelési eljárásokra vonatkozó szükséges információk
+            és azok specifikációi, beleértve a szoftveranyagjegyzéket, az összehangolt sérülékenység-feltárásra
+            vonatkozó politikát, a sérülékenységek bejelentésére szolgáló elérhetőség megadására vonatkozó bizonyítékot,
+            valamint a frissítések biztonságos terjesztéséhez választott műszaki megoldások leírását;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.2.c
       assessable: true
       depth: 4
@@ -1146,6 +1467,9 @@ objects:
         de:
           description: erforderlicher Informationen und Spezifikationen bezüglich der Herstellungs- und Überwachungsprozesse
             des Produkts mit digitalen Elementen und der Validierung dieser Prozesse;
+        hu:
+          description: a digitális elemeket tartalmazó termék gyártási és nyomonkövetési folyamataira vonatkozó
+            szükséges információk és azok specifikációi, valamint e folyamatok validálása;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.3
       assessable: true
       depth: 3
@@ -1160,6 +1484,11 @@ objects:
             Lieferung und Wartung des Produkts mit digitalen Elementen nach Artikel 13 berücksichtigt werden,
             einschließlich der Frage, inwieweit die grundlegenden Cybersicherheitsanforderungen gemäß Anhang
             I Teil I Anwendung finden;
+        hu:
+          description: a kiberbiztonsági kockázatok azon értékelése, amely mentén a digitális elemeket tartalmazó
+            terméket a 13. cikk alapján tervezik, fejlesztik, gyártják, szállítják és karbantartják, beleértve
+            az I. melléklet I. részében meghatározott alapvető kiberbiztonsági követelmények alkalmazásának
+            módját;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.4
       assessable: true
       depth: 3
@@ -1171,6 +1500,9 @@ objects:
         de:
           description: einschlägige Informationen, die bei der Festlegung des Unterstützungszeitraums gemäß
             Artikel 13 Absatz 8 des Produkts mit digitalen Elementen berücksichtigt wurden;
+        hu:
+          description: a digitális elemeket tartalmazó termék 13. cikk (8) bekezdése szerinti támogatási időszakának
+            meghatározásakor figyelembe vett releváns információk;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.5
       assessable: true
       depth: 3
@@ -1198,6 +1530,17 @@ objects:
             teilweisen Anwendung harmonisierter Normen, gemeinsamer Spezifikationen oder europäischer Schemata
             für die Cybersicherheitszertifizierung ist in der technischen Dokumentation anzugeben, welche Teile
             angewandt wurden;
+        hu:
+          description: egy lista a részben vagy egészben alkalmazott olyan harmonizált szabványokról, amelyek
+            hivatkozásait az Európai Unió Hivatalos Lapjában közzétették, az e rendelet 27. cikkében meghatározott
+            közös előírásokról vagy az e rendelet 27. cikk (8) bekezdése szerint az (EU) 2019/881 rendelet alapján
+            elfogadott európai kiberbiztonsági tanúsítási rendszerekről, illetve azon esetekben, ahol ezeket
+            a harmonizált szabványokat, közös előírásokat vagy európai kiberbiztonsági tanúsítási rendszereket
+            nem alkalmazzák, azoknak a megoldásoknak a leírása, amelyeket az I. melléklet I. és II. részében
+            előírt alapvető kiberbiztonsági követelmények teljesítése érdekében alkalmaztak, beleértve az egyéb
+            alkalmazott releváns műszaki leírásokat is. Részben alkalmazott harmonizált szabványok, közös előírások
+            vagy európai kiberbiztonsági tanúsítási rendszerek esetében a műszaki dokumentációban fel kell tüntetni,
+            hogy mely részeket alkalmazták;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.6
       assessable: true
       depth: 3
@@ -1211,6 +1554,10 @@ objects:
           description: Berichte über die Tests und Prüfungen, die durchgeführt wurden, um die Konformität des
             Produkts mit digitalen Elementen und der Verfahren zur Behandlung von Schwachstellen mit den geltenden
             grundlegenden Cybersicherheitsanforderungen in Anhang I Teile I und II zu überprüfen;
+        hu:
+          description: az annak ellenőrzése érdekében elvégzett vizsgálatokról készült jelentések, hogy a digitális
+            elemeket tartalmazó termék és a sérülékenységkezelési eljárások megfelelnek-e az I. melléklet I.
+            és II. részében meghatározott alkalmazandó alapvető kiberbiztonsági követelményeknek;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.7
       assessable: true
       depth: 3
@@ -1220,6 +1567,8 @@ objects:
       translations:
         de:
           description: ein Exemplar der EU-Konformitätserklärung;
+        hu:
+          description: az EU-megfelelőségi nyilatkozat másolata;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:7.8
       assessable: true
       depth: 3
@@ -1233,6 +1582,10 @@ objects:
           description: gegebenenfalls auf begründetes Verlangen der Marktüberwachungsbehörde die Software-Stückliste,
             sofern dies erforderlich ist, damit diese Behörde die Einhaltung der grundlegenden Cybersicherheitsanforderungen
             in Anhang I überprüfen kann.
+        hu:
+          description: adott esetben a szoftveranyagjegyzék valamely piacfelügyeleti hatóság indokolással ellátott
+            kérésére, feltéve, hogy az szükséges ahhoz, hogy az említett hatóság ellenőrizni tudja az I. mellékletben
+            meghatározott alapvető kiberbiztonsági követelményeknek való megfelelést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8
       assessable: false
       depth: 1
@@ -1243,6 +1596,9 @@ objects:
         de:
           name: ANHANG VIII
           description: KONFORMITÄTSBEWERTUNGSVERFAHREN
+        hu:
+          name: VIII. MELLÉKLET
+          description: MEGFELELŐSÉGÉRTÉKELÉSI ELJÁRÁSOK
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1
       assessable: false
       depth: 2
@@ -1255,6 +1611,9 @@ objects:
           name: Teil I
           description: Konformitätsbewertungsverfahren auf der Grundlage einer internen Kontrolle (auf der Grundlage
             von Modul A)
+        hu:
+          name: I. rész
+          description: Belső ellenőrzésen alapuló megfelelőségértékelési eljárás (az A modul alapján)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.1
       assessable: true
       depth: 3
@@ -1272,6 +1631,12 @@ objects:
             sowie gewährleistet und auf eigene Verantwortung erklärt, dass die Produkte mit digitalen Elementen
             allen grundlegenden Cybersicherheitsanforderungen in Anhang I Teil I genügen und dass der Hersteller
             die grundlegenden Cybersicherheitsanforderungen in Anhang I Teil II erfüllt.
+        hu:
+          description: A belső ellenőrzés az a megfelelőségértékelési eljárás, amellyel a gyártó eleget tesz
+            az e rész 2., 3. és 4. pontjában meghatározott kötelezettségeknek, továbbá biztosítja, és saját
+            kizárólagos felelőssége mellett nyilatkozik arról, hogy a digitális elemeket tartalmazó termék megfelel
+            az I. melléklet I. részében meghatározott minden alapvető kiberbiztonsági követelménynek, valamint
+            a gyártó megfelel az I. melléklet II. részében meghatározott alapvető kiberbiztonsági követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.2
       assessable: true
       depth: 3
@@ -1281,6 +1646,8 @@ objects:
       translations:
         de:
           description: Der Hersteller erstellt die technische Dokumentation gemäß Anhang VII.
+        hu:
+          description: A gyártónak el kell készítenie a VII. mellékletben ismertetett műszaki dokumentációt.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.3
       assessable: true
       depth: 3
@@ -1294,6 +1661,10 @@ objects:
           description: |-
             Konzeption, Entwicklung, Herstellung und Behandlung von Schwachstellen bei Produkten mit digitalen Elementen
             Der Hersteller trifft alle erforderlichen Maßnahmen, damit die Verfahren der Konzeption, Entwicklung, Herstellung und Schwachstellenbehandlung und deren Überwachung die Konformität der hergestellten oder entwickelten Produkte mit digitalen Elementen und der vom Hersteller festgelegten Verfahren mit den grundlegenden Cybersicherheitsanforderungen in Anhang I Teile I und II gewährleisten.
+        hu:
+          description: |-
+            A digitális elemeket tartalmazó termékek tervezése, fejlesztése, gyártása és sérülékenységkezelése
+            A gyártónak minden szükséges intézkedést meg kell tennie annak érdekében, hogy a kialakítási, fejlesztési, gyártási és sérülékenységkezelési eljárások és azok nyomon követése biztosítsa a gyártott vagy fejlesztett, digitális elemeket tartalmazó termékek és a gyártó által bevezetett eljárások megfelelését az I. melléklet I. és II. részében meghatározott alapvető kiberbiztonsági követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.4
       assessable: false
       depth: 3
@@ -1303,6 +1674,8 @@ objects:
       translations:
         de:
           name: Konformitätskennzeichnung und Konformitätserklärung
+        hu:
+          name: Megfelelőségi jelölés és megfelelőségi nyilatkozat
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.4.1
       assessable: true
       depth: 4
@@ -1314,6 +1687,9 @@ objects:
         de:
           description: Der Hersteller bringt die CE-Kennzeichnung an jedem einzelnen Produkt mit digitalen
             Elementen an, das den in dieser Verordnung festgelegten geltenden Anforderungen genügt.
+        hu:
+          description: A gyártó az e rendeletben meghatározott, alkalmazandó követelményeknek megfelelő, digitális
+            elemeket tartalmazó termékek mindegyikén elhelyezi a CE-jelölést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.4.2
       assessable: true
       depth: 4
@@ -1334,6 +1710,13 @@ objects:
             Behörden bereit. Aus der EU-Konformitätserklärung muss hervorgehen, für welches Produkt mit digitalen
             Elementen sie ausgestellt wurde. Ein Exemplar der EU-Konformitätserklärung wird den einschlägigen
             Behörden auf Verlangen zur Verfügung gestellt.
+        hu:
+          description: A gyártó a digitális elemeket tartalmazó termékek mindegyikére vonatkozóan írásos EU-megfelelőségi
+            nyilatkozatot készít a 28. cikkel összhangban, és a műszaki dokumentációval együtt a digitális elemeket
+            tartalmazó termék forgalomba hozatala után 10 évig vagy a támogatási időszak alatt – attól függően,
+            hogy melyik a hosszabb időszak – elérhetővé teszi a nemzeti hatóság számára. Az EU-megfelelőségi
+            nyilatkozat megnevezi azt a digitális elemeket tartalmazó terméket, amelyre vonatkozóan elkészítették.
+            Az EU-megfelelőségi nyilatkozat egy példányát kérésre a releváns hatóságok rendelkezésére kell bocsátani.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.1.5
       assessable: false
       depth: 3
@@ -1343,6 +1726,8 @@ objects:
       translations:
         de:
           description: Bevollmächtigte
+        hu:
+          description: Meghatalmazott képviselők
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node116
       assessable: true
       depth: 3
@@ -1355,6 +1740,10 @@ objects:
           description: Die in Nummer 4 genannten Verpflichtungen des Herstellers können von seinem Bevollmächtigten
             in seinem Auftrag und unter seiner Verantwortung erfüllt werden, falls die einschlägigen Verpflichtungen
             im Auftrag festgelegt sind.
+        hu:
+          description: A gyártónak a 4. pontban meghatározott kötelezettségeit a gyártó nevében és felelősségére
+            a gyártó meghatalmazott képviselője is teljesítheti, amennyiben a vonatkozó kötelezettség szerepel
+            a megbízatásban.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2
       assessable: false
       depth: 2
@@ -1366,6 +1755,9 @@ objects:
         de:
           name: Teil II
           description: EU-Baumusterprüfung (auf der Grundlage von Modul B)
+        hu:
+          name: II. rész
+          description: EU-típusvizsgálat (a B modul alapján)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.1
       assessable: true
       depth: 3
@@ -1384,6 +1776,13 @@ objects:
             und prüft und sodann bescheinigt, dass ein Produkt mit digitalen Elementen den grundlegenden Cybersicherheitsanforderungen
             in Anhang I Teil I genügt und dass der Hersteller die grundlegenden Cybersicherheitsanforderungen
             in Anhang I Teil II erfüllt.
+        hu:
+          description: Az EU-típusvizsgálat a megfelelőségértékelési eljárásnak azon része, amelynek keretében
+            a bejelentett szervezet megvizsgálja a digitális elemeket tartalmazó termék műszaki tervezését és
+            fejlesztését, valamint a gyártó által bevezetett sérülékenységkezelési eljárásokat, és tanúsítja,
+            hogy a digitális elemeket tartalmazó termék megfelel az I. melléklet I. részében meghatározott alapvető
+            kiberbiztonsági követelményeknek, valamint hogy a gyártó megfelel az I. melléklet II. részében meghatározott
+            alapvető kiberbiztonsági követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.2
       assessable: true
       depth: 3
@@ -1399,6 +1798,11 @@ objects:
             und Entwicklung des Produkts mit digitalen Elementen anhand der Prüfung der in Nummer 3 genannten
             technischen Dokumentation und zusätzlichen Nachweise sowie der Prüfung von Mustern eines oder mehrerer
             wichtiger Teile des Produkts (Kombination aus Bau- und Konzeptionsmuster).
+        hu:
+          description: Az EU-típusvizsgálatot a digitális elemeket tartalmazó termék megfelelő műszaki tervezésének
+            és fejlesztésének értékelésével kell elvégezni, a műszaki dokumentáció és a 3. pontban említett
+            alátámasztó bizonyítékok vizsgálata, valamint a termék egy vagy több kritikus összetevőjének mintáin
+            végzett vizsgálata révén (a gyártási típus és a tervezési típus kombinációja).
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.3
       assessable: true
       depth: 3
@@ -1410,6 +1814,9 @@ objects:
         de:
           description: Der Antrag auf EU-Baumusterprüfung wird vom Hersteller bei einer einzigen benannten Stelle
             seiner Wahl eingereicht.
+        hu:
+          description: A gyártónak EU-típusvizsgálatra vonatkozó kérelmet kell benyújtania az általa kiválasztott
+            egyetlen bejelentett szervezethez.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node121
       assessable: false
       depth: 3
@@ -1418,6 +1825,8 @@ objects:
       translations:
         de:
           description: Der Antrag enthält
+        hu:
+          description: 'A kérelemnek az alábbiakat kell tartalmaznia:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.3.1
       assessable: false
       depth: 4
@@ -1429,6 +1838,9 @@ objects:
         de:
           description: den Namen und die Anschrift des Herstellers sowie, wenn der Antrag vom Bevollmächtigten
             eingereicht wird, den Namen und die Anschrift des Bevollmächtigten;
+        hu:
+          description: a gyártó neve és címe, és amennyiben a kérelmet a meghatalmazott képviselő nyújtja be,
+            a meghatalmazott képviselő neve és címe;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.3.2
       assessable: true
       depth: 4
@@ -1440,6 +1852,9 @@ objects:
         de:
           description: eine schriftliche Erklärung, dass derselbe Antrag bei keiner anderen notifizierten Stelle
             eingereicht worden ist;
+        hu:
+          description: írásos nyilatkozat arról, hogy a szolgáltató ugyanazt a kérelmet más bejelentett szervezethez
+            nem nyújtotta be;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.3.3
       assessable: true
       depth: 4
@@ -1462,6 +1877,15 @@ objects:
             die Arbeitsweise des Produkts mit digitalen Elementen zu erfassen, soweit sie für die Bewertung
             von Bedeutung sind. Die technische Dokumentation enthält gegebenenfalls zumindest die in Anhang
             VII aufgeführten Elemente;
+        hu:
+          description: a műszaki dokumentáció, amelynek lehetővé kell tennie annak értékelését, hogy a digitális
+            elemeket tartalmazó termék megfelel-e az I. melléklet I. részében meghatározott alkalmazandó alapvető
+            kiberbiztonsági követelményeknek, valamint a gyártó I. melléklet II. részében meghatározott sérülékenységkezelési
+            eljárásainak, és tartalmaznia kell a kockázat(ok) megfelelő elemzését és értékelését. A műszaki
+            dokumentáció meghatározza az alkalmazandó követelményeket, és – az értékelés szempontjából releváns
+            mértékben – ismerteti a digitális elemeket tartalmazó termék kialakítását, gyártását és működését.
+            A műszaki dokumentációnak adott esetben tartalmaznia kell legalább a VII. mellékletben meghatározott
+            elemeket;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.3.4
       assessable: true
       depth: 4
@@ -1483,6 +1907,13 @@ objects:
             Die Nachweise umfassen erforderlichenfalls die Ergebnisse von Prüfungen, die von einem geeigneten
             Labor des Herstellers oder von einem anderen Prüflabor in seinem Auftrag und unter seiner Verantwortung
             durchgeführt wurden.
+        hu:
+          description: a műszaki kialakítási és fejlesztési megoldások és a sérülékenységkezelési eljárások
+            megfelelőségét alátámasztó bizonyíték. Ennek az alátámasztó bizonyítéknak minden olyan dokumentumot
+            fel kell sorolnia, amelyet használtak, különösen, ha a releváns harmonizált szabványokat vagy műszaki
+            előírásokat nem alkalmazták teljes mértékben. Szükség esetén az alátámasztó bizonyítéknak tartalmaznia
+            kell a gyártó megfelelő laboratóriumában vagy a gyártó nevében és felelősségére egy másik vizsgálati
+            laboratóriumban elvégzett vizsgálatok eredményeit.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4
       assessable: false
       depth: 3
@@ -1492,6 +1923,8 @@ objects:
       translations:
         de:
           description: Die notifizierte Stelle
+        hu:
+          description: 'A bejelentett szervezet köteles:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4.1
       assessable: true
       depth: 4
@@ -1508,6 +1941,12 @@ objects:
             Cybersicherheitsanforderungen in Anhang I Teil I und der vom Hersteller festgelegten Verfahren zur
             Behandlung von Schwachstellen mit den grundlegenden Cybersicherheitsanforderungen in Anhang I Teil
             II zu bewerten;
+        hu:
+          description: megvizsgálni a műszaki dokumentációt és az alátámasztó bizonyítékot annak értékelése
+            céljából, hogy a digitális elemeket tartalmazó termék műszaki tervezése és fejlesztése megfelel-e
+            az I. melléklet I. részében meghatározott alapvető kiberbiztonsági követelményeknek, valamint hogy
+            a gyártó által bevezetett sérülékenységkezelési eljárások megfelelnek-e az I. melléklet II. részében
+            meghatározott alapvető kiberbiztonsági követelményeknek;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4.2
       assessable: true
       depth: 4
@@ -1525,6 +1964,11 @@ objects:
             oder hergestellt wurde/n, welche Elemente nach den geltenden Vorschriften der einschlägigen harmonisierten
             Normen oder technischen Spezifikationen konzipiert und entwickelt wurden und welche Elemente ohne
             Anwendung der einschlägigen Vorschriften dieser Normen konzipiert und entwickelt wurden;
+        hu:
+          description: ellenőrizni, hogy a mintadarabokat a műszaki dokumentációnak megfelelően fejlesztették
+            vagy gyártották-e, és azonosítani a releváns harmonizált szabványok vagy műszaki előírások alkalmazandó
+            rendelkezéseinek megfelelően tervezett és fejlesztett elemeket, továbbá azokat az elemeket, amelyeket
+            e szabványok releváns rendelkezéseinek alkalmazása nélkül terveztek és fejlesztettek;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4.3
       assessable: true
       depth: 4
@@ -1540,6 +1984,11 @@ objects:
             ob die Lösungen aus den einschlägigen harmonisierten Normen oder technischen Spezifikationen im
             Hinblick auf die Anforderungen in Anhang I korrekt angewandt worden sind, sofern sich der Hersteller
             für ihre Anwendung entschieden hat;
+        hu:
+          description: elvégezni vagy elvégeztetni azokat a megfelelő vizsgálatokat és teszteket, amelyekkel
+            ellenőrizheti, hogy a gyártó, ahol úgy döntött, hogy alkalmazza az I. mellékletben meghatározott
+            követelményekre vonatkozó releváns harmonizált szabványok vagy műszaki előírások szerinti megoldásokat,
+            azokat megfelelően alkalmazta-e;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4.4
       assessable: true
       depth: 4
@@ -1555,6 +2004,11 @@ objects:
             ob die vom Hersteller gewählten Lösungen die entsprechenden grundlegenden Cybersicherheitsanforderungen
             erfüllen, falls der Hersteller die Lösungen aus den einschlägigen harmonisierten Normen oder den
             technischen Spezifikationen für die Anforderungen in Anhang I nicht angewandt hat;
+        hu:
+          description: elvégezni vagy elvégeztetni azokat a megfelelő vizsgálatokat és teszteket, amelyekkel
+            ellenőrizheti, hogy ahol nem alkalmazta az I. mellékletben meghatározott követelményekre vonatkozó
+            releváns harmonizált szabványok vagy műszaki előírások szerinti megoldásokat, a gyártó által alkalmazott
+            megoldások teljesítik-e a megfelelő alapvető kiberbiztonsági követelményeket;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.4.5
       assessable: true
       depth: 4
@@ -1565,6 +2019,8 @@ objects:
       translations:
         de:
           description: vereinbart mit dem Hersteller, wo die Untersuchungen und Prüfungen durchgeführt werden.
+        hu:
+          description: megállapodni a gyártóval az ellenőrzések és vizsgálatok elvégzésének helyszínéről.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.5
       assessable: true
       depth: 3
@@ -1581,6 +2037,11 @@ objects:
             ausgeführten Tätigkeiten und deren Ergebnisse. Unbeschadet ihrer Pflichten gegenüber den notifizierenden
             Behörden veröffentlicht die notifizierte Stelle den Inhalt dieses Berichts oder Teile davon nur
             mit Zustimmung des Herstellers.
+        hu:
+          description: A bejelentett szervezet elkészíti a 4. ponttal összhangban végzett tevékenységeket és
+            azok eredményeit rögzítő értékelő jelentést. A bejelentő hatóságokkal szembeni kötelezettségeinek
+            sérelme nélkül a bejelentett szervezet a jelentés – akár részleges, akár teljes – tartalmát kizárólag
+            a gyártó beleegyezésével teszi közzé.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.6
       assessable: true
       depth: 3
@@ -1600,6 +2061,12 @@ objects:
             die Ergebnisse der Prüfung, etwaige Bedingungen für ihre Gültigkeit und die erforderlichen Daten
             für die Identifizierung des zugelassenen Baumusters und des Verfahrens zur Behandlung von Schwachstellen.
             Der Bescheinigung können ein oder mehrere Anhänge beigefügt werden.
+        hu:
+          description: Amennyiben a típus és a sérülékenységkezelési eljárások megfelelnek az I. mellékletben
+            meghatározott alapvető kiberbiztonsági követelményeknek, a bejelentett szervezet EU-típusvizsgálati
+            tanúsítványt állít ki a gyártó számára. A tanúsítvány tartalmazza a gyártó nevét és címét, a vizsgálat
+            eredményeit, az érvényességének (esetleges) feltételeit és a jóváhagyott típus és sérülékenységkezelési
+            eljárások azonosításához szükséges adatokat. A tanúsítványnak egy vagy több melléklete is lehet.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node134
       assessable: true
       depth: 3
@@ -1614,6 +2081,11 @@ objects:
             deren sich die Konformität der hergestellten oder entwickelten Produkte mit digitalen Elementen
             mit dem geprüften Baumuster und die Konformität der Verfahren zur Behandlung von Schwachstellen
             beurteilen und gegebenenfalls eine Kontrolle nach ihrer Inbetriebnahme durchführen lassen.
+        hu:
+          description: A tanúsítvány és annak mellékletei minden olyan releváns információt tartalmaznak, amelyek
+            alapján értékelni lehet a vizsgált típusú, gyártott vagy fejlesztett, digitális elemeket tartalmazó
+            termékek és a sérülékenységkezelési eljárások megfelelőségét, és amelyek lehetővé teszik az üzemelés
+            közbeni ellenőrzést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node135
       assessable: true
       depth: 3
@@ -1627,6 +2099,11 @@ objects:
             anwendbaren grundlegenden Cybersicherheitsanforderungen in Anhang I, so verweigert die notifizierte
             Stelle die Ausstellung einer EU-Baumusterprüfbescheinigung und unterrichtet den Antragsteller darüber,
             wobei sie ihre Weigerung ausführlich begründet.
+        hu:
+          description: Amennyiben a típus és a sérülékenységkezelési eljárások nem felelnek meg az I. mellékletben
+            meghatározott alkalmazandó alapvető kiberbiztonsági követelményeknek, a bejelentett szervezet visszautasítja
+            az EU-típusvizsgálati tanúsítvány kiállítását, és megfelelően tájékoztatja a kérelmezőt, részletesen
+            megindokolva annak visszautasítását.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.7
       assessable: true
       depth: 3
@@ -1644,6 +2121,12 @@ objects:
             zur Behandlung von Schwachstellen nicht mehr den geltenden grundlegenden Cybersicherheitsanforderungen
             in Anhang I entsprechen, so entscheidet sie, ob derartige Änderungen weitere Untersuchungen nötig
             machen. Ist dies der Fall, so setzt die notifizierte Stelle den Hersteller davon in Kenntnis.
+        hu:
+          description: A bejelentett szervezet a tudomány általánosan elismert jelenlegi állásának valamennyi
+            olyan változásáról tájékozódik, amely azt jelzi, hogy a jóváhagyott típus és a sérülékenységkezelési
+            eljárások a továbbiakban nem felelhetnek meg az I. mellékletben meghatározott alkalmazandó alapvető
+            kiberbiztonsági követelményeknek, és meghatározza, hogy ezek a változások további vizsgálatot igényelnek-e.
+            Amennyiben igen, a bejelentett szervezet tájékoztatja erről a gyártót.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node137
       assessable: true
       depth: 3
@@ -1661,6 +2144,12 @@ objects:
             in Anhang I oder mit den Bedingungen für die Gültigkeit der Bescheinigung beeinträchtigen könnten.
             Derartige Änderungen erfordern eine Zusatzgenehmigung in Form einer Ergänzung der ursprünglichen
             EU-Baumusterprüfbescheinigung.
+        hu:
+          description: A gyártó értesíti az EU-típusvizsgálati tanúsítvánnyal kapcsolatos műszaki dokumentációt
+            őrző bejelentett szervezetet a jóváhagyott típus és a sérülékenységkezelési eljárások minden olyan
+            módosításáról, amely befolyásolhatja az I. mellékletben meghatározott alapvető kiberbiztonsági követelményeknek
+            való megfelelőséget vagy e tanúsítvány érvényességének feltételeit. Az ilyen módosítások az eredeti
+            EU-típusvizsgálati tanúsítvány kiegészítésének formájában további jóváhagyást igényelnek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.8
       assessable: true
       depth: 3
@@ -1672,6 +2161,10 @@ objects:
         de:
           description: Die notifizierte Stelle führt regelmäßig Audits durch, um sicherzustellen, dass die in
             Anhang I Teil II aufgeführten Verfahren zur Behandlung von Schwachstellen angemessen umgesetzt werden.
+        hu:
+          description: A bejelentett szervezetnek időszakos ellenőrzéseket kell végeznie annak biztosítása érdekében,
+            hogy az I. melléklet II. részében meghatározott sérülékenységkezelési eljárásokat megfelelően hajtsák
+            végre.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.9
       assessable: true
       depth: 3
@@ -1688,6 +2181,11 @@ objects:
             und etwaige Ergänzungen dazu, die sie ausgestellt oder zurückgenommen hat, und übermittelt ihren
             notifizierenden Behörden in regelmäßigen Abständen oder auf Verlangen eine Aufstellung aller Bescheinigungen
             und Ergänzungen dazu, die sie verweigert, ausgesetzt oder auf andere Art eingeschränkt hat.
+        hu:
+          description: Mindegyik bejelentett szervezet tájékoztatja bejelentő hatóságait az általa kibocsátott
+            vagy visszavont EU-típusvizsgálati tanúsítványokról és ezek kiegészítéseiről, továbbá – rendszeres
+            időközönként vagy kérésre – bejelentő hatóságai rendelkezésére bocsátja a visszautasított, felfüggesztett
+            vagy más módon korlátozott tanúsítványok és kiegészítések listáját.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node140
       assessable: true
       depth: 3
@@ -1702,6 +2200,10 @@ objects:
             und etwaige Ergänzungen dazu, die sie verweigert, zurückgenommen, ausgesetzt oder auf andere Weise
             eingeschränkt hat, und auf Verlangen über die Bescheinigungen und Ergänzungen dazu, die sie ausgestellt
             hat.
+        hu:
+          description: Minden bejelentett szervezet tájékoztatja a többi bejelentett szervezetet az általa visszautasított,
+            visszavont, felfüggesztett vagy más módon korlátozott EU-típusvizsgálati tanúsítványokról és kiegészítésekről,
+            továbbá kérésre az általa kiadott tanúsítványokról és kiegészítésekről.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node141
       assessable: true
       depth: 3
@@ -1723,6 +2225,13 @@ objects:
             ein Exemplar der EU-Baumusterprüfbescheinigung samt Anhängen und Ergänzungen sowie des technischen
             Dossiers einschließlich der vom Hersteller eingereichten Unterlagen so lange auf, bis die Gültigkeitsdauer
             der Bescheinigung endet.
+        hu:
+          description: Kérésre a Bizottság, a tagállamok és a többi bejelentett szervezet megkaphatják az EU-típusvizsgálati
+            tanúsítványok és kiegészítéseik egy példányát. Kérésre a Bizottság és a tagállamok megkaphatják
+            a műszaki dokumentáció és a bejelentett szervezet által végzett vizsgálatok eredményeinek egy példányát.
+            A bejelentett szervezet a tanúsítvány érvényességének végéig köteles megőrizni az EU-típusvizsgálati
+            tanúsítvány, valamint annak mellékletei és kiegészítései másolatát, valamint a gyártó által benyújtott
+            dokumentációt tartalmazó műszaki dokumentációt.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.10
       assessable: true
       depth: 3
@@ -1739,6 +2248,11 @@ objects:
             Ergänzungen zusammen mit der technischen Dokumentation zehn Jahre lang nach dem Inverkehrbringen
             des Produkts mit digitalen Elementen oder während des Unterstützungszeitraums je nachdem, welcher
             Zeitraum länger ist, für die nationalen Behörden bereit.
+        hu:
+          description: A gyártó az EU-típusvizsgálati tanúsítványnak, valamint a tanúsítvány mellékleteinek
+            és kiegészítéseinek egy példányát a nemzeti hatóságok számára elérhetővé teszi a műszaki dokumentációval
+            együtt a digitális elemeket tartalmazó termék forgalomba hozatala után 10 évig vagy a támogatási
+            időszak alatt, attól függően, hogy melyik a hosszabb időszak.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.2.11
       assessable: true
       depth: 3
@@ -1752,6 +2266,10 @@ objects:
           description: Der Bevollmächtigte des Herstellers kann den in Nummer 3 genannten Antrag einreichen
             und die in den Nummern 7 und 10 genannten Pflichten erfüllen, falls die einschlägigen Verpflichtungen
             in dem Auftrag festgelegt sind.
+        hu:
+          description: A gyártó meghatalmazott képviselője is benyújthatja a 3. pontban említett kérelmet, és
+            teljesítheti a 7. és a 10. pontban meghatározott kötelezettségeket, amennyiben a vonatkozó követelmények
+            szerepelnek a megbízásban.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3
       assessable: false
       depth: 2
@@ -1764,6 +2282,9 @@ objects:
           name: Teil III
           description: Konformität mit dem Baumuster auf der Grundlage einer internen Fertigungskontrolle (auf
             der Grundlage von Modul C)
+        hu:
+          name: III. rész
+          description: Belső gyártásellenőrzésen alapuló típusmegfelelőség (a C modul alapján)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.1
       assessable: true
       depth: 3
@@ -1783,6 +2304,13 @@ objects:
             dass die betreffenden Produkte mit digitalen Elementen dem in der EU-Baumusterprüfbescheinigung
             beschriebenen Baumuster entsprechen und den grundlegenden Cybersicherheitsanforderungen in Anhang
             I Teil I genügen und er die grundlegenden Cybersicherheitsanforderungen in Anhang I Teil II erfüllt.
+        hu:
+          description: A belső gyártásellenőrzésen alapuló típusmegfelelőség a megfelelőségértékelési eljárásnak
+            azon része, amellyel a gyártó eleget tesz az e rész 2. és 3. pontjában meghatározott kötelezettségeknek,
+            továbbá biztosítja és kijelenti, hogy az érintett, digitális elemeket tartalmazó termékek megfelelnek
+            az EU-típusvizsgálati tanúsítványban leírt típusnak, és eleget tesznek az I. melléklet I. részében
+            meghatározott alapvető kiberbiztonsági követelményeknek, valamint hogy a gyártó eleget tesz az I.
+            melléklet II. részében meghatározott alapvető kiberbiztonsági követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.2
       assessable: true
       depth: 3
@@ -1802,6 +2330,13 @@ objects:
             Baumuster und den grundlegenden Cybersicherheitsanforderungen in Anhang I Teil I durch die Herstellung
             und ihre Überwachung gewährleistet ist, und stellt sicher, dass er die grundlegenden Cybersicherheitsanforderungen
             in Anhang I Teil II erfüllt.
+        hu:
+          name: Gyártás
+          description: A gyártó minden szükséges intézkedést megtesz annak érdekében, hogy a gyártás és annak
+            figyelemmel kísérése biztosítsa, hogy a gyártott, digitális elemeket tartalmazó termékek megfeleljenek
+            az EU-típusvizsgálati tanúsítványban leírt jóváhagyott típusnak, és az I. melléklet I. részében
+            meghatározott alapvető kiberbiztonsági követelményeknek, és biztosítja, hogy a gyártó eleget tegyen
+            az I. melléklet II. részében meghatározott alapvető kiberbiztonsági követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.3
       assessable: false
       depth: 3
@@ -1811,6 +2346,8 @@ objects:
       translations:
         de:
           name: Konformitätskennzeichnung und Konformitätserklärung
+        hu:
+          name: Megfelelőségi jelölés és a megfelelőségi nyilatkozat
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.3.1
       assessable: true
       depth: 4
@@ -1824,6 +2361,10 @@ objects:
           description: Der Hersteller bringt an jedem einzelnen Produkt mit digitalen Elementen, das mit dem
             in der EU-Baumusterprüfbescheinigung beschriebenen Baumuster übereinstimmt und die in dieser Verordnung
             festgelegten geltenden Anforderungen erfüllt, die CE-Kennzeichnung an.
+        hu:
+          description: A gyártó minden olyan, digitális elemeket tartalmazó terméken elhelyezi a CE-jelölést,
+            amely megfelel az EU-típusvizsgálati tanúsítványban leírt típusnak, és amely eleget tesz az e rendeletben
+            meghatározott, alkalmazandó követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.3.2
       assessable: true
       depth: 4
@@ -1844,6 +2385,12 @@ objects:
             Behörden bereit. Aus der Konformitätserklärung muss hervorgehen, für welches Produktmodell sie ausgestellt
             wurde. Ein Exemplar der Konformitätserklärung wird den einschlägigen Behörden auf Verlangen zur
             Verfügung gestellt.
+        hu:
+          description: A gyártó a termék modelljére vonatkozóan írásos megfelelőségi nyilatkozatot készít, és
+            azt a digitális elemeket tartalmazó termék forgalomba hozatala után 10 évig vagy a támogatási időszak
+            alatt – attól függően, hogy melyik a hosszabb időszak – a nemzeti hatóságok számára elérhetővé teszi.
+            A megfelelőségi nyilatkozat megnevezi a terméknek azt a modelljét, amelyre vonatkozóan elkészítették.
+            A megfelelőségi nyilatkozat egy példányát kérésre a releváns hatóságok rendelkezésére kell bocsátani.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.3.4
       assessable: true
       depth: 3
@@ -1859,6 +2406,11 @@ objects:
           description: Die in Nummer 3 genannten Verpflichtungen des Herstellers können von seinem Bevollmächtigten
             in seinem Auftrag und unter seiner Verantwortung erfüllt werden, falls die einschlägigen Verpflichtungen
             im Auftrag festgelegt sind.
+        hu:
+          name: Meghatalmazott képviselő
+          description: A gyártónak a 3. pontban meghatározott kötelezettségeit a gyártó nevében és felelősségére
+            a gyártó meghatalmazott képviselője is teljesítheti, amennyiben a vonatkozó követelmények szerepelnek
+            a megbízatásban.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4
       assessable: false
       depth: 2
@@ -1871,6 +2423,9 @@ objects:
           name: Teil IV
           description: Konformität auf der Grundlage einer umfassenden Qualitätssicherung (auf der Grundlage
             von Modul H)
+        hu:
+          name: IV. rész
+          description: Teljes minőségbiztosításon alapuló megfelelőségértékelési eljárás (a H modul alapján)
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.1
       assessable: true
       depth: 3
@@ -1889,6 +2444,13 @@ objects:
             Produkte mit digitalen Elementen oder Produktkategorien den grundlegenden Cybersicherheitsanforderungen
             in Anhang I Teil I und die vom Hersteller festgelegten Verfahren zur Behandlung von Schwachstellen
             den grundlegenden Anforderungen in Anhang I Teil II genügen.
+        hu:
+          description: A teljes minőségbiztosításon alapuló megfelelőség az a megfelelőségértékelési eljárás,
+            amellyel a gyártó eleget tesz az e rész 2. és 5. pontjában meghatározott kötelezettségeknek, továbbá
+            biztosítja, és saját kizárólagos felelőssége mellett nyilatkozik arról, hogy az érintett, digitális
+            elemeket tartalmazó termékek (vagy termékkategóriák) megfelelnek az I. melléklet I. részében meghatározott
+            alapvető kiberbiztonsági követelményeknek, valamint a gyártó által bevezetett sérülékenységkezelési
+            eljárások megfelelnek az I. melléklet II. részében meghatározott követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.2
       assessable: true
       depth: 3
@@ -1907,6 +2469,10 @@ objects:
           description: |-
             Konzeption, Entwicklung, Herstellung und Behandlung von Schwachstellen bei Produkten mit digitalen Elementen
             Der Hersteller betreibt ein zugelassenes Qualitätssicherungssystem nach Nummer 3 für die Konzeption, Entwicklung und Endabnahme und Prüfung der betreffenden Produkte mit digitalen Elementen und für die Behandlung von Schwachstellen, erhält dessen Wirksamkeit während des Unterstützungszeitraums und unterliegt der Überwachung nach Nummer 4.
+        hu:
+          description: |-
+            A digitális elemeket tartalmazó termékek tervezése, fejlesztése, gyártása és sérülékenységkezelése
+            A gyártó a 3. pontban meghatározottak szerint jóváhagyott minőségbiztosítási rendszert működtet az érintett, digitális elemeket tartalmazó termékek tervezése, fejlesztése és végső termékellenőrzése és tesztelése, valamint a sérülékenységek kezelése céljából, fenntartja annak hatékonyságát a támogatási időszak teljes időtartama alatt, és a gyártót a 4. pontban meghatározott módon felügyelik.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3
       assessable: false
       depth: 3
@@ -1916,6 +2482,8 @@ objects:
       translations:
         de:
           name: Qualitätssicherungssystem
+        hu:
+          name: Minőségbiztosítási rendszer
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.1
       assessable: true
       depth: 4
@@ -1928,6 +2496,9 @@ objects:
         de:
           description: Der Hersteller beantragt bei einer notifizierten Stelle seiner Wahl die Bewertung seines
             Qualitätssicherungssystems für die betreffenden Produkte mit digitalen Elementen.
+        hu:
+          description: A gyártó az általa választott bejelentett szervezetnél az érintett, digitális elemeket
+            tartalmazó termékekkel kapcsolatban kérelmezi minőségbiztosítási rendszere értékelését.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node156
       assessable: false
       depth: 4
@@ -1936,6 +2507,8 @@ objects:
       translations:
         de:
           description: Der Antrag enthält
+        hu:
+          description: 'A kérelem a következőket tartalmazza:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.1.1
       assessable: true
       depth: 5
@@ -1947,6 +2520,9 @@ objects:
         de:
           description: den Namen und die Anschrift des Herstellers sowie, wenn der Antrag vom Bevollmächtigten
             eingereicht wird, den Namen und die Anschrift des Bevollmächtigten;
+        hu:
+          description: a gyártó neve és címe, és amennyiben a kérelmet a meghatalmazott képviselő nyújtja be,
+            e meghatalmazott képviselő neve és címe;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.1.2
       assessable: true
       depth: 5
@@ -1961,6 +2537,10 @@ objects:
           description: die technische Dokumentation jeweils für ein Modell jeder herzustellenden oder zu entwickelnden
             Kategorie von Produkten mit digitalen Elementen; die technische Dokumentation enthält gegebenenfalls
             zumindest die in Anhang VII aufgeführten Elemente;
+        hu:
+          description: a műszaki dokumentáció a gyártásra vagy fejlesztésre szánt, digitális elemeket tartalmazó
+            termékek mindegyik kategóriájának egy-egy modelljére vonatkozóan. A műszaki dokumentációnak adott
+            esetben tartalmaznia kell legalább a VII. mellékletben meghatározott elemeket;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.1.3
       assessable: true
       depth: 5
@@ -1970,6 +2550,8 @@ objects:
       translations:
         de:
           description: die Dokumentation zum Qualitätssicherungssystem;
+        hu:
+          description: a minőségbiztosítási rendszerre vonatkozó dokumentáció; valamint
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.1.4
       assessable: true
       depth: 5
@@ -1981,6 +2563,9 @@ objects:
         de:
           description: eine schriftliche Erklärung, dass derselbe Antrag bei keiner anderen notifizierten Stelle
             eingereicht worden ist.
+        hu:
+          description: írásos nyilatkozat arról, hogy a szolgáltató ugyanazt a kérelmet más bejelentett szervezethez
+            nem nyújtotta be.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2
       assessable: true
       depth: 4
@@ -1996,6 +2581,11 @@ objects:
             Elementen mit den grundlegenden Cybersicherheitsanforderungen in Anhang I Teil I und die Konformität
             der vom Hersteller festgelegten Verfahren zur Behandlung von Schwachstellen mit den grundlegenden
             Anforderungen in Anhang I Teil II.
+        hu:
+          description: A minőségbiztosítási rendszer biztosítja, hogy a digitális elemeket tartalmazó termék
+            megfeleljen az I. melléklet I. részében meghatározott alapvető kiberbiztonsági követelményeknek,
+            valamint hogy a gyártó által bevezetett sérülékenységkezelési eljárások megfeleljenek az I. melléklet
+            II. részében meghatározott követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node162
       assessable: true
       depth: 4
@@ -2011,6 +2601,11 @@ objects:
             systematisch und ordnungsgemäß in Form schriftlicher Grundsätze, Verfahren und Anweisungen zusammenzustellen.
             Diese Unterlagen über das Qualitätssicherungssystem gewährleisten, dass die Qualitätssicherungsprogramme,
             -pläne, -handbücher und qualitätsbezogene Aufzeichnungen einheitlich ausgelegt werden.
+        hu:
+          description: A gyártó által alkalmazott összes elemet, követelményt és rendelkezést rendszeres és
+            szisztematikus módon dokumentálni kell írásban rögzített elvek, eljárások és utasítások formájában.
+            A minőségbiztosítási rendszer említett dokumentációjának lehetővé kell tennie a minőségbiztosítási
+            programok, tervek, kézikönyvek és nyilvántartások következetes értelmezését.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node163
       assessable: false
       depth: 4
@@ -2019,6 +2614,8 @@ objects:
       translations:
         de:
           description: 'Sie enthalten insbesondere eine angemessene Beschreibung folgender Punkte:'
+        hu:
+          description: 'Különösen a következők megfelelő leírását kell tartalmaznia:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.1
       assessable: true
       depth: 5
@@ -2031,6 +2628,9 @@ objects:
         de:
           description: Qualitätsziele sowie organisatorischer Aufbau, Zuständigkeiten und Befugnisse des Managements
             in Bezug auf Konzeption, Entwicklung, Produktqualität und Behandlung von Schwachstellen;
+        hu:
+          description: minőségi célkitűzések és szervezeti felépítés, a vezetőség felelőssége és hatásköre a
+            tervezés, fejlesztés, a termék minősége és a sérülékenységek kezelése tekintetében;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.2
       assessable: true
       depth: 5
@@ -2046,6 +2646,12 @@ objects:
             Normen, sowie bei nicht vollständiger Anwendung der einschlägigen harmonisierten Normen bzw. technischen
             Spezifikationen die Mittel, mit denen gewährleistet werden soll, dass die für die Produkte mit digitalen
             Elementen geltenden grundlegenden Cybersicherheitsanforderungen in Anhang I Teil I erfüllt werden;
+        hu:
+          description: a tervezésre és fejlesztésre vonatkozó műszaki előírások, ideértve a szabványokat, amelyeket
+            alkalmazni fognak és amennyiben a releváns harmonizált szabványokat vagy műszaki előírásokat nem
+            teljes egészükben fogják alkalmazni, azokat az eszközöket, amelyeket az I. melléklet I. részében
+            meghatározott, a digitális elemeket tartalmazó termékekre alkalmazandó alapvető kiberbiztonsági
+            követelmények teljesítésének biztosítására használni fognak;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.3
       assessable: true
       depth: 5
@@ -2061,6 +2667,11 @@ objects:
             nicht vollständiger Anwendung der einschlägigen harmonisierten Normen oder technischen Spezifikationen
             die Mittel, mit denen gewährleistet werden soll, dass die für den Hersteller geltenden grundlegenden
             Cybersicherheitsanforderungen in Anhang I Teil II erfüllt werden;
+        hu:
+          description: az eljárási előírások, ideértve a szabványokat, amelyeket alkalmazni fognak, és amennyiben
+            a releváns harmonizált szabványokat vagy műszaki előírásokat nem teljes egészükben fogják alkalmazni,
+            azokat az eszközöket, amelyeket az I. melléklet II. részében meghatározott, a gyártóra alkalmazandó
+            alapvető kiberbiztonsági követelmények teljesítésének biztosítására használni fognak;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.4
       assessable: true
       depth: 5
@@ -2076,6 +2687,10 @@ objects:
             der Konzeptions- und Entwicklungsergebnisse, Verfahren und systematische Maßnahmen, die bei der
             Konzeption und Entwicklung der zur betreffenden Produktkategorie gehörenden Produkte mit digitalen
             Elementen angewandt werden;
+        hu:
+          description: azok a tervezés- és fejlesztés-ellenőrzési és tervezés- és fejlesztésigazolási technikák,
+            folyamatok és módszeres intézkedések, amelyeket az érintett termékkategóriához tartozó, digitális
+            elemeket tartalmazó termékek tervezése és fejlesztése során használni fognak;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.5
       assessable: true
       depth: 5
@@ -2087,6 +2702,9 @@ objects:
         de:
           description: entsprechende angewandte Techniken, Verfahren und systematische Maßnahmen für die Herstellung,
             Qualitätskontrolle und Qualitätssicherung;
+        hu:
+          description: az ezeknek megfelelő gyártási, minőség-ellenőrzési és minőségbiztosítási technikák, folyamatok
+            és módszeres intézkedések, amelyeket alkalmazni fognak;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.6
       assessable: true
       depth: 5
@@ -2098,6 +2716,9 @@ objects:
         de:
           description: Prüfungen und Erprobungen, die vor, während und nach der Herstellung durchgeführt werden,
             sowie deren Häufigkeit;
+        hu:
+          description: a gyártás előtt, közben és után elvégzendő vizsgálatok és tesztek, valamint ezek elvégzésének
+            gyakorisága;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.7
       assessable: true
       depth: 5
@@ -2109,6 +2730,9 @@ objects:
         de:
           description: qualitätsbezogene Aufzeichnungen wie Kontrollberichte, Prüf- und Kalibrierungsdaten und
             Berichte über die Qualifikation der in diesem Bereich beschäftigten Mitarbeiter;
+        hu:
+          description: a minőségi nyilvántartás, mint például ellenőrzési jelentések és a tesztadatok, a kalibrálási
+            adatok, valamint az érintett személyzet képesítéséről szóló jelentések;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.2.8
       assessable: true
       depth: 5
@@ -2120,6 +2744,9 @@ objects:
         de:
           description: Mittel, mit denen die Verwirklichung der angestrebten Konzeptions- und Produktqualität
             und die wirksame Arbeitsweise des Qualitätssicherungssystems überwacht werden können.
+        hu:
+          description: az előírt kialakítási és termékminőség, valamint a minőségbiztosítási rendszer hatékony
+            működésének figyelemmel kísérésére szolgáló eszközök.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.3
       assessable: true
       depth: 4
@@ -2131,6 +2758,9 @@ objects:
         de:
           description: Die notifizierte Stelle bewertet das Qualitätssicherungssystem, um festzustellen, ob
             es den Anforderungen nach Nummer 3.2 genügt.
+        hu:
+          description: A bejelentett szervezet értékeli a minőségbiztosítási rendszert annak megállapítása érdekében,
+            hogy az megfelel-e a 3.2. pontban említett követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node173
       assessable: true
       depth: 4
@@ -2144,6 +2774,10 @@ objects:
           description: Bei den Bestandteilen des Qualitätssicherungssystems, die den entsprechenden Spezifikationen
             der nationalen Norm zur Umsetzung der einschlägigen harmonisierten Norm oder einschlägigen technischen
             Spezifikationen entsprechen, geht sie von einer Konformität mit diesen Anforderungen aus.
+        hu:
+          description: A releváns harmonizált szabványt vagy műszaki előírást végrehajtó nemzeti szabvány megfelelő
+            előírásait teljesítő minőségbiztosítási rendszer elemei tekintetében a bejelentett szervezet vélelmezi
+            az ezeknek a követelményeknek való megfelelést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node174
       assessable: true
       depth: 4
@@ -2166,6 +2800,16 @@ objects:
             festgelegten anwendbaren Anforderungen zu erkennen und die erforderlichen Prüfungen durchzuführen,
             damit die Übereinstimmung des Produkts mit digitalen Elementen mit diesen Anforderungen gewährleistet
             ist.
+        hu:
+          description: A minőségirányítási rendszerekkel kapcsolatos tapasztalatok mellett az ellenőrzést végző
+            csoportban legalább egy olyan tag van, aki mint értékelő tapasztalattal rendelkezik az érintett
+            termékterület és terméktechnológia területén, valamint az ellenőrzést végző csoportnak ismernie
+            kell az e rendeletben meghatározott, alkalmazandó követelményeket. Az ellenőrzés kiterjed a gyártó
+            telephelyén tett értékelési szemlére is, amennyiben a gyártó rendelkezik telephellyel. Az ellenőrzést
+            végző csoport felülvizsgálja a 3.1. pontban említett műszaki dokumentációt annak ellenőrzése érdekében,
+            hogy a gyártó képes-e meghatározni az e rendeletben meghatározott, alkalmazandó követelményeket,
+            és el tudja-e végezni az ahhoz szükséges vizsgálatokat, hogy biztosíthassa a digitális elemeket
+            tartalmazó termék e követelményeknek való megfelelését.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node175
       assessable: true
       depth: 4
@@ -2175,6 +2819,8 @@ objects:
       translations:
         de:
           description: Die Entscheidung wird dem Hersteller oder seinem Bevollmächtigten mitgeteilt.
+        hu:
+          description: A döntésről értesíteni kell a gyártót vagy meghatalmazott képviselőjét.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node176
       assessable: true
       depth: 4
@@ -2184,6 +2830,9 @@ objects:
       translations:
         de:
           description: Die Mitteilung enthält die Ergebnisse des Audits und die Begründung der Bewertungsentscheidung.
+        hu:
+          description: Az értesítés tartalmazza az ellenőrzés következtetéseit és az indokolással ellátott értékelési
+            döntést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.4
       assessable: true
       depth: 4
@@ -2197,6 +2846,9 @@ objects:
           description: Der Hersteller verpflichtet sich, die mit dem zugelassenen Qualitätssicherungssystem
             verbundenen Pflichten zu erfüllen und dafür zu sorgen, dass das System stets sachgemäß und effizient
             angewandt wird.
+        hu:
+          description: A gyártó vállalja, hogy teljesíti a jóváhagyott minőségbiztosítási rendszerből eredő
+            kötelezettségeit, továbbá hogy azt úgy tartja fenn, hogy az megfelelő és hatékony maradjon.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.3.5
       assessable: true
       depth: 4
@@ -2208,6 +2860,9 @@ objects:
         de:
           description: Der Hersteller unterrichtet die notifizierte Stelle, die das Qualitätssicherungssystem
             zugelassen hat, über alle geplanten Änderungen des Qualitätssicherungssystems.
+        hu:
+          description: A gyártónak a minőségbiztosítási rendszert érintő minden tervezett változtatásról tájékoztatnia
+            kell a minőségbiztosítási rendszert eredetileg jóváhagyó bejelentett szervezetet.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node179
       assessable: true
       depth: 4
@@ -2220,6 +2875,10 @@ objects:
           description: Die notifizierte Stelle prüft die geplanten Änderungen und entscheidet, ob das geänderte
             Qualitätssicherungssystem noch den in Nummer 3.2 genannten Anforderungen entspricht oder ob eine
             erneute Bewertung erforderlich ist.
+        hu:
+          description: A bejelentett szervezet értékeli a javasolt módosításokat, és eldönti, hogy a módosított
+            minőségbiztosítási rendszer a továbbiakban is megfelel-e a 3.2. pontban említett követelményeknek,
+            vagy újabb értékelés szükséges.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node180
       assessable: true
       depth: 4
@@ -2231,6 +2890,9 @@ objects:
         de:
           description: Sie gibt dem Hersteller ihre Entscheidung bekannt. Die Mitteilung enthält die Ergebnisse
             der Prüfung und die Begründung der Bewertungsentscheidung.
+        hu:
+          description: Döntéséről értesíti a gyártót. Az értesítés tartalmazza a vizsgálat következtetéseit
+            és az indokolással ellátott értékelési döntést.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4
       assessable: false
       depth: 3
@@ -2240,6 +2902,8 @@ objects:
       translations:
         de:
           name: Überwachung unter der Verantwortung der notifizierten Stelle
+        hu:
+          name: Felügyelet a bejelentett szervezet felelősségi körében
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.1
       assessable: true
       depth: 4
@@ -2251,6 +2915,9 @@ objects:
         de:
           description: Die Überwachung soll gewährleisten, dass der Hersteller die mit dem zugelassenen Qualitätssicherungssystem
             verbundenen Pflichten vorschriftsmäßig erfüllt.
+        hu:
+          description: A felügyelet célja annak biztosítása, hogy a gyártó megfelelően teljesítse a jóváhagyott
+            minőségbiztosítási rendszerből eredő kötelezettségeket.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.2
       assessable: true
       depth: 4
@@ -2264,6 +2931,10 @@ objects:
           description: Der Hersteller gewährt der notifizierten Stelle zu Bewertungszwecken Zugang zu den Konzeptions-,
             Herstellungs-, Abnahme-, Prüf- und Lagereinrichtungen und stellt ihr alle erforderlichen Unterlagen
             zur Verfügung, insbesondere
+        hu:
+          description: 'A gyártó az értékelés céljából lehetővé teszi, hogy a bejelentett szervezet belépjen
+            a tervezés, a fejlesztés, a gyártás, az ellenőrzés, a vizsgálat és a raktározás helyszíneire, és
+            rendelkezésre bocsát minden szükséges információt, különösen a következőket:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.2.1
       assessable: true
       depth: 5
@@ -2273,6 +2944,8 @@ objects:
       translations:
         de:
           description: die Unterlagen über das Qualitätssicherungssystem,
+        hu:
+          description: a minőségbiztosítási rendszer dokumentációja;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.2.2
       assessable: true
       depth: 5
@@ -2284,6 +2957,9 @@ objects:
         de:
           description: die im Qualitätssicherungssystem für den Konzeptionsteil vorgesehenen Qualitätsberichte
             wie Ergebnisse von Analysen, Berechnungen und Prüfungen,
+        hu:
+          description: a minőségbiztosítási rendszer kialakítási részében előirányzott minőségügyi nyilvántartás,
+            mint például az elemzések, számítások és vizsgálatok eredményei;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.2.3
       assessable: true
       depth: 5
@@ -2296,6 +2972,10 @@ objects:
           description: die im Qualitätssicherungssystem für den Fertigungsteil vorgesehenen Qualitätsberichte
             wie Kontrollberichte, Prüf- und Kalibrierungsdaten und Berichte über die Qualifikation der in diesem
             Bereich beschäftigten Mitarbeiter.
+        hu:
+          description: a minőségbiztosítási rendszer gyártási részében előirányzott minőségbiztosítási nyilvántartás,
+            mint például az ellenőrzési jelentések és vizsgálati adatok, a kalibrálási adatok, valamint az érintett
+            személyzet képesítéséről szóló jelentések.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.4.3
       assessable: true
       depth: 4
@@ -2309,6 +2989,10 @@ objects:
           description: Die notifizierte Stelle führt regelmäßig Audits durch, um sicherzustellen, dass der Hersteller
             das Qualitätssicherungssystem aufrechterhält und anwendet, und übergibt ihm einen entsprechenden
             Prüfbericht.
+        hu:
+          description: A bejelentett szervezet időszakos ellenőrzéseket végez, hogy megbizonyosodjon arról,
+            hogy a gyártó fenntartja és alkalmazza-e a minőségbiztosítási rendszert, továbbá ellenőrzési jelentést
+            ad a gyártónak.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.5
       assessable: false
       depth: 3
@@ -2318,6 +3002,8 @@ objects:
       translations:
         de:
           name: Konformitätskennzeichnung und Konformitätserklärung
+        hu:
+          name: Megfelelőségi jelölés és a megfelelőségi nyilatkozat
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.5.1
       assessable: true
       depth: 4
@@ -2331,6 +3017,10 @@ objects:
           description: Der Hersteller bringt an jedem einzelnen Produkt mit digitalen Elementen, das den Anforderungen
             in Anhang I Teil I genügt, die CE-Kennzeichnung und unter der Verantwortung der in Absatz 3.1 genannten
             notifizierten Stelle deren Kennnummer an.
+        hu:
+          description: A gyártó elhelyezi a CE-jelölést és – a 3.1. pontban említett bejelentett szervezet felelősségére
+            – a bejelentett szervezet azonosító számát minden olyan, digitális elemeket tartalmazó terméken,
+            amely eleget tesz az I. melléklet I. részében meghatározott követelményeknek.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.5.2
       assessable: true
       depth: 4
@@ -2348,6 +3038,11 @@ objects:
             oder während des Unterstützungszeitraums, je nachdem, welcher Zeitraum länger ist, für die nationalen
             Behörden bereit. Aus der Konformitätserklärung muss hervorgehen, für welches Produktmodell sie ausgestellt
             wurde.
+        hu:
+          description: A gyártó a termék minden egyes modelljére vonatkozóan írásos megfelelőségi nyilatkozatot
+            készít, és azt a digitális elemeket tartalmazó termék forgalomba hozatala után 10 évig vagy a támogatási
+            időszak alatt – attól függően, hogy melyik a hosszabb időszak – a nemzeti hatóságok számára elérhetővé
+            teszi. A megfelelőségi nyilatkozat megnevezi a terméknek azt a modelljét, amelyre vonatkozóan elkészítették.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node191
       assessable: true
       depth: 4
@@ -2358,6 +3053,9 @@ objects:
         de:
           description: Ein Exemplar der Konformitätserklärung wird den einschlägigen Behörden auf Verlangen
             zur Verfügung gestellt.
+        hu:
+          description: A megfelelőségi nyilatkozat egy példányát kérésre a releváns hatóságok rendelkezésére
+            kell bocsátani.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.6
       assessable: true
       depth: 3
@@ -2372,6 +3070,10 @@ objects:
           description: 'Der Hersteller hält für einen Zeitraum von mindestens zehn Jahren nach dem Inverkehrbringen
             des Produkts mit digitalen Elementen oder während des Unterstützungszeitraums, je nachdem, welcher
             Zeitraum länger ist, folgende Unterlagen für die nationalen Behörden bereit:'
+        hu:
+          description: 'A gyártó a digitális elemeket tartalmazó termék forgalomba hozatala után legalább 10
+            éven át vagy a támogatási időszak alatt – attól függően, hogy melyik a hosszabb időszak –, a nemzeti
+            hatóságok számára elérhetővé teszi a következőket:'
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.6.1
       assessable: true
       depth: 4
@@ -2381,6 +3083,8 @@ objects:
       translations:
         de:
           description: die technische Dokumentation nach Nummer 3.1,
+        hu:
+          description: a 3.1. pontban említett műszaki dokumentáció;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.6.2
       assessable: true
       depth: 4
@@ -2391,6 +3095,8 @@ objects:
       translations:
         de:
           description: die Unterlagen über das Qualitätssicherungssystem nach Nummer 3.1,
+        hu:
+          description: a 3.1. pontban említett minőségbiztosítási rendszerre vonatkozó dokumentáció;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.6.3
       assessable: true
       depth: 4
@@ -2400,6 +3106,8 @@ objects:
       translations:
         de:
           description: die Änderung nach Nummer 3.5 in ihrer genehmigten Form,
+        hu:
+          description: a 3.5. pontban említett jóváhagyott módosítás;
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.6.4
       assessable: true
       depth: 4
@@ -2410,6 +3118,8 @@ objects:
       translations:
         de:
           description: die Entscheidungen und Berichte der notifizierten Stelle nach den Nummern 3.5 und 4.3.
+        hu:
+          description: a bejelentett szervezetnek a 3.5. és a 4.3. pontban említett határozatai és jelentései.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.7
       assessable: true
       depth: 3
@@ -2425,6 +3135,11 @@ objects:
             von Qualitätssicherungssystemen, die sie ausgestellt oder zurückgenommen hat, und übermittelt ihnen
             in regelmäßigen Abständen oder auf Verlangen eine Aufstellung aller Zulassungen von Qualitätssicherungssystemen,
             die sie verweigert, ausgesetzt oder auf andere Art eingeschränkt hat.
+        hu:
+          description: Mindegyik bejelentett szervezet tájékoztatja bejelentő hatóságait az általa minőségbiztosítási
+            rendszerekre kiadott és visszavont jóváhagyásairól, továbbá – rendszeres időközönként vagy kérésre
+            – bejelentő hatóságai rendelkezésére bocsátja a visszautasított, felfüggesztett vagy más módon korlátozott
+            jóváhagyásainak listáját.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:node198
       assessable: true
       depth: 3
@@ -2437,6 +3152,10 @@ objects:
           description: Jede notifizierte Stelle unterrichtet die anderen notifizierten Stellen über Zulassungen
             von Qualitätssicherungssystemen, die sie verweigert, ausgesetzt oder zurückgenommen hat, und auf
             Verlangen über Zulassungen von Qualitätssicherungssystemen, die sie erteilt hat.
+        hu:
+          description: Mindegyik bejelentett szervezet tájékoztatja a többi bejelentett szervezetet a minőségbiztosítási
+            rendszerek általa visszautasított, felfüggesztett vagy visszavont jóváhagyásáról, valamint – kérésre
+            – a minőségbiztosítási rendszerek általa kiadott jóváhagyásáról.
     - urn: urn:intuitem:risk:req_node:cra-resolution-annexes:8.4.8
       assessable: true
       depth: 3
@@ -2452,6 +3171,11 @@ objects:
           description: Die in den Nummern 3.1, 3.5, 5 und 6 genannten Verpflichtungen des Herstellers können
             von seinem Bevollmächtigten in seinem Auftrag und unter seiner Verantwortung erfüllt werden, sofern
             die einschlägigen Verpflichtungen im Auftrag festgelegt sind.
+        hu:
+          name: Meghatalmazott képviselő
+          description: A gyártónak a 3.1., 3.5., 5. és 6. pontban meghatározott kötelezettségeit a gyártó nevében
+            és felelősségére a gyártó meghatalmazott képviselője is teljesítheti, amennyiben a vonatkozó követelmények
+            szerepelnek a megbízatásban.
     translations:
       de:
         name: Cyberresilienz-Verordnung – Anhänge (CRA)
@@ -2459,3 +3183,9 @@ objects:
           Anhänge der Verordnung (EU) 2024/2847 des Europäischen Parlaments und des Rates vom 23. Oktober 2024 über horizontale Cybersicherheitsanforderungen für Produkte mit digitalen Elementen und zur Änderung der Verordnungen (EU) Nr. 168/2013 und (EU) 2019/1020 und der Richtlinie (EU) 2020/1828 (Cyberresilienz-Verordnung).
 
           Herkunft: Die Anforderungstexte und Überschriften wurden aus der amtlichen deutschen Sprachfassung in der konsolidierten EUR-Lex-Fassung 02024R2847-20241120 übernommen. Automatisierte Zuordnung und Prüfung durch den KI-Assistenten; keine maschinelle Übersetzung des Rechtstexts. Die Bibliotheksmetadaten wurden mit KI-Unterstützung formuliert. Maßgeblich sind die im Amtsblatt veröffentlichten Fassungen. Quelle: https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024R2847-20241120
+      hu:
+        name: Kiberrezilienciáról szóló rendelet – mellékletek (CRA)
+        description: A digitális elemeket tartalmazó termékekre vonatkozó horizontális kiberbiztonsági követelményekről,
+          valamint a 168/2013/EU és az (EU) 2019/1020 rendelet, és az (EU) 2020/1828 irányelv módosításáról
+          (a kiberrezilienciáról szóló rendelet) szóló, 2024. október 23-i (EU) 2024/2847 európai parlamenti
+          és tanácsi rendelet mellékletei.

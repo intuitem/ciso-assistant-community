@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dodeljeno ekipi ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Pozdravljeni,
+
+  Vaša ekipa je bila dodeljena naslednjemu elementu:
+
+  - Vrsta: ${object_type}
+  - Ime: ${object_name}
+  - Domena: ${folder_name}
+  - Dodeljena ekipa: ${team_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled: [Ogled elementa](${object_url})
+
+  Hvala.

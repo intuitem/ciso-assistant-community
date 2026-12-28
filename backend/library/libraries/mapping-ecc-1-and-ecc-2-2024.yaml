@@ -1,0 +1,1818 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:intuitem:risk:library:mapping-ecc-1-and-ecc-2-2024
+locale: en
+ref_id: mapping-ecc-1-and-ecc-2-2024
+name: ECC-1:2018 <-> ECC-2:2024
+description: 'Mapping between the NCA Essential Cybersecurity Controls ECC-1:2018
+  and ECC-2:2024, based on a comparison of both editions, in English and in Arabic
+  (the binding language), and on Appendix C (List of Updates) of ECC-2. The English
+  text of ECC-2 is a new translation, so the relationships follow the Arabic one.
+  The ECC-1 library keeps the subcontrols inside their main control, while the ECC-2
+  library has them as separate requirements, so a main control with subcontrols is
+  a superset of each one that still asks for the same, and intersects with each one
+  that asks for more or for something else. Without a link: 1-7-1, 2-7-3 and domain
+  5 of ECC-1, which ECC-2 deletes (domain 5 moved to the OTCC), and 2-5-3-9 of ECC-2,
+  which is new.'
+copyright: community
+version: 1
+publication_date: 2026-12-25
+provider: community
+packager: community
+dependencies:
+- urn:intuitem:risk:library:ecc-1
+- urn:intuitem:risk:library:ecc-2-2024
+objects:
+  requirement_mapping_sets:
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-ecc-1-and-ecc-2-2024
+    ref_id: mapping-ecc-1-and-ecc-2-2024
+    name: ECC-1:2018 <-> ECC-2:2024
+    description: 'Mapping between the NCA Essential Cybersecurity Controls ECC-1:2018
+      and ECC-2:2024, based on a comparison of both editions, in English and in Arabic
+      (the binding language), and on Appendix C (List of Updates) of ECC-2. The English
+      text of ECC-2 is a new translation, so the relationships follow the Arabic one.
+      The ECC-1 library keeps the subcontrols inside their main control, while the
+      ECC-2 library has them as separate requirements, so a main control with subcontrols
+      is a superset of each one that still asks for the same, and intersects with
+      each one that asks for more or for something else. Without a link: 1-7-1, 2-7-3
+      and domain 5 of ECC-1, which ECC-2 deletes (domain 5 moved to the OTCC), and
+      2-5-3-9 of ECC-2, which is new.'
+    source_framework_urn: urn:intuitem:risk:framework:ecc-1
+    target_framework_urn: urn:intuitem:risk:framework:ecc-2-2024
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-2
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 covers the head of the function and its supervisory and critical
+        positions, ECC-2 all cybersecurity positions. ECC-1 asks for high competence
+        ("experienced" in English), ECC-2 for competence ("qualified").
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-4-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-4-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-2-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-2-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-7-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-7-1
+      relationship: subset
+      rationale: semantic
+      annotation: 1-7-2 of ECC-1, renumbered. ECC-2 also asks to identify these requirements.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-4-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-4-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same requirement, reworded in both languages.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-6
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-6
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-3
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-3
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation. The
+        English text of ECC-1 leaves out that the policy must also be communicated.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-6
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-6
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: 'Same requirement, clarified: "user authentication" became "single-factor
+        authentication".'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-2
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also covers privileged accounts, and asks to define the suitable
+        factors, their number and the techniques from an assessment of the impact
+        of authentication failure and bypass.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-4
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-2
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also asks to define the suitable factors, their number and
+        the techniques from an assessment of the impact of authentication failure
+        and bypass.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-3
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-5
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 names SPF as an example, ECC-2 asks for SPF, DKIM and DMARC.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-6
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-7
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-8
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-2
+      relationship: subset
+      rationale: semantic
+      annotation: ECC-2 adds "based on its classification level".
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-3
+      relationship: equal
+      rationale: semantic
+      annotation: 2-7-4 of ECC-1, renumbered. Same Arabic text in both editions, new
+        English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-1
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 refers 2-8-3 to the National Cryptographic Standards and to
+        a level of encryption that fits the data and the risk. It also adds "systems"
+        to the cryptographic solutions.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-2
+      relationship: intersect
+      rationale: semantic
+      annotation: The subcontrol itself did not change, but ECC-2 refers 2-8-3 to
+        the National Cryptographic Standards and to a level of encryption that fits
+        the data and the risk.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 refers 2-8-3 to the National Cryptographic Standards and to
+        a level of encryption that fits the data and the risk. The Arabic text also
+        adds data in processing.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-4
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also asks to verify the patches in a non-production environment
+        before they are applied.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-5
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-4
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-5
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-2
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-3
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-4
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-5
+      relationship: intersect
+      rationale: semantic
+      annotation: 'ECC-1 asks for multi-factor authentication. ECC-2 no longer names
+        it: it asks to define the suitable factors, their number and the techniques
+        from an assessment of the impact of authentication failure and bypass.'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-1
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-3
+      relationship: superset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-1
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-3
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-3-1
+      relationship: intersect
+      rationale: semantic
+      annotation: 4-1-3 of ECC-2 also covers cybersecurity outsourcing.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: 'Same Arabic text in both editions: "which use remote access" is
+        new only in English. The wider scope of 4-1-3 does not change it: it is about
+        managed services, which ECC-1 covers too.'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-3-1
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 asks to classify the data before hosting, ECC-2 to have the
+        provider protect it according to its classification. The return of the data
+        is in both. ECC-1 4-2-3 also has a subcontrol on data localization, 4-2-3-3.
+        ECC-2 deletes it and refers to the National Data Management Office (NDMO),
+        so a gap found only there does not concern this subcontrol.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-3-2
+      relationship: superset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation. ECC-1
+        4-2-3 also has a subcontrol on data localization, 4-2-3-3. ECC-2 deletes it
+        and refers to the National Data Management Office (NDMO), so a gap found only
+        there does not concern this subcontrol.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-ecc-1-and-ecc-2-2024-revert
+    ref_id: mapping-ecc-1-and-ecc-2-2024-revert
+    name: ECC-1:2018 <-> ECC-2:2024
+    description: 'Mapping between the NCA Essential Cybersecurity Controls ECC-1:2018
+      and ECC-2:2024, based on a comparison of both editions, in English and in Arabic
+      (the binding language), and on Appendix C (List of Updates) of ECC-2. The English
+      text of ECC-2 is a new translation, so the relationships follow the Arabic one.
+      The ECC-1 library keeps the subcontrols inside their main control, while the
+      ECC-2 library has them as separate requirements, so a main control with subcontrols
+      is a superset of each one that still asks for the same, and intersects with
+      each one that asks for more or for something else. Without a link: 1-7-1, 2-7-3
+      and domain 5 of ECC-1, which ECC-2 deletes (domain 5 moved to the OTCC), and
+      2-5-3-9 of ECC-2, which is new.'
+    target_framework_urn: urn:intuitem:risk:framework:ecc-1
+    source_framework_urn: urn:intuitem:risk:framework:ecc-2-2024
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-1-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-2
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 covers the head of the function and its supervisory and critical
+        positions, ECC-2 all cybersecurity positions. ECC-1 asks for high competence
+        ("experienced" in English), ECC-2 for competence ("qualified").
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-2-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-3-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-4-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-4-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-5-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-5-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-2
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-2
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-6-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-6-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-7-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-7-2
+      relationship: superset
+      rationale: semantic
+      annotation: 1-7-2 of ECC-1, renumbered. ECC-2 also asks to identify these requirements.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-8-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-8-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-4
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-4
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same requirement, reworded in both languages.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-9-6
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-9-6
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-4-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-4
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:1-10-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:1-10-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-3
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation. The
+        English text of ECC-1 leaves out that the policy must also be communicated.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-5
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-1-6
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-1-6
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      relationship: subset
+      rationale: semantic
+      annotation: 'Same requirement, clarified: "user authentication" became "single-factor
+        authentication".'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also covers privileged accounts, and asks to define the suitable
+        factors, their number and the techniques from an assessment of the impact
+        of authentication failure and bypass.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-2-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-2-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-3-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also asks to define the suitable factors, their number and
+        the techniques from an assessment of the impact of authentication failure
+        and bypass.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 names SPF as an example, ECC-2 asks for SPF, DKIM and DMARC.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-4-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-4-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-6
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-7
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-3-8
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-5-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-5-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-6-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-6-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-2
+      relationship: superset
+      rationale: semantic
+      annotation: ECC-2 adds "based on its classification level".
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-7-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-7-4
+      relationship: equal
+      rationale: semantic
+      annotation: 2-7-4 of ECC-1, renumbered. Same Arabic text in both editions, new
+        English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 refers 2-8-3 to the National Cryptographic Standards and to
+        a level of encryption that fits the data and the risk. It also adds "systems"
+        to the cryptographic solutions.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      relationship: intersect
+      rationale: semantic
+      annotation: The subcontrol itself did not change, but ECC-2 refers 2-8-3 to
+        the National Cryptographic Standards and to a level of encryption that fits
+        the data and the risk.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 refers 2-8-3 to the National Cryptographic Standards and to
+        a level of encryption that fits the data and the risk. The Arabic text also
+        adds data in processing.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-8-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-8-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-9-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-9-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-2 also asks to verify the patches in a non-production environment
+        before they are applied.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-10-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-10-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-11-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-11-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-12-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-12-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-13-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-13-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-14-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-14-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-3-5
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-3
+      relationship: intersect
+      rationale: semantic
+      annotation: 'ECC-1 asks for multi-factor authentication. ECC-2 no longer names
+        it: it asks to define the suitable factors, their number and the techniques
+        from an assessment of the impact of authentication failure and bypass.'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:2-15-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:2-15-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-3-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-3
+      relationship: subset
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:3-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:3-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-2-3
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-2
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-3
+      relationship: intersect
+      rationale: semantic
+      annotation: 4-1-3 of ECC-2 also covers cybersecurity outsourcing.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-3
+      relationship: subset
+      rationale: semantic
+      annotation: 'Same Arabic text in both editions: "which use remote access" is
+        new only in English. The wider scope of 4-1-3 does not change it: it is about
+        managed services, which ECC-1 covers too.'
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-1-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-1-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-1
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-2
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-3-1
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-3
+      relationship: intersect
+      rationale: semantic
+      annotation: ECC-1 asks to classify the data before hosting, ECC-2 to have the
+        provider protect it according to its classification. The return of the data
+        is in both. ECC-1 4-2-3 also has a subcontrol on data localization, 4-2-3-3.
+        ECC-2 deletes it and refers to the National Data Management Office (NDMO),
+        so a gap found only there does not concern this subcontrol.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-3-2
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-3
+      relationship: subset
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation. ECC-1
+        4-2-3 also has a subcontrol on data localization, 4-2-3-3. ECC-2 deletes it
+        and refers to the National Data Management Office (NDMO), so a gap found only
+        there does not concern this subcontrol.
+    - source_requirement_urn: urn:intuitem:risk:req_node:ecc-2-2024:4-2-4
+      target_requirement_urn: urn:intuitem:risk:req_node:ecc-1:4-2-4
+      relationship: equal
+      rationale: semantic
+      annotation: Same Arabic text in both editions, new English translation.
