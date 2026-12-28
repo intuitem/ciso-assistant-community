@@ -34,8 +34,8 @@ def simplify_mapping(
     """
     print(f"Reading mapping from: {input_path}")
 
-    # Read CSV
-    df = pd.read_csv(input_path)
+    # Read CSV. Requirement IDs are text: left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_path, dtype={"source_ref_id": str, "target_ref_id": str})
 
     print(f"Total mappings: {len(df)}")
 
@@ -56,20 +56,25 @@ def simplify_mapping(
     # Favor equals mode: for each source, keep only "equal" if available
     if favor_equals:
         original_count = len(df)
-        filtered_rows = []
+        # ref_id is optional and can repeat within a framework, so identify
+        # the source item by its URN. A row without one (an older mapping file,
+        # or a blank value) falls back to its source_ref_id. A row with neither
+        # cannot be tied to a source item and is kept as it is.
+        ref_id = df["source_ref_id"]
+        urn = df.get("source_urn", pd.Series(index=df.index, dtype=object))
+        has_urn = urn.notna()
+        key = urn.where(has_urn, ref_id)
+        known = key.notna()
 
-        for source_id in df["source_ref_id"].unique():
-            source_matches = df[df["source_ref_id"] == source_id]
-            equal_matches = source_matches[source_matches["relationship"] == "equal"]
+        is_equal = df["relationship"] == "equal"
+        has_equal = (
+            is_equal[known]
+            .groupby([has_urn[known], key[known]])
+            .transform("any")
+            .reindex(df.index, fill_value=False)
+        )
 
-            if len(equal_matches) > 0:
-                # Has equal matches, keep only those
-                filtered_rows.append(equal_matches)
-            else:
-                # No equal matches, keep all matches for this source
-                filtered_rows.append(source_matches)
-
-        df = pd.concat(filtered_rows, ignore_index=True)
+        df = df[is_equal | ~has_equal].reset_index(drop=True)
         filtered_count = original_count - len(df)
         if filtered_count > 0:
             print(

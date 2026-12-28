@@ -1,0 +1,1077 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:sicg1:risk:library:ley-21663
+locale: es
+ref_id: LEY-21663
+name: "Ley 21.663 \u2013 Ley Marco de Ciberseguridad (Chile)"
+description: "Deberes de la Ley 21.663 de Chile que una instituci\xF3n obligada puede\
+  \ evaluar. Publicada en el Diario Oficial el 8 de abril de 2024. Rige desde el 1\
+  \ de enero de 2025; los art\xEDculos 5\xB0, 8\xB0, 9\xB0 y el T\xEDtulo VII, desde\
+  \ el 1 de marzo de 2025 (decreto con fuerza de ley N\xB0 1-21.663, de 2024, art\xED\
+  culo 2\xB0).\nLas descripciones reproducen el texto literal de la ley. Los t\xED\
+  tulos breves y las anotaciones son editoriales. La traducci\xF3n al ingl\xE9s no\
+  \ es oficial.\nNo incluye la organizaci\xF3n de la Agencia, el r\xE9gimen de la\
+  \ Defensa Nacional (T\xEDtulo V), la reserva de informaci\xF3n (T\xEDtulo VI), el\
+  \ procedimiento sancionatorio ni los \xF3rganos aut\xF3nomos del art\xEDculo 53.\n\
+  Fuente: https://www.bcn.cl/leychile/navegar?idNorma=1202434. No constituye asesor\xED\
+  a legal."
+copyright: "Texto oficial de la Rep\xFAblica de Chile (Ley 21.663, Diario Oficial\
+  \ N\xB0 43.820, 8 de abril de 2024)."
+version: 1
+publication_date: 2026-12-26
+provider: Congreso Nacional de Chile
+packager: sicg1
+labels:
+- CHILE
+translations:
+  en:
+    name: "Law 21.663 \u2013 Cybersecurity Framework Law (Chile)"
+    description: 'Duties of Chilean Law 21.663 that an obliged institution can assess.
+      Published in the Official Gazette on 8 April 2024. In force since 1 January
+      2025; Articles 5, 8, 9 and Title VII, since 1 March 2025 (Decree with Force
+      of Law No. 1-21.663 of 2024, Article 2).
+
+      The Spanish descriptions reproduce the literal text of the law. Short titles
+      and annotations are editorial. The English text is an unofficial translation.
+
+      Not included: the organisation of the Agency, the National Defence regime (Title
+      V), the confidentiality of information (Title VI), the sanctioning procedure
+      and the autonomous bodies of Article 53.
+
+      Source: https://www.bcn.cl/leychile/navegar?idNorma=1202434. Not legal advice.'
+objects:
+  frameworks:
+  - urn: urn:sicg1:risk:framework:ley-21663
+    ref_id: LEY-21663
+    name: "Ley 21.663 \u2013 Ley Marco de Ciberseguridad (Chile)"
+    description: "Seleccione el grupo de su instituci\xF3n: SE (servicios esenciales),\
+      \ OIV (operadores de importancia vital) o AE (Administraci\xF3n del Estado).\
+      \ Cada grupo ya incluye los deberes comunes. Un organismo del Estado calificado\
+      \ como operador de importancia vital selecciona OIV y AE.\nLos c\xF3digos indican\
+      \ art\xEDculo y letra (8.a) o art\xEDculo e inciso (26.2). El c\xF3digo 11.nn\
+      \ corresponde a la letra \xF1) del art\xEDculo 11."
+    translations:
+      en:
+        name: "Law 21.663 \u2013 Cybersecurity Framework Law (Chile)"
+        description: "Select the group of your institution: SE (essential services),\
+          \ OIV (operators of vital importance) or AE (State Administration). Each\
+          \ group already includes the common duties. A State body designated as an\
+          \ operator of vital importance selects OIV and AE.\nCodes give the article\
+          \ and letter (8.a) or the article and paragraph (26.2). Code 11.nn stands\
+          \ for letter \xF1) of Article 11."
+    implementation_groups_definition:
+    - ref_id: SE
+      name: Servicios esenciales
+      description: "Deberes comunes a todas las instituciones del art\xEDculo 4\xB0\
+        ."
+      default_selected: true
+      translations:
+        en:
+          name: Essential services
+          description: Duties common to all the institutions of Article 4.
+    - ref_id: OIV
+      name: Operadores de importancia vital
+      description: "Deberes comunes, m\xE1s los que la ley impone solo a los operadores\
+        \ de importancia vital (art\xEDculos 8\xB0 y 9\xB0)."
+      translations:
+        en:
+          name: Operators of vital importance
+          description: Common duties, plus those the law imposes only on operators
+            of vital importance (Articles 8 and 9).
+    - ref_id: AE
+      name: "Administraci\xF3n del Estado"
+      description: "Deberes comunes, m\xE1s los que la ley impone a los organismos\
+        \ del Estado (art\xEDculos 9\xB0, 27 y 47)."
+      translations:
+        en:
+          name: State Administration
+          description: Common duties, plus those the law imposes on State bodies (Articles
+            9, 27 and 47).
+    requirement_nodes:
+    - urn: urn:sicg1:risk:req_node:ley-21663:ii
+      assessable: false
+      depth: 1
+      ref_id: II
+      name: "T\xEDtulo II \u2013 Obligaciones de ciberseguridad"
+      translations:
+        en:
+          name: "Title II \u2013 Cybersecurity obligations"
+    - urn: urn:sicg1:risk:req_node:ley-21663:7
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:ii
+      ref_id: '7'
+      name: "Art. 7\xB0 \u2013 Deberes generales"
+      translations:
+        en:
+          name: "Art. 7 \u2013 General duties"
+    - urn: urn:sicg1:risk:req_node:ley-21663:7.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:7
+      ref_id: '7.1'
+      name: Medidas permanentes para prevenir, reportar y resolver incidentes
+      description: "Las instituciones obligadas por la presente ley deber\xE1n aplicar\
+        \ de manera permanente las medidas para prevenir, reportar y resolver incidentes\
+        \ de ciberseguridad. Estas medidas podr\xE1n ser de naturaleza tecnol\xF3\
+        gica, organizacional, f\xEDsica o informativa, seg\xFAn sea el caso."
+      annotation: "Referencia: art\xEDculo 7\xB0, inciso primero."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Permanent measures to prevent, report and resolve incidents
+          description: The institutions bound by this law shall apply, on a permanent
+            basis, the measures to prevent, report and resolve cybersecurity incidents.
+            These measures may be technological, organisational, physical or informational
+            in nature, as the case may be.
+          annotation: 'Reference: Article 7, first paragraph.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:7.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:7
+      ref_id: '7.2'
+      name: "Protocolos y est\xE1ndares de la Agencia y del sector"
+      description: "El cumplimiento de estas obligaciones exige la debida implementaci\xF3\
+        n de los protocolos y est\xE1ndares establecidos por la Agencia, as\xED como\
+        \ de los est\xE1ndares particulares de ciberseguridad dictados de conformidad\
+        \ a la regulaci\xF3n sectorial respectiva. El objeto de estos protocolos y\
+        \ est\xE1ndares ser\xE1 la prevenci\xF3n y gesti\xF3n de los riesgos asociados\
+        \ a la ciberseguridad, as\xED como la contenci\xF3n y mitigaci\xF3n del impacto\
+        \ que los incidentes puedan tener sobre la continuidad operacional del servicio\
+        \ prestado o la confidencialidad y la integridad de la informaci\xF3n o de\
+        \ las redes o sistemas inform\xE1ticos, de conformidad con lo prescrito en\
+        \ la presente ley."
+      annotation: "Referencia: art\xEDculo 7\xB0, inciso segundo.\nInfracci\xF3n:\
+        \ grave (art\xEDculo 38, infracciones graves, N\xB0 1 y N\xB0 2)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Protocols and standards of the Agency and of the sector
+          description: Compliance with these obligations requires the due implementation
+            of the protocols and standards established by the Agency, as well as the
+            particular cybersecurity standards issued in accordance with the respective
+            sectoral regulation. The purpose of these protocols and standards shall
+            be the prevention and management of the risks associated with cybersecurity,
+            as well as the containment and mitigation of the impact that incidents
+            may have on the operational continuity of the service provided or on the
+            confidentiality and integrity of the information or of the networks or
+            computer systems, in accordance with the provisions of this law.
+          annotation: 'Reference: Article 7, second paragraph.
+
+            Infringement: serious (Article 38, serious infringements, No. 1 and No.
+            2).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:ii
+      ref_id: '8'
+      name: "Art. 8\xB0 \u2013 Deberes espec\xEDficos de los operadores de importancia\
+        \ vital"
+      description: "Todos los operadores de importancia vital deber\xE1n:"
+      annotation: "Referencia: art\xEDculo 8\xB0.\nV\xE9ase: art\xEDculo 4\xB0, inciso\
+        \ final, y art\xEDculos 5\xB0 y 6\xB0, sobre la calificaci\xF3n que hace la\
+        \ Agencia."
+      translations:
+        en:
+          name: "Art. 8 \u2013 Specific duties of operators of vital importance"
+          description: 'All operators of vital importance shall:'
+          annotation: 'Reference: Article 8.
+
+            See: Article 4, last paragraph, and Articles 5 and 6, on the designation
+            made by the Agency.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.a
+      name: "Sistema de gesti\xF3n de seguridad de la informaci\xF3n"
+      description: "Implementar un sistema de gesti\xF3n de seguridad de la informaci\xF3\
+        n continuo con el fin de determinar aquellos riesgos que puedan afectar la\
+        \ seguridad de las redes, sistemas inform\xE1ticos y datos, y la continuidad\
+        \ operacional del servicio.\nEste sistema deber\xE1 permitir evaluar tanto\
+        \ la probabilidad como el potencial impacto de un incidente de ciberseguridad."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra a).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 39, infracciones graves, N\xB0 1)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Information security management system
+          description: 'Implement a continuous information security management system
+            in order to determine those risks that may affect the security of networks,
+            computer systems and data, and the operational continuity of the service.
+
+            This system shall make it possible to assess both the likelihood and the
+            potential impact of a cybersecurity incident.'
+          annotation: 'Reference: Article 8, letter a).
+
+            Infringement: serious (Article 39, serious infringements, No. 1).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.b
+      name: "Registro de acciones del sistema de gesti\xF3n"
+      description: "Mantener un registro de las acciones ejecutadas que compongan\
+        \ el sistema de gesti\xF3n de seguridad de la informaci\xF3n, de conformidad\
+        \ a lo que se\xF1ale el reglamento."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra b).\nInfracci\xF3n: leve (art\xED\
+        culo 39, infracciones leves, N\xB0 1)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Record of the actions of the management system
+          description: Keep a record of the actions carried out that make up the information
+            security management system, in accordance with what the regulation establishes.
+          annotation: 'Reference: Article 8, letter b).
+
+            Infringement: minor (Article 39, minor infringements, No. 1).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.c
+      name: Planes de continuidad operacional y ciberseguridad
+      description: "Elaborar e implementar planes de continuidad operacional y ciberseguridad,\
+        \ los cuales deber\xE1n certificarse en conformidad al art\xEDculo 28, y someterse\
+        \ a revisiones peri\xF3dicas por parte de los sujetos obligados, con una frecuencia\
+        \ m\xEDnima de dos a\xF1os.\nCon todo, la Agencia podr\xE1 instruir a uno\
+        \ o m\xE1s operadores de importancia vital, fundadamente y por motivos sobrevinientes\
+        \ graves, la certificaci\xF3n de sus planes de continuidad operacional o ciberseguridad\
+        \ en un plazo menor al indicado en el p\xE1rrafo precedente; sin embargo,\
+        \ la Agencia s\xF3lo podr\xE1 ejercer esta facultad, respecto de cada operador\
+        \ de importancia vital, siempre que la certificaci\xF3n tenga, al menos, un\
+        \ a\xF1o de vigencia."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra c).\nInfracci\xF3n: grave\
+        \ por no elaborar o implementar los planes (art\xEDculo 39, infracciones graves,\
+        \ N\xB0 2); leve por no cumplir la instrucci\xF3n particular de certificarlos\
+        \ (art\xEDculo 39, infracciones leves, N\xB0 5).\nV\xE9ase: art\xEDculo 28,\
+        \ sobre las certificaciones."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Operational continuity and cybersecurity plans
+          description: 'Prepare and implement operational continuity and cybersecurity
+            plans, which shall be certified in accordance with Article 28, and be
+            subject to periodic reviews by the obliged entities, with a minimum frequency
+            of two years.
+
+            However, the Agency may instruct one or more operators of vital importance,
+            on a reasoned basis and for serious supervening reasons, to certify their
+            operational continuity or cybersecurity plans within a period shorter
+            than that indicated in the preceding paragraph; nevertheless, the Agency
+            may only exercise this power, in respect of each operator of vital importance,
+            provided that the certification has been in force for at least one year.'
+          annotation: 'Reference: Article 8, letter c).
+
+            Infringement: serious for not preparing or implementing the plans (Article
+            39, serious infringements, No. 2); minor for not complying with the particular
+            instruction to certify them (Article 39, minor infringements, No. 5).
+
+            See: Article 28, on certifications.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.d
+      name: "Revisiones, ejercicios, simulacros y an\xE1lisis continuos"
+      description: "Realizar continuamente operaciones de revisi\xF3n, ejercicios,\
+        \ simulacros y an\xE1lisis de las redes, sistemas inform\xE1ticos y sistemas\
+        \ para detectar acciones o programas inform\xE1ticos que comprometan la ciberseguridad\
+        \ y comunicar la informaci\xF3n relativa a dichas acciones o programas al\
+        \ CSIRT Nacional, en la forma que determine el reglamento."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra d).\nInfracci\xF3n: leve (art\xED\
+        culo 39, infracciones leves, N\xB0 2)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Continuous reviews, exercises, drills and analyses
+          description: Continuously carry out operations of review, exercises, drills
+            and analyses of the networks, computer systems and systems to detect actions
+            or computer programs that compromise cybersecurity, and communicate the
+            information relating to such actions or programs to the National CSIRT,
+            in the manner determined by the regulation.
+          annotation: 'Reference: Article 8, letter d).
+
+            Infringement: minor (Article 39, minor infringements, No. 2).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.e
+      name: "Reducci\xF3n del impacto y la propagaci\xF3n de un incidente"
+      description: "Adoptar de forma oportuna y expedita las medidas necesarias para\
+        \ reducir el impacto y la propagaci\xF3n de un incidente de ciberseguridad,\
+        \ incluida la restricci\xF3n de uso o el acceso a sistemas inform\xE1ticos,\
+        \ si fuera necesario."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra e).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 39, infracciones graves, N\xB0 4); grav\xEDsima si el incidente\
+        \ tiene un impacto significativo (art\xEDculo 39, infracciones grav\xEDsimas,\
+        \ N\xB0 1).\nV\xE9ase: Instrucci\xF3n General N\xB0 4 de 2025, de la Agencia\
+        \ Nacional de Ciberseguridad."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Reduction of the impact and spread of an incident
+          description: Adopt, in a timely and expeditious manner, the measures necessary
+            to reduce the impact and spread of a cybersecurity incident, including
+            the restriction of use of or access to computer systems, if necessary.
+          annotation: 'Reference: Article 8, letter e).
+
+            Infringement: serious (Article 39, serious infringements, No. 4); very
+            serious if the incident has a significant impact (Article 39, very serious
+            infringements, No. 1).
+
+            See: General Instruction No. 4 of 2025, National Cybersecurity Agency.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.f
+      name: Certificaciones de ciberseguridad
+      description: "Contar con las certificaciones que se\xF1ala el art\xEDculo 28."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra f).\nInfracci\xF3n: leve (art\xED\
+        culo 39, infracciones leves, N\xB0 6).\nV\xE9ase: art\xEDculo 28, sobre las\
+        \ certificaciones exigidas y las entidades autorizadas para emitirlas."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Cybersecurity certifications
+          description: Hold the certifications set out in Article 28.
+          annotation: 'Reference: Article 8, letter f).
+
+            Infringement: minor (Article 39, minor infringements, No. 6).
+
+            See: Article 28, on the required certifications and the bodies authorised
+            to issue them.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.g
+      name: "Informaci\xF3n a los potenciales afectados"
+      description: "Informar a los potenciales afectados, en la medida que puedan\
+        \ identificarse y cuando as\xED lo requiera la Agencia, sobre la ocurrencia\
+        \ de incidentes o ciberataques que pudieran comprometer gravemente su informaci\xF3\
+        n o redes y sistemas inform\xE1ticos, especialmente cuando involucren datos\
+        \ personales y no exista otra disposici\xF3n legal que requiera su notificaci\xF3\
+        n; o cuando sea necesario para prevenir la ocurrencia de nuevos incidentes\
+        \ o para gestionar uno que ya hubiera ocurrido."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra g).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 39, infracciones graves, N\xB0 3)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Informing potentially affected persons
+          description: Inform the potentially affected persons, to the extent that
+            they can be identified and when so required by the Agency, of the occurrence
+            of incidents or cyberattacks that could seriously compromise their information
+            or networks and computer systems, especially when they involve personal
+            data and there is no other legal provision requiring their notification;
+            or when it is necessary to prevent the occurrence of new incidents or
+            to manage one that has already occurred.
+          annotation: 'Reference: Article 8, letter g).
+
+            Infringement: serious (Article 39, serious infringements, No. 3).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.h
+      name: "Programas de capacitaci\xF3n, formaci\xF3n y educaci\xF3n continua"
+      description: "Contar con programas de capacitaci\xF3n, formaci\xF3n y educaci\xF3\
+        n continua de sus trabajadores y colaboradores, que incluyan campa\xF1as de\
+        \ ciberhigiene."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra h).\nInfracci\xF3n: leve (art\xED\
+        culo 39, infracciones leves, N\xB0 3)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Training and continuing education programmes
+          description: Have training, instruction and continuing education programmes
+            for their workers and collaborators, which include cyber hygiene campaigns.
+          annotation: 'Reference: Article 8, letter h).
+
+            Infringement: minor (Article 39, minor infringements, No. 3).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:8.i
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:8
+      ref_id: 8.i
+      name: Delegado de ciberseguridad
+      description: "Designar un delegado de ciberseguridad, quien actuar\xE1 como\
+        \ contraparte de la Agencia e informar\xE1 a la autoridad o jefatura o jefe\
+        \ superior del \xF3rgano o servicio de la Administraci\xF3n del Estado o a\
+        \ los directores, gerentes, administradores o ejecutivos principales, seg\xFA\
+        n lo definan las instituciones privadas."
+      annotation: "Referencia: art\xEDculo 8\xB0, letra i).\nInfracci\xF3n: leve (art\xED\
+        culo 39, infracciones leves, N\xB0 4).\nV\xE9ase: Instrucci\xF3n General N\xB0\
+        \ 3 de 2025, de la Agencia Nacional de Ciberseguridad."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Cybersecurity delegate
+          description: Designate a cybersecurity delegate, who shall act as the counterpart
+            of the Agency and shall report to the authority, head or senior head of
+            the body or service of the State Administration, or to the directors,
+            managers, administrators or principal executives, as defined by the private
+            institutions.
+          annotation: 'Reference: Article 8, letter i).
+
+            Infringement: minor (Article 39, minor infringements, No. 4).
+
+            See: General Instruction No. 3 of 2025, National Cybersecurity Agency.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:ii
+      ref_id: '9'
+      name: "Art. 9\xB0 \u2013 Deber de reportar"
+      description: "Todas las instituciones p\xFAblicas y privadas se\xF1aladas en\
+        \ el art\xEDculo 4\xB0 tendr\xE1n la obligaci\xF3n de reportar al CSIRT Nacional\
+        \ los ciberataques e incidentes de ciberseguridad que puedan tener efectos\
+        \ significativos en los t\xE9rminos del art\xEDculo 27, tan pronto les sea\
+        \ posible y conforme al siguiente esquema:"
+      translations:
+        en:
+          name: "Art. 9 \u2013 Duty to report"
+          description: 'All the public and private institutions indicated in Article
+            4 shall have the obligation to report to the National CSIRT the cyberattacks
+            and cybersecurity incidents that may have significant effects within the
+            meaning of Article 27, as soon as possible and in accordance with the
+            following scheme:'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.a
+      name: Alerta temprana en tres horas
+      description: "Dentro del plazo m\xE1ximo de tres horas contado desde que se\
+        \ tiene conocimiento de la ocurrencia del ciberataque o incidente de ciberseguridad\
+        \ que pueda tener impactos significativos, se deber\xE1 enviar una alerta\
+        \ temprana sobre la ocurrencia del evento."
+      annotation: "Referencia: art\xEDculo 9\xB0, letra a).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 38, infracciones graves, N\xB0 5).\nV\xE9ase: art\xEDculos\
+        \ 5\xB0, 8\xB0 y 9\xB0 del Decreto 295 de 2024, del Ministerio del Interior\
+        \ y Seguridad P\xFAblica (reglamento de reporte de incidentes); Instrucciones\
+        \ Generales N\xB0 1 y N\xB0 2 de 2025, de la Agencia Nacional de Ciberseguridad,\
+        \ sobre la inscripci\xF3n en la plataforma de reporte."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Early warning within three hours
+          description: Within a maximum period of three hours from the moment the
+            occurrence of the cyberattack or cybersecurity incident that may have
+            significant impacts becomes known, an early warning of the occurrence
+            of the event shall be sent.
+          annotation: 'Reference: Article 9, letter a).
+
+            Infringement: serious (Article 38, serious infringements, No. 5).
+
+            See: Articles 5, 8 and 9 of Decree 295 of 2024, Ministry of the Interior
+            and Public Security (incident reporting regulation); General Instructions
+            No. 1 and No. 2 of 2025, National Cybersecurity Agency, on registration
+            in the reporting platform.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.b
+      name: "Actualizaci\xF3n en setenta y dos horas"
+      description: "Dentro del plazo m\xE1ximo de setenta y dos horas, una actualizaci\xF3\
+        n de la informaci\xF3n contemplada en la letra a), que incluya una evaluaci\xF3\
+        n inicial del incidente, su gravedad e impacto, as\xED como indicadores de\
+        \ compromiso, si estuvieran disponibles."
+      annotation: "Referencia: art\xEDculo 9\xB0, letra b), p\xE1rrafo primero.\n\
+        Infracci\xF3n: grave (art\xEDculo 38, infracciones graves, N\xB0 5).\nV\xE9\
+        ase: art\xEDculo 10 del Decreto 295 de 2024, del Ministerio del Interior y\
+        \ Seguridad P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Update within seventy-two hours
+          description: Within a maximum period of seventy-two hours, an update of
+            the information referred to in letter a), which includes an initial assessment
+            of the incident, its severity and impact, as well as indicators of compromise,
+            if available.
+          annotation: 'Reference: Article 9, letter b), first sub-paragraph.
+
+            Infringement: serious (Article 38, serious infringements, No. 5).
+
+            See: Article 10 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.b.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.b.2
+      name: "Actualizaci\xF3n en veinticuatro horas si se afecta el servicio esencial"
+      description: "Sin embargo, en caso de que la instituci\xF3n afectada fuera un\
+        \ operador de importancia vital y \xE9ste viera afectada la prestaci\xF3n\
+        \ de sus servicios esenciales a causa del incidente, la actualizaci\xF3n de\
+        \ la informaci\xF3n deber\xE1 entregarse al CSIRT Nacional en el plazo m\xE1\
+        ximo de veinticuatro horas contado desde que haya tenido conocimiento del\
+        \ incidente."
+      annotation: "Referencia: art\xEDculo 9\xB0, letra b), p\xE1rrafo segundo.\n\
+        Infracci\xF3n: grave (art\xEDculo 38, infracciones graves, N\xB0 5).\nV\xE9\
+        ase: art\xEDculo 10 del Decreto 295 de 2024, del Ministerio del Interior y\
+        \ Seguridad P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Update within twenty-four hours if the essential service is affected
+          description: However, where the affected institution is an operator of vital
+            importance and the provision of its essential services is affected as
+            a result of the incident, the update of the information shall be delivered
+            to the National CSIRT within a maximum period of twenty-four hours from
+            the moment it became aware of the incident.
+          annotation: 'Reference: Article 9, letter b), second sub-paragraph.
+
+            Infringement: serious (Article 38, serious infringements, No. 5).
+
+            See: Article 10 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.c
+      name: "Informe final en quince d\xEDas corridos"
+      description: "Dentro del plazo m\xE1ximo de quince d\xEDas corridos contado\
+        \ desde el env\xEDo de la alerta temprana contemplada en la letra a), un informe\
+        \ final en el que se recojan, al menos, los siguientes elementos:\ni. Una\
+        \ descripci\xF3n detallada del incidente, incluyendo su gravedad e impacto.\n\
+        ii. El tipo de amenaza o causa principal que probablemente haya causado el\
+        \ incidente.\niii. Las medidas de mitigaci\xF3n aplicadas y en curso.\niv.\
+        \ Si procede, las repercusiones transfronterizas del incidente."
+      annotation: "Referencia: art\xEDculo 9\xB0, letra c).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 38, infracciones graves, N\xB0 5).\nV\xE9ase: art\xEDculo 12\
+        \ del Decreto 295 de 2024, del Ministerio del Interior y Seguridad P\xFAblica\
+        \ (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Final report within fifteen calendar days
+          description: 'Within a maximum period of fifteen calendar days from the
+            sending of the early warning referred to in letter a), a final report
+            that includes at least the following elements:
+
+            i. A detailed description of the incident, including its severity and
+            impact.
+
+            ii. The type of threat or main cause that is likely to have caused the
+            incident.
+
+            iii. The mitigation measures applied and in progress.
+
+            iv. Where applicable, the cross-border repercussions of the incident.'
+          annotation: 'Reference: Article 9, letter c).
+
+            Infringement: serious (Article 38, serious infringements, No. 5).
+
+            See: Article 12 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.d
+      name: "Informe de situaci\xF3n si el incidente sigue en curso"
+      description: "En el caso de que el incidente siga en curso con posterioridad\
+        \ a la presentaci\xF3n del informe contemplado en el literal c), \xE9ste se\
+        \ reemplazar\xE1 por un informe sobre la situaci\xF3n en ese momento. El informe\
+        \ final deber\xE1 ser presentado en el plazo de quince d\xEDas corridos contado\
+        \ desde que se haya gestionado el incidente."
+      annotation: "Referencia: art\xEDculo 9\xB0, letra d).\nInfracci\xF3n: grave\
+        \ (art\xEDculo 38, infracciones graves, N\xB0 5).\nV\xE9ase: art\xEDculo 13\
+        \ del Decreto 295 de 2024, del Ministerio del Interior y Seguridad P\xFAblica\
+        \ (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Situation report if the incident is still ongoing
+          description: Where the incident is still ongoing after the submission of
+            the report referred to in letter c), that report shall be replaced by
+            a report on the situation at that time. The final report shall be submitted
+            within fifteen calendar days from the moment the incident has been managed.
+          annotation: 'Reference: Article 9, letter d).
+
+            Infringement: serious (Article 38, serious infringements, No. 5).
+
+            See: Article 13 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: '9.3'
+      name: "Plan de acci\xF3n en siete d\xEDas corridos"
+      description: "Los operadores de importancia vital deber\xE1n, adem\xE1s, informar\
+        \ al CSIRT Nacional su plan de acci\xF3n, tan pronto lo hubieren adoptado.\
+        \ El plazo para la adopci\xF3n de un plan de acci\xF3n en ning\xFAn caso podr\xE1\
+        \ ser superior a siete d\xEDas corridos contados desde que se tuvo conocimiento\
+        \ de la ocurrencia del incidente."
+      annotation: "Referencia: art\xEDculo 9\xB0, inciso tercero.\nV\xE9ase: art\xED\
+        culo 11 del Decreto 295 de 2024, del Ministerio del Interior y Seguridad P\xFA\
+        blica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - OIV
+      translations:
+        en:
+          name: Action plan within seven calendar days
+          description: Operators of vital importance shall, in addition, inform the
+            National CSIRT of their action plan as soon as they have adopted it. The
+            period for the adoption of an action plan may in no case exceed seven
+            calendar days from the moment the occurrence of the incident became known.
+          annotation: 'Reference: Article 9, third paragraph.
+
+            See: Article 11 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.4.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.4.1
+      name: "Exigencia a los proveedores de compartir informaci\xF3n"
+      description: "En el caso de los organismos del Estado, para el cumplimiento\
+        \ del deber establecido en este art\xEDculo, los jefes de servicio deber\xE1\
+        n exigir a los proveedores de servicios de tecnolog\xEDas de la informaci\xF3\
+        n que compartan la informaci\xF3n sobre vulnerabilidades e incidentes que\
+        \ puedan afectar a las redes y sistemas inform\xE1ticos de los organismos\
+        \ del Estado, y siempre que tenga por objeto prevenir, detectar o responder\
+        \ a incidentes, recuperarse de ellos o reducir su repercusi\xF3n; o reforzar\
+        \ el nivel de ciberseguridad y garantizar, a su vez, que se respete la posible\
+        \ naturaleza delicada de la informaci\xF3n compartida."
+      annotation: "Referencia: art\xEDculo 9\xB0, inciso cuarto, primera oraci\xF3\
+        n.\nV\xE9ase: art\xEDculo 15 del Decreto 295 de 2024, del Ministerio del Interior\
+        \ y Seguridad P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - AE
+      translations:
+        en:
+          name: Requirement for providers to share information
+          description: In the case of State bodies, for the fulfilment of the duty
+            established in this article, the heads of service shall require information
+            technology service providers to share the information on vulnerabilities
+            and incidents that may affect the networks and computer systems of State
+            bodies, provided that its purpose is to prevent, detect or respond to
+            incidents, recover from them or reduce their impact; or to strengthen
+            the level of cybersecurity and guarantee, in turn, that the possible sensitive
+            nature of the shared information is respected.
+          annotation: 'Reference: Article 9, fourth paragraph, first sentence.
+
+            See: Article 15 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:9.4.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:9
+      ref_id: 9.4.2
+      name: "Contratos sin cl\xE1usulas que restrinjan la comunicaci\xF3n de amenazas"
+      description: "Con el objeto de cumplir con lo anterior, los contratos de prestaci\xF3\
+        n de servicios no podr\xE1n contener ninguna cl\xE1usula que pueda restringir\
+        \ o dificultar de cualquier modo la comunicaci\xF3n de informaci\xF3n sobre\
+        \ amenazas por parte del prestador de servicios, siempre y cuando con ello\
+        \ no se comprometa la seguridad y protecci\xF3n de datos, incluida la confidencialidad\
+        \ y protecci\xF3n de la propiedad intelectual."
+      annotation: "Referencia: art\xEDculo 9\xB0, inciso cuarto, segunda oraci\xF3\
+        n.\nV\xE9ase: art\xEDculo 15 del Decreto 295 de 2024, del Ministerio del Interior\
+        \ y Seguridad P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - AE
+      translations:
+        en:
+          name: Contracts without clauses that restrict the communication of threats
+          description: In order to comply with the foregoing, service provision contracts
+            may not contain any clause that may in any way restrict or hinder the
+            communication of information on threats by the service provider, provided
+            that this does not compromise data security and protection, including
+            confidentiality and the protection of intellectual property.
+          annotation: 'Reference: Article 9, fourth paragraph, second sentence.
+
+            See: Article 15 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:iii
+      assessable: false
+      depth: 1
+      ref_id: III
+      name: "T\xEDtulo III \u2013 De la Agencia Nacional de Ciberseguridad"
+      translations:
+        en:
+          name: "Title III \u2013 The National Cybersecurity Agency"
+    - urn: urn:sicg1:risk:req_node:ley-21663:11
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:iii
+      ref_id: '11'
+      name: "Art. 11 \u2013 Atribuciones"
+      description: "Para dar cumplimiento a su objeto, la Agencia tendr\xE1 las siguientes\
+        \ atribuciones:"
+      translations:
+        en:
+          name: "Art. 11 \u2013 Powers"
+          description: 'To fulfil its purpose, the Agency shall have the following
+            powers:'
+    - urn: urn:sicg1:risk:req_node:ley-21663:11.j
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:11
+      ref_id: 11.j
+      name: "Entrega de la informaci\xF3n que requiera la Agencia"
+      description: "Requerir a los organismos de la Administraci\xF3n del Estado y\
+        \ a las instituciones privadas se\xF1aladas en el art\xEDculo 4\xBA acceso\
+        \ a la informaci\xF3n estrictamente necesaria para prevenir la ocurrencia\
+        \ de incidentes de ciberseguridad o para gestionar uno que ya hubiera ocurrido.\
+        \ Para lo anterior, podr\xE1 requerir la entrega del registro de actividades\
+        \ de las redes y sistemas inform\xE1ticos que permitan comprender detalladamente\
+        \ los incidentes de ciberseguridad que puedan haber ocurrido.\nPara el ejercicio\
+        \ de esta atribuci\xF3n, la instrucci\xF3n siempre tendr\xE1 car\xE1cter particular,\
+        \ y deber\xE1 especificarse la informaci\xF3n solicitada y fundarse debidamente.\
+        \ Cuando la informaci\xF3n referida en el p\xE1rrafo anterior incluya datos\
+        \ personales, \xE9stos deber\xE1n ser anonimizados, siempre que ello sea posible\
+        \ sin entorpecer la gesti\xF3n de incidentes. En cualquier caso, los datos\
+        \ personales s\xF3lo podr\xE1n ser tratados con estricto cumplimiento de lo\
+        \ dispuesto en la ley N\xB0 19.628, sobre protecci\xF3n de la vida privada\
+        \ y, en particular, al principio de finalidad, sin perjuicio de lo que define\
+        \ la presente ley y sus reglamentos."
+      annotation: "Referencia: art\xEDculo 11, letra j). La ley formula esta letra\
+        \ como una atribuci\xF3n de la Agencia.\nInfracci\xF3n: leve o grave por entregar\
+        \ la informaci\xF3n fuera de plazo (art\xEDculo 38, infracciones leves, N\xB0\
+        \ 1, e infracciones graves, N\xB0 3); grav\xEDsima por no entregarla cuando\
+        \ es necesaria para gestionar un incidente de impacto significativo (art\xED\
+        culo 38, infracciones grav\xEDsimas, N\xB0 3)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Delivery of the information required by the Agency
+          description: 'Require from the bodies of the State Administration and the
+            private institutions indicated in Article 4 access to the information
+            strictly necessary to prevent the occurrence of cybersecurity incidents
+            or to manage one that has already occurred. For this purpose, it may require
+            the delivery of the activity log of the networks and computer systems
+            that makes it possible to understand in detail the cybersecurity incidents
+            that may have occurred.
+
+            For the exercise of this power, the instruction shall always be of a particular
+            nature, and shall specify the information requested and be duly reasoned.
+            Where the information referred to in the preceding paragraph includes
+            personal data, these shall be anonymised, whenever this is possible without
+            hindering incident management. In any case, personal data may only be
+            processed in strict compliance with the provisions of Law No. 19.628,
+            on the protection of private life and, in particular, with the purpose
+            principle, without prejudice to what this law and its regulations define.'
+          annotation: 'Reference: Article 11, letter j). The law words this letter
+            as a power of the Agency.
+
+            Infringement: minor or serious for delivering the information late (Article
+            38, minor infringements, No. 1, and serious infringements, No. 3); very
+            serious for not delivering it when it is necessary to manage an incident
+            of significant impact (Article 38, very serious infringements, No. 3).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:11.k
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:11
+      ref_id: 11.k
+      name: Facilidades de acceso a redes y sistemas
+      description: "Requerir, mediante instrucci\xF3n de su Director o Directora,\
+        \ en casos de incidentes de impacto significativo cuya gesti\xF3n lo haga\
+        \ imprescindible, el acceso a redes y sistemas inform\xE1ticos. Este requerimiento\
+        \ deber\xE1 notificarse sin demora al requerido a trav\xE9s de la direcci\xF3\
+        n de correo electr\xF3nico que haya sido proporcionada a la Agencia, de conformidad\
+        \ con lo establecido en el reglamento. Una vez notificado, el requerido deber\xE1\
+        \ proporcionar todas las facilidades de acceso que sean necesarias. En el\
+        \ caso de que el requerido sea una instituci\xF3n privada de las se\xF1aladas\
+        \ en el art\xEDculo 4\xBA, podr\xE1 oponerse. Formulada la oposici\xF3n, la\
+        \ Agencia s\xF3lo podr\xE1 acceder previa autorizaci\xF3n judicial conforme\
+        \ lo dispuesto en los p\xE1rrafos siguientes y no proceder\xE1 el reclamo\
+        \ establecido en el art\xEDculo 46."
+      annotation: "Referencia: art\xEDculo 11, letra k), p\xE1rrafo primero.\nV\xE9\
+        ase: los p\xE1rrafos siguientes de la letra k), sobre la autorizaci\xF3n judicial."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Facilitating access to networks and systems
+          description: Require, by instruction of its Director, in cases of incidents
+            of significant impact whose management makes it indispensable, access
+            to networks and computer systems. This requirement shall be notified without
+            delay to the party required, through the e-mail address that has been
+            provided to the Agency, in accordance with the provisions of the regulation.
+            Once notified, the party required shall provide all the access facilities
+            that are necessary. Where the party required is a private institution
+            of those indicated in Article 4, it may object. Once the objection has
+            been made, the Agency may only gain access with prior judicial authorisation
+            in accordance with the provisions of the following paragraphs, and the
+            claim established in Article 46 shall not be available.
+          annotation: 'Reference: Article 11, letter k), first sub-paragraph.
+
+            See: the following sub-paragraphs of letter k), on judicial authorisation.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:11.nn
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:11
+      ref_id: 11.nn
+      name: "Cooperaci\xF3n con la fiscalizaci\xF3n"
+      description: "Para el cumplimiento de su funci\xF3n fiscalizadora, la Agencia\
+        \ podr\xE1 realizar inspecciones, e instruir de manera particular auditor\xED\
+        as por s\xED o mediante terceros autorizados y an\xE1lisis de seguridad basados\
+        \ en criterios de evaluaci\xF3n de riesgos objetivos, los cuales deber\xE1\
+        n ser equitativos, transparentes y no discriminatorios. La entidad fiscalizada\
+        \ deber\xE1 cooperar en todo momento con los funcionarios de la Agencia o\
+        \ con los terceros autorizados por ella, seg\xFAn corresponda."
+      annotation: "Referencia: art\xEDculo 11, letra \xF1), p\xE1rrafo segundo."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Cooperation with supervision
+          description: For the fulfilment of its supervisory function, the Agency
+            may carry out inspections, and order audits on a case-by-case basis, by
+            itself or through authorised third parties, and security analyses based
+            on objective risk assessment criteria, which shall be equitable, transparent
+            and non-discriminatory. The supervised entity shall cooperate at all times
+            with the officials of the Agency or with the third parties authorised
+            by it, as applicable.
+          annotation: "Reference: Article 11, letter \xF1), second sub-paragraph."
+    - urn: urn:sicg1:risk:req_node:ley-21663:iv
+      assessable: false
+      depth: 1
+      ref_id: IV
+      name: "T\xEDtulo IV \u2013 Coordinaci\xF3n regulatoria y otras disposiciones"
+      translations:
+        en:
+          name: "Title IV \u2013 Regulatory coordination and other provisions"
+    - urn: urn:sicg1:risk:req_node:ley-21663:26
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:iv
+      ref_id: '26'
+      name: "Art. 26 \u2013 Normativa sectorial"
+      translations:
+        en:
+          name: "Art. 26 \u2013 Sectoral regulations"
+    - urn: urn:sicg1:risk:req_node:ley-21663:26.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:26
+      ref_id: '26.2'
+      name: Cumplimiento de las normas e instrucciones sectoriales
+      description: "Las instituciones supervisadas deber\xE1n cumplir obligatoriamente\
+        \ con estas normas e instrucciones en la gesti\xF3n de sus riesgos, de acuerdo\
+        \ con la autoridad sectorial que las haya emitido. La fiscalizaci\xF3n y sanci\xF3\
+        n relacionadas con estas disposiciones se regir\xE1n por las leyes respectivas\
+        \ de dicha autoridad sectorial."
+      annotation: "Referencia: art\xEDculo 26, inciso segundo.\nV\xE9ase: art\xED\
+        culo 26, inciso tercero, sobre la norma que prevalece."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Compliance with sectoral regulations and instructions
+          description: The supervised institutions shall mandatorily comply with these
+            regulations and instructions in the management of their risks, in accordance
+            with the sectoral authority that has issued them. The supervision and
+            sanctions related to these provisions shall be governed by the respective
+            laws of that sectoral authority.
+          annotation: 'Reference: Article 26, second paragraph.
+
+            See: Article 26, third paragraph, on which regulation prevails.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:27
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:iv
+      ref_id: '27'
+      name: "Art. 27 \u2013 Incidentes de efecto significativo"
+      translations:
+        en:
+          name: "Art. 27 \u2013 Incidents with a significant effect"
+    - urn: urn:sicg1:risk:req_node:ley-21663:27.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:27
+      ref_id: '27.1'
+      name: "Definici\xF3n de efecto significativo"
+      description: "Se considerar\xE1 que un incidente de ciberseguridad tiene efecto\
+        \ significativo si es capaz de interrumpir la continuidad de un servicio esencial\
+        \ o afectar la integridad f\xEDsica o la salud de las personas, as\xED como\
+        \ en el caso de afectar sistemas inform\xE1ticos que contengan datos personales.\
+        \ Para determinar la importancia de los efectos de un incidente, se tendr\xE1\
+        n especialmente en cuenta los siguientes criterios:\na) El n\xFAmero de personas\
+        \ afectadas.\nb) La duraci\xF3n del incidente.\nc) La extensi\xF3n geogr\xE1\
+        fica con respecto a la zona afectada por el incidente."
+      annotation: "Referencia: art\xEDculo 27, inciso primero.\nV\xE9ase: art\xED\
+        culos 3\xB0 y 4\xB0 del Decreto 295 de 2024, del Ministerio del Interior y\
+        \ Seguridad P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Definition of significant effect
+          description: 'A cybersecurity incident shall be considered to have a significant
+            effect if it is capable of interrupting the continuity of an essential
+            service or affecting the physical integrity or health of persons, as well
+            as where it affects computer systems containing personal data. To determine
+            the importance of the effects of an incident, the following criteria shall
+            be especially taken into account:
+
+            a) The number of persons affected.
+
+            b) The duration of the incident.
+
+            c) The geographical extent with respect to the area affected by the incident.'
+          annotation: 'Reference: Article 27, first paragraph.
+
+            See: Articles 3 and 4 of Decree 295 of 2024, Ministry of the Interior
+            and Public Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:27.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:27
+      ref_id: '27.2'
+      name: Apoyo de los CSIRT del Estado al restablecimiento del servicio
+      description: "Los CSIRT que pertenezcan a los organismos de la Administraci\xF3\
+        n del Estado tendr\xE1n la obligaci\xF3n de tomar las providencias necesarias\
+        \ para apoyar el restablecimiento del servicio afectado, bajo la coordinaci\xF3\
+        n del CSIRT Nacional."
+      annotation: "Referencia: art\xEDculo 27, inciso segundo.\nV\xE9ase: art\xED\
+        culo 17 del Decreto 295 de 2024, del Ministerio del Interior y Seguridad P\xFA\
+        blica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - AE
+      translations:
+        en:
+          name: State CSIRT support for the restoration of the service
+          description: The CSIRTs that belong to the bodies of the State Administration
+            shall have the obligation to take the steps necessary to support the restoration
+            of the affected service, under the coordination of the National CSIRT.
+          annotation: 'Reference: Article 27, second paragraph.
+
+            See: Article 17 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:27.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:27
+      ref_id: '27.3'
+      name: "Omisi\xF3n de datos personales en los reportes"
+      description: "Deber\xE1 omitirse en los reportes de incidentes de ciberseguridad\
+        \ todo dato o informaci\xF3n personal, conforme a lo dispuesto en el art\xED\
+        culo 2\xB0, letra f), de la ley N\xB0 19.628, sobre protecci\xF3n de la vida\
+        \ privada. Para efectos de lo dispuesto en este inciso, no se considerar\xE1\
+        \ que la direcci\xF3n IP sea un dato o informaci\xF3n personal."
+      annotation: "Referencia: art\xEDculo 27, inciso tercero.\nV\xE9ase: art\xED\
+        culo 6\xB0 del Decreto 295 de 2024, del Ministerio del Interior y Seguridad\
+        \ P\xFAblica (reglamento de reporte de incidentes)."
+      implementation_groups:
+      - SE
+      - OIV
+      - AE
+      translations:
+        en:
+          name: Omission of personal data in reports
+          description: All personal data or information shall be omitted from cybersecurity
+            incident reports, in accordance with the provisions of Article 2, letter
+            f), of Law No. 19.628, on the protection of private life. For the purposes
+            of this paragraph, the IP address shall not be considered personal data
+            or information.
+          annotation: 'Reference: Article 27, third paragraph.
+
+            See: Article 6 of Decree 295 of 2024, Ministry of the Interior and Public
+            Security (incident reporting regulation).'
+    - urn: urn:sicg1:risk:req_node:ley-21663:vii
+      assessable: false
+      depth: 1
+      ref_id: VII
+      name: "T\xEDtulo VII \u2013 De las infracciones y sanciones"
+      translations:
+        en:
+          name: "Title VII \u2013 Infringements and sanctions"
+    - urn: urn:sicg1:risk:req_node:ley-21663:47
+      assessable: false
+      depth: 2
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:vii
+      ref_id: '47'
+      name: "Art. 47 \u2013 Responsabilidad administrativa del jefe superior del organismo\
+        \ de la Administraci\xF3n del Estado"
+      translations:
+        en:
+          name: "Art. 47 \u2013 Administrative liability of the senior head of the\
+            \ State Administration body"
+    - urn: urn:sicg1:risk:req_node:ley-21663:47.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:47
+      ref_id: '47.1'
+      name: Deber de velar del jefe superior
+      description: "El jefe superior del organismo de la Administraci\xF3n del Estado\
+        \ deber\xE1 velar por que el organismo respectivo aplique las medidas id\xF3\
+        neas y necesarias para prevenir, reportar y resolver incidentes de ciberseguridad\
+        \ con arreglo a lo establecido en esta ley."
+      annotation: "Referencia: art\xEDculo 47, inciso primero."
+      implementation_groups:
+      - AE
+      translations:
+        en:
+          name: Duty of oversight of the senior head
+          description: The senior head of the State Administration body shall ensure
+            that the respective body applies the suitable and necessary measures to
+            prevent, report and resolve cybersecurity incidents in accordance with
+            the provisions of this law.
+          annotation: 'Reference: Article 47, first paragraph.'
+    - urn: urn:sicg1:risk:req_node:ley-21663:47.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:sicg1:risk:req_node:ley-21663:47
+      ref_id: '47.2'
+      name: Medidas para subsanar o prevenir infracciones
+      description: "Asimismo, los organismos de la Administraci\xF3n del Estado deber\xE1\
+        n adoptar las medidas tendientes a subsanar o prevenir las infracciones que\
+        \ indique la Agencia."
+      annotation: "Referencia: art\xEDculo 47, inciso segundo."
+      implementation_groups:
+      - AE
+      translations:
+        en:
+          name: Measures to remedy or prevent infringements
+          description: Likewise, the bodies of the State Administration shall adopt
+            the measures aimed at remedying or preventing the infringements indicated
+            by the Agency.
+          annotation: 'Reference: Article 47, second paragraph.'
