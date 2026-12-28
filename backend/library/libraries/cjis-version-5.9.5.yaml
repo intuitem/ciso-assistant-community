@@ -27,7 +27,9 @@ objects:
     implementation_groups_definition:
     - ref_id: P1
       name: Priority 1
-      description: ([Priority 1]) will be the set of sanctionable requirements.
+      description: Modernized requirements indicated by the [Priority 1] marking.
+        Together with the existing requirements, they are the set of sanctionable
+        requirements from October 1, 2024.
     - ref_id: P2
       name: Priority 2
       description: 'All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
@@ -53,8 +55,10 @@ objects:
 
         September 30, 2027.'
     - ref_id: Existing
-      name: Existing
-      description: modernized requirements and indicated by the [Existing] marking.
+      name: Existing requirement (pre-modernization, v5.9)
+      description: 'Requirements indicated by the [Existing] marking: they already
+        existed in version 5.9, before the policy was modernized. They remain auditable
+        and sanctionable. This does not mean the control is already implemented.'
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:1
       assessable: false
