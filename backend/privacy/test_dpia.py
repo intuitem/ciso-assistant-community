@@ -581,6 +581,37 @@ def test_the_processings_measures_are_offered_first(
 
 
 @pytest.mark.django_db
+def test_measures_come_from_the_domain_of_the_processing(
+    admin_client, processing, dpia_form
+):
+    response = _start_dpia(admin_client, dpia_form, processing)
+    # As when the form is filed from a portal of another domain.
+    other = Folder.objects.create(
+        name="OtherDomain",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+    )
+    QuickFormResponse.objects.filter(pk=response.pk).update(folder=other)
+    AppliedControl.objects.create(name="Elsewhere", folder=other)
+    here = AppliedControl.objects.create(name="Here", folder=processing.folder)
+    question = f"{DPIA}:illegitimate_access:question:measures"
+    options = admin_client.get(
+        f"/api/quick-form-responses/{response.id}/reference-options/",
+        {"question": question},
+    ).json()["results"]
+    names = [o["label"] for o in options]
+    assert "Here" in names and "Elsewhere" not in names
+    saved = admin_client.patch(
+        f"/api/quick-form-responses/{response.id}/",
+        {"answers": {question: [str(here.id)]}},
+        format="json",
+    )
+    assert saved.status_code == 200, saved.content
+    answer = response.answers.get(question__urn=question)
+    assert answer.value == [str(here.id)]
+
+
+@pytest.mark.django_db
 def test_accepting_adds_the_picked_measures_to_the_processing(
     admin_client, processing, dpia_form
 ):

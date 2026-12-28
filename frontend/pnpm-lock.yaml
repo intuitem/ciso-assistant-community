@@ -266,6 +266,12 @@ importers:
       '@inlang/paraglide-js':
         specifier: ^3.5.1
         version: 3.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@1.10.3))
+      '@inlang/plugin-m-function-matcher':
+        specifier: ^2.4.6
+        version: 2.4.6(@typescript-eslint/types@8.75.0)
+      '@inlang/plugin-message-format':
+        specifier: ^4.6.4
+        version: 4.6.4
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
@@ -702,6 +708,12 @@ packages:
         optional: true
       vite:
         optional: true
+
+  '@inlang/plugin-m-function-matcher@2.4.6':
+    resolution: {integrity: sha512-LcjtBqDXBmU8RjaPHXQpkCS6FJIjJtRjlb+giORYFxM6AzWXQQLygjO92yppJ0Saro0GMBWqtBp3zK8MssVCpA==}
+
+  '@inlang/plugin-message-format@4.6.4':
+    resolution: {integrity: sha512-A/F719Epcf0FUqt8t5TNP7ohsAgJbadNvgrP+C47gz22mmREHDogt0dzJYlCn3OgwaHteyvXrVGQFWpiEWvm6A==}
 
   '@inlang/recommend-sherlock@0.2.2':
     resolution: {integrity: sha512-HKhzE++z+G9ZhiQGChxIB7XJMdVhS93iyNSHWQeMdKrKxqfkLXXQXIV15xB11IvH7qeB00Cca+wtPmFIRwlsrA==}
@@ -3975,6 +3987,19 @@ snapshots:
       vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@1.10.3)
     transitivePeerDependencies:
       - typescript
+
+  '@inlang/plugin-m-function-matcher@2.4.6(@typescript-eslint/types@8.75.0)':
+    dependencies:
+      '@babel/parser': 7.29.19
+      '@inlang/sdk': 4.3.2
+      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
+    transitivePeerDependencies:
+      - '@typescript-eslint/types'
+
+  '@inlang/plugin-message-format@4.6.4':
+    dependencies:
+      '@inlang/sdk': 4.3.2
+      '@sinclair/typebox': 0.31.30
 
   '@inlang/recommend-sherlock@0.2.2':
     dependencies:
