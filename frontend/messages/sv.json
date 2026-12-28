@@ -4375,7 +4375,7 @@
 	"unknownReferenceModel": "Denna fråga pekar på en objekttyp som plattformen inte kan slå upp.",
 	"referenceMustBeListOfIds": "Objektreferenser måste vara en lista med identifierare.",
 	"onlyOneObjectAllowed": "Denna fråga accepterar endast ett objekt.",
-	"unreachableObjectReference": "Det objektet är inte tillgängligt från denna förfrågans domän.",
+	"unreachableObjectReference": "Objektet finns inte eller så har du inte åtkomst till det.",
 	"quickFormAwaitingRequester": "Väntar på att beställaren ska skicka in igen",
 	"onlyRequesterCanSubmit": "Endast beställaren kan skicka in denna förfrågan.",
 	"openFile": "Öppna i en ny flik",
