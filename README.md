@@ -429,6 +429,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 45. ISO 9001:2015 and ISO 14001:2015 outlines - quality and environmental management systems 🌐
 46. Marco de Ciberseguridad (MCU) v5.0, Agesic Uruguay 🇺🇾
 47. Modelo de Seguridad y Privacidad de la Información (MSPI) v5.0, MinTIC Colombia 🇨🇴
+48. Ley 21.663 - Ley Marco de Ciberseguridad 🇨🇱
 
 ### Threat and TTP catalogs
 
