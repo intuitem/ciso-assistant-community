@@ -4317,6 +4317,7 @@ def validate_request_approval_config(node):
                 )
             )
         named, groups = [], []
+        fallbacks = {}
         open_ended = False
         for entry in approvers:
             from_run = isinstance(entry, dict) and entry.get("from")
@@ -4361,6 +4362,8 @@ def validate_request_approval_config(node):
             if not from_run:
                 named.append(approver)
                 groups.append(people)
+            else:
+                fallbacks[approver] = people
             if not people:
                 errors.append(
                     (
@@ -4385,6 +4388,32 @@ def validate_request_approval_config(node):
                     "enough different people to do so",
                 )
             )
+        elif fallbacks and not errors and not reuse:
+            # The run drops whoever an earlier stage names: when it names nobody
+            # itself, the fallbacks left have to be enough.
+            left = {
+                approver: people
+                for approver, people in [*zip(named, groups), *fallbacks.items()]
+                if approver not in earlier
+            }
+            asked = list(left.values())
+            if stage.get("mode") != "all":
+                asked = [set().union(*asked)]
+            if not left:
+                errors.append(
+                    (
+                        "action_approval_duplicate_approver",
+                        f"Stage {order}: the fallback already decides an earlier stage",
+                    )
+                )
+            elif enough_people(signatures) and not enough_people([*signatures, *asked]):
+                errors.append(
+                    (
+                        "action_approval_not_enough_people",
+                        f"Stage {order}: when the fallback is asked, there are not "
+                        "enough different people for every stage",
+                    )
+                )
         earlier |= users
         if stage.get("mode") == "all":
             signatures += groups
@@ -4403,7 +4432,8 @@ def validate_request_approval_config(node):
     objects = config.get("objects") or []
     if not isinstance(objects, list) or not all(
         isinstance(item, dict)
-        and item.get("type") in ValidationFlow.ITEM_TYPES
+        and isinstance(item.get("type"), str)
+        and item["type"] in ValidationFlow.ITEM_TYPES
         and item.get("id")
         for item in objects
     ):

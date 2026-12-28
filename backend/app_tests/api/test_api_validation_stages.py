@@ -572,6 +572,32 @@ def test_deactivated_accounts_do_not_count_as_approvers(people, domain):
     assert ask(stages=[stage]).status_code == 400
 
 
+@pytest.mark.parametrize("mode", ["any", "all"])
+@pytest.mark.parametrize("decided", [True, False])
+def test_untouched_stages_survive_an_approver_who_left(people, domain, mode, decided):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    flow = create(people, domain, (mode, team), ("any", people["bob"]))
+    if decided:
+        assert act(people["ann"], flow, "accepted").status_code == 200
+    User.objects.filter(pk__in=[people["ann"].pk, people["bob"].pk]).update(
+        is_active=False
+    )
+
+    def edit(**body):
+        client = api(people["requester"])
+        return client.patch(f"{URL}{flow.id}/", body, format="json")
+
+    first = {"mode": mode, "approvers": [{"team": str(team.id)}]}
+    second = {"mode": "any", "approvers": [{"user": str(people["bob"].id)}]}
+    deadline = date.today() + timedelta(days=9)
+    res = edit(stages=[first, second], validation_deadline=str(deadline))
+    assert res.status_code == 200, res.json()
+    flow.refresh_from_db()
+    assert flow.validation_deadline == deadline
+    # Any change to the stages is checked again.
+    assert edit(stages=[second, first]).status_code == 400
+
+
 def test_stages_edited_without_a_mode(people, domain):
     """PATCH does not fill the default mode in."""
     flow = create(people, domain, ("any", people["ann"]))

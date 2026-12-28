@@ -14,7 +14,7 @@ from django.utils import timezone
 from huey.contrib.djhuey import HUEY
 from rest_framework.test import APIClient
 
-from automation.workflows import engine
+from automation.workflows import approvals, engine
 from automation.workflows.graph import save_graph
 from automation.workflows.import_export import export_workflow, import_workflow
 from automation.workflows.models import (
@@ -770,6 +770,8 @@ def test_accepted_objects_are_locked_only_on_request(people, domain, commit, opt
         ),
         ({"deadline_days": 0}, "action_approval_bad_deadline"),
         ({"objects": [{"type": "users", "id": "x"}]}, "action_approval_bad_object"),
+        ({"objects": [{"type": [], "id": "x"}]}, "action_approval_bad_object"),
+        ({"objects": [{"type": {}, "id": "x"}]}, "action_approval_bad_object"),
     ],
 )
 def test_publish_refuses_a_bad_step(people, domain, config, code):
@@ -1100,3 +1102,94 @@ def test_publish_finds_approvers_as_the_run_does(people, domain):
     )
     Team.objects.create(name="Board", folder=sub, leader=people["bob"])
     assert codes("Board") == unknown
+
+
+@pytest.fixture
+def blind(domain):
+    """May decide in the domain, but sees nothing below it. With the objects to ask."""
+    user = User.objects.create_user("blind@approvals.test")
+    RoleAssignment.objects.create(
+        user=user,
+        role=Role.objects.get(name=RoleCodename.DOMAIN_MANAGER.value),
+        folder=Folder.get_root_folder(),
+        is_recursive=False,
+    ).perimeter_folders.add(domain)
+    below = Folder.objects.create(
+        parent_folder=domain, name="Below", content_type=Folder.ContentType.DOMAIN
+    )
+    hidden = AppliedControl.objects.create(name="Hidden", folder=below)
+    return user, [{"type": "applied_controls", "id": str(hidden.pk)}]
+
+
+@pytest.mark.parametrize(
+    "with_bob, asked",
+    [
+        # Bob is the only one who can sign stage 1.
+        (True, "cat"),
+        # Nobody can: keeping Bob away from stage 2 would not help.
+        (False, "bob"),
+    ],
+)
+def test_earlier_signers_must_see_the_objects(
+    people, domain, commit, blind, with_bob, asked
+):
+    user, objects = blind
+    team = Team.objects.create(name="First", folder=domain, leader=user)
+    if with_bob:
+        team.members.add(people["bob"])
+    source = {"from": "{{who}}", "fallback": {"user": str(people["cat"].pk)}}
+    stages = [{"approvers": [{"team": str(team.pk)}]}, {"approvers": [source]}]
+    version = build(domain, {"stages": stages, "objects": objects})
+    instance = engine.create_instance(
+        version, initial_variables={"who": people["bob"].email}
+    )
+    with commit():
+        engine.run_instance(instance)
+    flow = ValidationFlow.objects.get()
+    assert [r.user for r in flow.stages.last().approvers.all()] == [people[asked]]
+
+
+@pytest.mark.parametrize("reuse", [False, True])
+def test_team_named_by_the_run_is_checked_until_one_can_sign(
+    people, domain, commit, monkeypatch, reuse
+):
+    setting(allow_same_validation_approver=reuse)
+    team = Team.objects.create(name="Everyone", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"], people["cat"])
+    checked = []
+    sees = approvals._Approvers._sees_objects
+    monkeypatch.setattr(
+        approvals._Approvers,
+        "_sees_objects",
+        lambda self, user: checked.append(user) or sees(self, user),
+    )
+    source = {"from": "{{who}}", "fallback": {"user": str(people["cat"].pk)}}
+    version = build(domain, {"stages": [{"approvers": [source]}]})
+    instance = engine.create_instance(version, initial_variables={"who": "Everyone"})
+    with commit():
+        engine.run_instance(instance)
+    assert ValidationFlow.objects.get().stages.get().approvers.get().team == team
+    assert len(checked) == 1
+
+
+def test_publish_checks_the_fallback_against_earlier_stages(people, domain):
+    ann, bob, cat = people["ann"], people["bob"], people["cat"]
+    solo = Team.objects.create(name="Solo", folder=domain, leader=ann)
+
+    def codes(first, fallback, *others, mode="any"):
+        source = {"from": "{{who}}", "fallback": {"user": str(fallback.pk)}}
+        second = user_stage(*others, mode=mode)
+        second["approvers"].append(source)
+        version = build(domain, {"stages": [first, second]}, publish=False)
+        return [e["code"] for e in validate_graph(version)]
+
+    by_team = {"approvers": [{"team": str(solo.pk)}]}
+    assert codes(user_stage(ann), ann) == ["action_approval_duplicate_approver"]
+    assert codes(user_stage(ann, bob), ann) == ["action_approval_duplicate_approver"]
+    assert codes(by_team, ann) == ["action_approval_not_enough_people"]
+    assert codes(user_stage(ann), bob) == []
+    # Somebody else is left to answer.
+    assert codes(user_stage(ann), ann, cat) == []
+    assert codes(user_stage(ann), ann, cat, mode="all") == []
+    setting(allow_same_validation_approver=True)
+    assert codes(user_stage(ann), ann) == codes(by_team, ann) == []

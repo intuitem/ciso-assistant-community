@@ -8677,6 +8677,9 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
     def validate_stages(self, stages):
         if not stages:
             raise serializers.ValidationError("validationStageRequired")
+        # Forms send them back untouched: an approver who left must not block the edit.
+        if self.instance and self._same_stages(self.instance, stages):
+            return stages
         reuse_allowed = general_setting_is_enabled("allow_same_validation_approver")
         seen = set()
         signatures = []
@@ -9073,9 +9076,8 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             .exists()
         )
 
-    def _change_stages(self, flow, stages):
-        """Approvers can change until one of them has decided."""
-
+    @staticmethod
+    def _same_stages(flow, stages) -> bool:
         def signature(specs):
             return [
                 (
@@ -9097,7 +9099,11 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             }
             for stage in flow.stages.all()
         ]
-        if signature(current) == signature(stages):
+        return signature(current) == signature(stages)
+
+    def _change_stages(self, flow, stages):
+        """Approvers can change until one of them has decided."""
+        if self._same_stages(flow, stages):
             return
         if self._is_settled(flow):
             raise serializers.ValidationError({"stages": "validationStagesLocked"})

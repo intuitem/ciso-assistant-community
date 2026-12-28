@@ -116,9 +116,9 @@ class _Approvers:
     def _users(approver):
         return approver.get_users() if isinstance(approver, Team) else [approver]
 
-    def _people(self, approver, limit=None) -> set:
-        able = filter(self._can_decide, self._users(approver))
-        return {user.pk for user in islice(able, limit)}
+    def _people(self, approver, limit=None, able=None) -> set:
+        found = filter(able or self._can_decide, self._users(approver))
+        return {user.pk for user in islice(found, limit)}
 
     def _usable(self, approver) -> bool:
         return any(self._can_decide(user) for user in self._users(approver))
@@ -134,25 +134,28 @@ class _Approvers:
                 return False
         return True
 
-    def _signers(self, signatures) -> list[set]:
+    def _can_sign(self, user) -> bool:
+        return self._can_decide(user) and self._sees_objects(user)
+
+    def _signers(self, signatures, able=None) -> list[set]:
         """Who can give each signature. One person more than there are signatures always
         leaves one free: no need to check every member of a large team."""
         limit = len(signatures) + 1
         return [
-            set().union(*(self._people(approver, limit) for approver in group))
+            set().union(*(self._people(approver, limit, able) for approver in group))
             for group in signatures
         ]
 
     def _can_approve(self, approver, signatures) -> bool:
         """Can someone sign for `approver`, and the earlier stages still find theirs?"""
-        able = {
-            user.pk
-            for user in self._users(approver)
-            if self._can_decide(user) and self._sees_objects(user)
-        }
-        return bool(able) and (
-            self.reuse or enough_people([*self._signers(signatures), able])
-        )
+        if self.reuse or not signatures:
+            return bool(self._people(approver, 1, self._can_sign))
+        able = self._people(approver, len(signatures) + 1, self._can_sign)
+        if not able:
+            return False
+        before = self._signers(signatures, self._can_sign)
+        # Earlier stages that nobody could complete anyway do not rule anyone out.
+        return enough_people([*before, able]) or not enough_people(before)
 
     def _find(self, model, value):
         try:
