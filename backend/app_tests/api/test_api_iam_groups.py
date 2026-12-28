@@ -283,6 +283,55 @@ class TestCleanUnusedGroups:
         )
         assert _preview(authenticated_client) == {"groups": 0, "domains": []}
 
+    def test_it_cleans_only_the_domains_it_is_given(self, authenticated_client):
+        kept, cleaned = _domain("kept", forced=True), _domain("cleaned", forced=True)
+        used = _domain("used", forced=True)
+        _member(used, "BI-RL-AUD", "reader@tests.com")
+
+        # A domain whose groups are in use is not cleaned for being asked for.
+        response = authenticated_client.post(
+            reverse(CLEAN_URL),
+            {"folders": [str(cleaned.id), str(used.id)]},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK, response.content
+        assert [d["str"] for d in response.json()["domains"]] == ["cleaned"]
+        assert not UserGroup.objects.filter(folder=cleaned).exists()
+        for domain in (kept, used):
+            assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
+            domain.refresh_from_db()
+            assert domain.create_iam_groups
+        assert [d["str"] for d in _preview(authenticated_client)["domains"]] == ["kept"]
+
+    def test_an_empty_selection_cleans_nothing(self, authenticated_client):
+        domain = _domain("forced", forced=True)
+        response = authenticated_client.post(
+            reverse(CLEAN_URL), {"folders": []}, format="json"
+        )
+        assert response.json() == {"groups": 0, "domains": []}
+        assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
+
+    @pytest.mark.parametrize("folders", [["not-an-id"], "not-a-list", [None]])
+    def test_a_malformed_selection_is_refused(self, authenticated_client, folders):
+        domain = _domain("forced", forced=True)
+        response = authenticated_client.post(
+            reverse(CLEAN_URL), {"folders": folders}, format="json"
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
+        assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
+
+    def test_a_selection_stays_inside_the_domains_the_caller_manages(self, app_config):
+        mine, other = _domain("mine", forced=True), _domain("other", forced=True)
+        empty = _domain("empty", forced=True, parent=mine)
+        client = _client(_member(mine, "BI-RL-DMA", "dm@tests.com"))
+        response = client.post(
+            reverse(CLEAN_URL),
+            {"folders": [str(other.id), str(empty.id)]},
+            format="json",
+        )
+        assert [d["str"] for d in response.json()["domains"]] == ["empty"]
+        assert UserGroup.objects.filter(folder=other).count() == len(DOMAIN_ROLES)
+
     def test_startup_does_not_create_them_again(self, authenticated_client):
         empty, used = _domain("empty", forced=True), _domain("used", forced=True)
         _member(used, "BI-RL-AUD", "reader@tests.com")

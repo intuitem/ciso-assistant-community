@@ -199,15 +199,20 @@
 				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
 				return;
 			}
-			const confirmed = await new Promise<boolean>((resolve) =>
+			// The dialog answers with the domains left ticked, or nothing on cancel.
+			const folders = await new Promise<string[] | undefined>((resolve) =>
 				modalStore.trigger({
 					type: 'component',
-					component: { ref: CleanIamGroupsModal, props: { groups, domains } },
-					response: (r: unknown) => resolve(r === true)
+					component: { ref: CleanIamGroupsModal, props: { domains } },
+					response: (r: unknown) => resolve(Array.isArray(r) ? r : undefined)
 				})
 			);
-			if (!confirmed) return;
-			const res = await fetch(endpoint, { method: 'POST' });
+			if (!folders?.length) return;
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ folders })
+			});
 			if (!res.ok) return failed();
 			const result = await res.json();
 			toastStore.trigger({

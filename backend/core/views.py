@@ -11221,8 +11221,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
         GET returns what a POST would do, POST does it. Both answer `groups`,
         the number of groups removed, and `domains`, the domains that lose
-        theirs: `id`, `str`, `path` and `groups`, by path. 403 when the caller
-        manages no domain.
+        theirs: `id`, `str`, `path` and `groups`, by path. A POST may carry
+        `folders`, the ids of the domains to clean among those: the others are
+        left as they are. 403 when the caller manages no domain.
         """
         managed = self._iam_group_cleanup_domains(request.user)
         if not managed.exists():
@@ -11233,11 +11234,32 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 Folder.cleanable_iam_groups(managed).values_list("folder_id", flat=True)
             )
         else:
+            selected = request.data.get("folders")
+            if selected is not None:
+                try:
+                    selected = {UUID(str(folder_id)) for folder_id in selected}
+                except TypeError, ValueError:
+                    return Response(
+                        {"folders": "invalidParameters"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
             with transaction.atomic():
                 # The tree first, as a domain deletion takes it: one order
                 # rules out a deadlock.
                 Folder._lock_folder_tree()
-                removed = Folder.clean_unused_iam_groups(managed)
+                if selected is None:
+                    removed = Counter(Folder.clean_unused_iam_groups(managed))
+                else:
+                    # In batches: a selection can hold more ids than a query
+                    # takes as parameters.
+                    removed = Counter()
+                    chosen = sorted(selected)
+                    for start in range(0, len(chosen), 500):
+                        removed.update(
+                            Folder.clean_unused_iam_groups(
+                                managed.filter(pk__in=chosen[start : start + 500])
+                            )
+                        )
 
         # Matched here and not in a query: on a large instance the ids are more
         # than a query takes as parameters.

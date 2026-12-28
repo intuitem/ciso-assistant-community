@@ -27,6 +27,7 @@ import ProcessingScreenDpia from '#lib/components/ContextMenu/processings/Screen
 import ProcessingChangeDpiaRequired from '#lib/components/ContextMenu/processings/ChangeDpiaRequired.svelte';
 import ChangeChoiceField from '#lib/components/ContextMenu/ChangeChoiceField.svelte';
 import ToggleBooleanField from '#lib/components/ContextMenu/ToggleBooleanField.svelte';
+import FolderToggleIamGroups from '#lib/components/ContextMenu/folders/ToggleIamGroups.svelte';
 import ToggleRecoveryFlags from '#lib/components/ContextMenu/asset-assessments/ToggleRecoveryFlags.svelte';
 import MetricInstanceEditValue from '#lib/components/ContextMenu/metric-instances/EditValue.svelte';
 
@@ -4263,6 +4264,7 @@ export const contextMenuActions = {
 		{ component: ReplaceWith, props: {} }
 	],
 	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	folders: [{ component: FolderToggleIamGroups, props: {} }],
 	workflows: [{ component: WorkflowToggleActive, props: {} }],
 	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],
