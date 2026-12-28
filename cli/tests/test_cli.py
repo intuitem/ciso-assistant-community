@@ -1,12 +1,16 @@
+import io
 import os
+import pytest
+import requests
 import sys
 import tempfile
+import zipfile
 from click.testing import CliRunner
 from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
-from clica import ensure_identifier, import_risk_assessment  # noqa: E402
+from clica import cli, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
 def response(payload):
@@ -170,3 +174,80 @@ class TestImportRiskAssessmentCommand:
             assert "Missing option '--matrix'" in result.output
         finally:
             os.unlink(file_path)
+
+
+def _zip_body():
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("dump.json", "{}")
+    return buffer.getvalue()
+
+
+ZIP_BODY = _zip_body()
+
+
+def _export(target, chunks):
+    res = MagicMock(status_code=200)
+    res.__enter__.return_value = res
+    res.__exit__.return_value = False
+    res.iter_content.return_value = chunks
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=res),
+    ):
+        return CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+
+def _dropped_connection():
+    yield ZIP_BODY[:20]
+    raise requests.exceptions.ChunkedEncodingError("connection lost")
+
+
+def test_export_domain_writes_into_the_existing_file(tmp_path):
+    real = tmp_path / "real.zip"
+    real.write_bytes(b"old export")
+    real.chmod(0o640)
+    before = real.stat()
+    target = tmp_path / "latest.zip"
+    target.symlink_to(real)
+
+    result = _export(target, [ZIP_BODY])
+
+    assert result.exit_code == 0, result.output
+    assert target.is_symlink()
+    assert real.read_bytes() == ZIP_BODY
+    assert (real.stat().st_ino, real.stat().st_mode) == (before.st_ino, before.st_mode)
+
+
+@pytest.mark.parametrize(
+    "chunks",
+    [_dropped_connection(), [ZIP_BODY[:20]], [], [b"<html>login</html>"]],
+    ids=["dropped", "truncated", "empty", "not-a-zip"],
+)
+def test_export_domain_keeps_the_old_archive_when_the_download_is_bad(tmp_path, chunks):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+
+    result = _export(target, chunks)
+
+    assert result.exit_code == 1
+    assert "Export failed" in result.output
+    assert target.read_bytes() == b"old export"
+
+
+def test_export_domain_reports_a_failed_save(tmp_path):
+    result = _export(tmp_path / "missing" / "[prod].zip", [ZIP_BODY])
+
+    assert result.exit_code == 1
+    assert "Export failed" in result.output
+    assert "[prod].zip" in result.output.replace("\n", "")
