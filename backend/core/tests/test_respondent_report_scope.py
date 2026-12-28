@@ -1007,7 +1007,7 @@ def test_linked_internal_objects_are_not_named(setup):
     flow = ValidationFlow.objects.create(
         folder=audit.folder, approver=internal, request_notes="FLOW_NOTES"
     )
-    flow.compliance_assessments.add(audit)
+    flow.set_items("compliance_assessments", [audit])
     control = AppliedControl.objects.create(name="CONTROL_NAME", folder=audit.folder)
     evidence = Evidence.objects.create(name="EV", folder=audit.folder)
     ra1.evidences.add(evidence)

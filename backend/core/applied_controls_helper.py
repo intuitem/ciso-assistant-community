@@ -23,7 +23,7 @@ from core.models import (
     RequirementAssessment,
     RiskScenario,
     TaskTemplate,
-    ValidationFlow,
+    ValidationFlowItem,
     Vulnerability,
 )
 from core.serializers import AppliedControlWriteSerializer
@@ -71,8 +71,6 @@ def _reverse_m2m_through_tables() -> list[tuple[Any, str]]:
             ResponsibilityMatrixActivity.applied_controls.through,
             "ResponsibilityMatrixActivity",
         ),
-        # Through Policy (a proxy of AppliedControl — same table).
-        (ValidationFlow.policies.through, "ValidationFlow_policies"),
         # Documents follow the control's own `evidences`: they are attached
         # through their evidence, not through a link of their own.
         (ThreatModelNode.applied_controls.through, "ThreatModelNode"),
@@ -191,16 +189,18 @@ def _rewire_sync_mappings(source_ids: list, target_id) -> dict[str, int]:
     return {"moved": moved, "deleted": deleted}
 
 
-def _rewire_collection_items(source_ids: list, target_id) -> int:
+GENERIC_ITEMS = (
+    (CollectionItem, "collection_id", "GenericCollection"),
+    (ValidationFlowItem, "validation_flow_id", "ValidationFlow"),
+)
+
+
+def _rewire_generic_items(model, owner: str, source_ids: list, target_id) -> int:
     content_type = ContentType.objects.get_for_model(AppliedControl)
-    items = CollectionItem.objects.filter(
-        content_type=content_type, object_id__in=source_ids
-    )
-    for collection_id in set(items.values_list("collection_id", flat=True)):
-        CollectionItem.objects.get_or_create(
-            collection_id=collection_id,
-            content_type=content_type,
-            object_id=target_id,
+    items = model.objects.filter(content_type=content_type, object_id__in=source_ids)
+    for owner_id in set(items.values_list(owner, flat=True)):
+        model.objects.get_or_create(
+            **{owner: owner_id}, content_type=content_type, object_id=target_id
         )
     return items.delete()[0]
 
@@ -386,9 +386,10 @@ def merge_applied_controls(
         rewired["Comment"] = _rewire_fk(
             Comment, "applied_control_id", source_id_list, target_obj.id
         )
-        rewired["GenericCollection"] = _rewire_collection_items(
-            source_id_list, target_obj.id
-        )
+        for model, owner, key in GENERIC_ITEMS:
+            rewired[key] = _rewire_generic_items(
+                model, owner, source_id_list, target_obj.id
+            )
 
         sync_result = _rewire_sync_mappings(source_id_list, target_obj.id)
 
@@ -450,10 +451,11 @@ def _compute_rewire_preview(source_ids: list) -> dict[str, int]:
     counts["Comment"] = Comment.objects.filter(
         applied_control_id__in=source_ids
     ).count()
-    counts["GenericCollection"] = CollectionItem.objects.filter(
-        content_type=ContentType.objects.get_for_model(AppliedControl),
-        object_id__in=source_ids,
-    ).count()
+    for model, _, key in GENERIC_ITEMS:
+        counts[key] = model.objects.filter(
+            content_type=ContentType.objects.get_for_model(AppliedControl),
+            object_id__in=source_ids,
+        ).count()
     return counts
 
 

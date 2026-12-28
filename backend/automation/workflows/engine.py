@@ -414,6 +414,53 @@ def complete_deferred_action(token: WorkflowToken, output: dict) -> None:
     _resume_deferred(token, on_resume)
 
 
+def resume_approval(token_id: str) -> None:
+    """The validation flow a token waits for was closed: take the matching exit.
+    Safe to call at any time: reads the flow under the run's lock and does nothing
+    while it is still open."""
+    from core.models import ValidationFlow
+
+    from .approvals import PORTS, outcome, resume_clock, waiting_tokens
+
+    token = waiting_tokens(id=token_id).select_related("instance").first()
+    if token is None:
+        return
+
+    def on_resume(instance):
+        # A retried step asks again with a new flow: only the latest counts.
+        flow = token.validation_flows.order_by("-created_at").first()
+        if flow is not None and flow.status == ValidationFlow.Status.SUBMITTED:
+            return
+        token.status = WorkflowToken.Status.ACTIVE
+        token.save(update_fields=["status", "updated_at"])
+        resume_clock(instance)
+        port = PORTS.get(flow.status) if flow is not None else None
+        if port is None:
+            _handle_failure(
+                token,
+                "The approval request was withdrawn before a decision",
+                retryable=False,
+            )
+            return
+        node = token.current_node
+        output = outcome(flow)
+        try:
+            _persist_node_output(node, output, instance)
+        except FatalActionError as e:
+            _handle_failure(token, str(e), retryable=False)
+            return
+        _log(
+            instance,
+            WorkflowInstanceLog.EventType.ACTION_EXECUTED,
+            node=node,
+            message=f"{flow.ref_id}: {output['decision']}",
+            data=_truncate_log_data(output),
+        )
+        _advance(token, port=port)
+
+    _resume_deferred(token, on_resume)
+
+
 def fail_deferred_action(token: WorkflowToken, message: str) -> None:
     """A deferred action's task reports failure: route through the node's
     retry policy exactly like a synchronous ActionError (mirrors the failed
@@ -461,6 +508,11 @@ def retry_token(token):
 
 def skip_token(token):
     """Operator recovery: skip an errored node and advance past it."""
+    from .approvals import is_approval
+
+    if is_approval(token.current_node):
+        # No exit stands for "nobody decided", least of all `approved`.
+        raise EngineError("An approval cannot be skipped: retry it or stop the run")
     with transaction.atomic():
         instance = _lock_instance_tree(token.instance_id)
         token.refresh_from_db()
@@ -504,6 +556,7 @@ def abort_token(token):
             node=token.current_node,
             message="Run abandoned by operator",
         )
+        _abandon_requests(instance)
 
 
 def broadcast_event(event_key, emitting_instance):
@@ -534,9 +587,20 @@ def _is_over_ttl(instance):
     """Has the run exceeded its absolute time limit? Reads the
     frozen version copy; 0 = no limit."""
     timeout = instance.version.timeout_seconds
-    return bool(timeout) and (
-        timezone.now() - instance.created_at > timedelta(seconds=timeout)
-    )
+    if not timeout:
+        return False
+    # Time spent waiting for people does not count.
+    now = instance.waiting_since or timezone.now()
+    elapsed = now - instance.created_at - timedelta(seconds=instance.waited_seconds)
+    return elapsed > timedelta(seconds=timeout)
+
+
+def _abandon_requests(instance):
+    """The run's tokens were just stopped: so is whatever they asked people."""
+    from .approvals import resume_clock, withdraw_requests
+
+    withdraw_requests(instance)
+    resume_clock(instance)
 
 
 def _timeout_instance(instance):
@@ -553,6 +617,7 @@ def _timeout_instance(instance):
     )
     instance.status = WorkflowInstance.Status.FAILED
     instance.save(update_fields=["status", "updated_at"])
+    _abandon_requests(instance)
     _abandon_children(instance)
 
 
@@ -590,6 +655,7 @@ def _run(instance):
             status=WorkflowToken.Status.ERROR
         )
         _fail_instance(instance, "Max execution steps exceeded")
+        _abandon_requests(instance)
         return
     _refresh_status(instance)
 
@@ -1255,7 +1321,7 @@ def _persist_node_output(node, output, instance):
     instance.save(update_fields=["node_outputs", "variables", "updated_at"])
 
 
-def _advance(token):
+def _advance(token, port=None):
     node = token.current_node
     instance = token.instance
     edges = list(node.outgoing_edges.all())
@@ -1297,6 +1363,13 @@ def _advance(token):
         chosen = [e for e in edges if e.source_port == "done"]
         if not chosen:
             raise EngineError(f"Loop '{node}' has no edge on its 'done' port")
+    elif port is not None:
+        chosen = [e for e in edges if e.source_port == port]
+        if not chosen:
+            # An exit left unwired ends this branch, as any other leaf.
+            token.status = WorkflowToken.Status.COMPLETED
+            token.save(update_fields=["status", "updated_at"])
+            return
     else:
         # Fan-out is always parallel (n8n semantics): every wired output runs.
         # Exclusive routing is the condition node's job.
@@ -1423,6 +1496,7 @@ def _terminate_run(token, node):
     )
     token.status = WorkflowToken.Status.COMPLETED
     token.save(update_fields=["status", "updated_at"])
+    _abandon_requests(instance)
     _abandon_children(instance)
     message = "Run stopped"
     if cancelled:
@@ -1451,6 +1525,7 @@ def _abandon_children(instance):
             WorkflowInstanceLog.EventType.RUN_TERMINATED,
             message="Abandoned: the calling workflow stopped",
         )
+        _abandon_requests(child)
         _abandon_children(child)
 
 

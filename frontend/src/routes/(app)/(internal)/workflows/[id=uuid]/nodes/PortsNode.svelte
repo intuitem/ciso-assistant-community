@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { m } from '#paraglide/messages.js';
 	import { Handle, Position } from '@xyflow/svelte';
 	import { getContext } from 'svelte';
+	import { APPROVAL_EXITS, LOOP_PORTS } from '../node-visuals';
 
 	interface Props {
 		id: string;
 		selected?: boolean;
 		data: {
-			nodeType: 'loop';
+			nodeType: 'loop' | 'action';
 			label: string;
 			meta?: string | null;
 			visitCount?: number | null;
@@ -23,6 +23,8 @@
 		deleteNode: (id: string) => void;
 	}>('workflowEditor');
 
+	const approval = $derived(data.nodeType === 'action');
+	const ports = $derived(approval ? APPROVAL_EXITS : LOOP_PORTS);
 	let hovered = $state(false);
 	const portClass = $derived(
 		editor?.readonly
@@ -39,7 +41,9 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	class="loop-node relative rounded-base border-[1.5px] bg-surface-50-950 py-2 w-[190px] select-none transition-shadow
-	border-secondary-300 dark:border-secondary-700
+	{approval
+		? 'border-primary-300 dark:border-primary-700'
+		: 'border-secondary-300 dark:border-secondary-700'}
 	{selected
 		? 'ring-2 ring-primary-500 ring-offset-2 ring-offset-surface-50-950 shadow-lg'
 		: 'shadow-sm'}
@@ -51,12 +55,16 @@
 	title={data.error ?? undefined}
 	onmouseenter={() => (hovered = true)}
 	onmouseleave={() => (hovered = false)}
-	data-testid="workflow-node-loop"
+	data-testid="workflow-node-{approval ? 'approval' : 'loop'}"
 >
-	<div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-base bg-secondary-500"></div>
+	<div
+		class="absolute left-0 top-0 bottom-0 w-1 rounded-l-base {approval
+			? 'bg-primary-500'
+			: 'bg-secondary-500'}"
+	></div>
 
 	<div class="flex items-center gap-2 pl-4 pr-3">
-		<i class="fa-solid fa-rotate text-xs text-surface-700-300"></i>
+		<i class="fa-solid {approval ? 'fa-user-check' : 'fa-rotate'} text-xs text-surface-700-300"></i>
 		<span class="text-xs font-semibold leading-tight text-surface-900-100 text-wrap">
 			{data.label}
 		</span>
@@ -69,34 +77,25 @@
 		<p class="pl-4 pr-3 mt-1 text-[10px] text-surface-600-400 truncate">{data.meta}</p>
 	{/if}
 
-	<!-- n8n port order: done on top, the loop-back (each) port below it. -->
 	<div class="mt-1.5 space-y-0.5">
-		<div class="nodrag relative flex items-center justify-end min-h-[22px] pl-4 pr-3 py-0.5">
-			<span class="text-[10px] leading-tight text-surface-600-400">
-				<i class="fa-solid fa-flag-checkered mr-1 text-[8px]"></i>{m.loopPortDone()}
-			</span>
-			<Handle
-				id="done"
-				type="source"
-				position={Position.Right}
-				isConnectable={!editor?.readonly}
-				class={portClass}
-			/>
-		</div>
-		<div
-			class="nodrag relative flex items-center justify-end min-h-[22px] pl-4 pr-3 py-0.5 mt-1 pt-1 border-t border-surface-200-800"
-		>
-			<span class="text-[10px] leading-tight text-surface-700-300">
-				<i class="fa-solid fa-rotate mr-1 text-[8px]"></i>{m.loopPortEach()}
-			</span>
-			<Handle
-				id="each"
-				type="source"
-				position={Position.Right}
-				isConnectable={!editor?.readonly}
-				class={portClass}
-			/>
-		</div>
+		{#each ports as port, index (port.id)}
+			<div
+				class="nodrag relative flex items-center justify-end min-h-[22px] pl-4 pr-3 py-0.5 {index
+					? 'mt-1 pt-1 border-t border-surface-200-800'
+					: ''}"
+			>
+				<span class="text-[10px] leading-tight text-surface-700-300">
+					<i class="fa-solid {port.icon} mr-1 text-[8px]"></i>{port.label()}
+				</span>
+				<Handle
+					id={port.id}
+					type="source"
+					position={Position.Right}
+					isConnectable={!editor?.readonly}
+					class={portClass}
+				/>
+			</div>
+		{/each}
 	</div>
 
 	{#if data.error}
@@ -117,7 +116,7 @@
 		<span
 			class="absolute -top-2 -left-2 w-4 h-4 rounded-full bg-warning-500 text-white text-[8px] flex items-center justify-center"
 		>
-			<i class="fa-solid fa-circle-notch fa-spin"></i>
+			<i class="fa-solid {approval ? 'fa-user-clock' : 'fa-circle-notch fa-spin'}"></i>
 		</span>
 	{:else if data.runState === 'warning'}
 		<span
