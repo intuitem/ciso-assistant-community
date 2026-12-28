@@ -83,7 +83,7 @@ A request has one or more **stages**, decided in order: the next stage is only a
 Each stage names its **Approvers** (users with an approver role), its **Approver teams**, or both. With more than one, choose who must approve:
 
 - **One approver is enough** — the first decision settles the stage.
-- **Every approver must approve** — the stage waits for all of them.
+- **Every approver must approve** — the stage waits for all of them. Each approver counts for a different person: someone who is named and also belongs to an approver team answers once, and another member answers for the team. A stage without enough different people is refused.
 
 In both cases, one rejection rejects the whole request, and one request for changes sends it back to the requester. Resubmitting restarts at the first stage; earlier approvals stay in the **Events history**.
 

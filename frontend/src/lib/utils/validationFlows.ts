@@ -108,6 +108,11 @@ export function validationStatusColor(status: string): string {
 	return VALIDATION_STATUS_COLORS[status] ?? 'bg-surface-100-900 text-surface-950-50';
 }
 
+/** Sent with a decision, which is refused if the flow has moved on since. */
+export function activeStageId(flow: any): string {
+	return flow.stages?.find((stage: any) => stage.status === 'active')?.id ?? '';
+}
+
 /** Transitions the given user may trigger on a flow, mirroring the backend rules. */
 export function validationFlowActions(flow: any, userId: string): ValidationFlowAction[] {
 	const isRequester = String(userId) === String(flow.requester?.id);

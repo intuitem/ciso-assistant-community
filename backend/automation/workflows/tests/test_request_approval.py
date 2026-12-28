@@ -1,11 +1,13 @@
 """The "Request approval" step: a run waits for people, then takes the exit that
 matches their decision."""
 
+import importlib
 import json
 import uuid
 from datetime import date, timedelta
 
 import pytest
+from django.apps import apps
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -882,3 +884,113 @@ def test_list_costs_the_same_for_one_or_many_requests(people, domain, control, c
     for _ in range(4):
         start(version, commit)
     assert cost() == one
+
+
+# ---------- failed asks, distinct people, names ----------
+
+
+def test_missing_object_leaves_no_request_behind(people, domain, control, commit):
+    version = build(
+        domain,
+        {
+            "stages": [user_stage(people["ann"])],
+            "objects": [{"type": "applied_controls", "id": "{{target}}"}],
+        },
+    )
+    instance = engine.create_instance(
+        version, initial_variables={"target": "Not there yet"}
+    )
+    with commit():
+        engine.run_instance(instance)
+    instance.refresh_from_db()
+    assert instance.status == "failed"
+    assert not ValidationFlow.objects.exists()
+
+    AppliedControl.objects.filter(pk=control.pk).update(name="Not there yet")
+    with commit():
+        engine.retry_token(instance.tokens.get(status="error"))
+    flow = ValidationFlow.objects.get()
+    assert flow.linked_objects["applied_controls"][0].pk == control.pk
+    decide(people["ann"], flow, "accepted", commit)
+    instance.refresh_from_db()
+    assert ran(instance) == ["approved"]
+
+
+def test_everyone_must_approve_needs_enough_people(people, domain, commit):
+    team = Team.objects.create(name="Solo", folder=domain, leader=people["ann"])
+    stage = {
+        "mode": "all",
+        "approvers": [{"user": str(people["ann"].pk)}, {"team": str(team.pk)}],
+    }
+    version = build(domain, {"stages": [stage]}, publish=False)
+    assert [e["code"] for e in validate_graph(version)] == [
+        "action_approval_not_enough_people"
+    ]
+    team.members.add(people["bob"])
+    assert validate_graph(version) == []
+    version.publish(publisher_user())
+    # The team shrank since the workflow was published.
+    team.members.clear()
+    instance, flow = start(version, commit)
+    instance.refresh_from_db()
+    assert (instance.status, flow) == ("failed", None)
+
+
+def test_publish_sees_one_person_named_in_two_ways(people, domain):
+    stages = [
+        user_stage(people["ann"]),
+        {"approvers": [{"user": str(people["ann"].pk).upper()}]},
+    ]
+    version = build(domain, {"stages": stages}, publish=False)
+    ask = version.nodes.get(label="Ask")
+    ask.action_config["stages"][0]["approvers"][0]["user"] = "ann@approvals.test"
+    ask.save()
+    assert "action_approval_duplicate_approver" in {
+        e["code"] for e in validate_graph(version)
+    }
+
+
+def test_saving_turns_names_into_ids(people, domain):
+    """The pickers only know ids: a name would vanish on the first edit."""
+    elsewhere = Folder.objects.create(
+        parent_folder=Folder.get_root_folder(),
+        name="Elsewhere",
+        content_type=Folder.ContentType.DOMAIN,
+    )
+    team = Team.objects.create(name="Board", folder=domain, leader=people["bob"])
+    Team.objects.create(name="Board", folder=elsewhere)
+    Team.objects.create(name="Far", folder=elsewhere)
+    approvers = [
+        {"user": "Ann@approvals.test"},
+        {"team": "Board"},
+        {"team": "Far"},
+        {"user": "nobody@approvals.test"},
+        {"from": "{{who}}", "fallback": {"user": "cat@approvals.test"}},
+    ]
+    version = build(domain, {"stages": [{"approvers": approvers}]}, publish=False)
+    [stage] = version.nodes.get(label="Ask").action_config["stages"]
+    assert stage["approvers"] == [
+        {"user": str(people["ann"].pk)},
+        {"team": str(team.pk)},
+        # Out of this workflow's reach, or unknown: kept, and refused on publishing.
+        {"team": "Far"},
+        {"user": "nobody@approvals.test"},
+        {"from": "{{who}}", "fallback": {"user": str(people["cat"].pk)}},
+    ]
+
+
+@pytest.mark.parametrize("stages", [None, "x", [None], [{"approvers": "x"}], [{}]])
+def test_unfinished_drafts_can_be_saved(domain, stages):
+    build(domain, {"stages": stages}, publish=False)
+
+
+def test_rollback_is_refused_while_a_run_waits(people, domain, commit):
+    check = importlib.import_module(
+        "core.migrations.0218_validation_stages_and_items"
+    ).check_single_stage
+    version = build(domain, {"stages": [user_stage(people["ann"])]})
+    _instance, flow = start(version, commit)
+    with pytest.raises(RuntimeError, match="waiting for an approval"):
+        check(apps, None)
+    decide(people["ann"], flow, "accepted", commit)
+    check(apps, None)

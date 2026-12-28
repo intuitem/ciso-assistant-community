@@ -387,6 +387,7 @@
 	let lastSnapshot: Doc; // state as of the LAST capture
 	let lastPushAt = 0;
 	let restoring = false;
+	let restoreCount = $state(0);
 	const HISTORY_LIMIT = 50;
 	const COALESCE_MS = 800;
 
@@ -414,6 +415,7 @@
 			edges = structuredClone(doc.edges).map(toFlowEdge);
 			if (selectedNodeId && !nodes.some((n) => n.id === selectedNodeId)) selectedNodeId = null;
 			if (selectedEdgeId && !edges.some((e) => e.id === selectedEdgeId)) selectedEdgeId = null;
+			restoreCount++;
 			refreshVisuals();
 			markDirty(); // reuse the debounce/save path; restoring=true skips the snapshot block
 		} finally {
@@ -2453,6 +2455,7 @@
 		{#if !readonly && (selectedNode || selectedEdge)}
 			<Inspector
 				{selectedNode}
+				{restoreCount}
 				{selectedEdge}
 				branches={selectedConditionBranches}
 				defaultBranch={selectedConditionDefault}

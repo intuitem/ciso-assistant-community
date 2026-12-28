@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validationFlowActions } from './validationFlows';
+import { activeStageId, validationFlowActions } from './validationFlows';
 
 const flow = (extra = {}) => ({
 	status: 'submitted',
@@ -25,5 +25,17 @@ describe('validationFlowActions', () => {
 				'drop'
 			]);
 		}
+	});
+});
+
+describe('activeStageId', () => {
+	it('names the stage being decided, if any', () => {
+		const stages = [
+			{ id: 'one', status: 'accepted' },
+			{ id: 'two', status: 'active' }
+		];
+		expect(activeStageId({ stages })).toBe('two');
+		expect(activeStageId({ stages: [stages[0]] })).toBe('');
+		expect(activeStageId({})).toBe('');
 	});
 });

@@ -8929,6 +8929,8 @@
 	"validationApproverOnSeveralStages": "Le même approbateur ne peut pas figurer à plusieurs étapes",
 	"validationApproverNotVisible": "Vous n'avez pas accès à l'un de ces approbateurs",
 	"validationEmptyTeam": "Cette équipe n'a aucun membre pour décider",
+	"validationNotEnoughApprovers": "Chaque approbateur doit approuver, il faut donc une personne différente pour chacun : cette étape n'en a pas assez",
+	"validationStageMoved": "Cette validation est passée à une autre étape depuis que vous l'avez ouverte. Rechargez la page avant de statuer",
 	"validationApproverUserOrTeam": "Choisissez soit un utilisateur, soit une équipe",
 	"validationStagesLocked": "Les approbateurs ne peuvent plus être modifiés : une décision a déjà été prise",
 	"validationWorkflowRequestLocked": "Cette demande vient d'un workflow : on peut y répondre, pas la modifier",

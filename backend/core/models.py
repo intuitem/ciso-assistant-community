@@ -14581,6 +14581,11 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     def current_stage(self):
         return self.stages.filter(status=ValidationStage.Status.ACTIVE).first()
 
+    @property
+    def latest_stage(self):
+        """The active stage, or the one that closed the flow. Later ones never opened."""
+        return self.stages.exclude(status=ValidationStage.Status.PENDING).last()
+
     def set_stages(self, stages: list[dict]) -> None:
         """Replace the stages: `[{"name", "mode", "approvers": [{"user"} | {"team"}]}]`."""
         self.stages.all().delete()
@@ -14618,6 +14623,11 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
 
     def record_decision(self, stage, rows, user, decision) -> str:
         """Record `user`'s answer on `stage`. Returns the resulting flow status."""
+        if (
+            stage.mode == ValidationStage.Mode.ALL
+            and decision == StageApprover.Decision.APPROVED
+        ):
+            rows = rows.filter(pk=stage.seat_for(user, rows).pk)
         rows.update(decision=decision, decided_by=user, decided_at=timezone.now())
         if decision == StageApprover.Decision.APPROVED:
             if (
@@ -14670,8 +14680,8 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         ).delete()
 
     def decider_emails(self) -> list[str]:
-        """Approvers of the last stage: who a closed flow still concerns."""
-        stage = self.stages.last()
+        """Approvers of the stage that closed the flow: who it still concerns."""
+        stage = self.latest_stage
         rows = stage.approvers.select_related("user", "team") if stage else []
         return list(dict.fromkeys(email for row in rows for email in row.get_emails()))
 
@@ -14723,24 +14733,28 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     @property
     def current_approvers(self) -> list[str]:
         """Who decides the active stage, or decided last. Reads the prefetch cache."""
-        stages = list(self.stages.all())
-        active = [s for s in stages if s.status == ValidationStage.Status.ACTIVE]
-        return [
-            str(row)
-            for stage in (active or stages[-1:])
-            for row in stage.approvers.all()
+        reached = [
+            s for s in self.stages.all() if s.status != ValidationStage.Status.PENDING
         ]
+        return [str(row) for stage in reached[-1:] for row in stage.approvers.all()]
 
     def awaiting_emails(self) -> list[str]:
         """Who is asked to decide now."""
         if self.status != self.Status.SUBMITTED or not (stage := self.current_stage):
             return []
         rows = stage.approvers.filter(decision=StageApprover.Decision.PENDING)
+        # One person never answers twice, even when a team of theirs is still pending.
+        answered = set(
+            stage.approvers.filter(decided_by__isnull=False).values_list(
+                "decided_by__email", flat=True
+            )
+        )
         return list(
             dict.fromkeys(
                 email
                 for row in rows.select_related("user", "team")
                 for email in row.get_emails()
+                if email not in answered
             )
         )
 
@@ -14770,6 +14784,21 @@ def delete_validation_flow_items(sender, instance, **kwargs):
         content_type=ContentType.objects.get_for_model(sender),
         object_id=instance.pk,
     ).delete()
+
+
+def enough_people(groups) -> bool:
+    """Can each group of user ids be given a person of its own?"""
+    holder = {}
+
+    def place(index, tried) -> bool:
+        for person in groups[index] - tried:
+            tried.add(person)
+            if person not in holder or place(holder[person], tried):
+                holder[person] = index
+                return True
+        return False
+
+    return all(place(index, set()) for index in range(len(groups)))
 
 
 class ValidationStage(AbstractBaseModel):
@@ -14810,6 +14839,33 @@ class ValidationStage(AbstractBaseModel):
 
     def __str__(self) -> str:
         return self.name or str(self.order)
+
+    def seat_for(self, user, rows):
+        """The one row `user` approves when everyone must: their own, else a team that
+        leaves the others enough people."""
+        pending = list(
+            self.approvers.filter(
+                decision=StageApprover.Decision.PENDING
+            ).select_related("user", "team")
+        )
+        used = {
+            user.pk,
+            *self.approvers.filter(decided_by__isnull=False).values_list(
+                "decided_by", flat=True
+            ),
+        }
+        people = {row.pk: row.get_user_ids() - used for row in pending}
+        seats = sorted(rows, key=lambda row: row.user_id != user.pk)
+        if seats[0].user_id == user.pk:
+            return seats[0]
+        return next(
+            (
+                seat
+                for seat in seats
+                if enough_people([ids for pk, ids in people.items() if pk != seat.pk])
+            ),
+            seats[0],
+        )
 
 
 class StageApprover(AbstractBaseModel):
@@ -14860,6 +14916,11 @@ class StageApprover(AbstractBaseModel):
             Q(leader=user) | Q(deputies=user) | Q(members=user)
         ).values("pk")
         return Q(user=user) | Q(team__in=teams)
+
+    def get_user_ids(self) -> set:
+        if self.team:
+            return set(self.team.get_users().values_list("pk", flat=True))
+        return {self.user_id} if self.user_id else set()
 
     def get_emails(self) -> list[str]:
         if self.team:

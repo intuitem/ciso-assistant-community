@@ -14,6 +14,7 @@
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 	import { deserialize } from '$app/forms';
 	import {
+		activeStageId,
 		validationFlowActions,
 		validationFlowErrorMessage,
 		validationFlowItemHref,
@@ -49,6 +50,7 @@
 	type ActionType = 'approve' | 'reject' | 'revoke' | 'drop' | 'request_changes' | 'resubmit';
 
 	function openObservationModal(action: ActionType) {
+		const stage = activeStageId(validation_flow);
 		const modal: ModalSettings = {
 			type: 'component',
 			component: {
@@ -58,6 +60,7 @@
 					onConfirm: async (notes: string) => {
 						const formData = new FormData();
 						formData.append('notes', notes);
+						formData.append('stage', stage);
 						const response = await fetch(`?/${action}`, {
 							method: 'POST',
 							body: formData,

@@ -22,7 +22,8 @@ export const actions: Actions = {
 
 		const updateData = {
 			status: 'accepted',
-			event_notes
+			event_notes,
+			stage: formData.get('stage') || undefined
 		};
 
 		const response = await fetch(`${BASE_API_URL}/validation-flows/${params.id}/`, {
@@ -48,7 +49,8 @@ export const actions: Actions = {
 
 		const updateData = {
 			status: 'rejected',
-			event_notes
+			event_notes,
+			stage: formData.get('stage') || undefined
 		};
 
 		const response = await fetch(`${BASE_API_URL}/validation-flows/${params.id}/`, {
@@ -126,7 +128,8 @@ export const actions: Actions = {
 
 		const updateData = {
 			status: 'change_requested',
-			event_notes
+			event_notes,
+			stage: formData.get('stage') || undefined
 		};
 
 		const response = await fetch(`${BASE_API_URL}/validation-flows/${params.id}/`, {

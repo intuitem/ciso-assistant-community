@@ -58,6 +58,8 @@
 		onDeleteBranch?: (branchId: string) => void;
 		onMoveBranch?: (index: number, delta: number) => void;
 		readonly?: boolean;
+		// Undo and redo swap the config under pickers that only read it on mount.
+		restoreCount?: number;
 		variables: { id: string; key: string; type: string }[];
 		secrets?: { id: string; name: string }[];
 		// Creates the variable (or finds the existing one on a duplicate key)
@@ -107,6 +109,7 @@
 		onDeleteBranch,
 		onMoveBranch,
 		readonly = false,
+		restoreCount = 0,
 		variables,
 		secrets = [],
 		onAddVariable,
@@ -1709,7 +1712,7 @@
 
 			{#if nodeDomain.type === 'action' && actionConfig.type === 'request_approval'}
 				<!-- No type switch: its exits are wired, and no other action has any. -->
-				{#key selectedNode.id}
+				{#key `${selectedNode.id}:${restoreCount}`}
 					{#if actionConfig.stages}
 						<ApprovalConfig config={actionConfig} {onChange} />
 					{/if}

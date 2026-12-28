@@ -8618,6 +8618,8 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
     )
 
     stages = StageInputSerializer(many=True, required=False, write_only=True)
+    # The stage a decision was made for: refused once the flow has moved on.
+    stage = serializers.UUIDField(required=False, write_only=True)
 
     def get_fields(self):
         fields = super().get_fields()
@@ -8693,6 +8695,14 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                     raise PermissionDenied({"stages": "validationApproverNotVisible"})
             if any(not team.get_users() for team in teams):
                 raise serializers.ValidationError("validationEmptyTeam")
+            if stage.get("mode") == ValidationStage.Mode.ALL and not enough_people(
+                [{user.pk} for user in users]
+                + [
+                    {user.pk for user in team.get_users()} - self._barred_requester()
+                    for team in teams
+                ]
+            ):
+                raise serializers.ValidationError("validationNotEnoughApprovers")
         return stages
 
     @property
@@ -8710,13 +8720,15 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError("validationMustStartAsSubmitted")
         return value
 
-    def _refuse_requester(self, users):
+    def _barred_requester(self) -> set:
+        """The requester's id, unless they may approve their own request."""
         requester = self.instance.requester if self.instance else self._user
-        if (
-            requester
-            and requester in users
-            and not general_setting_is_enabled("allow_self_validation")
-        ):
+        if requester and not general_setting_is_enabled("allow_self_validation"):
+            return {requester.pk}
+        return set()
+
+    def _refuse_requester(self, users):
+        if self._barred_requester() & {user.pk for user in users if user}:
             raise serializers.ValidationError("selfValidationNotAllowed")
 
     def validate_approver(self, value):
@@ -8763,6 +8775,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
 
         items = self._pop_items(validated_data)
         stages = validated_data.pop("stages", None)
+        validated_data.pop("stage", None)
         with transaction.atomic():
             instance = super().create(validated_data)
             if stages:
@@ -8853,6 +8866,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         Each one is recorded as a FlowEvent.
         """
         request_user = self._user
+        answered_stage = validated_data.pop("stage", None)
         edited = set(validated_data) - {"status", "event_notes"}
         items = self._pop_items(validated_data)
         stages = validated_data.pop("stages", None)
@@ -8876,6 +8890,18 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 != instance.validation_deadline
             ):
                 instance.expires_at_deadline = True
+
+            if (
+                answered_stage
+                and new_status
+                in (
+                    ValidationFlow.Status.ACCEPTED,
+                    ValidationFlow.Status.REJECTED,
+                    ValidationFlow.Status.CHANGE_REQUESTED,
+                )
+                and answered_stage != getattr(instance.latest_stage, "pk", None)
+            ):
+                raise serializers.ValidationError({"error": "validationStageMoved"})
 
             rows = None
             if new_status is not None:
@@ -8903,7 +8929,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 self._change_approver(instance, approver)
 
             if new_status is not None:
-                stage = instance.current_stage or instance.stages.last()
+                stage = instance.latest_stage
                 validated_data["status"] = self._apply_transition(
                     instance, new_status, rows
                 )
@@ -8995,7 +9021,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             )
         if rows is not None:
             rows = rows.filter(decision=StageApprover.Decision.PENDING)
-            if not rows.exists():
+            if not rows.exists() or stage.approvers.filter(decided_by=user).exists():
                 raise PermissionDenied({"error": "validationAlreadyDecided"})
             if new_status == ValidationFlow.Status.ACCEPTED and (
                 reason := flow.approval_blocked_reason(
@@ -9256,9 +9282,17 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
         return next((s for s in flow.stages.all() if s.status == "active"), None)
 
     def get_can_decide(self, flow) -> bool:
-        return flow.status == ValidationFlow.Status.SUBMITTED and any(
-            row.decision == StageApprover.Decision.PENDING
-            for row in self._seats(self._stage(flow))
+        stage = self._stage(flow)
+        return (
+            flow.status == ValidationFlow.Status.SUBMITTED
+            and any(
+                row.decision == StageApprover.Decision.PENDING
+                for row in self._seats(stage)
+            )
+            and not any(
+                row.decided_by_id == self.context["request"].user.pk
+                for row in stage.approvers.all()
+            )
         )
 
     def get_can_revoke(self, flow) -> bool:

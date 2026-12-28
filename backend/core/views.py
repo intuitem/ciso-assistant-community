@@ -9781,7 +9781,7 @@ def validation_flow_queue(user, scope: str) -> Q:
         waiting = seats.filter(
             decision=StageApprover.Decision.PENDING,
             stage__status=ValidationStage.Status.ACTIVE,
-        )
+        ).exclude(stage__approvers__decided_by=user)
         return Q(
             status=ValidationFlow.Status.SUBMITTED,
             pk__in=waiting.values("stage__validation_flow"),

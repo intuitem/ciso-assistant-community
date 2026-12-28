@@ -62,7 +62,7 @@ The log is the first place to look when an expression renders empty or a Conditi
 
 ## Execution model
 
-A run executes its paths one step at a time, in order, inside the platform. Two things leave that path: email and approvals. A [Request approval](actions.md#request-approval) step holds its path until people answer, for days if need be. Sending an email is handed to the background worker, the step waits for the result, and a delivery failure fails the step like any other error.
+A run executes its paths one step at a time, in order, inside the platform. Two things leave that path: email and approvals. A [Request approval](actions.md#request-approval) step holds its path until people answer or its deadline passes, for days if need be. Sending an email is handed to the background worker, the step waits for the result, and a delivery failure fails the step like any other error.
 
 A manual run usually finishes before the Runs panel refreshes. Scheduled and event runs start in the background worker, typically within a second of their trigger.
 

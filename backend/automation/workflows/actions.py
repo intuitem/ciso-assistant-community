@@ -54,6 +54,7 @@ from core.models import (
     TimelineEntry,
     SecurityException,
     ValidationFlow,
+    enough_people,
     Vulnerability,
 )
 from core import mailer
@@ -4281,9 +4282,13 @@ def validate_request_approval_config(node):
         lookup = Q(pk=value) if UUID_RE.match(value) else _identifier_q(model, value)
         return model.objects.filter(lookup).first()
 
-    def can_decide(approver):
+    def deciders(approver):
         users = approver.get_users() if isinstance(approver, Team) else [approver]
-        return any(authz.can_under(user, DECIDE_PERMISSIONS, scope) for user in users)
+        return {
+            user.pk
+            for user in users
+            if authz.can_under(user, DECIDE_PERMISSIONS, scope)
+        }
 
     errors = []
     stages = config.get("stages")
@@ -4305,9 +4310,10 @@ def validate_request_approval_config(node):
                     f"Stage {order}: 'mode' must be 'any' or 'all'",
                 )
             )
-        named = []
+        named, groups = [], []
         for entry in approvers:
-            if isinstance(entry, dict) and entry.get("from"):
+            from_run = isinstance(entry, dict) and entry.get("from")
+            if from_run:
                 if not _is_templated(entry["from"]):
                     errors.append(
                         (
@@ -4326,9 +4332,7 @@ def validate_request_approval_config(node):
                         )
                     )
                     continue
-            elif fixed(entry):
-                named.append(str(entry.get("user") or entry.get("team")))
-            else:
+            elif not fixed(entry):
                 errors.append(
                     (
                         "action_approval_no_approver",
@@ -4343,7 +4347,12 @@ def validate_request_approval_config(node):
                         f"Stage {order}: an approver no longer exists",
                     )
                 )
-            elif not can_decide(approver):
+                continue
+            people = deciders(approver)
+            if not from_run:
+                named.append(approver)
+                groups.append(people)
+            if not people:
                 errors.append(
                     (
                         "action_approval_approver_without_rights",
@@ -4351,12 +4360,20 @@ def validate_request_approval_config(node):
                         "validations in this domain",
                     )
                 )
-        users = {str(e["user"]) for e in approvers if fixed(e) and e.get("user")}
+        users = {approver for approver in named if isinstance(approver, User)}
         if len(set(named)) < len(named) or (users & earlier and not reuse):
             errors.append(
                 (
                     "action_approval_duplicate_approver",
                     f"Stage {order}: the same person is asked twice",
+                )
+            )
+        elif stage.get("mode") == "all" and all(groups) and not enough_people(groups):
+            errors.append(
+                (
+                    "action_approval_not_enough_people",
+                    f"Stage {order}: every approver must approve, but there are not "
+                    "enough different people to do so",
                 )
             )
         earlier |= users

@@ -8920,6 +8920,8 @@
 	"validationApproverOnSeveralStages": "The same approver cannot be on several stages",
 	"validationApproverNotVisible": "You do not have access to one of these approvers",
 	"validationEmptyTeam": "This team has no member who could decide",
+	"validationNotEnoughApprovers": "Every approver must approve, so each one needs a different person: this stage does not have enough",
+	"validationStageMoved": "This validation moved to another stage after you opened it. Reload the page before deciding",
 	"validationApproverUserOrTeam": "Choose either a user or a team",
 	"validationStagesLocked": "Approvers can no longer be changed: a decision was already made",
 	"validationWorkflowRequestLocked": "This request comes from a workflow: it can only be answered, not changed",

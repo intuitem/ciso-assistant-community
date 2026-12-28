@@ -15,6 +15,7 @@ from core.models import (
     Team,
     ValidationFlow,
     ValidationStage,
+    enough_people,
 )
 from core.tasks import expire_validation_flows
 from core.utils import RoleCodename
@@ -331,9 +332,9 @@ def test_migration_gives_existing_flows_one_stage(people, domain):
         )
         flows[status] = flow
     ValidationStage.objects.all().delete()
-    importlib.import_module("core.migrations.0219_validation_stages").create_stages(
-        apps, None
-    )
+    importlib.import_module(
+        "core.migrations.0218_validation_stages_and_items"
+    ).create_stages(apps, None)
     for status, flow in flows.items():
         flow.refresh_from_db()
         row = StageApprover.objects.get(stage__validation_flow=flow)
@@ -346,3 +347,135 @@ def test_migration_gives_existing_flows_one_stage(people, domain):
     assert (accepted.decision, accepted.decided_by) == ("approved", people["ann"])
     assert act(people["ann"], flows["submitted"], "accepted").status_code == 200
     assert act(people["ann"], flows["accepted"], "revoked").status_code == 200
+
+
+# ---------- one person, one approval ----------
+
+
+def test_everyone_must_approve_means_different_people(people, domain):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    flow = create(people, domain, ("all", people["ann"], team))
+    ann = api(people["ann"])
+    queue = f"{URL}?scope=received"
+    assert ann.get(queue).json()["count"] == 1
+
+    assert act(people["ann"], flow, "accepted").json()["status"] == "submitted"
+    # Ann also belongs to the team, whose answer is still awaited: not hers.
+    assert not ann.get(f"{URL}{flow.id}/").json()["can_decide"]
+    assert ann.get(queue).json()["count"] == 0
+    res = act(people["ann"], flow, "accepted")
+    assert res.status_code == 403 and "validationAlreadyDecided" in str(res.json())
+    flow.refresh_from_db()
+    assert flow.awaiting_emails() == ["bob@stages.test"]
+
+    assert act(people["bob"], flow, "accepted").json()["status"] == "accepted"
+    rows = StageApprover.objects.filter(stage__validation_flow=flow)
+    assert {str(r): r.decided_by for r in rows} == {
+        "ann@stages.test": people["ann"],
+        "Team": people["bob"],
+    }
+
+
+def test_approving_for_the_team_that_leaves_the_others_someone(people, domain):
+    """Ann is in both teams, Bob only in the first: Ann answers for the second."""
+    wide = Team.objects.create(name="Wide", folder=domain, leader=people["ann"])
+    wide.members.add(people["bob"])
+    narrow = Team.objects.create(name="Narrow", folder=domain, leader=people["ann"])
+    flow = create(people, domain, ("all", wide, narrow))
+    assert act(people["ann"], flow, "accepted").json()["status"] == "submitted"
+    assert act(people["bob"], flow, "accepted").json()["status"] == "accepted"
+
+
+def test_one_rejection_still_closes_a_stage_with_a_shared_member(people, domain):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    flow = create(people, domain, ("all", people["ann"], team))
+    assert act(people["ann"], flow, "rejected").json()["status"] == "rejected"
+
+
+def test_stage_without_enough_different_people_is_refused(people, domain):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    client = api(people["requester"])
+
+    def ask(mode):
+        stage = {
+            "mode": mode,
+            "approvers": [{"user": str(people["ann"].id)}, {"team": str(team.id)}],
+        }
+        body = {"folder": str(domain.id), "stages": [stage]}
+        return client.post(URL, body, format="json")
+
+    res = ask("all")
+    assert res.status_code == 400
+    assert "validationNotEnoughApprovers" in str(res.json())
+    assert ask("any").status_code == 201
+    # The requester cannot approve, so does not count.
+    team.members.add(people["requester"])
+    assert ask("all").status_code == 400
+    setting(allow_self_validation=True)
+    assert ask("all").status_code == 201
+    setting(allow_self_validation=False)
+    team.members.add(people["bob"])
+    assert ask("all").status_code == 201
+
+
+def test_stages_edited_without_a_mode(people, domain):
+    """PATCH does not fill the default mode in."""
+    flow = create(people, domain, ("any", people["ann"]))
+    body = {"stages": [{"approvers": [{"user": str(people["bob"].id)}]}]}
+    res = api(people["requester"]).patch(f"{URL}{flow.id}/", body, format="json")
+    assert res.status_code == 200
+    assert flow.stages.get().mode == "any"
+
+
+@pytest.mark.parametrize(
+    "groups, expected",
+    [
+        ([], True),
+        ([{1}, set()], False),
+        ([{1}, {1}], False),
+        ([{1, 2}, {1}], True),
+        ([{1, 2}, {2, 3}, {1}], True),
+        ([{1, 2}, {1, 2}, {1, 2}], False),
+    ],
+)
+def test_enough_people(groups, expected):
+    assert enough_people(groups) is expected
+
+
+# ---------- who a closed flow names, and late answers ----------
+
+
+@pytest.mark.parametrize("status", ["rejected", "change_requested"])
+def test_closed_early_names_the_stage_that_closed_it(people, domain, status):
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    act(people["ann"], flow, status)
+    flow.refresh_from_db()
+    assert flow.current_approvers == ["ann@stages.test"]
+    assert flow.decider_emails() == ["ann@stages.test"]
+
+
+def test_answer_meant_for_an_earlier_stage_is_refused(people, domain):
+    setting(allow_same_validation_approver=True)
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["ann"]))
+    seen = str(flow.current_stage.pk)
+    assert act(people["ann"], flow, "accepted", stage=seen).status_code == 200
+    # Sent again from a page opened before the first answer.
+    res = act(people["ann"], flow, "accepted", stage=seen)
+    assert res.status_code == 400 and "validationStageMoved" in str(res.json())
+    assert stage_statuses(flow) == ["accepted", "active"]
+
+    second = str(flow.current_stage.pk)
+    res = act(people["ann"], flow, "accepted", stage=second)
+    assert res.json()["status"] == "accepted"
+
+
+def test_same_approver_setting_is_a_boolean(people):
+    admin = User.objects.create_user("settings@stages.test")
+    UserGroup.objects.get(name="BI-UG-ADM").user_set.add(admin)
+    GlobalSettings.objects.get_or_create(name="general")
+    url = "/api/settings/general/"
+    for value, code in (("false", 400), (True, 200)):
+        body = {"value": {"allow_same_validation_approver": value}}
+        assert api(admin).put(url, body, format="json").status_code == code

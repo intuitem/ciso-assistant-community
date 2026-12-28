@@ -10,16 +10,19 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
-from core.models import Actor, FlowEvent, Team, ValidationFlow
+from core.models import Actor, FlowEvent, Team, ValidationFlow, enough_people
 from iam.models import User
 
 from .actions import (
+    UUID_RE,
     ActionError,
     DeferredTask,
     FatalActionError,
     _as_id_list,
     _authorize_creation_folder,
     _creation_folder,
+    _identifier_q,
+    _name_scope_folder_ids,
     _notify_approver,
     _render_context,
     _rows_for,
@@ -60,6 +63,32 @@ def waiting_tokens(**filters):
 # ---------- who decides ----------
 
 
+def pin_approvers(config, folder) -> None:
+    """Emails and team names become ids, which the builder's pickers need. A name that
+    matches nobody, or several, stays: publishing reports it."""
+    entries = [
+        entry
+        for stage in _dicts(config.get("stages"))
+        for approver in _dicts(stage.get("approvers"))
+        for entry in _dicts([approver, approver.get("fallback")])
+    ]
+    for entry in entries:
+        for key, model in (("user", User), ("team", Team)):
+            value = entry.get(key)
+            if not isinstance(value, str) or not value or UUID_RE.match(value):
+                continue
+            found = model.objects.filter(
+                _identifier_q(model, value),
+                folder_id__in=_name_scope_folder_ids(folder),
+            )[:2]
+            if len(found) == 1:
+                entry[key] = str(found[0].pk)
+
+
+def _dicts(value) -> list[dict]:
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
 class _Approvers:
     """Turns the step's approvers into users and teams who can really decide."""
 
@@ -81,9 +110,12 @@ class _Approvers:
             authz.can(user, codename, self.folder) for codename in DECIDE_PERMISSIONS
         )
 
-    def _usable(self, approver) -> bool:
+    def _people(self, approver) -> set:
         users = approver.get_users() if isinstance(approver, Team) else [approver]
-        return any(self._can_decide(user) for user in users)
+        return {user.pk for user in users if self._can_decide(user)}
+
+    def _usable(self, approver) -> bool:
+        return bool(self._people(approver))
 
     def _find(self, model, value):
         try:
@@ -146,6 +178,13 @@ class _Approvers:
                     f"request_approval: everyone asked at stage {order} already "
                     "decides an earlier one"
                 )
+            if spec.get("mode") == "all" and not enough_people(
+                [self._people(a) for a in approvers]
+            ):
+                raise FatalActionError(
+                    f"request_approval: every approver of stage {order} must approve, "
+                    "but there are not enough different people to do so"
+                )
             earlier |= {a for a in approvers if isinstance(a, User)}
             stages.append(
                 {
@@ -181,6 +220,18 @@ class ApprovalRequest(DeferredTask):
         days = config.get("deadline_days")
         message = str(render(config.get("message") or "", context))
 
+        # Before the request exists: a missing object must not leave one behind.
+        links = {}
+        for item in config.get("objects") or []:
+            links.setdefault(item["type"], []).extend(
+                _rows_for(
+                    ValidationFlow.item_model(item["type"]),
+                    render(item["id"], context),
+                    instance,
+                    item["type"],
+                )
+            )
+
         flow = ValidationFlow.objects.create(
             folder=folder,
             request_notes=message,
@@ -194,16 +245,6 @@ class ApprovalRequest(DeferredTask):
             lock_on_accept=bool(config.get("lock_on_accept")),
         )
         flow.set_stages(stages)
-        links = {}
-        for item in config.get("objects") or []:
-            links.setdefault(item["type"], []).extend(
-                _rows_for(
-                    ValidationFlow.item_model(item["type"]),
-                    render(item["id"], context),
-                    instance,
-                    item["type"],
-                )
-            )
         for name, rows in links.items():
             flow.set_items(name, rows)
         FlowEvent.objects.create(

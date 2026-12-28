@@ -9,6 +9,7 @@
 	import {
 		VALIDATION_ACTION_CLASSES,
 		VALIDATION_ACTION_ICONS,
+		activeStageId,
 		validationActionLabels,
 		validationFlowActions,
 		validationFlowErrorMessage,
@@ -57,6 +58,7 @@
 	}
 
 	function runAction(action: ValidationFlowAction) {
+		const stage = activeStageId(flow);
 		modalStore.trigger({
 			type: 'component',
 			component: {
@@ -67,6 +69,7 @@
 						const formData = new FormData();
 						formData.append('id', flow.id);
 						formData.append('notes', eventNotes);
+						formData.append('stage', stage);
 						const response = await fetch(`?/${action}`, {
 							method: 'POST',
 							body: formData,
