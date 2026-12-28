@@ -720,8 +720,8 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
 
     @action(detail=False, methods=["get"])
     def templates(self, request):
-        """List available document templates (DB-backed) for a language, falling
-        back to English when the requested language has none."""
+        """List available document templates (DB-backed) for a language, plus the
+        English ones that have no variant in that language."""
         lang = request.query_params.get("lang") or _get_user_lang(request)
         document_type = request.query_params.get("document_type")
 
@@ -735,18 +735,17 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
         )
 
         def for_locale(locale):
-            qs = DocumentTemplate.objects.filter(locale=locale).filter(
+            return DocumentTemplate.objects.filter(locale=locale).filter(
                 models.Q(id__in=accessible_ids) | models.Q(builtin=True)
             )
-            if document_type:
-                qs = qs.filter(document_type=document_type)
-            return qs
 
-        # Fall back to English per (locale, type), not all-or-nothing: an English
-        # template of the requested type shows even when the locale has other types.
+        # Same per-template English fallback as document creation, which ignores
+        # the type: filter on it last.
         qs = for_locale(lang)
-        if not qs.exists() and lang != "en":
-            qs = for_locale("en")
+        if lang != "en":
+            qs = qs | for_locale("en").exclude(ref_id__in=qs.values("ref_id"))
+        if document_type:
+            qs = qs.filter(document_type=document_type)
         templates = [
             {
                 "id": t.ref_id,

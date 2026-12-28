@@ -138,6 +138,8 @@ SYSTEM_MANAGED_PERMISSIONS = (
     "delete_workflowtoken",
     "add_workflowtrigger",
     "delete_workflowtrigger",
+    "change_assettierchange",
+    "delete_assettierchange",
 )
 
 ADMINISTRATOR_ONLY_PERMISSIONS = (
@@ -732,6 +734,7 @@ class Folder(NameDescriptionMixin):
             ["questionnaire_run", "folder"],
             ["agent_run", "folder"],
             ["collection", "folder"],
+            ["asset", "folder"],
         ]
 
         # Attempt to traverse each path until a valid folder is found or all paths are exhausted.

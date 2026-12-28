@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from rest_framework.test import APIClient
 from api.test_utils import EndpointTestsUtils
 from test_vars import GROUPS_PERMISSIONS
@@ -11,6 +12,14 @@ class Test(dict):
     def __init__(self, *args, **kwargs):
         super(Test, self).__init__(*args, **kwargs)
         self.__dict__ = self
+
+
+@pytest.fixture(scope="module")
+def no_builtin_libraries(tmp_path_factory):
+    """For transaction=True modules: each flush re-runs startup(), which would parse
+    every built-in library again (10+ s). Module scope outlives the per-test flush."""
+    with override_settings(LIBRARIES_PATH=tmp_path_factory.mktemp("libraries")):
+        yield
 
 
 @pytest.fixture
