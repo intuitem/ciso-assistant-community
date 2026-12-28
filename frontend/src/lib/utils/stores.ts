@@ -172,6 +172,13 @@ function createPersistedAuditFilters() {
 				return filters;
 			});
 		},
+		setImplementationGroups(id, groupsArray) {
+			update((filters) => {
+				if (!filters[id]) filters[id] = {};
+				filters[id].selectedImplementationGroups = groupsArray;
+				return filters;
+			});
+		},
 		setDisplayOnlyAssessableNodes(id, displayOnlyAssessableNodes) {
 			update((filters) => {
 				if (!filters[id]) filters[id] = {};
