@@ -7,6 +7,23 @@
 	let selectedDate = $state<string | null>(null);
 	let selectedValue = $state<number | null>(null);
 
+	// Sample data: this page only demonstrates the chart
+	function generateSampleData(year: number): Array<[string, number]> {
+		const data: Array<[string, number]> = [];
+		const startDate = new Date(year, 0, 1);
+		const endDate = new Date(year, 11, 31);
+
+		for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+			const dateStr = d.toISOString().split('T')[0];
+			const value = Math.floor(Math.random() * 10); // Random value 0-9
+			data.push([dateStr, value]);
+		}
+
+		return data;
+	}
+
+	const sampleData = generateSampleData(currentYear);
+
 	function handleDateClick(date: string, value: number) {
 		selectedDate = date;
 		selectedValue = value;
@@ -24,6 +41,7 @@
 	<div class="bg-surface-50-950 rounded-lg shadow p-6">
 		<CalendarHeatmap
 			name="current_year"
+			data={sampleData}
 			year={currentYear}
 			title="Current Year Activity ({currentYear})"
 			height="h-80"
