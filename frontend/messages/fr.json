@@ -9227,7 +9227,7 @@
 	"recordedLate": "Saisie en retard",
 	"outsideUsualRange": "Hors de la plage habituelle de cette métrique, {low} à {high}.",
 	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation.",
-	"targetType": "Type d'objet",
+	"targetType": "Type de cible",
 	"isBreached": "Non tenue",
 	"committedEta": "Date engagée",
 	"committedAt": "Engagement pris le",

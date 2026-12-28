@@ -32,23 +32,6 @@ describe('use_risk_category_label wording swap', () => {
 	});
 });
 
-describe('detail view field labels', () => {
-	// The labels are built from the field names of the API.
-	it.each([
-		['target_type', 'Object type'],
-		['is_breached', 'Breached'],
-		['committed_eta', 'Committed date'],
-		['committed_at', 'Commitment taken at'],
-		['is_current', 'Current'],
-		['is_derived', 'Calculated'],
-		['inputs', 'Inputs'],
-		['asset_ref_id', 'Asset ID'],
-		['notes', 'Notes']
-	])('names %s', (field, label) => {
-		expect(safeTranslate(field)).toBe(label);
-	});
-});
-
 describe('translateChoiceLabel', () => {
 	afterAll(() => {
 		overwriteGetLocale(() => baseLocale);

@@ -3003,7 +3003,7 @@
 	"setupMfa": "Çok faktörlü kimlik doğrulamayı kur",
 	"mfaRequiredByAdmin": "Yöneticiniz tüm kullanıcıların çok faktörlü kimlik doğrulamayı etkinleştirmesini zorunlu kılıyor. Devam etmek için lütfen bir kimlik doğrulayıcı uygulaması kurun.",
 	"viewHistory": "Geçmişi görüntüle",
-	"notes": "notlar",
+	"notes": "Notlar",
 	"scoringAssistantDescription": "Bir risk senaryosunu, tehdit aktörü ve zafiyet faktörlerine dayalı bir risk matrisi kullanarak puanlayın",
 	"referenceScale": "Referans ölçek",
 	"submittedBy": "Gönderen",
