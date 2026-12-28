@@ -1,0 +1,14 @@
+subject: "CISO Assistant: '${evidence_name}' kanıtı: ${decision}"
+body: |
+  Merhaba,
+
+  Sahibi olduğunuz bir kanıt incelendi:
+
+  - Ad: ${evidence_name}
+  - Durum: ${decision}
+  - İnceleyen: ${actor_name}
+  - Alan: ${folder_name}
+
+  Görüntülemek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

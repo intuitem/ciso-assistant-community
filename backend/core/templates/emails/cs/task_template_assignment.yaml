@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Byl vám přidělen '${task_name}'"
+body: |
+  Dobrý den,
+
+  Byl vám přidělen následující úkol:
+
+  - Název: ${task_name}
+  - Popis: ${task_description}
+  - Referenční ID: ${task_ref_id}
+  - Datum úkolu: ${task_date}
+  - Opakující se: ${is_recurrent}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde můžete tento úkol zobrazit a spravovat: [Přejít do CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Děkujeme.

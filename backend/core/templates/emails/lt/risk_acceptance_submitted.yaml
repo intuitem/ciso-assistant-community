@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Rizikos priėmimas '${acceptance_name}' laukia jūsų sprendimo"
+body: |
+  Sveiki,
+
+  ${actor_name} pateikė šį rizikos priėmimą jūsų patvirtinimui:
+
+  - Pavadinimas: ${acceptance_name}
+  - Rizikos scenarijai: ${risk_scenarios}
+  - Galiojimo pabaigos data: ${expiry_date}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad jį priimtumėte arba atmestumėte: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

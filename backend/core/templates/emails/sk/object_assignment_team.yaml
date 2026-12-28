@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Priradené tímu ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Dobrý deň,
+
+  Váš tím bol priradený k nasledujúcej položke:
+
+  - Typ: ${object_type}
+  - Názov: ${object_name}
+  - Doména: ${folder_name}
+  - Priradený tím: ${team_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si ju: [Zobraziť túto položku](${object_url})
+
+  Ďakujeme.

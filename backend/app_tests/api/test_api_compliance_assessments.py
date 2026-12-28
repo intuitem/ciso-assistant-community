@@ -581,14 +581,17 @@ class TestComplianceAssessmentMapFrom:
             ],
         }
         return StoredLibrary.objects.create(
-            urn=f"urn:test:lib:{uuid.uuid4().hex[:8]}",
             ref_id=f"test-map-{uuid.uuid4().hex[:6]}",
             locale="en",
             version=1,
             hash_checksum=uuid.uuid4().hex,
             is_loaded=True,
             content={"requirement_mapping_sets": [rms]},
-            **{"name": "test mapping lib", **library_fields},
+            **{
+                "urn": f"urn:test:lib:{uuid.uuid4().hex[:8]}",
+                "name": "test mapping lib",
+                **library_fields,
+            },
         )
 
     # --- same-framework merge strategy -------------------------------------
@@ -821,6 +824,64 @@ class TestComplianceAssessmentMapFrom:
         tx = self._ra(target, "X")
         assert tx.result == R.PARTIALLY_COMPLIANT  # not overwritten
         assert ctrl in tx.applied_controls.all()  # but control added
+
+    @pytest.mark.parametrize("narrow_first", [True, False])
+    def test_only_assessable_requirements_count_when_choosing_the_path(
+        self, authenticated_client, narrow_first
+    ):
+        """One path reaches three nodes, but only one of them is assessable. The
+        other reaches two assessable ones, and all three endpoints take it."""
+        src_fw = _make_framework()
+        tgt_fw = _make_framework()
+        _make_requirement(src_fw, "A")
+        for ref in ("X", "Y"):
+            _make_requirement(tgt_fw, ref)
+        for ref in ("H1", "H2"):
+            _make_requirement(tgt_fw, ref, assessable=False)
+        paths = [("X", "H1", "H2"), ("X", "Y")]
+        # The engine reads the libraries in the order of their URNs.
+        for i, targets in enumerate(paths if narrow_first else paths[::-1]):
+            mid_fw = _make_framework()
+            self._load_mapping(
+                src_fw, mid_fw, [("A", "M", "equal")], urn=f"urn:test:lib:{i}-in"
+            )
+            self._load_mapping(
+                mid_fw,
+                tgt_fw,
+                [("M", target, "equal") for target in targets],
+                urn=f"urn:test:lib:{i}-out",
+            )
+
+        source = self._audit(src_fw)
+        sa = self._ra(source, "A")
+        sa.result = R.COMPLIANT
+        sa.save()
+
+        target = self._audit(tgt_fw)
+        resp = self._map_from(authenticated_client, target, source)
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert self._ra(target, "Y").result == R.COMPLIANT
+
+        resp = authenticated_client.get(
+            f"/api/compliance-assessments/{source.id}/frameworks/"
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        [listed] = [f for f in resp.json() if f["id"] == str(tgt_fw.id)]
+        assert listed["results"]["compliant"] == 2
+
+        resp = authenticated_client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "mapped",
+                "folder": str(Folder.get_root_folder().id),
+                "framework": str(tgt_fw.id),
+                "baseline": str(source.id),
+            },
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        created = ComplianceAssessment.objects.get(id=resp.json()["id"])
+        assert self._ra(created, "Y").result == R.COMPLIANT
 
     def test_cross_framework_no_mapping_path_rejected(self, authenticated_client):
         src_fw = _make_framework()

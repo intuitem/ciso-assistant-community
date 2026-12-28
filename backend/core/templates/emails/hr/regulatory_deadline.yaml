@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Rokovi za regulatorne obavijesti: ${deadline_count}"
+body: |
+  Pozdrav,
+
+  Sljedeći rokovi za regulatorne obavijesti zahtijevaju vašu pozornost:
+
+  ${deadline_list}
+
+  Nakon što obavijest bude poslana nadležnom tijelu, zabilježite njezin datum na incidentu ili povredi podataka: [Otvori CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

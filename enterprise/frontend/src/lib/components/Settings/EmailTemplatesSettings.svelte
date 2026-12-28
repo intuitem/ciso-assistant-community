@@ -1,6 +1,8 @@
 <script lang="ts">
 	import * as m from '#paraglide/messages.js';
+	import { getLocale } from '#paraglide/runtime.js';
 	import { LOCALE_DISPLAY_MAP } from '#lib/utils/constants.js';
+	import { resolveSupportedLocale } from '#lib/utils/locales.js';
 	import { fetchAllPages } from '#lib/utils/pagination.js';
 	import {
 		getModalStore,
@@ -69,7 +71,7 @@
 
 	// Edit state
 	let editingKey = $state('');
-	let editingLang = $state('en');
+	let editingLang = $state(resolveSupportedLocale(getLocale(), supportedLanguages));
 	let editSubject = $state('');
 	let editBody = $state('');
 	let editVariables: string[] = $state([]);
@@ -114,7 +116,7 @@
 
 	async function startEdit(key: string, lang?: string) {
 		editingKey = key;
-		editingLang = lang ?? 'en';
+		editingLang = lang ?? resolveSupportedLocale(getLocale(), supportedLanguages);
 		editVariables = availableTemplates.find((t) => t.template_key === key)?.variables || [];
 
 		const existing = getOverride(key, editingLang);
@@ -287,6 +289,7 @@
 			<i class="fa-solid fa-spinner fa-spin text-2xl"></i>
 		</div>
 	{:else if editingKey}
+		{@const customLangs = getCustomizedLanguages(editingKey)}
 		<!-- Edit panel -->
 		<div class="card bg-surface-50-950 shadow-lg">
 			<header class="flex items-center justify-between p-4 border-b border-surface-200-800">
@@ -339,6 +342,17 @@
 						</button>
 					{/if}
 				</div>
+
+				{#if customLangs.length > 0}
+					<div class="flex items-center gap-2 flex-wrap">
+						<span class="text-sm text-surface-600-400">{m.customized()}:</span>
+						{#each customLangs as lang}
+							<span class="badge preset-filled-warning-500 text-xs" title={langLabel(lang)}>
+								{lang.toUpperCase()}
+							</span>
+						{/each}
+					</div>
+				{/if}
 
 				<hr />
 

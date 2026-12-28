@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Teie ülesanne auditis '${assessment_name}' on muutmiseks uuesti avatud"
+body: |
+  Tere!
+
+  Teie ülesanne järgmises auditis on peatatud:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Lisateabe saamiseks pöörduge palun vastava meeskonna poole.
+
+  Täname!

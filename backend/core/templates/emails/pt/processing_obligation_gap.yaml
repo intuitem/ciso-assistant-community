@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} atividade(s) de tratamento com lacunas no registro GDPR"
+body: |
+  Olá,
+
+  As seguintes atividades de tratamento às quais você está designado têm lacunas no registro de atividades de tratamento:
+
+  ${gap_list}
+
+  [Abrir o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

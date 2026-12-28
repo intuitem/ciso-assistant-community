@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Teid on määratud ülesandele '${task_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele ülesandele:
+
+  - Nimi: ${task_name}
+  - Kirjeldus: ${task_description}
+  - Viite ID: ${task_ref_id}
+  - Ülesande kuupäev: ${task_date}
+  - Korduv: ${is_recurrent}
+  - Domeen: ${folder_name}
+
+  Selle ülesande vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Täname!

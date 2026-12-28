@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} frist(er) for lovpligtig anmeldelse"
+body: |
+  Hej,
+
+  Følgende frister for lovpligtig anmeldelse kræver din opmærksomhed:
+
+  ${deadline_list}
+
+  Når en anmeldelse er sendt til myndigheden, skal du registrere datoen på hændelsen eller databruddet: [Åbn CISO Assistant](${ciso_assistant_url})
+
+  Tak.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Il modulo rapido '${response_name}' è stato inviato"
+body: |
+  Salve,
+
+  Una risposta al modulo rapido che devi esaminare è stata inviata:
+
+  - Risposta: ${response_name}
+  - Modulo: ${quick_form_name}
+
+  Accedi a CISO Assistant per esaminarla: [Apri la risposta](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Grazie.

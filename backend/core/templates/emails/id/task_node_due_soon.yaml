@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tugas jatuh tempo dalam ${days_remaining} hari"
+body: |
+  Halo,
+
+  Anda memiliki ${task_count} tugas yang jatuh tempo dalam ${days_remaining} hari:
+
+  ${task_list}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk meninjau dan menyelesaikan tugas ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

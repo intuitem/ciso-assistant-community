@@ -1,0 +1,14 @@
+subject: "CISO Assistant：风险接受“${acceptance_name}”等待您的决定"
+body: |
+  您好，
+
+  ${actor_name} 已提交以下风险接受，等待您的批准：
+
+  - 名称：${acceptance_name}
+  - 风险场景：${risk_scenarios}
+  - 到期日期：${expiry_date}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户接受或拒绝：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

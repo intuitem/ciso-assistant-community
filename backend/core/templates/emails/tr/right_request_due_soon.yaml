@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining} gün içinde yanıtlanması gereken ${request_count} veri sahibi talebi"
+body: |
+  Merhaba,
+
+  Aşağıdaki veri sahibi taleplerinin yanıt süresi ${days_remaining} gün içinde dolacak:
+
+  ${request_list}
+
+  GDPR madde 12(3), talebin alınmasından itibaren bir ay içinde yanıt verilmesini zorunlu kılar. [CISO Assistant'ı aç](${ciso_assistant_url})
+
+  Teşekkür ederiz.

@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Dodeljen vam je bil vprašalnik"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Vaša celovita platforma za upravljanje GRC**
+
+  Pozdravljeni,
+
+  Dodeljen vam je bil vprašalnik. Za nadaljevanje kliknite spodaj:
+
+  [Odpri vprašalnik](${questionnaire_url})
+
+  Če imate težave s povezavo, kopirajte naslednji URL in ga prilepite v brskalnik:
+  ${questionnaire_url}
+
+  Lep pozdrav,
+  ekipa CISO Assistant

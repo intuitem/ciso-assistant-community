@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Rok zahtjeva za validaciju za ${days} d."
+body: |
+  Pozdrav,
+
+  Broj zahtjeva za validaciju koji dolaze do roka za ${days} d.: ${validation_count}
+
+  ${validation_list}
+
+  Pregledajte i poduzmite potrebne radnje prije roka: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

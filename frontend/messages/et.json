@@ -69,7 +69,7 @@
 	"iamGroups": "IAM-grupid",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-gruppe kasutatakse kasutajatele rollide määramiseks",
 	"globalFolderMustKeepIamGroupsEnabled": "Globaalses kaustas peab IAM-gruppide funktsioon jääma sisselülitatuks.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM-gruppe ei saa keelata, kui need on kasutajatele määratud.",
+	"cannotDisableIamGroupsAssignedUsers": "IAM-gruppe ei saa keelata, kui mõni neist on kasutusel.",
 	"addPerimeter": "Lisa perimeeter",
 	"CatalogDescription": "Kataloog on koht, kuhu imporditakse hoidlad, ohud, maatriksid ja muud eeldefineeritud objektid",
 	"securityAdvisoriesDescription": "Turvahoiatused on teavitused haavatavuste kohta",
@@ -409,7 +409,7 @@
 	"submitted": "Esitatud",
 	"rejected": "Tagasi lükatud",
 	"revoked": "Tühistatud",
-	"change_requested": "Muudatus taotletud",
+	"change_requested": "Muudatused taotletud",
 	"locale": "Lokaat",
 	"defaultLocale": "Vaikimisi lokaal",
 	"defaultLanguage": "Vaikekeel",
@@ -5041,5 +5041,6 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} valdkonnast vastab {count}",
-	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid"
+	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid",
+	"validated": "Valideeritud"
 }
