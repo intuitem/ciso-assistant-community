@@ -21,6 +21,14 @@ When a parent-child relationship is in place, two things follow:
 
 The root is reserved for global, cross-organisation objects (built-in catalogues, the global library) — your own domains always live one level under it, even when no other hierarchy is in place.
 
+## Browsing the hierarchy
+
+The domain list has a **List / Tree** switch. The tree shows each domain under its parent, with a search box, the number of objects you can see in each domain and how many more sit below it. The count covers perimeters, assets, applied controls (policies included), evidences, audits, risk assessments, risk scenarios, findings binders and entities; other object types are not counted. The chosen view is remembered in your browser.
+
+A parent domain you cannot read is shown greyed, by name only, so the domains you can read stay in their place.
+
+A domain's own page lists its direct sub-domains in the **Domains** tab. Tick **Include sub-domains** to make every object tab list the objects of the whole sub-tree instead of the domain alone; a **Domain** column then tells where each object lives. The **Users** tab is not affected.
+
 ## Organisational-only domains — the "Create IAM groups" flag
 
 Not every domain needs to be an IAM boundary. Sometimes you want a domain purely as an **organisational container** — a folder in the tree to group related work — without the platform spinning up the per-role user groups that come with a "real" scoping domain.

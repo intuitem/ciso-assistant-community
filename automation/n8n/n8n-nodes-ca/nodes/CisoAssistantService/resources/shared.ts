@@ -36,8 +36,6 @@ export const sharedFields: INodeProperties[] = [
           "securityException",
           "evidence",
           "entity",
-          "solution",
-          "representative",
           "entityAssessment",
           "rightRequest",
           "dataBreach",
@@ -72,55 +70,18 @@ export const sharedFields: INodeProperties[] = [
     placeholder: "Add Field",
     displayOptions: {
       show: {
-        resource: ["asset", "domain", "perimeter"],
+        resource: ["asset"],
         operation: ["create"],
       },
     },
     options: [
       {
-        displayName: "Business Value",
-        name: "businessValue",
-        type: "options",
-        displayOptions: {
-          show: {
-            "/resource": ["asset"],
-          },
-        },
-        options: [
-          {
-            name: "Critical",
-            value: "critical",
-          },
-          {
-            name: "High",
-            value: "high",
-          },
-          {
-            name: "Low",
-            value: "low",
-          },
-          {
-            name: "Medium",
-            value: "medium",
-          },
-        ],
-        default: "medium",
-        description: "Business value of the asset",
-      },
-      {
-        displayName: "Owner",
+        displayName: "Owner UUIDs",
         name: "owner",
         type: "string",
         default: "",
-        description: "Owner of the resource",
-      },
-      {
-        displayName: "Tags",
-        name: "tags",
-        type: "string",
-        default: "",
-        placeholder: "tag1,tag2,tag3",
-        description: "Comma-separated list of tags",
+        placeholder: "actor-uuid-1,actor-uuid-2",
+        description: "Comma-separated UUIDs of the owners (users or teams)",
       },
     ],
   },

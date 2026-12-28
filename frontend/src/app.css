@@ -121,6 +121,18 @@
 	[data-popup] {
 		transition: none;
 	}
+
+	/* In a layer so it outranks Tailwind/Skeleton's layered !important utilities. */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
 }
 
 /* svelte-multiselect dropdown: align the options panel with the app surface in both

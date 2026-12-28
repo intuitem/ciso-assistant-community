@@ -22,7 +22,7 @@ A domain is the first thing you create on CISO Assistant. It will **bring togeth
 
 #### Role assignment
 
-In the first/open source version of CISO Assistant, custom role assignment is not available. So, when you create a domain, user groups concerning this domain are automatically created for each built-in role. All you need to do, is to assign your users to their user groups. To learn more about this, jump to [user-groups.md](user-groups.md "mention").
+In the first/open source version of CISO Assistant, custom role assignment is not available. So, when you create a domain, user groups concerning this domain are automatically created for each built-in role. All you need to do, is to assign your users to their user groups, either directly or through a [team](teams.md#assigning-user-groups-to-a-team) the group is assigned to. To learn more about this, jump to [user-groups.md](user-groups.md "mention").
 
 ## Perimeters&#x20;
 

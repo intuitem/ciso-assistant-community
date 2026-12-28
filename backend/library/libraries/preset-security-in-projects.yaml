@@ -1,0 +1,134 @@
+urn: urn:intuitem:risk:preset:security-in-projects
+locale: en
+ref_id: preset-security-in-projects
+name: Security in projects
+description: The security steps of a project, from intake to operation. The security tier of the project's main
+  asset decides which steps apply.
+version: 1
+publication_date: '2026-12-23'
+provider: intuitem
+packager: intuitem
+translations:
+  fr:
+    name: Sécurité dans les projets
+    description: Les étapes de sécurité d'un projet, de la prise en compte à l'exploitation. Le niveau de sécurité
+      de l'actif principal du projet détermine les étapes applicables.
+objects:
+  preset:
+    profile:
+      company_size:
+      - sme
+      - large
+      industry:
+      - general
+      region:
+      - global
+      goal: security-in-projects
+    feature_flags:
+      enable:
+      - project_management
+    scaffolded_objects: []
+    journey:
+      steps:
+      - key: intake
+        phase: Start
+        title: Intake
+        description: Describe the project, its scope and who is involved.
+        translations:
+          fr:
+            phase: Démarrage
+            title: Prise en compte
+            description: Décrivez le projet, son périmètre et les personnes impliquées.
+      - key: qualification
+        phase: Start
+        title: Qualification
+        description: Answer the questionnaire that gives the application its security tier.
+        translations:
+          fr:
+            phase: Démarrage
+            title: Qualification
+            description: Répondez au questionnaire qui donne à l'application son niveau de sécurité.
+      - key: self_check
+        phase: Build
+        tiers:
+        - standard
+        title: Security self-check
+        description: Go through the baseline security requirements with the project team.
+        target_model: compliance-assessments
+        translations:
+          fr:
+            phase: Construction
+            title: Auto-évaluation de sécurité
+            description: Passez en revue les exigences de sécurité de base avec l'équipe projet.
+      - key: design_review
+        phase: Build
+        tiers:
+        - important
+        - critical
+        title: Security requirements and design review
+        description: Assess the risks of the design and agree on the security requirements.
+        target_model: risk-assessments
+        translations:
+          fr:
+            phase: Construction
+            title: Exigences de sécurité et revue de conception
+            description: Évaluez les risques de la conception et convenez des exigences de sécurité.
+      - key: code_scans
+        phase: Build
+        tiers:
+        - important
+        - critical
+        title: Code scans
+        description: Run the code and dependency scans, and record the findings to fix.
+        target_model: findings-assessments
+        translations:
+          fr:
+            phase: Construction
+            title: Analyses de code
+            description: Lancez les analyses du code et des dépendances, et consignez les constats à corriger.
+      - key: pentest
+        phase: Build
+        tiers:
+        - critical
+        title: Penetration test
+        description: Have the application tested before go-live, and record the findings.
+        target_model: findings-assessments
+        translations:
+          fr:
+            phase: Construction
+            title: Test d'intrusion
+            description: Faites tester l'application avant la mise en production, et consignez les constats.
+      - key: go_live_approval
+        phase: Run
+        kind: gate
+        tiers:
+        - important
+        title: Go-live sign-off
+        description: The approver decides whether the application can go live.
+        translations:
+          fr:
+            phase: Exploitation
+            title: Validation de mise en production
+            description: L'approbateur décide si l'application peut être mise en production.
+      - key: go_live_gate
+        phase: Run
+        kind: gate
+        tiers:
+        - critical
+        title: Go-live sign-off by the central security team
+        description: The central security team decides whether the application can go live.
+        translations:
+          fr:
+            phase: Exploitation
+            title: Validation de mise en production par l'équipe sécurité centrale
+            description: L'équipe sécurité centrale décide si l'application peut être mise en production.
+      - key: follow_up
+        phase: Run
+        title: Follow-up in operation
+        description: Track the remaining actions and keep the security measures in place.
+        target_model: applied-controls
+        translations:
+          fr:
+            phase: Exploitation
+            title: Suivi en exploitation
+            description: Suivez les actions restantes et maintenez les mesures de sécurité.

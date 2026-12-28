@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AppliedControlsAnalytics from '#lib/components/DataViz/AppliedControlsAnalytics.svelte';
+	import AppliedControlsAnalyticsDrillDown from '#lib/components/DataViz/AppliedControlsAnalyticsDrillDown.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
@@ -31,5 +31,9 @@
 		{/if}
 	</div>
 
-	<AppliedControlsAnalytics analyticsData={data.analytics} />
+	<AppliedControlsAnalyticsDrillDown
+		analyticsData={data.analytics}
+		tableFilterPath={data.tablePath}
+		tableFilterEndpoint={data.tableEndpoint}
+	/>
 </div>

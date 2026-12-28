@@ -1,17 +1,26 @@
 import re
 
+import structlog
 from django.contrib.auth.models import Permission
 from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, HttpResponse
 from django.utils import timezone
-from rest_framework import status
+from django.utils.cache import patch_cache_control
+from rest_framework import serializers, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.models import Actor, QuickFormResponse, RequirementAssignment
+from core.models import (
+    Actor,
+    QuickFormResponse,
+    RequirementAssessment,
+    RequirementAssignment,
+    Team,
+)
 from core.permissions import FeatureFlagRequired
 from core.serializers import (
     ComplianceAssessmentWriteSerializer,
@@ -27,6 +36,8 @@ from core.views import (
 )
 from global_settings.utils import ff_is_enabled, general_setting_is_enabled
 from iam.models import Folder, RoleAssignment
+
+logger = structlog.get_logger(__name__)
 
 # The whole feature is opt-in: the API is unreachable unless `custom_portals` is on,
 # mirroring the UI flag gating so a flag-off build can't reach it through the API.
@@ -52,11 +63,23 @@ class PublicPortalAPIView(APIView):
     feature_flag = FEATURE_FLAG
 
 
-from .models import FrameworkSnapshot, Portal, PortalPreset, PublicDocument
+from .access import can_request_documents, digest
+from .models import (
+    FrameworkSnapshot,
+    Portal,
+    PortalPreset,
+    PublicDocument,
+)
+from .publication import publish_version, readable_document
 from .serializers import (
+    TEXT_BLOCKS,
     FrameworkSnapshotReadSerializer,
     PortalReadSerializer,
     PortalWriteSerializer,
+    PublicDocumentReadSerializer,
+    PublishDocumentSerializer,
+    _tile_refs,
+    can_snapshot_audit,
 )
 from .snapshots import compute_snapshot
 
@@ -149,11 +172,14 @@ class PortalViewSet(CustomPortalsViewSet):
         the user's groups, untargeted (visible to all), public, or the default.
         Audience entitlement is the access control here, so this intentionally
         bypasses IAM folder scoping (like the dashboard endpoints)."""
-        groups = request.user.user_groups.all()
+        if request.user.is_third_party:
+            # Vendors have their own dashboard: an untargeted portal is for staff.
+            return Portal.objects.none()
         return (
             Portal.objects.filter(enabled=True, status=Portal.Status.PUBLISHED)
             .filter(
-                Q(audience_groups__in=groups)
+                Q(audience_groups__in=request.user.user_groups.all())
+                | Q(audience_groups__in=Team.inherited_user_groups(request.user))
                 | Q(audience_groups__isnull=True)
                 | Q(is_public=True)
                 | Q(is_default=True)
@@ -177,12 +203,42 @@ class PortalViewSet(CustomPortalsViewSet):
         portal = self._entitled_queryset(request).filter(pk=pk).first()
         if portal is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
+        sections = (portal.content or {}).get("sections", [])
+        gated = set(
+            PublicDocument.objects.filter(
+                token__in={
+                    (item.get("target") or {}).get("token")
+                    for section in sections
+                    for item in section.get("items", [])
+                }
+                - {None}
+            )
+            .exclude(access_mode=PublicDocument.AccessMode.PUBLIC)
+            .values_list("token", flat=True)
+        )
+        sections = [
+            {
+                **section,
+                "items": [
+                    {
+                        **item,
+                        "target": {
+                            k: v for k, v in item["target"].items() if k != "token"
+                        },
+                    }
+                    if (item.get("target") or {}).get("token") in gated
+                    else item
+                    for item in section.get("items", [])
+                ],
+            }
+            for section in sections
+        ]
         return Response(
             {
                 "id": str(portal.id),
                 "name": portal.name,
                 "branding": portal.branding,
-                "sections": (portal.content or {}).get("sections", []),
+                "sections": sections,
             }
         )
 
@@ -368,7 +424,7 @@ class PortalViewSet(CustomPortalsViewSet):
             # An inline tile borrows folder RBAC, so an author can wire a domain their
             # audience cannot reach. Say so instead of failing anonymously.
             return Response(
-                {"detail": f"No permission to file a request in '{folder.name}'."},
+                {"detail": "You cannot file a request in this domain."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -459,8 +515,15 @@ class PortalViewSet(CustomPortalsViewSet):
             "content": portal.content,
             "branding": portal.branding,
             "source_ref": portal.source_ref,
+            "access_terms": portal.access_terms,
+            "access_link_days": portal.access_link_days,
+            "is_public": portal.is_public,
         }
-        serializer = PortalWriteSerializer(data=data, context={"request": request})
+        # The clone starts as a draft, so the source's tiles count as kept, not added:
+        # publishing it checks them all.
+        serializer = PortalWriteSerializer(
+            data=data, context={"request": request, "source_content": portal.content}
+        )
         serializer.is_valid(raise_exception=True)
         clone = serializer.save()
         return Response(
@@ -468,12 +531,102 @@ class PortalViewSet(CustomPortalsViewSet):
         )
 
 
+def _lock(row):
+    """Read `row` again under a lock: saving it must not undo someone else's change."""
+    row.refresh_from_db(from_queryset=type(row).objects.select_for_update())
+
+
 class PublicDocumentViewSet(CustomPortalsViewSet):
     model = PublicDocument
     serializers_module = "portals.serializers"
-    filterset_fields = ["folder"]
+    filterset_fields = ["folder", "access_mode"]
+    permission_overrides = {"sync": "change_publicdocument"}
     search_fields = ["name", "description"]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    @action(detail=True, methods=["get"])
+    def file(self, request, pk=None):
+        """For authors: the public link refuses documents on request."""
+        doc = self.get_object()
+        # Not through permission_overrides: they are ignored on GET.
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_publicdocument"),
+            folder=doc.folder,
+        ):
+            raise PermissionDenied()
+        return _document_response(doc)
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("source_document__container")
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        _lock(serializer.instance)
+        return super().perform_update(serializer)
+
+    def _publish(self, public_document, document_id, version):
+        """Copy the version the author reviewed into `public_document`, new or not."""
+        if not ff_is_enabled("document_management"):
+            raise PermissionDenied("This feature is not enabled.")
+        document = readable_document(self.request.user, document_id)
+        if document is None:
+            raise NotFound("Document not found.")
+        if not public_document.name:
+            public_document.name = document.display_name
+        try:
+            published = publish_version(
+                public_document, document, version, self.request.user
+            )
+        except Exception as e:
+            logger.warning("Failed to publish a document version", error=e)
+            return Response(
+                {"detail": "The document could not be converted to a file."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        if not published:
+            return Response(
+                {
+                    "detail": "This version cannot be published. Linked documents have no file to publish, and only the version in force can be used."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(
+            PublicDocumentReadSerializer(
+                public_document, context=self.get_serializer_context()
+            ).data
+        )
+
+    @action(detail=False, methods=["post"], url_path="from-document")
+    def from_document(self, request):
+        serializer = PublishDocumentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_publicdocument"),
+            folder=data["folder"],
+        ):
+            raise PermissionDenied()
+        return self._publish(
+            PublicDocument(name=data["name"].strip(), folder=data["folder"]),
+            data["document"],
+            data["version"],
+        )
+
+    @action(detail=True, methods=["post"])
+    def sync(self, request, pk=None):
+        """Replace the public file with the version now in force."""
+        public_document = self.get_object()
+        if public_document.source_document_id is None:
+            return Response(
+                {"detail": "This file has no source document."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        version = serializers.IntegerField().run_validation(request.data.get("version"))
+        return self._publish(
+            public_document, public_document.source_document_id, version
+        )
 
 
 def _apply_snapshot_sync(snapshot):
@@ -504,6 +657,28 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
         snapshot = serializer.save()
         _apply_snapshot_sync(snapshot)
 
+    @transaction.atomic
+    def perform_update(self, serializer):
+        old, new = serializer.instance, serializer.validated_data
+        _lock(old)
+        audit = new.get("source_audit", old.source_audit)
+        groups = new.get("implementation_groups", old.implementation_groups)
+        regrouped = set(groups or []) != set(old.implementation_groups or [])
+        outdated = regrouped or (audit and audit != old.source_audit)
+        if outdated:
+            if audit is None:
+                raise serializers.ValidationError(
+                    "The source audit no longer exists: its implementation groups cannot be changed."
+                )
+            if not can_snapshot_audit(self.request.user, audit):
+                raise PermissionDenied(
+                    "You do not have permission to read the source audit."
+                )
+        snapshot = super().perform_update(serializer)
+        if outdated:
+            _apply_snapshot_sync(snapshot)
+        return snapshot
+
     @action(detail=False, methods=["post"])
     def preview(self, request):
         """Compute a fresh projection without saving — feeds the pre-sync diff view."""
@@ -516,30 +691,26 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
             return Response(
                 {"detail": "Audit not found."}, status=status.HTTP_404_NOT_FOUND
             )
-        if not RoleAssignment.is_access_allowed(
-            user=request.user,
-            perm=Permission.objects.get(codename="view_complianceassessment"),
-            folder=audit.folder,
-        ):
+        if not can_snapshot_audit(request.user, audit):
             return Response(status=status.HTTP_403_FORBIDDEN)
         return Response(
             compute_snapshot(audit, request.data.get("implementation_groups") or [])
         )
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def sync(self, request, pk=None):
         """Manual re-pull: recompute from the (possibly changed) source audit."""
         snapshot = self.get_object()
+        _lock(snapshot)
         if not RoleAssignment.is_access_allowed(
             user=request.user,
             perm=Permission.objects.get(codename="change_frameworksnapshot"),
             folder=snapshot.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
-        if snapshot.source_audit and not RoleAssignment.is_access_allowed(
-            user=request.user,
-            perm=Permission.objects.get(codename="view_complianceassessment"),
-            folder=snapshot.source_audit.folder,
+        if snapshot.source_audit and not can_snapshot_audit(
+            request.user, snapshot.source_audit
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
         if not _apply_snapshot_sync(snapshot):
@@ -554,11 +725,14 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
 # These views are AllowAny on purpose and never touch internal models other than
 # the explicitly-published Portal / PublicDocument rows.
 
-PUBLIC_SAFE_TILE_KINDS = {
-    "certificationDocument",
-    "metric",
-    "external",
-    "framework",
+# The tile kinds served to visitors, each with the target fields they may see. The editor
+# keeps the fields of a tile's former kind, so nothing else may reach the page.
+PUBLIC_TILE_FIELDS = {
+    "certificationDocument": ("dest", "valid_from", "valid_until", "image_url"),
+    "metric": ("value",),
+    "external": ("url",),
+    "framework": (),
+    **TEXT_BLOCKS,
 }
 
 
@@ -573,21 +747,9 @@ def _is_publicly_reachable(*, snapshot_id=None, document_token=None):
     references it — so unpublishing the portal (or removing the tile) revokes access,
     even if the token itself leaked."""
     for content in _published_public_portal_contents():
-        for section in (content or {}).get("sections", []):
-            for item in section.get("items") or []:
-                target = item.get("target") or {}
-                if (
-                    snapshot_id is not None
-                    and item.get("kind") == "framework"
-                    and str(target.get("snapshot")) == str(snapshot_id)
-                ):
-                    return True
-                if (
-                    document_token is not None
-                    and item.get("kind") == "certificationDocument"
-                    and target.get("token") == document_token
-                ):
-                    return True
+        snapshots, tokens = _tile_refs(content)
+        if document_token in tokens or (snapshot_id and str(snapshot_id) in snapshots):
+            return True
     return False
 
 
@@ -595,6 +757,26 @@ def _safe_download_name(name, fallback="download"):
     """Strip characters that could break out of the Content-Disposition header."""
     cleaned = re.sub(r'[\r\n";\\]', "", name or "").strip()
     return cleaned or fallback
+
+
+def _document_response(doc):
+    """The document's file as a download, or a 404 when storage no longer has it."""
+    try:
+        handle = doc.file.open("rb") if doc.file else None
+    except FileNotFoundError, OSError:
+        handle = None
+    if handle is None:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+    response = FileResponse(
+        handle,
+        content_type=doc.mime_type or "application/octet-stream",
+        as_attachment=True,
+        filename=_safe_download_name(
+            doc.filename or doc.file.name.rsplit("/", 1)[-1] or doc.name
+        ),
+    )
+    patch_cache_control(response, no_store=True)
+    return response
 
 
 def _portal_snapshot_map(portal):
@@ -609,33 +791,105 @@ def _portal_snapshot_map(portal):
     return {str(s.id): s for s in FrameworkSnapshot.objects.filter(id__in=ids)}
 
 
+# What each display mode leaves out, in the summary, the requirements and the export.
+_HIDDEN_BY_MODE = {
+    FrameworkSnapshot.DisplayMode.SCORE: {
+        "result",
+        *RequirementAssessment.Result.values,
+    },
+    FrameworkSnapshot.DisplayMode.RESULT: {"score", "max_score"},
+}
+
+
+def _public_summary(snap):
+    hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+    return {k: v for k, v in (snap.summary or {}).items() if k not in hidden}
+
+
+def _public_content(snap):
+    hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+
+    def project(nodes):
+        return [
+            {k: v for k, v in node.items() if k not in hidden}
+            | {"children": project(node.get("children"))}
+            for node in nodes or []
+        ]
+
+    return project(snap.content)
+
+
+def _public_tile(item):
+    target = item.get("target") or {}
+    fields = PUBLIC_TILE_FIELDS[item["kind"]]
+    if item["kind"] == "certificationDocument":
+        fields += ("token" if target.get("dest") == "document" else "url",)
+    return {
+        "kind": item["kind"],
+        "title": item.get("title", ""),
+        "description": item.get("description", ""),
+        "icon": item.get("icon", ""),
+        "target": {f: target[f] for f in fields if target.get(f) not in (None, "")},
+    }
+
+
 def _enrich_framework_tile(item, snapshots):
     """Attach the captured snapshot summary to a framework tile, or None to drop the tile
     when its snapshot is missing."""
     snap = snapshots.get((item.get("target") or {}).get("snapshot"))
     if snap is None:
         return None
-    # Drop `target`: it holds the snapshot's internal DB id, and the public tile
-    # drills down via snapshot.token, never target. Keeps the internal id off the
-    # unauthenticated surface.
     return {
-        **{k: v for k, v in item.items() if k != "target"},
+        **_public_tile(item),
         "snapshot": {
             "name": snap.name,
             "framework_name": snap.framework_name,
-            "summary": snap.summary,
+            "summary": _public_summary(snap),
             "display_mode": snap.display_mode,
-            "token": snap.public_token,
+            "token": snap.public_token if snap.show_requirements else None,
         },
     }
 
 
+def _portal_document_map(portal):
+    """Load every PublicDocument referenced by the portal's file tiles, keyed by token."""
+    _, tokens = _tile_refs(portal.content)
+    return {d.token: d for d in PublicDocument.objects.filter(token__in=tokens)}
+
+
+def _enrich_document_tile(item, documents):
+    """Tell visitors what they are about to download."""
+    item = _public_tile(item)
+    doc = documents.get(item["target"].get("token"))
+    if doc is None:
+        return item
+    _, _, extension = doc.filename.rpartition(".")
+    document = {
+        "size": doc.size,
+        "extension": extension if "." in doc.filename else "",
+    }
+    if doc.source_version is not None:
+        document["version"] = doc.source_version
+        if doc.source_published_at:
+            # The date of the version itself, not of its release on the trust center.
+            document["version_date"] = timezone.localdate(
+                doc.source_published_at
+            ).isoformat()
+    target = item["target"]
+    if doc.access_mode != PublicDocument.AccessMode.PUBLIC:
+        # The permanent token stays here; the digest only serves to ask for access.
+        document |= {"access": doc.access_mode, "request_id": digest(doc.token)}
+        target = {k: v for k, v in target.items() if k != "token"}
+    return {**item, "target": target, "document": document}
+
+
 def _enrich_metric_tile(item, computed):
     """Fill a computed metric tile's value from the portal-scoped counts."""
-    target = item.get("target") or {}
-    if target.get("source") not in computed:
-        return item
-    return {**item, "target": {**target, "value": computed[target["source"]]}}
+    source = (item.get("target") or {}).get("source")
+    item = _public_tile(item)
+    if source in computed:
+        item["target"]["value"] = computed[source]
+    return item
 
 
 def _serialize_public_portal(portal):
@@ -644,6 +898,7 @@ def _serialize_public_portal(portal):
     snapshot summary; computed metric tiles (frameworks_count / controls_count) are filled
     from the portal's own snapshots (scope = this portal)."""
     snapshots = _portal_snapshot_map(portal)
+    documents = _portal_document_map(portal)
     control_union = set()
     for snap in snapshots.values():
         control_union.update(snap.control_ids or [])
@@ -657,7 +912,7 @@ def _serialize_public_portal(portal):
         items = []
         for item in section.get("items") or []:
             kind = item.get("kind")
-            if kind not in PUBLIC_SAFE_TILE_KINDS:
+            if kind not in PUBLIC_TILE_FIELDS:
                 continue
             if kind == "framework":
                 item = _enrich_framework_tile(item, snapshots)
@@ -665,11 +920,16 @@ def _serialize_public_portal(portal):
                     continue
             elif kind == "metric":
                 item = _enrich_metric_tile(item, computed)
+            elif kind == "certificationDocument":
+                item = _enrich_document_tile(item, documents)
+            else:
+                item = _public_tile(item)
             items.append(item)
         sections.append(
             {
                 "title": section.get("title", ""),
                 "description": section.get("description", ""),
+                "layout": section.get("layout") or "",
                 "items": items,
             }
         )
@@ -677,6 +937,16 @@ def _serialize_public_portal(portal):
         "name": portal.name,
         "branding": portal.branding,
         "sections": sections,
+        "access": {
+            "available": can_request_documents(),
+            "terms": portal.access_terms,
+            "terms_version": digest(portal.access_terms),
+        }
+        if any(
+            d.access_mode != PublicDocument.AccessMode.PUBLIC
+            for d in documents.values()
+        )
+        else None,
     }
 
 
@@ -710,26 +980,20 @@ class PublicPrimaryPortalView(PublicPortalAPIView):
 
 class PublicDocumentServeView(PublicPortalAPIView):
     def get(self, request, token):
-        doc = PublicDocument.objects.filter(token=token).first()
-        if (
-            doc is None
-            or not doc.file
-            or not _is_publicly_reachable(document_token=token)
-        ):
+        doc = PublicDocument.objects.filter(
+            token=token, access_mode=PublicDocument.AccessMode.PUBLIC
+        ).first()
+        if doc is None or not _is_publicly_reachable(document_token=token):
             return Response(status=status.HTTP_404_NOT_FOUND)
-        try:
-            handle = doc.file.open("rb")
-        except FileNotFoundError, OSError:
-            # DB row points at a file that's gone from storage: 404, not a 500.
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        return FileResponse(
-            handle,
-            content_type=doc.mime_type or "application/octet-stream",
-            as_attachment=True,
-            filename=_safe_download_name(
-                doc.filename or doc.file.name.rsplit("/", 1)[-1] or doc.name
-            ),
-        )
+        return _document_response(doc)
+
+
+def _public_requirements(token):
+    """The snapshot behind a drill-down link, if its author opened the requirements."""
+    snap = FrameworkSnapshot.objects.filter(
+        public_token=token, show_requirements=True
+    ).first()
+    return snap if snap and _is_publicly_reachable(snapshot_id=snap.id) else None
 
 
 class PublicFrameworkSnapshotView(PublicPortalAPIView):
@@ -737,8 +1001,8 @@ class PublicFrameworkSnapshotView(PublicPortalAPIView):
     Serves only the frozen snapshot, never live audit data; control_ids stay private."""
 
     def get(self, request, token):
-        snap = FrameworkSnapshot.objects.filter(public_token=token).first()
-        if snap is None or not _is_publicly_reachable(snapshot_id=snap.id):
+        snap = _public_requirements(token)
+        if snap is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         return Response(
             {
@@ -748,8 +1012,8 @@ class PublicFrameworkSnapshotView(PublicPortalAPIView):
                 "framework_version": snap.framework_version,
                 "synced_at": snap.synced_at,
                 "display_mode": snap.display_mode,
-                "summary": snap.summary,
-                "content": snap.content,
+                "summary": _public_summary(snap),
+                "content": _public_content(snap),
             }
         )
 
@@ -779,16 +1043,16 @@ def _flatten_snapshot(content, depth=0):
     return rows
 
 
-def _snapshot_export_xlsx(rows, slug):
+def _snapshot_export_xlsx(rows, headers, slug):
     from io import BytesIO
 
     from openpyxl import Workbook
 
     wb = Workbook()
     ws = wb.active
-    ws.append([h.replace("_", " ").title() for h in _EXPORT_HEADERS])
+    ws.append([h.replace("_", " ").title() for h in headers])
     for r in rows:
-        ws.append([_escape_cell(r.get(h, "")) for h in _EXPORT_HEADERS])
+        ws.append([_escape_cell(r.get(h, "")) for h in headers])
     buf = BytesIO()
     wb.save(buf)
     resp = HttpResponse(
@@ -799,15 +1063,15 @@ def _snapshot_export_xlsx(rows, slug):
     return resp
 
 
-def _snapshot_export_csv(rows, slug):
+def _snapshot_export_csv(rows, headers, slug):
     import csv
     from io import StringIO
 
     buf = StringIO()
-    writer = csv.DictWriter(buf, fieldnames=_EXPORT_HEADERS, extrasaction="ignore")
+    writer = csv.DictWriter(buf, fieldnames=headers, extrasaction="ignore")
     writer.writeheader()
     for r in rows:
-        writer.writerow({h: _escape_cell(r.get(h, "")) for h in _EXPORT_HEADERS})
+        writer.writerow({h: _escape_cell(r.get(h, "")) for h in headers})
     resp = HttpResponse(buf.getvalue(), content_type="text/csv")
     resp["Content-Disposition"] = f'attachment; filename="{slug}.csv"'
     return resp
@@ -818,14 +1082,16 @@ class PublicFrameworkSnapshotExportView(PublicPortalAPIView):
         return super().perform_content_negotiation(request, force=True)
 
     def get(self, request, token):
-        snap = FrameworkSnapshot.objects.filter(public_token=token).first()
-        if snap is None or not _is_publicly_reachable(snapshot_id=snap.id):
+        snap = _public_requirements(token)
+        if snap is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         rows = _flatten_snapshot(snap.content)
+        hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+        headers = [h for h in _EXPORT_HEADERS if h not in hidden]
         slug = _safe_download_name(
             (snap.framework_ref_id or snap.name or "framework").replace(" ", "_"),
             fallback="framework",
         )
         if request.query_params.get("format") == "xlsx":
-            return _snapshot_export_xlsx(rows, slug)
-        return _snapshot_export_csv(rows, slug)
+            return _snapshot_export_xlsx(rows, headers, slug)
+        return _snapshot_export_csv(rows, headers, slug)

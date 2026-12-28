@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/components/utils/transitions.js';
 	import Day from './Day.svelte';
 	import { Switch, Accordion } from '@skeletonlabs/skeleton-svelte';
 	import { showAllEvents } from '#lib/utils/stores.js';

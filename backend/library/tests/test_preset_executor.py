@@ -699,6 +699,35 @@ class TestPresetExecutorExistingDomain:
         assert journey.object_refs["app_asset"] == asset_id
         assert Asset.objects.filter(folder=folder).count() == 1
 
+    def test_upgrade_keeps_a_hand_set_link_only_while_it_still_fits(self):
+        root = Folder.get_root_folder()
+        user = User.objects.create_user(email="links@example.com", password="secret")
+        steps = [
+            {
+                "key": key,
+                "title": key,
+                "target_model": "compliance-assessments",
+                "target_ref": "unresolved",
+            }
+            for key in ("same", "other_model", "no_link")
+        ]
+        preset_library = _create_preset_library(root, [], steps)
+        journey = PresetExecutor(preset_library, user).apply(folder_name="Links")
+        journey.steps.update(target_ref="hand-set")
+
+        steps[1]["target_model"] = "risk-assessments"
+        del steps[2]["target_ref"]
+        preset = journey.preset
+        preset.steps = steps
+        preset.save()
+        PresetExecutor(preset, user).upgrade_journey(journey)
+
+        assert dict(journey.steps.values_list("key", "target_ref")) == {
+            "same": "hand-set",
+            "other_model": "",
+            "no_link": None,
+        }
+
     def test_upgrade_preserves_renamed_journey(self):
         """Upgrading must not overwrite a name the user set via the rename action."""
         root = Folder.get_root_folder()

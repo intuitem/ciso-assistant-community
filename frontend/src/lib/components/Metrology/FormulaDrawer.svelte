@@ -3,7 +3,7 @@
 	// the page stays readable while the drawer shows the new line against the
 	// metric as it is now. A formula of picked metrics is the metric's own;
 	// any other is its definition's, edited as the definition form does.
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/components/utils/transitions.js';
 	import ComposeMetricEditor, { type Composition, type Saved } from './ComposeMetricEditor.svelte';
 	import DefinitionFormulaPanel, {
 		type DefinitionComposition

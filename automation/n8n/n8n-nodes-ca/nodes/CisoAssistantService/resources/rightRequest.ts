@@ -126,6 +126,10 @@ export const fields: INodeProperties[] = [
         value: "deletion",
       },
       {
+        name: "No Change",
+        value: "",
+      },
+      {
         name: "Objection",
         value: "objection",
       },
@@ -146,8 +150,9 @@ export const fields: INodeProperties[] = [
         value: "restriction",
       },
     ],
-    default: "other",
-    description: "Type of the right request",
+    default: "",
+    description:
+      'Type of the right request ("No Change" keeps the current value, or the default on create)',
   },
   {
     displayName: "Status",
@@ -173,12 +178,17 @@ export const fields: INodeProperties[] = [
         value: "new",
       },
       {
+        name: "No Change",
+        value: "",
+      },
+      {
         name: "On Hold",
         value: "on_hold",
       },
     ],
-    default: "new",
-    description: "Status of the right request",
+    default: "",
+    description:
+      'Status of the right request ("No Change" keeps the current value, or the default on create)',
   },
   {
     displayName: "Description",
