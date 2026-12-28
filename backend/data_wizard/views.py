@@ -4,11 +4,15 @@ import importlib
 import io
 import logging
 import math
+import operator
 import os
 import structlog
 import re
 from abc import ABC, abstractmethod
-from collections import defaultdict
+from collections import Counter, defaultdict
+from collections.abc import Iterable
+from contextlib import suppress
+from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -17,6 +21,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Final, Mapping, Optional
 from uuid import UUID
 
+import openpyxl
 import pandas as pd
 import structlog
 from django.conf import settings
@@ -61,6 +66,7 @@ from core.models import (
     Terminology,
     Threat,
     Vulnerability,
+    Team,
 )
 from core.serializers import (
     AppliedControlWriteSerializer,
@@ -114,6 +120,7 @@ from rest_framework.exceptions import APIException, PermissionDenied
 
 from core.views import check_folder_add_permission
 from iam.models import Permission, RoleAssignment, User
+from iam.utils import ViewableFilter
 from privacy.models import (
     ART6_LAWFUL_BASIS_CHOICES,
     ART9_SPECIAL_CATEGORY_CONDITION_CHOICES,
@@ -281,14 +288,90 @@ def read_csv_file(file: io.BytesIO) -> pd.DataFrame:
     return pd.read_csv(file, sep=sep, encoding="utf-8-sig", dtype=dtype).fillna("")
 
 
-def read_excel_sheet(file: io.BytesIO, sheet_name=0) -> pd.DataFrame:
+PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
+
+# Characters a number format shows, skips or repeats as is: in 0"%", the cell
+# holds 75, not 0.75.
+FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|[\\_*].')
+FORMAT_CONDITION: Final = re.compile(r"\[(<=|>=|<>|<|>|=)(-?\d+(?:\.\d+)?)\]")
+FORMAT_OPERATORS: Final = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "=": operator.eq,
+    "<>": operator.ne,
+}
+
+
+def _shown_as_percent(value: float, number_format: str) -> bool:
+    """Whether Excel shows a number as a percentage. A format can hold sections:
+    "positive;negative;zero", or with conditions such as "[<=1]0%;0"."""
+    sections = FORMAT_LITERAL.sub("", number_format).split(";")[:3]
+    positive = value > 0 or (value == 0 and len(sections) < 3)
+    for section, applies in zip(sections, (positive, value < 0)):
+        if condition := FORMAT_CONDITION.search(section):
+            compare, limit = condition.groups()
+            applies = FORMAT_OPERATORS[compare](value, float(limit))
+        if applies:
+            return "%" in section
+    return "%" in sections[-1]
+
+
+def percent_cells(
+    file: io.BytesIO,
+    sheet_name: int | str,
+    column: int,
+    *,
+    max_row: int | None = None,
+) -> dict[int, float]:
+    """Numbers of a column's percent-formatted cells, by row (both 0-based), as
+    percentages: Excel stores 75% as 0.75, and pandas drops the format.
+    *max_row* is the number of rows to read, all of them by default."""
+    file.seek(0)
+    workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
+    try:
+        sheet = (
+            workbook.worksheets[sheet_name]
+            if isinstance(sheet_name, int)
+            else workbook[sheet_name]
+        )
+        sheet.reset_dimensions()  # the declared size can be wrong
+        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1, max_row=max_row)
+        # Rounding only drops float noise: a formula giving 30% can hold
+        # 0.30000000000000004. 75.5% stays 75.5, for the serializer to reject.
+        return {
+            row: round(cell.value * 100, 6)
+            for row, cells in enumerate(rows)
+            for cell in cells
+            if cell.data_type == "n"
+            and cell.value is not None
+            and _shown_as_percent(cell.value, cell.number_format)
+        }
+    finally:
+        workbook.close()
+        file.seek(0)
+
+
+def read_excel_sheet(
+    file: io.BytesIO | pd.ExcelFile,
+    sheet_name=0,
+    *,
+    percent_columns: tuple[str, ...] = (),
+) -> pd.DataFrame:
     """Read a sheet keeping text cells as text (pandas would turn "1.10" into 1.1),
     while numeric, boolean and date cells keep their inferred dtypes.
-    ref_id columns are always text, even when typed as numbers in Excel."""
+    ref_id columns are always text, even when typed as numbers in Excel.
+    Percent-formatted cells of *percent_columns* are read as percentages (75% is
+    75); this needs the file itself, not a pd.ExcelFile."""
     df = pd.read_excel(file, sheet_name=sheet_name, dtype=object)
-    for c in df.columns:
-        if str(c).strip().lower().endswith("ref_id"):
+    for position, c in enumerate(df.columns):
+        name = str(c).strip().lower()
+        if name.endswith("ref_id"):
             df[c] = df[c].map(lambda v: v if pd.isna(v) else str(v))
+        elif name in percent_columns:
+            for row, percent in percent_cells(file, sheet_name, position).items():
+                df.loc[row - 1, c] = percent  # the header is row 0
     return df.infer_objects()
 
 
@@ -731,6 +814,190 @@ def _resolve_threats(value: Any, lookup: ThreatLookup) -> SideObjects:
     return resolved
 
 
+class ViewableNames:
+    """Finds, by name, the objects of a model that a user can view.
+
+    A hidden object is never a candidate, so it reads as a missing one.
+    """
+
+    def __init__(self, user, model):
+        self.user = user
+        self.model = model
+        self._distances: dict[str, dict[UUID, int]] = {}
+
+    @staticmethod
+    def clean(value: Any) -> str:
+        return "" if value is None else str(unescape_excel_formula(value)).strip()
+
+    @cached_property
+    def _index(self) -> dict[str, list[tuple[UUID, str, UUID, str]]]:
+        """(id, name, folder id, ref_id) of each object, by folded name."""
+        index = defaultdict(list)
+        for pk, name, folder_id, ref_id in self._rows():
+            name = name.strip()
+            index[name.casefold()].append((pk, name, folder_id, (ref_id or "").strip()))
+        return dict(index)
+
+    def _rows(self) -> Iterable[tuple[UUID, str, UUID, str]]:
+        return self._viewable(self.model).values_list(
+            "id", "name", "folder_id", "ref_id"
+        )
+
+    def _viewable(self, model):
+        return model.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(self.user, model)
+        )
+
+    @cached_property
+    def ids(self) -> set[UUID]:
+        return {entry[0] for entries in self._index.values() for entry in entries}
+
+    def __contains__(self, value: Any) -> bool:
+        return self.clean(value).casefold() in self._index
+
+    def _folder_distances(self, folder_id) -> dict[UUID, int]:
+        """Steps up from the folder to itself and to each of its ancestors."""
+        key = str(folder_id or "")
+        if key not in self._distances:
+            folder = Folder.objects.filter(id=folder_id).first() if key else None
+            ancestry = folder.get_parent_folders(include_self=True) if folder else []
+            self._distances[key] = {f.id: i for i, f in enumerate(ancestry)}
+        return self._distances[key]
+
+    def match(
+        self,
+        value: Any,
+        folder_id,
+        linked: set = frozenset(),
+        claimed: set = frozenset(),
+        ref_id: str = "",
+    ) -> set[UUID]:
+        """The objects *value* names best: none, one, or several when it is a tie.
+
+        Objects already *linked* win, then the nearest folder going up from
+        *folder_id*, then the exact casing. *claimed* objects are left out, and those
+        of another reference when *ref_id* is given.
+        """
+        name = self.clean(value)
+        found = {
+            pk: (spelling, folder)
+            for pk, spelling, folder, ref in self._index.get(name.casefold(), [])
+            if pk not in claimed and ref_id in ("", ref)
+        }
+
+        def best_spelled(pks: set[UUID]) -> set[UUID]:
+            return {pk for pk in pks if found[pk][0] == name} or pks
+
+        if already := linked & found.keys():
+            return best_spelled(already)
+        distances = self._folder_distances(folder_id)
+        ranked = {
+            pk: distances.get(folder, len(distances))
+            for pk, (_, folder) in found.items()
+        }
+        nearest = min(ranked.values(), default=None)
+        return best_spelled({pk for pk, d in ranked.items() if d == nearest})
+
+    def resolve(
+        self, value: Any, label: str, folder_id, linked: set = frozenset()
+    ) -> tuple[Optional[UUID], Optional[str]]:
+        """The one object *value* names, or the reason there is none."""
+        matches = self.match(value, folder_id, linked)
+        if len(matches) == 1:
+            return matches.pop(), None
+        return None, self.reason(matches, value, label)
+
+    def split(self, value: Any) -> list[str]:
+        """The names in a cell: one per line, or separated by commas. A line that is
+        a name as a whole is not split."""
+        names = []
+        for line in str(value or "").splitlines():
+            names += [line] if line in self else line.split(",")
+        return [name for name in map(self.clean, names) if name]
+
+    def match_all(
+        self, names: list[str], folder_id, linked: set = frozenset()
+    ) -> tuple[set[UUID], dict[str, set[UUID]]]:
+        """The objects *names* stand for, a name listed twice standing for two, and
+        the names that cannot be resolved with the objects they could each be."""
+        found: set[UUID] = set()
+        problems: dict[str, set[UUID]] = {}
+        for name, count in Counter(names).items():
+            while count > 0:
+                matches = self.match(name, folder_id, linked, found)
+                if not matches and name in self:
+                    break
+                if not 0 < len(matches) <= count:
+                    problems[name] = matches
+                    break
+                found |= matches
+                count -= len(matches)
+        return found, problems
+
+    def reason(
+        self, matches: set[UUID], value: Any, label: str, ref_id: str = ""
+    ) -> str:
+        problem = "Several objects match" if matches else "Unknown"
+        suffix = f" ({ref_id})" if ref_id else ""
+        return f"{problem} {label} '{self.clean(value)}'{suffix}"
+
+
+class AssigneeNames(ViewableNames):
+    """Actors by user email, or by the name of a team or entity the user can view."""
+
+    def __init__(self, user):
+        super().__init__(user, Actor)
+
+    def _rows(self) -> Iterable[tuple[UUID, str, UUID, str]]:
+        for pk, email in Actor.objects.filter(user__isnull=False).values_list(
+            "id", "user__email"
+        ):
+            yield pk, email, None, ""
+        for model in (Team, Entity):
+            for pk, name, folder_id in (
+                self._viewable(model)
+                .filter(actor__isnull=False)
+                .values_list("actor__id", "name", "folder_id")
+            ):
+                yield pk, name, folder_id, ""
+
+    def including(self, actors: Iterable[Actor]) -> "AssigneeNames":
+        """These names and those of *actors*, already assigned: an export shows every
+        team, so a file can name one the user cannot view."""
+        names = copy(self)
+        names._index = dict(self._index)
+        for actor in actors:
+            if actor.pk not in self.ids:
+                name = str(actor).strip()
+                entry = (actor.pk, name, actor.specific.folder_id, "")
+                key = name.casefold()
+                names._index[key] = [*names._index.get(key, []), entry]
+        return names
+
+
+def _keep_unseen_links(data: dict, instance, viewable: ViewableFilter, *fields) -> dict:
+    """*data* plus the links of *instance* the user cannot view: an export leaves
+    them out, so a file cannot mention them and must not unlink them."""
+    if instance is None:
+        return data
+    return data | {
+        field: list(
+            dict.fromkeys(
+                [
+                    *data[field],
+                    *(
+                        obj.pk
+                        for obj in getattr(instance, field).all()
+                        if not viewable.allows(obj)
+                    ),
+                ]
+            )
+        )
+        for field in fields
+        if field in data
+    }
+
+
 def _terminology_labels(term: Terminology) -> set[str]:
     """Lowered names a cell may use for *term*: internal, displayed, translated."""
     labels = {term.name, str(term)}
@@ -774,6 +1041,16 @@ def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUI
     """Owners: user emails or team names separated like any actor list, each
     actor kept once."""
     return list(dict.fromkeys(_resolve_actors(value, unresolved)))
+
+
+def _read_progress(record: dict) -> Optional[str]:
+    """Progress of a control or policy, None when blank. The serializer checks its
+    type and range, so a bad value fails the row."""
+    for column in PROGRESS_COLUMNS:
+        value = record.get(column)
+        if not is_blank_cell(value):
+            return str(value).strip().removesuffix("%")
+    return None
 
 
 def _owner_warning(record: dict, unresolved: list[str]) -> Optional["Error"]:
@@ -959,6 +1236,8 @@ class Error:
     record: dict
     error: str
     is_warning: bool = False
+    # A reference that does not resolve is not a conflict: "stop" goes on after it
+    is_unresolved_reference: bool = False
 
     def to_dict(self) -> dict:
         return {"record": self.record, "error": self.error}
@@ -1100,6 +1379,10 @@ class RecordConsumer[Context = None](ABC):
         self.target_id = base_context.target_id
         self.container_name = base_context.container_name
         self.side_effects: dict[str, list[str]] = {}
+        # The object each row stands for, by row index; a failed row has none
+        self.row_ids: dict[int, UUID] = {}
+        self._last_saved_id: Optional[UUID] = None
+        self._viewable_ids: dict = {}
 
     def __init_subclass__(cls):
         provided_class = getattr(cls, "SERIALIZER_CLASS", None)
@@ -1130,6 +1413,14 @@ class RecordConsumer[Context = None](ABC):
         self, record: dict, context: Context
     ) -> tuple[dict, Optional[Error]]:
         pass
+
+    def _viewable_objects(self, model):
+        # Kept as an unevaluated queryset: rows this file wrote are found too.
+        if model not in self._viewable_ids:
+            self._viewable_ids[model] = RoleAssignment.get_viewable_object_ids(
+                self.request.user, model
+            )
+        return model.objects.filter(id__in=self._viewable_ids[model])
 
     def find_existing(self, record_data: dict):
         """Find an existing record matching this data based on the model's fields_to_check.
@@ -1229,14 +1520,17 @@ class RecordConsumer[Context = None](ABC):
                 self.request.user, model_class, pk
             )
 
-        for record in records:
+        for index, record in enumerate(records):
             record_data, error = self.prepare_create(record, context)
             if error is not None:
                 if error.is_warning:
                     results.warnings.append(error)
                 else:
                     results.add_error(error)
-                    if self.on_conflict == ConflictMode.STOP:
+                    if (
+                        self.on_conflict == ConflictMode.STOP
+                        and not error.is_unresolved_reference
+                    ):
                         results.stopped = True
                         break
                     continue
@@ -1281,6 +1575,7 @@ class RecordConsumer[Context = None](ABC):
             if existing:
                 match self.on_conflict:
                     case ConflictMode.SKIP:
+                        self.row_ids[index] = existing.pk
                         results.add_skipped()
                         continue
                     case ConflictMode.STOP:
@@ -1297,6 +1592,7 @@ class RecordConsumer[Context = None](ABC):
                         if error:
                             results.add_error(Error(record=record, error=error))
                         else:
+                            self.row_ids[index] = existing.pk
                             results.add_updated()
                         continue
 
@@ -1307,6 +1603,7 @@ class RecordConsumer[Context = None](ABC):
                     results.stopped = True
                     break
             else:
+                self.row_ids[index] = self._last_saved_id
                 results.add_created()
 
         for key, names in self.side_effects.items():
@@ -1349,6 +1646,7 @@ class RecordConsumer[Context = None](ABC):
                     return readable_error(serializer.errors)
                 saved = serializer.save()
                 self.after_write(saved, created=instance is None)
+                self._last_saved_id = saved.pk
             except Exception as e:
                 transaction.set_rollback(True)
                 return readable_error(e)
@@ -1467,6 +1765,11 @@ class AssetRecordConsumer(RecordConsumer[list]):
             "observation": record.get("observation", ""),
             "is_business_function": is_business_function,
         }
+
+        # Absent, blank or unreadable leaves the stored value alone on update.
+        for flag in ("is_internet_facing", "is_crown_jewel"):
+            if (value := _parse_bool_cell(record.get(flag))) is not None:
+                data[flag] = value
 
         raw_labels = (
             record.get("filtering_labels")
@@ -1626,6 +1929,7 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
     SERIALIZER_CLASS = AppliedControlWriteSerializer
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "control_impact": ("control_impact", "impact"),
+        "progress_field": PROGRESS_COLUMNS,
         "reference_control": ("reference_control", "reference_control_ref_id"),
         "owner": ("owner",),
         "cost": (
@@ -1753,6 +2057,10 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
 
         if reference_control_id:
             data["reference_control"] = reference_control_id
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         has_cost_related_key = any(
             key in self.COST_KEYS and record.get(key) not in (None, "")
@@ -2810,6 +3118,9 @@ class PolicyRecordConsumer(RecordConsumer):
     """
 
     SERIALIZER_CLASS = PolicyWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, tuple[str, ...]]] = MappingProxyType(
+        {"progress_field": PROGRESS_COLUMNS}
+    )
 
     def create_context(self):
         return None, None
@@ -2847,6 +3158,10 @@ class PolicyRecordConsumer(RecordConsumer):
             "link": record.get("link", ""),
             "effort": record.get("effort"),
         }
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
         if filtering_labels:
@@ -3783,6 +4098,17 @@ class ElementaryActionRecordConsumer(RecordConsumer):
         return data, None
 
 
+def _clean_records(records: list[dict]) -> list[dict]:
+    """The rows without the quote an export puts before a text like "=A1", and
+    trimmed as they are when saved, so that they match the rows they created."""
+
+    def clean(value):
+        value = unescape_excel_formula(value)
+        return value.strip() if isinstance(value, str) else value
+
+    return [{key: clean(value) for key, value in row.items()} for row in records]
+
+
 class ProcessingRecordConsumer(RecordConsumer):
     """
     Consumer for importing Processing (privacy) records.
@@ -3811,12 +4137,45 @@ class ProcessingRecordConsumer(RecordConsumer):
         {v.lower(): k for k, v in Processing.ROLE_CHOICES}
     )
 
+    def process_records(self, records: list[dict]) -> Result:
+        return super().process_records(_clean_records(records))
+
     def _build_update_data(self, record: dict, record_data: dict) -> dict:
         update_data = super()._build_update_data(record, record_data)
         for field in ("assigned_to", "controllers"):
             if field not in update_data and field in record:
                 update_data[field] = record_data.get(field, [])
         return update_data
+
+    @cached_property
+    def _viewable(self) -> ViewableFilter:
+        return ViewableFilter(self.request.user)
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        return _keep_unseen_links(
+            data, instance, self._viewable, "assigned_to", "controllers"
+        )
+
+    @cached_property
+    def entity_names(self) -> ViewableNames:
+        return ViewableNames(self.request.user, Entity)
+
+    @cached_property
+    def assignee_names(self) -> AssigneeNames:
+        return AssigneeNames(self.request.user)
+
+    def _linked_processing(self, record: dict, data: dict) -> Optional[Processing]:
+        """The processing the row stands for, whose links decide between namesakes."""
+        existing = None
+        with suppress(ValidationError, ValueError, FolderScopeError):
+            if internal_id := record.get("internal_id"):
+                existing = Processing.objects.filter(pk=internal_id).first()
+            existing = existing or self.find_existing(data)
+        if existing and RoleAssignment.is_object_readable(
+            self.request.user, Processing, existing.pk
+        ):
+            return existing
+        return None
 
     @cached_property
     def nature_index(self) -> dict[str, UUID]:
@@ -3897,39 +4256,52 @@ class ProcessingRecordConsumer(RecordConsumer):
                 )
             )
 
-        # Resolve M2M: controllers (by entity name)
-        lines = [
-            line.strip()
-            for line in str(record.get("controllers") or "").splitlines()
-            if line.strip()
-        ]
-        known = set(
-            Entity.objects.filter(name__in=lines).values_list("name", flat=True)
-        )
-        entity_names = set()
-        for line in lines:
-            if line in known:
-                entity_names.add(line)
-            else:
-                entity_names |= {n.strip() for n in line.split(",") if n.strip()}
-        entities = Entity.objects.filter(name__in=entity_names)
-        missing = entity_names - {e.name for e in entities}
-        if missing:
-            return {}, Error(
-                record=record,
-                error=f"Unknown controllers: {', '.join(sorted(missing))}",
-            )
-        data["controllers"] = [e.id for e in entities]
+        controller_names = self.entity_names.split(record.get("controllers"))
+        assignees = record.get("assigned_to")
+        existing = None
+        if controller_names or assignees:
+            existing = self._linked_processing(record, data)
 
-        # Resolve M2M: assigned_to (by user email → Actor)
-        record_assigned_to = record.get("assigned_to")
-        if record_assigned_to:
-            emails = [email.strip() for email in str(record_assigned_to).split(",")]
-            data["assigned_to"] = list(
-                Actor.objects.filter(user__email__in=emails).values_list(
-                    "id", flat=True
+        # Resolve M2M: controllers (by entity name)
+        linked = set(
+            existing.controllers.values_list("id", flat=True) if existing else ()
+        )
+        controllers, problems = self.entity_names.match_all(
+            controller_names, domain, linked
+        )
+        if problems:
+            missing = sorted(name for name, matches in problems.items() if not matches)
+            ambiguous = sorted(name for name, matches in problems.items() if matches)
+            reasons = [
+                f"{reason} controllers: {', '.join(names)}"
+                for reason, names in (
+                    ("Unknown", missing),
+                    ("Several objects match", ambiguous),
                 )
+                if names
+            ]
+            return {}, Error(
+                record=record, error="; ".join(reasons), is_unresolved_reference=True
             )
+        data["controllers"] = list(controllers)
+
+        # Resolve M2M: assigned_to (by user email, team name or entity name → Actor)
+        warnings = []
+        if assignees:
+            assigned = list(existing.assigned_to.all()) if existing else []
+            linked = {actor.pk for actor in assigned}
+            names = self.assignee_names.including(
+                filter(self._viewable.allows, assigned)
+            )
+            actors, problems = names.match_all(names.split(assignees), domain, linked)
+            if problems:
+                # Any of the current assignees may be the one meant: keep them all
+                actors |= linked
+                warnings.append(
+                    "assigned_to: no single user, team or entity found for "
+                    + ", ".join(sorted(problems))
+                )
+            data["assigned_to"] = list(actors)
 
         # Resolve M2M: filtering_labels (by label name, create if missing)
         label_ids = _resolve_filtering_labels(record.get("labels"))
@@ -3937,10 +4309,10 @@ class ProcessingRecordConsumer(RecordConsumer):
             data["filtering_labels"] = label_ids
 
         if missing_natures:
+            warnings.append(f"Unknown processing nature: {', '.join(missing_natures)}")
+        if warnings:
             return data, Error(
-                record=record,
-                error=f"Unknown processing nature: {', '.join(missing_natures)}",
-                is_warning=True,
+                record=record, error="; ".join(warnings), is_warning=True
             )
         return data, None
 
@@ -3954,6 +4326,9 @@ class ProcessingChildConsumerMixin:
 
     def create_context(self):
         return None, None
+
+    def process_records(self, records: list[dict]) -> Result:
+        return super().process_records(_clean_records(records))
 
     _parse_bool = staticmethod(_bool_cell_or_false)
 
@@ -4013,23 +4388,101 @@ class ProcessingChildConsumerMixin:
             return None, Error(record=record, error=f"Unknown processing '{value}'")
         return processing, None
 
-    def _resolve_entity(self, record: dict) -> tuple[Optional[Entity], Optional[Error]]:
+    @cached_property
+    def entity_names(self) -> ViewableNames:
+        return ViewableNames(self.request.user, Entity)
+
+    @cached_property
+    def _viewable(self) -> ViewableFilter:
+        return ViewableFilter(self.request.user)
+
+    @cached_property
+    def _claimed(self) -> set[UUID]:
+        """Rows without a visible entity that a row of the file already stands for."""
+        return set()
+
+    def after_write(self, instance, created: bool) -> None:
+        self._claimed.add(instance.pk)
+
+    def _row_by_internal_id(self, record: dict):
+        """The row that process_records will update for this internal_id, if any."""
+        model = self.SERIALIZER_CLASS.Meta.model
+        try:
+            row = model.objects.filter(pk=record.get("internal_id") or None).first()
+        except ValidationError, ValueError:
+            return None
+        if row and RoleAssignment.is_object_readable(self.request.user, model, row.pk):
+            return row
+        return None
+
+    def _rows_without_entity(self, name: Any, **identity) -> list:
+        """The existing rows a blank entity can stand for: those of that name that
+        have none, or one the user cannot view, which an export leaves blank."""
+        rows = [
+            row
+            for row in self.SERIALIZER_CLASS.Meta.model.objects.filter(
+                **identity
+            ).select_related("entity")
+            if row.pk not in self._claimed
+            and (row.entity is None or not self._viewable.allows(row.entity))
+        ]
+        name = str(name or "").strip().casefold()
+        return [row for row in rows if (row.name or "").strip().casefold() == name]
+
+    def _resolve_entity(
+        self, record: dict, processing: Processing, **identity
+    ) -> tuple[Optional[UUID], Optional[Error]]:
+        """*identity* holds the other fields that tell the processing's rows apart."""
         value = record.get("entity")
+        row = self._row_by_internal_id(record)
+        model = self.SERIALIZER_CLASS.Meta.model
+        siblings = model.objects.filter(processing=processing, **identity)
         if value in (None, ""):
+            if row is not None:
+                return None, None
+            rows = self._rows_without_entity(
+                record.get("name"), processing=processing, **identity
+            )
+            if len(rows) > 1 and self.on_conflict == ConflictMode.UPDATE:
+                return None, Error(
+                    record=record,
+                    error="Entity is blank and several existing rows match",
+                )
+            if not rows and siblings.exists():
+                # The model would refuse it. An export leaves out the entities its
+                # reader cannot view, which must not cost the rest of the file.
+                return None, Error(
+                    record=record,
+                    error="Entity is blank and the processing already has a row "
+                    f"with the same {' and '.join(identity)}",
+                    is_unresolved_reference=True,
+                )
             return None, None
 
         try:
-            entity = Entity.objects.filter(id=UUID(str(value))).first()
-            if entity:
-                return entity, None
-        except ValueError, TypeError:
-            # not a UUID; fall back to name lookup
+            entity_id = UUID(str(value))
+        except ValueError:
+            # not a UUID; look the name up
             pass
+        else:
+            if entity_id in self.entity_names.ids:
+                return entity_id, None
 
-        entity = Entity.objects.filter(name__iexact=str(value)).first()
-        if entity is None:
-            return None, Error(record=record, error=f"Unknown entity '{value}'")
-        return entity, None
+        # The entity a matching row already names is kept, so that importing a file
+        # twice finds the same rows.
+        linked = (
+            {row.entity_id}
+            if row
+            else set(siblings.values_list("entity_id", flat=True))
+        )
+        entity_id, reason = self.entity_names.resolve(
+            value, "entity", processing.folder_id, linked
+        )
+        if reason:
+            return None, Error(
+                record=record, error=reason, is_unresolved_reference=True
+            )
+        return entity_id, None
 
     def find_existing(self, record_data: dict):
         model_class = self.SERIALIZER_CLASS.Meta.model
@@ -4049,6 +4502,12 @@ class ProcessingChildConsumerMixin:
                 query[field_name] = value
         if len(query) == 1:
             return None
+        if "entity" in model_class.fields_to_check and not record_data.get("entity"):
+            rows = self._rows_without_entity(record_data.get("name"), **query)
+            if not rows:
+                return None
+            self._claimed.add(rows[0].pk)
+            return rows[0]
         return model_class.objects.filter(**query).first()
 
 
@@ -4088,6 +4547,13 @@ class PurposeRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
 class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
     SERIALIZER_CLASS = PersonalDataWriteSerializer
 
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        return _keep_unseen_links(data, instance, self._viewable, "assets")
+
+    @cached_property
+    def asset_names(self) -> ViewableNames:
+        return ViewableNames(self.request.user, Asset)
+
     def prepare_create(
         self, record: dict, context: None
     ) -> tuple[dict, Optional[Error]]:
@@ -4106,6 +4572,7 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
             return {}, Error(
                 record=record,
                 error=f"Unknown personal data category '{category_value}'",
+                is_unresolved_reference=True,
             )
 
         deletion_policy, error = self._resolve_choice(
@@ -4126,16 +4593,19 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
 
         asset_names = record.get("assets")
         if asset_names:
-            names = [n.strip() for n in str(asset_names).split(",") if n.strip()]
-            assets = []
-            for asset_name in names:
-                asset = Asset.objects.filter(name__iexact=asset_name).first()
-                if asset is None:
-                    return {}, Error(
-                        record=record, error=f"Unknown asset '{asset_name}'"
-                    )
-                assets.append(asset.id)
-            data["assets"] = assets
+            existing = self._row_by_internal_id(record) or self.find_existing(data)
+            linked = (
+                set(existing.assets.values_list("id", flat=True)) if existing else set()
+            )
+            assets, problems = self.asset_names.match_all(
+                self.asset_names.split(asset_names), processing.folder_id, linked
+            )
+            for name, matches in problems.items():
+                reason = self.asset_names.reason(matches, name, "asset")
+                return {}, Error(
+                    record=record, error=reason, is_unresolved_reference=True
+                )
+            data["assets"] = list(assets)
 
         return data, None
 
@@ -4204,10 +4674,6 @@ class DataContractorRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer)
         if error:
             return {}, error
 
-        entity, error = self._resolve_entity(record)
-        if error:
-            return {}, error
-
         relationship_type = self._choice_key(
             record.get("relationship_type"), DataContractor.RELATIONSHIP_TYPE_CHOICES
         )
@@ -4223,6 +4689,12 @@ class DataContractorRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer)
                 record=record, error=f"Unknown country '{record.get('country')}'"
             )
 
+        entity_id, error = self._resolve_entity(
+            record, processing, relationship_type=relationship_type
+        )
+        if error:
+            return {}, error
+
         data = {
             "name": record.get("name", ""),
             "description": record.get("description", ""),
@@ -4231,8 +4703,8 @@ class DataContractorRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer)
             "country": country,
             "documentation_link": record.get("documentation_link", ""),
         }
-        if entity:
-            data["entity"] = entity.id
+        if entity_id:
+            data["entity"] = entity_id
         return data, None
 
 
@@ -4246,15 +4718,15 @@ class DataTransferRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         if error:
             return {}, error
 
-        entity, error = self._resolve_entity(record)
-        if error:
-            return {}, error
-
         country = self._choice_key(record.get("country"), PRIVACY_COUNTRY_CHOICES)
         if country is None:
             return {}, Error(
                 record=record, error=f"Unknown country '{record.get('country')}'"
             )
+
+        entity_id, error = self._resolve_entity(record, processing, country=country)
+        if error:
+            return {}, error
 
         transfer_mechanism, error = self._resolve_choice(
             record, "transfer_mechanism", TRANSFER_MECHANISM_CHOICES
@@ -4271,12 +4743,138 @@ class DataTransferRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
             "guarantees": record.get("guarantees", ""),
             "documentation_link": record.get("documentation_link", ""),
         }
-        if entity:
-            data["entity"] = entity.id
+        if entity_id:
+            data["entity"] = entity_id
         return data, None
 
 
+class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
+    """Links the existing objects a sheet names to the processing.
+
+    Only objects the user can view are candidates. Nothing is created and nothing
+    is unlinked. A name that cannot be resolved fails its row without stopping the
+    file, whatever the conflict mode: the rest of the workbook does not depend on it.
+    """
+
+    SERIALIZER_CLASS = ProcessingWriteSerializer
+    LINK_FIELD: ClassVar[str]
+    LINK_LABEL: ClassVar[str]
+
+    def prepare_create(
+        self, record: dict, context: None
+    ) -> tuple[dict, Optional[Error]]:
+        raise NotImplementedError("Rows are linked together by process_records")
+
+    def _resolve_link(
+        self, record: dict, folder_id: UUID, linked: set[UUID], claimed: set[UUID]
+    ) -> tuple[Optional[UUID], Optional[str]]:
+        """The object a row names, or None when earlier rows claimed every match."""
+        name = record.get("name", "")
+        if not self._names.clean(name):
+            return None, "Name field is mandatory"
+        ref_id = self._names.clean(record.get("ref_id"))
+        matches = self._names.match(name, folder_id, linked, claimed, ref_id)
+        if len(matches) == 1 or (matches and matches <= linked):
+            return min(matches), None
+        if not matches and self._names.match(name, folder_id, ref_id=ref_id):
+            return None, None
+        return None, self._names.reason(matches, name, self.LINK_LABEL, ref_id)
+
+    def _refusal(self, processing: Processing) -> Optional[str]:
+        """Why *processing* cannot hold these links, or None."""
+        return None
+
+    def process_records(self, records: list[dict]) -> Result:
+        results = Result()
+        rows_by_processing: dict[Processing, list[dict]] = defaultdict(list)
+        for record in records:
+            processing, error = self._resolve_processing(record)
+            if error is not None:
+                results.add_error(error)
+            else:
+                rows_by_processing[processing].append(record)
+
+        for processing, rows in rows_by_processing.items():
+            # Matched, checked and saved on the locked row: the one resolved above
+            # may have been edited or moved since, and saving it would undo that.
+            with transaction.atomic():
+                current = (
+                    Processing.objects.select_for_update()
+                    .filter(pk=processing.pk)
+                    .first()
+                )
+                if current is None:
+                    for record in rows:
+                        results.add_error(
+                            Error(record=record, error="Unknown processing")
+                        )
+                    continue
+                self._link_rows(current, rows, results)
+        return results
+
+    def after_write(self, instance, created: bool) -> None:
+        # Added, not set: other writers add links without locking the processing
+        getattr(instance, self.LINK_FIELD).add(*self._links_to_add)
+
+    def _link_rows(
+        self, processing: Processing, rows: list[dict], results: Result
+    ) -> None:
+        if refusal := self._refusal(processing):
+            for record in rows:
+                results.add_error(Error(record=record, error=refusal))
+            return
+
+        # Read again for each processing: the links added skip the serializer's check
+        model = Processing._meta.get_field(self.LINK_FIELD).related_model
+        self._names = ViewableNames(self.request.user, model)
+        linked = set(getattr(processing, self.LINK_FIELD).values_list("id", flat=True))
+        claimed: set[UUID] = set()
+        new_links: dict[UUID, dict] = {}
+        # Rows with a ref_id first: they leave fewer namesakes to the others
+        for record in sorted(rows, key=lambda row: not row.get("ref_id")):
+            pk, reason = self._resolve_link(
+                record, processing.folder_id, linked, claimed
+            )
+            if reason:
+                results.add_error(Error(record=record, error=reason))
+                continue
+            if pk is None or pk in linked:
+                results.add_skipped()
+            else:
+                new_links[pk] = record
+            if pk is not None:
+                claimed.add(pk)
+        if not new_links:
+            return
+
+        self._links_to_add = list(new_links)
+        error = self._write_record({}, instance=processing)
+        for record in new_links.values():
+            if error:
+                results.add_error(Error(record=record, error=error))
+            else:
+                results.add_created()
+
+
+class ProcessingControllerLinkConsumer(ProcessingLinkConsumer):
+    LINK_FIELD = "controllers"
+    LINK_LABEL = "controller"
+
+    def _refusal(self, processing: Processing) -> Optional[str]:
+        # The serializer empties the field for this role
+        if processing.role == "privacy_controller":
+            return "Only joint controllers and processors have linked controllers"
+        return None
+
+
+class ProcessingSecurityMeasureLinkConsumer(ProcessingLinkConsumer):
+    LINK_FIELD = "associated_controls"
+    LINK_LABEL = "applied control"
+
+
 PROCESSING_CHILD_SHEETS = {
+    "controllers": ("controllers", ProcessingControllerLinkConsumer),
+    "security measures": ("security_measures", ProcessingSecurityMeasureLinkConsumer),
     "purposes": ("purposes", PurposeRecordConsumer),
     "personal data": ("personal_data", PersonalDataRecordConsumer),
     "data subjects": ("data_subjects", DataSubjectRecordConsumer),
@@ -4316,17 +4914,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if perimeter_value:
             try:
                 perimeter_uuid = UUID(str(perimeter_value))
-                perimeter = Perimeter.objects.filter(id=perimeter_uuid).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter).filter(id=perimeter_uuid).first()
+                )
                 if perimeter:
                     return perimeter, None
             except ValueError, TypeError:
                 pass
 
-            perimeter = Perimeter.objects.filter(ref_id=perimeter_value).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(ref_id=perimeter_value).first()
+            )
             if perimeter is None:
-                perimeter = Perimeter.objects.filter(
-                    name__iexact=perimeter_value
-                ).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter)
+                    .filter(name__iexact=perimeter_value)
+                    .first()
+                )
 
             if perimeter is None:
                 return None, Error(
@@ -4337,7 +4941,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
             return perimeter, None
 
         if self.perimeter_id:
-            perimeter = Perimeter.objects.filter(id=self.perimeter_id).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(id=self.perimeter_id).first()
+            )
             if perimeter is None:
                 return None, Error(
                     record=record,
@@ -4352,7 +4958,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
     ) -> tuple[Optional[RiskMatrix], Optional[Error]]:
         # Form-selected matrix takes priority over whatever is in the file.
         if self.matrix_id:
-            risk_matrix = RiskMatrix.objects.filter(id=self.matrix_id).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(id=self.matrix_id).first()
+            )
             if risk_matrix is None:
                 return None, Error(
                     record=record,
@@ -4370,17 +4978,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if matrix_value:
             try:
                 matrix_uuid = UUID(str(matrix_value))
-                risk_matrix = RiskMatrix.objects.filter(id=matrix_uuid).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix).filter(id=matrix_uuid).first()
+                )
                 if risk_matrix:
                     return risk_matrix, None
             except ValueError, TypeError:
                 pass
 
-            risk_matrix = RiskMatrix.objects.filter(ref_id=matrix_value).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(ref_id=matrix_value).first()
+            )
             if risk_matrix is None:
-                risk_matrix = RiskMatrix.objects.filter(
-                    name__iexact=matrix_value
-                ).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix)
+                    .filter(name__iexact=matrix_value)
+                    .first()
+                )
 
             if risk_matrix is None:
                 return None, Error(
@@ -4464,13 +5078,21 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -4489,15 +5111,17 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -4528,14 +5152,24 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 control_uuid = UUID(str(item))
-                control = AppliedControl.objects.filter(id=control_uuid).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(id=control_uuid)
+                    .first()
+                )
             except ValueError, TypeError:
                 control = None
 
             if control is None:
-                control = AppliedControl.objects.filter(ref_id=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl).filter(ref_id=item).first()
+                )
             if control is None:
-                control = AppliedControl.objects.filter(name__iexact=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(name__iexact=item)
+                    .first()
+                )
             if control is None:
                 return [], Error(
                     record=record,
@@ -4554,12 +5188,16 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 evidence_uuid = UUID(str(item))
-                evidence = Evidence.objects.filter(id=evidence_uuid).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(id=evidence_uuid).first()
+                )
             except ValueError, TypeError:
                 evidence = None
 
             if evidence is None:
-                evidence = Evidence.objects.filter(name__iexact=item).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(name__iexact=item).first()
+                )
             if evidence is None:
                 return [], Error(
                     record=record,
@@ -4641,13 +5279,21 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -4666,15 +5312,17 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -4689,7 +5337,11 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if asset_assessment_value:
             try:
                 assessment_uuid = UUID(str(asset_assessment_value))
-                assessment = AssetAssessment.objects.filter(id=assessment_uuid).first()
+                assessment = (
+                    self._viewable_objects(AssetAssessment)
+                    .filter(id=assessment_uuid)
+                    .first()
+                )
                 if assessment:
                     return assessment, None
             except ValueError, TypeError:
@@ -4703,12 +5355,19 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if error:
             return None, error
 
-        assessment, _ = AssetAssessment.objects.get_or_create(
-            bia=bia,
-            asset=asset,
-            defaults={"folder": bia.folder},
+        assessment = AssetAssessment.objects.filter(bia=bia, asset=asset).first()
+        return assessment or AssetAssessment(
+            bia=bia, asset=asset, folder=bia.folder
+        ), None
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        if not (new_assessment := data.get("new_assessment")):
+            return data
+        serializer = AssetAssessmentWriteSerializer(
+            data=new_assessment, context={"request": self.request}
         )
-        return assessment, None
+        serializer.is_valid(raise_exception=True)
+        return {**data, "asset_assessment": serializer.save().id}
 
     def _resolve_qualifications(
         self, value: object, record: dict
@@ -4809,6 +5468,13 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         return {
             "asset_assessment": asset_assessment.id,
+            "new_assessment": {
+                "bia": asset_assessment.bia_id,
+                "asset": asset_assessment.asset_id,
+                "folder": asset_assessment.folder_id,
+            }
+            if asset_assessment._state.adding
+            else None,
             "folder": asset_assessment.bia.folder_id,
             "point_in_time": point_in_time,
             "quali_impact": quali_impact_value,
@@ -5038,7 +5704,9 @@ class LoadFileView(APIView):
                     is_excel = is_excel_file(record_file)
                     if is_excel:
                         df = normalize_datetime_columns(
-                            read_excel_sheet(record_file)
+                            read_excel_sheet(
+                                record_file, percent_columns=PROGRESS_COLUMNS
+                            )
                         ).fillna("")
                         if options.campaign_id and "perimeter" in df:
                             df["perimeter"] = pd.read_excel(
@@ -6324,12 +6992,9 @@ class LoadFileView(APIView):
             )
             parent_records = parent_df.to_dict(orient="records")
 
+            parent_consumer = ProcessingRecordConsumer(base_context)
             overall_results = {
-                "processing": (
-                    ProcessingRecordConsumer(base_context)
-                    .process_records(parent_records)
-                    .to_dict()
-                )
+                "processing": parent_consumer.process_records(parent_records).to_dict()
             }
             if overall_results["processing"].get("stopped"):
                 return overall_results
@@ -6340,24 +7005,9 @@ class LoadFileView(APIView):
                     "sub-object sheets are attached to the first row"
                 )
 
-            processing = None
-            if parent_records:
-                hint = parent_records[0]
-                domain_name = str(hint.get("domain") or "").lower()
-                scope_folder = folders_map.get(domain_name, folder_id)
-                viewable_processings = RoleAssignment.get_viewable_object_ids(
-                    request.user, Processing
-                )
-
-                queryset = Processing.objects.filter(id__in=viewable_processings)
-                if scope_folder:
-                    queryset = queryset.filter(folder_id=scope_folder)
-                if hint.get("ref_id"):
-                    processing = queryset.filter(ref_id=hint["ref_id"]).first()
-                if processing is None and hint.get("name"):
-                    processing = queryset.filter(name__iexact=str(hint["name"])).first()
-
-            if processing is None:
+            # Not looked up again: another processing may share its name or reference
+            processing_id = parent_consumer.row_ids.get(0)
+            if processing_id is None:
                 overall_results["error"] = (
                     "Could not resolve the processing record; sub-object sheets were not imported"
                 )
@@ -6379,7 +7029,7 @@ class LoadFileView(APIView):
                     if not record.get("processing") and not record.get(
                         "processing_name"
                     ):
-                        record["processing"] = str(processing.id)
+                        record["processing"] = str(processing_id)
 
                 child_result = (
                     consumer_class(base_context)
@@ -6676,6 +7326,10 @@ class LoadFileView(APIView):
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
         name_map = {}  # Map lowercased name to actual UUID — fallback when ref_id is absent
+        written_ref_ids = set()
+        visible_entities = Entity.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity)
+        )
 
         for record in records:
             try:
@@ -6733,9 +7387,9 @@ class LoadFileView(APIView):
                 # Check for existing entity by ref_id (if provided), else by name
                 existing_entity = None
                 if ref_id:
-                    existing_entity = Entity.objects.filter(ref_id=ref_id).first()
+                    existing_entity = visible_entities.filter(ref_id=ref_id).first()
                 if not existing_entity:
-                    existing_entity = Entity.objects.filter(
+                    existing_entity = visible_entities.filter(
                         name__iexact=name,
                         folder_id=domain,
                     ).first()
@@ -6754,6 +7408,8 @@ class LoadFileView(APIView):
                         instance=existing_entity,
                         data=entity_data,
                     )
+                    if action == "updated":
+                        written_ref_ids.add(ref_id)
                     if action == "stopped":
                         break
                     continue
@@ -6767,6 +7423,7 @@ class LoadFileView(APIView):
                 entity = serializer.save()
                 if ref_id:
                     ref_id_map[ref_id] = str(entity.id)
+                    written_ref_ids.add(ref_id)
                 name_map[name.lower()] = str(entity.id)
                 results["successful"] += 1
                 logger.debug(f"Created entity: {entity.name} with ref_id: {ref_id}")
@@ -6781,7 +7438,7 @@ class LoadFileView(APIView):
                 ref_id = record.get("ref_id", "").strip()
                 parent_ref_id = record.get("parent_entity_ref_id", "").strip()
 
-                if ref_id and parent_ref_id and ref_id in ref_id_map:
+                if ref_id and parent_ref_id and ref_id in written_ref_ids:
                     if parent_ref_id in ref_id_map:
                         entity = Entity.objects.get(id=ref_id_map[ref_id])
                         entity.parent_entity_id = ref_id_map[parent_ref_id]
@@ -6810,6 +7467,9 @@ class LoadFileView(APIView):
         """Process solutions from TPRM import"""
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
+        visible_solutions = Solution.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Solution)
+        )
 
         for record in records:
             try:
@@ -6862,9 +7522,9 @@ class LoadFileView(APIView):
                         solution_data["tier"] = tier.id
 
                 # Check for existing solution by ref_id or name
-                existing_solution = Solution.objects.filter(ref_id=ref_id).first()
+                existing_solution = visible_solutions.filter(ref_id=ref_id).first()
                 if not existing_solution:
-                    existing_solution = Solution.objects.filter(
+                    existing_solution = visible_solutions.filter(
                         name__iexact=record.get("name"),
                     ).first()
 
@@ -6927,6 +7587,14 @@ class LoadFileView(APIView):
             return None, f"Perimeter '{value}' not found"
         return perimeter, None
 
+    @staticmethod
+    def _get_hidden_solutions(user):
+        """Solutions the user cannot view: an update keeps the links to them, since
+        the import can neither match nor report them."""
+        return Solution.objects.exclude(
+            id__in=RoleAssignment.get_viewable_object_ids(user, Solution)
+        )
+
     def _process_entity_assessments(
         self,
         request,
@@ -6942,6 +7610,7 @@ class LoadFileView(APIView):
         changeable_audit_ids = RoleAssignment.get_changeable_object_ids(
             request.user, ComplianceAssessment
         )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7058,6 +7727,13 @@ class LoadFileView(APIView):
                 ).first()
 
                 if existing_assessment:
+                    if solution_ids:
+                        assessment_data["solutions"] = [
+                            *solution_ids,
+                            *hidden_solutions.filter(
+                                entity_assessments=existing_assessment
+                            ).values_list("id", flat=True),
+                        ]
                     action = self._handle_tprm_conflict(
                         request,
                         results,
@@ -7101,6 +7777,10 @@ class LoadFileView(APIView):
     ):
         """Process contracts from TPRM import"""
         results = self._empty_tprm_results()
+        visible_contracts = Contract.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Contract)
+        )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7200,12 +7880,17 @@ class LoadFileView(APIView):
 
                 def link_solutions(contract):
                     if solution_ids:
-                        contract.solutions.set(solution_ids)
+                        contract.solutions.set(
+                            [
+                                *solution_ids,
+                                *hidden_solutions.filter(contracts=contract),
+                            ]
+                        )
 
                 # Check for existing contract by ref_id or name
-                existing_contract = Contract.objects.filter(ref_id=ref_id).first()
+                existing_contract = visible_contracts.filter(ref_id=ref_id).first()
                 if not existing_contract:
-                    existing_contract = Contract.objects.filter(
+                    existing_contract = visible_contracts.filter(
                         name__iexact=record.get("name"),
                         folder_id=domain,
                     ).first()

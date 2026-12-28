@@ -21,6 +21,7 @@ READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -228,6 +229,7 @@ BASELINE_READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_documenttemplate",
     "view_published_documentcontainer",
@@ -409,6 +411,8 @@ ANALYST_PERMISSIONS_LIST = [
     "add_riskacceptance",
     "add_riskassessment",
     "add_riskscenario",
+    "add_entity",
+    "add_entityassessment",
     "add_solution",
     "add_solutionsubcontractor",
     "add_contract",
@@ -480,6 +484,8 @@ ANALYST_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -960,6 +966,8 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -1669,6 +1677,8 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -2536,6 +2546,11 @@ def startup(sender=None, **kwargs):
         Terminology.create_default_asset_lifecycle_stages()
     except Exception as e:
         logger.error("Error creating default Asset Lifecycle Stages", exc_info=True)
+
+    try:
+        Terminology.create_default_asset_security_tiers()
+    except Exception as e:
+        logger.error("Error creating default Asset Security Tiers", exc_info=True)
 
     try:
         Terminology.create_default_project_statuses()

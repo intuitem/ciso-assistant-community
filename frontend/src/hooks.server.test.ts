@@ -75,7 +75,7 @@ describe('handleFetch, 401 from an allauth account endpoint', () => {
 	it('signs out a user whose allauth session is gone', async () => {
 		await expect(callWith(SESSION_GONE).response).rejects.toMatchObject({
 			status: 302,
-			location: '/login?next=/my-profile/settings'
+			location: `/login?next=${NEXT}`
 		});
 	});
 });

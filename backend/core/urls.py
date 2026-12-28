@@ -88,6 +88,9 @@ router.register(
 router.register(
     r"asset-capabilities", AssetCapabilityViewSet, basename="asset-capabilities"
 )
+router.register(
+    r"asset-tier-changes", AssetTierChangeViewSet, basename="asset-tier-changes"
+)
 router.register(r"assets", AssetViewSet, basename="assets")
 router.register(r"asset-class", AssetClassViewSet, basename="asset-class")
 
