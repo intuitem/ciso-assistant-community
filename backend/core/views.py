@@ -11239,7 +11239,8 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         if not managed.exists():
             raise PermissionDenied()
 
-        if request.method == "GET":
+        # Only a POST removes anything: a HEAD is routed here as a GET.
+        if request.method != "POST":
             removed = Counter(
                 Folder.cleanable_iam_groups(managed).values_list("folder_id", flat=True)
             )

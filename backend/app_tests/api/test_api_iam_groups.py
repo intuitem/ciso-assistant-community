@@ -355,6 +355,16 @@ class TestCleanUnusedGroups:
         assert [d["str"] for d in response.json()["domains"]] == ["empty"]
         assert UserGroup.objects.filter(folder=other).count() == len(DOMAIN_ROLES)
 
+    @pytest.mark.parametrize("method", ["head", "options"])
+    def test_only_a_post_removes_anything(self, authenticated_client, method):
+        """A HEAD is routed as a GET: it previews, like one."""
+        domain = _domain("forced", forced=True)
+        response = getattr(authenticated_client, method)(reverse(CLEAN_URL))
+        assert response.status_code == status.HTTP_200_OK
+        assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
+        domain.refresh_from_db()
+        assert domain.create_iam_groups
+
     def test_startup_does_not_create_them_again(self, authenticated_client):
         empty, used = _domain("empty", forced=True), _domain("used", forced=True)
         _member(used, "BI-RL-AUD", "reader@tests.com")
