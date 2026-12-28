@@ -842,7 +842,10 @@ class MappingEngine:
         dest_urn: str,
         max_depth: Optional[int] = None,
         target_range: Optional[tuple[int, int]] = None,
+        target_urns: Optional[set[str]] = None,
     ) -> tuple[dict, list[str]]:
+        """The inferences of the path that reaches the most requirements, the
+        first on a tie, and that path. `target_urns` limits what counts."""
         paths = self.all_paths_between(source_urn, dest_urn, max_depth)
         inferences = {}
         best_path = []
@@ -866,12 +869,22 @@ class MappingEngine:
                 hop_index += 1
                 tmp_urn = urn
 
-            coverage = len(tmp_inferences.get("requirement_assessments", {}))
+            reached = tmp_inferences.get("requirement_assessments", {}).keys()
+            coverage = len(reached if target_urns is None else reached & target_urns)
             if tmp_inferences and coverage > best_coverage:
                 inferences = tmp_inferences
                 best_path = path
                 best_coverage = coverage
         return inferences, best_path
+
+    @staticmethod
+    def assessable_urns(framework: Framework) -> set[str]:
+        """The requirements that an audit on the framework can assess."""
+        return set(
+            framework.requirement_nodes.filter(assessable=True).values_list(
+                "urn", flat=True
+            )
+        )
 
     def load_audit_fields(
         self,
