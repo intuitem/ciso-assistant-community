@@ -5,6 +5,8 @@ These operate on plain dicts (the shape build_questions_dict/build_answers_dict
 return), so none of them need the database.
 """
 
+import pytest
+
 from core.utils import parse_answers_cell, render_answers_cell, visible_questions
 
 Q_TEXT = "urn:test:q:text"
@@ -115,6 +117,54 @@ class TestRoundTrip:
         parsed, warnings = parse_answers_cell(cell, questions())
         assert parsed == {}
         assert warnings == []
+
+
+class TestTypedAnswers:
+    Q = "urn:test:q:typed"
+
+    def qdict(self, q_type):
+        return {self.Q: {"type": q_type, "text": "Typed"}}
+
+    @pytest.mark.parametrize(
+        "q_type, value",
+        [
+            ("number", 0),
+            ("number", 5),
+            ("number", -2.5),
+            ("boolean", True),
+            ("boolean", False),
+        ],
+    )
+    def test_round_trip_keeps_value_and_type(self, q_type, value):
+        parsed, warnings = roundtrip({self.Q: value}, self.qdict(q_type))
+        assert parsed == {self.Q: value}
+        assert type(parsed[self.Q]) is type(value)
+        assert warnings == []
+
+    @pytest.mark.parametrize(
+        "q_type, hint", [("number", "[number]"), ("boolean", "[True / False]")]
+    )
+    def test_unanswered_gets_a_hint_the_import_skips(self, q_type, hint):
+        cell = render_answers_cell(self.qdict(q_type), {self.Q: None})
+        assert cell == f"[{self.Q}] Typed >> {hint}"
+        assert parse_answers_cell(cell, self.qdict(q_type)) == ({}, [])
+
+    def test_object_references_are_shown_and_left_alone_by_the_import(self):
+        qdict = self.qdict("object_reference")
+        cell = render_answers_cell(qdict, {self.Q: ["id-1", "id-2"]})
+        assert cell == f"[{self.Q}] Typed >> [id-1, id-2]"
+        assert parse_answers_cell(cell, qdict) == ({}, [])
+
+    @pytest.mark.parametrize(
+        "q_type, typed", [("number", "many"), ("number", "nan"), ("boolean", "maybe")]
+    )
+    def test_invalid_value_warns_and_leaves_the_answer_alone(self, q_type, typed):
+        parsed, warnings = parse_answers_cell(
+            f"[{self.Q}] Typed >> {typed}", self.qdict(q_type)
+        )
+        assert parsed == {}
+        assert len(warnings) == 1
+        assert typed in warnings[0]
 
 
 class TestParse:

@@ -373,8 +373,9 @@ def calculate_depths(framework):
     return depth_map
 
 
-def _answer_rows(ra):
+def answer_rows(ra, missing="-"):
     """Questions and the respondent's answers, resolved the way the zip index does.
+    An unanswered question gets `missing`.
 
     Mirrors `get_answers` in core_extras so the PDF and `audit_report.html` agree:
     a `urn:` value is a choice reference and renders as the choice's label.
@@ -406,7 +407,7 @@ def _answer_rows(ra):
         rows.append(
             {
                 "question": question.get("text", "-"),
-                "answer": resolve(question, answers.get(urn)) or "-",
+                "answer": resolve(question, answers.get(urn)) or missing,
             }
         )
     return rows
@@ -1579,7 +1580,7 @@ def gen_audit_context(
                 else None,
                 **row_layers(ra),
                 "observation": ra.observation or "-",
-                "answers": _answer_rows(ra),
+                "answers": answer_rows(ra),
                 "evidences": [e.name for e in seen(ra.evidences.all())],
                 "task_templates": [t.name for t in seen(ra.task_templates.all())],
                 "applied_controls": ", ".join(

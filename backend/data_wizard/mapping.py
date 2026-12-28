@@ -37,7 +37,11 @@ from rest_framework.views import APIView
 
 from core import mailer
 from core.cyfun import LEVELS as CYFUN_LEVELS
-from core.views import BaseModelViewSet
+from core.views import (
+    AUDIT_QUESTIONS_COLUMNS,
+    AUDIT_QUESTIONS_SHEET,
+    BaseModelViewSet,
+)
 from iam.models import RoleAssignment
 
 from .arm_helpers import (
@@ -483,6 +487,15 @@ def companion_kind(model_type: ModelType, sheet: str) -> str | None:
     if sheet in _template_sheet_names(model_type):
         return "notes"
     return None
+
+
+def is_audit_questions_sheet(source: SourceSheet) -> bool:
+    """The questions sheet of our audit export: it repeats, one row per question,
+    what the first sheet already holds."""
+    return (
+        source.name == AUDIT_QUESTIONS_SHEET
+        and source.headers == AUDIT_QUESTIONS_COLUMNS
+    )
 
 
 # ─── Suggestions ─────────────────────────────────────────────────────────────
@@ -1029,12 +1042,13 @@ def analyze(
         if source.raw.empty:
             out.append({"name": source.name, "empty": True})
             continue
-        if (
-            template
-            and source.name not in template_sheets
-            and not chosen
-            and (kind := companion_kind(template, source.name))
-        ):
+        kind = None
+        if not chosen:
+            if template and source.name not in template_sheets:
+                kind = companion_kind(template, source.name)
+            elif is_audit_questions_sheet(source):
+                kind = "notes"
+        if kind:
             out.append(
                 {
                     "name": source.name,

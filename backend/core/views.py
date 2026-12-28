@@ -77,6 +77,7 @@ from webhooks.service import dispatch_webhook_event
 from .generators import (
     REPORT_PROFILES,
     action_plan_context,
+    answer_rows,
     findings_assessment_context,
     incident_context,
     nis2_notification_context,
@@ -596,6 +597,20 @@ def export_shows_documentation_score(user, audit):
     return audit.show_documentation_score and "documentation_score" in (
         visible_layers(audit, audit_reader_role(user, audit))
     )
+
+
+# Second sheet of the audit Excel export. The import wizard recognises it by
+# these headers, so as not to read it as another audit.
+AUDIT_QUESTIONS_SHEET = "Questions"
+AUDIT_QUESTIONS_COLUMNS = [
+    "urn",
+    "ref_id",
+    "name",
+    "description",
+    "question",
+    "answer",
+    "compliance_result",
+]
 
 
 def export_documentation_and_maturity(audit, ra):
@@ -16307,6 +16322,7 @@ class ComplianceAssessmentViewSet(
             )
         audit = ComplianceAssessment.objects.get(id=pk)
         entries = []
+        question_entries = []
         show_documentation_score = export_shows_documentation_score(request.user, audit)
         requirement_assessments, _hidden = scoped_requirement_assessments(
             audit, request.user
@@ -16389,6 +16405,19 @@ class ComplianceAssessmentViewSet(
                         answers_by_req.get(req.id, {}),
                     ),
                 )
+                if shown("answers", True):
+                    for row in answer_rows(req, missing=""):
+                        question_entries.append(
+                            {
+                                "urn": entry["urn"],
+                                "ref_id": entry["ref_id"],
+                                "name": entry["name"],
+                                "description": entry["description"],
+                                "question": escape_excel_formula(row["question"]),
+                                "answer": escape_excel_formula(row["answer"]),
+                                "compliance_result": entry["compliance_result"],
+                            }
+                        )
 
             if show_documentation_score:
                 # Last, and read by no import: it is computed from the two
@@ -16399,37 +16428,45 @@ class ComplianceAssessmentViewSet(
 
             entries.append(entry)
 
-        df = pd.DataFrame(entries)
+        # The import reads the first sheet only: the questions sheet is for reading,
+        # answers are edited in the "answers" column.
+        sheets = {"Sheet1": entries}
+        if question_entries:
+            sheets[AUDIT_QUESTIONS_SHEET] = question_entries
+
+        wrap_columns = [
+            "name",
+            "description",
+            "typical_evidence",
+            "annotation",
+            "observations",
+            "answers",
+            "question",
+            "answer",
+        ]
         buffer = io.BytesIO()
 
         with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False)
-            worksheet = writer.sheets["Sheet1"]
+            for sheet_name, sheet_entries in sheets.items():
+                df = pd.DataFrame(
+                    [
+                        {k: sanitize_xlsx_value(v) for k, v in row.items()}
+                        for row in sheet_entries
+                    ]
+                )
+                df.to_excel(writer, index=False, sheet_name=sheet_name)
+                worksheet = writer.sheets[sheet_name]
 
-            wrap_columns = [
-                "name",
-                "description",
-                "typical_evidence",
-                "annotation",
-                "observations",
-                "answers",
-            ]
-            wrap_indices = [
-                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-            ]
-
-            for col_idx in wrap_indices:
-                for row_idx in range(2, len(df) + 2):
-                    cell = worksheet.cell(row=row_idx, column=col_idx)
-                    cell.alignment = Alignment(wrap_text=True)
-
-            for idx, col in enumerate(df.columns):
-                column_width = 40
-                if col in wrap_columns:
-                    column_width = 60
-                worksheet.column_dimensions[
-                    worksheet.cell(row=1, column=idx + 1).column_letter
-                ].width = column_width
+                for idx, col in enumerate(df.columns, start=1):
+                    wrapped = col in wrap_columns
+                    worksheet.column_dimensions[get_column_letter(idx)].width = (
+                        60 if wrapped else 40
+                    )
+                    if wrapped:
+                        for row_idx in range(2, len(df) + 2):
+                            worksheet.cell(
+                                row=row_idx, column=idx
+                            ).alignment = Alignment(wrap_text=True)
 
         buffer.seek(0)
         response = HttpResponse(

@@ -186,7 +186,7 @@ These tiles show to whoever sees the audit's **Result**. When the audit has thre
 | Entry | Format | Content |
 |---|---|---|
 | **Requirements data** | CSV | Flat list of requirements with scores, observations and answers |
-| **Requirements workbook** | XLSX | Full data including answers, scoring and progress |
+| **Requirements workbook** | XLSX | Full data including answers, scoring and progress. When the framework has questions, a **Questions** sheet lists one question per row with its answer and the requirement's result; the import only reads the first sheet |
 | **Executive summary** | DOCX | Cover page, spider chart, category scores, framework tree, scored requirements |
 | **Audit posture** | PDF | Full detail: results, scores, charts and observations per requirement |
 | **Attestation to countersign** | PDF | Compliance status, commitments and tasks with a signature block, no scores or ratings |

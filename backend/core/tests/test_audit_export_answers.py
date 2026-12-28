@@ -1,9 +1,12 @@
 """Tests for the `answers` column shared by the audit CSV and XLSX exports,
 exercised through the same model access the export views use."""
 
+import io
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from openpyxl import load_workbook
 
 from core.models import (
     Answer,
@@ -15,7 +18,13 @@ from core.models import (
     RequirementAssessment,
     RequirementNode,
 )
+from core.tests.test_audit_word_export import (  # noqa: F401  (fixtures)
+    admin_client,
+    app_config,
+)
 from core.utils import build_answers_dict, parse_answers_cell, render_answers_cell
+from core.views import AUDIT_QUESTIONS_COLUMNS
+from data_wizard.mapping import analyze
 from iam.models import Folder
 
 
@@ -143,3 +152,122 @@ class TestExportAnswersColumn:
             f"{len(small_queries)} queries for 1 requirement vs "
             f"{len(large_queries)} for 5: the per-requirement work is not prefetched"
         )
+
+
+def export_workbook(client, audit):
+    response = client.get(f"/api/compliance-assessments/{audit.id}/xlsx/")
+    assert response.status_code == 200
+    return load_workbook(io.BytesIO(response.content))
+
+
+def sheet_rows(sheet):
+    header, *rows = sheet.iter_rows(values_only=True)
+    return [dict(zip(header, row)) for row in rows]
+
+
+@pytest.mark.django_db
+class TestExportQuestionsSheet:
+    def test_one_row_per_question_with_its_answer(self, admin_client):  # noqa: F811
+        audit = build_audit("sheet", 2)
+        assessment = audit.requirement_assessments.get(requirement__ref_id="REQ-0")
+        assessment.result = "compliant"
+        assessment.save()
+        assessment.answers.filter(question__type=Question.Type.TEXT).update(
+            value="=1+1\x0b"
+        )
+        assessment.answers.get(
+            question__type=Question.Type.UNIQUE_CHOICE
+        ).selected_choices.set(
+            [QuestionChoice.objects.get(urn="urn:test:sheet:choice:0:Yes")]
+        )
+
+        workbook = export_workbook(admin_client, audit)
+
+        assert workbook.sheetnames == ["Sheet1", "Questions"]
+        assert [
+            cell.value for cell in workbook["Questions"][1]
+        ] == AUDIT_QUESTIONS_COLUMNS
+        assert len(sheet_rows(workbook["Sheet1"])) == 2
+        assert [
+            (r["ref_id"], r["question"], r["answer"], r["compliance_result"])
+            for r in sheet_rows(workbook["Questions"])
+        ] == [
+            ("REQ-0", "Describe the control", "'=1+1", "compliant"),
+            ("REQ-0", "Is it in place", "Yes", "compliant"),
+            ("REQ-1", "Describe the control", None, "not_assessed"),
+            ("REQ-1", "Is it in place", None, "not_assessed"),
+        ]
+
+    def test_question_hidden_by_depends_on_is_left_out(self, admin_client):  # noqa: F811
+        audit = build_audit("depends", 1)
+        Question.objects.filter(urn="urn:test:depends:q:text:0").update(
+            depends_on={
+                "question": "urn:test:depends:q:choice:0",
+                "answers": ["urn:test:depends:choice:0:Yes"],
+                "condition": "any",
+            }
+        )
+
+        rows = sheet_rows(export_workbook(admin_client, audit)["Questions"])
+
+        assert [r["question"] for r in rows] == ["Is it in place"]
+
+    def test_no_sheet_without_questions(self, admin_client):  # noqa: F811
+        audit = build_audit("noquestions", 1)
+        Question.objects.all().delete()
+
+        assert export_workbook(admin_client, audit).sheetnames == ["Sheet1"]
+
+    def test_no_sheet_when_answers_are_hidden(self, admin_client):  # noqa: F811
+        audit = build_audit("hidden", 1)
+        audit.field_visibility = {
+            "answers": {"auditor": "hidden", "respondent": "edit"}
+        }
+        audit.save()
+
+        assert export_workbook(admin_client, audit).sheetnames == ["Sheet1"]
+
+    def test_import_wizard_does_not_take_the_sheet_for_an_audit(self, admin_client):  # noqa: F811
+        audit = build_audit("wizard", 1)
+        content = admin_client.get(
+            f"/api/compliance-assessments/{audit.id}/xlsx/"
+        ).content
+
+        main, questions = analyze(io.BytesIO(content), set())["sheets"]
+
+        assert main["target"]["model_type"] == "ComplianceAssessment"
+        assert questions["name"] == "Questions"
+        assert questions["companion"] == "notes"
+        assert "target" not in questions
+
+    def test_zero_and_false_survive_export_and_import(self, admin_client):  # noqa: F811
+        audit = build_audit("typed", 1)
+        answers = audit.requirement_assessments.get().answers
+        expected = {}
+        for question_type, answer, value in (
+            (Question.Type.NUMBER, answers.first(), 0),
+            (Question.Type.BOOLEAN, answers.last(), False),
+        ):
+            Question.objects.filter(id=answer.question_id).update(type=question_type)
+            answer.question.choices.all().delete()
+            answers.filter(id=answer.id).update(value=value)
+            expected[answer.id] = value
+        content = admin_client.get(
+            f"/api/compliance-assessments/{audit.id}/xlsx/"
+        ).content
+        answers.update(value=None)
+
+        response = admin_client.post(
+            "/api/data-wizard/load-file/",
+            content,
+            content_type="application/octet-stream",
+            HTTP_CONTENT_DISPOSITION="attachment; filename=audit.xlsx",
+            HTTP_X_MODEL_TYPE="ComplianceAssessment",
+            HTTP_X_TARGET_ID=str(audit.id),
+        )
+
+        assert response.status_code == 200, response.content
+        assert response.json()["results"]["warnings"] == []
+        restored = dict(answers.values_list("id", "value"))
+        assert restored == expected
+        assert {type(v) for v in restored.values()} == {int, bool}
