@@ -70,21 +70,35 @@ You can manage the members of a user group directly from the group's detail page
 
 #### Adding members
 
-Open the user group and click **Add members**. A picker opens listing the users that are not yet in the group:
+Open the user group and click **Add members**. A picker opens, with a switch at the top for what it lists:
 
-* type in the search field to filter by email, first name or last name, or switch to **Browse** for a table view with per-column filters;
-* tick **Include inactive** to also list deactivated users;
-* your selection is kept while you search and change pages, and is summarised at the bottom of the picker;
-* click **Add members** to confirm.
+1. **Users**: the users that are not yet in the group;
+2. **Teams**: the teams the group is not yet assigned to (see [Assigning a group to a team](#assigning-a-group-to-a-team)).
 
-<figure><img src="../../.gitbook/assets/user-group-add-members.png" alt="Add members picker on a user group"><figcaption><p>Adding members to a domain user group</p></figcaption></figure>
+Then:
+
+* type in the search field to filter the list: users by email, first name or last name, teams by name or description;
+* with **Users** selected, tick **Include inactive** to also list deactivated users;
+* tick the entries to add, or **Select all** for the page shown. A selection covers the page shown only, so confirm it before you search again or change page;
+* click **Add members** to confirm. The picker stays open, so you can add more.
+
+<figure><img src="../../.gitbook/assets/user-group-add-members.png" alt="Add members picker on a user group"><figcaption><p>Adding members to a user group</p></figcaption></figure>
 
 #### Removing members
 
-On the group's **Users** tab, tick the members to remove, then click **Remove from group**:
+On the group's **Users** tab (1), tick the members to remove, then click **Remove from group**. Teams are removed the same way from the **Teams** tab (2):
 
 <figure><img src="../../.gitbook/assets/user-group-remove-members.png" alt="Selecting members and removing them from the group"><figcaption><p>Removing selected members from a user group</p></figcaption></figure>
 
 {% hint style="info" %}
-Two safeguards apply: the last member of the *Global - Administrator* group can never be removed, and domain managers cannot remove themselves from a domain administrator group — another administrator has to do it.
+Two safeguards apply: the last member of the *Global - Administrator* group can never be removed, and domain managers cannot remove themselves from a domain administrator group, or take it off the team that gives it to them — another administrator has to do it.
 {% endhint %}
+
+#### Assigning a group to a team
+
+A user group can also be assigned to a team: everyone in the team then gets the group's role while they are in it.
+
+* To assign it, click **Add members** and switch the picker from **Users** to **Teams**. It lists the teams you are allowed to edit that do not have the group yet.
+* The group's **Teams** tab lists the teams it is assigned to. To take the group back, tick the teams there, then click **Remove from group**.
+
+The *Global - Administrator* group cannot be assigned to a team. See [Assigning user groups to a team](teams.md#assigning-user-groups-to-a-team) for the rules.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getModalStore, confirmModal } from '#lib/components/Modals/stores.js';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/components/utils/transitions.js';
 	import {
 		getBuilderContext,
 		getTranslation,

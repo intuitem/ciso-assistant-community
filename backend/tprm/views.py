@@ -47,6 +47,7 @@ from django.db.models import (
     Count,
     Exists,
     IntegerField,
+    Max,
     OuterRef,
     Q,
     Subquery,
@@ -1483,6 +1484,12 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         ).values_list("compliance_assessment_id", "status"):
             statuses.setdefault(audit_id, []).append(status_value)
         data["assignment_statuses"] = statuses
+        data["sent_at"] = dict(
+            RequirementAssignment.objects.filter(compliance_assessment_id__in=audit_ids)
+            .order_by()
+            .values_list("compliance_assessment_id")
+            .annotate(Max("last_sent_at"))
+        )
 
         return data
 

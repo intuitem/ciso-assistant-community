@@ -1,7 +1,9 @@
 <script lang="ts">
-	import DonutChart from '#lib/components/Chart/DonutChart.svelte';
 	import { m } from '#paraglide/messages.js';
-	import { donutValues } from '#lib/utils/portalResults.js';
+	import { getLocale } from '#paraglide/runtime.js';
+	import { applicableCompliance } from '#lib/utils/portalResults.js';
+	import ResultBar from '#lib/components/TrustPortal/ResultBar.svelte';
+	import TrustShell from '#lib/components/TrustPortal/TrustShell.svelte';
 	import SnapshotTreeNode from '#lib/components/TrustPortal/SnapshotTreeNode.svelte';
 	import type { PageData } from './$types';
 
@@ -9,7 +11,7 @@
 	const snap = $derived(data.snapshot);
 	const summary = $derived(snap.summary ?? {});
 	const mode = $derived(snap.display_mode ?? 'both');
-	const values = $derived(donutValues(summary));
+	const compliance = $derived(applicableCompliance(summary));
 
 	let collapsed = $state(new Set<string>());
 	function toggle(path: string) {
@@ -33,69 +35,60 @@
 	<title>{snap.framework_name || snap.name}</title>
 </svelte:head>
 
-<div class="min-h-screen bg-linear-to-br from-surface-100-900 to-surface-200-800">
-	<div class="mx-auto max-w-5xl px-6 py-10 space-y-8">
-		<div class="flex items-center gap-3">
-			<a href="/trust" class="text-surface-500 hover:text-primary-500">
-				<i class="fa-solid fa-arrow-left"></i>
-			</a>
-			<div>
-				<h1 class="text-2xl font-bold text-surface-900-100">
-					{snap.framework_name || snap.name}
-				</h1>
-				{#if snap.synced_at}
-					<p class="text-xs text-surface-500">
-						{m.lastSynced()}: {new Date(snap.synced_at).toLocaleString()}
+<TrustShell name={data.portal?.name} branding={data.portal?.branding}>
+	<header class="bg-(--portal-accent) bg-(image:--portal-banner) text-(--portal-on-accent)">
+		<div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+			{#if data.portal}
+				<a
+					href={data.portalHref}
+					class="inline-flex min-h-10 items-center gap-2 text-sm hover:underline"
+				>
+					<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+					{m.trustBackToPortal({ name: data.portal.name })}
+				</a>
+			{/if}
+			<h1 class="mt-1 text-3xl font-bold tracking-tight break-words sm:text-4xl">
+				{snap.framework_name || snap.name}
+			</h1>
+			{#if snap.synced_at}
+				<p class="mt-2 text-sm">
+					{m.lastSynced()}: {new Date(snap.synced_at).toLocaleDateString(getLocale(), {
+						dateStyle: 'long',
+						timeZone: 'UTC'
+					})}
+				</p>
+			{/if}
+		</div>
+	</header>
+
+	<main class="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+		<div>
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+				{#if mode !== 'score' && compliance}
+					<p>
+						<span class="text-4xl font-bold tracking-tight">{compliance.percent}%</span>
+						<span class="text-surface-600-400">
+							{m.trustApplicableCompliance({
+								count: compliance.compliant,
+								total: compliance.total
+							})}
+						</span>
+					</p>
+				{:else}
+					<p class="text-surface-600-400">
+						{summary.requirement_count ?? 0}
+						{m.requirements()}
 					</p>
 				{/if}
-			</div>
-		</div>
-
-		<div class="grid gap-6 sm:grid-cols-2">
-			{#if mode !== 'score'}
-				<div class="card bg-surface-50-950 p-5">
-					{#if values.length}
-						<div class="h-56">
-							<DonutChart
-								name="snapshot_donut"
-								{values}
-								height="h-56"
-								showPercentage
-								showLegend={false}
-							/>
-						</div>
-						<div
-							class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-surface-600-400"
-						>
-							{#each values as v}
-								<span class="flex items-center gap-1.5">
-									<span
-										class="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-										style="background-color: {v.itemStyle.color}"
-									></span>
-									{v.name} ({v.value})
-								</span>
-							{/each}
-						</div>
-					{:else}
-						<p class="text-sm text-surface-500">{m.noData()}</p>
+				<div class="flex flex-wrap items-center gap-3">
+					{#if mode !== 'result' && summary.score != null}
+						<span class="text-surface-600-400">
+							{m.score()}
+							<b class="text-surface-900-100">{summary.score}</b>{summary.max_score
+								? ` / ${summary.max_score}`
+								: ''}
+						</span>
 					{/if}
-				</div>
-			{/if}
-			<div class="card flex flex-col justify-center bg-surface-50-950 p-5">
-				{#if mode !== 'result' && summary.score != null}
-					<div class="text-4xl font-bold text-violet-600">
-						{summary.score}{#if summary.max_score}<span class="text-lg text-surface-400"
-								>/{summary.max_score}</span
-							>{/if}
-					</div>
-					<div class="text-sm text-surface-500">{m.score()}</div>
-				{/if}
-				<div class="mt-2 text-sm text-surface-600-400">
-					{summary.requirement_count ?? 0}
-					{m.requirements()}
-				</div>
-				<div class="mt-4 flex gap-2">
 					<a
 						href={`/trust/snapshot/${data.token}/export?format=csv`}
 						class="btn btn-sm preset-tonal"
@@ -110,28 +103,31 @@
 					</a>
 				</div>
 			</div>
+			{#if mode !== 'score'}
+				<ResultBar {summary} />
+			{/if}
 		</div>
 
-		<div class="card bg-surface-50-950 p-5">
+		<div class="rounded-xl border border-surface-200-800 bg-white p-4 sm:p-6 dark:bg-surface-900">
 			{#if (snap.content ?? []).length}
 				<div class="mb-2 flex justify-end gap-3 text-xs">
 					<button
 						type="button"
 						onclick={() => (collapsed = new Set())}
-						class="text-surface-500 hover:text-primary-500">{m.expandAll()}</button
+						class="text-surface-600-400 hover:underline">{m.expandAll()}</button
 					>
 					<button
 						type="button"
 						onclick={() => (collapsed = new Set(sectionPaths(snap.content)))}
-						class="text-surface-500 hover:text-primary-500">{m.collapseAll()}</button
+						class="text-surface-600-400 hover:underline">{m.collapseAll()}</button
 					>
 				</div>
 				{#each snap.content as root, i}
 					<SnapshotTreeNode node={root} path={String(i)} {mode} {collapsed} onToggle={toggle} />
 				{/each}
 			{:else}
-				<p class="text-sm text-surface-500">{m.noData()}</p>
+				<p class="text-sm text-surface-600-400">{m.noData()}</p>
 			{/if}
 		</div>
-	</div>
-</div>
+	</main>
+</TrustShell>

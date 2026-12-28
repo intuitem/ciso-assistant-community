@@ -3,6 +3,7 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore, type ModalStore } from './stores';
+	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
 	import type { EntityPickerOptions } from '#lib/utils/entityPicker.js';
 
 	// Canonical picker types live in entityPicker.ts; the modal just adds the
@@ -19,8 +20,23 @@
 		scopeFilters = {},
 		activeField,
 		confirmLabel,
+		kinds,
 		onConfirm
 	}: Props = $props();
+
+	// With several kinds, the one being listed: the first until the switch is used.
+	let kindKey = $state<string | undefined>(undefined);
+	const kind = $derived(kinds?.find((k) => k.key === kindKey) ?? kinds?.[0]);
+	// What is listed: the picker's own source, or the current kind over it.
+	const source = $derived({
+		endpoint,
+		labelField,
+		secondaryField,
+		scopeFilters,
+		activeField,
+		icon: undefined,
+		...kind
+	});
 
 	const modalStore: ModalStore = getModalStore();
 	const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -42,8 +58,9 @@
 
 	function buildParams(extra: Record<string, string> = {}) {
 		const p = new URLSearchParams();
-		for (const [k, v] of Object.entries(scopeFilters)) if (v != null && v !== '') p.set(k, v);
-		if (activeField && !includeInactive) p.set(activeField, 'true');
+		for (const [k, v] of Object.entries(source.scopeFilters ?? {}))
+			if (v != null && v !== '') p.set(k, v);
+		if (source.activeField && !includeInactive) p.set(source.activeField, 'true');
 		if (query.trim()) p.set('search', query.trim());
 		for (const [k, v] of Object.entries(extra)) p.set(k, v);
 		return p;
@@ -58,7 +75,7 @@
 		selected.clear();
 		try {
 			const p = buildParams({ limit: String(pageSize), offset: String(offset) });
-			const res = await fetch(`/${endpoint}/autocomplete?${p.toString()}`);
+			const res = await fetch(`/${source.endpoint}/autocomplete?${p.toString()}`);
 			if (seq !== loadSeq) return; // superseded by a newer request
 			if (res.ok) {
 				const data = await res.json();
@@ -91,6 +108,15 @@
 		reloadFromStart();
 	}
 
+	function selectKind(key: string) {
+		if (key === kind?.key) return;
+		kindKey = key;
+		// Rows of the other kind must not stay selectable while the new list loads.
+		rows = [];
+		count = 0;
+		reloadFromStart();
+	}
+
 	function toggle(row: any) {
 		if (selected.has(row.id)) selected.delete(row.id);
 		else selected.set(row.id, row);
@@ -110,7 +136,7 @@
 	}
 
 	function label(o: any): string {
-		return fieldValue(o, labelField) ?? o?.str ?? o?.email ?? o?.id ?? '';
+		return fieldValue(o, source.labelField) ?? o?.str ?? o?.email ?? o?.id ?? '';
 	}
 
 	function initials(o: any): string {
@@ -149,7 +175,7 @@
 		saving = true;
 		saveError = false;
 		try {
-			await onConfirm([...selected.keys()]);
+			await onConfirm([...selected.keys()], kind?.key);
 			// Stay open and reload so the confirmed items drop out of the list
 			// (add-only scope filters) and the user can pick the next page —
 			// large selections are composed page by page, confirm by confirm.
@@ -183,6 +209,15 @@
 		</header>
 
 		<div class="flex items-center gap-2 px-5 pt-4 pb-2">
+			{#if kinds && kinds.length > 1}
+				<SegmentedControl
+					options={kinds.map((k) => ({ value: k.key, label: k.label }))}
+					value={kind?.key}
+					onChange={selectKind}
+					size="sm"
+					ariaLabel={safeTranslate('type')}
+				/>
+			{/if}
 			<div class="relative flex-1">
 				<i
 					class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-surface-400"
@@ -194,7 +229,7 @@
 					oninput={(e) => onSearch(e.currentTarget.value)}
 				/>
 			</div>
-			{#if activeField}
+			{#if source.activeField}
 				<label class="flex items-center gap-2 text-sm text-surface-600-400 whitespace-nowrap">
 					<input
 						type="checkbox"
@@ -208,7 +243,7 @@
 		</div>
 
 		<div class="flex items-center px-5 pb-1 min-h-[28px]">
-			{#if rows.length > 0}
+			{#if rows.length > 0 && !loading}
 				<label class="flex items-center gap-2 text-sm text-surface-600-400 cursor-pointer">
 					<input
 						type="checkbox"
@@ -236,7 +271,7 @@
 				</div>
 			{:else}
 				{#each rows as row}
-					{@const secondary = fieldValue(row, secondaryField)}
+					{@const secondary = fieldValue(row, source.secondaryField)}
 					<button
 						type="button"
 						class="w-full flex items-center gap-3 px-2 py-2 rounded text-left hover:bg-surface-100-900 {selected.has(
@@ -253,14 +288,15 @@
 						></i>
 						<span
 							class="w-8 h-8 rounded-full bg-primary-100-900 text-primary-700-300 flex items-center justify-center text-xs font-medium shrink-0"
-							>{initials(row)}</span
 						>
+							{#if source.icon}<i class={source.icon}></i>{:else}{initials(row)}{/if}
+						</span>
 						<span class="flex-1 min-w-0 flex items-baseline gap-2">
 							<span class="truncate max-w-[45%]">{label(row)}</span>
 							{#if secondary && secondary !== label(row)}
 								<span class="truncate text-surface-600-400">({secondary})</span>
 							{/if}
-							{#if activeField && row[activeField] === false}
+							{#if source.activeField && row[source.activeField] === false}
 								<span
 									class="shrink-0 text-xs px-2 rounded-full bg-surface-200-800 text-surface-600-400"
 									>{safeTranslate('inactive')}</span
@@ -327,7 +363,7 @@
 			<button
 				type="button"
 				class="btn preset-filled-primary-500"
-				disabled={saving || selected.size === 0}
+				disabled={saving || loading || selected.size === 0}
 				onclick={confirm}
 			>
 				{confirmLabel ?? m.save()}{selected.size > 0 ? ` (${selected.size})` : ''}

@@ -12,7 +12,7 @@ description:
   across CISO Assistant reference these controls to drive applied-control suggestions.
   URN namespace preserved from the legacy `doc-pol` library."
 copyright: "\xA9 intuitem - 2026"
-version: 10
+version: 11
 publication_date: 2026-11-20
 provider: intuitem
 packager: intuitem
@@ -37,6 +37,16 @@ translations:
     description:
       "Documentaci\xF3n, pol\xEDticas, procedimientos, formaci\xF3n y controles\
       \ t\xE9cnicos habituales recomendados por Intuitem"
+  hu:
+    name: CISO Assistant kulcsfontosságú referenciakontrollok
+    description:
+      "Kulcsfontosságú referenciakontrollok válogatott gyűjteménye az\
+      \ intuitem gondozásában: szabályzatok, eljárások, dokumentumok, képzések, valamint\
+      \ technikai és fizikai képességek. Lefedi az irányítás, a hozzáférés, az adatok\
+      \ védelme, a reziliencia, az adatvédelem, az MI, a felhő és a fizikai biztonság\
+      \ területét. A CISO Assistant keretrendszerei ezekre a kontrollokra hivatkoznak,\
+      \ és ezek alapján javasolnak alkalmazott kontrollokat. Az URN-névtér a korábbi\
+      \ `doc-pol` könyvtárból maradt meg."
 objects:
   reference_controls:
     - urn: urn:intuitem:risk:function:doc-pol:doc.overview
@@ -79,6 +89,11 @@ objects:
             "Objetivos de la organizaci\xF3n\nOrganigrama\nObjetivos del\
             \ SGSI\nResponsabilidades del CISO\nRevisi\xF3n del SGSI por la direcci\xF3\
             n"
+        hu:
+          name: Szervezeti áttekintés
+          description:
+            "A szervezet célkitűzései\nSzervezeti ábra\nAz IBIR célkitűzései\n\
+            A CISO felelősségi körei\nAz IBIR vezetőségi átvizsgálása"
       typical_evidence:
         - Signed document, approved and dated
         - Ownership / accountability records
@@ -112,6 +127,10 @@ objects:
         es:
           name: "Documento de contexto de la organizaci\xF3n"
           description: "Partes interesadas\nAutoridades\nGrupos de inter\xE9s especial"
+        hu:
+          name: A szervezet környezete
+          description:
+            "Érdekelt felek\nHatóságok\nSzakmai érdekcsoportok"
       typical_evidence:
         - Signed document, approved and dated
         - Stakeholder map with needs and expectations
@@ -165,6 +184,13 @@ objects:
             \ negocio\nVista de la arquitectura de datos\nVista de la arquitectura de\
             \ aplicaciones\nVista de la arquitectura tecnol\xF3gica\nVista de la red\n\
             Declaraci\xF3n de alcance"
+        hu:
+          name: Az IBIR hatóköre
+          description:
+            "Termékek és szolgáltatások\nTanúsítást igénylő termékek\
+            \ és szolgáltatások\nTelephelyek\nSzervezeti nézet\nAz üzleti architektúra\
+            \ nézete\nAz adatarchitektúra nézete\nAz alkalmazásarchitektúra nézete\n\
+            A technológiai architektúra nézete\nHálózati nézet\nA hatókör meghatározása"
       typical_evidence:
         - Signed document, approved and dated
         - ISMS scope statement linked to certificates
@@ -213,6 +239,12 @@ objects:
             Contratos laborales
 
             Acuerdos de confidencialidad"
+        hu:
+          name: Jogi követelmények nyilvántartása
+          description:
+            "Jogi követelmények\nTörvényi követelmények\nSzabályozói\
+            \ követelmények\nSzerződéses követelmények\nSzellemi tulajdonjogok\nMunkaszerződések\n\
+            Titoktartási megállapodások (NDA)"
       typical_evidence:
         - Register export with current entries
         - Applicability analysis per requirement
@@ -233,6 +265,12 @@ objects:
           name: "Dokument zur Geltungsbereichserkl\xE4rung (SoA)"
         es:
           name: "Documento de declaraci\xF3n de aplicabilidad"
+        hu:
+          name: Alkalmazhatósági nyilatkozat
+          description:
+            "Az alkalmazandó keretrendszer összes kontrollját felsoroló\
+            \ dokumentum, kontrollonként a bevonásról vagy kizárásról szóló döntéssel,\
+            \ annak indoklásával és a megvalósítás állapotával."
       typical_evidence:
         - Signed document, approved and dated
         - Per-control inclusion/exclusion with justification
@@ -256,6 +294,11 @@ objects:
           name: "Verantwortlichkeitsmatrix f\xFCr Kontrollen"
         es:
           name: Matriz de responsabilidad de los controles
+        hu:
+          name: Kontrollfelelősségi mátrix
+          description:
+            "Mátrix, amely minden biztonsági kontrollhoz felelőst rendel,\
+            \ és bemutatja a megvalósítás aktuális állapotát."
       typical_evidence:
         - Register export with current entries
         - Ownership / accountability records
@@ -311,6 +354,12 @@ objects:
             Soporte\nOperaci\xF3n\nEvaluaci\xF3n del desempe\xF1o\nMejora\nControles\
             \ organizativos\nControles de las personas\nControles f\xEDsicos\nControles\
             \ tecnol\xF3gicos"
+        hu:
+          name: Auditterv
+          description:
+            "A szervezet környezete\nVezetés\nTervezés\nTámogatás\nMűködtetés\n\
+            Teljesítményértékelés\nFejlesztés\nSzervezeti kontrollok\nSzemélyi kontrollok\n\
+            Fizikai kontrollok\nTechnológiai kontrollok"
       typical_evidence:
         - Signed document, approved and dated
         - Multi-year audit programme
@@ -331,6 +380,12 @@ objects:
           name: Kompetenzmatrix
         es:
           name: Matriz de competencias
+        hu:
+          name: Kompetenciamátrix
+          description:
+            "Mátrix, amely szerepkörönként leírja a szükséges készségeket\
+            \ és képesítéseket, valamint azok jelenlegi lefedettségét a munkatársak\
+            \ körében."
       typical_evidence:
         - Register export with current entries
         - Gap analysis vs role requirements
@@ -354,6 +409,9 @@ objects:
         es:
           name: Matriz de responsabilidades
           description: RACI para el SGSI
+        hu:
+          name: Felelősségi mátrix
+          description: Az IBIR RACI-mátrixa
       annotation: "cis-v8: 17.5"
       typical_evidence:
         - Register export with current entries
@@ -377,6 +435,11 @@ objects:
           name: Kommunikationsplan-Dokument
         es:
           name: "Documento del plan de comunicaci\xF3n"
+        hu:
+          name: Kommunikációs terv
+          description:
+            "Az információbiztonsággal kapcsolatos belső és külső kommunikációt\
+            \ leíró terv: célközönségek, csatornák, gyakoriság és felelősök."
       typical_evidence:
         - Signed document, approved and dated
         - Stakeholder matrix and channels
@@ -426,6 +489,12 @@ objects:
             "Propietario del riesgo\nImpacto\nProbabilidad\nNivel de riesgo\n\
             Evaluaci\xF3n\nPrioridad\nOpci\xF3n de tratamiento\nMitigaciones \u2013\
             \ medidas de seguridad recomendadas"
+        hu:
+          name: Kockázati nyilvántartás
+          description:
+            "Kockázatgazda\nHatás\nValószínűség\nKockázati szint\nKiértékelés\n\
+            Prioritás\nKezelési mód\nKockázatcsökkentő intézkedések – javasolt biztonsági\
+            \ intézkedések"
       typical_evidence:
         - Register export with current entries
         - Per-risk owner, treatment, status
@@ -446,6 +515,11 @@ objects:
           name: "Register f\xFCr Sicherheitsziele"
         es:
           name: Registro de objetivos de seguridad
+        hu:
+          name: Biztonsági célkitűzések nyilvántartása
+          description:
+            "Az információbiztonsági célkitűzések nyilvántartása mérhető\
+            \ célértékekkel, KPI-kkal, felelősökkel és a felülvizsgálat gyakoriságával."
       typical_evidence:
         - Register export with current entries
         - KPIs and measurement frequency
@@ -487,6 +561,12 @@ objects:
             "Revisi\xF3n de riesgos\nRevisi\xF3n de los objetivos de seguridad\n\
             Revisi\xF3n de los incidentes de seguridad\nRevisi\xF3n de la gesti\xF3\
             n de vulnerabilidades\nRevisi\xF3n de las no conformidades"
+        hu:
+          name: Vezetőségi átvizsgálási terv
+          description:
+            "A kockázatok átvizsgálása\nA biztonsági célkitűzések átvizsgálása\n\
+            A biztonsági incidensek átvizsgálása\nA sérülékenységkezelés átvizsgálása\n\
+            A nemmegfelelőségek átvizsgálása"
       typical_evidence:
         - Signed document, approved and dated
         - Minutes of management reviews
@@ -509,6 +589,11 @@ objects:
           name: Schulungs- und Bewusstseinsregister
         es:
           name: "Registro de formaci\xF3n y concienciaci\xF3n"
+        hu:
+          name: Képzési és tudatosítási nyilvántartás
+          description:
+            "A megtartott tudatosító és képzési tevékenységek nyilvántartása\
+            \ a célközönséggel, az időponttal, a tartalommal és a részvételi adatokkal."
       typical_evidence:
         - Register export with current entries
         - Completion records
@@ -545,6 +630,11 @@ objects:
           description:
             "Normas para la edici\xF3n y el mantenimiento\nControl de versiones\n\
             Registro\nMejora continua"
+        hu:
+          name: Dokumentumnyilvántartás
+          description:
+            "A szerkesztés és a karbantartás szabályai\nVerziókezelés\n\
+            Nyilvántartás\nFolyamatos fejlesztés"
       typical_evidence:
         - Register export with current entries
         - Version control and approval status
@@ -565,6 +655,11 @@ objects:
           name: "Register f\xFCr operative Verfahren"
         es:
           name: Registro de procedimientos operativos
+        hu:
+          name: Üzemeltetési eljárások nyilvántartása
+          description:
+            "Az üzemeltetési biztonsági eljárások nyilvántartása a felelőseikkel,\
+            \ a verziójukkal és az általuk megvalósított szabályzatokkal."
       typical_evidence:
         - Register export with current entries
         - Linkage to underlying policies
@@ -597,6 +692,11 @@ objects:
           description:
             "Lista de no conformidades (incidentes, problemas, \u2026)\n\
             Acci\xF3n correctiva adoptada"
+        hu:
+          name: Nemmegfelelőségek nyilvántartása
+          description:
+            "A nemmegfelelőségek listája (incidens, problémák, …)\nA\
+            \ megtett korrekciós intézkedések"
       typical_evidence:
         - Register export with current entries
         - Corrective actions with owner and due date
@@ -617,6 +717,11 @@ objects:
           name: Verfahrensregelwerk
         es:
           name: Documento de normas de funcionamiento
+        hu:
+          name: Házirend
+          description:
+            "Belső szabályok, amelyek a munkatársak és a harmadik felek\
+            \ információbiztonsággal kapcsolatos magatartását szabályozzák."
       typical_evidence:
         - Signed document, approved and dated
         - Employee acknowledgement records
@@ -642,6 +747,11 @@ objects:
           name: Asset-Register
         es:
           name: Registro de activos
+        hu:
+          name: Eszköznyilvántartás
+          description:
+            "Az információs eszközök (hardver, szoftver, adatok, szolgáltatások)\
+            \ leltára a felelőssel, a kritikussággal és a besorolással."
       typical_evidence:
         - Register export with current entries
         - Per-asset owner and criticality
@@ -665,6 +775,9 @@ objects:
         es:
           name: Registro de proveedores
           description: "Gesti\xF3n de riesgos"
+        hu:
+          name: Beszállítói nyilvántartás
+          description: Kockázatkezelés
       annotation: "cis-v8: 15.1, 15.3"
       typical_evidence:
         - Register export with current entries
@@ -764,6 +877,24 @@ objects:
             \ ISO 27001) y mantener registros preparados para auditor\xEDa.\nMejora\
             \ continua: Actualizar en funci\xF3n de la retroalimentaci\xF3n y de las\
             \ amenazas emergentes."
+        hu:
+          name: Információbiztonsági tudatosítási és képzési terv
+          description:
+            "Cél: az összes munkavállaló tudatosságának növelése és az\
+            \ érintett munkatársak célzott képzése a biztonságos magatartás előmozdítása,\
+            \ a megfelelés biztosítása és a kockázatok csökkentése érdekében.\nHatály:\
+            \ tudatosítás minden munkavállaló és szerződéses partner számára; célzott\
+            \ képzés egyes csapatoknak (pl. informatika, biztonság, hozzáférés-kezelők).\n\
+            Szerepkörök és felelősségek: a felelősségek kijelölése az informatikai\
+            \ csapat, a HR-csapat és a biztonsági csapat számára.\nKépzési követelmények:\
+            \ a kötelező témák (pl. hozzáférés-kezelés, biztonságos konfiguráció)\
+            \ és a gyakoriság (pl. évente, belépéskor) meghatározása.\nOktatási formák:\
+            \ tudatosítás e-learninggel és kampányokkal; képzés gyakorlati műhelyfoglalkozásokkal\
+            \ és szimulációkkal.\nÉrtékelés: a részvételi arányok, a kvízeredmények\
+            \ és az adathalásztesztek eredményeinek nyomon követése.\nMegfelelőség:\
+            \ igazodás a szabályozásokhoz (pl. GDPR, ISO 27001) és auditra kész nyilvántartások\
+            \ vezetése.\nFolyamatos fejlesztés: frissítés a visszajelzések és az újonnan\
+            \ megjelenő fenyegetések alapján."
       typical_evidence:
         - Signed document, approved and dated
         - Delivery schedule per audience
@@ -807,6 +938,15 @@ objects:
             \ servicios o sistemas. Demuestra su compromiso con el mantenimiento de\
             \ un entorno seguro y proporciona evidencias de cumplimiento y de las pr\xE1\
             cticas de seguridad."
+        hu:
+          name: Biztonsági garanciaterv (Security Assurance Plan)
+          description:
+            "A beszállítók által átadott dokumentum, amely bemutatja\
+            \ a biztonsági intézkedéseket, a szabványoknak (pl. ISO 27001) való megfelelést\
+            \ és azokat a tesztelési eljárásokat, amelyek termékeik, szolgáltatásaik\
+            \ vagy rendszereik biztonságát szolgálják. Igazolja, hogy elkötelezettek\
+            \ a biztonságos környezet fenntartása mellett, és bizonyítékot ad megfelelésükről\
+            \ és biztonsági gyakorlatukról."
       typical_evidence:
         - Signed document, approved and dated
         - Requirements-to-measures mapping
@@ -839,6 +979,12 @@ objects:
             "Representaci\xF3n visual de los componentes del sistema de informaci\xF3\
             n de una organizaci\xF3n y de sus interacciones para mejorar su gesti\xF3\
             n y seguridad."
+        hu:
+          name: Az információs rendszer térképe
+          description:
+            "A szervezet információs rendszerét alkotó összetevők és\
+            \ kapcsolataik vizuális ábrázolása, amely a rendszer kezelését és biztonságát\
+            \ segíti."
       typical_evidence:
         - Signed document, approved and dated
         - System diagrams and data flows
@@ -861,6 +1007,11 @@ objects:
           name: "Register f\xFCr privilegierte Zugangskonten"
         es:
           name: Registro de cuentas de acceso privilegiado
+        hu:
+          name: Privilegizált hozzáférési fiókok nyilvántartása
+          description:
+            "A privilegizált fiókok (felhasználói és szolgáltatásfiókok)\
+            \ nyilvántartása a hatókörükkel, a felelősükkel és a felügyeletük állapotával."
       typical_evidence:
         - Register export with current entries
         - Ownership / accountability records
@@ -886,6 +1037,11 @@ objects:
           name: "Register f\xFCr Sicherheitsvorf\xE4lle"
         es:
           name: Registro de incidentes de seguridad
+        hu:
+          name: Biztonsági incidensek nyilvántartása
+          description:
+            "A biztonsági incidensek nyilvántartása a besorolással, az\
+            \ idővonallal, a hatással, a reagálási intézkedésekkel és a levont tanulságokkal."
       typical_evidence:
         - Register export with current entries
         - Classification / severity per incident
@@ -923,6 +1079,12 @@ objects:
             "Documento que mapea los flujos de datos autorizados entre sistemas,\
             \ aplicaciones o zonas de red para garantizar una comunicaci\xF3n segura\
             \ y conforme a los requisitos."
+        hu:
+          name: Adatfolyammátrix
+          description:
+            "Dokumentum, amely a rendszerek, alkalmazások vagy hálózati\
+            \ zónák közötti engedélyezett adatfolyamokat rögzíti a biztonságos és\
+            \ szabályszerű kommunikáció érdekében."
       typical_evidence:
         - Signed document, approved and dated
         - Source-destination-protocol-purpose entries
@@ -946,6 +1108,12 @@ objects:
           name: "Grunds\xE4tze der Sicherheitsarchitektur"
         es:
           name: Principios de arquitectura de seguridad
+        hu:
+          name: A biztonsági architektúra elvei
+          description:
+            "Referenciadokumentum, amely a biztonsági architektúra tervezési\
+            \ döntéseket irányító elveit írja le (mélységi védelem, a legkisebb jogosultság\
+            \ elve, zéró bizalom (zero trust) stb.)."
       typical_evidence:
         - Signed document, approved and dated
         - Design review checkpoints
@@ -993,6 +1161,14 @@ objects:
             \ los usuarios autorizados tengan acceso a los sistemas y datos cr\xEDticos,\
             \ mediante medidas como la monitorizaci\xF3n, la auditor\xEDa y el acceso\
             \ con tiempo limitado para minimizar los riesgos."
+        hu:
+          name: Privilegizált hozzáférések kezelésére vonatkozó eljárás
+          description:
+            "Dokumentum, amely a privilegizált fiókok kezelésének és\
+            \ védelmének folyamatait és kontrolljait írja le, hogy a kritikus rendszerekhez\
+            \ és adatokhoz csak jogosult felhasználók férjenek hozzá, olyan kockázatcsökkentő\
+            \ intézkedésekkel, mint a felügyelet, az auditálás és az időben korlátozott\
+            \ hozzáférés."
       typical_evidence:
         - Procedure document
         - PAM tool session logs
@@ -1037,6 +1213,15 @@ objects:
             \ de los sistemas o el cumplimiento de normas. Garantiza que solo los usuarios\
             \ y sistemas autorizados mantengan el acceso o la certificaci\xF3n, y ayuda\
             \ a identificar y revocar permisos obsoletos o innecesarios."
+        hu:
+          name: Fiókok újratanúsítására vonatkozó eljárás
+          description:
+            "Dokumentum, amely meghatározza a felhasználói hozzáférési\
+            \ jogosultságok, a rendszertanúsítások vagy a szabványoknak való megfelelés\
+            \ rendszeres felülvizsgálatának és megerősítésének folyamatát. Biztosítja,\
+            \ hogy csak a jogosult felhasználók és rendszerek őrizzék meg hozzáférésüket\
+            \ vagy tanúsításukat, és segít az elavult vagy szükségtelen jogosultságok\
+            \ azonosításában és visszavonásában."
       typical_evidence:
         - Procedure document
         - Recertification campaign records
@@ -1089,6 +1274,15 @@ objects:
             \ y de seguridad. Incluye los procedimientos de selecci\xF3n, incorporaci\xF3\
             n, cambios de puesto, formaci\xF3n y finalizaci\xF3n de la relaci\xF3n laboral\
             \ para proteger la informaci\xF3n y los activos de la organizaci\xF3n."
+        hu:
+          name: HR-biztonsági eljárás
+          description:
+            "Dokumentum, amely a szervezeten belüli emberierőforrás-gazdálkodáshoz\
+            \ kapcsolódó folyamatokat és kontrollokat írja le, biztosítva a jogi és\
+            \ szabályozói előírásoknak, valamint a biztonsági szabványoknak való megfelelést.\
+            \ Kiterjed a toborzásra, a belépésre, a munkakörváltozásra, a képzésre\
+            \ és a kilépésre vonatkozó eljárásokra, hogy védje a szervezet információit\
+            \ és eszközeit."
       typical_evidence:
         - Procedure document
         - Onboarding / offboarding records
@@ -1153,6 +1347,17 @@ objects:
             \ registro y el acompa\xF1amiento de visitantes en \xE1reas seguras.\nRespuesta\
             \ ante incidentes: Pasos para abordar brechas de seguridad f\xEDsica o situaciones\
             \ de emergencia."
+        hu:
+          name: Fizikai biztonsági eljárás
+          description:
+            "Hozzáférés-felügyelet: a biztonsági területekhez való fizikai\
+            \ hozzáférés engedélyezésének, visszavonásának és felügyeletének eljárásai.\n\
+            Eszközvédelem: irányelvek a kritikus eszközök (pl. kiszolgálók, tárolóeszközök)\
+            \ védelmére.\nMegfigyelés: kamerák, riasztók és megfigyelőrendszerek alkalmazása\
+            \ a behatolások észlelésére és megelőzésére.\nLátogatókezelés: a látogatók\
+            \ nyilvántartásba vételére és kísérésére vonatkozó szabályok a biztonsági\
+            \ területeken.\nIncidenskezelés: a fizikai biztonsági incidensek és a\
+            \ vészhelyzetek kezelésének lépései."
       typical_evidence:
         - Procedure document
         - Execution / activity records
@@ -1195,6 +1400,14 @@ objects:
             ticas de usuario en un entorno Windows. Garantiza la aplicaci\xF3n coherente\
             \ de las pol\xEDticas organizativas para unas operaciones de TI seguras\
             \ y conformes."
+        hu:
+          name: Csoportházirend-objektumokra (GPO) vonatkozó eljárás
+          description:
+            "Meghatározza, hogyan kell létrehozni, konfigurálni és kezelni\
+            \ a csoportházirend-objektumokat (GPO) a biztonsági beállítások, a rendszerkonfigurációk\
+            \ és a felhasználói házirendek érvényesítéséhez a Windows-környezetben.\
+            \ Biztosítja a szervezeti szabályzatok egységes megvalósítását a biztonságos\
+            \ és szabályszerű informatikai üzemeltetés érdekében."
       typical_evidence:
         - Procedure document
         - Applied GPO / MDM baselines
@@ -1240,6 +1453,12 @@ objects:
             Planificaci\xF3n de las actualizaciones\nPruebas y validaci\xF3n\nProceso\
             \ de despliegue\nSupervisi\xF3n y verificaci\xF3n\nDocumentaci\xF3n y elaboraci\xF3\
             n de informes"
+        hu:
+          name: Frissítéskezelési eljárás
+          description:
+            "Szerepkörök és felelősségek\nA frissítések besorolása\n\
+            A frissítések tervezése\nTesztelés és validálás\nTelepítési folyamat\n\
+            Figyelemmel kísérés és ellenőrzés\nDokumentálás és jelentéskészítés"
       typical_evidence:
         - Procedure document
         - Patch deployment reports
@@ -1273,6 +1492,9 @@ objects:
           description:
             "Implementaci\xF3n pr\xE1ctica de la pol\xEDtica de gesti\xF3\
             n de incidentes"
+        hu:
+          name: Incidenskezelési eljárás
+          description: Az incidenskezelési szabályzat gyakorlati megvalósítása
       typical_evidence:
         - Procedure document
         - Execution / activity records
@@ -1332,6 +1554,14 @@ objects:
             \ para su eliminaci\xF3n\nM\xE9todos de eliminaci\xF3n segura\nSaneado de\
             \ datos\nSaneado antes de la reasignaci\xF3n o reutilizaci\xF3n\nCumplimiento de los requisitos legales y reglamentarios\nDocumentaci\xF3\
             n y mantenimiento de registros\nVerificaci\xF3n y auditor\xEDa"
+        hu:
+          name: Biztonságos selejtezési eljárás
+          description:
+            "Szerepkörök és felelősségek\nA selejtezendő eszközök azonosítása\n\
+            Biztonságos selejtezési módszerek\nAz adatok biztonságos törlése\nBiztonságos\
+            \ törlés újbóli kiosztás vagy újrafelhasználás előtt\nA jogi és szabályozói\
+            \ követelményeknek való megfelelés\nDokumentálás és nyilvántartásvezetés\n\
+            Ellenőrzés és audit"
       typical_evidence:
         - Procedure document
         - Destruction / sanitization certificates
@@ -1372,6 +1602,13 @@ objects:
             \ servidores NTP).\nConfiguraci\xF3n: Definici\xF3n de intervalos de sincronizaci\xF3\
             n y mecanismos de respaldo.\nSupervisi\xF3n: Verificaci\xF3n peri\xF3dica\
             \ del estado de la sincronizaci\xF3n horaria."
+        hu:
+          name: Időszinkronizálási eljárás
+          description:
+            "Időforrás: megbízható külső források (pl. NTP-kiszolgálók)\
+            \ használata.\nKonfiguráció: a szinkronizálási időközök és a tartalékmegoldások\
+            \ meghatározása.\nFelügyelet: az időszinkronizálás állapotának rendszeres\
+            \ ellenőrzése."
       typical_evidence:
         - Procedure document
         - Time-drift monitoring records
@@ -1422,6 +1659,13 @@ objects:
             \ antispam\nCifrado y comunicaciones seguras\nControl de accesos y monitorizaci\xF3\
             n\nCopia de seguridad y recuperaci\xF3n\nConcienciaci\xF3n y formaci\xF3\
             n de los usuarios"
+        hu:
+          name: E-mail-rendszerek biztonságos konfigurálására vonatkozó eljárás
+          description:
+            "Az e-mail-kiszolgáló konfigurálása\nDomainalapú e-mail-védelem\n\
+            Kártékony kód és levélszemét elleni kontrollok\nTitkosítás és biztonságos\
+            \ kommunikáció\nHozzáférés-felügyelet és figyelemmel kísérés\nBiztonsági\
+            \ mentés és helyreállítás\nA felhasználók tudatosítása és képzése"
       typical_evidence:
         - Procedure document
         - Email gateway policy exports
@@ -1459,6 +1703,12 @@ objects:
             "Recogida y categorizaci\xF3n de registros\nPol\xEDticas de almacenamiento\
             \ seguro y conservaci\xF3n\nAn\xE1lisis para la detecci\xF3n de anomal\xED\
             as y la respuesta a incidentes"
+        hu:
+          name: Naplózási eljárás
+          description:
+            "A naplók gyűjtése és kategorizálása\nBiztonságos tárolás\
+            \ és megőrzési szabályok\nElemzés az anomáliák észlelése és az incidenskezelés\
+            \ céljából"
       typical_evidence:
         - Procedure document
         - Log source coverage report
@@ -1505,6 +1755,12 @@ objects:
             "Objetivos de seguridad de la informaci\xF3n\nCompromiso\nRevisi\xF3\
             n por la direcci\xF3n\nPol\xEDticas aplicables\nGesti\xF3n de las no conformidades\n\
             Mejora continua"
+        hu:
+          name: Fő szabályzat
+          description:
+            "Információbiztonsági célkitűzések\nElkötelezettség\nVezetőségi\
+            \ átvizsgálás\nAlkalmazandó szabályzatok\nA nemmegfelelőségek kezelése\n\
+            Folyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Board / management approval record
@@ -1548,6 +1804,11 @@ objects:
           description:
             "Implicaciones del incumplimiento\nNotificaci\xF3n de eventos\
             \ de seguridad\nMejora continua"
+        hu:
+          name: Információbiztonsági tudatosítási és képzési szabályzat
+          description:
+            "A szabályok be nem tartásának következményei\nA biztonsági\
+            \ események jelentése\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Board / management approval record
@@ -1591,6 +1852,11 @@ objects:
           description:
             "Puestos de trabajo\nDispositivos m\xF3viles\nTeletrabajo\nGesti\xF3\
             n de contrase\xF1as\nDevoluci\xF3n de activos\nMejora continua"
+        hu:
+          name: Munkaállomásokra és távmunkára vonatkozó szabályzat
+          description:
+            "Munkaállomások\nMobileszközök\nTávmunka\nJelszókezelés\n\
+            Az eszközök visszaszolgáltatása\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Board / management approval record
@@ -1620,6 +1886,10 @@ objects:
         es:
           name: "Pol\xEDtica criptogr\xE1fica"
           description: "Gesti\xF3n de claves\nCifrado\nMejora continua"
+        hu:
+          name: Kriptográfiai szabályzat
+          description:
+            "Kulcskezelés\nTitkosítás\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Approved algorithms / protocols list
@@ -1691,6 +1961,13 @@ objects:
             n\nProtecci\xF3n y tratamiento de los datos personales\nMesa limpia\nPantalla\
             \ limpia\nProtecci\xF3n de los registros\nNormas de conservaci\xF3n\nUso\
             \ de informaci\xF3n de prueba\nMejora continua"
+        hu:
+          name: Információbesorolási és -kezelési szabályzat
+          description:
+            "Besorolás\nAz információk védelme és kezelése\nA személyes\
+            \ adatok (PII) védelme és kezelése\nTiszta asztal\nTiszta képernyő\nA\
+            \ nyilvántartások védelme\nMegőrzési szabályok\nA tesztinformációk használata\n\
+            Folyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Data classification scheme
@@ -1721,6 +1998,12 @@ objects:
           description: "Programa de auditor\xEDa: alcance, frecuencia, independencia de\
             \ los auditores y tipos de auditor\xEDa (configuraci\xF3n, arquitectura, revisi\xF3\
             n de c\xF3digo, prueba de intrusi\xF3n)\nProtecci\xF3n de la informaci\xF3n de auditor\xEDa"
+        hu:
+          name: Belső és külső auditokra vonatkozó szabályzat
+          description:
+            "Auditprogram: hatókör, gyakoriság, az auditorok függetlensége\
+            \ és az audittípusok (konfiguráció, architektúra, kódellenőrzés, behatolásteszt)\n\
+            Az auditinformációk védelme"
       typical_evidence:
         - Signed policy document
         - Audit programme linkage
@@ -1741,6 +2024,12 @@ objects:
           name: "Notfall- und Gesch\xE4ftskontinuit\xE4tsrichtlinie"
         es:
           name: "Pol\xEDtica de continuidad de negocio"
+        hu:
+          name: Üzletmenet-folytonossági szabályzat
+          description:
+            "Szabályzat, amely meghatározza az üzletmenet-folytonosság\
+            \ céljait, irányítását és hatókörét, valamint kapcsolatát a katasztrófa-helyreállítási\
+            \ tervezéssel."
       annotation: "cis-v8: 11.5"
       typical_evidence:
         - Signed policy document
@@ -1766,6 +2055,12 @@ objects:
           name: Richtlinie zur Funktionstrennung
         es:
           name: "Pol\xEDtica de segregaci\xF3n de funciones"
+        hu:
+          name: Felelősségek szétválasztására vonatkozó szabályzat
+          description:
+            "Szabályzat, amely az érzékeny tevékenységeknél érvényesíti\
+            \ a felelősségek szétválasztását a csalások, a hibák és az érdekütközések\
+            \ visszaszorítására."
       typical_evidence:
         - Signed policy document
         - SoD conflict matrix
@@ -1831,6 +2126,13 @@ objects:
             \ de acceso\nAprovisionamiento\nBajas de usuarios\nAcceso remoto\nGesti\xF3\
             n de accesos privilegiados\nAcceso de terceros\nSupervisi\xF3n y elaboraci\xF3\
             n de informes\nMejora continua"
+        hu:
+          name: Hozzáférés-felügyeleti szabályzat
+          description:
+            "Azonosítás\nHitelesítés\nJelszókezelés\nRBAC\nA hozzáférési\
+            \ jogosultságok felülvizsgálata\nHozzáférések kiosztása\nKilépő munkatársak\n\
+            Távoli hozzáférés\nA privilegizált hozzáférések kezelése\nHarmadik felek\
+            \ hozzáférése\nFelügyelet és jelentéskészítés\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Linked RBAC / IAM standards
@@ -1859,6 +2161,10 @@ objects:
           description: "Antivirus
 
             EDR"
+        hu:
+          name: Kártékony kód elleni védelmi szabályzat
+          description:
+            "Vírusvédelem\nEDR"
       annotation: "cis-v8: 10.1, 10.2, 10.3, 10.4, 10.6, 10.7"
       typical_evidence:
         - Signed policy document
@@ -1929,6 +2235,15 @@ objects:
             \ (mitigaci\xF3n, aceptaci\xF3n, transferencia)\nEvaluaci\xF3n del riesgo\n\
             Uso de los controles de la ISO/IEC 27002\nGesti\xF3n de los derechos de\
             \ acceso\nMejora continua"
+        hu:
+          name: Kockázatkezelési szabályzat
+          description:
+            "A kockázatkezelés meghatározása\nKockázatvállalási hajlandóság\n\
+            Kockázatelfogadási kritériumok\nA kockázatértékelés kritériumai\nA kockázatok\
+            \ azonosítása\nKockázatértékelés\nCIAP-megközelítés\nJelentéstétel a kockázatokról\n\
+            A kockázatok felülvizsgálata\nA kockázatok kezelése (csökkentés, elfogadás,\
+            \ áthárítás)\nA kockázatok kiértékelése\nAz ISO27002 kontrolljainak használata\n\
+            A hozzáférési jogosultságok kezelése\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Risk appetite linkage
@@ -1948,6 +2263,11 @@ objects:
           name: Asset-Management-Richtlinie
         es:
           name: "Pol\xEDtica de gesti\xF3n de activos"
+        hu:
+          name: Eszközkezelési szabályzat
+          description:
+            "Szabályzat, amely az információs eszközök leltárát, besorolását,\
+            \ felelőseit és életciklusát szabályozza."
       annotation: "cis-v8: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 3.1"
       typical_evidence:
         - Signed policy document
@@ -1971,6 +2291,12 @@ objects:
           name: Richtlinie zur Sicherung von Backups und Wiederherstellung
         es:
           name: "Pol\xEDtica de copia de seguridad y restauraci\xF3n"
+        hu:
+          name: Biztonsági mentési és visszaállítási szabályzat
+          description:
+            "Szabályzat, amely meghatározza a biztonsági mentések hatókörére,\
+            \ gyakoriságára, megőrzésére és védelmére, valamint a visszaállítás tesztelésére\
+            \ vonatkozó követelményeket."
       annotation: "A.8.13
 
         cis-v8: 11.1, 11.2, 11.3, 11.4, 11.5"
@@ -1999,6 +2325,12 @@ objects:
           name: "Sicherheitsrichtlinie f\xFCr Lieferanten und Dritte"
         es:
           name: "Pol\xEDtica de seguridad de proveedores externos"
+        hu:
+          name: Harmadik félnek minősülő beszállítókra vonatkozó biztonsági szabályzat
+          description:
+            "Szabályzat, amely a beszállítókkal és a szolgáltatókkal\
+            \ szemben támasztott biztonsági követelményeket határozza meg a kapcsolat\
+            \ teljes életciklusára."
       typical_evidence:
         - Signed policy document
         - Contract clause library
@@ -2025,6 +2357,9 @@ objects:
         es:
           name: "Pol\xEDtica de registro y monitorizaci\xF3n"
           description: Registro de eventos
+        hu:
+          name: Naplózási és felügyeleti szabályzat
+          description: Naplózás
       typical_evidence:
         - Signed policy document
         - Log source inventory
@@ -2048,6 +2383,12 @@ objects:
           name: Richtlinie zum Informationsaustausch
         es:
           name: "Pol\xEDtica de transferencia de la informaci\xF3n"
+        hu:
+          name: Információtovábbítási szabályzat
+          description:
+            "Szabályzat, amely a szervezeten belül és kívülre továbbított\
+            \ információk biztonságos kezelését határozza meg, csatornától és adathordozótól\
+            \ függetlenül."
       typical_evidence:
         - Signed policy document
         - Approved transfer channels
@@ -2071,6 +2412,13 @@ objects:
           name: "Richtlinie f\xFCr sichere Software- und Systementwicklung"
         es:
           name: "Pol\xEDtica de desarrollo seguro"
+        hu:
+          name: Biztonságos fejlesztési szabályzat
+          description:
+            "Szabályzat, amely a biztonságos fejlesztési gyakorlatokat,\
+            \ a biztonság beépítését a szoftverfejlesztési életciklusba (SDLC), valamint\
+            \ a saját fejlesztésű és a harmadik féltől származó szoftverekre vonatkozó\
+            \ követelményeket szabályozza."
       annotation:
         "cis-v8: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10,
         16.11, 16.12, 16.13, 16.14"
@@ -2120,6 +2468,13 @@ objects:
             "Per\xEDmetro de seguridad f\xEDsica\n\xC1reas seguras\nControl\
             \ de acceso de empleados\nControl de acceso de visitantes\nGesti\xF3n de\
             \ entregas\nSeguridad del cableado\nMejora continua"
+        hu:
+          name: Fizikai biztonsági szabályzat
+          description:
+            "Fizikai biztonsági határzóna\nBiztonsági területek\nA munkavállalók\
+            \ fizikai hozzáférésének felügyelete\nA látogatók fizikai hozzáférésének\
+            \ felügyelete\nA beszállítások kezelése\nA kábelezés biztonsága\nFolyamatos\
+            \ fejlesztés"
       typical_evidence:
         - Signed policy document
         - Linked facility-security standards
@@ -2140,6 +2495,13 @@ objects:
           name: Richtlinie zum Management der Netzwerksicherheit
         es:
           name: "Pol\xEDtica de gesti\xF3n de la seguridad de red"
+        hu:
+          name: Hálózatbiztonság kezelésére vonatkozó szabályzat
+          description:
+            "Szabályzat, amely meghatározza a hálózati architektúrára,\
+            \ a szegmentálásra, a forgalomszűrésre, a távoli hozzáférésre és a felügyeletre\
+            \ vonatkozó biztonsági elveket, beleértve a szűrési szabályok időszakos\
+            \ felülvizsgálatát."
       annotation: "cis-v8: 3.12, 4.2, 4.4, 12.1, 12.2, 12.3, 12.4, 12.6, 13.4"
       typical_evidence:
         - Signed policy document
@@ -2190,6 +2552,14 @@ objects:
             \ Actividades permitidas y prohibidas, obligaciones de seguridad.\nConfidencialidad:\
             \ Protecci\xF3n de los datos sensibles.\nCumplimiento: Supervisi\xF3n y\
             \ sanciones por incumplimiento."
+        hu:
+          name: Elfogadható használat szabályzata
+          description:
+            "Cél: az erőforrások megengedett és tiltott felhasználási\
+            \ módjainak meghatározása.\nHatály: az informatikai rendszerek összes\
+            \ felhasználója.\nSzabályok: megengedett és tiltott tevékenységek, biztonsági\
+            \ kötelezettségek.\nBizalmasság: az érzékeny adatok védelme.\nMegfelelőség:\
+            \ ellenőrzés, a meg nem felelés szankciói."
       typical_evidence:
         - Signed policy document
         - Employee acknowledgement records
@@ -2219,6 +2589,9 @@ objects:
           description:
             "Normas para la integraci\xF3n de la seguridad en los proyectos\
             \ de sistemas de informaci\xF3n"
+        hu:
+          name: Szabályzat a biztonság informatikai projektekbe való beépítéséről
+          description: Szabályok a biztonság informatikai projektekbe való beépítésére
       typical_evidence:
         - Signed policy document
         - Security gate checklists
@@ -2252,6 +2625,11 @@ objects:
             Actividad de actores de amenazas
 
             Mejora continua"
+        hu:
+          name: Fenyegetési információkra vonatkozó szabályzat
+          description:
+            "Ismert, kihasznált sérülékenységek (Known Exploited Vulnerabilities)\n\
+            A fenyegető szereplők tevékenysége\nFolyamatos fejlesztés"
       typical_evidence:
         - Signed policy document
         - Source inventory and distribution rules
@@ -2311,6 +2689,12 @@ objects:
             Proceso de respuesta a incidentes\nAn\xE1lisis de la causa ra\xEDz y lecciones\
             \ aprendidas\nDocumentaci\xF3n y comunicaci\xF3n\nFunciones y responsabilidades\n\
             Revisi\xF3n y actualizaci\xF3n"
+        hu:
+          name: Informatikai incidenskezelési szabályzat
+          description:
+            "Az incidensek besorolása\nAz incidensek jelentése\nAz incidenskezelés\
+            \ folyamata\nA kiváltó ok elemzése és a levont tanulságok\nDokumentálás\
+            \ és kommunikáció\nSzerepkörök és felelősségek\nFelülvizsgálat és frissítés"
       typical_evidence:
         - Signed policy document
         - Linked incident procedure
@@ -2342,6 +2726,10 @@ objects:
           description:
             "Gesti\xF3n de la obsolescencia\nContratos de mantenimiento\n\
             Gesti\xF3n de cambios"
+        hu:
+          name: Karbantartási szabályzat
+          description:
+            "Az elavulás kezelése\nKarbantartási szerződések\nVáltozáskezelés"
       typical_evidence:
         - Signed policy document
         - Maintenance schedule standards
@@ -2375,6 +2763,10 @@ objects:
           description:
             "Detecci\xF3n y gesti\xF3n de vulnerabilidades\nGesti\xF3n de\
             \ parches"
+        hu:
+          name: Sérülékenységkezelési szabályzat
+          description:
+            "A sérülékenységek észlelése és kezelése\nFrissítéskezelés"
       typical_evidence:
         - Signed policy document
         - Severity rating / SLA table
@@ -2424,6 +2816,14 @@ objects:
             \ normativas (por ejemplo, RGPD), tratamiento de datos, riesgos del incumplimiento.\n\
             M\xE9todos: Formaci\xF3n en l\xEDnea, talleres y estudios de casos.\nEvaluaci\xF3\
             n: Cuestionarios y pruebas basadas en escenarios."
+        hu:
+          name: Jogi és szabályozói képzés
+          description:
+            "Cél: a jogi és szabályozói megfelelés tudatosítása.\nCélközönség:\
+            \ minden munkavállaló, egyes szerepkörökre szabott tartalommal.\nTémák:\
+            \ a legfontosabb jogszabályok (pl. GDPR), az adatok kezelése, a meg nem\
+            \ felelés kockázatai.\nMódszerek: e-learning, műhelyfoglalkozások, esettanulmányok.\n\
+            Értékelés: kvízek és forgatókönyv-alapú tesztek."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2478,6 +2878,15 @@ objects:
             \ Presentaciones, estudios de casos y debates basados en escenarios.\nResultado:\
             \ Mayor concienciaci\xF3n y preparaci\xF3n para hacer frente a amenazas\
             \ en evoluci\xF3n."
+        hu:
+          name: Képzés a fenyegetési környezetről
+          description:
+            "Cél: a jelenlegi kiberfenyegetések és a kockázatcsökkentési\
+            \ stratégiák megértése.\nCélközönség: informatikai munkatársak, biztonsági\
+            \ csapatok és döntéshozók.\nTémák: újonnan megjelenő fenyegetések, támadási\
+            \ technikák, védelmi mechanizmusok.\nMódszerek: előadások, esettanulmányok,\
+            \ forgatókönyv-alapú megbeszélések.\nEredmény: nagyobb tudatosság és felkészültség\
+            \ a változó fenyegetések kezelésére."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2540,6 +2949,17 @@ objects:
             \ (SAML, OAuth, Active Directory, etc.).\nM\xE9todos: Talleres pr\xE1cticos,\
             \ casos de uso y demostraciones.\nResultado: Mejora de las capacidades para\
             \ proteger y gestionar los accesos de forma segura y eficiente."
+        hu:
+          name: Identitás- és hozzáférés-kezelési (IAM) képzés
+          description:
+            "Cél: az identitás- és hozzáférés-kezelés megértése és magabiztos\
+            \ alkalmazása.\nCélközönség: rendszergazdák, biztonsági csapatok, hozzáférés-kezelők.\n\
+            Témák:\n- Alapfogalmak (identitás, hitelesítés, engedélyezés, RBAC/ABAC-modellek).\n\
+            - Az IAM bevált gyakorlatai (jogosultságkezelés, hozzáférések kiosztása,\
+            \ auditok).\n- Szabványok és eszközök (SAML, OAuth, Active Directory stb.).\n\
+            Módszerek: gyakorlati műhelyfoglalkozások, felhasználási esetek, bemutatók.\n\
+            Eredmény: fejlettebb készségek a hozzáférések biztonságos és hatékony\
+            \ kezeléséhez."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2615,6 +3035,18 @@ objects:
             \ (por ejemplo, DDoS, malware).\n  M\xE9todos: Laboratorios interactivos,\
             \ simulaciones y ejercicios pr\xE1cticos.\n  Resultado: Mejora de la capacidad\
             \ para proteger y supervisar entornos de red."
+        hu:
+          name: Hálózatbiztonsági képzés
+          description:
+            "Cél: a hálózati infrastruktúrák védelmére és a kiberfenyegetések\
+            \ megelőzésére vonatkozó bevált gyakorlatok átadása.\nCélközönség: rendszergazdák,\
+            \ hálózati mérnökök, biztonsági szakemberek.\nTémák:\n- A hálózatok elkülönítésének\
+            \ elvei.\n- A tűzfalak konfigurálása és felügyelete.\n- Behatolásérzékelő\
+            \ és -megelőző rendszerek (IDS/IPS/NDR).\n- Hálózati szegmentálás és hozzáférés-felügyelet.\n\
+            - Biztonságos protokollok (pl. HTTPS, VPN, SSH).\n- Védekezés a fenyegetések\
+            \ ellen (pl. DDoS, kártékony kód).\nMódszerek: interaktív laborgyakorlatok,\
+            \ szimulációk és gyakorlati feladatok.\nEredmény: fejlettebb képesség\
+            \ a hálózati környezetek védelmére és felügyeletére."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2700,6 +3132,22 @@ objects:
             \ casos sobre el mantenimiento de las condiciones de seguridad.\nResultado:\
             \ Mejora de la capacidad para proteger de forma continua los entornos de\
             \ TI, mitigar riesgos y garantizar el cumplimiento."
+        hu:
+          name: Képzés a biztonsági állapot fenntartásáról (SCM)
+          description:
+            "Cél: szakértelem kialakítása az informatikai rendszerek\
+            \ biztonságos állapotának fenntartásában felügyelet, frissítéskezelés,\
+            \ megfelelés és incidenskezelés révén.\nCélközönség: informatikai biztonsági\
+            \ szakemberek, rendszergazdák, megfelelőségi felelősök és incidenskezelő\
+            \ csapatok.\nTémák:\n- A biztonsági állapot fenntartásának elvei és jelentősége\
+            \ a kiberbiztonságban.\n- Biztonsági felügyeleti eszközök és technikák\
+            \ (pl. SIEM, IDS).\n- Frissítéskezelés és biztonságos rendszerkonfigurációk.\n\
+            - Incidensészlelés, a reagálás tervezése és végrehajtása.\n- A biztonsági\
+            \ szabályzatoknak és a szabályozói előírásoknak való megfelelés.\nMódszerek:\
+            \ gyakorlati laborfoglalkozások, szimulált forgatókönyvek és esettanulmányok\
+            \ a biztonsági állapot fenntartásáról.\nEredmény: fejlettebb képesség\
+            \ az informatikai környezetek folyamatos védelmére, a kockázatok csökkentésére\
+            \ és a megfelelés biztosítására."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2775,6 +3223,20 @@ objects:
             \ an\xE1lisis de registros.\nResultado: Mejora de la capacidad para recopilar,\
             \ analizar y actuar sobre los datos de registro con el fin de prevenir y\
             \ responder a incidentes."
+        hu:
+          name: Naplózási és felügyeleti képzés
+          description:
+            "1. Cél: hatékony naplózási gyakorlatok és felügyeleti technikák\
+            \ oktatása a biztonság és az incidenskezelés javítása érdekében.  \n2.\
+            \ Célközönség: rendszergazdák, biztonsági csapatok és SOC-elemzők.  \n\
+            3. Témák:  \n   - A naplózás jelentősége és a megfelelési követelmények.\
+            \  \n   - Naplóforrások konfigurálása és kezelése (pl. kiszolgálók, tűzfalak,\
+            \ alkalmazások).  \n   - Központosított naplózási rendszerek (pl. SIEM,\
+            \ ELK stack).  \n   - Anomáliák észlelése és naplóelemzés.  \n   - Naplóadatokra\
+            \ épülő incidenskezelés.  \n4. Módszerek: gyakorlati laborfoglalkozások,\
+            \ valós forgatókönyvek és naplóelemzési feladatok.  \n5. Eredmény: fejlettebb\
+            \ képesség a naplóadatok gyűjtésére, elemzésére és felhasználására az\
+            \ incidensek megelőzése és kezelése érdekében."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2866,6 +3328,21 @@ objects:
             \ de bastionado y soluciones.\nResultado: Los participantes adquirir\xE1\
             n la capacidad de implementar configuraciones seguras y mejorar la resiliencia\
             \ global de los sistemas."
+        hu:
+          name: Rendszerkeményítési és biztonságos konfigurálási képzés
+          description:
+            "Cél: a résztvevők felkészítése a biztonságos konfigurációk\
+            \ bevezetésére és a rendszerek keményítésére a sérülékenységek csökkentése\
+            \ érdekében.\nCélközönség: rendszergazdák, rendszermérnökök, biztonsági\
+            \ szakemberek.\nTémák:\n- A rendszerkeményítés elvei.\n- Operációs rendszerek\
+            \ keményítése (Windows, Linux).\n- Adatbázisok védelme (pl. MySQL, PostgreSQL).\n\
+            - Hálózati eszközök keményítése (tűzfalak, útválasztók, kapcsolók).\n\
+            - A CIS Benchmarks és az ANSSI ajánlásainak alkalmazása.\n- Automatizálási\
+            \ eszközök (pl. Ansible, Puppet, Chef).\nMódszerek:\n- Gyakorlati laborfoglalkozások\
+            \ az operációs rendszerek és az alkalmazások keményítéséről.\n- Esettanulmányok\
+            \ a keményítés kudarcairól és a megoldásokról.\nEredmény: a résztvevők\
+            \ képesek lesznek biztonságos konfigurációkat bevezetni és javítani a\
+            \ rendszerek általános rezilienciáját."
       typical_evidence:
         - Training curriculum / content
         - Completion records
@@ -2909,6 +3386,14 @@ objects:
             \ un acceso seguro a redes cableadas e inal\xE1mbricas mediante el uso de\
             \ protocolos como 802.1X y RADIUS para validar credenciales y aplicar pol\xED\
             ticas de acceso."
+        hu:
+          name: Hálózati hozzáférés-felügyelet (802.1X)
+          description:
+            "Képesség, amely a hálózati hozzáférés megadása előtt megköveteli\
+            \ az eszközök vagy a felhasználók hitelesítését és engedélyezését. A vezetékes\
+            \ és vezeték nélküli hálózatokhoz való biztonságos hozzáférést olyan protokollokkal\
+            \ biztosítja, mint a 802.1X és a RADIUS, amelyek ellenőrzik a hitelesítő\
+            \ adatokat és alkalmazzák a hozzáférési szabályokat."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -2932,6 +3417,11 @@ objects:
           name: Access Logging
         es:
           name: Registro de accesos
+        hu:
+          name: Hozzáférések naplózása
+          description:
+            "Képesség, amely a rendszerekből gyűjti és megőrzi a hozzáférési\
+            \ és hitelesítési naplókat, és ezekkel látja el a központosított felügyeletet."
       typical_evidence:
         - Deployment inventory / coverage report
         - Log retention configuration
@@ -2960,6 +3450,11 @@ objects:
           name: "Event-Detection- und Response-Kapazit\xE4t (EDR)"
         es:
           name: "Detecci\xF3n y respuesta de eventos (EDR)"
+        hu:
+          name: Végponti észlelés és reagálás (EDR)
+          description:
+            "Végponti észlelési és reagálási képesség, amely viselkedésalapú\
+            \ észlelést, kivizsgálást és elszigetelést biztosít a végpontokon."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3005,6 +3500,14 @@ objects:
             \ y cuentas. Reduce el riesgo de accesos no autorizados mediante la aplicaci\xF3\
             n de pol\xEDticas de contrase\xF1as robustas y garantizando un tratamiento\
             \ seguro de las credenciales."
+        hu:
+          name: Jelszókezelés
+          description:
+            "Képesség, amely lehetővé teszi a rendszerekhez, alkalmazásokhoz\
+            \ és fiókokhoz tartozó jelszavak biztonságos létrehozását, tárolását,\
+            \ kezelését és használatát. Az erős jelszószabályok érvényesítésével és\
+            \ a hitelesítő adatok biztonságos kezelésével csökkenti a jogosulatlan\
+            \ hozzáférés kockázatát."
       typical_evidence:
         - Deployment inventory / coverage report
         - Vault policy configuration
@@ -3049,6 +3552,14 @@ objects:
             \ plataforma. Garantiza una configuraci\xF3n segura, la aplicaci\xF3n de\
             \ pol\xEDticas, la gesti\xF3n de aplicaciones y la monitorizaci\xF3n en\
             \ todo el ecosistema de endpoints de la organizaci\xF3n."
+        hu:
+          name: Egységes végpontkezelés
+          description:
+            "Képesség, amely egyetlen platformon biztosítja az összes\
+            \ végpont, köztük az asztali számítógépek, a laptopok, a mobileszközök\
+            \ és az IoT-eszközök központi irányítását és kezelését. Biztosítja a biztonságos\
+            \ konfigurációt, a szabályok érvényesítését, az alkalmazások kezelését\
+            \ és a figyelemmel kísérést a szervezet teljes végponti környezetében."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3080,6 +3591,11 @@ objects:
           description:
             "Soluciones integradas para la protecci\xF3n de los endpoints,\
             \ que incluyen antivirus, cortafuegos y control de puertos USB."
+        hu:
+          name: Végponti víruskereső, tűzfal és USB-felügyelet
+          description:
+            "Integrált megoldások a végpontok védelmére, beleértve a\
+            \ víruskeresőt, a tűzfalat és az USB-portok felügyeletét"
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3103,6 +3619,9 @@ objects:
         es:
           name: Cifrado de discos
           description: Cifrado completo de disco para puestos de trabajo.
+        hu:
+          name: Lemeztitkosítás
+          description: Teljes lemeztitkosítás a munkaállomásokon
       typical_evidence:
         - Deployment inventory / coverage report
         - Key management records
@@ -3138,6 +3657,12 @@ objects:
             Capacidad que garantiza que las copias de seguridad no puedan
             ser modificadas, eliminadas ni sobrescritas, protegiendo la integridad de
             los datos frente a ransomware y accesos no autorizados.
+        hu:
+          name: Módosíthatatlan biztonsági mentés
+          description:
+            "Képesség, amely biztosítja, hogy a biztonsági mentéseket\
+            \ ne lehessen módosítani, törölni vagy felülírni, így védi az adatok integritását\
+            \ a zsarolóvírusokkal és a jogosulatlan hozzáféréssel szemben."
       typical_evidence:
         - Deployment inventory / coverage report
         - Immutability / WORM configuration
@@ -3161,6 +3686,9 @@ objects:
         es:
           name: Cifrado de archivos
           description: Utilidades de cifrado de archivos como 7zip.
+        hu:
+          name: Fájltitkosítás
+          description: Fájltitkosító segédprogramok, például a 7zip
       typical_evidence:
         - Deployment inventory / coverage report
         - Key management records
@@ -3195,6 +3723,12 @@ objects:
             "Repositorio centralizado que almacena y gestiona informaci\xF3\
             n sobre los activos de TI, sus configuraciones y sus relaciones, para apoyar\
             \ una gesti\xF3n eficaz de los sistemas de informaci\xF3n."
+        hu:
+          name: Konfigurációkezelési adatbázis (CMDB)
+          description:
+            "Központi adattár, amely az informatikai eszközökről, azok\
+            \ konfigurációjáról és kapcsolatairól tárol és kezel információkat a hatékony\
+            \ informatikai üzemeltetés támogatására."
       typical_evidence:
         - Deployment inventory / coverage report
         - Data source integrations
@@ -3229,6 +3763,11 @@ objects:
           description:
             "Sistema que recopila, analiza y correlaciona datos de seguridad\
             \ procedentes de m\xFAltiples fuentes para detectar y responder a amenazas."
+        hu:
+          name: Biztonsági információ- és eseménykezelés (SIEM)
+          description:
+            "Rendszer, amely több forrásból gyűjti, elemzi és korrelálja\
+            \ a biztonsági adatokat a fenyegetések észlelése és kezelése érdekében."
       typical_evidence:
         - Deployment inventory / coverage report
         - Use-case catalog
@@ -3263,6 +3802,12 @@ objects:
             "Filtro f\xEDsico o digital que limita la visibilidad de la pantalla\
             \ a usuarios autorizados, reduciendo el riesgo de brechas de seguridad por\
             \ observaci\xF3n visual."
+        hu:
+          name: Betekintésvédő képernyőszűrő
+          description:
+            "Fizikai vagy digitális szűrő, amely a képernyő láthatóságát\
+            \ a jogosult felhasználókra korlátozza, csökkentve a vizuális adatszivárgás\
+            \ kockázatát."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3294,6 +3839,11 @@ objects:
           description:
             "Sistema de seguridad que supervisa y controla el tr\xE1fico\
             \ de red entrante y saliente en funci\xF3n de reglas predefinidas."
+        hu:
+          name: Hálózati tűzfal
+          description:
+            "Biztonsági rendszer, amely előre meghatározott szabályok\
+            \ alapján figyeli és szabályozza a bejövő és kimenő hálózati forgalmat."
       typical_evidence:
         - Deployment inventory / coverage report
         - Ruleset baselines
@@ -3328,6 +3878,11 @@ objects:
           description:
             "Sistema que filtra, supervisa y protege las comunicaciones de\
             \ correo electr\xF3nico frente a spam, malware y accesos no autorizados."
+        hu:
+          name: Biztonságos levelezési átjáró
+          description:
+            "Rendszer, amely szűri, figyeli és védi az e-mail-forgalmat\
+            \ a levélszemét, a kártékony kód és a jogosulatlan hozzáférés ellen"
       typical_evidence:
         - Deployment inventory / coverage report
         - Filtering policy configuration
@@ -3355,6 +3910,11 @@ objects:
           description:
             "Protege el tr\xE1fico de correo electr\xF3nico y web en el per\xED\
             metro de red frente a malware."
+        hu:
+          name: Hálózati vírusvédelem
+          description:
+            "Védi az e-mail- és a webforgalmat a hálózat peremén a kártékony\
+            \ kódokkal szemben"
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3386,6 +3946,11 @@ objects:
           description:
             "Las VLAN a\xEDslan y segmentan el tr\xE1fico de red para reforzar\
             \ la seguridad y optimizar el rendimiento."
+        hu:
+          name: VLAN
+          description:
+            "A VLAN-ok a biztonság növelése és a teljesítmény optimalizálása\
+            \ érdekében elkülönítik és szegmentálják a hálózati forgalmat."
       typical_evidence:
         - Deployment inventory / coverage report
         - VLAN plan / diagrams
@@ -3424,6 +3989,13 @@ objects:
             \ pol\xEDticas granulares y contextuales para aislar cargas de trabajo o\
             \ aplicaciones individuales dentro de una red, limitando el movimiento lateral\
             \ y conteniendo las brechas de seguridad."
+        hu:
+          name: Mikroszegmentálás
+          description:
+            "A mikroszegmentálás olyan biztonsági stratégia, amely részletes,\
+            \ környezetfüggő szabályokkal különíti el a hálózaton belüli egyes számítási\
+            \ feladatokat vagy alkalmazásokat, korlátozva az oldalirányú mozgást és\
+            \ megfékezve a behatolásokat."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3464,6 +4036,14 @@ objects:
             \ seguras mediante cifrado WPA3 Enterprise, autenticaci\xF3n robusta y mecanismos\
             \ avanzados de control de acceso. Aunque WPA2 Enterprise sigue siendo aceptable,\
             \ se recomienda encarecidamente la transici\xF3n a WPA3 para una mayor seguridad."
+        hu:
+          name: Wi-Fi-biztonság
+          description:
+            "A Wi-Fi-biztonság a WPA3 Enterprise titkosítással, az erős\
+            \ hitelesítéssel és a fejlett hozzáférés-felügyeleti mechanizmusokkal\
+            \ biztosítja a vezeték nélküli kommunikáció védelmét. A WPA2 Enterprise\
+            \ még elfogadható, de a nagyobb biztonság érdekében erősen ajánlott áttérni\
+            \ a WPA3-ra."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3497,6 +4077,11 @@ objects:
             "Un proxy inverso reenv\xEDa las solicitudes de los clientes\
             \ a los servidores backend, mejorando la seguridad, el equilibrio de carga\
             \ y el rendimiento."
+        hu:
+          name: Fordított proxy
+          description:
+            "A fordított proxy a kliensek kéréseit a háttérkiszolgálóknak\
+            \ továbbítja, javítva a biztonságot, a terheléselosztást és a teljesítményt."
       typical_evidence:
         - Deployment inventory / coverage report
         - Configuration baseline / policy
@@ -3531,6 +4116,12 @@ objects:
             "Un cortafuegos de aplicaciones web (WAF) protege las aplicaciones\
             \ web filtrando y supervisando el tr\xE1fico HTTP para bloquear actividades\
             \ maliciosas."
+        hu:
+          name: Webalkalmazás-tűzfal (WAF)
+          description:
+            "A webalkalmazás-tűzfal (WAF) a HTTP-forgalom szűrésével\
+            \ és figyelésével védi a webalkalmazásokat, és blokkolja a rosszindulatú\
+            \ tevékenységeket."
       typical_evidence:
         - Deployment inventory / coverage report
         - Ruleset and tuning records
@@ -3565,6 +4156,12 @@ objects:
             "Un sistema de detecci\xF3n de intrusiones (IDS) supervisa el\
             \ tr\xE1fico de red para detectar y alertar sobre posibles amenazas de seguridad\
             \ o actividades no autorizadas."
+        hu:
+          name: Behatolásérzékelő rendszer (IDS)
+          description:
+            "A behatolásérzékelő rendszer (IDS) figyeli a hálózati forgalmat,\
+            \ hogy észlelje a lehetséges biztonsági fenyegetéseket és a jogosulatlan\
+            \ tevékenységeket, és riasztást adjon róluk"
       typical_evidence:
         - Deployment inventory / coverage report
         - Signature / rule updates
@@ -3599,6 +4196,12 @@ objects:
             "Un proxy web filtra y supervisa el tr\xE1fico web, aplica pol\xED\
             ticas de seguridad y permite la autenticaci\xF3n de usuarios para controlar\
             \ y proteger el acceso a Internet."
+        hu:
+          name: Webproxy
+          description:
+            "A webproxy szűri és figyeli a webforgalmat, érvényesíti\
+            \ a biztonsági szabályokat, és támogatja a felhasználók hitelesítését\
+            \ az internet-hozzáférés szabályozása és védelme érdekében"
       typical_evidence:
         - Deployment inventory / coverage report
         - Filtering policy configuration
@@ -3637,6 +4240,12 @@ objects:
             "Una red privada virtual (VPN) protege la transmisi\xF3n de datos\
             \ mediante el cifrado del tr\xE1fico utilizando protocolos como IPsec, garantizando\
             \ la confidencialidad y la protecci\xF3n frente a interceptaciones."
+        hu:
+          name: VPN
+          description:
+            "A virtuális magánhálózat (VPN) a forgalom titkosításával,\
+            \ például az IPSec-protokollal védi az adatátvitelt, biztosítva a bizalmasságot\
+            \ és a lehallgatás elleni védelmet."
       typical_evidence:
         - Deployment inventory / coverage report
         - Crypto-suite configuration
@@ -3678,6 +4287,13 @@ objects:
             \ algo que sabes (por ejemplo, una contrase\xF1a), algo que tienes (por\
             \ ejemplo, un token o un tel\xE9fono m\xF3vil) y algo que eres (por ejemplo,\
             \ una huella dactilar o reconocimiento facial)."
+        hu:
+          name: Többfaktoros hitelesítés (MFA)
+          description:
+            "A többfaktoros hitelesítés (MFA) úgy növeli a biztonságot,\
+            \ hogy két, különböző kategóriába tartozó ellenőrzési tényezőt követel\
+            \ meg: amit a felhasználó tud (pl. jelszó), amivel rendelkezik (pl. token\
+            \ vagy okostelefon), és ami ő maga (pl. ujjlenyomat vagy arcfelismerés)."
       typical_evidence:
         - Deployment inventory / coverage report
         - Enrollment / coverage reports
@@ -3725,6 +4341,14 @@ objects:
             \ en los activos de la empresa.\nAlcance: dispositivos de usuario, servidores,\
             \ cargas de producci\xF3n.\nFlujo de aprobaci\xF3n para el software nuevo.\n\
             Tratamiento de la detecci\xF3n de software no autorizado."
+        hu:
+          name: Alkalmazásfelügyeletre és engedélyezőlistákra vonatkozó szabályzat
+          description:
+            "Szabályok a jóváhagyott szoftverek, programkönyvtárak és\
+            \ szkriptek engedélyezőlistára vételéhez a vállalati eszközökön.\nHatály:\
+            \ végfelhasználói eszközök, kiszolgálók, éles számítási feladatok.\nAz\
+            \ új szoftverek jóváhagyási folyamata.\nAz észlelt nem engedélyezett szoftverek\
+            \ kezelése."
     - urn: urn:intuitem:risk:function:doc-pol:pol.hardening
       ref_id: POL.HARDENING
       name: Secure configuration and hardening policy
@@ -3764,6 +4388,13 @@ objects:
             \ software de la empresa.\nReferencias a CIS Benchmarks, gu\xEDas de fabricantes\
             \ y STIGs.\nGesti\xF3n de excepciones, supervisi\xF3n del cumplimiento y\
             \ cadencia de recertificaci\xF3n."
+        hu:
+          name: Biztonságos konfigurációra és rendszerkeményítésre vonatkozó szabályzat
+          description:
+            "Biztonságos alapkonfigurációk a vállalati eszközökhöz és\
+            \ szoftverekhez.\nHivatkozás a CIS Benchmarks ajánlásaira, a gyártói útmutatókra\
+            \ és a STIG-ekre.\nAz eltérések kezelése, a megfelelőség figyelemmel kísérése,\
+            \ az újratanúsítás gyakorisága."
     - urn: urn:intuitem:risk:function:doc-pol:pol.pentest
       ref_id: POL.PENTEST
       name: Penetration testing policy
@@ -3801,6 +4432,12 @@ objects:
             "Programa y autorizaci\xF3n para las actividades de pruebas de\
             \ intrusi\xF3n.\nAlcance, frecuencia (internas / externas), reglas de compromiso.\n\
             Flujo de remediaci\xF3n de los hallazgos."
+        hu:
+          name: Behatolástesztelési szabályzat
+          description:
+            "A behatolástesztelési tevékenységek programja és engedélyezése.\n\
+            Hatókör, gyakoriság (belső / külső), a végrehajtás szabályai (rules of\
+            \ engagement).\nA megállapítások javításának folyamata."
     - urn: urn:intuitem:risk:function:doc-pol:pol.retention
       ref_id: POL.RETENTION
       name: Data retention policy
@@ -3838,6 +4475,12 @@ objects:
             "Reglas de conservaci\xF3n y eliminaci\xF3n por clase de datos\
             \ y jurisdicci\xF3n.\nProcedimiento de retenci\xF3n legal.\nRequisitos de\
             \ eliminaci\xF3n al vencimiento de la conservaci\xF3n."
+        hu:
+          name: Adatmegőrzési szabályzat
+          description:
+            "Megőrzési és selejtezési szabályok adatkategóriánként és\
+            \ joghatóságonként.\nA jogi célú visszatartás (legal hold) eljárása.\n\
+            Selejtezési követelmények a megőrzési idő lejártakor."
     - urn: urn:intuitem:risk:function:doc-pol:proc.ir_exercise
       ref_id: PROC.IR_EXERCISE
       name: Incident response exercise procedure
@@ -3874,6 +4517,12 @@ objects:
             "Planificaci\xF3n, ejecuci\xF3n y evaluaci\xF3n de ejercicios\
             \ de respuesta a incidentes (mesa y t\xE9cnicos).\nCadencia m\xEDnima, roles,\
             \ escenarios y registro de lecciones aprendidas."
+        hu:
+          name: Incidenskezelési gyakorlatokra vonatkozó eljárás
+          description:
+            "Az asztali és a technikai incidenskezelési gyakorlatok tervezése,\
+            \ végrehajtása és értékelése.\nMinimális gyakoriság, szerepkörök, forgatókönyvek,\
+            \ a levont tanulságok rögzítése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.pentest
       ref_id: PROC.PENTEST
       name: Penetration testing procedure
@@ -3910,6 +4559,12 @@ objects:
             "Procedimiento operativo para el alcance, ejecuci\xF3n y reporte\
             \ de pruebas de intrusi\xF3n internas y externas.\nClasificaci\xF3n de los\
             \ hallazgos y seguimiento de la remediaci\xF3n."
+        hu:
+          name: Behatolástesztelési eljárás
+          description:
+            "Operatív eljárás a belső és külső behatolástesztek hatókörének\
+            \ meghatározására, a tesztek végrehajtására és az eredmények jelentésére.\n\
+            A megállapítások besorolása és a javítás nyomon követése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.post_incident
       ref_id: PROC.POST_INCIDENT
       name: Post-incident review procedure
@@ -3943,6 +4598,12 @@ objects:
             "Revisi\xF3n estructurada de lecciones aprendidas tras incidentes\
             \ de seguridad.\nAn\xE1lisis de causa ra\xEDz, reconstrucci\xF3n de la l\xED\
             nea de tiempo, asignaci\xF3n de acciones correctivas."
+        hu:
+          name: Incidens utáni felülvizsgálati eljárás
+          description:
+            "A levont tanulságok strukturált feldolgozása a biztonsági\
+            \ incidensek után.\nA kiváltó ok elemzése, az események idővonalának rekonstruálása,\
+            \ a korrekciós intézkedések felelősökhöz rendelése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.rbac
       ref_id: PROC.RBAC
       name: Role-based access control administration procedure
@@ -3981,6 +4642,13 @@ objects:
             "Definici\xF3n de roles, mapeo de roles a permisos, ciclo de\
             \ vida de los roles, controles de segregaci\xF3n de funciones.\nCadencia\
             \ de revisi\xF3n y recertificaci\xF3n de roles."
+        hu:
+          name: Szerepköralapú hozzáférés-felügyelet adminisztrálására vonatkozó eljárás
+          description:
+            "A szerepkörök meghatározása, a szerepkörök és a jogosultságok\
+            \ összerendelése, a szerepkörök életciklusa, a felelősségek szétválasztásának\
+            \ ellenőrzése.\nA szerepkörök felülvizsgálatának és újratanúsításának\
+            \ gyakorisága."
     - urn: urn:intuitem:risk:function:doc-pol:proc.sbom
       ref_id: PROC.SBOM
       name: Software Bill of Materials (SBOM) management procedure
@@ -4016,6 +4684,12 @@ objects:
             "Generaci\xF3n, recopilaci\xF3n y mantenimiento de SBOMs para\
             \ el software propio y de terceros.\nSupervisi\xF3n de vulnerabilidades\
             \ en los componentes listados."
+        hu:
+          name: Szoftveranyagjegyzék (SBOM) kezelésére vonatkozó eljárás
+          description:
+            "Szoftveranyagjegyzékek (SBOM) előállítása, gyűjtése és karbantartása\
+            \ a saját fejlesztésű és a harmadik féltől származó szoftverekhez.\nA\
+            \ felsorolt összetevők sérülékenységeinek figyelemmel kísérése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.sdlc
       ref_id: PROC.SDLC
       name: Secure software development lifecycle procedure
@@ -4052,6 +4726,12 @@ objects:
             "Integraci\xF3n de controles de seguridad a lo largo del ciclo\
             \ de desarrollo de software.\nRequisitos de seguridad, revisi\xF3n de dise\xF1\
             o, codificaci\xF3n segura, puertas de prueba y de liberaci\xF3n."
+        hu:
+          name: Biztonságos szoftverfejlesztési életciklusra vonatkozó eljárás
+          description:
+            "Biztonsági kontrollok beépítése a szoftverfejlesztési életciklus\
+            \ egészébe.\nBiztonsági követelmények, tervezési felülvizsgálat, biztonságos\
+            \ kódolás, tesztelés és kiadási ellenőrzőpontok."
     - urn: urn:intuitem:risk:function:doc-pol:proc.software_lifecycle
       ref_id: PROC.SOFTWARE_LIFECYCLE
       name: Software lifecycle management procedure
@@ -4085,6 +4765,12 @@ objects:
           description:
             "Seguimiento de versiones de software con soporte, supervisi\xF3\
             n de fin de vida y planificaci\xF3n de reemplazo del software sin soporte."
+        hu:
+          name: Szoftverek életciklusának kezelésére vonatkozó eljárás
+          description:
+            "A támogatott szoftververziók nyomon követése, az életciklus\
+            \ végének figyelemmel kísérése és a már nem támogatott szoftverek cseréjének\
+            \ tervezése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.threat_modeling
       ref_id: PROC.THREAT_MODELING
       name: Threat modeling procedure
@@ -4118,6 +4804,12 @@ objects:
             "Actividades estructuradas de modelado de amenazas en la fase\
             \ de dise\xF1o.\nMetodolog\xEDa (STRIDE, PASTA, LINDDUN), entregables, cadencia\
             \ de revisi\xF3n."
+        hu:
+          name: Fenyegetésmodellezési eljárás
+          description:
+            "Strukturált fenyegetésmodellezési tevékenységek a tervezési\
+            \ szakaszban.\nMódszertan (STRIDE, PASTA, LINDDUN), átadandó eredmények,\
+            \ a felülvizsgálat gyakorisága."
     - urn: urn:intuitem:risk:function:doc-pol:proc.tprm_assessment
       ref_id: PROC.TPRM_ASSESSMENT
       name: Third-party risk assessment procedure
@@ -4151,6 +4843,12 @@ objects:
             "Evaluaci\xF3n y supervisi\xF3n continua de proveedores y prestadores\
             \ de servicios.\nCategorizaci\xF3n, cadencia de evaluaci\xF3n, cuestionarios,\
             \ revisi\xF3n de evidencias."
+        hu:
+          name: Harmadik felek kockázatértékelésére vonatkozó eljárás
+          description:
+            "A beszállítók és a szolgáltatók értékelése és folyamatos\
+            \ figyelemmel kísérése.\nKritikussági szintekbe sorolás, az értékelés\
+            \ gyakorisága, kérdőívek, a bizonyítékok felülvizsgálata."
     - urn: urn:intuitem:risk:function:doc-pol:tech.app_control
       ref_id: TECH.APP_CONTROL
       name: Application control / allowlisting capability
@@ -4188,6 +4886,13 @@ objects:
             "Capacidad t\xE9cnica que aplica listas de autorizaci\xF3n sobre\
             \ aplicaciones, bibliotecas y scripts.\nNormalmente proporcionada por AppLocker,\
             \ WDAC, herramientas de allowlisting de terceros o funciones del EDR."
+        hu:
+          name: Alkalmazásfelügyelet / engedélyezőlista
+          description:
+            "Technikai képesség, amely a jóváhagyott alkalmazások, programkönyvtárak\
+            \ és szkriptek engedélyezőlistáit érvényesíti.\nJellemzően az AppLocker,\
+            \ a WDAC, harmadik féltől származó engedélyezőlista-megoldás vagy EDR-funkciók\
+            \ biztosítják."
     - urn: urn:intuitem:risk:function:doc-pol:tech.asset_discovery
       ref_id: TECH.ASSET_DISCOVERY
       name: Active and passive asset discovery capability
@@ -4221,6 +4926,12 @@ objects:
             "Descubrimiento automatizado de activos conectados a las redes\
             \ de la empresa mediante escaneo activo, captura pasiva y correlaci\xF3\
             n de DHCP y registros."
+        hu:
+          name: Eszközök aktív és passzív felderítése
+          description:
+            "A vállalati hálózatokhoz csatlakozó eszközök automatikus\
+            \ felderítése aktív szkenneléssel, passzív forgalomfigyeléssel, valamint\
+            \ a DHCP-adatok és a naplók összevetésével."
     - urn: urn:intuitem:risk:function:doc-pol:tech.dlp
       ref_id: TECH.DLP
       name: Data Loss Prevention (DLP) capability
@@ -4253,6 +4964,12 @@ objects:
           description:
             "Capacidad t\xE9cnica para detectar y prevenir la exfiltraci\xF3\
             n no autorizada de datos sensibles en puestos de trabajo, red y nube."
+        hu:
+          name: Adatszivárgás-megelőzés (DLP)
+          description:
+            "Technikai képesség, amely észleli és megakadályozza az érzékeny\
+            \ adatok jogosulatlan kiszivárogtatását a végpontokon, a hálózaton és\
+            \ a felhőben."
     - urn: urn:intuitem:risk:function:doc-pol:tech.dns_filter
       ref_id: TECH.DNS_FILTER
       name: DNS filtering / secure DNS capability
@@ -4284,6 +5001,11 @@ objects:
           description:
             "Servicio DNS de protecci\xF3n que filtra dominios maliciosos,\
             \ de alto riesgo o contrarios a la pol\xEDtica, con registro de consultas."
+        hu:
+          name: DNS-szűrés / biztonságos DNS
+          description:
+            "Védelmi DNS-szolgáltatás, amely kiszűri a rosszindulatú,\
+            \ magas kockázatú vagy a szabályokat sértő domaineket, és naplózza a DNS-lekérdezéseket."
     - urn: urn:intuitem:risk:function:doc-pol:tech.email_auth
       ref_id: TECH.EMAIL_AUTH
       name: Email authentication (DMARC / SPF / DKIM)
@@ -4315,6 +5037,11 @@ objects:
           description:
             "Autenticaci\xF3n de remitentes de correo electr\xF3nico mediante\
             \ SPF, DKIM y DMARC con pol\xEDtica de aplicaci\xF3n y reportes."
+        hu:
+          name: E-mail-hitelesítés (DMARC / SPF / DKIM)
+          description:
+            "A levélküldők hitelesítése SPF, DKIM és DMARC segítségével,\
+            \ érvényesítő szabállyal és jelentéskészítéssel."
     - urn: urn:intuitem:risk:function:doc-pol:tech.iam
       ref_id: TECH.IAM
       name: Centralized Identity & Access Management capability
@@ -4349,6 +5076,12 @@ objects:
             "Directorio de identidades centralizado con SSO, provisi\xF3\
             n, desaprovisionamiento y gobierno de accesos integrado en las aplicaciones\
             \ de la empresa."
+        hu:
+          name: Központosított identitás- és hozzáférés-kezelés
+          description:
+            "Központi identitástár SSO-val, a hozzáférések kiosztásával\
+            \ és visszavonásával, valamint hozzáférés-irányítási funkciókkal, a vállalati\
+            \ alkalmazásokkal integrálva."
     - urn: urn:intuitem:risk:function:doc-pol:tech.mdm
       ref_id: TECH.MDM
       name: Mobile Device Management capability
@@ -4383,6 +5116,12 @@ objects:
             "Capacidad MDM / UEM que aplica bloqueo de dispositivos, borrado\
             \ remoto, separaci\xF3n de espacios de trabajo y configuraciones de referencia\
             \ en terminales m\xF3viles y port\xE1tiles."
+        hu:
+          name: Mobileszköz-felügyelet
+          description:
+            "MDM/UEM-megoldás, amely a mobil és hordozható végpontokon\
+            \ érvényesíti az eszközzárolást, a távoli törlést, a munkahelyi és a személyes\
+            \ adatok elkülönítését és az alapkonfigurációkat."
     - urn: urn:intuitem:risk:function:doc-pol:tech.paw
       ref_id: TECH.PAW
       name: Privileged Access Workstation capability
@@ -4415,6 +5154,12 @@ objects:
           description:
             Puestos de trabajo reforzados o servidores de salto dedicados
             exclusivamente a tareas administrativas, aislados de los usos generales.
+        hu:
+          name: Privilegizált hozzáférésű munkaállomás
+          description:
+            "Kizárólag adminisztratív feladatokra használt, dedikált,\
+            \ keményített munkaállomások vagy ugrógépek (jump host), az általános\
+            \ célú használattól elkülönítve."
     - urn: urn:intuitem:risk:function:doc-pol:tech.sast_dast
       ref_id: TECH.SAST_DAST
       name: SAST / DAST / code security scanning capability
@@ -4447,6 +5192,11 @@ objects:
             "Pruebas de seguridad de aplicaciones est\xE1ticas y din\xE1\
             micas automatizadas, integradas en los pipelines CI/CD, con triaje de los\
             \ hallazgos."
+        hu:
+          name: SAST / DAST / kódbiztonsági vizsgálat
+          description:
+            "Automatizált statikus és dinamikus alkalmazásbiztonsági\
+            \ tesztelés a CI/CD-folyamatokba integrálva, a megállapítások triázsával."
     - urn: urn:intuitem:risk:function:doc-pol:tech.sw_inventory
       ref_id: TECH.SW_INVENTORY
       name: Automated software inventory capability
@@ -4478,6 +5228,11 @@ objects:
           description:
             Descubrimiento y seguimiento automatizados del software instalado
             en los activos, alimentando el inventario de software.
+        hu:
+          name: Automatizált szoftverleltár
+          description:
+            "A vállalati eszközökre telepített szoftverek automatikus\
+            \ felderítése és nyomon követése, a szoftverleltár adatforrásaként."
     - urn: urn:intuitem:risk:function:doc-pol:tech.vuln_scanner
       ref_id: TECH.VULN_SCANNER
       name: Vulnerability scanner capability
@@ -4512,6 +5267,11 @@ objects:
           description:
             Escaneo automatizado de vulnerabilidades en activos internos
             y expuestos, con escaneo autenticado cuando sea posible.
+        hu:
+          name: Sérülékenységszkenner
+          description:
+            "Automatizált sérülékenységszkennelés a belső és a kívülről\
+            \ elérhető eszközökön.\nAhol lehetséges, hitelesített szkennelés."
     - urn: urn:intuitem:risk:function:doc-pol:tech.ztna
       ref_id: TECH.ZTNA
       name: Zero Trust Network Access capability
@@ -4543,6 +5303,12 @@ objects:
           description:
             "Acceso por sesi\xF3n basado en identidad a aplicaciones internas\
             \ y activos remotos, sin la difusi\xF3n de un VPN tradicional."
+        hu:
+          name: Zéró bizalom elvén alapuló hálózati hozzáférés (ZTNA)
+          description:
+            "Identitásalapú, munkamenetenkénti hozzáférés a belső alkalmazásokhoz\
+            \ és a távoli eszközökhöz, a hagyományos VPN-nel járó teljes hálózati\
+            \ elérés nélkül."
     - urn: urn:intuitem:risk:function:doc-pol:train.secdev
       ref_id: TRAIN.SECDEV
       name: Secure development training
@@ -4577,6 +5343,12 @@ objects:
             "Formaci\xF3n para desarrolladores sobre codificaci\xF3n segura,\
             \ vulnerabilidades comunes, errores espec\xEDficos de frameworks y fundamentos\
             \ del modelado de amenazas."
+        hu:
+          name: Biztonságos fejlesztési képzés
+          description:
+            "Képzés fejlesztőknek a biztonságos kódolásról, a gyakori\
+            \ sérülékenységekről, az egyes keretrendszerek jellegzetes buktatóiról\
+            \ és a fenyegetésmodellezés alapjairól."
     - urn: urn:intuitem:risk:function:doc-pol:pol.privacy
       ref_id: POL.PRIVACY
       name: Privacy and personal data protection policy
@@ -4609,6 +5381,12 @@ objects:
             "Marco para el tratamiento l\xEDcito de datos personales: finalidades,\
             \ bases legales, minimizaci\xF3n, conservaci\xF3n, derechos y transferencias\
             \ internacionales."
+        hu:
+          name: Adatvédelmi szabályzat
+          description:
+            "A személyes adatok jogszerű kezelésének keretei: célok,\
+            \ jogalapok, adattakarékosság, megőrzés, az érintettek jogai, határokon\
+            \ átnyúló adattovábbítás."
     - urn: urn:intuitem:risk:function:doc-pol:proc.dpia
       ref_id: PROC.DPIA
       name: Data Protection / Privacy Impact Assessment procedure
@@ -4646,6 +5424,13 @@ objects:
             "Procedimiento para realizar EIPD / PIA en tratamientos de alto\
             \ riesgo.\nCriterios de activaci\xF3n, metodolog\xEDa, consulta de partes\
             \ interesadas y seguimiento de resultados."
+        hu:
+          name: Adatvédelmi hatásvizsgálati eljárás
+          description:
+            "Eljárás az adatvédelmi hatásvizsgálatok (DPIA / PIA) elvégzésére\
+            \ a magas kockázatú adatkezelési tevékenységek esetében.\nAz elvégzést\
+            \ kiváltó körülmények, módszertan, az érdekelt felek bevonása, az eredmények\
+            \ nyomon követése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.data_subject_rights
       ref_id: PROC.DATA_SUBJECT_RIGHTS
       name: Data subject rights handling procedure
@@ -4678,6 +5463,12 @@ objects:
             "Recepci\xF3n, autenticaci\xF3n, atenci\xF3n y seguimiento de\
             \ las solicitudes de los interesados (acceso, rectificaci\xF3n, supresi\xF3\
             n, portabilidad, oposici\xF3n)."
+        hu:
+          name: Érintetti kérelmek kezelésére vonatkozó eljárás
+          description:
+            "Az érintetti kérelmek (hozzáférés, helyesbítés, törlés,\
+            \ adathordozhatóság, tiltakozás) befogadása, a kérelmező személyazonosságának\
+            \ ellenőrzése, a kérelmek teljesítése és nyomon követése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.breach_notif
       ref_id: PROC.BREACH_NOTIF
       name: Personal data breach notification procedure
@@ -4710,6 +5501,12 @@ objects:
             "Detecci\xF3n, evaluaci\xF3n, notificaci\xF3n a la autoridad\
             \ y comunicaci\xF3n a los interesados ante violaciones de datos personales,\
             \ dentro de los plazos regulatorios."
+        hu:
+          name: Adatvédelmi incidensek bejelentésére vonatkozó eljárás
+          description:
+            "Az adatvédelmi incidensek észlelése és értékelése, bejelentésük\
+            \ a felügyeleti hatóságnak és az érintettek tájékoztatása, a jogszabályi\
+            \ határidőkön belül."
     - urn: urn:intuitem:risk:function:doc-pol:doc.ropa
       ref_id: DOC.ROPA
       name: Record of Processing Activities
@@ -4742,6 +5539,12 @@ objects:
             "Registro central de las actividades de tratamiento de datos\
             \ personales incluyendo finalidades, categor\xEDas de datos, destinatarios,\
             \ conservaci\xF3n y medidas de seguridad."
+        hu:
+          name: Adatkezelési tevékenységek nyilvántartása
+          description:
+            "A személyes adatok kezelésével járó tevékenységek központi\
+            \ nyilvántartása, amely tartalmazza az adatkezelés céljait, az adatok\
+            \ kategóriáit, a címzetteket, a megőrzési időt és a garanciákat."
     - urn: urn:intuitem:risk:function:doc-pol:doc.dpa_register
       ref_id: DOC.DPA_REGISTER
       name: Register of Data Processing Agreements
@@ -4771,6 +5574,11 @@ objects:
           description:
             Inventario de los acuerdos de tratamiento vigentes con encargados
             y corresponsables del tratamiento.
+        hu:
+          name: Adatfeldolgozási szerződések nyilvántartása
+          description:
+            "Az adatfeldolgozókkal és a közös adatkezelőkkel kötött,\
+            \ hatályos adatfeldolgozási szerződések leltára."
     - urn: urn:intuitem:risk:function:doc-pol:pol.ai
       ref_id: POL.AI
       name: AI governance and acceptable use policy
@@ -4805,6 +5613,12 @@ objects:
             "Principios y reglas para el desarrollo, adquisici\xF3n y uso\
             \ de sistemas de IA.\nUsos aceptables, usos prohibidos, transparencia y\
             \ supervisi\xF3n humana."
+        hu:
+          name: Az MI irányítására és elfogadható használatára vonatkozó szabályzat
+          description:
+            "Az MI-rendszerek fejlesztésére, beszerzésére és használatára\
+            \ vonatkozó elvek és szabályok.\nElfogadható használat, tiltott felhasználási\
+            \ esetek, átláthatóság, emberi felügyelet."
     - urn: urn:intuitem:risk:function:doc-pol:proc.ai_risk
       ref_id: PROC.AI_RISK
       name: AI risk assessment procedure
@@ -4837,6 +5651,12 @@ objects:
             "Identificaci\xF3n, clasificaci\xF3n y evaluaci\xF3n de riesgos\
             \ propios de los sistemas de IA: sesgos, alucinaciones, fuga de datos, seguridad\
             \ y explicabilidad."
+        hu:
+          name: MI-kockázatértékelési eljárás
+          description:
+            "Az MI-rendszerekre jellemző kockázatok azonosítása, besorolása\
+            \ és értékelése: torzítás, hallucináció, adatszivárgás, biztonságos működés,\
+            \ megmagyarázhatóság."
     - urn: urn:intuitem:risk:function:doc-pol:proc.ai_lifecycle
       ref_id: PROC.AI_LIFECYCLE
       name: AI system lifecycle management procedure
@@ -4869,6 +5689,11 @@ objects:
             "Controles sobre el ciclo de vida: obtenci\xF3n de datos, entrenamiento\
             \ del modelo, validaci\xF3n, despliegue, supervisi\xF3n y retirada de sistemas\
             \ de IA."
+        hu:
+          name: MI-rendszerek életciklusának kezelésére vonatkozó eljárás
+          description:
+            "Kontrollok az MI-rendszerek teljes életciklusában: adatbeszerzés,\
+            \ modelltanítás, validálás, üzembe helyezés, felügyelet és kivezetés."
     - urn: urn:intuitem:risk:function:doc-pol:doc.ai_inventory
       ref_id: DOC.AI_INVENTORY
       name: AI systems and models inventory
@@ -4899,6 +5724,11 @@ objects:
           description:
             "Inventario de los sistemas y modelos de IA desplegados, su finalidad,\
             \ fuentes de datos, clasificaci\xF3n de riesgo y propiedad."
+        hu:
+          name: MI-rendszerek és -modellek leltára
+          description:
+            "Az üzembe helyezett MI-rendszerek és -modellek leltára a\
+            \ céljukkal, az adatforrásaikkal, a kockázati besorolásukkal és a felelősükkel."
     - urn: urn:intuitem:risk:function:doc-pol:proc.bia
       ref_id: PROC.BIA
       name: Business Impact Analysis procedure
@@ -4928,6 +5758,11 @@ objects:
           description:
             "Procedimiento de identificaci\xF3n de actividades cr\xEDticas,\
             \ dependencias, objetivos RTO / RPO e impactos en el tiempo."
+        hu:
+          name: Üzleti hatáselemzési eljárás
+          description:
+            "Eljárás a kritikus tevékenységek, a függőségek és az RTO/RPO-célértékek\
+            \ azonosítására, valamint a hatás időbeli alakulásának felmérésére."
     - urn: urn:intuitem:risk:function:doc-pol:proc.drp
       ref_id: PROC.DRP
       name: Disaster Recovery Plan execution procedure
@@ -4958,6 +5793,11 @@ objects:
             "Activaci\xF3n, ejecuci\xF3n y validaci\xF3n de los planes de\
             \ recuperaci\xF3n ante desastres para los sistemas de TI que soportan actividades\
             \ cr\xEDticas."
+        hu:
+          name: Katasztrófa-helyreállítási terv végrehajtására vonatkozó eljárás
+          description:
+            "A kritikus tevékenységeket támogató informatikai rendszerek\
+            \ katasztrófa-helyreállítási terveinek aktiválása, végrehajtása és validálása."
     - urn: urn:intuitem:risk:function:doc-pol:proc.bcp_exercise
       ref_id: PROC.BCP_EXERCISE
       name: BCP / DR exercise procedure
@@ -4992,6 +5832,14 @@ objects:
             "Planificaci\xF3n y ejecuci\xF3n de ejercicios de continuidad\
             \ de negocio y recuperaci\xF3n.\nObjetivos, tipos de escenarios, evaluaci\xF3\
             n y lecciones aprendidas."
+        hu:
+          name:
+            "Üzletmenet-folytonossági és katasztrófa-helyreállítási (BCP / DR)\
+            \ gyakorlatokra vonatkozó eljárás"
+          description:
+            "Az üzletmenet-folytonossági és katasztrófa-helyreállítási\
+            \ gyakorlatok tervezése és végrehajtása.\nCélok, forgatókönyvtípusok,\
+            \ értékelés, levont tanulságok."
     - urn: urn:intuitem:risk:function:doc-pol:doc.bia
       ref_id: DOC.BIA
       name: Business Impact Analysis document
@@ -5023,6 +5871,11 @@ objects:
             "Informe consolidado de an\xE1lisis de impacto por alcance, con\
             \ listado de actividades cr\xEDticas, dependencias y objetivos de recuperaci\xF3\
             n."
+        hu:
+          name: Üzleti hatáselemzés
+          description:
+            "Hatókörönként összesített üzleti hatáselemzési jelentés\
+            \ a kritikus tevékenységekkel, a függőségekkel és a helyreállítási célokkal."
     - urn: urn:intuitem:risk:function:doc-pol:tech.dr_site
       ref_id: TECH.DR_SITE
       name: Disaster recovery site / alternate processing capability
@@ -5055,6 +5908,12 @@ objects:
             "Sitio alternativo de procesamiento (fr\xEDo, tibio o caliente)\
             \ y mecanismos de replicaci\xF3n que permiten la recuperaci\xF3n dentro\
             \ de los RTO / RPO definidos."
+        hu:
+          name: Katasztrófa-helyreállítási telephely / tartalék adatfeldolgozási képesség
+          description:
+            "Tartalék adatfeldolgozási telephely (hideg, meleg vagy forró\
+            \ tartalék) és replikációs mechanizmusok, amelyek lehetővé teszik a helyreállítást\
+            \ a meghatározott RTO/RPO-értékeken belül."
     - urn: urn:intuitem:risk:function:doc-pol:pol.cloud
       ref_id: POL.CLOUD
       name: Cloud security policy
@@ -5088,6 +5947,12 @@ objects:
             "Reglas para la adopci\xF3n y operaci\xF3n de servicios en la\
             \ nube.\nResponsabilidad compartida, proveedores autorizados, configuraciones\
             \ de referencia y restricciones seg\xFAn la clasificaci\xF3n de los datos."
+        hu:
+          name: Felhőbiztonsági szabályzat
+          description:
+            "A felhőszolgáltatások bevezetésének és üzemeltetésének szabályai.\n\
+            Megosztott felelősség, jóváhagyott szolgáltatók, alapkonfigurációk, az\
+            \ adatbesorolásból adódó korlátozások."
     - urn: urn:intuitem:risk:function:doc-pol:proc.cloud_config
       ref_id: PROC.CLOUD_CONFIG
       name: Cloud secure configuration procedure
@@ -5119,6 +5984,12 @@ objects:
             "Aprovisionamiento y mantenimiento de configuraciones seguras\
             \ para tenants, cuentas y cargas de trabajo en la nube, mediante l\xEDneas\
             \ base e infraestructura como c\xF3digo."
+        hu:
+          name: Felhőkörnyezetek biztonságos konfigurálására vonatkozó eljárás
+          description:
+            "A felhőbérlők, -fiókok és számítási feladatok biztonságos\
+            \ konfigurációinak kiépítése és karbantartása alapkonfigurációk és infrastruktúra\
+            \ mint kód (infrastructure as code) segítségével."
     - urn: urn:intuitem:risk:function:doc-pol:tech.cspm
       ref_id: TECH.CSPM
       name: Cloud Security Posture Management (CSPM) capability
@@ -5150,6 +6021,12 @@ objects:
             "Evaluaci\xF3n continua de las configuraciones de recursos en\
             \ la nube frente a l\xEDneas base de seguridad, con alertas de desv\xED\
             o y errores de configuraci\xF3n."
+        hu:
+          name: Felhőbiztonsági helyzet kezelése (CSPM)
+          description:
+            "A felhőerőforrások konfigurációinak folyamatos értékelése\
+            \ a biztonsági alapkonfigurációkhoz képest, az eltérésekről és a hibás\
+            \ konfigurációkról szóló riasztással."
     - urn: urn:intuitem:risk:function:doc-pol:tech.cwpp
       ref_id: TECH.CWPP
       name: Cloud Workload Protection Platform (CWPP) capability
@@ -5182,6 +6059,12 @@ objects:
             "Protecci\xF3n en tiempo de ejecuci\xF3n para cargas de trabajo\
             \ en la nube (VM, contenedores, serverless): escaneo de vulnerabilidades,\
             \ antimalware, supervisi\xF3n de integridad y detecci\xF3n basada en comportamiento."
+        hu:
+          name: Felhőalapú számítási feladatok védelmi platformja (CWPP)
+          description:
+            "Futásidejű védelem a felhőalapú számítási feladatok (virtuális\
+            \ gépek, konténerek, kiszolgáló nélküli funkciók) számára: sérülékenységszkennelés,\
+            \ kártékony kód elleni védelem, integritásfigyelés, viselkedésalapú észlelés."
     - urn: urn:intuitem:risk:function:doc-pol:tech.casb
       ref_id: TECH.CASB
       name: Cloud Access Security Broker (CASB) capability
@@ -5213,6 +6096,12 @@ objects:
             "Visibilidad y control sobre el uso de SaaS autorizado y no autorizado,\
             \ con aplicaci\xF3n de pol\xEDticas sobre flujos de datos y autenticaci\xF3\
             n."
+        hu:
+          name: Felhőhozzáférési biztonsági közvetítő (CASB)
+          description:
+            "Rálátás a jóváhagyott és a nem jóváhagyott SaaS-használatra\
+            \ és annak ellenőrzése, az adatforgalomra és a hitelesítési forgalomra\
+            \ vonatkozó szabályok érvényesítésével."
     - urn: urn:intuitem:risk:function:doc-pol:phys.secure_area
       ref_id: PHYS.SECURE_AREA
       name: Secure area and physical zoning
@@ -5245,6 +6134,12 @@ objects:
             "Definici\xF3n y aplicaci\xF3n de per\xEDmetros y zonas de seguridad\
             \ f\xEDsica con controles de acceso graduados seg\xFAn la sensibilidad de\
             \ la zona."
+        hu:
+          name: Biztonsági terület és fizikai zónabeosztás
+          description:
+            "A fizikai biztonsági határzónák és zónák meghatározása és\
+            \ érvényesítése, a terület érzékenységéhez igazodó, fokozatos szigorúságú\
+            \ hozzáférés-felügyelettel."
     - urn: urn:intuitem:risk:function:doc-pol:phys.visitor_mgmt
       ref_id: PHYS.VISITOR_MGMT
       name: Visitor management
@@ -5274,6 +6169,11 @@ objects:
           description:
             "Registro, identificaci\xF3n, acompa\xF1amiento y seguimiento\
             \ de visitantes en instalaciones seguras."
+        hu:
+          name: Látogatókezelés
+          description:
+            "A látogatók nyilvántartásba vétele, azonosítása, kísérése\
+            \ és nyomon követése a védett létesítményekben."
     - urn: urn:intuitem:risk:function:doc-pol:phys.cctv
       ref_id: PHYS.CCTV
       name: CCTV / surveillance capability
@@ -5303,6 +6203,11 @@ objects:
           description:
             "Videovigilancia de instalaciones seguras y puntos de acceso,\
             \ con conservaci\xF3n de grabaciones y controles de acceso a las mismas."
+        hu:
+          name: CCTV / videomegfigyelés
+          description:
+            "A védett létesítmények és a belépési pontok videomegfigyelése,\
+            \ a felvételekre vonatkozó megőrzési és hozzáférési szabályokkal."
     - urn: urn:intuitem:risk:function:doc-pol:phys.clear_desk
       ref_id: PHYS.CLEAR_DESK
       name: Clear desk and clear screen enforcement
@@ -5332,6 +6237,11 @@ objects:
           description:
             "Requisitos para recoger documentos, retirar soportes extra\xED\
             bles y bloquear pantallas desatendidas."
+        hu:
+          name: A tiszta asztal és a tiszta képernyő elvének érvényesítése
+          description:
+            "Követelmények a papírok és a cserélhető adathordozók elpakolására,\
+            \ valamint a képernyők zárolására, ha a munkahely felügyelet nélkül marad."
     - urn: urn:intuitem:risk:function:doc-pol:phys.equipment_disposal
       ref_id: PHYS.EQUIPMENT_DISPOSAL
       name: Secure equipment and media disposal
@@ -5361,6 +6271,11 @@ objects:
           description:
             "Destrucci\xF3n f\xEDsica o borrado seguro de equipos y soportes\
             \ extra\xEDbles dados de baja que contengan informaci\xF3n sensible."
+        hu:
+          name: Berendezések és adathordozók biztonságos selejtezése
+          description:
+            "Az érzékeny információkat tartalmazó, üzemből kivont berendezések\
+            \ és cserélhető adathordozók fizikai megsemmisítése vagy biztonságos törlése."
     - urn: urn:intuitem:risk:function:doc-pol:phys.power_env
       ref_id: PHYS.POWER_ENV
       name: Power and environmental controls
@@ -5391,6 +6306,12 @@ objects:
             "Protecci\xF3n de las instalaciones frente a cortes el\xE9ctricos\
             \ y riesgos ambientales: SAI, generadores, climatizaci\xF3n, detecci\xF3\
             n de incendios, detecci\xF3n de fugas."
+        hu:
+          name: Áramellátási és környezeti kontrollok
+          description:
+            "A létesítmények védelme az áramkimaradás és a környezeti\
+            \ veszélyek ellen: szünetmentes áramellátás (UPS), áramfejlesztők, fűtés,\
+            \ szellőzés és légkondicionálás (HVAC), tűzoltó rendszerek, szivárgásérzékelés."
     - urn: urn:intuitem:risk:function:doc-pol:proc.key_mgmt
       ref_id: PROC.KEY_MGMT
       name: Cryptographic key management procedure
@@ -5422,6 +6343,11 @@ objects:
             "Gesti\xF3n integral de claves y certificados criptogr\xE1ficos:\
             \ generaci\xF3n, distribuci\xF3n, almacenamiento, rotaci\xF3n, revocaci\xF3\
             n, archivado y destrucci\xF3n."
+        hu:
+          name: Kriptográfiai kulcskezelési eljárás
+          description:
+            "A kriptográfiai kulcsok és tanúsítványok teljes körű kezelése:\
+            \ előállítás, elosztás, tárolás, rotáció, visszavonás, archiválás, megsemmisítés."
     - urn: urn:intuitem:risk:function:doc-pol:tech.pki
       ref_id: TECH.PKI
       name: PKI / certificate management capability
@@ -5452,6 +6378,11 @@ objects:
           description:
             "Emisi\xF3n, inventario, supervisi\xF3n y renovaci\xF3n de certificados\
             \ digitales usados para autenticaci\xF3n, firma y cifrado."
+        hu:
+          name: PKI / tanúsítványkezelés
+          description:
+            "A hitelesítésre, aláírásra és titkosításra használt digitális\
+            \ tanúsítványok kiadása, leltárba vétele, felügyelete és megújítása."
     - urn: urn:intuitem:risk:function:doc-pol:tech.hsm
       ref_id: TECH.HSM
       name: Hardware Security Module / key vault capability
@@ -5485,6 +6416,11 @@ objects:
             "Uso de HSM o b\xF3vedas de claves gestionadas para proteger\
             \ claves criptogr\xE1ficas de alto valor con auditor\xEDa y controles de\
             \ acceso."
+        hu:
+          name: Hardveres biztonsági modul / kulcstároló
+          description:
+            "HSM-ek vagy felügyelt kulcstárolók használata a nagy értékű\
+            \ kriptográfiai kulcsok védelmére, auditálással és hozzáférés-felügyelettel."
     - urn: urn:intuitem:risk:function:doc-pol:proc.compliance_monitoring
       ref_id: PROC.COMPLIANCE_MONITORING
       name: Compliance monitoring procedure
@@ -5517,6 +6453,12 @@ objects:
             "Supervisi\xF3n peri\xF3dica del cumplimiento de pol\xEDticas\
             \ internas, requisitos contractuales y regulatorios, con recopilaci\xF3\
             n de evidencias y reporte."
+        hu:
+          name: Megfelelőség-felügyeleti eljárás
+          description:
+            "A belső szabályzatoknak, valamint a szerződéses és szabályozói\
+            \ követelményeknek való megfelelés időszakos figyelemmel kísérése, bizonyítékgyűjtéssel\
+            \ és jelentéskészítéssel."
     - urn: urn:intuitem:risk:function:doc-pol:proc.exception_mgmt
       ref_id: PROC.EXCEPTION_MGMT
       name: Security exception and deviation management procedure
@@ -5546,6 +6488,12 @@ objects:
           description:
             "Recepci\xF3n, revisi\xF3n, aprobaci\xF3n, aceptaci\xF3n del\
             \ riesgo y caducidad de excepciones a los controles de seguridad establecidos."
+        hu:
+          name: Biztonsági kivételek és eltérések kezelésére vonatkozó eljárás
+          description:
+            "A bevezetett kontrollok alóli biztonsági kivételek kérelmezése,\
+            \ felülvizsgálata és jóváhagyása, a kockázat elfogadása, valamint a kivételek\
+            \ lejárata."
     - urn: urn:intuitem:risk:function:doc-pol:doc.exception_register
       ref_id: DOC.EXCEPTION_REGISTER
       name: Register of security exceptions
@@ -5575,6 +6523,11 @@ objects:
           description:
             Registro central de excepciones de seguridad aprobadas, su alcance,
             controles compensatorios, propietario y fecha de caducidad.
+        hu:
+          name: Biztonsági kivételek nyilvántartása
+          description:
+            "A jóváhagyott biztonsági kivételek központi nyilvántartása\
+            \ a hatókörükkel, a kompenzáló kontrollokkal, a felelőssel és a lejárattal."
     - urn: urn:intuitem:risk:function:doc-pol:train.privacy
       ref_id: TRAIN.PRIVACY
       name: Privacy and personal data protection training
@@ -5605,6 +6558,12 @@ objects:
           description:
             "Formaci\xF3n adaptada al rol sobre obligaciones de protecci\xF3\
             n de datos personales, reglas de tratamiento y reporte de incidentes."
+        hu:
+          name: Adatvédelmi képzés
+          description:
+            "Szerepkörhöz igazított képzés a személyes adatok védelmével\
+            \ kapcsolatos kötelezettségekről, az adatkezelési szabályokról és az incidensek\
+            \ jelentéséről."
     - urn: urn:intuitem:risk:function:doc-pol:train.ai
       ref_id: TRAIN.AI
       name: AI literacy and governance training
@@ -5634,6 +6593,12 @@ objects:
           description:
             "Formaci\xF3n en uso seguro y responsable de la IA: riesgos,\
             \ pol\xEDticas, higiene de prompts y canales de reporte."
+        hu:
+          name: MI-jártassági és MI-irányítási képzés
+          description:
+            "Képzés az MI biztonságos és felelős használatáról, beleértve\
+            \ a kockázatokat, a szabályzatokat, az MI-nek adott utasítások (promptok)\
+            \ körültekintő megfogalmazását és a bejelentési csatornákat."
     - urn: urn:intuitem:risk:function:doc-pol:pol.web_sec
       ref_id: POL.WEB_SEC
       name: Web security policy
@@ -5673,6 +6638,14 @@ objects:
             \ de WAF y proxys inversos, gesti\xF3n de sesiones y cookies, autenticaci\xF3\
             n reforzada de clientes, validaci\xF3n de entradas, endurecimiento y exposici\xF3\
             n segura de servicios internos."
+        hu:
+          name: Webbiztonsági szabályzat
+          description:
+            "Az ügyfelek számára elérhető webszolgáltatások biztonsági\
+            \ követelményei: webalkalmazás-tűzfal (WAF) és fordított proxyk használata,\
+            \ a munkamenetek és a sütik kezelése, erős ügyfél-hitelesítés, a bemenetek\
+            \ ellenőrzése, rendszerkeményítés, valamint a belső szolgáltatások biztonságos\
+            \ elérhetővé tétele."
     - urn: urn:intuitem:risk:function:doc-pol:pol.change_mgmt
       ref_id: POL.CHANGE_MGMT
       name: Change management policy
@@ -5709,6 +6682,13 @@ objects:
             "Requisitos para iniciar, evaluar, aprobar, comunicar y revisar\
             \ los cambios sobre sistemas y servicios.\nAn\xE1lisis de impacto de seguridad,\
             \ reversi\xF3n y separaci\xF3n de entornos."
+        hu:
+          name: Változáskezelési szabályzat
+          description:
+            "Az információs rendszereket és szolgáltatásokat érintő változtatások\
+            \ kezdeményezésére, értékelésére, jóváhagyására, közlésére és felülvizsgálatára\
+            \ vonatkozó követelmények.\nBiztonsági hatáselemzés, visszaállítás az\
+            \ előző állapotra, a környezetek elkülönítése."
     - urn: urn:intuitem:risk:function:doc-pol:proc.change_mgmt
       ref_id: PROC.CHANGE_MGMT
       name: Change management procedure
@@ -5745,6 +6725,12 @@ objects:
             "Procedimiento operativo para solicitudes de cambio, evaluaci\xF3\
             n de riesgo e impacto de seguridad, puertas de aprobaci\xF3n, planificaci\xF3\
             n, pruebas, despliegue y revisi\xF3n posterior."
+        hu:
+          name: Változáskezelési eljárás
+          description:
+            "Operatív eljárás a változtatási kérelmekre, a kockázatok\
+            \ és a biztonsági hatások értékelésére, a jóváhagyási pontokra, az ütemezésre,\
+            \ a tesztelésre, a telepítésre és a bevezetés utáni felülvizsgálatra."
     - urn: urn:intuitem:risk:function:doc-pol:proc.capacity_mgmt
       ref_id: PROC.CAPACITY_MGMT
       name: Capacity and performance management procedure
@@ -5779,6 +6765,12 @@ objects:
             "Supervisi\xF3n de la capacidad y el rendimiento actuales y previstos,\
             \ con planificaci\xF3n y acciones de escalado para mantener los objetivos\
             \ de disponibilidad y servicio."
+        hu:
+          name: Kapacitás- és teljesítménykezelési eljárás
+          description:
+            "A jelenlegi és az előre jelzett kapacitás és teljesítmény\
+            \ figyelemmel kísérése, tervezéssel és skálázási intézkedésekkel a rendelkezésre\
+            \ állás és a szolgáltatási szintre vonatkozó célok fenntartása érdekében."
     - urn: urn:intuitem:risk:function:doc-pol:proc.threat_intel
       ref_id: PROC.THREAT_INTEL
       name: Threat intelligence operations procedure
@@ -5813,6 +6805,12 @@ objects:
             "Recopilaci\xF3n, an\xE1lisis, priorizaci\xF3n y difusi\xF3n\
             \ de informaci\xF3n sobre amenazas procedente de fuentes abiertas, comerciales\
             \ y sectoriales para alimentar la detecci\xF3n y las decisiones de riesgo."
+        hu:
+          name: Fenyegetési információk feldolgozására vonatkozó eljárás
+          description:
+            "Fenyegetési információk gyűjtése nyílt, kereskedelmi és\
+            \ ágazati forrásokból, valamint elemzésük, rangsorolásuk és megosztásuk\
+            \ az észlelés és a kockázati döntések támogatására."
     - urn: urn:intuitem:risk:function:doc-pol:proc.threat_hunt
       ref_id: PROC.THREAT_HUNT
       name: Threat hunting procedure
@@ -5845,6 +6843,11 @@ objects:
             "B\xFAsqueda proactiva y guiada por hip\xF3tesis de actividades\
             \ de adversarios en los sistemas de la empresa, complementando la detecci\xF3\
             n basada en firmas."
+        hu:
+          name: Fenyegetésvadászati eljárás
+          description:
+            "A támadói tevékenység proaktív, hipotézisvezérelt keresése\
+            \ a vállalati rendszerekben, kiegészítve a szignatúraalapú észlelést."
     - urn: urn:intuitem:risk:function:doc-pol:proc.insider_threat
       ref_id: PROC.INSIDER_THREAT
       name: Insider threat management procedure
@@ -5877,6 +6880,12 @@ objects:
             "Detecci\xF3n y tratamiento de riesgos originados internamente,\
             \ combinando monitorizaci\xF3n de comportamiento, controles de acceso privilegiado,\
             \ coordinaci\xF3n con RR.HH. y sensibilizaci\xF3n dirigida."
+        hu:
+          name: Belső fenyegetések kezelésére vonatkozó eljárás
+          description:
+            "A belső forrásból eredő kockázatok észlelése és kezelése\
+            \ a viselkedés figyelemmel kísérésével, a privilegizált hozzáférések kontrolljaival,\
+            \ a HR-rel való együttműködéssel és célzott tudatosítással."
     - urn: urn:intuitem:risk:function:doc-pol:proc.vuln_disclosure
       ref_id: PROC.VULN_DISCLOSURE
       name: Vulnerability disclosure program (VDP) procedure
@@ -5915,6 +6924,13 @@ objects:
             "Recepci\xF3n, triaje, coordinaci\xF3n y remediaci\xF3n de vulnerabilidades\
             \ notificadas por terceros.\nContacto p\xFAblico de seguridad, cl\xE1usula\
             \ de safe harbor y, opcionalmente, programa de recompensas por errores."
+        hu:
+          name: Sérülékenység-közzétételi programra (VDP) vonatkozó eljárás
+          description:
+            "A külső felek által bejelentett sérülékenységek befogadása,\
+            \ triázsa, a kezelésük koordinálása és javításuk.\nNyilvános biztonsági\
+            \ kapcsolattartó, a jóhiszemű bejelentőket védő nyilatkozat (safe harbor),\
+            \ opcionális hibavadászprogram (bug bounty)."
     - urn: urn:intuitem:risk:function:doc-pol:pol.ot
       ref_id: POL.OT
       name: OT / ICS / IoT / embedded systems security policy
@@ -5960,6 +6976,13 @@ objects:
             \ de control industrial, IoT y sistemas embebidos.\nIdentificaci\xF3n, clasificaci\xF3\
             n, segregaci\xF3n IT-OT, control estricto de cambios, gesti\xF3n del ciclo\
             \ de vida y tratamiento del riesgo alineado con la seguridad f\xEDsica."
+        hu:
+          name: OT/ICS/IoT-rendszerek és beágyazott rendszerek biztonsági szabályzata
+          description:
+            "Az operatív technológia (OT), az ipari vezérlőrendszerek\
+            \ (ICS), az IoT és a beágyazott eszközök biztonsági követelményei.\nAzonosítás,\
+            \ besorolás, az IT és az OT elkülönítése, korlátozott változtatás, életciklus-kezelés,\
+            \ az üzembiztonsággal összehangolt kockázatkezelés."
     - urn: urn:intuitem:risk:function:doc-pol:proc.ot_segmentation
       ref_id: PROC.OT_SEGMENTATION
       name: OT / IT segmentation procedure
@@ -5996,6 +7019,13 @@ objects:
             \ zonas y conductos entre las redes OT / ICS / IoT y la TI corporativa,\
             \ con interfaces controladas, diodos de datos cuando proceda y accesos remotos\
             \ restringidos."
+        hu:
+          name: OT/IT-szegmentálási eljárás
+          description:
+            "Zónákra és csatornákra (zones and conduits) épülő szegmentálás\
+            \ kialakítása és fenntartása az OT/ICS/IoT-hálózatok és a vállalati IT\
+            \ között, ellenőrzött interfészekkel, szükség esetén adatdiódákkal és\
+            \ korlátozott távoli hozzáféréssel."
     - urn: urn:intuitem:risk:function:doc-pol:doc.ot_inventory
       ref_id: DOC.OT_INVENTORY
       name: OT / ICS / IoT / embedded device inventory
@@ -6029,6 +7059,12 @@ objects:
             "Inventario de equipos OT / ICS / IoT / embebidos con propietario,\
             \ localizaci\xF3n, fase de ciclo de vida, criticidad y clasificaci\xF3n\
             \ de impacto en seguridad f\xEDsica."
+        hu:
+          name: OT/ICS/IoT-eszközök és beágyazott eszközök leltára
+          description:
+            "Az OT/ICS/IoT-eszközök és a beágyazott eszközök leltára\
+            \ a felelőssel, a helyszínnel, az életciklusszakasszal, a kritikussággal\
+            \ és az üzembiztonságra gyakorolt hatás szerinti besorolással."
     - urn: urn:intuitem:risk:function:doc-pol:proc.crisis_mgmt
       ref_id: PROC.CRISIS_MGMT
       name: Crisis management procedure
@@ -6071,6 +7107,13 @@ objects:
             \ de la respuesta operativa a incidentes.\nComposici\xF3n y facultades del\
             \ comit\xE9 de crisis, comunicaciones internas y externas, notificaciones\
             \ reglamentarias, registro de decisiones y salida de crisis."
+        hu:
+          name: Válságkezelési eljárás
+          description:
+            "A válsághelyzet kihirdetése, irányítása és kezelése, az\
+            \ operatív incidenskezeléstől elkülönítve.\nA válságstáb összetétele és\
+            \ hatásköre, belső és külső kommunikáció, hatósági bejelentések, a döntések\
+            \ naplózása és a válsághelyzet lezárása."
     - urn: urn:intuitem:risk:function:doc-pol:proc.disciplinary
       ref_id: PROC.DISCIPLINARY
       name: Disciplinary process for security breaches
@@ -6111,6 +7154,13 @@ objects:
             \ de las pol\xEDticas de seguridad por parte del personal.\nInvestigaci\xF3\
             n, gesti\xF3n de pruebas, sanciones proporcionales y coordinaci\xF3n con\
             \ RR.HH. y asesor\xEDa jur\xEDdica."
+        hu:
+          name: Fegyelmi eljárás biztonsági szabályszegések esetén
+          description:
+            "Formális folyamat azokra az esetekre, amikor egy munkatárs\
+            \ bizonyítottan megszegi az információbiztonsági szabályzatokat.\nVizsgálat,\
+            \ a bizonyítékok kezelése, arányos szankciók, együttműködés a HR-rel és\
+            \ a jogi területtel."
     - urn: urn:intuitem:risk:function:doc-pol:pol.removable_media
       ref_id: POL.REMOVABLE_MEDIA
       name: Removable media policy
@@ -6155,6 +7205,14 @@ objects:
             bles (USB, discos externos, soportes \xF3pticos, tarjetas de memoria).\n\
             Transporte, almacenamiento y eliminaci\xF3n segura de soportes que contengan\
             \ datos sensibles."
+        hu:
+          name: Cserélhető adathordozókra vonatkozó szabályzat
+          description:
+            "A cserélhető adathordozók (USB-eszközök, külső meghajtók,\
+            \ optikai adathordozók, memóriakártyák) elfogadható használatára, titkosítására,\
+            \ kártékonykód-ellenőrzésére, naplózására, engedélyezőlistára vételére\
+            \ és fizikai védelmére vonatkozó szabályok.\nAz érzékeny adatokat tartalmazó\
+            \ adathordozók szállítása, tárolása és biztonságos selejtezése."
     - urn: urn:intuitem:risk:function:doc-pol:doc.risk_appetite
       ref_id: DOC.RISK_APPETITE
       name: Risk appetite and tolerance statement
@@ -6193,6 +7251,13 @@ objects:
             \ de riesgo cibern\xE9tico aceptable para alcanzar los objetivos, incluyendo\
             \ umbrales de tolerancia por categor\xEDa de riesgo y cadencia de revisi\xF3\
             n."
+        hu:
+          name: Nyilatkozat a kockázatvállalási hajlandóságról és a kockázattűrésről
+          description:
+            "A vezető testület által jóváhagyott nyilatkozat arról, hogy\
+            \ a szervezet céljai elérése érdekében mekkora kiberbiztonsági kockázatot\
+            \ hajlandó vállalni, kockázati kategóriánkénti tűréshatárokkal és a felülvizsgálat\
+            \ gyakoriságával."
     - urn: urn:intuitem:risk:function:doc-pol:proc.forensics
       ref_id: PROC.FORENSICS
       name: Digital forensics and evidence handling procedure
@@ -6235,6 +7300,15 @@ objects:
             \ digitales durante y despu\xE9s de los incidentes de seguridad.\nCadena\
             \ de custodia, integridad y procedencia de las evidencias, herramientas\
             \ y coordinaci\xF3n con asesor\xEDa jur\xEDdica y reguladores."
+        hu:
+          name:
+            "Digitális forenzikus vizsgálatra és bizonyítékkezelésre vonatkozó\
+            \ eljárás"
+          description:
+            "A digitális bizonyítékok gyűjtése, megőrzése, elemzése és\
+            \ az eredmények jelentése a biztonsági incidensek alatt és után.\nA bizonyítékok\
+            \ felügyeleti lánca (chain of custody), integritása és eredete, eszközök,\
+            \ egyeztetés a jogi területtel és a hatóságokkal."
     - urn: urn:intuitem:risk:function:doc-pol:proc.tlpt
       ref_id: PROC.TLPT
       name: Threat-Led Penetration Testing (TLPT) procedure
@@ -6281,6 +7355,14 @@ objects:
             \ de adversarios reales sobre sistemas, personas y procesos de producci\xF3\
             n. Diferenciadas de las pruebas de intrusi\xF3n cl\xE1sicas por su alcance,\
             \ duraci\xF3n y realismo."
+        hu:
+          name: Fenyegetés alapú behatolási tesztelésre (TLPT) vonatkozó eljárás
+          description:
+            "Forgatókönyv-alapú, fenyegetési információkra épülő behatolásteszt,\
+            \ amely valós támadók taktikáit, technikáit és eljárásait szimulálja az\
+            \ éles üzemi rendszerek, a személyek és a folyamatok ellen.\nHatókörében,\
+            \ időtartamában és valószerűségében eltér a szokásos behatolásteszttől.\
+            \ Adott esetben a TIBER-EU keretrendszerhez igazodik."
     - urn: urn:intuitem:risk:function:doc-pol:proc.bg_screening
       ref_id: PROC.BG_SCREENING
       name: Personnel background screening procedure
@@ -6325,6 +7407,14 @@ objects:
             \ penales, referencias, cualificaciones e integridad financiera cuando proceda.\n\
             Coordinaci\xF3n con RR.HH., asesor\xEDa jur\xEDdica y requisitos de protecci\xF3\
             n de datos."
+        hu:
+          name: A munkatársak háttérellenőrzésére vonatkozó eljárás
+          description:
+            "A munkatársak felvétel előtti és időszakos ellenőrzése a\
+            \ munkakör érzékenységével arányosan: személyazonosság-ellenőrzés, a büntetett\
+            \ előélet ellenőrzése, a referenciák ellenőrzése, a képesítések ellenőrzése,\
+            \ szükség esetén a pénzügyi feddhetetlenség vizsgálata.\nEgyeztetés a\
+            \ HR-rel és a jogi területtel, az adatvédelmi korlátok figyelembevételével."
     - urn: urn:intuitem:risk:function:doc-pol:doc.product_techdoc
       ref_id: DOC.PRODUCT_TECHDOC
       name: Product technical documentation file
@@ -6363,6 +7453,14 @@ objects:
             \ de riesgos cibern\xE9ticos, los procedimientos de gesti\xF3n de vulnerabilidades\
             \ y de actualizaci\xF3n, y el per\xEDodo de soporte.\nMantenida al d\xEDa y conservada\
             \ durante todo el per\xEDodo de soporte."
+        hu:
+          name: A termék műszaki dokumentációja
+          description:
+            "Termékenkénti műszaki dokumentáció, amely kiterjed a biztonsági\
+            \ funkciókra és az architektúrára, a tervezési és fejlesztési döntésekre,\
+            \ a kiberbiztonsági kockázatértékelésre, a sérülékenységek kezelésére\
+            \ és a frissítésekre vonatkozó eljárásokra, valamint a támogatási időszakra.\n\
+            Naprakészen tartják, és a támogatási időszak teljes tartamára megőrzik."
     - urn: urn:intuitem:risk:function:doc-pol:proc.product_conformity
       ref_id: PROC.PRODUCT_CONFORMITY
       name: Product conformity assessment procedure
@@ -6400,6 +7498,14 @@ objects:
             n UE de conformidad y del marcado CE.\nIdentificaci\xF3n de las autoridades de vigilancia\
             \ del mercado competentes y de las obligaciones de interacci\xF3n y notificaci\xF3\
             n."
+        hu:
+          name: Termékek megfelelőségértékelésére vonatkozó eljárás
+          description:
+            "Az egyes termékekre alkalmazandó megfelelőségértékelési\
+            \ eljárás meghatározása és végrehajtása, az EU-megfelelőségi nyilatkozat\
+            \ elkészítése és naprakészen tartása, valamint a CE-jelölés elhelyezése.\n\
+            Az illetékes piacfelügyeleti hatóságok, valamint az együttműködési és\
+            \ bejelentési kötelezettségek azonosítása."
     - urn: urn:intuitem:risk:function:doc-pol:doc.product_support
       ref_id: DOC.PRODUCT_SUPPORT
       name: Product support period and end-of-life commitment
@@ -6435,6 +7541,14 @@ objects:
             \ de soporte durante el cual se proporcionan actualizaciones de seguridad, las fechas\
             \ de fin de vida y los hitos del ciclo de vida.\nComunicaci\xF3n del fin del soporte\
             \ y de las obligaciones de los usuarios al final de la vida \xFAtil."
+        hu:
+          name: Vállalás a termék támogatási időszakáról és életciklusának végéről
+          description:
+            "Az ügyfelek számára közzétett, termékenkénti vállalás a\
+            \ támogatási időszakról, amelyben biztonsági frissítéseket bocsátanak\
+            \ rendelkezésre, az életciklus végének dátumairól és az életciklus mérföldköveiről.\n\
+            A támogatás megszűnésének és a felhasználók életciklus végén fennálló\
+            \ kötelezettségeinek közlése."
     - urn: urn:intuitem:risk:function:doc-pol:tech.admin_network
       ref_id: TECH.ADMIN_NETWORK
       name: Dedicated administration network and trust core
@@ -6490,6 +7604,18 @@ objects:
             PKI, herramientas de administración y de seguridad) con recursos y cuentas de
             administración dedicados, sin administración remota desde fuera de la red de
             administración.'
+        hu:
+          name: Dedikált adminisztrációs hálózat és bizalmi mag
+          description:
+            "Dedikált adminisztrációs hálózat, amely fizikailag vagy\
+            \ logikailag elkülönül az éles és a felhasználói hálózatoktól, és amelyről\
+            \ minden technikai adminisztrációt végeznek. Az adminisztrációs felületek\
+            \ csak erről a hálózatról érhetők el, az adminisztrációs forgalmat szűrik,\
+            \ az adminisztrációs protokollok titkosítottak és hitelesítettek.\nA bizalmi\
+            \ mag (címtárak, identitásszolgáltatók, PKI, adminisztrációs és biztonsági\
+            \ eszközök) azonosítása, dedikált adminisztrációs erőforrásokkal és fiókokkal,\
+            \ az adminisztrációs hálózaton kívülről végzett távoli adminisztráció\
+            \ kizárásával."
     - urn: urn:intuitem:risk:function:doc-pol:tech.ddos_protection
       ref_id: TECH.DDOS_PROTECTION
       name: DDoS protection capability
@@ -6523,6 +7649,14 @@ objects:
             servicio distribuida, mediante un servicio anti-DDoS del proveedor de alojamiento
             o de red, o un servicio dedicado de depuración / CDN, con umbrales de tráfico,
             alertas y procedimiento de activación.'
+        hu:
+          name: DDoS elleni védelem
+          description:
+            "A kívülről elérhető szolgáltatások védelme az elosztott,\
+            \ szolgáltatásmegtagadással járó támadások ellen a tárhelyszolgáltató\
+            \ vagy a hálózati szolgáltató DDoS elleni szolgáltatásával vagy dedikált\
+            \ forgalomtisztító / CDN-szolgáltatással, forgalmi küszöbértékekkel, riasztással\
+            \ és aktiválási eljárással."
     - urn: urn:intuitem:risk:function:doc-pol:tech.app_auth_hardening
       ref_id: TECH.APP_AUTH_HARDENING
       name: Application authentication hardening
@@ -6561,6 +7695,15 @@ objects:
             caducidad automática de las sesiones inactivas y almacenamiento de contraseñas con
             una función de hash con sal y deliberadamente lenta (Argon2, scrypt, bcrypt,
             PBKDF2).'
+        hu:
+          name: Alkalmazások hitelesítésének keményítése
+          description:
+            "A kívülről elérhető alkalmazásokba és API-kba épített védelmek:\
+            \ kérésszám-korlátozás és automatizálás elleni védelem az érzékeny végpontokon,\
+            \ zárolás vagy fokozatos késleltetés ismételt sikertelen bejelentkezések\
+            \ után, az inaktív munkamenetek automatikus lejárata, valamint a jelszavak\
+            \ tárolása sózott, szándékosan lassú hasítófüggvénnyel (Argon2, scrypt,\
+            \ bcrypt, PBKDF2)."
     - urn: urn:intuitem:risk:function:doc-pol:doc.privacy_notice
       ref_id: DOC.PRIVACY_NOTICE
       name: Privacy notice
@@ -6595,6 +7738,13 @@ objects:
             personales: responsable del tratamiento y contacto del DPD, finalidades y bases
             jurídicas, destinatarios, transferencias, plazos de conservación, y sus derechos
             con la forma de ejercerlos.'
+        hu:
+          name: Adatkezelési tájékoztató
+          description:
+            "Az érintetteknek a személyes adataik gyűjtésekor adott tájékoztatás:\
+            \ az adatkezelő és az adatvédelmi tisztviselő elérhetősége, az adatkezelés\
+            \ céljai és jogalapjai, a címzettek, az adattovábbítások, a megőrzési\
+            \ idők, valamint az érintettek jogai és gyakorlásuk módja."
     - urn: urn:intuitem:risk:function:doc-pol:pol.data_location
       ref_id: POL.DATA_LOCATION
       name: Data location and hosting policy
@@ -6635,6 +7785,16 @@ objects:
             (incluidas cualificaciones o certificaciones de seguridad como SecNumCloud o EUCS
             cuando se exijan), y condiciones de las transferencias fuera de las jurisdicciones
             autorizadas.'
+        hu:
+          name: Az adatok helyére és a tárhelyszolgáltatásra vonatkozó szabályzat
+          description:
+            "Szabályok arról, hol lehet a rendszereket és az adatokat\
+            \ elhelyezni és kezelni: jóváhagyott joghatóságok (pl. az EU-n belül),\
+            \ kitettség az extraterritoriális hatályú jogszabályoknak, a tárhely-\
+            \ és felhőszolgáltatókkal szemben támasztott követelmények (beleértve\
+            \ a biztonsági minősítéseket vagy tanúsításokat, például a SecNumCloudot\
+            \ vagy az EUCS-t, ha ezek kötelezőek), valamint a jóváhagyott joghatóságokon\
+            \ kívülre irányuló adattovábbítás feltételei."
     - urn: urn:intuitem:risk:function:doc-pol:proc.domain_mgmt
       ref_id: PROC.DOMAIN_MGMT
       name: Domain name management procedure
@@ -6669,3 +7829,11 @@ objects:
             las cuentas del registrador (MFA, bloqueo de registro), seguimiento de las
             renovaciones, registro defensivo de dominios similares y vigilancia del
             typosquatting.'
+        hu:
+          name: Domainnevek kezelésére vonatkozó eljárás
+          description:
+            "A szervezet domainneveinek leltára és védelme: megbízható\
+            \ legfelső szintű domainek és regisztrátorok választása, a regisztrátornál\
+            \ vezetett fiókok védelme (MFA, registry lock), a megújítások nyomon követése,\
+            \ a megtévesztésig hasonló domainnevek védekező célú regisztrálása és\
+            \ az elgépelésre építő domainfoglalás (typosquatting) figyelése."

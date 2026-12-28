@@ -9,10 +9,12 @@ from iam.models import RoleAssignment, User
 
 logger = structlog.get_logger(__name__)
 
-# A license stays valid through the end of its expiration day, so a one-day
-# grace period is added to the configured expiration date. Single source of
-# truth shared by license enforcement (permissions) and status reporting (views).
-LICENSE_GRACE_PERIOD = timedelta(days=1)
+# A license stays valid through the end of its expiration day, so one day is
+# added to the configured expiration date.
+LICENSE_EXPIRATION_DAY = timedelta(days=1)
+
+# Upper bound of the grace period, whatever LICENSE_GRACE_PERIOD_DAYS says.
+MAX_GRACE_PERIOD_DAYS = 30
 
 # Permissions that grant write access but do not consume a license seat
 NON_SEAT_PERMISSIONS = {
@@ -25,9 +27,22 @@ NON_SEAT_PERMISSIONS = {
 }
 
 
+def grace_period() -> timedelta:
+    """The configured grace period, kept within 0 to MAX_GRACE_PERIOD_DAYS days."""
+    days = min(max(settings.LICENSE_GRACE_PERIOD_DAYS, 0), MAX_GRACE_PERIOD_DAYS)
+    return timedelta(days=days)
+
+
+def nominal_expiration(expiration_date: datetime) -> datetime:
+    """Return the end of the expiration day, when the grace period starts."""
+    return expiration_date + LICENSE_EXPIRATION_DAY
+
+
 def effective_expiration(expiration_date: datetime) -> datetime:
-    """Return the moment the license actually stops being valid."""
-    return expiration_date + LICENSE_GRACE_PERIOD
+    """Return the moment write operations stop being allowed: the end of the
+    grace period. Single source of truth shared by license enforcement
+    (permissions) and status reporting (views)."""
+    return nominal_expiration(expiration_date) + grace_period()
 
 
 def seat_permissions() -> QuerySet[Permission]:

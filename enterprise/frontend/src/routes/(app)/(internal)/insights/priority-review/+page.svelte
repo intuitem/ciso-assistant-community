@@ -8,4 +8,4 @@
 	let { data }: Props = $props();
 </script>
 
-<ImpactEffortMatrix data={data.data} />
+<ImpactEffortMatrix controls={data.controls} />

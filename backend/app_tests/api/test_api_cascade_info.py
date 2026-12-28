@@ -69,6 +69,14 @@ def _url(folder):
     ["BI-RL-AUD", "BI-RL-ANA", "BI-RL-APP", "BI-RL-ADE", "BI-RL-TPR", "BI-RL-TST"],
 )
 def test_view_only_roles_are_denied(app_ready, target_folder, role_name):
+    if role_name == "BI-RL-TPR":
+        # Only ever assigned in a third-party workspace.
+        target_folder = Folder.objects.create(
+            name="Workspace",
+            parent_folder=target_folder,
+            content_type=Folder.ContentType.ENCLAVE,
+        )
+        Asset.objects.create(name="CANARY-ASSET", folder=target_folder)
     client = _scoped_client(
         f"{role_name}@cascade.test", role_name, target_folder, app_ready
     )

@@ -138,7 +138,7 @@
 />
 
 {#if isChoice}
-	<div class="border rounded-container-token p-3 space-y-2 bg-surface-50">
+	<div class="border border-surface-300-700 rounded-lg p-3 space-y-2 bg-surface-100-900">
 		<div class="flex items-center justify-between">
 			<span class="text-sm font-semibold">{m.choices()}</span>
 			<button type="button" class="btn btn-sm preset-tonal-primary" onclick={addChoice}>

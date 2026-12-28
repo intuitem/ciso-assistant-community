@@ -3,6 +3,7 @@
 .env
 .venv
 venv
+.clica.env
 cli/.mcp.env
 **/node_modules/
 .vscode

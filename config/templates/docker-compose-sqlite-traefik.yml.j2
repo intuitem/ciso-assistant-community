@@ -44,7 +44,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
@@ -102,7 +102,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     entrypoint:
       - /bin/sh
@@ -112,7 +112,7 @@ services:
   {% if memcached.enabled %}
   memcached:
     container_name: memcached
-    image: memcached:1.6-alpine
+    image: docker.io/library/memcached:1.6-alpine
     restart: unless-stopped
     # Unix socket only: no network listener, and no network at all.
     command: ["memcached", "-s", "/run/memcached/memcached.sock", "-a", "0700", "-m", "16"]
@@ -215,7 +215,7 @@ services:
     networks: [default, mcp]
     {% endif %}
     container_name: traefik
-    image: traefik:v3
+    image: docker.io/library/traefik:v3
     restart: unless-stopped
     depends_on:
       backend:
@@ -223,10 +223,15 @@ services:
     ports:
       {% if can_do_tls %}- "80:80"{% endif %}
       - {{ port }}:{{ port }}
+    # with Podman, set DOCKER_SOCKET to the Podman API socket, e.g.
+    # $XDG_RUNTIME_DIR/podman/podman.sock (rootless) or /run/podman/podman.sock
+    # label=disable lets the container reach the socket on SELinux hosts
+    security_opt:
+      - label=disable
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik_data:/etc/traefik{% if not can_do_tls and use_custom_cert %}
-      - ./certificates.yaml:/etc/traefik/certificates.yaml:ro
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+      - ./traefik_data:/etc/traefik:z{% if not can_do_tls and use_custom_cert %}
+      - ./certificates.yaml:/etc/traefik/certificates.yaml:ro,z
       - {{ cert_config.cert_path }}:/etc/traefik/cert.pem:ro
       - {{ cert_config.key_path }}:/etc/traefik/key.pem:ro{% endif %}
     command:
@@ -295,6 +300,8 @@ volumes:
 
 {% if mcp.enabled %}
 networks:
+  # declared for podman-compose, which does not know the implicit default network
+  default:
   # the MCP server reaches the backend and the proxy only, never the data stores
   mcp:
     internal: true

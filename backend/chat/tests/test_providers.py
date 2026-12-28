@@ -786,3 +786,74 @@ def test_unfinished_reasoning_is_not_an_answer():
     # Finished, and the answer genuinely landed in the reasoning field.
     assert _message_text(cut, "stop") == "Let me weigh the evidence and"
     assert _message_text(cut) == "Let me weigh the evidence and"
+
+
+def _settings_store(monkeypatch, providers, saved):
+    def read(default_only=False):
+        if saved.get("fail") and not default_only:
+            raise RuntimeError("database unavailable")
+        return dict(saved)
+
+    monkeypatch.setattr(providers, "_read_chat_settings", read)
+    monkeypatch.setattr(providers, "_cached_settings", None)
+    monkeypatch.setattr(providers, "_cached_embedder", None)
+    monkeypatch.setattr(providers, "_cached_llm", None)
+
+
+def test_a_settings_change_saved_elsewhere_drops_the_cached_provider(monkeypatch):
+    # The save clears the cache only in the process that handled it; a worker must
+    # not keep sending to the old provider.
+    from chat import providers
+
+    saved = {"llm_provider": "ollama"}
+    _settings_store(monkeypatch, providers, saved)
+    sentinel = object()
+    providers._publish("_cached_llm", sentinel, providers._current_settings())
+
+    providers._current_settings()
+    assert providers._cached_llm is sentinel
+
+    saved["llm_provider"] = "openai_compatible"
+    providers._current_settings()
+    assert providers._cached_llm is None
+
+
+def test_a_failed_settings_read_keeps_the_working_provider(monkeypatch):
+    from chat import providers
+
+    saved = {"llm_provider": "openai_compatible"}
+    _settings_store(monkeypatch, providers, saved)
+    sentinel = object()
+    providers._publish("_cached_llm", sentinel, providers._current_settings())
+
+    saved["fail"] = True
+    assert providers._current_settings() == {"llm_provider": "openai_compatible"}
+    assert providers._cached_llm is sentinel
+
+
+def test_a_cold_failed_read_still_caches_what_the_defaults_build(monkeypatch):
+    # An outage must not rebuild the providers (an ONNX session each) on every call.
+    from chat import providers
+
+    _settings_store(monkeypatch, providers, {"fail": True})
+    sentinel = object()
+    providers._publish("_cached_embedder", sentinel, providers._current_settings())
+
+    providers._current_settings()
+    assert providers._cached_embedder is sentinel
+
+
+def test_a_provider_built_from_old_settings_is_not_cached(monkeypatch):
+    # A slow init that started before a change must not overwrite the newer cache.
+    from chat import providers
+
+    saved = {"llm_provider": "ollama"}
+    _settings_store(monkeypatch, providers, saved)
+    old = providers._current_settings()
+    saved["llm_provider"] = "openai_compatible"
+    new = providers._current_settings()
+    fresh = object()
+    providers._publish("_cached_llm", fresh, new)
+
+    assert providers._publish("_cached_llm", object(), old) is not fresh
+    assert providers._cached_llm is fresh

@@ -177,8 +177,24 @@ export const fields: INodeProperties[] = [
         value: "pentest",
       },
       {
+        name: "Posture Follow-Up",
+        value: "posture",
+      },
+      {
+        name: "Red Teaming",
+        value: "red_teaming",
+      },
+      {
+        name: "Responsible Disclosure",
+        value: "responsible_disclosure",
+      },
+      {
         name: "Self-Identified",
         value: "self_identified",
+      },
+      {
+        name: "Threat Hunting",
+        value: "threat_hunting",
       },
       {
         name: "Undefined",

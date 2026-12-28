@@ -1,3 +1,4 @@
+import json
 from unittest.mock import patch
 
 import pytest
@@ -14,14 +15,12 @@ class FakeLLM:
     def __init__(self, *calls):
         self.calls = list(calls)
         self.prompts = []
-        self.context = None
 
     def tool_call(self, prompt, tools, history=None):
         self.prompts.append(prompt)
         return self.calls.pop(0) if self.calls else None
 
     def stream(self, prompt, context, history=None, directives=""):
-        self.context = context
         yield "token", "ok"
 
     def generate(self, *args, **kwargs):
@@ -29,6 +28,7 @@ class FakeLLM:
 
 
 def ask(client, llm, content):
+    """Send one message and return the names of the objects it was answered with."""
     session = client.post("/api/chat/sessions/", {}, format="json").json()
     with patch("chat.views.get_llm", return_value=llm):
         res = client.post(
@@ -36,7 +36,16 @@ def ask(client, llm, content):
             {"content": content},
             format="json",
         )
-        b"".join(res.streaming_content)
+        body = b"".join(res.streaming_content).decode()
+    events = [
+        json.loads(line[6:]) for line in body.splitlines() if line.startswith("data: ")
+    ]
+    return [
+        row["name"]
+        for event in events
+        if event["type"] == "widget" and event["kind"] == "object_table"
+        for row in event["rows"]
+    ]
 
 
 def incidents_with(status):
@@ -52,10 +61,10 @@ def test_unknown_filter_value_gets_one_correction_round(authenticated_client):
     Incident.objects.create(name="lost laptop", folder=root, status="new")
     Incident.objects.create(name="old outage", folder=root, status="closed")
     llm = FakeLLM(incidents_with("open"), incidents_with("new"))
-    ask(authenticated_client, llm, "Which incidents are still open?")
+    shown = ask(authenticated_client, llm, "Which incidents are still open?")
     # the second routing call is told why the first matched nothing
     assert len(llm.prompts) == 2 and "Valid values" in llm.prompts[1]
-    assert "lost laptop" in llm.context and "old outage" not in llm.context
+    assert shown == ["lost laptop"]
 
 
 @pytest.mark.django_db
@@ -64,5 +73,5 @@ def test_valid_filter_is_not_retried(authenticated_client):
         name="lost laptop", folder=Folder.get_root_folder(), status="new"
     )
     llm = FakeLLM(incidents_with("new"))
-    ask(authenticated_client, llm, "Which incidents are new?")
-    assert len(llm.prompts) == 1 and "lost laptop" in llm.context
+    shown = ask(authenticated_client, llm, "Which incidents are new?")
+    assert len(llm.prompts) == 1 and shown == ["lost laptop"]

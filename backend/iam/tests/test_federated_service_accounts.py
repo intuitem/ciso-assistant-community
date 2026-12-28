@@ -199,6 +199,8 @@ class TestFederatedProvisioning:
         sa = ServiceAccount.objects.get(id=payload["id"])
         assert sa.client is None
         assert sa.social_app_id == social_app.id
+        # no personal access tokens for a service account, federated or not
+        assert sa.user.can_use_pat is False
         assert set(sa.role.permissions.values_list("codename", flat=True)) == {
             "view_folder"
         }

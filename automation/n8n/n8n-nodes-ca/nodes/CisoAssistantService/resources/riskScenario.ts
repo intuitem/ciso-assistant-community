@@ -142,6 +142,10 @@ export const fields: INodeProperties[] = [
         value: "avoid",
       },
       {
+        name: "Cancelled",
+        value: "cancelled",
+      },
+      {
         name: "Mitigate",
         value: "mitigate",
       },
