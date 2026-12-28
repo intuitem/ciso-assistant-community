@@ -135,7 +135,7 @@ def test_upload_attachment_posts_the_file_to_the_matching_evidence():
     assert (
         mock_post.call_args.args[0] == "https://example.test/api/evidences/ev-1/upload/"
     )
-def test_upload_attachment_takes_an_evidence_uuid_without_a_lookup():
+def test_upload_attachment_takes_an_evidence_uuid():
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
         handle.write(b"evidence bytes")
         file_path = handle.name
@@ -145,7 +145,10 @@ def test_upload_attachment_takes_an_evidence_uuid_without_a_lookup():
             patch("clica.API_URL", "https://example.test/api"),
             patch("clica.TOKEN", "test-token"),
             patch("clica.VERIFY_CERTIFICATE", True),
-            patch("clica.requests.get") as mock_get,
+            patch(
+                "clica.requests.get",
+                return_value=response({"count": 0, "results": []}),
+            ) as mock_get,
             patch("clica.requests.post", return_value=response({})) as mock_post,
         ):
             result = CliRunner().invoke(
@@ -155,7 +158,9 @@ def test_upload_attachment_takes_an_evidence_uuid_without_a_lookup():
         os.unlink(file_path)
 
     assert result.exit_code == 0
-    mock_get.assert_not_called()
+    # The lookup is there to catch a name that is also a UUID; nothing is named
+    # after this id, so the upload goes straight to it.
+    assert mock_get.call_args.kwargs["params"] == {"name": evidence_uuid}
     assert (
         mock_post.call_args.args[0]
         == f"https://example.test/api/evidences/{evidence_uuid}/upload/"
@@ -253,7 +258,10 @@ def test_upload_attachment_canonicalises_an_unhyphenated_evidence_uuid():
             patch("clica.API_URL", "https://example.test/api"),
             patch("clica.TOKEN", "test-token"),
             patch("clica.VERIFY_CERTIFICATE", True),
-            patch("clica.requests.get") as mock_get,
+            patch(
+                "clica.requests.get",
+                return_value=response({"count": 0, "results": []}),
+            ) as mock_get,
             patch("clica.requests.post", return_value=response({})) as mock_post,
         ):
             result = CliRunner().invoke(
@@ -269,7 +277,7 @@ def test_upload_attachment_canonicalises_an_unhyphenated_evidence_uuid():
         os.unlink(file_path)
 
     assert result.exit_code == 0
-    mock_get.assert_not_called()
+    assert mock_get.call_args.kwargs["params"] == {"name": "8d1b7f0c3a4e4d2b9c1e5f6a7b8c9d0e"}
     assert (
         mock_post.call_args.args[0]
         == "https://example.test/api/evidences/8d1b7f0c-3a4e-4d2b-9c1e-5f6a7b8c9d0e/upload/"
@@ -360,3 +368,31 @@ def failure(status_code, payload):
     mocked_response.text = json.dumps(payload)
     mocked_response.json.return_value = payload
     return mocked_response
+
+
+def test_upload_attachment_refuses_a_uuid_that_is_also_another_evidences_name():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    evidence_uuid = "8d1b7f0c-3a4e-4d2b-9c1e-5f6a7b8c9d0e"
+    other = "11111111-2222-3333-4444-555555555555"
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response({"count": 1, "results": [{"id": other}]}),
+            ),
+            patch("clica.requests.post", return_value=response({})) as mock_post,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", file_path, "--name", evidence_uuid]
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 1
+    assert "Refusing to guess" in result.output
+    mock_post.assert_not_called()

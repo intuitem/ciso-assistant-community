@@ -822,17 +822,11 @@ for cfg in DATA_WIZARD_COMMANDS:
     register_data_wizard_command(cfg)
 
 
-def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
-    """Evidence ID for a name, or for a UUID passed as the name.
+def _named_evidence_ids(name: str, headers: Dict[str, str]) -> tuple[list[str], int]:
+    """IDs of the evidences named exactly `name`, and how many the API counted.
 
-    Evidence names are not unique: the API filters on the exact name and returns
-    every match, so an ambiguous name is refused instead of filing the file
-    against whichever one came back first.
+    Exits on a lookup failure, because a failed lookup is not "no such evidence".
     """
-    if is_uuid(name):
-        # The upload route only matches the canonical hyphenated form, and
-        # uuid.UUID also accepts a 32-character or URN spelling.
-        return str(uuid.UUID(name))
     try:
         res = requests.get(
             f"{API_URL}/evidences/",
@@ -856,17 +850,46 @@ def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
         sys.exit(1)
     data = res.json()
     results = data.get("results") or []
-    if not results:
+    # The page size is a server setting, so one page does not prove the name is
+    # unique: count is the number of matches the API found in total.
+    return [str(item["id"]) for item in results], (data.get("count") or len(results))
+
+
+def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
+    """Evidence ID for a name, or for a UUID passed as the name.
+
+    Evidence names are not unique: the API filters on the exact name and returns
+    every match, so an ambiguous name is refused instead of filing the file
+    against whichever one came back first.
+    """
+    if is_uuid(name):
+        # The upload route only matches the canonical hyphenated form, and
+        # uuid.UUID also accepts a 32-character or URN spelling.
+        canonical = str(uuid.UUID(name))
+        # A name can itself be a UUID string, and then this argument means two
+        # different evidences. Refuse rather than pick one: the name reading
+        # used to win here, and filing a file against the wrong evidence is
+        # worse than asking for the right one.
+        named_ids, named_total = _named_evidence_ids(name, headers)
+        if named_total and canonical not in named_ids:
+            shown = ", ".join(named_ids[:5])
+            rprint(
+                f"[bold red]'{escape(name)}' is a UUID and also the name of "
+                f"{named_total} other evidence(s) ({escape(shown)}). Refusing to "
+                "guess which one you mean.[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        return canonical
+    ids, total = _named_evidence_ids(name, headers)
+    if not ids:
         rprint(
             f"[bold red]No evidence found with name '{escape(name)}'[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
-    # The page size is a server setting, so one page does not prove the name is
-    # unique: count is the number of matches the API found in total.
-    total = data.get("count") or len(results)
     if total > 1:
-        matches = ", ".join(str(item["id"]) for item in results)
+        matches = ", ".join(ids)
         rprint(
             f"[bold red]{total} evidences are named '{escape(name)}' (ids on the first "
             f"page: {escape(matches)}). Pass the UUID of the one you mean with "
@@ -874,7 +897,7 @@ def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
             file=sys.stderr,
         )
         sys.exit(1)
-    return results[0]["id"]
+    return ids[0]
 
 
 @cli.command(name="upload-attachment")
