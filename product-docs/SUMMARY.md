@@ -171,6 +171,7 @@
   * [Conducting a Business Impact Analysis](guides/bia.md)
 * Programme management
   * [Managing a project](guides/projects.md)
+  * [Security in projects](guides/security-in-projects.md)
   * [Managing a collection](guides/collections.md)
   * [Managing an accreditation](guides/accreditations.md)
   * [Managing a responsibility matrix](guides/responsibility-matrix.md)

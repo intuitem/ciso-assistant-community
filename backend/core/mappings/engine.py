@@ -161,6 +161,15 @@ class MappingEngine:
             return None
         return self._decompress_rms(data)
 
+    def used_mapping_sets(self, path: list[str]) -> list[dict]:
+        """The mapping sets a path goes through, in order: id, name and
+        description of each, in the user's language."""
+        return [
+            rms["library"]
+            for hop in zip(path, path[1:])
+            if (rms := self.get_rms(hop)) is not None
+        ]
+
     def load_rms_data(
         self,
     ) -> tuple[dict, "defaultdict[str, list[str]]", set[tuple[str, str]]]:
@@ -179,9 +188,14 @@ class MappingEngine:
             Q(content__requirement_mapping_set__isnull=False)
             | Q(content__requirement_mapping_sets__isnull=False),
             is_loaded=True,
-        ):
+        ).order_by("urn"):
             library_urn = lib.urn
             lib_id = lib.id
+            library = {
+                "id": str(lib_id),
+                "name": lib.get_name_translated,
+                "description": lib.get_description_translated,
+            }
             content = lib.content
 
             if isinstance(content, dict):
@@ -190,6 +204,7 @@ class MappingEngine:
                     index = (obj["source_framework_urn"], obj["target_framework_urn"])
                     obj["library_urn"] = library_urn
                     obj["id"] = str(lib_id)
+                    obj["library"] = library
                     all_rms[index] = self._compress_rms(obj)
 
                 if "requirement_mapping_sets" in content:
@@ -200,6 +215,7 @@ class MappingEngine:
                         )
                         obj["library_urn"] = library_urn
                         obj["id"] = str(lib_id)
+                        obj["library"] = library
                         all_rms[index] = self._compress_rms(obj)
 
         for src, tgt in all_rms:
@@ -826,17 +842,11 @@ class MappingEngine:
         dest_urn: str,
         max_depth: Optional[int] = None,
         target_range: Optional[tuple[int, int]] = None,
-        target_urns: Optional[set[str]] = None,
     ) -> tuple[dict, list[str]]:
         paths = self.all_paths_between(source_urn, dest_urn, max_depth)
         inferences = {}
         best_path = []
-        # Several paths can be equally short: keep the one that reaches the most
-        # requirements of the target audit, the first on a tie. Without an audit,
-        # every assessable requirement of the framework counts.
-        if target_urns is None:
-            target_urns = self._assessable_urns(dest_urn) if len(paths) > 1 else set()
-        best_reach = -1
+        best_coverage = -1
 
         for path in paths:
             tmp_inferences = source_audit.copy()
@@ -856,36 +866,12 @@ class MappingEngine:
                 hop_index += 1
                 tmp_urn = urn
 
-            if not tmp_inferences:
-                continue
-            reach = len(target_urns & tmp_inferences["requirement_assessments"].keys())
-            if reach > best_reach:
+            coverage = len(tmp_inferences.get("requirement_assessments", {}))
+            if tmp_inferences and coverage > best_coverage:
                 inferences = tmp_inferences
                 best_path = path
-                best_reach = reach
+                best_coverage = coverage
         return inferences, best_path
-
-    @staticmethod
-    def assessed_urns(audit: ComplianceAssessment) -> set[str]:
-        """The requirements that the audit assesses, within its selected groups.
-
-        Same rules as `get_requirement_assessments(include_non_assessable=False)`,
-        without loading questions and answers.
-        """
-        selected = set(audit.selected_implementation_groups or [])
-        rows = audit.requirement_assessments.filter(
-            requirement__assessable=True
-        ).values_list("requirement__urn", "requirement__implementation_groups")
-        return {
-            urn for urn, groups in rows if not selected or selected & set(groups or [])
-        }
-
-    def _assessable_urns(self, framework_urn: str) -> set[str]:
-        return set(
-            RequirementNode.objects.filter(
-                framework__urn=framework_urn, assessable=True
-            ).values_list("urn", flat=True)
-        )
 
     def load_audit_fields(
         self,

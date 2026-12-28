@@ -977,7 +977,10 @@ class TestBestMappingInferences:
             for src, ra in mi["source_requirement_assessments"].items()
         } == {"urn:req:A1": "First hop.", "urn:req:B1": "Second hop."}
 
-    def test_first_of_equally_wide_paths_wins(self):
+    @pytest.mark.parametrize("pivots", [("P1", "P2"), ("P2", "P1")])
+    def test_the_route_that_maps_the_most_requirements_wins(self, pivots):
+        targets = {"P1": ["C1"], "P2": ["C1", "C2"]}
+
         def link(src, dst):
             return {
                 "source_requirement_urn": f"urn:req:{src}",
@@ -985,23 +988,29 @@ class TestBestMappingInferences:
                 "relationship": "equal",
             }
 
-        engine = self._build_engine_with_rms(
-            [
-                _rms("urn:fw:A", "urn:fw:B", [link("A1", "B1")]),
-                _rms("urn:fw:A", "urn:fw:C", [link("A1", "C1")]),
-                _rms("urn:fw:B", "urn:fw:D", [link("B1", "D1")]),
-                _rms("urn:fw:C", "urn:fw:D", [link("C1", "D2")]),
+        rms_list = []
+        for pivot in pivots:
+            rms_list += [
+                _rms("urn:fw:A", f"urn:fw:{pivot}", [link("A1", pivot)]),
+                _rms(
+                    f"urn:fw:{pivot}",
+                    "urn:fw:C",
+                    [link(pivot, target) for target in targets[pivot]],
+                ),
             ]
-        )
         source = _source_audit(
             {"urn:req:A1": {"result": "compliant", "name": "A1", "id": "ra-a1-id"}}
         )
 
-        _, best_path = engine.best_mapping_inferences(
-            source, "urn:fw:A", "urn:fw:D", target_urns={"urn:req:D1", "urn:req:D2"}
-        )
+        inferences, best_path = self._build_engine_with_rms(
+            rms_list
+        ).best_mapping_inferences(source, "urn:fw:A", "urn:fw:C")
 
-        assert best_path == ["urn:fw:A", "urn:fw:B", "urn:fw:D"]
+        assert best_path == ["urn:fw:A", "urn:fw:P2", "urn:fw:C"]
+        assert set(inferences["requirement_assessments"]) == {
+            "urn:req:C1",
+            "urn:req:C2",
+        }
 
     def test_multi_hop_coverage_is_weakest_link(self):
         """Coverage along a path is weakest-link: an origin requirement is only
