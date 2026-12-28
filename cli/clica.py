@@ -1356,6 +1356,26 @@ def export_domain(folder, output):
     rprint(f"[green]✓ Domain exported to {out_path}[/green]")
 
 
+def can_travel_in_a_header(value: str) -> bool:
+    """Whether a header can carry this value: latin-1 only, and requests also
+    refuses surrounding whitespace and a CR or LF inside it."""
+    if "\r" in value or "\n" in value or value != value.strip():
+        return False
+    try:
+        value.encode("latin-1")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def ascii_header_value(value: str) -> str:
+    """Return a filename a header can carry. The server does not use the name, so
+    anything a header cannot hold becomes a placeholder."""
+    if not can_travel_in_a_header(value):
+        return "domain-import.zip"
+    return value.replace('"', "")
+
+
 @cli.command(name="import-domain")
 @click.option("--file", required=True, help="Path to the domain export zip to import.")
 @click.option("--name", default=None, help="Name for the imported domain.")
@@ -1388,11 +1408,16 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
     domain_name = name or file_path.stem
     headers = {
         "Authorization": f"Token {TOKEN}",
-        "Content-Disposition": f'attachment; filename="{file_path.name}"',
-        "X-CISOAssistantDomainName": domain_name,
+        "Content-Disposition": f'attachment; filename="{ascii_header_value(file_path.name)}"',
     }
     url = f"{API_URL}/folders/import/"
+    # The domain name travels as a query parameter: HTTP headers are latin-1, so a
+    # name outside that set raised UnicodeEncodeError before the request left. The
+    # header stays for servers that predate the parameter, when it can carry the name.
+    if can_travel_in_a_header(domain_name):
+        headers["X-CISOAssistantDomainName"] = domain_name
     params = {
+        "domain_name": domain_name,
         "load_missing_libraries": str(load_missing_libraries).lower(),
         "create_missing_asset_classes": str(create_missing_asset_classes).lower(),
     }
