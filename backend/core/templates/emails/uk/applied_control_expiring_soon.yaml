@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Термін дії заходів контролю спливає через ${days_remaining} дн."
+body: |
+  Вітаємо,
+
+  Кількість заходів контролю, термін дії яких спливає через ${days_remaining} дн.: ${control_count}
+
+  ${control_list}
+
+  Будь ласка, увійдіть до порталу CISO Assistant, щоб переглянути та завершити ці заходи контролю: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

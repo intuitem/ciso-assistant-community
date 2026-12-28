@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Sikkerhedsundtagelsen '${exception_name}' har nu status: ${new_status}"
+body: |
+  Hej,
+
+  Statussen for følgende sikkerhedsundtagelse er ændret:
+
+  - Navn: ${exception_name}
+  - Reference-ID: ${exception_ref_id}
+  - Ny status: ${new_status}
+  - Opdateret af: ${actor_name}
+  - Domæne: ${folder_name}
+
+  Observation:
+
+  ${exception_observation}
+
+  Log ind på din CISO Assistant-portal for at se denne sikkerhedsundtagelse: [Se denne sikkerhedsundtagelse](${exception_url})
+
+  Tak.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Patvirtinimo užklausos '${validation_ref_id}' nauja būsena: ${new_status}"
+body: |
+  Sveiki,
+
+  Patvirtinimo užklausa '${validation_ref_id}' buvo atnaujinta:
+
+  - Nauja būsena: ${new_status}
+  - Atnaujino: ${actor_name}
+  - Domenas: ${folder_name}
+  - Pastabos: ${event_notes}
+
+  Peržiūrėti patvirtinimo užklausą: [Peržiūrėti patvirtinimo eigą](${validation_url})
+
+  Ačiū.

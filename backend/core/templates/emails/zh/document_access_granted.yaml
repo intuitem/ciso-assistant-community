@@ -1,0 +1,11 @@
+subject: "${portal_name}：您的文档访问权限"
+body: |
+  您好，
+
+  以下是您在 ${portal_name} 上申请的文档：
+
+  ${document_links}
+
+  这些链接为个人专用，有效期至 ${expiry_date}。
+
+  如果这不是您本人的申请，请忽略此邮件。

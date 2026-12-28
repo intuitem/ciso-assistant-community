@@ -94,6 +94,19 @@
 	helpText={m.authorityNameHelpText()}
 />
 
+<AutocompleteSelect
+	{form}
+	optionsEndpoint="assets"
+	lazy
+	optionsLabelField="auto"
+	optionsExtraFields={[['folder', 'str']]}
+	field="asset"
+	cacheLock={cacheLocks['asset']}
+	bind:cachedValue={formDataCache['asset']}
+	nullable={true}
+	label={m.asset()}
+/>
+
 <Dropdown open={false} style="hover:text-primary-700" icon="fa-solid fa-list" header={m.more()}>
 	<AutocompleteSelect
 		{form}

@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
 import {
+	currentCrumbLabel,
 	hrefPathname,
 	isSiblingPath,
+	titleFromPath,
 	syncBreadcrumbsToCurrentUrl,
 	loadFromSession,
 	type Breadcrumb
@@ -26,6 +28,49 @@ describe('hrefPathname', () => {
 
 	it('handles root', () => {
 		expect(hrefPathname('/')).toBe('/');
+	});
+
+	it('spells a relative link with a trailing slash like the page it leads to', () => {
+		expect(hrefPathname('entities/graph/')).toBe('/entities/graph');
+	});
+});
+
+describe('currentCrumbLabel', () => {
+	it('returns the last label when it stands for the current page', () => {
+		const crumbs = [home, crumb('My audit', '/compliance-assessments/1?tab=2')];
+		expect(currentCrumbLabel(crumbs, '/compliance-assessments/1')).toBe('My audit');
+	});
+
+	it('does not return the label of the page left behind', () => {
+		const crumbs = [home, crumb('My audit', '/compliance-assessments/1')];
+		expect(currentCrumbLabel(crumbs, '/search')).toBeUndefined();
+	});
+
+	it('ignores the home crumb', () => {
+		expect(currentCrumbLabel([home], '/')).toBeUndefined();
+	});
+});
+
+describe('titleFromPath', () => {
+	it('uses the translated name of the last segment', () => {
+		expect(titleFromPath('/experimental')).toBe('Experimental');
+		expect(titleFromPath('/applied-controls/flash-mode')).toBe('Flash mode');
+	});
+
+	it('skips ids', () => {
+		const id = '0a1b2c3d-0000-4000-8000-000000000001';
+		expect(titleFromPath(`/compliance-assessments/${id}/action-plan`)).toBe('Action plan');
+		expect(titleFromPath(`/action-plan/${id}`)).toBe('Action plan');
+		expect(titleFromPath(`/action-plan/${id.toUpperCase()}`)).toBe('Action plan');
+		expect(titleFromPath('/action-plan/12')).toBe('Action plan');
+	});
+
+	it('spells out a segment without a translation', () => {
+		expect(titleFromPath('/experimental/no-such-page')).toBe('No such page');
+	});
+
+	it('has nothing to say about the root', () => {
+		expect(titleFromPath('/')).toBeUndefined();
 	});
 });
 
@@ -61,6 +106,16 @@ describe('syncBreadcrumbsToCurrentUrl', () => {
 		const trail = [home, crumb('Folders', '/folders'), crumb('Folder A', '/folders/a')];
 		const next = syncBreadcrumbsToCurrentUrl(trail, '/folders', '/folders?q=x', 'fallback', false);
 		expect(next).toEqual([home, { label: 'Folders', href: '/folders?q=x' }]);
+	});
+
+	it('keeps the label of a relative link with a trailing slash', () => {
+		const trail = [home, crumb('Entities', '/entities'), crumb('Inspect', 'entities/graph/')];
+		const path = '/entities/graph';
+		expect(syncBreadcrumbsToCurrentUrl(trail, path, path, 'Graph', false)).toEqual([
+			home,
+			crumb('Entities', '/entities'),
+			crumb('Inspect', path)
+		]);
 	});
 
 	it('updates query on the last crumb when current path equals it', () => {

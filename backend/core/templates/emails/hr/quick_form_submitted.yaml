@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Brzi obrazac '${response_name}' je predan"
+body: |
+  Pozdrav,
+
+  Odgovor na brzi obrazac koji pregledavate je predan:
+
+  - Odgovor: ${response_name}
+  - Obrazac: ${quick_form_name}
+
+  Prijavite se u CISO Assistant kako biste ga pregledali: [Otvori odgovor](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Hvala.

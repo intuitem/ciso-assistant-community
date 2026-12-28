@@ -1,0 +1,13 @@
+subject: "CISO Assistant: مهمتك على '${assessment_name}': ${decision}"
+body: |
+  مرحبًا،
+
+  تمت مراجعة مهمتك على التدقيق التالي:
+
+  - التدقيق: ${assessment_name}
+  - القرار: ${decision}
+  ${reviewer_observation}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمزيد من التفاصيل: [الانتقال إلى CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  شكرًا لك.

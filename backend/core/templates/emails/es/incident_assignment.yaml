@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Se le ha asignado a '${incident_name}'"
+body: |
+  Hola,
+
+  Se le ha asignado al siguiente incidente:
+
+  - Nombre: ${incident_name}
+  - ID de referencia: ${incident_ref_id}
+  - Gravedad: ${incident_severity}
+  - Estado: ${incident_status}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para ver y gestionar este incidente: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

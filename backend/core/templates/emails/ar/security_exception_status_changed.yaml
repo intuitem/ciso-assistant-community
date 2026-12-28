@@ -1,0 +1,19 @@
+subject: "CISO Assistant: الاستثناء الأمني '${exception_name}' أصبح الآن ${new_status}"
+body: |
+  مرحبًا،
+
+  تغيّرت حالة الاستثناء الأمني التالي:
+
+  - الاسم: ${exception_name}
+  - المعرّف المرجعي: ${exception_ref_id}
+  - الحالة الجديدة: ${new_status}
+  - حدّثه: ${actor_name}
+  - النطاق: ${folder_name}
+
+  الملاحظة:
+
+  ${exception_observation}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذا الاستثناء الأمني: [عرض هذا الاستثناء الأمني](${exception_url})
+
+  شكرًا لك.

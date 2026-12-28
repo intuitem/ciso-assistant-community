@@ -34,6 +34,7 @@ from .utils import (
     get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
     sanitize_xlsx_value,
+    without_source_fields,
 )
 
 DRF_NON_FIELD_ERRORS = api_settings.NON_FIELD_ERRORS_KEY
@@ -299,7 +300,12 @@ def get_sorted_requirement_nodes(
                 "weight": node.weight if node.weight else 1,
                 "questions": node.get_questions_translated,
                 "answers": build_answers_dict(req_as.answers.all()) if req_as else None,
-                "mapping_inference": req_as.mapping_inference if req_as else None,
+                # The requirement's own page shows the annotations of the links
+                "mapping_inference": without_source_fields(
+                    req_as.mapping_inference, "annotation"
+                )
+                if req_as
+                else None,
                 "status_display": req_as.get_status_display() if req_as else None,
                 "status_i18n": camel_case(req_as.status) if req_as else None,
                 "result_i18n": camel_case(req_as.result)
@@ -346,7 +352,9 @@ def get_sorted_requirement_nodes(
                     "answers": build_answers_dict(child_req_as.answers.all())
                     if child_req_as
                     else None,
-                    "mapping_inference": child_req_as.mapping_inference
+                    "mapping_inference": without_source_fields(
+                        child_req_as.mapping_inference, "annotation"
+                    )
                     if child_req_as
                     else None,
                     "status_display": child_req_as.get_status_display()
@@ -3309,11 +3317,16 @@ def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dic
         dropped |= {key for key in _TREE_FIELD_KEYS["score"] if "aggregated" in key}
     if not dropped:
         return tree
+    hide_source_scores = role == "respondent" and "score" in dropped
 
     def walk(nodes):
         for node in nodes.values():
             for key in dropped:
                 node.pop(key, None)
+            if hide_source_scores and "mapping_inference" in node:
+                node["mapping_inference"] = without_source_fields(
+                    node["mapping_inference"], "score", "is_scored"
+                )
             walk(node.get("children") or {})
 
     walk(tree)

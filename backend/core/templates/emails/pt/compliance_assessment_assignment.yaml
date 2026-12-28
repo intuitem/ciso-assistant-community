@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Você foi designado para '${assessment_name}'"
+body: |
+  Olá,
+
+  Você foi designado como autor para a seguinte Auditoria:
+
+  - Nome: ${assessment_name}
+  - Descrição: ${assessment_description}
+  - Framework: ${framework_name}
+  - Status: ${assessment_status}
+  - Data de vencimento: ${assessment_due_date}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar esta auditoria: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

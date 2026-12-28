@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Greitoji forma '${response_name}' vėl atidaryta"
+body: |
+  Sveiki,
+
+  Šis greitosios formos atsakymas grąžintas jums taisyti:
+
+  - Atsakymas: ${response_name}
+  - Forma: ${quick_form_name}
+  - Recenzento pastaba: ${observation}
+
+  Prisijunkite prie CISO Assistant, kad atnaujintumėte savo atsakymus: [Atidaryti formą](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ačiū.

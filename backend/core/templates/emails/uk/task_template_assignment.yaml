@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Вас призначено на «${task_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на таке завдання:
+
+  - Назва: ${task_name}
+  - Опис: ${task_description}
+  - Референсний ідентифікатор: ${task_ref_id}
+  - Дата завдання: ${task_date}
+  - Повторюване: ${is_recurrent}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути це завдання та керувати ним: [Перейти до CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Дякуємо.

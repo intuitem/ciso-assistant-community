@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Você foi designado para '${task_name}'"
+body: |
+  Olá,
+
+  Você foi designado para a seguinte tarefa:
+
+  - Nome: ${task_name}
+  - Descrição: ${task_description}
+  - ID de referência: ${task_ref_id}
+  - Data da tarefa: ${task_date}
+  - Recorrente: ${is_recurrent}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar esta tarefa: [Ir para o CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Obrigado.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dodijeljeno timu ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Pozdrav,
+
+  Vaš tim je dodijeljen sljedećoj stavci:
+
+  - Vrsta: ${object_type}
+  - Naziv: ${object_name}
+  - Domena: ${folder_name}
+  - Dodijeljeni tim: ${team_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste je pregledali: [Pogledaj ovu stavku](${object_url})
+
+  Hvala.

@@ -224,6 +224,17 @@ export const ASSET_LIFECYCLE_STAGE_FILTER: ListViewFilterConfig = {
 	}
 };
 
+const ASSET_SECURITY_TIER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=asset.security_tier',
+		optionsLabelField: 'translated_name',
+		label: 'securityTier',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
 export const PROJECT_KIND_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -1537,6 +1548,24 @@ const ASSET_IS_BUSINESS_FUNCTION_FILTER: ListViewFilterConfig = {
 	}
 };
 
+const ASSET_IS_INTERNET_FACING_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isInternetFacing',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+const ASSET_IS_CROWN_JEWEL_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isCrownJewel',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
 export const REFERENCE_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -2381,8 +2410,26 @@ export const listViewFields = {
 			'filtering_labels'
 		],
 		optionalFields: {
-			head: ['assetClass', 'lifecycleStage', 'referenceLink', 'createdAt', 'updatedAt'],
-			body: ['asset_class', 'lifecycle_stage', 'reference_link', 'created_at', 'updated_at']
+			head: [
+				'assetClass',
+				'lifecycleStage',
+				'securityTier',
+				'isInternetFacing',
+				'isCrownJewel',
+				'referenceLink',
+				'createdAt',
+				'updatedAt'
+			],
+			body: [
+				'asset_class',
+				'lifecycle_stage',
+				'security_tier',
+				'is_internet_facing',
+				'is_crown_jewel',
+				'reference_link',
+				'created_at',
+				'updated_at'
+			]
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2390,6 +2437,9 @@ export const listViewFields = {
 			filtering_labels: LABELS_FILTER,
 			asset_class: ASSET_CLASS_FILTER,
 			lifecycle_stage: ASSET_LIFECYCLE_STAGE_FILTER,
+			security_tier: ASSET_SECURITY_TIER_FILTER,
+			is_internet_facing: ASSET_IS_INTERNET_FACING_FILTER,
+			is_crown_jewel: ASSET_IS_CROWN_JEWEL_FILTER,
 			is_business_function: ASSET_IS_BUSINESS_FUNCTION_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
@@ -2889,6 +2939,14 @@ export const listViewFields = {
 		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'entity'],
 		filters: {
 			tier: TIER_FILTER,
+			source: TIER_SOURCE_FILTER
+		}
+	},
+	'asset-tier-changes': {
+		head: ['createdAt', 'tier', 'previousTier', 'source', 'changedBy', 'note', 'asset'],
+		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'asset'],
+		filters: {
+			tier: ASSET_SECURITY_TIER_FILTER,
 			source: TIER_SOURCE_FILTER
 		}
 	},
@@ -3935,13 +3993,36 @@ export const listViewFields = {
 		}
 	},
 	projects: {
-		head: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
-		body: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
+		head: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'securityTier',
+			'securityPath',
+			'owner',
+			'progress',
+			'folder'
+		],
+		body: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'main_asset',
+			'security_path',
+			'owner',
+			'progress',
+			'folder'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			kind: PROJECT_KIND_FILTER,
 			status: PROJECT_STATUS_FILTER,
 			health: PROJECT_HEALTH_FILTER,
+			main_asset__security_tier: ASSET_SECURITY_TIER_FILTER,
 			filtering_labels: LABELS_FILTER
 		}
 	},
@@ -4232,8 +4313,8 @@ export const listViewFields = {
 		body: ['users']
 	},
 	journeys: {
-		head: ['name', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
-		body: ['name', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
+		head: ['name', 'project', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
+		body: ['name', 'project', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
 		filters: {
 			folder: DOMAIN_FILTER
 		}
@@ -4296,6 +4377,7 @@ export const contextMenuActions = {
 		{ component: AssessTier, props: {} },
 		{ component: ChangeTier, props: {} }
 	],
+	assets: [{ component: AssessTier, props: {} }],
 	processings: [
 		{ component: ProcessingScreenDpia, props: {} },
 		{ component: ProcessingChangeDpiaRequired, props: {} }
