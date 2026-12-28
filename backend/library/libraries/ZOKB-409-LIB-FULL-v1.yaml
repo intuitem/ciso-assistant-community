@@ -27,41 +27,29 @@ objects:
         depth: 1
         ref_id: ZOKB-P3
         assessable: false
-        description:
-          "Povinná osoba v rámci systému řízení bezpečnosti informací\na)\
-          \ stanoví cíle systému řízení bezpečnosti informací směřující k zajištění\
-          \ kybernetické bezpečnosti regulované služby,\nb) řídí rizika podle § 8,\n\
-          c) zavede a provádí přiměřená bezpečnostní opatření směřující k zajištění\
-          \ kybernetické bezpečnosti regulované služby na základě cílů systému řízení\
-          \ bezpečnosti informací, bezpečnostních potřeb a řízení rizik,\nd) stanoví\
-          \ a schválí bezpečnostní politiku a bezpečnostní dokumentaci ve vztahu k řízení\
-          \ kybernetické bezpečnosti, která obsahuje hlavní zásady, cíle systému řízení\
-          \ bezpečnosti informací, bezpečnostní potřeby, práva a povinnosti ve vztahu\
-          \ k řízení bezpečnosti informací, a na základě bezpečnostních potřeb a výsledků\
-          \ hodnocení rizik stanoví bezpečnostní politiku a bezpečnostní dokumentaci\
-          \ v dalších oblastech podle § 6,\ne) zajistí provedení auditu kybernetické\
-          \ bezpečnosti podle § 16,\nf) zajistí alespoň jednou ročně vyhodnocení účinnosti\
-          \ systému řízení bezpečnosti informací, které obsahuje \n1. vyhodnocení cílů\
-          \ systému řízení bezpečnosti informací směřujících k zajištění kybernetické\
-          \ bezpečnosti regulované služby,\n2. posouzení naplňování plánu zvládání rizik\
-          \ zpracovaného podle § 8 odst. 1 písm. h),\n3. hodnocení stavu systému řízení\
-          \ bezpečnosti informací včetně revize hodnocení rizik,\n4. posouzení výsledků\
-          \ provedených auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické\
-          \ bezpečnosti,\n5. výsledky předchozího hodnocení účinnosti systému řízení\
-          \ bezpečnosti informací provedených podle tohoto písmene,\n6. posouzení dopadů\
-          \ kybernetických bezpečnostních incidentů na oblast kybernetické bezpečnosti\
-          \ a na poskytované služby podle § 15 a \n7. posouzení významných změn podle\
-          \ § 11,\ng) zpracuje zprávu o přezkoumání systému řízení bezpečnosti informací\
-          \ na základě vyhodnocení účinnosti systému řízení bezpečnosti informací podle\
-          \ písmene f),\nh) aktualizuje systém řízení bezpečnosti informací a relevantní\
-          \ dokumentaci na základě \n1. zjištění z auditů kybernetické bezpečnosti a\
-          \ kontrol v oblasti kybernetické bezpečnosti,\n2. výsledků vyhodnocení účinnosti\
-          \ systému řízení bezpečnosti informací,\n3. dopadů kybernetických bezpečnostních\
-          \ incidentů na poskytované služby a\n4. prováděných významných změn,\ni) řídí\
-          \ provoz a zdroje systému řízení bezpečnosti informací a zaznamenává činnosti\
-          \ spojené se systémem řízení bezpečnosti informací a řízením rizik a \nj)\
-          \ stanoví proces řízení výjimek z pravidel stanovených v bezpečnostní politice\
-          \ podle písmene d)."
+        description: |-
+          Povinná osoba v rámci systému řízení bezpečnosti informací
+          a) stanoví cíle systému řízení bezpečnosti informací směřující k zajištění kybernetické bezpečnosti regulované služby,
+          b) řídí rizika podle § 8,
+          c) zavede a provádí přiměřená bezpečnostní opatření směřující k zajištění kybernetické bezpečnosti regulované služby na základě cílů systému řízení bezpečnosti informací, bezpečnostních potřeb a řízení rizik,
+          d) stanoví bezpečnostní politiku a bezpečnostní dokumentaci ve vztahu k řízení kybernetické bezpečnosti, která obsahuje hlavní zásady, cíle systému řízení bezpečnosti informací, bezpečnostní potřeby, práva a povinnosti ve vztahu k řízení bezpečnosti informací, a na základě bezpečnostních potřeb a výsledků hodnocení rizik stanoví bezpečnostní politiku a bezpečnostní dokumentaci v dalších oblastech podle § 6,
+          e) zajistí provedení auditu kybernetické bezpečnosti podle § 16,
+          f) zajistí alespoň jednou ročně vyhodnocení účinnosti systému řízení bezpečnosti informací, které obsahuje
+          1. vyhodnocení cílů systému řízení bezpečnosti informací směřujících k zajištění kybernetické bezpečnosti regulované služby,
+          2. posouzení naplňování plánu zvládání rizik zpracovaného podle § 8 odst. 1 písm. g),
+          3. hodnocení stavu systému řízení bezpečnosti informací včetně revize hodnocení rizik,
+          4. posouzení výsledků provedených auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické bezpečnosti,
+          5. výsledky předchozího hodnocení účinnosti systému řízení bezpečnosti informací provedených podle tohoto písmene,
+          6. posouzení dopadů kybernetických bezpečnostních incidentů na oblast kybernetické bezpečnosti a na poskytované služby podle § 15 a
+          7. posouzení významných změn podle § 11,
+          g) zpracuje zprávu o přezkoumání systému řízení bezpečnosti informací na základě vyhodnocení účinnosti systému řízení bezpečnosti informací podle písmene f),
+          h) aktualizuje systém řízení bezpečnosti informací a relevantní dokumentaci na základě
+          1. zjištění z auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické bezpečnosti,
+          2. výsledků vyhodnocení účinnosti systému řízení bezpečnosti informací,
+          3. dopadů kybernetických bezpečnostních incidentů na poskytované služby a
+          4. prováděných významných změn,
+          i) řídí provoz a zdroje systému řízení bezpečnosti informací a zaznamenává činnosti spojené se systémem řízení bezpečnosti informací a řízením rizik a
+          j) stanoví proces řízení výjimek z pravidel stanovených v bezpečnostní politice podle písmene d).
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p3-q1
         name:
           Je vytvořena politika systému řízení bezpečnosti informací včetně stanovených
@@ -117,53 +105,40 @@ objects:
         depth: 1
         ref_id: ZOKB-P4
         assessable: false
-        description:
-          "(1) Statutární orgán nebo jiná osoba nebo skupina osob v obdobném\
-          \ postavení (dále jen „vrcholné vedení“) s ohledem na systém řízení bezpečnosti\
-          \ informací\na) zajistí, aby všichni jeho členové prokazatelně absolvovali\
-          \ školení podle § 10 odst. 3 písm. a),\nb) zajistí stanovení bezpečnostní\
-          \ politiky a cílů systému řízení bezpečnosti informací podle § 3, slučitelných\
-          \ se strategickým směřováním povinné osoby,\nc) zajistí integraci systému\
-          \ řízení bezpečnosti informací do procesů povinné osoby,\nd) zajistí dostupnost\
-          \ zdrojů potřebných pro systém řízení bezpečnosti informací,\ne) informuje\
-          \ zaměstnance o významu systému řízení bezpečnosti informací a významu dosažení\
-          \ shody s jeho požadavky se všemi dotčenými osobami,\nf) zajistí podporu k\
-          \ dosažení cílů systému řízení bezpečnosti informací,\ng) vede a podporuje\
-          \ zaměstnance k rozvíjení efektivity systému řízení bezpečnosti informací,\n\
-          h) se podílí na vypracování analýzy dopadů podle § 15,\ni) zajistí testování\
-          \ plánů kontinuity činností, plánů obnovy a procesů spojených se zvládáním\
-          \ kybernetických bezpečnostních incidentů,\nj) prosazuje neustálé zlepšování\
-          \ systému řízení bezpečnosti informací,\nk) podporuje osoby zastávající bezpečnostní\
-          \ role při prosazování kybernetické bezpečnosti v oblastech jejich odpovědnosti,\n\
-          l) zajistí stanovení pravidel pro určení administrátorů a osob, které budou\
-          \ zastávat bezpečnostní role,\nm) zajistí, aby byla zachována mlčenlivost\
-          \ všech relevantních osob zejména administrátorů, osob zastávajících bezpečnostní\
-          \ role a dodavatelů a\nn) zajistí pro osoby zastávající bezpečnostní role\
-          \ pravomoci potřebné pro naplňování jejich rolí a zdroje, včetně rozpočtových\
-          \ prostředků k naplňování jejich rolí a plnění souvisejících úkolů.\n(2) Vrcholné\
-          \ vedení se prokazatelně seznamuje se \na) zprávou o přezkoumání systému řízení\
-          \ bezpečnosti informací,\nb) zprávou o hodnocení rizik,\nc) výsledky analýzy\
-          \ dopadů a\nd) výsledky auditů kybernetické bezpečnosti a kontrol v oblasti\
-          \ kybernetické bezpečnosti.\n(3) Vrcholné vedení zřídí výbor pro řízení kybernetické\
-          \ bezpečnosti a určí jeho členy, přičemž\na) zajistí, že členem výboru pro\
-          \ řízení kybernetické bezpečnosti bude alespoň jeden člen vrcholného vedení\
-          \ nebo jím pověřená osoba a manažer kybernetické bezpečnosti,\nb) určí práva\
-          \ a povinnosti výboru pro řízení kybernetické bezpečnosti a jeho členů, související\
-          \ se systémem řízení bezpečnosti informací,\nc) přihlédne při určování složení\
-          \ výboru podle písmene a) a určování práv a povinností jeho členů podle písmene\
-          \ b) k příloze č. 5 k této vyhlášce,\nd) zajistí konání pravidelných jednání\
-          \ výboru pro řízení kybernetické bezpečnosti alespoň jednou ročně,\ne) zajistí\
-          \ vyhotovení záznamu o průběhu jednání výboru pro řízení kybernetické bezpečnosti\
-          \ a \nf) zajistí, že výbor pro řízení kybernetické bezpečnosti je složen z\
-          \ osob s pravomocemi a odbornou způsobilostí pro celkové řízení a rozvoj systému\
-          \ řízení bezpečnosti informací a osob významně se podílejících na řízení a\
-          \ koordinaci činností spojených s kybernetickou bezpečností. \n(4) Vrcholné\
-          \ vedení určí osoby, včetně vymezení jejich práv a povinností souvisejících\
-          \ se systémem řízení bezpečnosti informací, které budou zastávat bezpečnostní\
-          \ role\na) manažera kybernetické bezpečnosti,\nb) architekta kybernetické\
-          \ bezpečnosti,\nc) garanta aktiva a\nd) auditora kybernetické bezpečnosti.\n\
-          (5) Vrcholné vedení zajistí zastupitelnost bezpečnostních rolí uvedených v\
-          \ odstavci 4 písm. a) a b)."
+        description: |-
+          (1) Statutární orgán povinné osoby nebo jiná osoba anebo skupina osob v obdobném řídícím postavení u povinné osoby (dále jen „vrcholné vedení“) s ohledem na systém řízení bezpečnosti informací
+          a) prokazatelně absolvuje školení podle § 10 odst. 3 písm. a),
+          b) zajistí stanovení bezpečnostní politiky a cílů systému řízení bezpečnosti informací podle § 3, slučitelných se strategickým směřováním povinné osoby,
+          c) zajistí integraci systému řízení bezpečnosti informací do procesů povinné osoby,
+          d) zajistí dostupnost zdrojů potřebných pro systém řízení bezpečnosti informací,
+          e) informuje zaměstnance a všechny dotčené osoby o významu systému řízení bezpečnosti informací a významu dosažení shody s jeho požadavky,
+          f) zajistí podporu k dosažení cílů systému řízení bezpečnosti informací,
+          g) vede a podporuje zaměstnance k rozvíjení efektivity systému řízení bezpečnosti informací,
+          h) se podílí na vypracování analýzy dopadů podle § 15,
+          i) zajistí testování plánů kontinuity činností, plánů obnovy a procesů spojených se zvládáním kybernetických bezpečnostních incidentů,
+          j) prosazuje neustálé zlepšování systému řízení bezpečnosti informací,
+          k) podporuje osoby zastávající bezpečnostní role při prosazování kybernetické bezpečnosti v oblastech jejich odpovědnosti,
+          l) zajistí stanovení pravidel pro určení administrátorů a osob, které budou zastávat bezpečnostní role,
+          m) zajistí, aby byla zachována mlčenlivost všech relevantních osob zejména administrátorů, osob zastávajících bezpečnostní role a dodavatelů, a
+          n) zajistí pro osoby zastávající bezpečnostní role pravomoci potřebné pro naplňování jejich rolí a zdroje, včetně rozpočtových prostředků k naplňování jejich rolí a plnění souvisejících úkolů.
+          (2) Vrcholné vedení se prokazatelně seznamuje
+          a) se zprávou o přezkoumání systému řízení bezpečnosti informací,
+          b) se zprávou o hodnocení rizik,
+          c) s plánem zvládání rizik,
+          d) s výsledky analýzy dopadů a
+          e) s výsledky auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické bezpečnosti.
+          (3) Vrcholné vedení zřídí výbor pro řízení kybernetické bezpečnosti a určí jeho členy, přičemž
+          a) zajistí, že členem výboru pro řízení kybernetické bezpečnosti bude alespoň 1 člen vrcholného vedení nebo jím pověřená osoba a manažer kybernetické bezpečnosti,
+          b) určí práva a povinnosti výboru pro řízení kybernetické bezpečnosti a jeho členů, související se systémem řízení bezpečnosti informací,
+          c) zajistí konání pravidelných jednání výboru pro řízení kybernetické bezpečnosti alespoň jednou ročně,
+          d) zajistí vyhotovení záznamu o průběhu jednání výboru pro řízení kybernetické bezpečnosti a
+          e) zajistí, že výbor pro řízení kybernetické bezpečnosti je složen z osob s pravomocemi a odbornou způsobilostí pro celkové řízení a rozvoj systému řízení bezpečnosti informací a osob významně se podílejících na řízení a koordinaci činností spojených s kybernetickou bezpečností.
+          (4) Vrcholné vedení určí osoby, včetně vymezení jejich práv a povinností souvisejících se systémem řízení bezpečnosti informací, které budou zastávat bezpečnostní role
+          a) manažera kybernetické bezpečnosti,
+          b) architekta kybernetické bezpečnosti,
+          c) garanta aktiva a
+          d) auditora kybernetické bezpečnosti.
+          (5) Vrcholné vedení zajistí zastupitelnost bezpečnostních rolí uvedených v odstavci 4 písm. a) a b).
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p4-q1
         name: Je ISMS integrován do procesů společnosti?
         depth: 2
@@ -243,57 +218,19 @@ objects:
         depth: 1
         ref_id: ZOKB-P5
         assessable: false
-        description: "(1) Manažer kybernetické bezpečnosti
-
-          a) je bezpečnostní role odpovědná za systém řízení bezpečnosti informací,
-          přičemž výkonem této role může být pověřena osoba, která je pro tuto činnost
-          vyškolena a prokáže odbornou způsobilost praxí s řízením kybernetické bezpečnosti
-          nebo s řízením bezpečnosti informací
-
-          1. po dobu alespoň tří let, nebo
-
-          2. po dobu jednoho roku, pokud absolvovala studium na vysoké škole,
-
+        description: |-
+          (1) Manažer kybernetické bezpečnosti
+          a) je pověřen řízením systému řízení bezpečnosti informací, přičemž výkonem této role může být pověřena osoba, která je pro tuto činnost vyškolena a prokáže odbornou způsobilost praxí s řízením kybernetické bezpečnosti nebo s řízením bezpečnosti informací po dobu alespoň 3 let,
           b) odpovídá za pravidelné informování vrcholného vedení o
-
           1. činnostech vyplývajících z rozsahu jeho odpovědnosti a
-
           2. stavu systému řízení bezpečnosti informací,
-
-          c) nesmí být pověřen výkonem rolí odpovědných za provoz technických aktiv
-          regulované služby.
-
-          (2) Architekt kybernetické bezpečnosti je bezpečnostní role odpovědná za zajištění
-          návrhu implementace bezpečnostních opatření tak, aby byla zajištěna bezpečná
-          architektura regulované služby, přičemž výkonem této role může být pověřena
-          osoba, která je pro tuto činnost vyškolena a prokáže odbornou způsobilost
-          praxí s navrhováním implementace bezpečnostních opatření a zajišťováním bezpečné
-          architektury v délce
-
-          a) alespoň tří let nebo
-
-          b) jednoho roku, pokud absolvovala studium na vysoké škole.
-
-          (3) Garant aktiva je bezpečnostní role odpovědná za zajištění rozvoje, použití
-          a bezpečnost aktiva.
-
+          c) nesmí být pověřen výkonem rolí odpovědných za provoz technických aktiv regulované služby.
+          (2) Architekt kybernetické bezpečnosti je pověřen k zajištění návrhu implementace bezpečnostních opatření tak, aby byla zajištěna bezpečná architektura regulované služby, přičemž výkonem této role může být pověřena osoba, která je pro tuto činnost vyškolena a prokáže odbornou způsobilost praxí s navrhováním implementace bezpečnostních opatření a zajišťováním bezpečné architektury v délce alespoň 3 let.
+          (3) Garant aktiva je pověřen k zajištění rozvoje, použití a bezpečnost aktiva.
           (4) Auditor kybernetické bezpečnosti
-
-          a) je bezpečnostní role odpovědná za provádění auditu kybernetické bezpečnosti,
-          přičemž výkonem této role může být pověřena osoba, která je pro tuto činnost
-          vyškolena a prokáže odbornou způsobilost praxí s prováděním auditů kybernetické
-          bezpečnosti nebo auditů systému řízení bezpečnosti informací v délce
-
-          1. alespoň tří let nebo
-
-          2. jednoho roku, pokud absolvovala studium na vysoké škole,
-
-          b) zaručuje, že provedení auditu kybernetické bezpečnosti je nestranné a
-
+          a) je pověřen prováděním auditu kybernetické bezpečnosti, přičemž výkonem této role může být pověřena osoba, která je pro tuto činnost vyškolena a prokáže odbornou způsobilost praxí s prováděním auditů kybernetické bezpečnosti nebo auditů systému řízení bezpečnosti informací v délce alespoň 3 let,
+          b) zaručuje, že provedení auditu kybernetické bezpečnosti je nestranné, a
           c) nesmí být pověřen výkonem jiných bezpečnostních rolí.
-
-          (5) Povinná osoba při určování osob zastávajících bezpečnostní role přihlédne
-          k doporučením uvedeným v příloze č. 5 k této vyhlášce."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5-q1
         name: Je určen manažer KB? Splňuje požadavky Vyhlášky 409/2025 Sb.?
         depth: 2
@@ -315,8 +252,8 @@ objects:
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5
         description:
           "Architekt odpovídá za návrh bezpečné architektury. Vyžaduje se
-          praxe 3 roky (nebo 1 s VŠ). Co doložit při kontrole: Doklady o vzdělání a
-          praxi, jmenovací dekret."
+          praxe alespoň 3 roky. Co doložit při kontrole: Doklady o vyškolení a praxi,
+          jmenovací dekret."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5-q3
         name: Je určen auditor KB? Splňuje požadavky Vyhlášky 409/2025 Sb.?
         depth: 2
@@ -324,29 +261,25 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5
         description:
-          "Auditor provádí nezávislé audity KB, vyžaduje praxi 3 roky (nebo
-          1 s VŠ) a zaručuje nestrannost. Nesmí zastávat jiné bezp. role. Co doložit
+          "Auditor provádí nezávislé audity KB, vyžaduje praxi alespoň
+          3 roky a zaručuje nestrannost. Nesmí zastávat jiné bezp. role. Co doložit
           při kontrole: Jmenovací dekret, prohlášení o nestrannosti, doložení praxe."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p6
         name: § 6 - Řízení bezpečnostní politiky a bezpečnostní dokumentace
         depth: 1
         ref_id: ZOKB-P6
         assessable: false
-        description:
-          "(1) Povinná osoba stanoví bezpečnostní politiku ve vztahu k řízení\
-          \ kybernetické bezpečnosti a vede relevantní bezpečnostní politiku a bezpečnostní\
-          \ dokumentaci k opatřením uvedeným v § 3 až 28.\n(2) Povinná osoba dodržuje\
-          \ pravidla a postupy stanovené v bezpečnostní politice a bezpečnostní dokumentaci\
-          \ podle odstavce 1.\n(3) Povinná osoba pravidelně přezkoumává bezpečnostní\
-          \ politiku a bezpečnostní dokumentaci, zajistí jejich aktuálnost a zohlednění\
-          \ jejich relevantních oblastí v provozních pravidlech a postupech a další\
-          \ dokumentaci.\n(4) Povinná osoba určí osobu odpovědnou za pravidelný přezkum\
-          \ a aktualizaci bezpečnostní politiky a bezpečnostní dokumentace podle odstavce\
-          \ 3. \n(5) Bezpečnostní politika a bezpečnostní dokumentace musí být řízeny\
-          \ tak, aby byly\na) dostupné v elektronické nebo listinné podobě,\nb) komunikovány\
-          \ v rámci povinné osoby,\nc) přiměřeně dostupné dotčeným stranám,\nd) chráněny\
-          \ z pohledu důvěrnosti, integrity a dostupnosti a\ne) informace v nich obsažené\
-          \ byly úplné, čitelné, správné, snadno identifikovatelné a vyhledatelné."
+        description: |-
+          (1) Povinná osoba stanoví bezpečnostní politiku ve vztahu k řízení kybernetické bezpečnosti a vede bezpečnostní politiku a bezpečnostní dokumentaci k relevantním bezpečnostním opatřením uvedeným v § 3 až 27.
+          (2) Povinná osoba dodržuje pravidla a postupy stanovené v bezpečnostní politice a bezpečnostní dokumentaci podle odstavce 1.
+          (3) Povinná osoba pravidelně přezkoumává bezpečnostní politiku a bezpečnostní dokumentaci, zajišťuje jejich aktuálnost a jejich relevantní oblasti zahrnuje do provozní dokumentace, pravidel a postupů.
+          (4) Povinná osoba určí osobu odpovědnou za pravidelný přezkum a aktualizaci bezpečnostní politiky a bezpečnostní dokumentace podle odstavce 3.
+          (5) Bezpečnostní politika a bezpečnostní dokumentace musí být řízeny tak, aby byly
+          a) dostupné v elektronické nebo listinné podobě,
+          b) dotčené osoby v rámci povinné osoby informovány o právech, povinnostech a postupech v nich obsažených,
+          c) přiměřeně dostupné dotčeným osobám,
+          d) chráněny z pohledu důvěrnosti, integrity a dostupnosti a
+          e) informace v nich obsažené úplné, čitelné, snadno identifikovatelné a vyhledatelné.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p6-q1
         name:
           Je vytvořena kompletní bezpečnostní politika, která je schválena, řízena
@@ -378,25 +311,22 @@ objects:
         depth: 1
         ref_id: ZOKB-P7
         assessable: false
-        description:
-          "Povinná osoba v návaznosti na stanovení rozsahu řízení kybernetické\
-          \ bezpečnosti podle § 11 zákona \na) stanoví metodiku pro určování aktiv,\n\
-          b) stanoví metodiku pro hodnocení aktiv včetně stanovení úrovní aktiv, alespoň\
-          \ v rozsahu uvedeném v příloze č. 1 k této vyhlášce,\nc) eviduje garanty aktiv\
-          \ podle § 4 odst. 6 písm. c),\nd) hodnotí primární aktiva z hlediska důvěrnosti,\
-          \ integrity a dostupnosti a zařadí je do jednotlivých úrovní podle písmene\
-          \ b),\ne) posuzuje při hodnocení primárních aktiv alespoň oblasti uvedené\
-          \ v příloze č. 1 k této vyhlášce,\nf) určuje a eviduje relevantní vazby mezi\
-          \ aktivy,\ng) hodnotí podpůrná aktiva a zohledňuje přitom zejména vazby na\
-          \ primární aktiva a\nh) pro jednotlivé úrovně aktiv podle písmene b) stanovuje\
-          \ a zavádí pravidla ochrany nutná pro zabezpečení jejich důvěrnosti, integrity\
-          \ a dostupnosti, která obsahují zejména \n1. přípustné způsoby používání aktiv,\n\
-          2. pravidla pro manipulaci s aktivy,\n3. pravidla pro klasifikaci informací,\n\
-          4. pravidla pro označování aktiv,\n5. pravidla správy výměnných médií,\n6.\
-          \ pravidla pro bezpečné elektronické sdílení a fyzické přenášení aktiv a\n\
-          7. pravidla pro určení způsobu likvidace informací a dat a jejich kopií a\
-          \ likvidace technických aktiv, která jsou nosiči informací a dat s ohledem\
-          \ na úroveň aktiv v souladu s přílohou č. 3 k této vyhlášce."
+        description: |-
+          Povinná osoba v návaznosti na stanovení rozsahu řízení kybernetické bezpečnosti podle § 12 zákona
+          a) stanoví metodiku pro určování aktiv,
+          b) stanoví metodiku pro hodnocení aktiv včetně stanovení úrovní aktiv, alespoň v rozsahu uvedeném v příloze č. 1 k této vyhlášce,
+          c) eviduje garanty aktiv podle § 4 odst. 4 písm. c),
+          d) hodnotí primární aktiva z hlediska důvěrnosti, integrity a dostupnosti a zařadí je do jednotlivých úrovní podle písmene b),
+          e) posuzuje při hodnocení primárních aktiv alespoň oblasti uvedené v příloze č. 1 k této vyhlášce,
+          f) určuje a eviduje vazby mezi aktivy, která mají vliv na bezpečnost regulované služby,
+          g) hodnotí podpůrná aktiva a vychází přitom zejména z určených vazeb na primární aktiva a
+          h) pro jednotlivé úrovně aktiv podle písmene b) stanovuje a zavádí pravidla ochrany nutná pro zabezpečení jejich důvěrnosti, integrity a dostupnosti, která obsahují alespoň
+          1. přípustné způsoby používání aktiv,
+          2. pravidla pro manipulaci s aktivy, včetně pravidel pro bezpečné elektronické sdílení a fyzické přenášení aktiv,
+          3. pravidla pro klasifikaci informací,
+          4. pravidla pro označování aktiv,
+          5. pravidla správy výměnných médií a
+          6. pravidla pro určení způsobu likvidace informací a dat a jejich kopií a likvidace technických aktiv, která jsou nosiči informací a dat s ohledem na úroveň aktiv v souladu s přílohou č. 2 k této vyhlášce.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p7-q1
         name:
           Je vytvořena politika řízení aktiv v souladu s Přílohou č. 1 vyhlášky 409/2025
@@ -446,42 +376,35 @@ objects:
         depth: 1
         ref_id: ZOKB-P8
         assessable: false
-        description:
-          "(1) Povinná osoba při řízení rizik v návaznosti na § 7\na) stanoví\
-          \ metodiku pro určování a hodnocení rizik, včetně stanovení kritérií pro akceptovatelnost\
-          \ rizik,\nb) při určování rizik s ohledem na aktiva určuje relevantní hrozby\
-          \ a zranitelnosti; přitom zvažuje zejména kategorie hrozeb a zranitelností\
-          \ uvedených v příloze č. 4 k této vyhlášce,\nc) provádí hodnocení rizik v\
-          \ pravidelných intervalech alespoň jednou ročně a při významných změnách určených\
-          \ podle § 11 odst. 1 písm. c), zohlední při hodnocení rizik \n1. relevantní\
-          \ hrozby a zranitelnosti podle písmene b) a posoudí možné dopady na aktiva,\
-          \ přičemž vychází z hodnocení aktiv podle § 7,\n2. významné změny,\n3. změny\
-          \ stanoveného rozsahu podle § 11 zákona,\n4. protiopatření podle § 19 zákona,\n\
-          5. kybernetické bezpečnostní incidenty, včetně dříve řešených,\n6. výsledky\
-          \ auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické bezpečnosti,\n\
-          7. výsledky penetračního testování a skenování zranitelností a\n8. výsledky\
-          \ vyhodnocení účinnosti systému řízení bezpečnosti informací,\nd) při hodnocení\
-          \ rizik postupuje alespoň v rozsahu přílohy č. 2 k této vyhlášce,\ne) na základě\
-          \ provedeného hodnocení rizik podle písmene c) zpracuje zprávu o hodnocení\
-          \ rizik,\nf) zpracuje na základě bezpečnostních potřeb a výsledků hodnocení\
-          \ rizik prohlášení o aplikovatelnosti, které obsahuje přehled všech bezpečnostních\
-          \ opatření požadovaných touto vyhláškou, která\n1. nebyla aplikována, včetně\
-          \ odůvodnění a uvedení případných přijatých náhradních bezpečnostních opatření\
-          \ a\n2. byla aplikována, včetně způsobu plnění,\ng) na základě provedeného\
-          \ hodnocení rizik podle písmene c) a v souladu se stanovenými kritérii pro\
-          \ akceptovatelnost rizik zpracuje plán zvládání rizik, který obsahuje \n1.\
-          \ popis bezpečnostních opatření pro zvládání rizik,\n2. cíle a přínosy bezpečnostních\
-          \ opatření pro zvládání rizik, \n3. určení osoby zajišťující zavedení bezpečnostních\
-          \ opatření pro zvládání rizik,\n4. předpokládané lidské, finanční a technické\
-          \ zdroje pro zavedení bezpečnostních opatření,\n5. požadovaný termín zavedení\
-          \ bezpečnostních opatření, \n6. popis vazeb mezi riziky a příslušnými bezpečnostními\
-          \ opatřeními a \n7. konkrétní způsob realizace bezpečnostních opatření.\n\
-          (2) Povinná osoba v souladu s plánem zvládání rizik zavádí bezpečnostní opatření.\n\
-          (3) Hodnocení rizik může být zajištěno i jinými způsoby, než jak je stanoveno\
-          \ v odstavci 1 písm. c), pokud povinná osoba zajistí stejnou nebo vyšší úroveň\
-          \ procesu hodnocení rizik a postupuje v souladu s odst. 5 přílohy č. 2 k této\
-          \ vyhlášce.\n(4) Povinná osoba může vyloučit zavádění a provádění bezpečnostních\
-          \ opatření stanovených touto vyhláškou pouze na základě řízení rizik."
+        description: |-
+          (1) Povinná osoba při řízení rizik v návaznosti na § 7
+          a) stanoví metodiku pro určování a hodnocení rizik, včetně stanovení kritérií pro akceptovatelnost rizik,
+          b) při určování rizik s ohledem na aktiva určuje relevantní hrozby a zranitelnosti; přitom zvažuje alespoň kategorie hrozeb a zranitelností uvedených v příloze č. 3 k této vyhlášce,
+          c) provádí hodnocení rizik v pravidelných intervalech alespoň jednou ročně a při významných změnách určených podle § 11 odst. 1 písm. c), při kterém zohlední
+          1. relevantní hrozby a zranitelnosti podle písmene b) a posoudí možné dopady na aktiva, přičemž vychází z hodnocení aktiv podle § 7,
+          2. významné změny,
+          3. změny stanoveného rozsahu podle § 12 zákona,
+          4. protiopatření podle § 20 zákona,
+          5. kybernetické bezpečnostní incidenty, včetně dříve řešených,
+          6. výsledky auditů kybernetické bezpečnosti a kontrol v oblasti kybernetické bezpečnosti,
+          7. výsledky penetračního testování a skenování zranitelností a
+          8. výsledky vyhodnocení účinnosti systému řízení bezpečnosti informací,
+          d) při hodnocení rizik postupuje alespoň v rozsahu přílohy č. 4 k této vyhlášce,
+          e) na základě provedeného hodnocení rizik podle písmene c) zpracuje zprávu o hodnocení rizik,
+          f) zpracuje na základě bezpečnostních potřeb a výsledků hodnocení rizik prohlášení o aplikovatelnosti, které obsahuje přehled všech bezpečnostních opatření požadovaných touto vyhláškou, která
+          1. nebyla aplikována, včetně odůvodnění a uvedení případných přijatých náhradních bezpečnostních opatření, a
+          2. byla aplikována, včetně způsobu plnění,
+          g) na základě provedeného hodnocení rizik podle písmene c) a v souladu se stanovenými kritérii pro akceptovatelnost rizik zpracuje plán zvládání rizik, který obsahuje
+          1. popis bezpečnostních opatření pro zvládání rizik,
+          2. cíle a přínosy bezpečnostních opatření pro zvládání rizik,
+          3. určení osoby zajišťující zavedení bezpečnostních opatření pro zvládání rizik,
+          4. předpokládané lidské, finanční a technické zdroje pro zavedení bezpečnostních opatření,
+          5. požadovaný termín zavedení bezpečnostních opatření,
+          6. popis vazeb mezi riziky a příslušnými bezpečnostními opatřeními a
+          7. konkrétní způsob realizace bezpečnostních opatření.
+          (2) Povinná osoba v souladu s plánem zvládání rizik zavádí bezpečnostní opatření.
+          (3) Hodnocení rizik může být zajištěno i jinými způsoby, než jak je stanoveno v odstavci 1 písm. c), pokud povinná osoba zajistí stejnou nebo vyšší úroveň procesu hodnocení rizik a postupuje v souladu s odstavcem 5 přílohy č. 4 k této vyhlášce.
+          (4) Povinná osoba nemusí uplatňovat některá bezpečnostní opatření stanovená touto vyhláškou pouze na základě provedeného řízení rizik.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p8-q1
         name: Je vytvořena politika řízení rizik?
         depth: 2
@@ -507,7 +430,7 @@ objects:
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p8-q3
         name:
           Je hodnocení rizik prováděno v pravidelných intervalech, při významných
-          změnách, při změnách rozsahu ISMS, při vydání opatření NUKIBem po KBI?
+          změnách, při změnách rozsahu ISMS, při vydání protiopatření NÚKIB a po KBI?
         depth: 2
         ref_id: ZOKB-P8-Q3
         assessable: true
@@ -533,54 +456,25 @@ objects:
         depth: 1
         ref_id: ZOKB-P9
         assessable: false
-        description: "(1) Povinná osoba při řízení dodavatelů
-
-          a) stanoví pravidla pro dodavatele, která zohledňují požadavky systému řízení
-          bezpečnosti informací,
-
-          b) prokazatelně seznamuje své dodavatele s pravidly podle písmene a) a vyžaduje
-          plnění těchto pravidel,
-
+        description: |-
+          (1) Povinná osoba při řízení dodavatelů
+          a) stanoví pravidla pro dodavatele, která zohledňují požadavky systému řízení bezpečnosti informací,
+          b) prokazatelně seznamuje své dodavatele s pravidly podle písmene a) a vyžaduje plnění těchto pravidel,
           c) řídí rizika spojená s dodavateli,
-
-          d) identifikuje a eviduje své významné dodavatele ve smyslu § 2 písm. i),
-
-          e) prokazatelně písemně informuje své významné dodavatele o jejich evidenci
-          podle písmene d),
-
-          f) zajistí v souvislosti s řízením rizik spojených s významnými dodavateli,
-          aby smlouvy uzavírané s významnými dodavateli obsahovaly relevantní ustanovení
-          uvedená v příloze č. 6 k této vyhlášce a
-
-          g) pravidelně přezkoumává plnění smluv s významnými dodavateli z hlediska
-          systému řízení bezpečnosti informací.
-
+          d) identifikuje a eviduje své významné dodavatele ve smyslu § 2 písm. h),
+          e) prokazatelně písemně informuje své významné dodavatele o jejich evidenci podle písmene d),
+          f) zajistí v souvislosti s řízením rizik spojených s významnými dodavateli, aby smlouvy uzavírané s významnými dodavateli obsahovaly relevantní ustanovení uvedená v příloze č. 5 k této vyhlášce, a
+          g) pravidelně přezkoumává plnění smluv s významnými dodavateli z hlediska systému řízení bezpečnosti informací.
           (2) Povinná osoba u významných dodavatelů dále
-
-          a) provádí v rámci výběrového řízení a před uzavřením smlouvy hodnocení rizik
-          souvisejících s plněním přiměřeně podle přílohy č. 2 k této vyhlášce,
-
-          b) stanoví v rámci uzavíraných smluvních vztahů způsoby a úrovně realizace
-          bezpečnostních opatření a určí obsah vzájemné smluvní odpovědnosti za zavedení
-          a kontrolu bezpečnostních opatření,
-
-          c) provádí pravidelné hodnocení rizik a pravidelnou kontrolu zavedených bezpečnostních
-          opatření u poskytovaných plnění pomocí vlastních zdrojů nebo pomocí třetí
-          strany a
-
-          d) zajistí v reakci na rizika a zjištěné nedostatky jejich řešení.
-
+          a) provádí v rámci výběrového řízení podle zákona o zadávání veřejných zakázek nebo před uzavřením smlouvy hodnocení rizik souvisejících s plněním podle přílohy č. 4 k této vyhlášce,
+          b) stanoví v rámci uzavíraných smluvních vztahů způsoby a úrovně realizace bezpečnostních opatření a smluvně určí obsah vzájemné odpovědnosti za zavedení a kontrolu bezpečnostních opatření,
+          c) provádí pravidelné hodnocení rizik a pravidelnou kontrolu zavedených bezpečnostních opatření u poskytovaných plnění pomocí vlastních zdrojů nebo pomocí třetí strany a
+          d) zajistí v reakci na rizika a zjištěné nedostatky jejich řešení, která budou přijata bez zbytečného odkladu.
           (3) Náležitosti prokazatelného informování podle odstavce 1 písm. e) jsou
-
-          a) identifikace povinné osoby, včetně uvedení, že povinná osoba je poskytovatelem
-          regulované služby v režimu vyšších povinností,
-
-          b) identifikace regulované služby,
-
-          c) identifikace významného dodavatele a
-
-          d) vyrozumění o skutečnosti, že dodavatel je pro povinnou osobu významným
-          dodavatelem."
+          a) identifikační údaje povinné osoby, včetně uvedení, že povinná osoba je poskytovatelem regulované služby v režimu vyšších povinností,
+          b) název regulované služby povinné osoby,
+          c) identifikační údaje významného dodavatele a
+          d) prohlášení, že dodavatel je pro povinnou osobu významným dodavatelem.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p9-q1
         name: Je vytvořena politika řízení dodavatelů včetně pravidel?
         depth: 2
@@ -679,43 +573,27 @@ objects:
         depth: 1
         ref_id: ZOKB-P10
         assessable: false
-        description:
-          "(1) Povinná osoba v rámci bezpečnosti lidských zdrojů s ohledem\
-          \ na stav a potřeby systému řízení bezpečnosti informací stanoví plán rozvoje\
-          \ bezpečnostního povědomí, jehož cílem je zajistit odpovídající vzdělávání\
-          \ a zlepšování bezpečnostního povědomí včetně formy, obsahu a rozsahu poučení\
-          \ a školení podle odstavce 2.\n(2) Povinná osoba zahrne do plánu rozvoje bezpečnostního\
-          \ povědomí\na) poučení vrcholného vedení o jeho povinnostech a bezpečnostní\
-          \ politice, zejména v oblastech systému řízení bezpečnosti informací a řízení\
-          \ rizik,\nb) poučení uživatelů, administrátorů a osob zastávajících bezpečnostní\
-          \ role o jejich povinnostech a o bezpečnostní politice,\nc) potřebná teoretická\
-          \ i praktická školení uživatelů, administrátorů a osob zastávajících bezpečnostní\
-          \ role,\nd) pravidla tvorby bezpečných hesel v souladu s § 19 a\ne) relevantní\
-          \ témata uvedená v příloze č. 7 k této vyhlášce.\n(3) Povinná osoba v rámci\
-          \ bezpečnosti lidských zdrojů \na) v souladu s plánem rozvoje bezpečnostního\
-          \ povědomí zajistí\n1. poučení vrcholného vedení o jeho povinnostech, o bezpečnostní\
-          \ politice zejména v oblasti systému řízení bezpečnosti informací, řízení\
-          \ rizik a řízení kontinuity činností formou vstupních a pravidelných školení\
-          \ k získání znalostí a dovedností vedoucích k určování rizik a posouzení vhodnosti\
-          \ zvolených postupů při řízení rizik a jejich dopadů na regulovanou službu.\
-          \ \n2. poučení uživatelů, administrátorů a osob zastávajících bezpečnostní\
-          \ role o jejich povinnostech a o bezpečnostní politice formou vstupních a\
-          \ pravidelných školení,\n3. pravidelná odborná školení osobám zastávajícím\
-          \ bezpečnostní role, přičemž vychází z aktuálních potřeb povinné osoby v oblasti\
-          \ kybernetické bezpečnosti,\n4. pravidelná školení a ověřování bezpečnostního\
-          \ povědomí zaměstnanců v souladu s jejich pracovní náplní,\nb) určí osoby\
-          \ odpovědné za realizaci jednotlivých činností, které jsou v plánu rozvoje\
-          \ bezpečnostního povědomí uvedeny,\nc) hodnotí účinnost plánu rozvoje bezpečnostního\
-          \ povědomí, provedených poučení, školení a dalších činností spojených se zlepšováním\
-          \ bezpečnostního povědomí,\nd) zajistí kontrolu dodržování bezpečnostní politiky\
-          \ ze strany uživatelů, administrátorů a osob zastávajících bezpečnostní role,\n\
-          e) určí pravidla a postupy pro řešení případů porušení stanovených bezpečnostních\
-          \ pravidel ze strany uživatelů, administrátorů a osob zastávajících bezpečnostní\
-          \ role a\nf) zajistí plynulost výkonu činností v případě ukončení nebo změny\
-          \ smluvního vztahu s administrátory a osobami zastávajícími bezpečnostní role.\n\
-          (4) Povinná osoba vede o poučení a školení podle odstavce 3 přehledy, které\
-          \ obsahují předmět poučení a školení včetně seznamu osob, které poučení a\
-          \ školení absolvovaly."
+        description: |-
+          (1) Povinná osoba v rámci bezpečnosti lidských zdrojů s ohledem na stav a potřeby systému řízení bezpečnosti informací stanoví plán rozvoje bezpečnostního povědomí, jehož cílem je zajistit odpovídající vzdělávání a zlepšování bezpečnostního povědomí včetně formy, obsahu a rozsahu poučení a školení podle odstavce 2.
+          (2) Povinná osoba zahrne do plánu rozvoje bezpečnostního povědomí
+          a) poučení vrcholného vedení o jeho povinnostech a bezpečnostní politice, zejména v oblastech systému řízení bezpečnosti informací a řízení rizik,
+          b) poučení uživatelů, administrátorů a osob zastávajících bezpečnostní role o jejich povinnostech a o bezpečnostní politice,
+          c) potřebná teoretická i praktická školení uživatelů, administrátorů a osob zastávajících bezpečnostní role,
+          d) pravidla tvorby bezpečných hesel v souladu s § 19 a
+          e) relevantní témata uvedená v příloze č. 6 k této vyhlášce.
+          (3) Povinná osoba v rámci bezpečnostního povědomí zajistí
+          a) poučení vrcholného vedení o jeho povinnostech, o bezpečnostní politice zejména v oblasti systému řízení bezpečnosti informací, řízení rizik a řízení kontinuity činností formou vstupních a pravidelných školení k získání znalostí a dovedností vedoucích k určování rizik a posouzení vhodnosti zvolených postupů při řízení rizik a jejich dopadů na regulovanou službu,
+          b) poučení uživatelů, administrátorů a osob zastávajících bezpečnostní role o jejich povinnostech a o bezpečnostní politice formou vstupních a pravidelných školení,
+          c) pravidelná odborná školení osobám zastávajícím bezpečnostní role, přičemž vychází z aktuálních potřeb povinné osoby v oblasti kybernetické bezpečnosti, a
+          d) pravidelná školení a ověřování bezpečnostního povědomí zaměstnanců v souladu s jejich pracovní náplní nebo služebním zařazením.
+          (4) Povinná osoba v rámci bezpečnosti lidských zdrojů
+          a) určí osoby odpovědné za realizaci jednotlivých činností, které jsou v plánu rozvoje bezpečnostního povědomí uvedeny,
+          b) zajistí v souladu s plánem rozvoje bezpečnostního povědomí provedení poučení a školení podle odstavce 3,
+          c) pravidelně hodnotí účinnost plánu rozvoje bezpečnostního povědomí, provedených poučení, školení a dalších činností spojených se zlepšováním bezpečnostního povědomí,
+          d) zajistí kontrolu dodržování bezpečnostní politiky ze strany uživatelů, administrátorů a osob zastávajících bezpečnostní role,
+          e) určí pravidla a postupy pro řešení případů porušení stanovených bezpečnostních pravidel ze strany uživatelů, administrátorů a osob zastávajících bezpečnostní role a
+          f) zajistí plynulost výkonu činností v případě ukončení nebo změny smluvního vztahu s administrátory a osobami zastávajícími bezpečnostní role.
+          (5) Povinná osoba vede o poučení a školení podle odstavce 3 přehledy, které obsahují předmět poučení a školení včetně seznamu osob, které poučení a školení absolvovaly.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p10-q1
         name:
           Je vytvořena politika řízení lidských zdrojů? Existuje plán rozvoje bezpečnostního
@@ -829,20 +707,19 @@ objects:
         depth: 1
         ref_id: ZOKB-P11
         assessable: false
-        description:
-          "(1) Povinná osoba při řízení změn u aktiv \na) stanoví pravidla,\
-          \ postupy a kritéria pro určení významných změn,\nb) určí změny, které mají\
-          \ nebo mohou mít vliv na kybernetickou bezpečnost, \nc) určuje u změn určených\
-          \ podle písmene b) významné změny v souladu se stanovenými pravidly, postupy\
-          \ a kritérii pro určení významných změn podle písmene a).\n(2) Povinná osoba\
-          \ u významných změn\na) dokumentuje jejich řízení,\nb) řídí rizika spojená\
-          \ s významnými změnami,\nc) přijímá bezpečnostní opatření za účelem snížení\
-          \ všech nepříznivých dopadů spojených s významnými změnami,\nd) aktualizuje\
-          \ bezpečnostní a provozní dokumentaci,\ne) zajistí jejich testování před uvedením\
-          \ do provozu a\nf) zajistí možnost navrácení do původního stavu.\n(3) Povinná\
-          \ osoba na základě výsledků řízení rizik podle odstavce 2 písm. b) rozhoduje\
-          \ o provedení penetračního testování; pokud rozhodne o provedení penetračního\
-          \ testování, postupuje podle § 24 odst. 5 k této vyhlášce."
+        description: |-
+          (1) Povinná osoba při řízení změn u aktiv
+          a) stanoví pravidla, postupy a kritéria pro určení významných změn,
+          b) určí změny, které mají nebo mohou mít vliv na kybernetickou bezpečnost,
+          c) určuje u změn určených podle písmene b) významné změny v souladu se stanovenými pravidly, postupy a kritérii pro určení významných změn podle písmene a).
+          (2) Povinná osoba u významných změn
+          a) dokumentuje jejich řízení,
+          b) řídí rizika spojená s významnými změnami,
+          c) přijímá bezpečnostní opatření za účelem snížení všech nepříznivých dopadů spojených s významnými změnami,
+          d) aktualizuje bezpečnostní a provozní dokumentaci,
+          e) zajistí jejich testování před uvedením do provozu a
+          f) zajistí možnost navrácení do původního stavu.
+          (3) Povinná osoba na základě výsledků řízení rizik podle odstavce 2 písm. b) rozhoduje o provedení penetračního testování; pokud rozhodne o provedení penetračního testování, postupuje podle § 24 odst. 5.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p11-q1
         name: Je vytvořena politika řízení změn včetně definice významné změny?
         depth: 2
@@ -896,33 +773,17 @@ objects:
         depth: 1
         ref_id: ZOKB-P12
         assessable: false
-        description:
-          "(1) Povinná osoba v souvislosti s plánovanou akvizicí, vývojem
-          a údržbou aktiv
-
+        description: |-
+          (1) Povinná osoba v souvislosti s plánovanou akvizicí, vývojem a údržbou aktiv
           a) řídí rizika,
-
           b) řídí významné změny podle § 11,
-
-          c) stanoví bezpečnostní požadavky, které zohlední i relevantní bezpečnostní
-          opatření stanovená touto vyhláškou,
-
-          d) zahrne bezpečnostní požadavky stanovené podle písmene c) do plánované akvizice,
-          vývoje a údržby a
-
-          e) zajistí oddělení provozního, zálohovacího, vývojového, testovacího, administrátorského
-          a jiných specifických prostředí, a zajistí ochranu informací a dat, které
-          se v nich vyskytují.
-
+          c) stanoví bezpečnostní požadavky, které zohlední i relevantní bezpečnostní opatření stanovená touto vyhláškou,
+          d) zahrne bezpečnostní požadavky stanovené podle písmene c) do plánované akvizice, vývoje a údržby a
+          e) zajistí oddělení provozního, zálohovacího, vývojového, testovacího, administrátorského a jiného specifického prostředí, a zajistí ochranu informací a dat, které se v něm vyskytují.
           (2) Povinná osoba zajistí při provedení akvizice nebo vývoje technického aktiva
-
-          a) využívajícího autentizační mechanismus, zejména za účelem ověření identity
-          uživatelů nebo administrátorů, plnění požadavků podle § 19 odst. 3,
-
-          b) využívajícího kryptografické algoritmy, plnění požadavku podle § 25 odst.
-          1 písm. a) a § 25 odst. 3 písm. a), a
-
-          c) dostupnost bezpečnostních aktualizací po dobu jeho životního cyklu."
+          a) využívajícího autentizační mechanismus, zejména za účelem ověření identity uživatelů nebo administrátorů, plnění požadavků podle § 19 odst. 2,
+          b) využívajícího kryptografické algoritmy, plnění požadavku podle § 25 odst. 1 písm. a) a § 25 odst. 3 písm. a) a
+          c) dostupnost bezpečnostních aktualizací po dobu jeho životního cyklu.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p12-q1
         name: Je vytvořena politika akvizice, vývoje a údržby?
         depth: 2
@@ -962,32 +823,21 @@ objects:
         depth: 1
         ref_id: ZOKB-P13
         assessable: false
-        description:
-          "(1) Povinná osoba na základě bezpečnostních a provozních potřeb\
-          \ řídí přístup k aktivům a přijímá bezpečnostní opatření, která slouží k zajištění\
-          \ ochrany přístupových a autentizačních údajů, které jsou používány pro ověření\
-          \ identity podle § 19 a 21.\n(2) Povinná osoba dále při řízení přístupu k\
-          \ aktivům \na) řídí přístup na základě skupin a rolí,\nb) přidělí každému\
-          \ uživateli a administrátorovi přistupujícímu k aktivům přístupová práva a\
-          \ oprávnění na úroveň nezbytně nutnou k výkonu práce a jedinečný identifikátor\
-          \ daného typu účtu, přičemž odděluje uživatelské a administrátorské účty jedné\
-          \ osoby,\nc) řídí identifikátory, přístupová práva a oprávnění účtů technických\
-          \ aktiv,\nd) zavádí v souladu s písmenem c) bezpečnostní opatření pro řízení\
-          \ přístupu technických aktiv,\ne) zavádí bezpečnostní opatření potřebná pro\
-          \ bezpečné používání mobilních zařízení a jiných obdobných technických aktiv,\
-          \ popřípadě i bezpečnostní opatření spojená s využitím technických aktiv,\
-          \ která povinná osoba nemá ve své správě,\nf) omezí a kontroluje používání\
-          \ programových prostředků a vybavení, které mohou být schopné překonat systémové\
-          \ nebo aplikační kontroly,\ng) přiděluje a odebírá přístupová práva a oprávnění\
-          \ v souladu s politikou řízení přístupu,\nh) provádí pravidelné přezkoumání\
-          \ veškerých přístupových práv a oprávnění včetně rozdělení do skupin a rolí,\n\
-          i) zajistí bezodkladné odebrání nebo změnu přístupových práv a oprávnění při\
-          \ změně pozice nebo zařazení na základě skupin a rolí,\nj) zajistí deaktivaci\
-          \ účtů a bezodkladné odebrání nebo změnu přístupových práv a oprávnění při\
-          \ ukončení nebo změně smluvního vztahu, na základě kterého došlo ke zřízení\
-          \ přístupu k aktivům, \nk) dokumentuje přidělování a odebírání přístupových\
-          \ práv a oprávnění, a\nl) využívá nástroj pro správu a ověřování identity\
-          \ podle § 19 a nástroj pro řízení přístupových práv a oprávnění podle § 20."
+        description: |-
+          (1) Povinná osoba na základě bezpečnostních a provozních potřeb řídí přístup k aktivům a přijímá bezpečnostní opatření, která slouží k zajištění ochrany přístupových a autentizačních údajů, které jsou používány pro ověření identity podle § 19 a 20.
+          (2) Povinná osoba dále při řízení přístupu k aktivům
+          a) řídí přístup na základě skupin nebo rolí,
+          b) přidělí každému uživateli a administrátorovi přistupujícímu k aktivům přístupová práva a oprávnění na úroveň nezbytně nutnou k výkonu práce a jedinečný identifikátor daného typu účtu, přičemž odděluje uživatelské a administrátorské účty jedné osoby,
+          c) řídí identifikátory, přístupová práva a oprávnění účtů technických aktiv,
+          d) zavádí v souladu s písmenem c) bezpečnostní opatření pro řízení přístupu technických aktiv,
+          e) zavádí bezpečnostní opatření potřebná pro bezpečné používání mobilních zařízení a jiných obdobných technických aktiv, popřípadě i bezpečnostní opatření spojená s využitím technických aktiv, která povinná osoba nemá ve své správě,
+          f) omezí a kontroluje používání programových prostředků a vybavení, které mohou být schopné překonat systémové nebo aplikační kontroly,
+          g) přiděluje a odebírá přístupová práva a oprávnění v souladu s politikou řízení přístupu,
+          h) provádí pravidelné přezkoumání veškerých přístupových práv a oprávnění včetně rozdělení do skupin a rolí,
+          i) zajistí bezodkladné odebrání nebo změnu přístupových práv a oprávnění při změně pozice nebo zařazení na základě skupin a rolí,
+          j) zajistí deaktivaci účtů a bezodkladné odebrání nebo změnu přístupových práv a oprávnění při ukončení nebo změně smluvního vztahu, na základě kterého došlo ke zřízení přístupu k aktivům,
+          k) dokumentuje přidělování a odebírání přístupových práv a oprávnění a
+          l) využívá nástroj pro správu a ověřování identity podle § 19 a nástroj pro řízení přístupových práv a oprávnění podle § 20.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13-q1
         name:
           Je vytvořena politika řízení přístupů včetně pravidel pro ochranu přihlašovacích
@@ -1135,61 +985,25 @@ objects:
         depth: 1
         ref_id: ZOKB-P14
         assessable: false
-        description:
-          "(1) Povinná osoba při zvládání kybernetických bezpečnostních událostí
-          a incidentů
-
-          a) zavede procesy, pravidla a postupy pro detekci, zaznamenávání a vyhodnocování
-          kybernetických bezpečnostních událostí v souladu s § 21 až 24,
-
-          b) zavede procesy, pravidla a postupy pro koordinaci a zvládání kybernetických
-          bezpečnostních incidentů,
-
+        description: |-
+          (1) Povinná osoba při zvládání kybernetických bezpečnostních událostí a incidentů
+          a) zavede procesy, pravidla a postupy pro detekci, zaznamenávání a vyhodnocování kybernetických bezpečnostních událostí v souladu s § 21 až 23,
+          b) zavede procesy, pravidla a postupy pro koordinaci a zvládání kybernetických bezpečnostních incidentů,
           c) přidělí odpovědnosti pro
-
-          1. detekci, zaznamenávání a vyhodnocování kybernetických bezpečnostních událostí
-          a
-
+          1. detekci, zaznamenávání a vyhodnocování kybernetických bezpečnostních událostí a
           2. koordinaci a zvládání kybernetických bezpečnostních incidentů,
-
-          d) definuje a dodržuje pravidla a postupy pro identifikaci, sběr, získání
-          a uchování věrohodných podkladů potřebných pro analýzu kybernetického bezpečnostního
-          incidentu,
-
+          d) definuje a dodržuje pravidla a postupy pro identifikaci, sběr, získání a uchování věrohodných podkladů potřebných pro analýzu kybernetického bezpečnostního incidentu,
           e) zajistí detekci kybernetických bezpečnostních událostí podle § 21,
-
-          f) zajistí, že uživatelé, administrátoři, osoby zastávající bezpečnostní role,
-          další zaměstnanci a dodavatelé budou oznamovat neobvyklé chování technických
-          aktiv a podezření na zranitelnosti,
-
-          g) zajistí posuzování kybernetických bezpečnostních událostí, při kterých
-          musí být rozhodnuto, zda mají být klasifikovány jako kybernetické bezpečnostní
-          incidenty,
-
-          h) zajistí zvládání kybernetických bezpečnostních incidentů podle stanovených
-          postupů,
-
-          i) přijímá bezpečnostní opatření pro odvrácení a zmírnění dopadu kybernetického
-          bezpečnostního incidentu,
-
-          j) zajistí hlášení kybernetických bezpečnostních incidentů podle § 14 zákona,
-
+          f) zajistí, že uživatelé, administrátoři, osoby zastávající bezpečnostní role, další zaměstnanci a dodavatelé budou oznamovat neobvyklé chování technických aktiv a podezření na zranitelnosti,
+          g) zajistí posuzování kybernetických bezpečnostních událostí, při kterých musí být rozhodnuto, zda mají být klasifikovány jako kybernetické bezpečnostní incidenty,
+          h) zajistí zvládání kybernetických bezpečnostních incidentů podle stanovených postupů,
+          i) přijímá bezpečnostní opatření pro odvrácení a zmírnění dopadu kybernetického bezpečnostního incidentu,
+          j) zajistí hlášení kybernetických bezpečnostních incidentů podle § 15 zákona,
           k) prošetří a určí příčiny kybernetického bezpečnostního incidentu,
-
           l) vede záznamy o kybernetických bezpečnostních incidentech a o jejich zvládání,
-
-          m) zajistí vytvoření závěrečné zprávy o vyřešení kybernetického bezpečnostního
-          incidentu s významným dopadem podle § 15 zákona, včetně popisu příčiny vzniku
-          kybernetické bezpečnostního incidentu s významným dopadem, pokud je známa
-          a
-
-          n) vyhodnotí účinnost řešení kybernetického bezpečnostního incidentu a na
-          základě vyhodnocení stanoví nutná bezpečnostní opatření k zamezení opakování
-          řešeného kybernetického bezpečnostního incidentu, popřípadě aktualizuje stávající
-          bezpečnostní opatření.
-
-          (2) Povinná osoba dále při detekci a vyhodnocování kybernetických bezpečnostních
-          událostí používá nástroje podle § 21 a 24."
+          m) zajistí vytvoření závěrečné zprávy o vyřešení kybernetického bezpečnostního incidentu s významným dopadem podle § 16 zákona, včetně popisu příčiny vzniku kybernetického bezpečnostního incidentu s významným dopadem, pokud je známa, a
+          n) vyhodnotí účinnost řešení kybernetického bezpečnostního incidentu a na základě vyhodnocení stanoví nutná bezpečnostní opatření k zamezení opakování řešeného kybernetického bezpečnostního incidentu, popřípadě aktualizuje stávající bezpečnostní opatření.
+          (2) Povinná osoba dále při detekci a vyhodnocování kybernetických bezpečnostních událostí používá nástroje podle § 21 a 23.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14-q1
         name:
           Jsou vytvořeny politiky pro nasazení a používání nástroje pro detekci
@@ -1274,35 +1088,17 @@ objects:
         depth: 1
         ref_id: ZOKB-P15
         assessable: false
-        description: "Povinná osoba při řízení kontinuity činností
-
+        description: |-
+          Povinná osoba při řízení kontinuity činností
           a) stanoví metodiku pro provedení analýzy dopadů,
-
-          b) provádí analýzu dopadů, vyhodnocuje a dokumentuje možné dopady kybernetických
-          bezpečnostních incidentů a zohlední hodnocení rizik podle § 8, v rámci kterého
-          posoudí možná rizika související s ohrožením kontinuity činností,
-
-          c) na základě výstupů analýzy dopadů a hodnocení rizik podle písmene b) stanoví
-          cíle řízení kontinuity činností formou určení
-
-          1. minimální úrovně poskytovaných služeb, která je přijatelná pro užívání,
-          provoz a správu regulované služby,
-
-          2. doby obnovení chodu, během které bude po kybernetickém bezpečnostním incidentu
-          obnovena minimální úroveň poskytovaných služeb regulované služby a
-
-          3. bodu obnovení dat jako časové období, za které musí být zpětně obnovena
-          data po kybernetickém bezpečnostním incidentu nebo po selhání technického
-          aktiva,
-
-          d) stanoví politiku řízení kontinuity činností, která obsahuje naplnění cílů
-          podle písmene c) a stanoví práva a povinnosti administrátorů a osob zastávajících
-          bezpečnostní role,
-
-          e) vypracuje, aktualizuje a pravidelně testuje plány kontinuity činností a
-          plány obnovy související s poskytováním regulované služby a
-
-          f) realizuje bezpečnostní opatření pro zvýšení odolnosti podle § 26."
+          b) provádí analýzu dopadů, vyhodnocuje a dokumentuje možné dopady kybernetických bezpečnostních incidentů a zohlední hodnocení rizik podle § 8,
+          c) na základě výstupů analýzy dopadů a hodnocení rizik podle písmene b) stanoví cíle řízení kontinuity činností formou určení
+          1. minimální úrovně poskytovaných služeb, která je přijatelná pro užívání, provoz a správu regulované služby,
+          2. doby obnovení chodu, během které bude po kybernetickém bezpečnostním incidentu obnovena minimální úroveň poskytovaných služeb regulované služby, a
+          3. bodu obnovení dat jako časové období, za které musí být zpětně obnovena data po kybernetickém bezpečnostním incidentu nebo po selhání technického aktiva,
+          d) stanoví politiku řízení kontinuity činností, která obsahuje naplnění cílů podle písmene c), a stanoví práva a povinnosti administrátorů a osob zastávajících bezpečnostní role,
+          e) vypracuje, aktualizuje a pravidelně testuje plány kontinuity činností a plány obnovy související s poskytováním regulované služby a
+          f) realizuje bezpečnostní opatření pro zvýšení odolnosti podle § 26.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p15-q1
         name:
           Je vytvořena politika řízení kontinuity činností včetně cílů kontinuity
@@ -1356,28 +1152,23 @@ objects:
         depth: 1
         ref_id: ZOKB-P16
         assessable: false
-        description:
-          "(1) Povinná osoba stanoví plán provádění auditu kybernetické bezpečnosti.\n\
-          (2) Povinná osoba při auditu kybernetické bezpečnosti\na) posuzuje, zda byla\
-          \ zavedena bezpečnostní opatření požadovaná zákonem a touto vyhláškou,\nb)\
-          \ posuzuje soulad zavedených bezpečnostních opatření s právními předpisy,\
-          \ vnitřními předpisy, smluvními závazky a nejlepší praxí a\nc) provádí a dokumentuje\
-          \ audit dodržování pravidel a postupů stanovených v bezpečnostní politice,\
-          \ včetně přezkoumání technické shody a dříve stanovených nápravných opatření\
-          \ podle odstavce 3 písm. c).\n(3) Povinná osoba \na) zohlední výsledky auditu\
-          \ kybernetické bezpečnosti podle odstavce 2\n1. v plánu rozvoje bezpečnostního\
-          \ povědomí,\n2. v rámci řízení rizik a\nb) stanoví na základě výsledku auditu\
-          \ kybernetické bezpečnosti podle odstavce 2 případná nápravná opatření.\n\
-          (4) Audit kybernetické bezpečnosti podle odstavce 2 je prováděn\na) při významných\
-          \ změnách, a to v rámci jejich rozsahu,\nb) v pravidelných intervalech alespoň\
-          \ jednou za 2 roky a\nc) v souladu s plánem auditu kybernetické bezpečnosti.\n\
-          (5) Není-li v odůvodněných případech možné provést audit v intervalu podle\
-          \ odstavce 5 písm. b) v celém rozsahu podle odstavce 2, je možné audit kybernetické\
-          \ bezpečnosti provádět průběžně po systematických celcích. V takovém případě\
-          \ je nutno audit v celém rozsahu podle odstavce 2 provést nejpozději do 5\
-          \ let.\n(6) Audit kybernetické bezpečnosti musí být prováděn osobou vyhovující\
-          \ podmínkám stanoveným v § 5 odst. 4, která nezávisle hodnotí správnost a\
-          \ účinnost zavedených bezpečnostních opatření."
+        description: |-
+          (1) Povinná osoba stanoví plán provádění auditu kybernetické bezpečnosti.
+          (2) Povinná osoba při auditu kybernetické bezpečnosti
+          a) posuzuje, zda byla zavedena bezpečnostní opatření požadovaná zákonem a touto vyhláškou,
+          b) posuzuje soulad zavedených bezpečnostních opatření s právními předpisy, vnitřními předpisy, smluvními závazky a nejlepší praxí a
+          c) provádí a dokumentuje audit dodržování pravidel a postupů stanovených v bezpečnostní politice, včetně přezkoumání technické shody a dříve stanovených nápravných opatření podle odstavce 3 písm. b).
+          (3) Povinná osoba
+          a) zahrne výsledky auditu kybernetické bezpečnosti podle odstavce 2 do
+          1. plánu rozvoje bezpečnostního povědomí,
+          2. řízení rizik a
+          b) stanoví na základě výsledku auditu kybernetické bezpečnosti podle odstavce 2 případná nápravná opatření, která budou přijata bez zbytečného odkladu.
+          (4) Audit kybernetické bezpečnosti podle odstavce 2 je prováděn
+          a) při významných změnách, a to v rámci jejich rozsahu,
+          b) v pravidelných intervalech alespoň jednou za 2 roky a
+          c) v souladu s plánem auditu kybernetické bezpečnosti.
+          (5) Není-li v odůvodněných případech možné provést audit v celém rozsahu podle odstavce 2 ve lhůtě podle odstavce 4 písm. b), je možné audit kybernetické bezpečnosti provádět průběžně po systematických celcích tak, aby byl naplněn celý rozsah auditu podle odstavce 2 alespoň jednou za 5 let.
+          (6) Audit kybernetické bezpečnosti musí být prováděn osobou vyhovující podmínkám stanoveným v § 5 odst. 4, která nezávisle hodnotí správnost a účinnost zavedených bezpečnostních opatření.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p16-q1
         name:
           Je prováděn audit KB v pravidelných intervalech dle Vyhlášky 409/2025
@@ -1479,7 +1270,7 @@ objects:
           Plány prostor, speciální bezpečnostní opatření na místech výskytu ICT (mříže,
           bezpečnostní dveře, alarm)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p17-q3
-        name: Kontrolní přístupy (např. čipové karty, zámky)
+        name: Kontroly přístupu (např. čipové karty, zámky)
         depth: 2
         ref_id: ZOKB-P17-Q3
         assessable: true
@@ -1636,33 +1427,17 @@ objects:
         depth: 1
         ref_id: ZOKB-P18
         assessable: false
-        description:
-          "Povinná osoba pro ochranu bezpečnosti komunikační sítě, a to včetně
-          jejího síťového perimetru
-
-          a) zajistí a dokumentuje segmentaci komunikační sítě, včetně oddělení provozního,
-          zálohovacího, vývojového, testovacího, administrátorského a jiného specifického
-          prostředí,
-
+        description: |-
+          Povinná osoba pro ochranu bezpečnosti komunikační sítě, a to včetně jejího síťového perimetru
+          a) zajistí a dokumentuje segmentaci komunikační sítě, včetně oddělení provozního, zálohovacího, vývojového, testovacího, administrátorského a jiného specifického prostředí,
           b) zajistí řízení komunikace v rámci komunikační sítě,
-
           c) zajistí řízení vzdáleného přístupu ke komunikační síti,
-
           d) zajistí řízení vzdálené správy technických aktiv,
-
-          e) povoluje v souladu s písmeny b), c) a d) pouze takovou komunikaci, která
-          je nezbytná pro řádné zajištění regulované služby,
-
-          f) zajistí v souladu s písmeny c) a d) časové omezení komunikace a opětovné
-          ověření identity administrátorů a uživatelů po stanovené době,
-
-          g) zajistí pomocí aktuálně odolných kryptografických algoritmů upravených
-          v § 25 a síťových protokolů důvěrnost a integritu při přenosu informací a
-          dat,
-
-          h) využívá nástroj, který zajistí ochranu integrity komunikační sítě a
-
-          i) dokumentuje topologii komunikační sítě a infrastruktury."
+          e) povoluje v souladu s písmeny b) až d) pouze takovou komunikaci, která je nezbytná pro řádné zajištění regulované služby,
+          f) zajistí v souladu s písmeny c) a d) časové omezení komunikace a opětovné ověření identity administrátorů a uživatelů po stanovené době,
+          g) zajistí pomocí aktuálně odolných kryptografických algoritmů upravených v § 25 a síťových protokolů důvěrnost a integritu při přenosu informací a dat,
+          h) využívá nástroj, který zajistí ochranu integrity komunikační sítě, a
+          i) dokumentuje topologii komunikační sítě a infrastruktury.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p18-q1
         name: Je vytvořena politika bezpečnosti komunikačních sítí?
         depth: 2
@@ -1748,57 +1523,46 @@ objects:
         depth: 1
         ref_id: ZOKB-P19
         assessable: false
-        description:
-          "(1) Povinná osoba používá nástroj pro správu a ověření identity\
-          \ administrátorů, uživatelů a technických aktiv, který zajišťuje\na) ověření\
-          \ identity před zahájením jejich aktivit,\nb) řízení počtu možných neúspěšných\
-          \ pokusů o přihlášení,\nc) odolnost uložených a přenášených autentizačních\
-          \ údajů vůči hrozbám a zranitelnostem, které by mohly narušit jejich důvěrnost\
-          \ nebo integritu,\nd) opětovné ověření identity po stanovené době nečinnosti,\n\
-          e) dodržení důvěrnosti při vytváření výchozích autentizačních údajů a při\
-          \ obnově přístupu a\nf) centralizovanou správu identit s ohledem na vazby\
-          \ mezi aktivy.\n(2) Povinná osoba při ověření identity administrátorů, uživatelů\
-          \ a technických aktiv\na) využívá autentizační mechanismus, který je založený\
-          \ na vícefaktorové autentizaci s alespoň dvěma různými typy faktorů, nebo\
-          \ využívá autentizační mechanismus, který je založený na aktuálně odolné kontinuální\
-          \ autentizaci založené na modelu nulové důvěry a\nb) do doby splnění požadavků\
-          \ podle odstavce 2 písm. a), využívá autentizaci pomocí kryptografických klíčů\
-          \ nebo certifikátů.\n(3) Povinná osoba do doby splnění požadavků podle odstavce\
-          \ 2 písm. a) vede evidenci technických aktiv, účtů a autentizačních mechanismů,\
-          \ které tyto požadavky nesplňují, a to včetně odůvodnění.\n(4) Povinná osoba\
-          \ do doby splnění požadavku podle odstavce 2 využívá nástroj založený na autentizaci\
-          \ pomocí identifikátoru účtu a hesla, kdy tento nástroj musí vynucovat pravidlo\n\
-          a) délky hesla alespoň\n1. 12 znaků pro účty uživatelů,\n2. 17 znaků pro účty\
-          \ administrátorů,\n3. 22 znaků pro účty technických aktiv, \nb) umožňující\
-          \ zadat heslo o délce alespoň 64 znaků,\nc) neomezující použití malých a velkých\
-          \ písmen, číslic a speciálních znaků,\nd) umožňující uživatelům a administrátorům\
-          \ změnu hesla, přičemž období mezi dvěma změnami hesla nesmí být kratší než\
-          \ 30 minut,\ne) povinné změny hesla v intervalu alespoň jednou za 18 měsíců\
-          \ a\nf) neumožňující uživatelům a administrátorům\n1. zvolit si jednoduchá\
-          \ a často používaná hesla,\n2. tvořit hesla na základě mnohonásobně opakujících\
-          \ se znaků, přihlašovacího jména, adresy elektronické pošty, názvu systému\
-          \ nebo obdobným způsobem a\n3. opětovné použití dříve používaných hesel s\
-          \ pamětí alespoň 12 předchozích hesel.\n(5) Povinná osoba v souladu s odstavcem\
-          \ 4 zajistí\na) bezodkladné vynucení změny výchozího hesla uživatelů a administrátorů\
-          \ po prvním přihlášení,\nb) bezodkladné vynucení změny výchozího hesla technického\
-          \ aktiva,\nc) vytváření hesla účtu technického aktiva složeného z náhodného\
-          \ řetězce malých a velkých písmen, číslic a speciálních znaků,\nd) bezodkladné\
-          \ vynucení změny přístupového hesla v případě důvodného podezření na jeho\
-          \ kompromitaci,\ne) vytvoření náhodného výchozího hesla nebo identifikátoru\
-          \ sloužícího k vytvoření nebo k obnovení přístupu a zajistí jeho důvěrnost\
-          \ a\nf) bezodkladné zneplatnění hesla nebo identifikátoru sloužícího k vytvoření\
-          \ nebo k obnovení přístupu po jeho prvním použití nebo uplynutí nejvýše 24\
-          \ hodin od jeho vytvoření.\n(6) Povinná osoba u administrátorského účtu zejména\
-          \ určeného pro případ obnovy po kybernetickém bezpečnostním incidentu, musí\
-          \ vynucovat následující pravidla\na) musí být vynucena bezodkladná změna výchozího\
-          \ hesla,\nb) heslo musí být vytvořeno náhodným řetězcem složeným z malých\
-          \ a velkých písmen, číslic a speciálních znaků,\nc) délka hesla musí být alespoň\
-          \ 22 znaků,\nd) heslo musí být bezpečně uloženo,\ne) s účtem a jeho heslem\
-          \ mohou manipulovat pouze pověřené osoby, a to v nezbytně nutných případech,\n\
-          f) musí být vynucena změna hesla po jeho použití, při jakékoli změně odpovědných\
-          \ osob, v případě důvodného podezření na jeho kompromitaci nebo v intervalu\
-          \ alespoň jednou za 18 měsíců a\ng) musí být evidovány manipulace a pokusy\
-          \ o manipulaci s tímto účtem a jeho heslem."
+        description: |-
+          (1) Povinná osoba používá nástroj pro správu a ověření identity administrátorů, uživatelů a technických aktiv, který zajišťuje
+          a) ověření identity před zahájením jejich aktivit,
+          b) řízení počtu možných neúspěšných pokusů o přihlášení,
+          c) odolnost uložených a přenášených autentizačních údajů vůči hrozbám a zranitelnostem, které by mohly narušit jejich důvěrnost nebo integritu,
+          d) opětovné ověření identity po stanovené době nečinnosti,
+          e) dodržení důvěrnosti při vytváření výchozích autentizačních údajů a při obnově přístupu a
+          f) centralizovanou správu identit s ohledem na vazby mezi aktivy.
+          (2) Povinná osoba při ověření identity administrátorů, uživatelů a technických aktiv
+          a) využívá autentizační mechanismus, který je založen na vícefaktorové autentizaci s alespoň dvěma různými typy faktorů, nebo využívá autentizační mechanismus, který je založen na aktuálně odolné kontinuální autentizaci založené na modelu nulové důvěry, a
+          b) do doby splnění požadavků podle písmene a) využívá autentizaci pomocí kryptografických klíčů nebo certifikátů.
+          (3) Povinná osoba do doby splnění požadavků podle odstavce 2 písm. a) vede evidenci technických aktiv, účtů a autentizačních mechanismů, které tyto požadavky nesplňují, a to včetně odůvodnění.
+          (4) Povinná osoba do doby splnění požadavku podle odstavce 2 využívá nástroj založený na autentizaci pomocí identifikátoru účtu a hesla, kdy tento nástroj musí vynucovat pravidlo
+          a) délky hesla alespoň
+          1. 12 znaků pro účty uživatelů,
+          2. 17 znaků pro účty administrátorů,
+          3. 22 znaků pro účty technických aktiv,
+          b) umožňující zadat heslo o délce alespoň 64 znaků,
+          c) neomezující použití malých a velkých písmen, číslic a speciálních znaků,
+          d) umožňující uživatelům a administrátorům změnu hesla, přičemž období mezi dvěma změnami hesla nesmí být kratší než 30 minut,
+          e) povinné změny hesla v intervalu alespoň jednou za 18 měsíců a
+          f) neumožňující uživatelům a administrátorům
+          1. zvolit si jednoduchá a často používaná hesla,
+          2. tvořit hesla na základě mnohonásobně opakujících se znaků, přihlašovacího jména, adresy elektronické pošty, názvu systému nebo obdobným způsobem a
+          3. opětovné použití dříve používaných hesel s pamětí alespoň 12 předchozích hesel.
+          (5) Povinná osoba v souladu s odstavcem 4 zajistí
+          a) bezodkladné vynucení změny výchozího hesla uživatelů a administrátorů po prvním přihlášení,
+          b) bezodkladné vynucení změny výchozího hesla technického aktiva,
+          c) vytváření hesla účtu technického aktiva složeného z náhodného řetězce malých a velkých písmen, číslic a speciálních znaků,
+          d) bezodkladné vynucení změny přístupového hesla v případě důvodného podezření na narušení jeho důvěrnosti,
+          e) vytvoření náhodného výchozího hesla nebo identifikátoru sloužícího k vytvoření nebo k obnovení přístupu a zajistí jeho důvěrnost a
+          f) bezodkladné zneplatnění hesla nebo identifikátoru sloužícího k vytvoření nebo k obnovení přístupu po jeho prvním použití nebo uplynutí nejvýše 24 hodin od jeho vytvoření.
+          (6) Povinná osoba u administrátorského účtu zejména určeného pro případ obnovy po kybernetickém bezpečnostním incidentu musí zajistit
+          a) bezodkladnou změnu výchozího hesla,
+          b) vytvoření hesla náhodným řetězcem složeným z malých a velkých písmen, číslic a speciálních znaků,
+          c) délku hesla složeného alespoň z 22 znaků,
+          d) bezpečné uložení hesla,
+          e) omezení manipulace s účtem a jeho heslem, kdy s tímto účtem a jeho heslem mohou manipulovat pouze pověřené osoby, a to v nezbytně nutných případech,
+          f) změnu hesla po jeho použití, při jakékoli změně pověřených osob, v případě důvodného podezření na jeho kompromitaci nebo v intervalu alespoň jednou za 18 měsíců a
+          g) evidování manipulace a pokusy o manipulaci s tímto účtem a jeho heslem.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q1
         name:
           Je implementován nástroj pro ověření identity uživatele, který současně
@@ -1829,16 +1593,18 @@ objects:
           účty."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q3
         name:
-          V případě, že není zavedena dvoufaktorová autentizace, používá nástroj
-          pro ověření identity autentizaci pomocí kryptografických klíčů? Nebo jsou
-          dodrženy minimální požadavky na ...
+          Pokud není zavedena vícefaktorová ani kontinuální autentizace, používají se
+          kryptografické klíče nebo certifikáty, případně hesla splňující minimální
+          požadavky § 19 odst. 4?
         depth: 2
         ref_id: ZOKB-P19-Q3
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19
         description:
-          "Pokud chybí 2FA/MFA, vynucují se přísná hesla (min. 12 znaků uživatelé,
-          17 admin, 22 služby), nebo kryptografické klíče. Co doložit při kontrole:
+          "Dokud není zavedena vícefaktorová ani kontinuální autentizace podle § 19
+          odst. 2 písm. a), využívají se kryptografické klíče nebo certifikáty. Pokud
+          nelze použít ani ty, vynucují se hesla (min. 12 znaků uživatelé, 17
+          administrátoři, 22 technická aktiva). Co doložit při kontrole:
           Export Password Policy GPO dokazující komplexitu, délku hesel a historii (min.
           12 posledních hesel zakázáno)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q4
@@ -1865,19 +1631,20 @@ objects:
           "Heslo nebo identifikátor pro vytvoření nebo obnovení přístupu se bezodkladně
           zneplatní po prvním použití nebo uplynutí nejvýše 24 hodin od vytvoření. Změna
           výchozího hesla uživatelů a administrátorů se vynutí bezodkladně po prvním
-          přihlášení. Co doložit při kontrole:
+          přihlášení, změna výchozího hesla technického aktiva bezodkladně. Co doložit při kontrole:
           Důkazní ukázka testovacího založení uživatele s aktivní vlajkou 'Vyžadovat
-          změnu hesla při prvním přihlášení'."
+          změnu hesla při prvním přihlášení', záznam o změně výchozích hesel technických
+          aktiv."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20
         name: § 20 - Řízení přístupových práv a oprávnění
         depth: 1
         ref_id: ZOKB-P20
         assessable: false
-        description:
-          "Zaveden proces centralizované kontroly přístupových práv subjektů
-          k aktivům, omezující třetí strany jen na potřebný čas/rozsah. Co doložit při
-          kontrole: Nastavení časově omezených VPN účtů nebo Privileged Access Management
-          (PAM) logů z připojení dodavatele."
+        description: |-
+          Povinná osoba pro řízení přístupových práv a oprávnění využívá nástroj,
+          a) který je centralizovaný s ohledem na vazby mezi aktivy,
+          b) kterým řídí práva pro přístup k jednotlivým aktivům a
+          c) kterým řídí oprávnění pro čtení a zápis informací a dat a změnu oprávnění.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20-q1
         name:
           Je nastaven proces bezpečného přístupu dodavatelů do vnitřní sítě? (VPN,
@@ -1890,7 +1657,8 @@ objects:
           "Organizace řídí přístup dodavatelů k jednotlivým aktivům a při vzdáleném
           přístupu povoluje pouze komunikaci nezbytnou pro řádné zajištění regulované
           služby. Co doložit při kontrole: Přístupová oprávnění dodavatelů, pravidla
-          pro vzdálený přístup."
+          pro vzdálený přístup, nastavení časově omezených VPN účtů nebo Privileged Access
+          Management (PAM) logů z připojení dodavatele."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20-q2
         name:
           Je zavedeno oddělení administrátorských oprávnění pro správu systému od
@@ -1920,41 +1688,20 @@ objects:
         depth: 1
         ref_id: ZOKB-P21
         assessable: false
-        description:
-          "(1) Povinná osoba používá nástroj pro detekci kybernetických bezpečnostních
-          událostí, který zajišťuje
-
-          a) ověření a kontrolu přenášených dat v rámci komunikační sítě a mezi komunikačními
-          sítěmi,
-
-          b) ověření a kontrolu přenášených dat na síťovém perimetru komunikační sítě
-          a
-
+        description: |-
+          (1) Povinná osoba používá nástroj pro detekci kybernetických bezpečnostních událostí, který zajišťuje
+          a) ověření a kontrolu přenášených dat v rámci komunikační sítě a mezi komunikačními sítěmi,
+          b) ověření a kontrolu přenášených dat na síťovém perimetru komunikační sítě a
           c) aktivní blokování nežádoucí komunikace v rámci komunikační sítě.
-
-          (2) Povinná osoba používá s ohledem na vazby mezi aktivy pro detekci kybernetických
-          bezpečnostních událostí centrálně spravovaný nástroj, který u jednotlivých
-          relevantních technických aktiv zajišťuje
-
+          (2) Povinná osoba používá s ohledem na vazby mezi aktivy pro detekci kybernetických bezpečnostních událostí centrálně spravovaný nástroj, který u jednotlivých relevantních technických aktiv zajišťuje
           a) nepřetržitou a automatickou ochranu před škodlivým kódem,
-
           b) řízení a sledování používání vyměnitelných zařízení a datových nosičů,
-
-          c) řízení automatického spouštění obsahu, zejména u vyměnitelných zařízení
-          a datových nosičů,
-
+          c) řízení automatického spouštění obsahu, zejména u vyměnitelných zařízení a datových nosičů,
           d) řízení oprávnění ke spouštění kódu,
-
           e) řízení a sledování komunikace aplikací, jejich služeb a procesů,
-
           f) detekci kybernetických bezpečnostních událostí technických aktiv a
-
-          g) detekci kybernetických bezpečnostních událostí na základě chování technických
-          aktiv, administrátorů a uživatelů.
-
-          (3) Povinná osoba provádí pravidelnou a bezodkladnou aktualizaci nástroje
-          používaného podle odstavce 1 a 2, a to včetně jeho nastavení a detekčních
-          pravidel."
+          g) detekci kybernetických bezpečnostních událostí na základě chování technických aktiv, administrátorů a uživatelů.
+          (3) Povinná osoba provádí pravidelnou a bezodkladnou aktualizaci nástroje používaného podle odstavců 1 a 2, a to včetně jeho nastavení a detekčních pravidel.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p21-q1
         name: Je vytvořena politika ochrany před škodlivým kódem?
         depth: 2
@@ -1977,8 +1724,8 @@ objects:
           Antiviru (nebo EDR/XDR), demonstrující 100% pokrytí koncových stanic v doméně."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p21-q3
         name:
-          Jsou nastavena pravidla pro používání výměnných zařízeních a datových
-          nosičů včetně zakázání automatického spouštění obsahu těchto zařízeních? Jsou
+          Jsou nastavena pravidla pro používání výměnných zařízení a datových
+          nosičů včetně zakázání automatického spouštění obsahu těchto zařízení? Jsou
           tato pravidla implementována ...
         depth: 2
         ref_id: ZOKB-P21-Q3
@@ -2184,39 +1931,29 @@ objects:
         depth: 1
         ref_id: ZOKB-P24
         assessable: false
-        description:
-          "(1) Povinná osoba pro zajištění bezpečnosti regulované služby\
-          \ užívá technická aktiva, která jsou jejich výrobcem, dodavatelem nebo jinou\
-          \ osobou podporována a zajistí aplikování schválených bezpečnostních aktualizací\
-          \ vydaných pro tato aktiva.\n(2) Povinná osoba do doby plnění odstavce 1 zavede\
-          \ bezpečnostní opatření, která zaručí obdobnou nebo vyšší úroveň bezpečnosti\
-          \ těchto technických aktiv a eviduje technická aktiva\na) která již nejsou\
-          \ výrobcem, dodavatelem nebo jinou osobou podporována a\nb) na která není\
-          \ možné aplikovat poslední schválenou bezpečnostní aktualizaci.\n(3) Povinná\
-          \ osoba v rámci aplikační bezpečnosti zajistí trvalou ochranu aplikací, informací,\
-          \ transakcí a přenášených identifikátorů relací před\na) neoprávněnou činností\
-          \ a\nb) popřením provedených činností.\n(4) Povinná osoba v rámci skenování\
-          \ zranitelností technických aktiv\na) provádí pravidelné skenování zranitelností\
-          \ technických aktiv regulované služby\n1. z vnitřní a vnější komunikační sítě\
-          \ a\n2. alespoň jednou ročně.\nb) zohlední výsledky skenování zranitelností\
-          \ technických aktiv v rámci řízení rizik podle § 8 a zavádí bezpečnostní opatření\
-          \ na základě zjištěných výsledků.\n(5) Povinná osoba v rámci penetračního\
-          \ testování\na) provádí penetrační testování technických aktiv s ohledem na\
-          \ hodnocení těchto aktiv a hodnocení rizik\n1. z vnitřní a vnější komunikační\
-          \ sítě,\n2. před jejich uvedením do provozu a\n3. v souvislosti s významnou\
-          \ změnou podle § 11 odst. 3.\nb) zohlední výsledky penetračního testování\
-          \ při řízení rizik podle § 8 a zavádí bezpečnostní opatření na základě zjištěných\
-          \ výsledků. \nc) provádí v souladu s odstavcem 5 písm. a) bodem 1 pravidelně\
-          \ penetrační testování, a to alespoň jednou za dva roky.\nd) v odůvodněných\
-          \ případech, pokud nemůže provést penetrační testování v rozsahu nebo intervalu\
-          \ stanoveném v odstavci 5 písm. c), může rozdělit toto penetrační testování\
-          \ do systematických celků. V takovém případě je nutno provést penetrační testování\
-          \ v rozsahu stanoveném v odstavci 5 písm. a) nejpozději do 5 let.\ne) u penetračních\
-          \ testů v souladu s odstavcem 5 písm. a) eviduje termín provedení a konkrétní\
-          \ fyzické osoby provádějící toto penetrační testování.\n(6) Povinná osoba\
-          \ provede opětovné otestování nálezu zjištěného na základě provedeného skenování\
-          \ zranitelností nebo penetračního testování za účelem ověření funkčnosti zavedených\
-          \ bezpečnostních opatření."
+        description: |-
+          (1) Povinná osoba pro zajištění bezpečnosti regulované služby užívá technická aktiva, která jsou jejich výrobcem, dodavatelem nebo jinou osobou podporována a zajistí aplikování schválených bezpečnostních aktualizací vydaných pro tato aktiva.
+          (2) Povinná osoba do doby plnění podle odstavce 1 zavede bezpečnostní opatření, která zaručí obdobnou nebo vyšší úroveň bezpečnosti těchto technických aktiv, a eviduje technická aktiva,
+          a) která již nejsou výrobcem, dodavatelem nebo jinou osobou podporována a
+          b) na která není možné aplikovat poslední schválenou bezpečnostní aktualizaci.
+          (3) Povinná osoba v rámci aplikační bezpečnosti zajistí trvalou ochranu aplikací, informací, transakcí a přenášených identifikátorů relací před
+          a) neoprávněnou činností a
+          b) popřením provedených činností.
+          (4) Povinná osoba v rámci skenování zranitelností technických aktiv
+          a) provádí pravidelné skenování zranitelností technických aktiv regulované služby
+          1. z vnitřní a vnější komunikační sítě a
+          2. alespoň jednou ročně.
+          b) zohlední výsledky skenování zranitelností technických aktiv v rámci řízení rizik podle § 8 a zavádí bezpečnostní opatření na základě zjištěných výsledků.
+          (5) Povinná osoba v rámci penetračního testování
+          a) provádí penetrační testování technických aktiv s ohledem na hodnocení těchto aktiv a hodnocení rizik
+          1. z vnitřní a vnější komunikační sítě,
+          2. před jejich uvedením do provozu a
+          3. v souvislosti s významnou změnou podle § 11 odst. 3,
+          b) zohlední výsledky penetračního testování při řízení rizik podle § 8 a zavádí bezpečnostní opatření na základě zjištěných výsledků,
+          c) provádí v souladu s odstavcem 5 písm. a) bodem 1 pravidelně penetrační testování, a to alespoň jednou za 2 roky,
+          d) v odůvodněných případech, pokud nemůže provést penetrační testování v rozsahu nebo intervalu stanoveném v odstavci 5 písm. c), může rozdělit toto penetrační testování do systematických celků. V takovém případě je nutno provést penetrační testování v rozsahu stanoveném v odstavci 5 písm. a) nejpozději do 5 let,
+          e) u penetračních testů v souladu s odstavcem 5 písm. a) eviduje termín provedení a konkrétní fyzické osoby provádějící toto penetrační testování.
+          (6) Povinná osoba provede opětovné otestování nálezu zjištěného na základě provedeného skenování zranitelností nebo penetračního testování za účelem ověření funkčnosti zavedených bezpečnostních opatření.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p24-q1
         name:
           Jsou prováděny penetrační testy v pravidelných intervalech a před uvedením
@@ -2248,21 +1985,20 @@ objects:
         depth: 1
         ref_id: ZOKB-P25
         assessable: false
-        description:
-          "(1) Povinná osoba při zajištění bezpečnosti technických aktiv\
-          \ a jejich komunikace \na) používá pouze aktuálně odolné kryptografické algoritmy,\n\
-          b) prosazuje bezpečné nakládání s kryptografickými algoritmy a\nc) zohledňuje\
-          \ doporučení a metodiky v oblasti kryptografických algoritmů vydané Národním\
-          \ úřadem pro kybernetickou a informační bezpečnost.\n(2) Povinná osoba zajišťuje\
-          \ bezpečnou\na) hlasovou, audiovizuální a textovou komunikaci, a to včetně\
-          \ elektronické komunikace, a\nb) nouzovou komunikaci v rámci organizace.\n\
-          (3) Povinná osoba v případě využívání kryptografických klíčů a certifikátů\
-          \ pro ochranu technických aktiv a komunikační sítě používá \na) pouze aktuálně\
-          \ odolné kryptografické klíče a certifikáty a \nb) nástroj pro správu kryptografických\
-          \ klíčů a certifikátů, který\n1. zajistí generování, distribuci, ukládání,\
-          \ změny, omezení platnosti, zneplatnění certifikátů a řádnou likvidaci kryptografických\
-          \ klíčů,\n2. umožní kontrolu a audit a\n3. zajistí důvěrnost a integritu kryptografických\
-          \ klíčů."
+        description: |-
+          (1) Povinná osoba při zajištění bezpečnosti technických aktiv a jejich komunikace
+          a) používá pouze aktuálně odolné kryptografické algoritmy,
+          b) prosazuje bezpečné nakládání s kryptografickými algoritmy a
+          c) zohledňuje doporučení a metodiky v oblasti kryptografických algoritmů vydané Národním úřadem pro kybernetickou a informační bezpečnost.
+          (2) Povinná osoba zajišťuje bezpečnou
+          a) hlasovou, audiovizuální a textovou komunikaci, a to včetně e-mailové komunikace, a
+          b) nouzovou komunikaci v rámci organizace.
+          (3) Povinná osoba v případě využívání kryptografických klíčů a certifikátů pro ochranu technických aktiv a komunikační sítě používá
+          a) pouze aktuálně odolné kryptografické klíče a certifikáty a
+          b) nástroj pro správu kryptografických klíčů a certifikátů, který
+          1. zajistí generování, distribuci, ukládání, změny, omezení platnosti, zneplatnění certifikátů a řádnou likvidaci kryptografických klíčů,
+          2. umožní kontrolu a audit a
+          3. zajistí důvěrnost a integritu kryptografických klíčů.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p25-q1
         name: Je vytvořena politika bezpečného používání kryptografické ochrany?
         depth: 2
@@ -2304,27 +2040,19 @@ objects:
         depth: 1
         ref_id: ZOKB-P26
         assessable: false
-        description:
-          "(1) Povinná osoba zavede bezpečnostní opatření pro zajišťování\
-          \ dostupnosti regulované služby, kterými zajistí\na) dostupnost regulované\
-          \ služby podle cílů stanovených podle § 15,\nb) odolnost regulované služby\
-          \ vůči hrozbám a zranitelnostem, které by mohly snížit její dostupnost a\n\
-          c) redundanci aktiv nezbytných pro zajišťování dostupnosti regulované služby.\n\
-          (2) Povinná osoba pro zajišťování dostupnosti regulované služby v souladu\
-          \ s odstavcem 1 vytváří pravidelné zálohy konfigurací a nastavení technických\
-          \ aktiv, informací a dat nezbytných zejména pro účely obnovy regulované služby\
-          \ v případě kybernetického bezpečnostního incidentu.\n(3) Povinná osoba u\
-          \ záloh vytvářených podle odstavce 2 zajistí\na) pravidelné testování jejich\
-          \ integrity, dostupnosti a obnovitelnosti,\nb) dokumentování výsledků testů\
-          \ provedených podle odstavce 3 písm. a),\nc) ochranu ukládaných záloh a dat\
-          \ v nich obsažených před narušením jejich integrity a důvěrnosti, a to zejména\
-          \ šifrováním těchto záloh v souladu s § 25 a\nd) ochranu ukládaných záloh\
-          \ a dat v nich obsažených před narušením jejich dostupnosti.\n(4) Povinná\
-          \ osoba pro zajišťování dostupnosti regulované služby zajistí bezpečnou správu\
-          \ konfigurací a nastavení technických aktiv s ohledem na hodnocení těchto\
-          \ aktiv a hodnocení rizik. \n(5) Povinná osoba za účelem omezení šíření kybernetického\
-          \ bezpečnostního incidentu a snížení jeho dopadu odděluje zálohovací prostředí\
-          \ od jiných prostředí podle § 18 písm. a)."
+        description: |-
+          (1) Povinná osoba zavede bezpečnostní opatření pro zajišťování dostupnosti regulované služby, kterými zajistí
+          a) dostupnost regulované služby podle cílů stanovených podle § 15,
+          b) odolnost regulované služby vůči hrozbám a zranitelnostem, které by mohly snížit její dostupnost a
+          c) redundanci aktiv nezbytných pro zajišťování dostupnosti regulované služby.
+          (2) Povinná osoba pro zajišťování dostupnosti regulované služby v souladu s odstavcem 1 vytváří pravidelné zálohy konfigurací a nastavení technických aktiv, informací a dat nezbytných zejména pro účely obnovy regulované služby v případě kybernetického bezpečnostního incidentu.
+          (3) Povinná osoba u záloh vytvářených podle odstavce 2 zajistí
+          a) pravidelné testování jejich integrity, dostupnosti a obnovitelnosti,
+          b) dokumentování výsledků testů provedených podle odstavce 3 písm. a),
+          c) ochranu ukládaných záloh a dat v nich obsažených před narušením jejich integrity a důvěrnosti, a to alespoň šifrováním těchto záloh v souladu s § 25, a
+          d) ochranu ukládaných záloh a dat v nich obsažených před narušením jejich dostupnosti.
+          (4) Povinná osoba pro zajišťování dostupnosti regulované služby zajistí bezpečnou správu konfigurací a nastavení technických aktiv s ohledem na hodnocení těchto aktiv a hodnocení rizik.
+          (5) Povinná osoba za účelem omezení šíření kybernetického bezpečnostního incidentu a snížení jeho dopadu odděluje zálohovací prostředí od jiných prostředí podle § 18 písm. a).
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p26-q1
         name: Je nasazena ochrana proti DDoS útokům?
         depth: 2
@@ -2406,20 +2134,14 @@ objects:
         depth: 1
         ref_id: ZOKB-P27
         assessable: false
-        description:
-          "Povinná osoba včetně požadavků uvedených v § 1 až 27 pro zajištění\
-          \ kybernetické bezpečnosti průmyslových, řídicích a obdobných specifických\
-          \ technických aktiv dále využívá nástroje a zavádí bezpečnostní opatření,\
-          \ která zajistí\na) omezení fyzického přístupu k průmyslovým, řídicím a obdobným\
-          \ specifickým technickým aktivům, \nb) omezení oprávnění k přístupu k průmyslovým,\
-          \ řídicím a obdobným specifickým technickým aktivům,\nc) segmentaci komunikačních\
-          \ sítí průmyslových, řídicích a obdobných specifických technických aktiv od\
-          \ jiných prostředí a segmentaci těchto komunikačních sítí podle § 18,\nd)\
-          \ omezení vzdálených přístupů a vzdálené správy průmyslových, řídicích a obdobných\
-          \ specifických technických aktiv,\ne) ochranu jednotlivých průmyslových, řídicích\
-          \ a obdobných specifických technických aktiv před využitím známých zranitelností\
-          \ a hrozeb a\nf) dostupnost a obnovu průmyslových, řídicích a obdobných specifických\
-          \ technických aktiv pro zajištění dostupnosti regulované služby."
+        description: |-
+          Povinná osoba včetně požadavků uvedených v § 3 až 26 pro zajištění kybernetické bezpečnosti průmyslových, řídicích a obdobných specifických technických aktiv dále využívá nástroje a zavádí bezpečnostní opatření, která zajistí
+          a) omezení fyzického přístupu k průmyslovým, řídicím a obdobným specifickým technickým aktivům,
+          b) omezení oprávnění k přístupu k průmyslovým, řídicím a obdobným specifickým technickým aktivům,
+          c) segmentaci a oddělení komunikačních sítí průmyslových, řídicích a obdobných specifických technických aktiv od jiných prostředí a segmentaci a oddělení těchto komunikačních sítí podle § 18,
+          d) omezení vzdálených přístupů a vzdálené správy průmyslových, řídicích a obdobných specifických technických aktiv, včetně omezení komunikace mimo komunikační síť povinné osoby,
+          e) ochranu jednotlivých průmyslových, řídicích a obdobných specifických technických aktiv před využitím známých zranitelností a hrozeb a
+          f) dostupnost a obnovu průmyslových, řídicích a obdobných specifických technických aktiv pro zajištění dostupnosti regulované služby.
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p27-q1
         name:
           Jsou bezpečnostní pravidla a opatření aplikována i na průmyslová a specifická
