@@ -20,7 +20,7 @@ A mapping is a directed graph linking a SRC framework to a TGT framework, where 
 
 To create your own, follow one of the examples under `/tools` in the repository, or bootstrap a starter using the `prepare_mapping` script.
 
-To apply a mapping, first load it from the library. Then head to your audit, click `apply mapping`, select the targeted framework, and watch the projection get created.
+To apply a mapping, first load it from the library. Then head to your audit, click `apply mapping`, select the targeted framework, and watch the projection get created. The descriptions of the mappings used appear under the framework you select, and in the preview when you map from another audit. Read them first: they may say what to check before you rely on the results.
 
 On a requirement of the new audit, **Show the inferences** lists the source requirements behind the suggested result, each with the annotation of its link, if the mapping has one.
 
