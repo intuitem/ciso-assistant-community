@@ -1,5 +1,6 @@
 #! python3
 from datetime import datetime
+import gzip
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -906,6 +907,7 @@ def backup_full(dest_dir, batch_size, resume):
 
     manifest_file = dest_path / "backup-manifest.jsonl"
     attachments_dir = dest_path / "attachments" / "evidence-revisions"
+    quarantine_dir = dest_path / "attachments" / "quarantine"
     attachments_dir.mkdir(parents=True, exist_ok=True)
 
     # Step 1: Backup database
@@ -1006,6 +1008,11 @@ def backup_full(dest_dir, batch_size, resume):
 
     total_downloaded = 0
     total_bytes = 0
+    failed_batches = 0
+    unreadable_blocks = 0
+    corrupt_files = 0
+    unverified_files = 0
+    missing_attachments = 0
 
     if not to_download:
         rprint("[green]✓ All attachments already downloaded[/green]")
@@ -1018,6 +1025,8 @@ def backup_full(dest_dir, batch_size, resume):
         for i in range(0, len(to_download), batch_size):
             batch = to_download[i : i + batch_size]
             batch_ids = [meta["id"] for meta in batch]
+            received_ids = set()
+            rejected_ids = set()
 
             rprint(
                 f"[dim]Downloading batch {i // batch_size + 1}/{(len(to_download) + batch_size - 1) // batch_size}...[/dim]"
@@ -1034,6 +1043,7 @@ def backup_full(dest_dir, batch_size, resume):
             )
 
             if res.status_code != 200:
+                failed_batches += 1
                 rprint(
                     f"[bold red]Error downloading batch: {res.status_code}[/bold red]",
                     file=sys.stderr,
@@ -1043,7 +1053,20 @@ def backup_full(dest_dir, batch_size, resume):
 
             # Parse streaming response
             buffer = b""
-            for chunk in res.iter_content(chunk_size=10240 * 1024):  # NOTE: 10MB chunks
+            chunks = res.iter_content(chunk_size=10240 * 1024)  # NOTE: 10MB chunks
+            while True:
+                try:
+                    chunk = next(chunks)
+                except StopIteration:
+                    break
+                except requests.RequestException as exc:
+                    failed_batches += 1
+                    rprint(
+                        f"[bold red]Error reading batch {i // batch_size + 1}: {exc}[/bold red]",
+                        file=sys.stderr,
+                    )
+                    break
+
                 buffer += chunk
 
                 while len(buffer) >= 4:
@@ -1066,10 +1089,11 @@ def backup_full(dest_dir, batch_size, resume):
                             header = json.loads(block_data[:j].decode("utf-8"))
                             header_end = j
                             break
-                        except (json.JSONDecodeError, UnicodeDecodeError):
+                        except json.JSONDecodeError, UnicodeDecodeError:
                             continue
 
                     if not header:
+                        unreadable_blocks += 1
                         rprint(
                             "[yellow]Warning: Could not parse header in block[/yellow]"
                         )
@@ -1083,10 +1107,27 @@ def backup_full(dest_dir, batch_size, resume):
                     filename = header["filename"]
                     file_hash = header["hash"]
 
+                    if not file_hash:
+                        unverified_files += 1
+                    elif hashlib.sha256(file_bytes).hexdigest() != file_hash:
+                        corrupt_files += 1
+                        rejected_ids.add(header["id"])
+                        quarantine_dir.mkdir(exist_ok=True)
+                        quarantine_path = (
+                            quarantine_dir / f"{evidence_id}_v{version}_{filename}"
+                        )
+                        with open(quarantine_path, "wb") as f:
+                            f.write(file_bytes)
+                        rprint(
+                            f"[bold yellow]Warning: {filename} does not match its recorded hash, saved to {quarantine_path}[/bold yellow]"
+                        )
+                        continue
+
                     file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
                     with open(file_path, "wb") as f:
                         f.write(file_bytes)
 
+                    received_ids.add(header["id"])
                     total_downloaded += 1
                     total_bytes += len(file_bytes)
 
@@ -1104,6 +1145,17 @@ def backup_full(dest_dir, batch_size, resume):
 
                     existing_manifest[header["id"]] = manifest_entry
 
+            missing = [
+                revision_id
+                for revision_id in batch_ids
+                if revision_id not in received_ids and revision_id not in rejected_ids
+            ]
+            if missing:
+                missing_attachments += len(missing)
+                rprint(
+                    f"[bold yellow]Warning: {len(missing)} attachment(s) in batch {i // batch_size + 1} could not be read from the server's response[/bold yellow]"
+                )
+
             rprint(
                 f"[green]✓ Batch {i // batch_size + 1} completed ({total_downloaded} files, {total_bytes / 1024 / 1024:.1f} MB)[/green]"
             )
@@ -1112,12 +1164,31 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold green]✓ Downloaded {total_downloaded} attachments ({total_bytes / 1024 / 1024:.1f} MB total)[/bold green]"
         )
 
-    # Rebuild manifest removing duplicates and missing files
-    if existing_manifest or total_downloaded > 0:
-        rprint("[dim]Cleaning up manifest...[/dim]")
-        with open(manifest_file, "w") as f:
-            for entry in existing_manifest.values():
-                f.write(json.dumps(entry) + "\n")
+    # Rewrite the manifest from what was verified on disk in this run, so a
+    # rejected download cannot leave an older entry that --resume would trust.
+    rprint("[dim]Cleaning up manifest...[/dim]")
+    with open(manifest_file, "w") as f:
+        for entry in existing_manifest.values():
+            f.write(json.dumps(entry) + "\n")
+    if unverified_files:
+        rprint(
+            f"[bold yellow]Warning: {unverified_files} attachment(s) have no recorded hash on the server, "
+            "so their contents were not verified[/bold yellow]"
+        )
+
+    if failed_batches or unreadable_blocks or corrupt_files or missing_attachments:
+        rprint(
+            f"[bold red]Backup incomplete: {missing_attachments} missing, "
+            f"{corrupt_files} failed hash verification, {unreadable_blocks} unreadable blocks, "
+            f"{failed_batches} failed batches[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(
+            "[bold red]The backup directory is not a complete copy. Re-run backup-full to fetch the missing files.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     rprint("[bold green]Full backup completed successfully![/bold green]")
     rprint(f"[dim]Location: {dest_path}[/dim]")
 
@@ -1162,7 +1233,11 @@ def restore_full(src_dir, verify_hashes):
 
     # Prepare attachments data if available
     attachments_data = None
-    if attachments_dir.exists() and manifest_file.exists():
+    database_only = False
+    unlisted_files = False
+    missing_files = 0
+    hash_mismatches = 0
+    if manifest_file.exists():
         rprint("[dim]Loading manifest and preparing attachments...[/dim]")
 
         # Load manifest
@@ -1173,10 +1248,35 @@ def restore_full(src_dir, verify_hashes):
                     entry = json.loads(line)
                     manifest[entry["id"]] = entry
 
+        try:
+            with gzip.open(backup_file, "rt", encoding="utf-8") as f:
+                _, dumped_objects = json.load(f)
+        except (OSError, EOFError, ValueError) as exc:
+            rprint(
+                f"[bold red]Error: could not read {backup_file.name}: {exc}[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
+        # A reused backup directory can list revisions the dump no longer has,
+        # and an incomplete backup can lack some that it does have.
+        dumped_ids = {
+            obj["pk"]
+            for obj in dumped_objects
+            if obj["model"] == "core.evidencerevision"
+            and obj["fields"].get("attachment")
+        }
+        manifest = {k: v for k, v in manifest.items() if k in dumped_ids}
+        missing_files = len(dumped_ids - manifest.keys())
+
         # Scan attachments directory and match with manifest
 
+        if not attachments_dir.exists():
+            missing_files += len(manifest)
+
         to_upload = []
-        for manifest_id, entry in manifest.items():
+        entries = manifest.items() if attachments_dir.exists() else []
+        for manifest_id, entry in entries:
             evidence_id = entry["evidence_id"]
             version = entry["version"]
             filename = entry["filename"]
@@ -1185,6 +1285,7 @@ def restore_full(src_dir, verify_hashes):
             file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
 
             if not file_path.exists():
+                missing_files += 1
                 continue
 
             # Verify hash if requested
@@ -1196,6 +1297,7 @@ def restore_full(src_dir, verify_hashes):
                 actual_hash = hash_obj.hexdigest()
 
                 if actual_hash != expected_hash:
+                    hash_mismatches += 1
                     rprint(
                         f"[yellow]Warning: Hash mismatch for {filename}, skipping[/yellow]"
                     )
@@ -1247,6 +1349,19 @@ def restore_full(src_dir, verify_hashes):
             rprint(
                 f"[dim]Prepared {len(to_upload)} attachments for upload ({total_size_mb:.1f} MB)[/dim]"
             )
+
+        if missing_files or hash_mismatches:
+            rprint(
+                f"[bold yellow]Warning: {missing_files} attachment(s) are missing from the backup "
+                f"directory and {hash_mismatches} failed hash verification, so they will not be restored[/bold yellow]"
+            )
+    else:
+        database_only = True
+        unlisted_files = attachments_dir.exists() and any(attachments_dir.iterdir())
+        rprint(
+            f"[bold yellow]Warning: {manifest_file.name} is missing, so only the database will be "
+            "restored and no attachments will be touched[/bold yellow]"
+        )
 
     # Send SINGLE request with both database and attachments
     url = f"{API_URL}/serdes/full-restore/"
@@ -1312,12 +1427,37 @@ def restore_full(src_dir, verify_hashes):
                 f"[yellow]Warning: {result['attachment_errors_count']} errors encountered[/yellow]"
             )
 
-    if result.get("status") == "partial_success":
+    partial = result.get("status") == "partial_success"
+    if partial:
         rprint("[bold yellow]Restore completed with warnings[/bold yellow]")
+    elif database_only or missing_files or hash_mismatches:
+        rprint("[bold green]Database restored successfully[/bold green]")
     else:
         rprint("[bold green]Full restore completed successfully![/bold green]")
 
     rprint("[dim]Note: You will need to regenerate your Personal Access Token[/dim]")
+
+    if partial or missing_files or hash_mismatches or unlisted_files:
+        reasons = []
+        if unlisted_files:
+            reasons.append(
+                f"attachment files were found but not restored because {manifest_file.name} is missing"
+            )
+        if missing_files:
+            reasons.append(
+                f"{missing_files} attachment(s) missing from the backup directory"
+            )
+        if hash_mismatches:
+            reasons.append(f"{hash_mismatches} failed hash verification")
+        if partial:
+            reasons.append(
+                f"the server reported {result.get('attachment_errors_count', 0)} attachment error(s)"
+            )
+        rprint(
+            f"[bold red]Restore incomplete: {', '.join(reasons)}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 @cli.command(name="export-domain")

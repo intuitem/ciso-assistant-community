@@ -1,12 +1,17 @@
 import gzip
+import hashlib
 import importlib
 import json
+import struct
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pytest
 from django.apps import apps
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -14,6 +19,7 @@ from django.db.utils import IntegrityError
 
 from django.conf import settings
 from django.test import override_settings
+from core.models import EvidenceRevision
 from iam.models import Folder, Role, User, UserGroup
 from knox.models import AuthToken
 
@@ -371,3 +377,91 @@ class TestBackupRestoreValidators:
 
         assert resp.status_code == status.HTTP_200_OK
         assert Folder.objects.filter(name="Test Backup Domain").exists()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("leftover", [None, b"another file"])
+def test_attachment_survives_a_database_restore_after_a_full_restore(
+    settings, tmp_path, leftover
+):
+    settings.MEDIA_ROOT = tmp_path
+    content = b"the report"
+    digest = hashlib.sha256(content).hexdigest()
+    evidence_id, revision_id = str(uuid.uuid4()), str(uuid.uuid4())
+    # Storage suffixed the name on the source host: it differs from the upload's.
+    stored_name = f"report_{uuid.uuid4().hex[:7]}.txt"
+
+    backup = create_mock_backup_data(include_enterprise=False)
+    folder_id = backup[1][0]["pk"]
+    timestamps = {
+        "created_at": datetime.now().isoformat(),
+        "updated_at": datetime.now().isoformat(),
+    }
+    backup[1] += [
+        {
+            "model": "core.evidence",
+            "pk": evidence_id,
+            "fields": {"name": "Report", "folder": folder_id, **timestamps},
+        },
+        {
+            "model": "core.evidencerevision",
+            "pk": revision_id,
+            "fields": {
+                "evidence": evidence_id,
+                "folder": folder_id,
+                "version": 1,
+                "attachment": stored_name,
+                "original_filename": "report.txt",
+                "attachment_hash": digest,
+                **timestamps,
+            },
+        },
+    ]
+
+    def admin_client(email):
+        # Each restore replaces the users, so each request needs its own admin.
+        admin = User.objects.create_superuser(email)
+        client = APIClient()
+        client.force_authenticate(admin)
+        return client
+
+    def assert_file_opens():
+        revision = EvidenceRevision.objects.get(id=revision_id)
+        assert revision.attachment.name == stored_name
+        with revision.attachment.open("rb") as stored:
+            assert stored.read() == content
+
+    if leftover:
+        # The target host already holds other bytes at the recorded path.
+        default_storage.save(stored_name, ContentFile(leftover))
+
+    header = json.dumps(
+        {
+            "id": revision_id,
+            "evidence_id": evidence_id,
+            "version": 1,
+            "filename": "report.txt",
+            "hash": digest,
+        }
+    ).encode()
+    block = header + content
+    try:
+        resp = admin_client("full-restore@tests.com").post(
+            reverse("full-restore"),
+            data={
+                "backup": SimpleUploadedFile("b.json", json.dumps(backup).encode()),
+                "attachments": SimpleUploadedFile(
+                    "a.dat", struct.pack(">I", len(block)) + block
+                ),
+            },
+            format="multipart",
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert resp.json()["attachments_restored"] == 1
+        assert_file_opens()
+
+        resp = send_backup_to_api(admin_client("load-backup@tests.com"), backup)
+        assert resp.status_code == status.HTTP_200_OK
+        assert_file_opens()
+    finally:
+        default_storage.delete(stored_name)
