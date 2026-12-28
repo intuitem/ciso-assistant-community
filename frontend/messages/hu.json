@@ -4303,7 +4303,7 @@
 	"unknownReferenceModel": "Ez a kérdés olyan objektumtípusra mutat, amelyet a platform nem tud feloldani.",
 	"referenceMustBeListOfIds": "Az objektumhivatkozásoknak azonosítók listájának kell lenniük.",
 	"onlyOneObjectAllowed": "Ez a kérdés egyetlen objektumot fogad el.",
-	"unreachableObjectReference": "Ez az objektum nem érhető el a kérelem tartományából.",
+	"unreachableObjectReference": "Ez az objektum nem létezik, vagy nincs hozzáférése.",
 	"quickFormAwaitingRequester": "Várakozás a kérelmező újbóli beküldésére",
 	"onlyRequesterCanSubmit": "Ezt a kérelmet csak a kérelmező küldheti be.",
 	"openFile": "Megnyitás új lapon",

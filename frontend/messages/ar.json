@@ -4419,7 +4419,7 @@
 	"unknownReferenceModel": "يشير هذا السؤال إلى نوع من الكائنات لا تستطيع المنصة تحديده.",
 	"referenceMustBeListOfIds": "يجب أن تكون الإشارات إلى الكائنات قائمة من المعرّفات.",
 	"onlyOneObjectAllowed": "يقبل هذا السؤال كائنًا واحدًا فقط.",
-	"unreachableObjectReference": "هذا الكائن غير متاح من نطاق هذا الطلب.",
+	"unreachableObjectReference": "هذا الكائن غير موجود أو ليس لديك حق الوصول إليه.",
 	"quickFormAwaitingRequester": "بانتظار إعادة تقديم مقدّم الطلب",
 	"onlyRequesterCanSubmit": "لا يمكن سوى لمقدّم الطلب إرسال هذا الطلب.",
 	"openFile": "فتح في تبويب جديد",
