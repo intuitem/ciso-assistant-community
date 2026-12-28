@@ -131,6 +131,8 @@ class TestTypedAnswers:
             ("number", 0),
             ("number", 5),
             ("number", -2.5),
+            ("number", 5.0),
+            ("number", 12345678901234567890),
             ("boolean", True),
             ("boolean", False),
         ],
@@ -156,7 +158,13 @@ class TestTypedAnswers:
         assert parse_answers_cell(cell, qdict) == ({}, [])
 
     @pytest.mark.parametrize(
-        "q_type, typed", [("number", "many"), ("number", "nan"), ("boolean", "maybe")]
+        "q_type, typed",
+        [
+            ("number", "many"),
+            ("number", "nan"),
+            ("number", "1_000"),
+            ("boolean", "maybe"),
+        ],
     )
     def test_invalid_value_warns_and_leaves_the_answer_alone(self, q_type, typed):
         parsed, warnings = parse_answers_cell(

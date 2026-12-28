@@ -1044,10 +1044,10 @@ def analyze(
             continue
         kind = None
         if not chosen:
-            if template and source.name not in template_sheets:
-                kind = companion_kind(template, source.name)
-            elif is_audit_questions_sheet(source):
+            if is_audit_questions_sheet(source):
                 kind = "notes"
+            elif template and source.name not in template_sheets:
+                kind = companion_kind(template, source.name)
         if kind:
             out.append(
                 {
