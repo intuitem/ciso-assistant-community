@@ -9,7 +9,8 @@ test.describe('Client settings', () => {
 	let page: Page;
 	test.beforeAll(async ({ browser }, testInfo) => {
 		// Create a unique page to use for all the tests on this user group and login
-		page = await browser.newPage();
+		// Reduced motion keeps the login mascot still, so logo screenshots are comparable
+		page = await browser.newPage({ reducedMotion: 'reduce' });
 		const loginPage = new LoginPage(page);
 		await loginPage.goto();
 		await page

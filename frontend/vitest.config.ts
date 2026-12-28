@@ -13,6 +13,8 @@ export default defineConfig({
 		globals: true,
 		environment: 'jsdom',
 		setupFiles: ['./vitest-setup.ts'],
+		// Node 25+ ships its own localStorage, which shadows jsdom's and is undefined without --localstorage-file.
+		execArgv: ['--no-experimental-webstorage'],
 		exclude: [...configDefaults.exclude, '**/tests/**'],
 		coverage: {
 			// Generated translation bundles are not application coverage targets.

@@ -5,7 +5,7 @@ name: Solution tiering
 description: |
   A short starter form to tier a solution, the service a vendor provides, by its inherent risk: three questions on business and operations impact, three on data, privacy and security. Start it from a solution with "Assess tier"; an accepted response writes the tier onto the solution.
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-10-19
 provider: intuitem
 packager: intuitem
@@ -65,6 +65,8 @@ objects:
           label: Impact métier
         de:
           label: Geschäftliche Auswirkungen
+        hu:
+          label: Üzleti hatás
     - ref_id: data
       label: Data exposure
       kind: number
@@ -74,6 +76,8 @@ objects:
           label: Exposition des données
         de:
           label: Datenexposition
+        hu:
+          label: Adatkitettség
     - ref_id: inherent
       label: Inherent risk
       kind: number
@@ -83,6 +87,8 @@ objects:
           label: Risque intrinsèque
         de:
           label: Inhärentes Risiko
+        hu:
+          label: Inherens kockázat
     - ref_id: regulated_function
       label: Regulated critical function
       color: '#dc2626'
@@ -92,6 +98,8 @@ objects:
           label: Fonction critique réglementée
         de:
           label: Regulierte kritische Funktion
+        hu:
+          label: Szabályozott kritikus funkció
     - ref_id: single_point_of_failure
       label: Single point of failure
       color: '#dc2626'
@@ -102,6 +110,8 @@ objects:
           label: Point de défaillance unique
         de:
           label: Single Point of Failure
+        hu:
+          label: Egyetlen hibapont
     - ref_id: special_data
       label: Special-category data
       color: '#ea580c'
@@ -111,6 +121,8 @@ objects:
           label: Données sensibles
         de:
           label: Besondere Datenkategorien
+        hu:
+          label: Különleges kategóriájú adatok
     - ref_id: privileged_access
       label: Privileged access
       color: '#ea580c'
@@ -120,6 +132,8 @@ objects:
           label: Accès à privilèges
         de:
           label: Privilegierter Zugriff
+        hu:
+          label: Kiemelt jogosultságú hozzáférés
     - ref_id: regulated_unsure
       label: Regulated function to confirm
       color: '#ca8a04'
@@ -129,6 +143,8 @@ objects:
           label: Fonction réglementée à confirmer
         de:
           label: Regulierte Funktion zu bestätigen
+        hu:
+          label: Megerősítendő szabályozott funkció
     pages:
     - urn: urn:intuitem:risk:qf_page:solution-tiering:context
       ref_id: context
@@ -144,6 +160,8 @@ objects:
               text: Solution
             de:
               text: Lösung
+            hu:
+              text: Megoldás
         urn:intuitem:risk:qf_page:solution-tiering:context:question:regulated:
           type: unique_choice
           text: Does the solution support a regulated critical function, such as a DORA critical or important
@@ -156,6 +174,8 @@ objects:
                 value: Oui
               de:
                 value: Ja
+              hu:
+                value: Igen
           - urn: urn:intuitem:risk:qf_page:solution-tiering:context:question:regulated:choice:no
             value: 'No'
             translations:
@@ -163,6 +183,8 @@ objects:
                 value: Non
               de:
                 value: Nein
+              hu:
+                value: Nem
           - urn: urn:intuitem:risk:qf_page:solution-tiering:context:question:regulated:choice:unsure
             value: Unsure
             translations:
@@ -170,6 +192,8 @@ objects:
                 value: Je ne sais pas
               de:
                 value: Unklar
+              hu:
+                value: Nem tudom
           translations:
             fr:
               text: La solution soutient-elle une fonction critique réglementée, comme une fonction critique
@@ -177,11 +201,16 @@ objects:
             de:
               text: Unterstützt die Lösung eine regulierte kritische Funktion, etwa eine kritische oder
                 wichtige Funktion nach DORA oder einen wesentlichen Dienst nach NIS2?
+            hu:
+              text: Támogat-e a megoldás szabályozott kritikus funkciót, például a DORA szerinti kritikus
+                vagy fontos funkciót vagy a NIS2 szerinti alapvető szolgáltatást?
       translations:
         fr:
           name: Contexte
         de:
           name: Kontext
+        hu:
+          name: Környezet
     - urn: urn:intuitem:risk:qf_page:solution-tiering:business
       ref_id: business
       name: Business and operations impact
@@ -199,6 +228,8 @@ objects:
                 value: Négligeable
               de:
                 value: Vernachlässigbar
+              hu:
+                value: Elhanyagolható
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b1:choice:workaround
             value: An inconvenience, a workaround exists
             add_score: 2
@@ -207,6 +238,8 @@ objects:
                 value: Une gêne, une solution de contournement existe
               de:
                 value: Unannehmlichkeiten, eine Ausweichlösung ist vorhanden
+              hu:
+                value: Kellemetlenség, van kerülőmegoldás
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b1:choice:disruption
             value: Significant disruption to a business process
             add_score: 3
@@ -215,6 +248,8 @@ objects:
                 value: Une perturbation importante d'un processus métier
               de:
                 value: Erhebliche Störung eines Geschäftsprozesses
+              hu:
+                value: Egy üzleti folyamat jelentős fennakadása
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b1:choice:stops
             value: A critical or customer-facing process stops
             add_score: 4
@@ -223,11 +258,15 @@ objects:
                 value: Un processus critique ou au contact des clients s'arrête
               de:
                 value: Ein kritischer Prozess oder ein Prozess mit direktem Kundenkontakt kommt zum Stillstand
+              hu:
+                value: Egy kritikus vagy ügyfelekkel érintkező folyamat leáll
           translations:
             fr:
               text: Si la solution s'arrêtait, quel en serait l'impact ?
             de:
               text: Welche Auswirkungen hätte ein Ausfall der Lösung?
+            hu:
+              text: Mi lenne a hatása, ha a megoldás leállna?
         urn:intuitem:risk:qf_page:solution-tiering:business:question:b2:
           type: unique_choice
           text: How long could you operate without it?
@@ -240,6 +279,8 @@ objects:
                 value: Plus d'un mois
               de:
                 value: Mehr als einen Monat
+              hu:
+                value: Több mint egy hónap
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b2:choice:weeks
             value: One week to one month
             add_score: 2
@@ -248,6 +289,8 @@ objects:
                 value: D'une semaine à un mois
               de:
                 value: Eine Woche bis einen Monat
+              hu:
+                value: Egy héttől egy hónapig
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b2:choice:days
             value: One day to one week
             add_score: 3
@@ -256,6 +299,8 @@ objects:
                 value: D'un jour à une semaine
               de:
                 value: Einen Tag bis eine Woche
+              hu:
+                value: Egy naptól egy hétig
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b2:choice:hours
             value: Less than a day
             add_score: 4
@@ -264,11 +309,15 @@ objects:
                 value: Moins d'un jour
               de:
                 value: Weniger als einen Tag
+              hu:
+                value: Kevesebb mint egy nap
           translations:
             fr:
               text: Combien de temps pourriez-vous fonctionner sans elle ?
             de:
               text: Wie lange könnten Sie ohne diese Leistung weiterarbeiten?
+            hu:
+              text: Mennyi ideig tudna a szervezete működni nélküle?
         urn:intuitem:risk:qf_page:solution-tiering:business:question:b3:
           type: unique_choice
           text: How hard would it be to replace the solution?
@@ -281,6 +330,8 @@ objects:
                 value: Nombreuses alternatives, un changement prend quelques jours
               de:
                 value: Viele Alternativen, ein Wechsel dauert Tage
+              hu:
+                value: Sok alternatíva, a váltás napokig tart
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b3:choice:weeks
             value: A switch takes weeks
             add_score: 2
@@ -289,6 +340,8 @@ objects:
                 value: Un changement prend quelques semaines
               de:
                 value: Ein Wechsel dauert Wochen
+              hu:
+                value: A váltás hetekig tart
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b3:choice:months
             value: A switch takes months
             add_score: 3
@@ -297,6 +350,8 @@ objects:
                 value: Un changement prend plusieurs mois
               de:
                 value: Ein Wechsel dauert Monate
+              hu:
+                value: A váltás hónapokig tart
           - urn: urn:intuitem:risk:qf_page:solution-tiering:business:question:b3:choice:sole
             value: Sole source, or more than six months to switch
             add_score: 4
@@ -305,16 +360,22 @@ objects:
                 value: Solution unique, ou plus de six mois pour en changer
               de:
                 value: Keine alternative Bezugsquelle oder mehr als sechs Monate für einen Wechsel
+              hu:
+                value: Nincs alternatíva, vagy a váltás több mint hat hónapig tart
           translations:
             fr:
               text: Quelle serait la difficulté de remplacer cette solution ?
             de:
               text: Wie schwierig wäre es, die Lösung zu ersetzen?
+            hu:
+              text: Mennyire lenne nehéz lecserélni a megoldást?
       translations:
         fr:
           name: Impact métier et opérationnel
         de:
           name: Geschäftliche und betriebliche Auswirkungen
+        hu:
+          name: Üzleti és működési hatás
     - urn: urn:intuitem:risk:qf_page:solution-tiering:data
       ref_id: data
       name: Data, privacy and security
@@ -332,6 +393,8 @@ objects:
                 value: Aucune, ou uniquement des données publiques
               de:
                 value: Keine oder nur öffentliche Daten
+              hu:
+                value: Nincs, vagy csak nyilvános adatok
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d1:choice:internal
             value: Internal data
             add_score: 2
@@ -340,6 +403,8 @@ objects:
                 value: Données internes
               de:
                 value: Interne Daten
+              hu:
+                value: Belső adatok
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d1:choice:confidential
             value: Confidential or personal data
             add_score: 3
@@ -348,6 +413,8 @@ objects:
                 value: Données confidentielles ou personnelles
               de:
                 value: Vertrauliche oder personenbezogene Daten
+              hu:
+                value: Bizalmas vagy személyes adatok
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d1:choice:special
             value: Special-category personal data, payment or health data, credentials or secrets
             add_score: 4
@@ -358,6 +425,9 @@ objects:
               de:
                 value: Besondere Kategorien personenbezogener Daten, Zahlungs- oder Gesundheitsdaten, Zugangsdaten
                   oder Geheimnisse
+              hu:
+                value: Különleges kategóriájú személyes adatok, fizetési vagy egészségügyi adatok, hitelesítő
+                  adatok vagy titkok
           translations:
             fr:
               text: Quelles sont les données les plus sensibles auxquelles la solution accède, qu'elle
@@ -365,6 +435,9 @@ objects:
             de:
               text: Welche Daten sind am sensibelsten unter denen, auf die die Lösung zugreift oder die
                 sie speichert oder verarbeitet?
+            hu:
+              text: Melyek a legérzékenyebb adatok, amelyekhez a megoldás hozzáfér, vagy amelyeket tárol
+                vagy kezel?
         urn:intuitem:risk:qf_page:solution-tiering:data:question:d2:
           type: unique_choice
           text: How many people's personal data does the solution handle?
@@ -377,6 +450,8 @@ objects:
                 value: Aucune
               de:
                 value: Keine
+              hu:
+                value: Nincs
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d2:choice:small
             value: Fewer than 1,000
             add_score: 2
@@ -385,6 +460,8 @@ objects:
                 value: Moins de 1 000
               de:
                 value: Weniger als 1.000
+              hu:
+                value: Kevesebb mint 1000
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d2:choice:medium
             value: 1,000 to 100,000
             add_score: 3
@@ -393,6 +470,8 @@ objects:
                 value: De 1 000 à 100 000
               de:
                 value: 1.000 bis 100.000
+              hu:
+                value: 1000 és 100 000 között
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d2:choice:large
             value: More than 100,000
             add_score: 4
@@ -401,12 +480,16 @@ objects:
                 value: Plus de 100 000
               de:
                 value: Mehr als 100.000
+              hu:
+                value: Több mint 100 000
           translations:
             fr:
               text: Combien de personnes sont concernées par les données personnelles que traite la solution
                 ?
             de:
               text: Von wie vielen Personen verarbeitet die Lösung personenbezogene Daten?
+            hu:
+              text: Hány ember személyes adatait kezeli a megoldás?
         urn:intuitem:risk:qf_page:solution-tiering:data:question:d3:
           type: unique_choice
           text: What access does the solution have to your systems or network?
@@ -419,6 +502,8 @@ objects:
                 value: Aucun
               de:
                 value: Keine
+              hu:
+                value: Nincs
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d3:choice:portal
             value: User accounts on the solution itself
             add_score: 2
@@ -427,6 +512,8 @@ objects:
                 value: Des comptes utilisateurs sur la solution elle-même
               de:
                 value: Benutzerkonten auf der Lösung selbst
+              hu:
+                value: Felhasználói fiókok magában a megoldásban
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d3:choice:integration
             value: An integration (API) or remote access
             add_score: 3
@@ -435,6 +522,8 @@ objects:
                 value: Une intégration (API) ou un accès à distance
               de:
                 value: Eine Integration (API) oder Fernzugriff
+              hu:
+                value: Integráció (API) vagy távoli hozzáférés
           - urn: urn:intuitem:risk:qf_page:solution-tiering:data:question:d3:choice:privileged
             value: Privileged or administrator access, or a presence on your network
             add_score: 4
@@ -443,16 +532,22 @@ objects:
                 value: Un accès à privilèges ou administrateur, ou une présence sur votre réseau
               de:
                 value: Privilegierter Zugriff, Administratorzugriff oder Präsenz in Ihrem Netzwerk
+              hu:
+                value: Kiemelt jogosultságú vagy rendszergazdai hozzáférés, vagy jelenlét az Ön hálózatán
           translations:
             fr:
               text: De quel accès la solution dispose-t-elle à vos systèmes ou à votre réseau ?
             de:
               text: Welchen Zugriff hat die Lösung auf Ihre Systeme oder Ihr Netzwerk?
+            hu:
+              text: Milyen hozzáférése van a megoldásnak az Ön rendszereihez vagy hálózatához?
       translations:
         fr:
           name: Données, vie privée et sécurité
         de:
           name: Daten, Datenschutz und Sicherheit
+        hu:
+          name: Adatok, adatvédelem és biztonság
     translations:
       fr:
         name: Criticité des solutions
@@ -489,6 +584,23 @@ objects:
           4-4-2 oder 3-3-4 erreicht, 2,6 mit 3-3-2. Die Stufen werden über ihre Schlüssel referenziert,
           sodass umbenannte oder neu geordnete Skalen weiterhin funktionieren. Bei einer Skala ohne
           diese Schlüssel werden die Antworten zur Prüfung weitergeleitet.'
+      hu:
+        name: Megoldások szintezése
+        description: |-
+          Ez az űrlap a megoldást inherens kockázata alapján sorolja kritikussági szintbe, még a biztonsági helyzetének bármilyen felülvizsgálata előtt. Ha egy beszállító több megoldást nyújt, megoldásonként kap egy-egy szintet.
+
+          Minden pontozott válasz értéke 1 (alacsony) és 4 (kritikus) között van. Az üzleti hatás és az adatkitettség a hozzájuk tartozó három-három válasz átlaga, az inherens kockázat pedig a kettő közül a magasabb: egy kritikus folyamatot működtető megoldás akkor is számít, ha nem tárol adatot, és fordítva.
+
+          Egyes válaszok vagy válaszkombinációk közvetlenül megemelik a szintet: szabályozott kritikus funkció; olyan megoldás, amelynek kiesése egy kritikus vagy ügyfelekkel érintkező folyamatot leállít, és amely vagy nem helyettesíthető mással, vagy a cseréje több mint hat hónapig tart; különleges kategóriájú személyes adatok, fizetési vagy egészségügyi adatok, hitelesítő adatok vagy titkok; illetve kiemelt jogosultságú hozzáférés az Ön rendszereihez.
+        annotation: 'Az elfogadott válasz az alapértelmezett skálán állítja be a megoldás kritikussági
+          szintjét az inherens kockázat alapján: legalább 3,3 esetén Kritikus, legalább 2,6 esetén Jelentős,
+          legalább 2,0 esetén Standard, alatta Alacsony hatású. Szabályozott kritikus funkció vagy egyetlen
+          hibapont esetén a szint legalább Kritikus; különleges kategóriájú személyes adatok, fizetési
+          vagy egészségügyi adatok, hitelesítő adatok vagy titkok, illetve kiemelt jogosultságú hozzáférés
+          esetén legalább Jelentős. A szint ezek közül a legmagasabb. Minden dimenzió három válasz átlaga,
+          ezért egyharmados lépésekben változik: a 3,3 értéket a 4-4-2 vagy a 3-3-4, a 2,6 értéket a 3-3-2
+          adja. A szinteket a kulcsuk azonosítja, így egy átnevezett vagy átrendezett skála is működik;
+          az ezeket a kulcsokat nem tartalmazó skála a válaszokat felülvizsgálatra küldi.'
 translations:
   fr:
     name: Criticité des solutions
@@ -502,3 +614,7 @@ translations:
       Ein kurzes Einstiegsformular zur Einstufung einer Lösung, also der Leistung eines Anbieters, nach ihrem inhärenten Risiko: drei Fragen zu geschäftlichen und betrieblichen Auswirkungen sowie drei zu Daten, Datenschutz und Sicherheit. Starten Sie es bei einer Lösung über „Stufe bewerten“; eine angenommene Antwort überträgt die Stufe auf die Lösung.
 
       Hinweis zur Übersetzung: KI-gestützte Übersetzung der englischen Fassung, ohne unabhängige menschliche Prüfung. Im Zweifel gilt die englische Fassung.
+  hu:
+    name: Megoldások szintezése
+    description: |
+      Rövid kiinduló űrlap, amely egy megoldást – a beszállító által nyújtott szolgáltatást – inherens kockázata alapján kritikussági szintbe sorol: három kérdés az üzleti és működési hatásról, három az adatokról, az adatvédelemről és a biztonságról. Egy megoldás oldaláról indítsa a „Szint értékelése” gombbal; az elfogadott válasz a megoldáshoz rendeli a kritikussági szintet.

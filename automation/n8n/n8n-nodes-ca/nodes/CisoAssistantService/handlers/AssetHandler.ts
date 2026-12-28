@@ -51,17 +51,11 @@ export class AssetHandler extends BaseResourceHandler {
       type: assetType,
     };
 
-    // Add additional fields
-    if (additionalFields.businessValue) {
-      body.business_value = additionalFields.businessValue;
-    }
     if (additionalFields.owner) {
-      body.owner = additionalFields.owner;
-    }
-    if (additionalFields.tags) {
-      body.tags = (additionalFields.tags as string)
+      body.owner = (additionalFields.owner as string)
         .split(",")
-        .map((tag: string) => tag.trim());
+        .map((id) => id.trim())
+        .filter(Boolean);
     }
 
     return this.createResource(body);

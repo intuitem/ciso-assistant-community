@@ -7,7 +7,7 @@ description: How the Community and PRO editions differ, how contributor seats ar
 CISO Assistant ships in two editions:
 
 - **Community** — the open-source edition, free to use, with the platform's core GRC capabilities. Self-hosted only.
-- **PRO** — the commercial edition, built on top of Community, adding enterprise features (sub-domains, focus mode, advanced insights, custom roles, validation flows, and more) plus official support.
+- **PRO** — the commercial edition, built on top of Community, adding enterprise features (sub-domains, focus mode, advanced insights, custom roles, and more) plus official support.
 
 A full feature-by-feature comparison lives on the [Community vs PRO page on the intuitem website](https://intuitem.com/compare) — we keep the matrix there so it stays in sync with pricing and release cycles. This page is here to explain the **commercial concepts** that intersect with the platform itself: contributor seats and where PRO runs.
 
@@ -33,6 +33,8 @@ The intent behind the two exceptions is narrow: the seat count tracks **internal
 ### How the count is enforced
 
 The instance compares the number of contributors against the seat allowance carried by your license. The current count is visible from **About CISO Assistant**, opened via the three-dot menu next to your name in the sidebar footer — so you can see at any time how many seats are used and how many are available.
+
+A deactivated user takes no seat. Reactivating a user who holds write rights, directly or through a team, is refused when no seat is left.
 
 ## Where PRO runs
 

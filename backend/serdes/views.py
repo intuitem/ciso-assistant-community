@@ -218,7 +218,7 @@ class LoadBackupView(APIView):
         return Response({}, status=status.HTTP_200_OK)
 
     def post(self, request, *args, **kwargs):
-        if not request.user.has_backup_permission:
+        if not request.user.has_restore_permission:
             logger.error("Unauthorized user tried to load a backup", user=request.user)
             return Response({}, status=status.HTTP_403_FORBIDDEN)
         if not request.data:
@@ -303,7 +303,7 @@ class FullRestoreView(APIView):
     """
 
     def post(self, request, *args, **kwargs):
-        if not request.user.has_backup_permission:
+        if not request.user.has_restore_permission:
             logger.error("Unauthorized full restore attempt", user=request.user)
             return Response(status=status.HTTP_403_FORBIDDEN)
 
@@ -844,7 +844,7 @@ class BatchUploadAttachmentsView(APIView):
     """
 
     def post(self, request, *args, **kwargs):
-        if not request.user.has_backup_permission:
+        if not request.user.has_restore_permission:
             logger.warning(
                 "Unauthorized batch upload attempt",
                 user=request.user.username,

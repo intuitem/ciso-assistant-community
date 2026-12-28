@@ -98,6 +98,7 @@ GENERAL_SETTINGS_KEYS = [
     "builtin_metrics_retention_days",
     "allow_assignments_to_entities",
     "enforce_mfa",
+    "default_can_use_pat",
     "default_language",
     "default_date_format",
     "report_timezone",
@@ -264,8 +265,10 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                 validated_data["value"][key] = _normalize_organisation_score_scale(
                     value
                 )
-            if key == "auto_ref_id" and not isinstance(value, bool):
-                raise serializers.ValidationError({"auto_ref_id": "Must be a boolean."})
+            if key in ("auto_ref_id", "default_can_use_pat") and not isinstance(
+                value, bool
+            ):
+                raise serializers.ValidationError({key: "Must be a boolean."})
             if key == "auto_ref_id_prefixes":
                 validated_data["value"][key] = _validate_auto_ref_id_prefixes(value)
             if key == "builtin_metrics_retention_days":

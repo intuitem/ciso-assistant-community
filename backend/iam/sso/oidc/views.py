@@ -44,7 +44,11 @@ _OIDC_NONCE_SESSION_MAX = 10
 # flow reports the reason as an `error` query parameter on its redirect; every
 # other failure stays the generic one.
 _FORWARDED_AUTH_ERRORS = frozenset(
-    {AuthError.EMAIL_NOT_VERIFIED, AuthError.EMAIL_VERIFICATION_CLAIM_MISSING}
+    {
+        AuthError.EMAIL_NOT_VERIFIED,
+        AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
+        AuthError.USER_DOES_NOT_EXIST,
+    }
 )
 
 

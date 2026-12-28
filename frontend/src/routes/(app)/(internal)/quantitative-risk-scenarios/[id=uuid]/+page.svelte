@@ -5,6 +5,7 @@
 
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
+	import { escapeHtml } from '#lib/utils/helpers.js';
 
 	interface Props {
 		data: PageData;
@@ -150,7 +151,7 @@
 										color = '#7CCF00';
 									}
 
-									tooltip += `<span style="color: ${color};">●</span> ${param.seriesName}: ${percentageDisplay}%<br/>`;
+									tooltip += `<span style="color: ${color};">●</span> ${escapeHtml(param.seriesName)}: ${percentageDisplay}%<br/>`;
 								});
 
 								return tooltip;

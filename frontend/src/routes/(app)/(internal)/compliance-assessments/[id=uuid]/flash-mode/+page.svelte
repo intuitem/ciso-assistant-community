@@ -32,9 +32,6 @@
 			object: complianceAssessment
 		})
 	);
-	let isReadOnly = $derived(
-		complianceAssessment.is_locked || complianceAssessment.status === 'in_review' || !canEdit
-	);
 
 	// Field visibility for auditor role
 	const fieldVis = $derived(getFieldVisibility(complianceAssessment, 'auditor'));
@@ -97,6 +94,12 @@
 	let currentNavItem = $derived(navItems[currentIndex]);
 	let currentRequirementAssessment = $derived(
 		currentNavItem?.type === 'assessment' ? currentNavItem.data : null
+	);
+	let isReadOnly = $derived(
+		complianceAssessment.is_locked ||
+			complianceAssessment.status === 'in_review' ||
+			!canEdit ||
+			data.submittedIds.includes(currentRequirementAssessment?.id)
 	);
 	let currentSplashNode = $derived(currentNavItem?.type === 'splash' ? currentNavItem.data : null);
 
@@ -630,7 +633,9 @@
 		background: #f8fafc;
 		font-size: 0.8125rem;
 		cursor: pointer;
-		transition: all 0.15s;
+		transition:
+			background-color 0.15s,
+			border-color 0.15s;
 		font-variant-numeric: tabular-nums;
 	}
 	.counter-btn:hover {
@@ -896,7 +901,9 @@
 		font-size: 0.8125rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all 0.15s;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
 		border: 1px solid transparent;
 	}
 	.nav-btn kbd {

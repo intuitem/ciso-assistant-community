@@ -5,10 +5,13 @@ this endpoint used to have.
 """
 
 import pytest
+from django.contrib.auth.models import Permission
+from knox.models import AuthToken
 from rest_framework import status
+from rest_framework.test import APIClient
 
-from core.models import Perimeter
-from iam.models import Folder
+from core.models import AppliedControl, Asset, Evidence, Perimeter, Policy
+from iam.models import Folder, Role, RoleAssignment, User
 
 ENDPOINT = "/api/folders/org_tree/"
 
@@ -32,6 +35,20 @@ def _find(node, name):
         if found:
             return found
     return None
+
+
+def _client_with(codenames, root, folder):
+    """A client whose user holds only `codenames`, on `folder` and below."""
+    role = Role.objects.create(name=f"tree {' '.join(codenames)}")
+    role.permissions.set(Permission.objects.filter(codename__in=codenames))
+    user = User.objects.create_user(f"tree-{len(codenames)}-{codenames[-1]}@tests.com")
+    RoleAssignment.objects.create(
+        user=user, role=role, folder=root, is_recursive=True
+    ).perimeter_folders.add(folder)
+    client = APIClient()
+    _, token = AuthToken.objects.create(user=user)
+    client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+    return client
 
 
 @pytest.mark.django_db
@@ -117,3 +134,47 @@ class TestFolderOrgTree:
             )
         assert response.status_code == status.HTTP_200_OK
         assert _find(response.json(), "deep 5") is not None
+
+    def test_counts_only_what_the_user_may_view(self, authenticated_client):
+        root, a, _, _, _ = _tree()
+        Asset.objects.create(name="tree asset", folder=a)
+        Evidence.objects.create(name="tree evidence", folder=a)
+
+        def count(client):
+            body = client.get(f"{ENDPOINT}?with_counts=true").json()
+            return _find(body, "tree A")["content_count"]
+
+        # The perimeter of the fixture, the asset and the evidence.
+        assert count(authenticated_client) == 3
+
+        client = _client_with(["view_folder", "view_asset"], root, a)
+        # The total says nothing of the perimeter and the evidence they cannot open.
+        assert count(client) == 1
+
+    def test_a_policy_is_counted_once(self, authenticated_client):
+        _, a, _, _, _ = _tree()
+        # A policy is an applied control: one object, whichever list shows it.
+        Policy.objects.create(name="tree policy", folder=a)
+        AppliedControl.objects.create(name="tree control", folder=a)
+
+        body = authenticated_client.get(f"{ENDPOINT}?with_counts=true").json()
+        # The perimeter of the fixture, the policy and the control.
+        assert _find(body, "tree A")["content_count"] == 3
+
+    @pytest.mark.parametrize(
+        "codename, expected",
+        [
+            # Policies have a view permission of their own: it is enough to count one.
+            ("view_policy", 1),
+            # The applied controls list shows policies too.
+            ("view_appliedcontrol", 2),
+        ],
+    )
+    def test_a_policy_counts_under_either_permission(self, codename, expected):
+        root, a, _, _, _ = _tree()
+        Policy.objects.create(name="tree policy", folder=a)
+        AppliedControl.objects.create(name="tree control", folder=a)
+
+        client = _client_with(["view_folder", codename], root, a)
+        body = client.get(f"{ENDPOINT}?with_counts=true").json()
+        assert _find(body, "tree A")["content_count"] == expected

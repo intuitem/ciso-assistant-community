@@ -1,0 +1,11 @@
+subject: "CISO Assistant: toegangsaanvragen wachten op '${portal_name}'"
+body: |
+  Hallo,
+
+  Een bezoeker van het vertrouwenscentrum '${portal_name}' heeft een document aangevraagd dat uw goedkeuring vereist.
+
+  Meld u aan op CISO Assistant om de aanvraag goed te keuren of af te wijzen: [Toegangsaanvragen openen](${ciso_assistant_url}/portal-editor/requests)
+
+  U ontvangt hoogstens één e-mail per dag voor dit vertrouwenscentrum.
+
+  Bedankt.

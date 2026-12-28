@@ -58,6 +58,10 @@
 	}
 	let selectedEntity = $state<string | undefined>(form.data?.entity || initialData.entity);
 
+	const savedPerimeter = object.perimeter?.id ?? object.perimeter;
+	// AutocompleteSelect ignores a value equal to its initial one, null when none was saved.
+	const noPerimeter = savedPerimeter ? null : undefined;
+
 	// The assessment belongs where the third party does. Preselected so the two cannot
 	// silently diverge, but still editable for the odd cross-domain review.
 	async function handleEntityChange(entityId: string | undefined) {
@@ -70,21 +74,29 @@
 			// may be overwritten by this one.
 			if (entityId !== selectedEntity || $formData.folder !== folderWhenAsked) return;
 			const folderId = entity?.folder?.id ?? entity?.folder;
-			if (folderId) form.form.update((data) => ({ ...data, folder: folderId }), { taint: false });
+			if (folderId && folderId !== $formData.folder)
+				form.form.update((data) => ({ ...data, folder: folderId, perimeter: noPerimeter }), {
+					taint: false
+				});
 		} catch (e) {
 			console.error('Could not resolve the entity folder', e);
 		}
 	}
 
-	// Global plus a perimeter is saved in the perimeter's domain; show that domain's fields.
-	async function followPerimeterFolder(perimeterId: string, folder: string) {
+	function clearPerimeter() {
+		if ($formData.perimeter) form.form.update((data) => ({ ...data, perimeter: noPerimeter }));
+	}
+
+	// The backend saves a new perimeter, or Global plus a perimeter, in the perimeter's
+	// domain; show that domain.
+	async function followPerimeterFolder(perimeterId: string, folder?: string) {
 		try {
 			const [perimeter, current] = await Promise.all([
 				fetch(`/perimeters/${perimeterId}`).then((res) => res.json()),
-				fetch(`/folders/${folder}`).then((res) => res.json())
+				folder ? fetch(`/folders/${folder}`).then((res) => res.json()) : null
 			]);
 			// Only Global has a null parent; content_type comes back as a display label.
-			if (current?.parent_folder !== null) return;
+			if (folder && perimeterId === savedPerimeter && current?.parent_folder !== null) return;
 			if ($formData.perimeter !== perimeterId || $formData.folder !== folder) return;
 			const target = perimeter?.folder?.id ?? perimeter?.folder;
 			if (target) form.form.update((data) => ({ ...data, folder: target }), { taint: false });
@@ -97,7 +109,7 @@
 	const perimeterId = $derived($formData.perimeter);
 	$effect(() => {
 		const folder = $folderId;
-		if (perimeterId && folder) followPerimeterFolder(perimeterId, folder);
+		if (perimeterId) followPerimeterFolder(perimeterId, folder);
 	});
 	let implementationGroupsChoices = $state<{ label: string; value: string }[]>([]);
 	let frameworkDefaults = $state<Record<string, any> | null>(null);
@@ -127,6 +139,8 @@
 	bind:cachedValue={formDataCache['entity']}
 	label={m.entity()}
 	hidden={initialData.entity}
+	disabled={Boolean(object.compliance_assessment)}
+	helpText={object.compliance_assessment ? m.entityAssessmentEntityLockedByAudit() : undefined}
 	onChange={handleEntityChange}
 />
 <FolderTreeSelect
@@ -135,6 +149,17 @@
 	cacheLock={cacheLocks['folder']}
 	bind:cachedValue={formDataCache['folder']}
 	label={m.domain()}
+	onChange={clearPerimeter}
+/>
+<AutocompleteSelect
+	{form}
+	optionsEndpoint="perimeters"
+	optionsExtraFields={[['folder', 'str']]}
+	field="perimeter"
+	nullable
+	cacheLock={cacheLocks['perimeter']}
+	bind:cachedValue={formDataCache['perimeter']}
+	label={m.perimeter()}
 />
 
 {#if auditData}

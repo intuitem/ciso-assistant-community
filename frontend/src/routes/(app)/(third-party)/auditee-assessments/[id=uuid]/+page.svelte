@@ -9,9 +9,21 @@
 	import ScoreControl from '#lib/components/Forms/ScoreControl.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import SplashCard from '#lib/components/FrameworkBuilder/SplashCard.svelte';
-	import TableMarkdownField from '#lib/components/Forms/TableMarkdownField.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
-	import SubmitAssignmentModal from '#lib/components/Modals/SubmitAssignmentModal.svelte';
+	import {
+		Autosave,
+		changeKey,
+		type Change,
+		type Outcome
+	} from '#lib/components/Respondent/autosave.svelte.js';
+	import ObservationField from '#lib/components/Respondent/ObservationField.svelte';
+	import {
+		answerText,
+		missingQuestions,
+		visibleQuestions
+	} from '#lib/components/Respondent/questions.js';
+	import ReviewView from '#lib/components/Respondent/ReviewView.svelte';
+	import ShowMore from '#lib/components/Respondent/ShowMore.svelte';
 	import {
 		getModalStore,
 		type ModalComponent,
@@ -50,11 +62,11 @@
 	import NotApplicableScores from '#lib/components/ComplianceAssessment/NotApplicableScores.svelte';
 	import { getLocale } from '#paraglide/runtime.js';
 	import { formatDate } from '#lib/utils/datetime.js';
-	import { Accordion, Popover, Progress } from '@skeletonlabs/skeleton-svelte';
+	import { Accordion, Progress } from '@skeletonlabs/skeleton-svelte';
 	import { superForm, type SuperForm } from 'sveltekit-superforms';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
-	import { afterNavigate, refreshAll } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, refreshAll, replaceState } from '$app/navigation';
 
 	interface Props {
 		data: PageData;
@@ -127,6 +139,9 @@
 		} catch {
 			cameFrom ??= origin;
 		}
+		// A link to another requirement of the page already open.
+		if (from && from.url.pathname === to?.url.pathname) currentId = landing(to.url);
+		syncUrl();
 	});
 	const backHref = $derived(
 		cameFrom ??
@@ -230,22 +245,6 @@
 	// In a changes-requested round, the flag count rides on the state tag.
 	const flagsInTag = $derived(assignmentStatus === 'changes_requested' && !!assignmentStatusTag);
 
-	let observationExpanded = $state(false);
-	let observationEl: HTMLElement | undefined = $state();
-	let observationOverflows = $state(false);
-	// Opening is offered only when the note is cut: a short note reads in full already.
-	$effect(() => {
-		const el = observationEl;
-		const note = reviewerObservation;
-		if (!el || !note) return;
-		const measure = () =>
-			(observationOverflows = note.includes('\n') || el.scrollWidth > el.clientWidth);
-		measure();
-		const observer = new ResizeObserver(measure);
-		observer.observe(el);
-		return () => observer.disconnect();
-	});
-
 	// History modal state
 	let showHistoryModal = $state(false);
 
@@ -259,11 +258,11 @@
 
 	// Format event actor name
 	function formatEventActor(
-		actor: { first_name: string; last_name: string; email: string } | null
+		actor: { first_name: string; last_name: string; email: string } | null,
+		fallback = '—'
 	): string {
-		if (!actor) return '—';
-		const name = [actor.first_name, actor.last_name].filter(Boolean).join(' ');
-		return name || actor.email;
+		const name = [actor?.first_name, actor?.last_name].filter(Boolean).join(' ');
+		return name || actor?.email || fallback;
 	}
 
 	const toastStore = getToastStore();
@@ -279,55 +278,38 @@
 	}
 
 	let isSubmitting = $state(false);
+	let submittedHere = $state(false);
 
-	async function handleSubmitForReview() {
-		if (!assignment || !canSubmit) return;
-
-		const missing = missingEvidence.map((requirementAssessment) => ({
-			id: requirementAssessment.id,
-			label: requirementLabel(requirementOf(requirementAssessment))
-		}));
-
-		const modal: ModalSettings = {
-			type: 'component',
-			component: { ref: SubmitAssignmentModal, props: { missing } },
-			response: async (confirmed: boolean) => {
-				if (!confirmed) return;
-				isSubmitting = true;
-				try {
-					const response = await fetch(`?/submitAssignment`, {
-						method: 'POST',
-						body: new FormData()
-					});
-					const result = deserialize(await response.text());
-					if (result.type === 'success' && result.data?.submitStatus === 200) {
-						await applyAction(result);
-						await refreshAll();
-						toastStore.trigger({
-							message: m.statusUpdatedSuccessfully(),
-							background: 'preset-filled-success-500',
-							timeout: 3000
-						});
-					} else {
-						toastStore.trigger({
-							message: submissionErrorMessage(result.data?.submitBody),
-							background: 'preset-filled-error-500',
-							timeout: 8000
-						});
-					}
-				} catch (error) {
-					console.error('Error submitting assignment:', error);
-					toastStore.trigger({
-						message: m.anErrorOccurred(),
-						background: 'preset-filled-error-500',
-						timeout: 3000
-					});
-				} finally {
-					isSubmitting = false;
-				}
+	async function submitForReview() {
+		if (!canSubmit || isSubmitting) return;
+		isSubmitting = true;
+		try {
+			await autosave.flush();
+			if (autosave.unsaved) return;
+			const response = await fetch(`?/submitAssignment`, { method: 'POST', body: new FormData() });
+			const result: any = deserialize(await response.text());
+			if (result.type === 'success' && result.data?.submitStatus === 200) {
+				submittedHere = true;
+				await refreshAll();
+				window.scrollTo({ top: 0 });
+			} else {
+				toastStore.trigger({
+					message: submissionErrorMessage(result.data?.submitBody),
+					background: 'preset-filled-error-500',
+					timeout: 8000
+				});
+				await checkStatus();
 			}
-		};
-		modalStore.trigger(modal);
+		} catch (error) {
+			console.error('Error submitting assignment:', error);
+			toastStore.trigger({
+				message: m.anErrorOccurred(),
+				background: 'preset-filled-error-500',
+				timeout: 3000
+			});
+		} finally {
+			isSubmitting = false;
+		}
 	}
 
 	const canReview = $derived(isAuditor && assignmentStatus === 'submitted');
@@ -335,6 +317,15 @@
 	async function transitionAssignment(status: string, reviewerObservation = '') {
 		isSubmitting = true;
 		try {
+			await autosave.flush();
+			if (autosave.unsaved) {
+				toastStore.trigger({
+					message: m.changesNotSaved({ count: Object.keys(autosave.changes).length }),
+					background: 'preset-filled-error-500',
+					timeout: 5000
+				});
+				return;
+			}
 			const body = new FormData();
 			body.set('status', status);
 			body.set('reviewer_observation', reviewerObservation);
@@ -350,7 +341,7 @@
 				});
 			} else {
 				toastStore.trigger({
-					message: result.data?.submitBody?.error || m.submissionFailed(),
+					message: (result as any).data?.submitBody?.error || m.submissionFailed(),
 					background: 'preset-filled-error-500',
 					timeout: 5000
 				});
@@ -424,14 +415,6 @@
 		return !requirementAssessment.has_usable_evidence;
 	}
 
-	// Hidden requirements are already out of `requirementAssessments`: the API filters them.
-	let missingEvidence = $derived(
-		requirementAssessments.filter(
-			(requirementAssessment) =>
-				requirementAssessment.assessable && owesEvidence(requirementAssessment)
-		)
-	);
-
 	// --- Navigation items: assessable items + splash screen nodes + section headers ---
 	type NavItem =
 		| { type: 'assessment'; data: (typeof requirementAssessments)[0] }
@@ -492,14 +475,33 @@
 	// Section headers are ToC landmarks: reachable by click, skipped by prev/next.
 	const stops = $derived(navItems.flatMap((item, i) => (item.type === 'section' ? [] : [i])));
 
+	const REVIEW = 'review';
 	const focusRa = page.url.searchParams.get('ra');
 	const focusTask = page.url.searchParams.get('task');
-	let currentIndex = $state(
-		untrack(() => {
-			const focused = navItems.findIndex((item) => item.data?.id === focusRa);
-			return focused >= 0 ? focused : (stops[0] ?? 0);
-		})
-	);
+
+	function landing(url: URL): string | undefined {
+		const params = url.searchParams;
+		if (!isAuditor && params.get('view') === REVIEW) return REVIEW;
+		const asked = navItems.find((item) => item.data.id === params.get('ra'));
+		if (asked) return asked.data.id;
+		const first = navItems[stops[0]]?.data.id;
+		if (isAuditor) return first;
+		if (assignmentStatus === 'submitted' || assignmentStatus === 'closed') return REVIEW;
+		const flagged =
+			assignmentStatus === 'changes_requested' &&
+			assessableItems.find((item) => item.data.review_state === 'changes_requested');
+		if (flagged) return flagged.data.id;
+		if (answeredQuestions === 0) return first;
+		return assessableItems.find((item) => missingOf(item.data).length)?.data.id ?? REVIEW;
+	}
+
+	let currentId = $state<string>();
+	const reviewing = $derived(currentId === REVIEW);
+	const currentIndex = $derived.by(() => {
+		if (reviewing) return navItems.length;
+		const index = navItems.findIndex((item) => item.data.id === currentId);
+		return index >= 0 ? index : (stops[0] ?? 0);
+	});
 	const currentNavItem = $derived(navItems[currentIndex]);
 	const currentItem = $derived(currentNavItem?.type === 'assessment' ? currentNavItem.data : null);
 	const currentSplashNode = $derived(
@@ -509,11 +511,35 @@
 		currentNavItem?.type === 'section' ? currentNavItem.data : null
 	);
 
+	function syncUrl() {
+		if (!currentId) return;
+		const url = new URL(location.href);
+		url.searchParams.delete(reviewing ? 'ra' : 'view');
+		url.searchParams.set(reviewing ? 'view' : 'ra', currentId);
+		if (currentId !== focusRa) url.searchParams.delete('task');
+		if (url.href !== location.href) replaceState(url, page.state);
+	}
+
 	// Selecting another item brings the page back to its top.
+	function open(id: string, anchor?: string) {
+		tocPanelOpen = false;
+		if (id !== currentId) {
+			currentId = id;
+			syncUrl();
+			window.scrollTo({ top: 0 });
+		}
+		if (anchor) {
+			tick().then(() =>
+				(
+					document.querySelector(`[data-question-urn="${CSS.escape(anchor)}"]`) ??
+					document.getElementById(anchor)
+				)?.scrollIntoView({ block: 'center' })
+			);
+		}
+	}
 	function goTo(index: number) {
-		if (index < 0 || index >= navItems.length || index === currentIndex) return;
-		currentIndex = index;
-		window.scrollTo({ top: 0 });
+		const item = navItems[index];
+		if (item) open(item.data.id);
 	}
 
 	const prevStop = $derived(stops.filter((i) => i < currentIndex).at(-1));
@@ -521,6 +547,7 @@
 	function step(dir: 1 | -1) {
 		const target = dir > 0 ? nextStop : prevStop;
 		if (target !== undefined) goTo(target);
+		else if (dir > 0 && !isAuditor) open(REVIEW);
 	}
 
 	// --- Progress (question-based when framework has questions, else result-based) ---
@@ -600,9 +627,106 @@
 				? Math.round((assessedCount / totalAssessable) * 100)
 				: 0
 	);
-	let hasUnassessed = $derived(
-		useQuestionProgress ? answeredQuestions < totalQuestions : assessedCount < totalAssessable
+	// --- What is left for the respondent ---
+	function missingOf(ra: Record<string, any>): { urn?: string; text: string }[] {
+		const questions = requirementOf(ra).questions;
+		if (showAnswers && Object.keys(questions ?? {}).length) {
+			return missingQuestions(questions, ra.answers).map(({ urn, question }) => ({
+				urn,
+				text: question.text
+			}));
+		}
+		const answerable =
+			(showRespondentAlignment && isFieldEditable('respondent_alignment')) ||
+			canEditResult ||
+			canEditScore;
+		return answerable && !isUnitDone(ra) ? [{ text: getTitle(ra) }] : [];
+	}
+
+	const reviewGroups = $derived.by(() => {
+		const groups: Parameters<typeof ReviewView>[1]['groups'] = [];
+		for (const item of navItems) {
+			if (item.type === 'splash') continue;
+			if (item.type === 'section' || !groups.length) {
+				groups.push({
+					id: item.data.id,
+					title: item.type === 'section' ? item.data.name : '',
+					answered: 0,
+					total: 0,
+					items: []
+				});
+				if (item.type === 'section') continue;
+			}
+			const group = groups[groups.length - 1];
+			const ra = item.data as Record<string, any>;
+			const requirement = requirementOf(ra);
+			const units = ra.visible_questions || 1;
+			group.total += units;
+			group.answered += ra.visible_questions ? ra.answered_questions : isUnitDone(ra) ? 1 : 0;
+
+			const rows = showAnswers
+				? visibleQuestions(requirement.questions, ra.answers).map(({ urn, question }) => ({
+						urn,
+						text: question.text,
+						answer: answerText(question, ra.answers?.[urn]),
+						required: question.required !== false
+					}))
+				: [];
+			if (shouldShowAutoQuestion(requirement, viewerRole, complianceAssessment)) {
+				rows.push({
+					urn: AUTO_ALIGNMENT_QUESTION_URN,
+					text: m.areYouAlignedWithThisRequirement(),
+					answer: ra.respondent_alignment ? safeTranslate(ra.respondent_alignment) : '',
+					required: true
+				});
+			}
+			const details = [
+				showResult && { label: m.result(), value: safeTranslate(ra.result ?? 'not_assessed') },
+				showScore && ra.is_scored && { label: m.score(), value: String(ra.score ?? '--') },
+				showObservation && ra.observation && { label: m.observation(), value: ra.observation }
+			].filter(Boolean) as { label: string; value: string }[];
+			group.items.push({
+				id: ra.id,
+				ref: requirement.ref_id ?? '',
+				title: getTitle(ra),
+				rows,
+				missing: missingOf(ra),
+				owesEvidence: owesEvidence(ra),
+				evidences: showEvidences
+					? visibleLinks(ra.evidences).map((e: Record<string, any>) => e.str)
+					: [],
+				details
+			});
+		}
+		return groups;
+	});
+	const reviewItems = $derived(
+		new Map(reviewGroups.flatMap((group) => group.items.map((item) => [item.id, item] as const)))
 	);
+	const groupsById = $derived(new Map(reviewGroups.map((group) => [group.id, group])));
+	const missingCount = $derived(
+		[...reviewItems.values()].reduce((sum, item) => sum + item.missing.length, 0)
+	);
+	const owedCount = $derived([...reviewItems.values()].filter((item) => item.owesEvidence).length);
+	const leftLabel = $derived(
+		m.leftToDo({
+			items: new Intl.ListFormat(getLocale()).format(
+				[
+					missingCount ? m.requiredQuestionsCount({ count: missingCount }) : '',
+					owedCount ? m.evidenceFilesCount({ count: owedCount }) : ''
+				].filter(Boolean)
+			)
+		})
+	);
+
+	function goToNextMissing() {
+		const after = [...navItems.slice(currentIndex + 1), ...navItems.slice(0, currentIndex + 1)];
+		for (const { data } of after) {
+			const item = reviewItems.get(data.id);
+			if (item?.missing.length) return open(item.id, item.missing[0].urn);
+			if (item?.owesEvidence) return open(item.id, 'requirement-evidence');
+		}
+	}
 
 	// ToC dot for any section; an owed evidence keeps a compliant dot amber.
 	function sectionDotColor(section: Record<string, any>): string {
@@ -624,7 +748,7 @@
 		// Framework-less assessable RA: the same unit rule as the progress (isUnitDone)
 		// for both respondent and auditor views so the ToC is accurate for everyone.
 		if (isFrameworklessAssessableItem(item)) {
-			return isUnitDone(item.data) ? complete : '#ef4444';
+			return isUnitDone(item.data) ? complete : '#d1d5db';
 		}
 		if (visible === 0) return complete; // no questions = complete
 		if (answered >= visible) return complete; // all answered
@@ -632,72 +756,194 @@
 		return '#d1d5db'; // empty (gray)
 	}
 
-	// --- Update logic (same as table-mode) ---
-	async function updateBulk(
-		requirementAssessment: Record<string, any>,
-		data: { [key: string]: string | number | boolean | null }
-	) {
-		const form = document.getElementById(
-			`tableModeForm-${requirementAssessment.id}`
-		) as HTMLFormElement;
-		const formData = {
-			...data,
-			id: requirementAssessment.id
-		};
-		const res = await fetch(form.action, {
+	// --- Saving ---
+	async function postAction(action: string, body: unknown = {}): Promise<any> {
+		const res = await fetch(`?/${action}`, {
 			method: 'POST',
-			body: JSON.stringify(formData)
+			headers: { 'x-sveltekit-action': 'true' },
+			body: JSON.stringify(body)
 		});
-		return res;
+		return deserialize(await res.text());
 	}
 
-	async function update(
-		requirementAssessment: Record<string, any>,
-		field: string,
-		answers: {
-			urn: { value: string | string[] };
-		} | null = null
-	) {
-		const value = answers ? requirementAssessment.answers : requirementAssessment[field];
-		await updateBulk(requirementAssessment, {
-			[field]: value
-		});
-		await refreshAll();
-		if (requirementAssessment.updateForm && requirementAssessment.updateForm.data) {
-			requirementAssessment.updateForm.data[field] = value;
+	let signedOut = $state(false);
+
+	async function send(id: string, patch: Record<string, unknown>): Promise<Outcome> {
+		try {
+			const result = await postAction('updateRequirementAssessment', { ...patch, id });
+			const status = result.type === 'success' ? (result.data?.status ?? 500) : 500;
+			signedOut = status === 401 || result.type === 'redirect';
+			if (status < 400) return 'saved';
+			// Signed out, throttled or failing: worth another try.
+			return status >= 500 || signedOut || status === 429 ? 'network' : 'refused';
+		} catch {
+			return 'network';
 		}
 	}
 
-	const requirementAssessmentScores = Object.fromEntries(
-		// svelte-ignore state_referenced_locally
-		requirementAssessments.map((requirement) => {
-			return [requirement.id, [requirement.is_scored, requirement.score]];
-		})
+	let left = false;
+	let reloading = $state(false);
+	const autosave = new Autosave(send, async (refused) => {
+		if (left) return;
+		const pending = Object.values(autosave.changes).some((change) => change.error !== 'refused');
+		if (!refused.length && pending) return;
+		// A failed reload replaces the page, losing the edits that wait for the network.
+		if (!autosave.failed.some((change) => change.error === 'network')) {
+			reloading = true;
+			try {
+				await refreshAll();
+			} finally {
+				reloading = false;
+			}
+		}
+		refused
+			.filter((change) => !change.keep && !(changeKey(change) in autosave.changes))
+			.forEach(revert);
+	});
+
+	let refusals = $state<Record<string, boolean>>({});
+	let fieldResets = $state(0);
+	let questionForm: ReturnType<typeof Question> | undefined = $state();
+	let alignmentForm: ReturnType<typeof Question> | undefined = $state();
+
+	// The question fields keep their own copy of the answers.
+	function syncQuestions() {
+		const ra = requirementAssessments.find((ra) => ra.id === currentItem?.id);
+		if (!ra) return;
+		const answers = answersOf(ra);
+		for (const urn of Object.keys(requirementOf(ra).questions ?? {})) {
+			questionForm?.setAnswer(urn, answers[urn] ?? null);
+		}
+		alignmentForm?.setAnswer(
+			AUTO_ALIGNMENT_QUESTION_URN,
+			choiceUrnFromAlignmentValue(unsavedValue(ra, 'respondent_alignment') || null)
+		);
+	}
+	$effect(() => {
+		requirementAssessments;
+		untrack(syncQuestions);
+	});
+
+	function revert(change: Change) {
+		const ra = requirementAssessments.find((ra) => ra.id === change.id);
+		if (!ra) return;
+		const inQuestion = change.field === 'answers' || change.field === 'respondent_alignment';
+		if (inQuestion) refusals[changeKey(change)] = true;
+		if (ra.id !== currentItem?.id || !inQuestion) {
+			toastStore.trigger({
+				message: `${getTitle(ra)}: ${m.changeRefused()}`,
+				background: 'preset-filled-error-500',
+				timeout: 8000
+			});
+		}
+		if (ra.id !== currentItem?.id) return;
+		if (inQuestion) {
+			syncQuestions();
+		} else {
+			delete scoreForms[ra.id];
+			delete docScoreForms[ra.id];
+			createScoreForms();
+			fieldResets += 1;
+		}
+	}
+
+	function update(
+		requirementAssessment: Record<string, any>,
+		field: string,
+		{ keep = false, delay = 0 } = {}
+	) {
+		const id = requirementAssessment.id;
+		delete refusals[changeKey({ id, field })];
+		autosave.save({ id, field, value: requirementAssessment[field], keep }, delay);
+	}
+
+	function updateAnswer(requirementAssessment: Record<string, any>, urn: string, value: unknown) {
+		const id = requirementAssessment.id;
+		const type = requirementOf(requirementAssessment).questions[urn]?.type;
+		requirementAssessment.answers[urn] = value;
+		delete refusals[changeKey({ id, field: 'answers', urn })];
+		autosave.save({ id, field: 'answers', urn, value, keep: type === 'text' || type === 'number' });
+	}
+
+	// What is typed but not stored yet wins over the stored value.
+	function answersOf(requirementAssessment: Record<string, any>): Record<string, any> {
+		const answers = { ...requirementAssessment.answers };
+		for (const change of Object.values(autosave.changes)) {
+			if (change.id === requirementAssessment.id && change.urn) answers[change.urn] = change.value;
+		}
+		return answers;
+	}
+	function unsavedValue(requirementAssessment: Record<string, any>, field: string) {
+		const change = autosave.changes[changeKey({ id: requirementAssessment.id, field })];
+		return (change ? change.value : requirementAssessment[field]) ?? '';
+	}
+
+	async function checkStatus() {
+		if (document.visibilityState !== 'visible') return;
+		try {
+			const result = await postAction('assignmentStatus');
+			const status = result.data?.status;
+			if (status && status !== assignment.status) await refreshAll();
+		} catch {
+			// Offline: the next save will say so.
+		}
+	}
+
+	const openedEditable = untrack(() => canSubmit);
+	const lockedMeanwhile = $derived(openedEditable && !canSubmit && !submittedHere);
+	const lastSubmission = $derived(assignment.lastSubmission);
+	const submitterName = $derived(formatEventActor(lastSubmission?.event_actor, ''));
+	const submissionDate = $derived(
+		lastSubmission ? formatDate(new Date(lastSubmission.created_at), true, getLocale()) : ''
 	);
 
-	async function updateScore(requirementAssessment: Record<string, any>) {
-		const score = requirementAssessment.score;
-		const documentationScore = requirementAssessment.documentation_score;
-		requirementAssessmentScores[requirementAssessment.id] = [
-			requirementAssessment.is_scored,
-			score,
-			documentationScore
-		];
-		setTimeout(async () => {
-			const currentScoreValue = requirementAssessmentScores[requirementAssessment.id];
-			if (score === currentScoreValue[1] && documentationScore === currentScoreValue[2]) {
-				await updateBulk(requirementAssessment, {
-					score: score,
-					documentation_score: documentationScore
-				});
-				// Progress and maturity read the saved scores
-				await refreshAll();
-			}
-		}, 500);
+	function handleBeforeUnload(event: BeforeUnloadEvent) {
+		// Text being typed is only saved when its field loses focus.
+		(document.activeElement as HTMLElement | null)?.blur();
+		if (autosave.unsaved) event.preventDefault();
 	}
+
+	beforeNavigate(async (navigation) => {
+		(document.activeElement as HTMLElement | null)?.blur();
+		if (navigation.willUnload || !autosave.unsaved || !navigation.to) return;
+		if (navigation.to.url.pathname === page.url.pathname) return;
+		navigation.cancel();
+		await autosave.flush();
+		if (autosave.unsaved && !confirm(m.leaveWithUnsavedChanges())) return;
+		autosave.changes = {};
+		if (navigation.type === 'popstate') history.go(navigation.delta);
+		else goto(navigation.to.url);
+	});
 
 	// --- Modals ---
 	const modalStore: ModalStore = getModalStore();
+
+	// Half-finished flags stay on the reviewer's side until the round is sent back.
+	const showReviewFlags = $derived(isAuditor || assignmentStatus !== 'submitted');
+
+	// The reviewer's request is in the comments: show the latest one from someone else.
+	const flaggedId = $derived(
+		!isAuditor && showReviewFlags && showComments && page.data?.featureflags?.comments
+			? currentItem?.review_state === 'changes_requested' && currentItem.id
+			: null
+	);
+	let latestComment = $state<Record<string, any> | null>(null);
+	$effect(() => {
+		latestComment = null;
+		if (!flaggedId) return;
+		let stale = false;
+		fetch(
+			`/fe-api/comments?requirement_assessment=${flaggedId}&is_active=true&ordering=-created_at`
+		)
+			.then((res) => (res.ok ? res.json() : { results: [] }))
+			.then(({ results }) => {
+				if (stale) return;
+				latestComment =
+					results.find((c: Record<string, any>) => c.author?.id !== page.data.user?.id) ?? null;
+			})
+			.catch(() => {});
+		return () => (stale = true);
+	});
 
 	// Linked objects the viewer can see; the others come masked and are only counted.
 	const visibleLinks = (items: any[] | undefined): any[] =>
@@ -734,19 +980,18 @@
 	const reviewStateMeta = (state: string | null | undefined) =>
 		REVIEW_STATES.find((s) => s.id === state);
 
-	// Half-finished flags stay on the reviewer's side until the round is sent back.
-	const showReviewFlags = $derived(isAuditor || assignmentStatus !== 'submitted');
 	function goToFirstFlagged() {
 		tocFilterReview = 'changes_requested';
+		tocSearch = '';
 		const first = tocSections.find((s) => s.reviewState === 'changes_requested');
 		if (first) goTo(first.index);
 	}
 
 	// A refused write (a locked round, a field the respondent may not set) would
 	// otherwise re-render unflagged and read as a dead button.
-	async function applied(res: Response): Promise<boolean> {
-		const result = deserialize(await res.text());
-		if (result.type === 'success') return true;
+	async function applied(action: string, body: unknown): Promise<boolean> {
+		const result = await postAction(action, body).catch(() => null);
+		if (result?.type === 'success' && result.data?.status < 400) return true;
 		toastStore.trigger({
 			message: m.anErrorOccurred(),
 			background: 'preset-filled-error-500',
@@ -764,12 +1009,8 @@
 		reviewPending = true;
 		try {
 			const next = requirementAssessment.review_state === state ? '' : state;
-			const res = await fetch('?/updateRequirementAssessment', {
-				method: 'POST',
-				body: JSON.stringify({ id: requirementAssessment.id, review_state: next })
-			});
-			if (!(await applied(res))) return;
-			await refreshAll();
+			const body = { id: requirementAssessment.id, review_state: next };
+			if (await applied('updateRequirementAssessment', body)) await refreshAll();
 		} finally {
 			reviewPending = false;
 		}
@@ -782,12 +1023,7 @@
 	const taskStatusOptions = $derived(data.taskTemplateModel?.selectOptions?.status ?? []);
 
 	async function updateTaskStatus(taskId: string, status: string) {
-		const res = await fetch('?/updateTaskTemplateStatus', {
-			method: 'POST',
-			body: JSON.stringify({ id: taskId, status })
-		});
-		if (!(await applied(res))) return;
-		await refreshAll();
+		if (await applied('updateTaskTemplateStatus', { id: taskId, status })) await refreshAll();
 	}
 
 	function modalTaskTemplateCreateForm(
@@ -860,10 +1096,10 @@
 			update(requirementAssessment, 'is_scored');
 		}
 	}
-	let scoreForms = $state({});
-	let docScoreForms = $state({});
+	let scoreForms = $state<Record<string, any>>({});
+	let docScoreForms = $state<Record<string, any>>({});
 
-	run(() => {
+	function createScoreForms() {
 		requirementAssessments.forEach((requirementAssessment, index) => {
 			const id = requirementAssessment.id;
 			if (!scoreForms[id]) {
@@ -877,7 +1113,8 @@
 				});
 			}
 		});
-	});
+	}
+	run(createScoreForms);
 
 	let accordionItems: Record<string, string[]> = $state(
 		// svelte-ignore state_referenced_locally
@@ -907,6 +1144,8 @@
 		titleMap.set(requirementAssessment.id, result);
 		return result;
 	}
+
+	currentId = untrack(() => landing(new URL(page.url.href)));
 
 	// --- ToC items ---
 	const tocSections = $derived(
@@ -944,11 +1183,18 @@
 				index,
 				id: item.data.id,
 				title,
+				text: [
+					title,
+					req?.description,
+					...Object.values<Record<string, any>>(req?.questions ?? {}).map((q) => q.text)
+				].join(' '),
 				result: item.data.result,
 				reviewState: item.data.review_state,
 				alignment: item.data.respondent_alignment,
 				hasVisibleQuestions: (item.data.visible_questions ?? 0) > 0,
 				owesEvidence: owesEvidence(item.data),
+				units: item.data.visible_questions ?? 0,
+				answered: item.data.answered_questions ?? 0,
 				questionColor: getQuestionStatus(item)
 			};
 		})
@@ -956,8 +1202,31 @@
 
 	// ToC visibility and filtering
 	let tocCollapsed = $state(false);
+	let tocPanelOpen = $state(false);
+	function toggleToc() {
+		if (window.matchMedia('(min-width: 64rem)').matches) tocCollapsed = !tocCollapsed;
+		else tocPanelOpen = true;
+	}
+	let tocDrawer = $state<HTMLElement | null>(null);
+	$effect(() => {
+		if (!tocDrawer) return;
+		const opener = document.activeElement as HTMLElement | null;
+		tocDrawer.querySelector<HTMLElement>('input, button')?.focus();
+		return () => opener?.focus();
+	});
+	function trapFocus(event: KeyboardEvent) {
+		if (event.key !== 'Tab' || !tocDrawer) return;
+		const items = [...tocDrawer.querySelectorAll<HTMLElement>('a[href], button, input')].filter(
+			(item) => !item.hasAttribute('disabled')
+		);
+		const edge = event.shiftKey ? items[0] : items.at(-1);
+		if (document.activeElement !== edge) return;
+		event.preventDefault();
+		(event.shiftKey ? items.at(-1) : items[0])?.focus();
+	}
 	let tocFilterResult = $state<string | null>(null);
 	let tocFilterReview = $state<string | null>(null);
+	let tocSearch = $state('');
 	const resultCounts = $derived(
 		result_options.map((opt) => ({
 			...opt,
@@ -979,12 +1248,17 @@
 		tocSections.filter(
 			(s) =>
 				(!tocFilterResult || s.result === tocFilterResult) &&
-				(!tocFilterReview || s.reviewState === tocFilterReview)
+				(!tocFilterReview || !showReviewFlags || s.reviewState === tocFilterReview) &&
+				normalize(s.text ?? s.title).includes(normalize(tocSearch.trim()))
 		)
 	);
 
 	// Keyboard navigation
 	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && tocPanelOpen) {
+			tocPanelOpen = false;
+			return;
+		}
 		if (event.key === 'Escape' && showHistoryModal) {
 			event.preventDefault();
 			closeHistoryModal();
@@ -1003,9 +1277,10 @@
 	}
 
 	import { page } from '$app/state';
+	import { normalize } from '#lib/components/CommandPalette/commands.js';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import CommitmentPanel from '#lib/components/CommitmentPanel/CommitmentPanel.svelte';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	// Where the sticky header parks, and how tall it is: the ToC column hangs below it.
 	let stickyTop = $state(0);
 	let headerHeight = $state(0);
@@ -1032,10 +1307,15 @@
 		}
 		return () => {
 			document.removeEventListener('keydown', handleKeydown);
+			left = true;
+			autosave.stop();
 			cleanupAppbar?.();
 		};
 	});
 </script>
+
+<svelte:window onbeforeunload={handleBeforeUnload} />
+<svelte:document onvisibilitychange={checkStatus} />
 
 <!-- Linked objects the viewer cannot see: counted, never named. -->
 {#snippet hiddenLinksNote(items: any[] | undefined)}
@@ -1047,15 +1327,199 @@
 	{/if}
 {/snippet}
 
-<div class="flex flex-col p-4">
-	<div class="card px-6 py-4 bg-surface-50-950 flex flex-col shadow-lg w-full h-full space-y-3">
+{#snippet toc()}
+	<div class="px-2 pt-2">
+		<input
+			type="search"
+			class="input w-full text-xs max-lg:text-sm"
+			placeholder={m.searchPlaceholder()}
+			aria-label={m.search()}
+			bind:value={tocSearch}
+			data-testid="toc-search"
+		/>
+	</div>
+	<div class="px-2 py-2 flex flex-wrap gap-1 border-b border-surface-200-800">
+		{#each resultCounts as opt}
+			{#if opt.count > 0}
+				<button
+					class="px-2 py-1 text-[10px] rounded transition-colors flex items-center gap-1.5
+								{tocFilterResult === opt.id
+						? 'bg-surface-700-300 text-white font-semibold'
+						: 'bg-surface-50-950 text-surface-700-300 hover:bg-surface-200-800 border border-surface-200-800'}"
+					onclick={() => (tocFilterResult = tocFilterResult === opt.id ? null : opt.id)}
+					title={opt.label}
+				>
+					<span
+						class="inline-block w-1.5 h-1.5 rounded-full"
+						style="background-color: {complianceResultColorMap[opt.id] ?? '#d1d5db'};"
+					></span>
+					{opt.count}
+				</button>
+			{/if}
+		{/each}
+		{#each reviewStateCounts as state}
+			{#if state.count > 0 && showReviewFlags}
+				<button
+					class="px-2 py-1 text-[10px] rounded transition-colors flex items-center gap-1.5
+								{tocFilterReview === state.id
+						? 'bg-surface-700-300 text-white font-semibold'
+						: 'bg-surface-50-950 text-surface-700-300 hover:bg-surface-200-800 border border-surface-200-800'}"
+					onclick={() => (tocFilterReview = tocFilterReview === state.id ? null : state.id)}
+					title={state.label}
+				>
+					<i class="fa-solid fa-flag text-[9px]" style="color: {state.color};"></i>
+					{state.count}
+				</button>
+			{/if}
+		{/each}
+	</div>
+	<nav class="p-2 space-y-0.5">
+		{#if !filteredTocSections.length}
+			<p class="px-2 py-1.5 text-xs text-surface-600-400" role="status">{m.noResultFound()}</p>
+		{/if}
+		{#each filteredTocSections as section}
+			{#if section.result === '__section__'}
+				<button
+					class="w-full text-left px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-surface-600-400 mt-2 flex items-baseline justify-between gap-2
+								{section.index === currentIndex ? 'text-primary-700-300' : ''}"
+					onclick={() => goTo(section.index)}
+					title={section.title}
+				>
+					<span class="truncate">{section.title}</span>
+					{#if !isAuditor && groupsById.get(section.id)}
+						<span class="shrink-0 tabular-nums"
+							>{groupsById.get(section.id)?.answered}/{groupsById.get(section.id)?.total}</span
+						>
+					{/if}
+				</button>
+			{:else}
+				{@const item = reviewItems.get(section.id)}
+				{@const done = item && !item.missing.length && !item.owesEvidence}
+				{@const showCount = !isAuditor && !done && section.units > 1}
+				<button
+					class="w-full text-left px-2 py-1.5 max-lg:py-2.5 text-xs max-lg:text-sm rounded-md transition-colors truncate flex items-center gap-1.5
+								{section.index === currentIndex
+						? 'bg-primary-100-900 text-primary-800-200 font-semibold'
+						: 'text-surface-600-400 hover:bg-surface-200-800'}"
+					onclick={() => goTo(section.index)}
+					title={section.owesEvidence
+						? `${section.title} (${m.evidenceRequired()})`
+						: section.title}
+				>
+					{#if !isAuditor && done}
+						<i
+							class="fa-solid fa-check w-2.5 text-success-700-300"
+							role="img"
+							aria-label={m.nothingRequiredMissing()}
+						></i>
+					{:else}
+						<span
+							class="inline-block w-2 h-2 rounded-full flex-shrink-0"
+							style="background-color: {sectionDotColor(section)};"
+						></span>
+					{/if}
+					<span class="truncate">{section.title}</span>
+					{#if showCount}
+						<span class="ml-auto shrink-0 font-normal tabular-nums"
+							>{section.answered}/{section.units}</span
+						>
+					{/if}
+					{#if showReviewFlags && reviewStateMeta(section.reviewState)}
+						{@const meta = reviewStateMeta(section.reviewState)}
+						<i
+							class="fa-solid fa-flag text-[9px] {showCount ? '' : 'ml-auto'} flex-shrink-0"
+							style="color: {meta?.color};"
+							title={meta?.label}
+						></i>
+					{/if}
+				</button>
+			{/if}
+		{/each}
+	</nav>
+{/snippet}
+
+{#snippet saveNote(key: string)}
+	{@const error = autosave.changes[key]?.error}
+	<div class="flex flex-wrap items-center gap-2 text-sm text-error-700-300" aria-live="polite">
+		{#if error === 'network'}
+			{m.notSavedRetrying()}
+		{:else if error === 'refused'}
+			{m.textRefused()}
+			<button
+				type="button"
+				class="btn btn-sm preset-tonal-surface"
+				onclick={() => navigator.clipboard.writeText(String(autosave.changes[key].value))}
+				>{m.copy()}</button
+			>
+		{:else if refusals[key]}
+			{m.changeRefused()}
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet notice(icon: string, classes: string, text: string)}
+	<div class="flex items-start gap-3 rounded-md px-4 py-3 text-sm {classes}" role="status">
+		<i class="fa-solid {icon} mt-0.5"></i>
+		<p class="flex-1 whitespace-pre-line">{text}</p>
+	</div>
+{/snippet}
+
+{#snippet receipt()}
+	<section class="card border border-surface-200-800 p-5 flex gap-4" data-testid="receipt">
+		<i class="fa-solid fa-circle-check text-3xl text-success-600-400"></i>
+		<div class="space-y-2">
+			<h2 class="text-xl font-semibold">{m.answersSubmitted()}</h2>
+			{#if lastSubmission}
+				<p class="text-sm text-surface-600-400">
+					{submitterName
+						? m.submittedByOnDate({ name: submitterName, date: submissionDate })
+						: m.submittedOnDate({ date: submissionDate })}
+				</p>
+			{/if}
+			{#if assignmentStatus === 'closed'}
+				<p>{m.assignmentClosedBanner()}</p>
+			{:else}
+				<h3 class="font-semibold">{m.whatHappensNext()}</h3>
+				<p>{m.whatHappensNextBody()}</p>
+			{/if}
+			<div class="flex flex-wrap gap-2 pt-2">
+				<a href="/auditee-dashboard" class="btn btn-sm preset-filled-primary-500">{m.back()}</a>
+				{#if complianceAssessment.attestation_ready}
+					<a
+						href="/compliance-assessments/{complianceAssessment.id}/export/posture-pdf?profile=attestation"
+						class="btn btn-sm preset-tonal-surface"
+						title={m.exportAuditAttestationDesc()}
+						data-testid="respondent-export-button"
+						download
+					>
+						<i class="fa-solid fa-file-pdf mr-2"></i>{m.exportAuditAttestation()}
+					</a>
+					<a
+						href="/compliance-assessments/{complianceAssessment.id}/export/submission-archive"
+						class="btn btn-sm preset-tonal-surface"
+						title={m.downloadSubmissionDesc()}
+						data-testid="submission-archive-button"
+						download
+					>
+						<i class="fa-solid fa-file-zipper mr-2"></i>{m.downloadSubmission()}
+					</a>
+				{/if}
+			</div>
+		</div>
+	</section>
+{/snippet}
+
+<div class="flex flex-col sm:p-4">
+	<div
+		class="card px-3 sm:px-6 py-4 bg-surface-50-950 flex flex-col shadow-lg w-full h-full space-y-3"
+	>
 		<!-- Header, as in table-mode: navigation and actions above, ToC and progress below. -->
 		<div
-			class="sticky z-20 -mx-6 flex flex-col gap-2 border-b border-surface-200-800 bg-surface-50-950/80 px-6 py-2.5 backdrop-blur"
+			class="sticky z-20 -mx-3 sm:-mx-6 flex flex-col gap-2 border-b border-surface-200-800 bg-surface-50-950/95 px-3 sm:px-6 py-2.5 backdrop-blur"
 			style="top: {stickyTop}px"
 			bind:clientHeight={headerHeight}
 		>
-			<div class="flex items-center gap-4">
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 				<div class="flex items-center gap-3 min-w-0">
 					<a
 						href={backHref}
@@ -1066,7 +1530,7 @@
 					</a>
 					{#if complianceAssessment.framework?.name}
 						<span
-							class="text-sm text-surface-600-400 truncate min-w-0 max-w-64"
+							class="hidden lg:block text-sm text-surface-600-400 truncate min-w-0 max-w-64"
 							title={complianceAssessment.framework.name}
 						>
 							<i class="fa-solid fa-book mr-1"></i>{complianceAssessment.framework.name}
@@ -1108,84 +1572,42 @@
 						</button>
 					{/if}
 				</div>
-				{#snippet observationLine(clickable: boolean)}
-					<i class="fa-solid fa-comment-dots mt-1 shrink-0" title={m.reviewerObservation()}></i>
-					<span bind:this={observationEl} class="flex-1 min-w-0 truncate"
-						>{reviewerObservation}</span
-					>
-					{#if clickable}
-						<i
-							class="fa-solid {observationExpanded
-								? 'fa-chevron-up'
-								: 'fa-chevron-down'} text-xs mt-1.5 shrink-0"
-						></i>
-					{/if}
-				{/snippet}
-				{#if reviewerObservation && observationOverflows}
-					<Popover
-						open={observationExpanded}
-						onOpenChange={(e) => (observationExpanded = e.open)}
-						positioning={{ placement: 'bottom', sameWidth: true }}
-						autoFocus={false}
-						closeOnInteractOutside={true}
-					>
-						<Popover.Trigger
-							class="flex flex-1 min-w-0 items-start gap-2 text-sm text-left rounded-md px-3 py-1.5 bg-red-50 border-l-[3px] border-l-red-500 text-red-800 cursor-pointer hover:bg-red-100 transition-colors"
-							title={observationExpanded ? m.collapse() : m.expand()}
-							data-testid="reviewer-observation-strip"
-						>
-							{@render observationLine(true)}
-						</Popover.Trigger>
-						<Popover.Positioner class="z-50!">
-							<Popover.Content
-								class="card p-2 bg-surface-50-950 shadow-lg space-y-2 border border-surface-200"
-								data-testid="reviewer-observation-full"
-							>
-								{#if observationExpanded}
-									<div
-										class="flex items-center gap-2 px-1 text-xs font-semibold text-error-600-400"
-									>
-										<i class="fa-solid fa-comment-dots"></i>{m.reviewerObservation()}
-									</div>
-									<hr class="border-surface-200" />
-									<p class="px-1 text-sm whitespace-pre-line max-h-72 overflow-y-auto">
-										{reviewerObservation}
-									</p>
-								{/if}
-							</Popover.Content>
-						</Popover.Positioner>
-					</Popover>
-				{:else if reviewerObservation}
-					<div
-						class="flex flex-1 min-w-0 items-start gap-2 text-sm rounded-md px-3 py-1.5 bg-red-50 border-l-[3px] border-l-red-500 text-red-800"
-						data-testid="reviewer-observation-strip"
-					>
-						{@render observationLine(false)}
-					</div>
-				{/if}
 				<div class="flex items-center gap-3 shrink-0 ml-auto">
+					<span
+						class="text-sm whitespace-nowrap {autosave.failed.length
+							? 'font-semibold text-error-700-300'
+							: 'text-surface-600-400'}"
+						role="status"
+						data-testid="save-status"
+					>
+						{#if autosave.failed.length}
+							<i class="fa-solid fa-triangle-exclamation mr-1"></i>{m.notSaved()}
+						{:else if autosave.unsaved}
+							<i class="fa-solid fa-spinner fa-spin mr-1"></i>{m.saving()}
+						{:else if autosave.savedAt}
+							<i class="fa-solid fa-check mr-1"></i>{m.savedAtTime({
+								time: autosave.savedAt.toLocaleTimeString(getLocale(), {
+									hour: '2-digit',
+									minute: '2-digit'
+								})
+							})}
+						{:else if canSubmit}
+							<span class="hidden sm:inline">{m.savesAutomatically()}</span>
+						{/if}
+					</span>
 					{#if !isAuditor && assignment?.events?.length > 0}
 						<button
 							type="button"
 							class="btn btn-sm preset-tonal-surface whitespace-nowrap"
 							onclick={openHistoryModal}
 							title={m.viewHistory()}
+							aria-label={m.eventsHistory()}
 							data-testid="events-history-button"
 						>
-							<i class="fa-solid fa-clock-rotate-left mr-2"></i>{m.eventsHistory()}
+							<i class="fa-solid fa-clock-rotate-left"></i>
+							<span class="ml-2 hidden lg:inline">{m.eventsHistory()}</span>
 							<span class="ml-1 text-xs text-surface-500">{assignment.events.length}</span>
 						</button>
-					{/if}
-					{#if !isAuditor && complianceAssessment.attestation_ready}
-						<a
-							href="/compliance-assessments/{complianceAssessment.id}/export/posture-pdf?profile=attestation"
-							class="btn btn-sm preset-tonal-surface whitespace-nowrap"
-							title={m.exportAuditAttestationDesc()}
-							data-testid="respondent-export-button"
-							download
-						>
-							<i class="fa-solid fa-file-pdf mr-2"></i>{m.exportAuditAttestation()}
-						</a>
 					{/if}
 					{#if canReview}
 						<button
@@ -1210,19 +1632,16 @@
 							{m.closeAssignment()}
 						</button>
 					{/if}
-					{#if canSubmit}
+					{#if !isAuditor && !reviewing}
 						<button
-							class="btn btn-sm preset-filled-primary-500 whitespace-nowrap"
-							onclick={handleSubmitForReview}
-							disabled={isSubmitting}
+							type="button"
+							class="btn btn-sm whitespace-nowrap {canSubmit
+								? 'preset-filled-primary-500'
+								: 'preset-tonal-surface'}"
+							onclick={() => open(REVIEW)}
 							data-testid="submit-for-review-button"
 						>
-							{#if isSubmitting}
-								<i class="fa-solid fa-spinner fa-spin mr-2"></i>
-							{:else}
-								<i class="fa-solid fa-paper-plane mr-2"></i>
-							{/if}
-							{m.submitForReview()}
+							{canSubmit ? m.reviewAndSubmit() : m.viewSummary()}
 						</button>
 					{/if}
 				</div>
@@ -1230,28 +1649,37 @@
 			<div class="flex items-center gap-4 flex-wrap border-t border-surface-100-900 pt-2">
 				<button
 					type="button"
-					class="btn btn-sm shrink-0 border font-medium preset-tonal-surface border-surface-300-700"
-					onclick={() => (tocCollapsed = !tocCollapsed)}
-					aria-pressed={!tocCollapsed}
+					class="btn btn-sm shrink-0 border font-medium preset-tonal-surface border-surface-300-700 {reviewing
+						? 'lg:hidden'
+						: ''}"
+					onclick={toggleToc}
 				>
 					<i class="fa-solid {tocCollapsed ? 'fa-list-ul' : 'fa-angles-left'} mr-2"></i>
 					{m.tableOfContents()}
 				</button>
 				{#if complianceAssessment.eta || complianceAssessment.due_date}
-					<div class="flex items-center space-x-4 text-sm text-surface-600-400 shrink-0">
+					<div class="hidden sm:flex items-center space-x-4 text-sm text-surface-600-400 shrink-0">
 						{#if complianceAssessment.eta}
 							<span
-								><i class="fa-solid fa-calendar mr-1"></i>{m.eta()}: {complianceAssessment.eta}</span
+								><i class="fa-solid fa-calendar mr-1"></i>{m.eta()}: {formatDate(
+									new Date(`${complianceAssessment.eta}T00:00`),
+									false,
+									getLocale()
+								)}</span
 							>
 						{/if}
 						{#if complianceAssessment.due_date}
 							<span
-								><i class="fa-solid fa-calendar-check mr-1"></i>{m.dueDate()}: {complianceAssessment.due_date}</span
+								><i class="fa-solid fa-calendar-check mr-1"></i>{m.dueDate()}: {formatDate(
+									new Date(`${complianceAssessment.due_date}T00:00`),
+									false,
+									getLocale()
+								)}</span
 							>
 						{/if}
 					</div>
 				{/if}
-				<div class="flex flex-1 items-center space-x-3 min-w-[200px]">
+				<div class="flex flex-1 items-center space-x-3 min-w-[120px] sm:min-w-[240px]">
 					<div class="flex-1 bg-surface-200-800 rounded-full h-2">
 						<div
 							class="h-2 rounded-full transition-all duration-500 ease-out"
@@ -1260,14 +1688,70 @@
 					</div>
 					<span class="text-sm font-medium text-surface-600-400 whitespace-nowrap">
 						{#if useQuestionProgress}
-							{answeredQuestions}/{totalQuestions} {m.questions()} ({progressPercent}%)
+							{answeredQuestions}/{totalQuestions}
+							<span class="hidden sm:inline">{m.questions()} ({progressPercent}%)</span>
 						{:else}
 							{assessedCount}/{totalAssessable} ({progressPercent}%)
 						{/if}
 					</span>
 				</div>
+				{#if canSubmit}
+					{#if missingCount || owedCount}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-warning border border-warning-500 font-semibold max-sm:w-full max-sm:justify-between whitespace-normal text-left"
+							onclick={goToNextMissing}
+							data-testid="left-to-do"
+						>
+							{leftLabel}<i class="fa-solid fa-arrow-right ml-2"></i>
+						</button>
+					{:else}
+						<span class="text-sm font-semibold text-success-700-300" data-testid="left-to-do">
+							<i class="fa-solid fa-check mr-1"></i>{m.nothingRequiredMissing()}
+						</span>
+					{/if}
+				{/if}
 			</div>
 		</div>
+
+		{#if autosave.failed.length && !lockedMeanwhile}
+			<div
+				class="flex flex-wrap items-center gap-3 rounded-md preset-tonal-error px-4 py-3 text-sm"
+				data-testid="unsaved-banner"
+			>
+				<p class="flex-1">
+					<strong>{m.changesNotSaved({ count: autosave.failed.length })}</strong>
+					{#if signedOut}
+						{m.signInAgainToSave()}
+					{:else if autosave.failed.some((change) => change.error === 'network')}
+						{m.keepPageOpen()}
+					{/if}
+				</p>
+				<button
+					type="button"
+					class="btn btn-sm preset-filled-error-500"
+					onclick={() => autosave.retry()}>{m.retry()}</button
+				>
+			</div>
+		{/if}
+		{#if lockedMeanwhile}
+			{@render notice(
+				'fa-lock',
+				'preset-tonal-warning',
+				assignmentStatus === 'submitted' && submitterName
+					? m.roundSubmittedMeanwhile({ name: submitterName, date: submissionDate })
+					: m.roundLockedMeanwhile()
+			)}
+		{/if}
+		{#if reviewerObservation}
+			<div data-testid="reviewer-observation-strip">
+				{@render notice(
+					'fa-comment-dots',
+					'preset-tonal-error',
+					`${m.reviewerObservation()}: ${reviewerObservation}`
+				)}
+			</div>
+		{/if}
 
 		<!-- Read-only banner (only for CA-level locks, not assignment-level) -->
 		{#if complianceAssessment.is_locked || complianceAssessment.status === 'in_review'}
@@ -1287,92 +1771,29 @@
 			</div>
 		{/if}
 		<div class="flex flex-row items-start gap-4">
-			{#if !tocCollapsed}
+			{#if !tocCollapsed && !reviewing}
 				<!-- Table of contents column (child of the card, toggled from the header) -->
 				<div
-					class="w-72 flex-shrink-0 self-start sticky overflow-y-auto border-r border-surface-200-800 pr-2"
+					class="hidden lg:block w-72 flex-shrink-0 self-start sticky overflow-y-auto border-r border-surface-200-800 pr-2"
 					style="top: {stickyTop + headerHeight}px; max-height: calc(100vh - {stickyTop +
 						headerHeight}px - 1rem)"
 				>
-					<div class="px-2 py-2 flex flex-wrap gap-1 border-b border-surface-200-800">
-						{#each resultCounts as opt}
-							{#if opt.count > 0}
-								<button
-									class="px-2 py-1 text-[10px] rounded transition-colors flex items-center gap-1.5
-								{tocFilterResult === opt.id
-										? 'bg-surface-700-300 text-white font-semibold'
-										: 'bg-surface-50-950 text-surface-700-300 hover:bg-surface-200-800 border border-surface-200-800'}"
-									onclick={() => (tocFilterResult = tocFilterResult === opt.id ? null : opt.id)}
-									title={opt.label}
-								>
-									<span
-										class="inline-block w-1.5 h-1.5 rounded-full"
-										style="background-color: {complianceResultColorMap[opt.id] ?? '#d1d5db'};"
-									></span>
-									{opt.count}
-								</button>
-							{/if}
-						{/each}
-						{#each reviewStateCounts as state}
-							{#if state.count > 0 && showReviewFlags}
-								<button
-									class="px-2 py-1 text-[10px] rounded transition-colors flex items-center gap-1.5
-								{tocFilterReview === state.id
-										? 'bg-surface-700-300 text-white font-semibold'
-										: 'bg-surface-50-950 text-surface-700-300 hover:bg-surface-200-800 border border-surface-200-800'}"
-									onclick={() => (tocFilterReview = tocFilterReview === state.id ? null : state.id)}
-									title={state.label}
-								>
-									<i class="fa-solid fa-flag text-[9px]" style="color: {state.color};"></i>
-									{state.count}
-								</button>
-							{/if}
-						{/each}
-					</div>
-					<nav class="p-2 space-y-0.5">
-						{#each filteredTocSections as section}
-							{#if section.result === '__section__'}
-								<button
-									class="w-full text-left px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-surface-400-600 mt-2 truncate
-								{section.index === currentIndex ? 'text-primary-700' : ''}"
-									onclick={() => goTo(section.index)}
-									title={section.title}
-								>
-									<span class="truncate">{section.title}</span>
-								</button>
-							{:else}
-								<button
-									class="w-full text-left px-2 py-1.5 text-xs rounded-md transition-colors truncate flex items-center gap-1.5
-								{section.index === currentIndex
-										? 'bg-primary-100 text-primary-800-200 font-semibold'
-										: 'text-surface-600-400 hover:bg-surface-200-800'}"
-									onclick={() => goTo(section.index)}
-									title={section.owesEvidence
-										? `${section.title} (${m.evidenceRequired()})`
-										: section.title}
-								>
-									<span
-										class="inline-block w-2 h-2 rounded-full flex-shrink-0"
-										style="background-color: {sectionDotColor(section)};"
-									></span>
-									<span class="truncate">{section.title}</span>
-									{#if showReviewFlags && reviewStateMeta(section.reviewState)}
-										{@const meta = reviewStateMeta(section.reviewState)}
-										<i
-											class="fa-solid fa-flag text-[9px] ml-auto flex-shrink-0"
-											style="color: {meta?.color};"
-											title={meta?.label}
-										></i>
-									{/if}
-								</button>
-							{/if}
-						{/each}
-					</nav>
+					{@render toc()}
 				</div>
 			{/if}
 			<div class="flex-1 min-w-0 flex flex-col space-y-4">
-				<!-- Current item: splash screen or requirement assessment -->
-				{#if currentSplashNode}
+				<!-- Current item: review, splash screen or requirement assessment -->
+				{#if reviewing}
+					<ReviewView
+						groups={reviewGroups}
+						readOnly={!canSubmit}
+						unsaved={Object.keys(autosave.changes).length || Number(reloading)}
+						submitting={isSubmitting}
+						onOpen={open}
+						onSubmit={submitForReview}
+						receipt={['submitted', 'closed'].includes(assignmentStatus) ? receipt : undefined}
+					/>
+				{:else if currentSplashNode}
 					<SplashCard
 						name={currentSplashNode.name}
 						description={currentSplashNode.description}
@@ -1399,17 +1820,14 @@
 						] ?? requirementAssessment}
 					<div
 						id="current-requirement"
-						class="card bg-surface-50-950 shadow-md border-t-[3px] border-t-orange-400 px-6 py-5 flex flex-col space-y-4"
+						class="card bg-surface-50-950 shadow-md border-t-[3px] border-t-orange-400 px-4 sm:px-6 py-5 flex flex-col space-y-4"
 					>
 						<!-- Requirement title -->
-						<div class="flex items-start justify-between gap-4">
+						<div class="flex flex-wrap items-start justify-between gap-4">
 							<div>
 								<h3 class="text-xl font-semibold text-orange-600">
 									{getTitle(requirementAssessment)}
 								</h3>
-								{#if requirement.ref_id && requirement.name}
-									<p class="text-sm text-surface-600-400 mt-0.5">{requirement.ref_id}</p>
-								{/if}
 							</div>
 							{#if isAuditor}
 								<div class="flex items-center gap-1 flex-shrink-0">
@@ -1455,12 +1873,21 @@
 						</div>
 						{#if showReviewFlags && !isAuditor && requirementAssessment.review_state === 'changes_requested'}
 							<div
-								class="bg-surface-100-900 rounded-md px-4 py-2 flex items-center justify-between gap-3 text-sm text-surface-700-300"
+								class="bg-surface-100-900 rounded-md px-4 py-2 flex max-sm:flex-col sm:items-center justify-between gap-3 text-sm text-surface-700-300"
 							>
-								<span
-									><i class="fa-solid fa-flag text-red-500 mr-2"
-									></i>{m.changesRequestedItemHint()}</span
-								>
+								<div class="min-w-0">
+									<p>
+										<i class="fa-solid fa-flag text-red-500 mr-2"></i>{m.changesRequestedItemHint()}
+									</p>
+									{#if latestComment}
+										<p class="mt-1 whitespace-pre-line break-words" data-testid="latest-comment">
+											{#if formatEventActor(latestComment.author, '')}<strong
+													>{formatEventActor(latestComment.author)}:</strong
+												>{/if}
+											{latestComment.body}
+										</p>
+									{/if}
+								</div>
 								{#if page.data?.featureflags?.comments && showComments}
 									<button
 										type="button"
@@ -1475,11 +1902,10 @@
 
 						<!-- Description -->
 						{#if requirement.description}
-							<div class="card w-full font-light text-lg p-4 preset-tonal-primary">
-								<h4 class="font-semibold text-base mb-1">
-									<i class="fa-solid fa-file-lines mr-2"></i>{m.description()}
-								</h4>
-								<MarkdownRenderer content={requirement.description} />
+							<div class="card w-full p-4 preset-tonal-primary">
+								{#key requirement.id}
+									<ShowMore><MarkdownRenderer content={requirement.description} /></ShowMore>
+								{/key}
 							</div>
 						{/if}
 
@@ -1489,22 +1915,26 @@
 								<h4 class="font-semibold text-base">
 									<i class="fa-solid fa-circle-info mr-2"></i>{m.additionalInformation()}
 								</h4>
-								{#if requirement.annotation}
-									<div>
-										<p class="font-medium">
-											<i class="fa-solid fa-pencil mr-1"></i>{m.annotation()}
-										</p>
-										<MarkdownRenderer content={requirement.annotation} />
-									</div>
-								{/if}
-								{#if requirement.typical_evidence}
-									<div>
-										<p class="font-medium">
-											<i class="fa-solid fa-pencil mr-1"></i>{m.typicalEvidence()}
-										</p>
-										<MarkdownRenderer content={requirement.typical_evidence} />
-									</div>
-								{/if}
+								{#key requirement.id}
+									<ShowMore>
+										{#if requirement.annotation}
+											<div>
+												<p class="font-medium">
+													<i class="fa-solid fa-pencil mr-1"></i>{m.annotation()}
+												</p>
+												<MarkdownRenderer content={requirement.annotation} />
+											</div>
+										{/if}
+										{#if requirement.typical_evidence}
+											<div>
+												<p class="font-medium">
+													<i class="fa-solid fa-pencil mr-1"></i>{m.typicalEvidence()}
+												</p>
+												<MarkdownRenderer content={requirement.typical_evidence} />
+											</div>
+										{/if}
+									</ShowMore>
+								{/key}
 							</div>
 						{/if}
 
@@ -1521,15 +1951,21 @@
 									{#if showAnswers && requirement.questions != null && Object.keys(requirement.questions).length !== 0}
 										<div class="flex flex-col w-full space-y-2">
 											<Question
+												bind:this={questionForm}
 												questions={requirement.questions}
-												initialValue={requirementAssessment.answers}
+												initialValue={answersOf(requirementAssessment)}
 												field="answers"
+												plain
 												disabled={!canEditAnswers}
-												onChange={(urn, newAnswer) => {
-													requirementAssessment.answers[urn] = newAnswer;
-													update(requirementAssessment, 'answers', requirementAssessment.answers);
-												}}
-											/>
+												onChange={(urn, newAnswer) =>
+													updateAnswer(requirementAssessment, urn, newAnswer)}
+											>
+												{#snippet note(urn)}
+													{@render saveNote(
+														changeKey({ id: requirementAssessment.id, field: 'answers', urn })
+													)}
+												{/snippet}
+											</Question>
 										</div>
 									{/if}
 
@@ -1537,6 +1973,8 @@
 									{#if shouldShowAutoQuestion(requirement, viewerRole, complianceAssessment)}
 										<div class="flex flex-col w-full space-y-2">
 											<Question
+												bind:this={alignmentForm}
+												plain
 												questions={buildAutoAlignmentQuestion({
 													text: m.areYouAlignedWithThisRequirement(),
 													yes: m.yes(),
@@ -1556,7 +1994,16 @@
 													requirementAssessment.respondent_alignment = newAlignment;
 													update(requirementAssessment, 'respondent_alignment');
 												}}
-											/>
+											>
+												{#snippet note()}
+													{@render saveNote(
+														changeKey({
+															id: requirementAssessment.id,
+															field: 'respondent_alignment'
+														})
+													)}
+												{/snippet}
+											</Question>
 										</div>
 									{/if}
 
@@ -1577,220 +2024,315 @@
 										</div>
 									{/if}
 
-									<!-- Status -->
-									{#if showStatus}
-										<div class="flex flex-col items-center w-full my-2">
-											<p class="flex items-center font-semibold text-purple-600 italic">
-												{m.status()}
-											</p>
-											<RadioGroup
-												possibleOptions={status_options}
-												key="id"
-												labelKey="label"
-												field="status"
-												disabled={!canEditStatus}
-												initialValue={requirementAssessment.status ?? 'to_do'}
-												onChange={(newValue) => {
-													requirementAssessment.status = newValue;
-													update(requirementAssessment, 'status');
-												}}
-											/>
-										</div>
-									{/if}
-
-									<!-- Result -->
-									{#if showResult}
-										<div class="flex flex-col items-center w-full my-2" data-testid="result-field">
-											<p class="flex items-center font-semibold text-purple-600 italic">
-												{m.result()}
-											</p>
-											{#if hasComputedResult(requirement.questions)}
-												<span
-													class="badge text-sm font-semibold"
-													style={resultBadgeStyle(requirementAssessment.result)}
-												>
-													{safeTranslate(requirementAssessment.result)}
-												</span>
-											{:else}
+									{#key fieldResets}
+										<!-- Status -->
+										{#if showStatus}
+											<div class="flex flex-col items-center w-full my-2">
+												<p class="flex items-center font-semibold text-purple-600 italic">
+													{m.status()}
+												</p>
 												<RadioGroup
-													possibleOptions={requirementResultOptions(
-														page.data.settings?.disable_partially_compliant_result,
-														requirementAssessment.result
-													)}
+													possibleOptions={status_options}
 													key="id"
 													labelKey="label"
-													field="result"
-													colorMap={complianceResultTailwindColorMap}
-													disabled={!canEditResult}
-													initialValue={requirementAssessment.result}
+													field="status"
+													disabled={!canEditStatus}
+													initialValue={requirementAssessment.status ?? 'to_do'}
 													onChange={(newValue) => {
-														const newResult =
-															requirementAssessment.result === newValue ? 'not_assessed' : newValue;
-														requirementAssessment.result = newResult;
-														update(requirementAssessment, 'result');
+														requirementAssessment.status = newValue;
+														update(requirementAssessment, 'status');
 													}}
 												/>
-											{/if}
-										</div>
-									{/if}
+											</div>
+										{/if}
 
-									<!-- Applicability (score-only audits) -->
-									{#if applicabilityToggle}
-										<div class="flex justify-center w-full my-2">
-											<ApplicabilityToggle
-												applicable={!isNotApplicable(requirementAssessment)}
-												disabled={!canEditScore}
-												onChange={(result) => setApplicability(requirementAssessment, result)}
-											/>
-										</div>
-									{/if}
+										<!-- Result -->
+										{#if showResult}
+											<div
+												class="flex flex-col items-center w-full my-2"
+												data-testid="result-field"
+											>
+												<p class="flex items-center font-semibold text-purple-600 italic">
+													{m.result()}
+												</p>
+												{#if hasComputedResult(requirement.questions)}
+													<span
+														class="badge text-sm font-semibold"
+														style={resultBadgeStyle(requirementAssessment.result)}
+													>
+														{safeTranslate(requirementAssessment.result)}
+													</span>
+												{:else}
+													<RadioGroup
+														possibleOptions={requirementResultOptions(
+															page.data.settings?.disable_partially_compliant_result,
+															requirementAssessment.result
+														)}
+														key="id"
+														labelKey="label"
+														field="result"
+														colorMap={complianceResultTailwindColorMap}
+														disabled={!canEditResult}
+														initialValue={requirementAssessment.result}
+														onChange={(newValue) => {
+															const newResult =
+																requirementAssessment.result === newValue
+																	? 'not_assessed'
+																	: newValue;
+															requirementAssessment.result = newResult;
+															update(requirementAssessment, 'result');
+														}}
+													/>
+												{/if}
+											</div>
+										{/if}
 
-									<!-- Extended result -->
-									{#if showExtendedResult}
-										<div class="flex flex-col items-center w-full my-2">
-											<p class="flex items-center font-semibold text-purple-600 italic">
-												{m.extendedResult()}
-											</p>
-											<RadioGroup
-												possibleOptions={extended_result_options}
-												key="id"
-												labelKey="label"
-												field="extended_result"
-												disabled={!canEditExtendedResult}
-												initialValue={requirementAssessment.extended_result ?? null}
-												onChange={(newValue) => {
-													const next =
-														requirementAssessment.extended_result === newValue ? null : newValue;
-													requirementAssessment.extended_result = next;
-													update(requirementAssessment, 'extended_result');
-												}}
-											/>
-										</div>
-									{/if}
-
-									<!-- Score -->
-									{#if showScore}
-										<div class="flex flex-col w-full place-items-center">
-											{#if complianceAssessment.scoring_enabled && isNotApplicable(requirementAssessment)}
-												<!-- Not applicable, computed score or not: what it counts for, greyed. -->
-												<NotApplicableScores
-													value={requirementAssessment.anchored_score}
-													min={requirementAssessment.effective_min_score ??
-														complianceAssessment.min_score}
-													max={requirementAssessment.effective_max_score ??
-														complianceAssessment.max_score}
-													scoresDefinition={requirementAssessment.effective_scores_definition ??
-														complianceAssessment.scores_definition}
-													showImplementation
-													showDocumentation={showDocumentationScore}
-													implementationLabel={complianceAssessment.show_documentation_score
-														? m.implementationScore()
-														: m.score()}
+										<!-- Applicability (score-only audits) -->
+										{#if applicabilityToggle}
+											<div class="flex justify-center w-full my-2">
+												<ApplicabilityToggle
+													applicable={!isNotApplicable(requirementAssessment)}
+													disabled={!canEditScore}
+													onChange={(result) => setApplicability(requirementAssessment, result)}
 												/>
-											{:else if complianceAssessment.scoring_enabled && hasComputedScore(requirement.questions)}
-												{@const raMin =
-													requirementAssessment.effective_min_score ??
-													complianceAssessment.min_score}
-												{@const raMax =
-													requirementAssessment.effective_max_score ??
-													complianceAssessment.max_score}
-												<div class="flex flex-row items-center space-x-4">
-													<span class="font-medium">{m.score()}</span>
-													<div class="shrink-0 relative">
-														<Progress
-															value={formatScoreValue(
-																requirementAssessment.score,
-																raMax,
-																false,
-																raMin
-															)}
-															min={0}
-															max={100}
-														>
-															<Progress.Circle class="[--size:--spacing(10)]">
-																<Progress.CircleTrack />
-																<Progress.CircleRange
-																	class={displayScoreColor(
-																		requirementAssessment.score,
-																		raMax,
-																		false,
-																		raMin
-																	)}
-																/>
-															</Progress.Circle>
-															<div class="absolute inset-0 flex items-center justify-center">
-																<span class="text-xs font-bold">{requirementAssessment.score}</span>
-															</div>
-														</Progress>
+											</div>
+										{/if}
+
+										<!-- Extended result -->
+										{#if showExtendedResult}
+											<div class="flex flex-col items-center w-full my-2">
+												<p class="flex items-center font-semibold text-purple-600 italic">
+													{m.extendedResult()}
+												</p>
+												<RadioGroup
+													possibleOptions={extended_result_options}
+													key="id"
+													labelKey="label"
+													field="extended_result"
+													disabled={!canEditExtendedResult}
+													initialValue={requirementAssessment.extended_result ?? null}
+													onChange={(newValue) => {
+														const next =
+															requirementAssessment.extended_result === newValue ? null : newValue;
+														requirementAssessment.extended_result = next;
+														update(requirementAssessment, 'extended_result');
+													}}
+												/>
+											</div>
+										{/if}
+
+										<!-- Score -->
+										{#if showScore}
+											<div class="flex flex-col w-full place-items-center">
+												{#if complianceAssessment.scoring_enabled && isNotApplicable(requirementAssessment)}
+													<!-- Not applicable, computed score or not: what it counts for, greyed. -->
+													<NotApplicableScores
+														value={requirementAssessment.anchored_score}
+														min={requirementAssessment.effective_min_score ??
+															complianceAssessment.min_score}
+														max={requirementAssessment.effective_max_score ??
+															complianceAssessment.max_score}
+														scoresDefinition={requirementAssessment.effective_scores_definition ??
+															complianceAssessment.scores_definition}
+														showImplementation
+														showDocumentation={showDocumentationScore}
+														implementationLabel={complianceAssessment.show_documentation_score
+															? m.implementationScore()
+															: m.score()}
+													/>
+												{:else if complianceAssessment.scoring_enabled && hasComputedScore(requirement.questions)}
+													{@const raMin =
+														requirementAssessment.effective_min_score ??
+														complianceAssessment.min_score}
+													{@const raMax =
+														requirementAssessment.effective_max_score ??
+														complianceAssessment.max_score}
+													<div class="flex flex-row items-center space-x-4">
+														<span class="font-medium">{m.score()}</span>
+														<div class="shrink-0 relative">
+															<Progress
+																value={formatScoreValue(
+																	requirementAssessment.score,
+																	raMax,
+																	false,
+																	raMin
+																)}
+																min={0}
+																max={100}
+															>
+																<Progress.Circle class="[--size:--spacing(10)]">
+																	<Progress.CircleTrack />
+																	<Progress.CircleRange
+																		class={displayScoreColor(
+																			requirementAssessment.score,
+																			raMax,
+																			false,
+																			raMin
+																		)}
+																	/>
+																</Progress.Circle>
+																<div class="absolute inset-0 flex items-center justify-center">
+																	<span class="text-xs font-bold"
+																		>{requirementAssessment.score}</span
+																	>
+																</div>
+															</Progress>
+														</div>
 													</div>
-												</div>
-											{:else if complianceAssessment.scoring_enabled}
-												{@const raMin =
-													requirementAssessment.effective_min_score ??
-													complianceAssessment.min_score}
-												{@const raMax =
-													requirementAssessment.effective_max_score ??
-													complianceAssessment.max_score}
-												{@const raScoresDef =
-													requirementAssessment.effective_scores_definition ??
-													complianceAssessment.scores_definition}
-												<ScorePair>
-													{#snippet implementation()}
-														<Score
-															form={scoreForms[requirementAssessment.id]}
-															min_score={raMin}
-															max_score={raMax}
-															scores_definition={raScoresDef}
-															field="score"
-															label={complianceAssessment.show_documentation_score
-																? m.implementationScore()
-																: m.score()}
-															styles="w-full p-1"
-															onChange={(newScore) => {
-																requirementAssessment.score = newScore;
-																markScored(requirementAssessment);
-																updateScore(requirementAssessment);
-															}}
-															disabled={!canEditScore}
-														/>
-													{/snippet}
-													{#snippet documentation()}
-														{#if showDocumentationScore}
+												{:else if complianceAssessment.scoring_enabled}
+													{@const raMin =
+														requirementAssessment.effective_min_score ??
+														complianceAssessment.min_score}
+													{@const raMax =
+														requirementAssessment.effective_max_score ??
+														complianceAssessment.max_score}
+													{@const raScoresDef =
+														requirementAssessment.effective_scores_definition ??
+														complianceAssessment.scores_definition}
+													<ScorePair>
+														{#snippet implementation()}
 															<Score
-																form={docScoreForms[requirementAssessment.id]}
+																form={scoreForms[requirementAssessment.id]}
 																min_score={raMin}
 																max_score={raMax}
 																scores_definition={raScoresDef}
-																field="documentation_score"
-																label={m.documentationScore()}
-																isDoc={true}
+																field="score"
+																label={complianceAssessment.show_documentation_score
+																	? m.implementationScore()
+																	: m.score()}
 																styles="w-full p-1"
 																onChange={(newScore) => {
-																	requirementAssessment.documentation_score = newScore;
+																	requirementAssessment.score = newScore;
 																	markScored(requirementAssessment);
-																	updateScore(requirementAssessment);
+																	update(requirementAssessment, 'score', { delay: 500 });
 																}}
-																disabled={!canEditDocumentationScore}
+																disabled={!canEditScore}
 															/>
-														{/if}
-													{/snippet}
-												</ScorePair>
-												{#if showDocumentationScore && requirementAssessment.is_scored && requirementAssessment.score != null}
-													<ScoreControl
-														editable={false}
-														value={roundScore(
-															maturityScore(
-																requirementAssessment.score,
-																requirementAssessment.documentation_score,
-																raMin
-															)
-														)}
-														min={raMin}
-														max={raMax}
-														label={m.maturity()}
-													/>
+														{/snippet}
+														{#snippet documentation()}
+															{#if showDocumentationScore}
+																<Score
+																	form={docScoreForms[requirementAssessment.id]}
+																	min_score={raMin}
+																	max_score={raMax}
+																	scores_definition={raScoresDef}
+																	field="documentation_score"
+																	label={m.documentationScore()}
+																	isDoc={true}
+																	styles="w-full p-1"
+																	onChange={(newScore) => {
+																		requirementAssessment.documentation_score = newScore;
+																		markScored(requirementAssessment);
+																		update(requirementAssessment, 'documentation_score', {
+																			delay: 500
+																		});
+																	}}
+																	disabled={!canEditDocumentationScore}
+																/>
+															{/if}
+														{/snippet}
+													</ScorePair>
+													{#if showDocumentationScore && requirementAssessment.is_scored && requirementAssessment.score != null}
+														<ScoreControl
+															editable={false}
+															value={roundScore(
+																maturityScore(
+																	requirementAssessment.score,
+																	requirementAssessment.documentation_score,
+																	raMin
+																)
+															)}
+															min={raMin}
+															max={raMax}
+															label={m.maturity()}
+														/>
+													{/if}
 												{/if}
+											</div>
+										{/if}
+									{/key}
+
+									{#if showEvidences}
+										<section
+											id="requirement-evidence"
+											class="w-full space-y-2 rounded-xl border border-surface-200-800 px-4 py-3"
+										>
+											<h4 class="flex flex-wrap items-center gap-2 font-semibold">
+												{m.evidence()}
+												<span class="badge preset-tonal-primary" data-testid="evidence-count"
+													>{requirementAssessment.evidences?.length ?? 0}</span
+												>
+												{#if requirement.evidence_required}
+													<span
+														class="badge {owesEvidence(requirementAssessment)
+															? 'preset-tonal-error'
+															: 'preset-tonal-success'}"
+														data-testid="evidence-required-badge"
+													>
+														{owesEvidence(requirementAssessment)
+															? m.evidenceRequired()
+															: m.evidenceProvided()}
+													</span>
+												{/if}
+											</h4>
+											{#if canEditEvidences}
+												<div class="flex flex-wrap gap-2 items-center">
+													<button
+														class="btn preset-filled-primary-500 self-start"
+														onclick={() =>
+															modalEvidenceCreateForm(requirementAssessment.evidenceCreateForm)}
+														type="button"
+														data-testid="create-evidence-button"
+													>
+														<i class="fa-solid fa-plus mr-2"></i>{m.addEvidence()}
+													</button>
+													<button
+														class="btn preset-filled-secondary-500 self-start"
+														type="button"
+														data-testid="select-evidence-button"
+														onclick={() =>
+															modalUpdateForm(requirementAssessment, 'selectEvidences')}
+													>
+														<i class="fa-solid fa-hand-pointer mr-2"></i>{m.selectEvidence()}
+													</button>
+												</div>
 											{/if}
+											<div class="flex flex-wrap space-x-2 items-center">
+												{#each visibleLinks(requirementAssessment.evidences) as evidence}
+													<p class="p-2">
+														<Anchor
+															class="anchor"
+															href="/evidences/{evidence.id}"
+															label={evidence.str}
+															data-testid="evidence-link"
+														>
+															<i class="fa-solid fa-file-lines mr-2"></i>{evidence.str}
+														</Anchor>
+													</p>
+												{/each}
+												{@render hiddenLinksNote(requirementAssessment.evidences)}
+											</div>
+										</section>
+									{/if}
+
+									{#if showObservation}
+										<div class="flex flex-col w-full space-y-1 pt-2">
+											<label class="font-semibold" for="observation-{requirementAssessment.id}"
+												>{m.observation()}</label
+											>
+											<ObservationField
+												id="observation-{requirementAssessment.id}"
+												value={unsavedValue(requirementAssessment, 'observation')}
+												placeholder={isAuditor ? '' : m.observationForReviewer()}
+												disabled={!canEditObservation}
+												onSave={(newValue) => {
+													requirementAssessment.observation = newValue;
+													update(requirementAssessment, 'observation', { keep: true });
+												}}
+											/>
+											{@render saveNote(
+												changeKey({ id: requirementAssessment.id, field: 'observation' })
+											)}
 										</div>
 									{/if}
 
@@ -2009,105 +2551,7 @@
 												</Accordion.ItemContent>
 											</Accordion.Item>
 										{/if}
-
-										<!-- Evidence -->
-										{#if showEvidences}
-											<Accordion.Item value="evidence">
-												<Accordion.ItemTrigger
-													class="flex w-full items-center cursor-pointer"
-													data-testid="evidence-accordion-trigger"
-												>
-													<p class="flex flex-1 items-center space-x-2 text-left">
-														<span>{m.evidence()}</span>
-														{#if requirementAssessment.evidences != null}
-															<span class="badge preset-tonal-primary" data-testid="evidence-count"
-																>{requirementAssessment.evidences.length}</span
-															>
-														{/if}
-														{#if requirement.evidence_required}
-															<span
-																class="badge {owesEvidence(requirementAssessment)
-																	? 'preset-tonal-error'
-																	: 'preset-tonal-success'}"
-																data-testid="evidence-required-badge"
-															>
-																{owesEvidence(requirementAssessment)
-																	? m.evidenceRequired()
-																	: m.evidenceProvided()}
-															</span>
-														{/if}
-													</p>
-
-													<Accordion.ItemIndicator
-														class="transition-transform duration-200 data-[state=open]:rotate-0 data-[state=closed]:-rotate-90"
-														><svg
-															xmlns="http://www.w3.org/2000/svg"
-															width="14px"
-															height="14px"
-															viewBox="0 0 448 512"
-															><path
-																d="M201.4 374.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 306.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"
-															/></svg
-														></Accordion.ItemIndicator
-													>
-												</Accordion.ItemTrigger>
-												<Accordion.ItemContent>
-													{#if canEditEvidences}
-														<div class="flex flex-row space-x-2 items-center">
-															<button
-																class="btn preset-filled-primary-500 self-start"
-																onclick={() =>
-																	modalEvidenceCreateForm(requirementAssessment.evidenceCreateForm)}
-																type="button"
-																data-testid="create-evidence-button"
-															>
-																<i class="fa-solid fa-plus mr-2"></i>{m.addEvidence()}
-															</button>
-															<button
-																class="btn preset-filled-secondary-500 self-start"
-																type="button"
-																data-testid="select-evidence-button"
-																onclick={() =>
-																	modalUpdateForm(requirementAssessment, 'selectEvidences')}
-															>
-																<i class="fa-solid fa-hand-pointer mr-2"></i>{m.selectEvidence()}
-															</button>
-														</div>
-													{/if}
-													<div class="flex flex-wrap space-x-2 items-center">
-														{#each visibleLinks(requirementAssessment.evidences) as evidence}
-															<p class="p-2">
-																<Anchor
-																	class="anchor"
-																	href="/evidences/{evidence.id}"
-																	label={evidence.str}
-																	data-testid="evidence-link"
-																>
-																	<i class="fa-solid fa-file-lines mr-2"></i>{evidence.str}
-																</Anchor>
-															</p>
-														{/each}
-														{@render hiddenLinksNote(requirementAssessment.evidences)}
-													</div>
-												</Accordion.ItemContent>
-											</Accordion.Item>
-										{/if}
 									</Accordion>
-
-									<!-- Observation (always visible, never collapsible) -->
-									{#if showObservation}
-										<div class="flex flex-col w-full space-y-1 pt-2">
-											<p class="font-medium text-sm">{m.observation()}</p>
-											<TableMarkdownField
-												bind:value={requirementAssessment.observation}
-												disabled={!canEditObservation}
-												onSave={async (newValue) => {
-													await update(requirementAssessment, 'observation');
-													requirementAssessment.observationBuffer = newValue;
-												}}
-											/>
-										</div>
-									{/if}
 								</form>
 							{/key}
 						{/if}
@@ -2123,7 +2567,7 @@
 				{/if}
 
 				<!-- Previous / Next navigation (shown for both splash and assessment items) -->
-				{#if currentSplashNode || currentSectionNode || currentItem}
+				{#if currentNavItem}
 					<div class="flex items-center justify-between card bg-surface-50-950 shadow-sm px-5 py-3">
 						<button
 							class="btn preset-tonal-surface"
@@ -2138,14 +2582,14 @@
 						</span>
 						<button
 							class="btn preset-filled-primary-500"
-							disabled={nextStop === undefined}
+							disabled={nextStop === undefined && isAuditor}
 							onclick={() => step(1)}
 						>
-							{m.next()}
+							{nextStop === undefined && !isAuditor ? m.review() : m.next()}
 							<i class="fa-solid fa-arrow-right ml-2"></i>
 						</button>
 					</div>
-				{:else}
+				{:else if !reviewing}
 					<div class="flex flex-col items-center justify-center py-20">
 						<div
 							class="w-16 h-16 rounded-2xl bg-surface-200-800 flex items-center justify-center mb-5"
@@ -2159,6 +2603,39 @@
 		</div>
 	</div>
 </div>
+
+{#if tocPanelOpen}
+	<div class="fixed inset-0 z-60 lg:hidden">
+		<button
+			type="button"
+			class="absolute inset-0 w-full bg-black/50"
+			aria-label={m.close()}
+			onclick={() => (tocPanelOpen = false)}
+		></button>
+		<div
+			bind:this={tocDrawer}
+			class="absolute inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto bg-surface-50-950 p-2 shadow-xl"
+			role="dialog"
+			aria-modal="true"
+			aria-label={m.tableOfContents()}
+			tabindex="-1"
+			onkeydown={trapFocus}
+		>
+			<div class="flex items-center justify-between px-2 py-1 font-semibold">
+				{m.tableOfContents()}
+				<button
+					type="button"
+					class="btn btn-sm"
+					aria-label={m.close()}
+					onclick={() => (tocPanelOpen = false)}
+				>
+					<i class="fa-solid fa-xmark"></i>
+				</button>
+			</div>
+			{@render toc()}
+		</div>
+	</div>
+{/if}
 
 <!-- History Modal -->
 {#if showHistoryModal && assignment?.events?.length > 0}
