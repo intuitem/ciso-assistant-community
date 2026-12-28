@@ -6,7 +6,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0217_security_in_projects"),
+        ("core", "0218_validation_stages_and_items"),
         ("doc_management", "0009_published_read_permission"),
     ]
 
