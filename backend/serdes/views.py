@@ -66,7 +66,8 @@ def relink_restored_attachments() -> int:
     relinked = 0
     still_missing = 0
     rows = (
-        EvidenceRevision.objects.exclude(attachment="")
+        EvidenceRevision.objects.exclude(attachment__isnull=True)
+        .exclude(attachment="")
         .values_list(
             "id",
             "evidence_id",
@@ -105,9 +106,10 @@ def relink_restored_attachments() -> int:
                     # something else, so leave the row for the restore upload.
                     still_missing += 1
                     continue
-        except OSError:
-            # A storage lookup that fails cannot vouch for the file, and the
-            # restored database stays usable either way.
+        except Exception:
+            # One row that cannot be checked must not stop the pass: a storage
+            # lookup that fails, or a path the storage backend rejects, cannot
+            # vouch for the file, and the restored database stays usable.
             still_missing += 1
             continue
         EvidenceRevision.objects.filter(id=revision_id).update(attachment=candidate)

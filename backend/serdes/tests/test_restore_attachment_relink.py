@@ -97,3 +97,26 @@ class TestRelinkRestoredAttachments:
             default_storage, "exists", side_effect=OSError("storage is down")
         ):
             assert relink_restored_attachments() == 0
+
+    def test_a_row_with_no_attachment_does_not_stop_the_pass(self):
+        empty = _evidence("No attachment evidence")
+        empty_revision = EvidenceRevision.objects.create(
+            evidence=empty, version=1
+        )
+        EvidenceRevision.objects.filter(id=empty_revision.id).update(attachment=None)
+
+        evidence = _evidence("Still relinked evidence")
+        revision = EvidenceRevision.objects.create(evidence=evidence, version=1)
+        EvidenceRevision.objects.filter(id=revision.id).update(
+            attachment="relink-report.txt"
+        )
+        restored_path = f"evidence-revisions/{evidence.id}/v1/relink-report.txt"
+        default_storage.save(restored_path, ContentFile(b"the report"))
+
+        assert relink_restored_attachments() == 1
+
+        revision.refresh_from_db()
+        assert revision.attachment.name == restored_path
+        empty_revision.refresh_from_db()
+        assert not empty_revision.attachment
+        default_storage.delete(restored_path)
