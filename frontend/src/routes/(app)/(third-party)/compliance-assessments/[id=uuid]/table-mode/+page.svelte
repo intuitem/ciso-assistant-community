@@ -54,6 +54,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { deserialize } from '$app/forms';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { updateLinksAction } from '#lib/utils/requirementLinks.js';
 
 	interface Props {
 		data: PageData;
@@ -386,7 +387,9 @@
 				form: requirementAssessment.updateForm,
 				model: requirementAssessment.updatedModel,
 				object: requirementAssessment.object,
-				formAction: '?/update&id=' + requirementAssessment.id,
+				formAction: updateLinksAction(requirementAssessment.id, context),
+				// Without the domain field: it is not part of what this dialog saves.
+				customFolder: true,
 				context
 			}
 		};
