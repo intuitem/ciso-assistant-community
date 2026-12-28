@@ -203,6 +203,28 @@ class TestAssetConsumer:
 
         assert record_data["asset_class"] == cls.id
 
+    @pytest.mark.parametrize("flag", ["is_internet_facing", "is_crown_jewel"])
+    @pytest.mark.parametrize(
+        "cell,expected",
+        [
+            (False, False),
+            (True, True),
+            (1, True),
+            ("oui", True),
+            ("no", False),
+            ("", None),
+            (None, None),
+            ("maybe", None),
+        ],
+    )
+    def test_a_blank_flag_cell_is_not_a_no(self, base_context, flag, cell, expected):
+        record = {"name": "X", flag: cell}
+        consumer = AssetRecordConsumer(base_context)
+        record_data, _ = consumer.prepare_create(record, [1, 2, 3, 4])
+        update = consumer._build_update_data(record, record_data)
+        assert (flag in update) is (expected is not None)
+        assert update.get(flag) is expected
+
     @pytest.mark.parametrize("value", ["phasing_out", "Phasing out"])
     def test_lifecycle_stage_resolves_name_or_label(self, base_context, value):
         from core.models import Terminology
@@ -1195,7 +1217,9 @@ class TestProcessingConsumer:
         assert record_data["name"] == "HR Payroll Processing"
         assert record_data["role"] == "privacy_controller"
 
-    def test_role_and_controllers_from_export(self, base_context, domain_folder):
+    def test_role_and_controllers_from_export(
+        self, base_context, domain_folder, all_accessible
+    ):
         from tprm.models import Entity
 
         client = Entity.objects.create(name="Client A", folder=domain_folder)
@@ -1250,7 +1274,7 @@ class TestProcessingConsumer:
         assert "Processor" in error.error
 
     def test_controllers_with_commas_and_unknown_names(
-        self, base_context, domain_folder
+        self, base_context, domain_folder, all_accessible
     ):
         from tprm.models import Entity
 

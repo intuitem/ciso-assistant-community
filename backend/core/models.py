@@ -3203,6 +3203,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         PERSONAL_DATA_CATEGORY = "personal_data.category", "personalDataCategory"
         ENTITY_SCORE_PROVIDER = "entity_score.provider", "entityScoreProvider"
         ASSET_LIFECYCLE_STAGE = "asset.lifecycle_stage", "assetLifecycleStage"
+        ASSET_SECURITY_TIER = "asset.security_tier", "assetSecurityTier"
 
     DEFAULT_ROTO_RISK_ORIGINS = [
         {
@@ -3647,6 +3648,28 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         },
     ]
 
+    # Most critical first: `order` ranks the tiers.
+    DEFAULT_ASSET_SECURITY_TIERS = [
+        {
+            "name": "critical",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "important",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "standard",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+    ]
+
     DEFAULT_ENTITY_SCORE_PROVIDERS = [
         {
             "name": "SecurityScorecard",
@@ -3823,6 +3846,11 @@ class Terminology(NameDescriptionMixin, FolderMixin):
             "accreditation_restricted": "#fca5a5",
             "other": "#e5e7eb",
         },
+        FieldPath.ASSET_SECURITY_TIER: {
+            "critical": "#fca5a5",
+            "important": "#fcd34d",
+            "standard": "#86efac",
+        },
     }
     # Owned by the organisation once seeded: set on insert, never on update.
     USER_OWNED_FIELDS = {"is_visible", "hexcolor", "order"}
@@ -3909,6 +3937,10 @@ class Terminology(NameDescriptionMixin, FolderMixin):
     @classmethod
     def create_default_asset_lifecycle_stages(cls):
         cls._seed_defaults(cls.DEFAULT_ASSET_LIFECYCLE_STAGES)
+
+    @classmethod
+    def create_default_asset_security_tiers(cls):
+        cls._seed_defaults(cls.DEFAULT_ASSET_SECURITY_TIERS)
 
     @classmethod
     def create_default_metric_units(cls):
@@ -5563,9 +5595,21 @@ class Asset(
         limit_choices_to={"field_path": Terminology.FieldPath.ASSET_LIFECYCLE_STAGE},
         verbose_name=_("Lifecycle stage"),
     )
+    # Written only by core.asset_tiers.set_asset_tier, which keeps the history.
+    security_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="assets_security_tier",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
     observation = models.TextField(null=True, blank=True, verbose_name=_("Observation"))
 
     is_business_function = models.BooleanField("is_business_function", default=False)
+    is_internet_facing = models.BooleanField(_("Internet-facing"), default=False)
+    is_crown_jewel = models.BooleanField(_("Crown jewel"), default=False)
     dora_licenced_activity = models.CharField(
         max_length=50,
         choices=dora.DORA_LICENSED_ACTIVITY_CHOICES,
@@ -6363,6 +6407,68 @@ class Asset(
             item["reality"] = display_capabilities.get(key)
 
         return result
+
+
+class AssetTierChange(AbstractBaseModel):
+    """One change of an asset's security tier. Append-only."""
+
+    class Source(models.TextChoices):
+        ASSESSMENT = "assessment", "assessment"
+        OVERRIDE = "override", "override"
+        MANUAL = "manual", "manual"
+
+    IAM_SCOPE_FIELD = "asset"
+
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.CASCADE,
+        related_name="tier_changes",
+        verbose_name=_("Asset"),
+    )
+    tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        related_name="+",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
+    previous_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Previous tier"),
+    )
+    source = models.CharField(
+        max_length=20, choices=Source.choices, verbose_name=_("Source")
+    )
+    value = models.FloatField(null=True, blank=True, verbose_name=_("Value"))
+    response = models.ForeignKey(
+        "core.QuickFormResponse",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Assessment"),
+    )
+    changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="asset_tier_changes",
+        verbose_name=_("Changed by"),
+    )
+    note = models.TextField(blank=True, default="", verbose_name=_("Note"))
+
+    class Meta:
+        verbose_name = _("Asset tier change")
+        verbose_name_plural = _("Asset tier changes")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.asset}: {self.previous_tier} → {self.tier}"
 
 
 class AssetClass(NameDescriptionMixin, FolderMixin):
@@ -10163,8 +10269,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None, reset_status: bool = False
+        self, baseline: Self | None = None, reset_status: bool = False, user=None
     ) -> list["RequirementAssessment"]:
+        """When `user` is given, the baseline's evidences and controls they cannot
+        view are left out."""
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
             framework=self.framework
@@ -10324,6 +10432,21 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                 )
 
             # Handle M2M relationships
+            if user:
+                from iam.models import RoleAssignment
+
+                viewable_evidences, viewable_controls = (
+                    set(RoleAssignment.get_viewable_object_ids(user, model))
+                    for model in (Evidence, AppliedControl)
+                )
+                m2m_operations = [
+                    (
+                        assessment,
+                        [e for e in evidences if e.id in viewable_evidences],
+                        [c for c in controls if c.id in viewable_controls],
+                    )
+                    for assessment, evidences, controls in m2m_operations
+                ]
             for assessment, evidences, controls in m2m_operations:
                 assessment.evidences.set(evidences)
                 assessment.applied_controls.set(controls)
@@ -13117,7 +13240,14 @@ class QuickFormResponse(
 
     def seed_answers(self) -> None:
         """One empty Answer per question still in the form, like audits do at
-        creation, so progress counting and the renderer see every question."""
+        creation, so progress counting and the renderer see every question.
+
+        Every way of starting a response ends here, inside its transaction, and a
+        domain import does not: the one place that refuses a disabled form."""
+        from rest_framework.exceptions import ValidationError as APIValidationError
+
+        if not self.quick_form.enabled:
+            raise APIValidationError({"error": "quickFormDisabled"})
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
@@ -13743,6 +13873,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ("rejected", "Rejected"),
         ("revoked", "Revoked"),
     ]
+    DECIDED_STATES = ("accepted", "rejected", "revoked")
 
     auto_ref_id_prefix = "RAC"
     auto_ref_id_parent = "folder"
@@ -13817,6 +13948,15 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             self.name,
         )
 
+    def _lock_risk_scenarios(self):
+        """Lock the scenarios, always in the same order: acceptances that share one
+        must decide on its treatment in turn, each seeing the state the other saved."""
+        return (
+            RiskScenario.objects.select_for_update()
+            .filter(pk__in=self.risk_scenarios.values("pk"))
+            .order_by("pk")
+        )
+
     def set_state(self, state):
         # Scenario treatments and the acceptance state must move together, so all
         # writes are wrapped in a single transaction.
@@ -13825,7 +13965,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             if state == "accepted":
                 self.accepted_at = timezone.now()
                 # iterate over the risk scenarios to set their treatment to accepted
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     scenario.treatment = "accept"
                     scenario.save()
             if state == "rejected":
@@ -13835,7 +13975,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
                 # revert the treatment set on acceptance, leaving scenarios that have
                 # since moved to another treatment, or are still covered by another
                 # accepted acceptance, untouched
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     if scenario.treatment != "accept":
                         continue
                     still_accepted = (
@@ -14646,6 +14786,14 @@ class PresetJourney(NameDescriptionMixin, FolderMixin):
     )
     applied_version = models.IntegerField(default=1)
     sequence = models.PositiveIntegerField(default=1)
+    project = models.ForeignKey(
+        "pmbok.Project",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="journeys",
+        verbose_name=_("Project"),
+    )
     object_refs = models.JSONField(default=dict)
     applied_at = models.DateTimeField(auto_now_add=True)
     applied_by = models.ForeignKey(
@@ -14667,6 +14815,11 @@ class PresetJourneyStep(AbstractBaseModel):
         IN_PROGRESS = "in_progress", _("In Progress")
         DONE = "done", _("Done")
         SKIPPED = "skipped", _("Skipped")
+        NOT_APPLICABLE = "not_applicable", _("Not applicable")
+
+    class Kind(models.TextChoices):
+        ACTIVITY = "activity", _("Activity")
+        GATE = "gate", _("Gate")
 
     journey = models.ForeignKey(
         PresetJourney, related_name="steps", on_delete=models.CASCADE
@@ -14680,6 +14833,19 @@ class PresetJourneyStep(AbstractBaseModel):
     target_ref = models.CharField(max_length=100, blank=True, null=True)
     target_url = models.CharField(max_length=255, blank=True, null=True)
     target_params = models.JSONField(null=True, blank=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.ACTIVITY)
+    phase = models.CharField(max_length=50, blank=True, default="")
+    tiers = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=_("Security tiers that need this step; empty means all"),
+    )
+    # GFKs do not cascade; this cleans up the step's links on delete.
+    produced_links = GenericRelation(
+        ProducedObjectLink,
+        content_type_field="source_content_type",
+        object_id_field="source_object_id",
+    )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.NOT_STARTED
     )
@@ -14710,6 +14876,14 @@ class PresetJourneyStep(AbstractBaseModel):
         locale = locale.split("-")[0]
         locale_translations = translations.get(locale, {})
         return locale_translations.get("description", self.description)
+
+    @property
+    def get_phase_translated(self) -> str:
+        translations = self.translations if self.translations else {}
+        locale = get_language() or "en"
+        locale = locale.split("-")[0]
+        locale_translations = translations.get(locale, {})
+        return locale_translations.get("phase", self.phase)
 
     def __str__(self):
         return f"{self.journey.name} - {self.title}"
