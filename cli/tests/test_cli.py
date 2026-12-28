@@ -184,7 +184,7 @@ def test_import_assets_fails_when_the_server_error_is_not_json(tmp_path):
     refused.status_code = 500
     refused.reason = "Internal Server Error"
     refused.url = "https://example.test/api/data-wizard/load-file/"
-    refused.text = "<html><body>500 Internal Server Error</body></html>"
+    refused.text = "<html><body>500 Internal Server Error [/foo]</body></html>"
     refused.json.side_effect = ValueError("not json")
 
     with (
