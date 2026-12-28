@@ -1,0 +1,21 @@
+subject: "Selamat datang di CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Selamat datang di CISO Assistant!
+
+  **Platform Manajemen GRC all-in-one Anda**
+
+  Anda telah diberi akses ke CISO Assistant. Untuk memulai, hubungkan menggunakan tautan di bawah dan gunakan login SSO:
+
+  [Hubungkan ke CISO Assistant](${ciso_assistant_url})
+
+  Jika Anda mengalami masalah dengan tautan tersebut, salin dan tempel URL berikut ke browser Anda:
+  ${ciso_assistant_url}
+
+  Jika Anda, atau organisasi Anda, tidak membuat permintaan ini, Anda dapat mengabaikan email ini.
+
+  Pelajari lebih lanjut tentang CISO Assistant [di sini](https://intuitem.com/).
+
+  Hormat kami,
+  Tim CISO Assistant

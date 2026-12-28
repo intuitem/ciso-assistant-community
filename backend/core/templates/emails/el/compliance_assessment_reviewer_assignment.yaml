@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Έχετε προστεθεί ως αξιολογητής του '${assessment_name}'"
+body: |
+  Γεια σας,
+
+  Έχετε προστεθεί ως αξιολογητής του ακόλουθου ελέγχου:
+
+  - Όνομα: ${assessment_name}
+  - Περιγραφή: ${assessment_description}
+  - Πλαίσιο αναφοράς: ${framework_name}
+  - Κατάσταση: ${assessment_status}
+  - Ημερομηνία λήξης: ${assessment_due_date}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να αξιολογήσετε αυτόν τον έλεγχο: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Ditt uppdrag för '${assessment_name}' har öppnats på nytt för redigering"
+body: |
+  Hej,
+
+  Ditt uppdrag för följande revision har pausats:
+
+  - Revision: ${assessment_name}
+  ${reviewer_observation}
+
+  Kontakta det berörda teamet för mer information.
+
+  Tack.

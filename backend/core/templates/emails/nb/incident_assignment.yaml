@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Du er tildelt «${incident_name}»"
+body: |
+  Hei,
+
+  Du er tildelt følgende hendelse:
+
+  - Navn: ${incident_name}
+  - Referanse-ID: ${incident_ref_id}
+  - Alvorlighetsgrad: ${incident_severity}
+  - Status: ${incident_status}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å se og administrere denne hendelsen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

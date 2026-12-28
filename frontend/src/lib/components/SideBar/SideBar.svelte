@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import SideBarFooter from './SideBarFooter.svelte';
 	import SideBarHeader from './SideBarHeader.svelte';
 	import SideBarNavigation from './SideBarNavigation.svelte';
 	import SideBarToggle from './SideBarToggle.svelte';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 	import { writable } from 'svelte/store';
 
 	import { getCookie, setCookie } from '#lib/utils/cookies.js';
@@ -295,7 +297,17 @@
 		const driverObj = driver({
 			showProgress: true,
 			steps: translatedSteps,
-			popoverClass: 'custom-driver-theme'
+			popoverClass: 'custom-driver-theme',
+			// Mobile: the drawer is open only for the steps inside it. It covers the page otherwise.
+			onHighlightStarted: (element) => {
+				if (!element || !$isBelowMd) return;
+				const inDrawer = !!asideEl?.contains(element);
+				if (inDrawer === open) return;
+				open = inDrawer;
+				// Reposition once the drawer transition (300ms) has ended
+				setTimeout(() => driverObj.isActive() && driverObj.refresh(), 350);
+			},
+			onDestroyed: () => closeDrawer()
 		});
 		$driverInstance = driverObj;
 		driverObj.drive();
@@ -324,15 +336,86 @@
 	});
 
 	let classesSidebarOpen = $derived((open: boolean) => (open ? '' : '-ml-56 pointer-events-none'));
+
+	let rootEl: HTMLElement | undefined = $state();
+	let asideEl: HTMLElement | undefined = $state();
+	let closeButtonEl: HTMLButtonElement | undefined = $state();
+	let entered = $state(false);
+
+	function closeDrawer(restoreFocus = true) {
+		if (!open || !$isBelowMd) return;
+		open = false;
+		const active = document.activeElement;
+		if (restoreFocus && (active === document.body || asideEl?.contains(active))) {
+			// The header is inert until the next update
+			tick().then(() =>
+				document.getElementById('sidebar-menu-btn')?.focus({ preventScroll: true })
+			);
+		}
+	}
+
+	// Auto-close the mobile drawer after navigation, without grabbing focus on the first page load
+	afterNavigate(({ type }) => {
+		closeDrawer(type !== 'enter');
+		entered = true;
+	});
+
+	// Before the effect below: a window that becomes narrow must not open the drawer over the page
+	$effect(() => {
+		if ($isBelowMd) untrack(() => closeDrawer(entered));
+	});
+
+	// While the mobile drawer is open, the header and the page behind it are inert and do not scroll,
+	// and focus moves in. Done here, so that every layout with this sidebar gets it.
+	$effect(() => {
+		if (!entered || !open || !$isBelowMd) return;
+		const behind = [...(rootEl?.parentElement?.children ?? [])].filter(
+			(el): el is HTMLElement => el instanceof HTMLElement && el !== rootEl && !el.inert
+		);
+		for (const el of behind) el.inert = true;
+		const overflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		closeButtonEl?.focus({ preventScroll: true });
+		return () => {
+			for (const el of behind) el.inert = false;
+			document.body.style.overflow = overflow;
+		};
+	});
 </script>
 
-<div data-testid="sidebar" class="sidebar">
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape') closeDrawer();
+	}}
+/>
+
+<div bind:this={rootEl} data-testid="sidebar" class="sidebar">
+	<!-- Backdrop for mobile overlay -->
+	{#if open}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="fixed inset-0 bg-black/50 z-[60] md:hidden" onclick={() => closeDrawer()}></div>
+	{/if}
+	<!-- No translate while visible: it would trap the footer's fixed dismissal layer inside the aside -->
 	<aside
-		class="flex w-64 shadow transition-all duration-300 fixed h-screen overflow-visible top-0 left-0 z-20 {classesSidebarOpen(
-			open
-		)}"
+		bind:this={asideEl}
+		id="app-sidebar"
+		inert={!open}
+		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70] md:z-20
+			transition-transform duration-300 md:transition-all md:duration-300
+			{open ? '' : 'max-md:-translate-x-full'} {classesSidebarOpen(open)}"
 	>
 		<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-surface-50-950 py-4 px-3">
+			<!-- The menu button is behind the drawer: without this one, only a keyboard or a tap outside closes it -->
+			<button
+				bind:this={closeButtonEl}
+				type="button"
+				class="md:hidden print:hidden self-end shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg"
+				aria-label={m.close()}
+				data-testid="sidebar-close-btn"
+				onclick={() => closeDrawer()}
+			>
+				<i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+			</button>
 			<SideBarHeader />
 			<SideBarNavigation {sideBarVisibleItems} />
 			<SideBarFooter on:getStarted={modalFirstLogin} />

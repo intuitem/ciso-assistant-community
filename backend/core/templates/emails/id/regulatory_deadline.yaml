@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} tenggat waktu pemberitahuan regulasi"
+body: |
+  Halo,
+
+  Tenggat waktu pemberitahuan regulasi berikut memerlukan perhatian Anda:
+
+  ${deadline_list}
+
+  Setelah pemberitahuan dikirim ke otoritas, catat tanggalnya pada insiden atau pelanggaran data: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

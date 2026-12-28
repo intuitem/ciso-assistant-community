@@ -1,0 +1,12 @@
+subject: "CISO Assistant：您在“${assessment_name}”上的任务已重新开放编辑"
+body: |
+  您好，
+
+  您在以下审计上的任务已被设置为暂停：
+
+  - 审计：${assessment_name}
+  ${reviewer_observation}
+
+  如需更多信息，请联系相关团队。
+
+  谢谢。

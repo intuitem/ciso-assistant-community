@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Auditi '${assessment_name}' ülesanne on esitatud"
+body: |
+  Tere!
+
+  Järgmise auditi ülesanne on esitatud ülevaatamiseks:
+
+  - Audit: ${assessment_name}
+  - Esitaja: ${actor_names}
+  - Hinnatud nõudeid: ${requirement_count}
+
+  Esitatud töö ülevaatamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

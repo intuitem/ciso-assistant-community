@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.db.models.query import QuerySet
 from django.utils.translation import gettext as _
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 import math
 import random
 from global_settings.models import GlobalSettings
@@ -1099,6 +1099,7 @@ def duplicate_ebios_rm_study(
     version=None,
     folder=None,
     before_copy=None,
+    can_view=None,
 ):
     """Deep-copy an EBIOS RM study into `folder` (the source's folder by default).
 
@@ -1111,6 +1112,7 @@ def duplicate_ebios_rm_study(
     Into another domain, shared objects follow the rule risk assessment
     duplication applies (see `resolve_related_object`): kept when the target
     domain can see them, else copied into it (`before_copy(model)` runs first).
+    The duplication is refused if one to copy fails `can_view(obj)`.
     Links that are not copied (compliance assessments, responsibility matrix)
     are dropped when the target domain cannot see them.
     """
@@ -1138,7 +1140,13 @@ def duplicate_ebios_rm_study(
                 target_parent_folders,
                 sub_folders,
                 before_copy=before_copy,
+                viewable=can_view is None or can_view(obj),
             )
+            if target_obj is None:
+                # refused, not dropped: entities and elementary actions are required
+                raise PermissionDenied(
+                    "This study uses objects you do not have permission to view"
+                )
             carried[key] = target_obj
             if created:
                 copied[key] = (obj, target_obj)

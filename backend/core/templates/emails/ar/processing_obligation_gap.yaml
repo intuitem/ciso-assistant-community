@@ -1,0 +1,11 @@
+subject: "CISO Assistant: عدد أنشطة المعالجة التي بها فجوات في سجلّ أنشطة المعالجة (GDPR): ${processing_count}"
+body: |
+  مرحبًا،
+
+  تحتوي أنشطة المعالجة التالية المُسنَدة إليك على فجوات في سجلّ أنشطة المعالجة:
+
+  ${gap_list}
+
+  [فتح CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

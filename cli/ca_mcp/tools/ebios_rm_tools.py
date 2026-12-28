@@ -965,8 +965,8 @@ async def create_ebios_rm_study(
     version: str = "1.0",
     status: str = "planned",
     reference_entity_id: str = None,
-    assets: list = None,
-    compliance_assessments: list = None,
+    assets: list[str] = None,
+    compliance_assessments: list[str] = None,
     quotation_method: str = None,
     objectives: str = None,
     constraints_hypotheses: str = None,
@@ -1071,7 +1071,7 @@ async def create_feared_event(
     gravity: int = -1,
     is_selected: bool = False,
     justification: str = "",
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Create a feared event in an EBIOS RM study
 
@@ -1135,7 +1135,7 @@ async def create_ro_to_couple(
     activity: int = 0,
     is_selected: bool = False,
     justification: str = "",
-    feared_events: list = None,
+    feared_events: list[str] = None,
     target_objective_category: str = None,
 ) -> str:
     """Create a Risk Origin / Target Objective (RoTo) couple
@@ -1333,7 +1333,7 @@ async def create_attack_path(
     ref_id: str = "",
     is_selected: bool = False,
     justification: str = "",
-    stakeholders: list = None,
+    stakeholders: list[str] = None,
 ) -> str:
     """Create an attack path in a strategic scenario (Workshop 3)
 
@@ -1415,9 +1415,9 @@ async def create_operational_scenario(
     likelihood: int = -1,
     is_selected: bool = False,
     justification: str = "",
-    threats: list = None,
+    threats: list[str] = None,
     likelihood_forced: int = None,
-    techniques: list = None,
+    techniques: list[str] = None,
 ) -> str:
     """Create an operational scenario from an attack path (Workshop 4)
 
@@ -1559,7 +1559,7 @@ async def create_operating_mode(
     description: str = "",
     ref_id: str = "",
     likelihood: int = -1,
-    elementary_actions: list = None,
+    elementary_actions: list[str] = None,
 ) -> str:
     """Create an operating mode in an operational scenario (Workshop 4)
 
@@ -1622,11 +1622,11 @@ async def create_kill_chain_step(
     elementary_action_id: str,
     is_highlighted: bool = False,
     logic_operator: str = None,
-    antecedents: list = None,
+    antecedents: list[str] = None,
     success_probability: int = None,
     success_probability_pct: float = None,
     technical_difficulty: int = None,
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Create a kill chain step linking an elementary action to an operating mode (Workshop 4)
 
@@ -1746,8 +1746,8 @@ async def update_ebios_rm_study(
     version: str = None,
     status: str = None,
     observation: str = None,
-    assets: list = None,
-    compliance_assessments: list = None,
+    assets: list[str] = None,
+    compliance_assessments: list[str] = None,
     folder: str = None,
     quotation_method: str = None,
     objectives: str = None,
@@ -1872,7 +1872,7 @@ async def update_feared_event(
     gravity: int = None,
     is_selected: bool = None,
     justification: str = None,
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Update a feared event
 
@@ -1941,7 +1941,7 @@ async def update_ro_to_couple(
     activity: int = None,
     is_selected: bool = None,
     justification: str = None,
-    feared_events: list = None,
+    feared_events: list[str] = None,
     target_objective_category: str = None,
 ) -> str:
     """Update a RoTo couple
@@ -2022,7 +2022,7 @@ async def update_stakeholder(
     residual_trust: int = None,
     is_selected: bool = None,
     justification: str = None,
-    applied_controls: list = None,
+    applied_controls: list[str] = None,
 ) -> str:
     """Update a stakeholder
 
@@ -2165,7 +2165,7 @@ async def update_attack_path(
     ref_id: str = None,
     is_selected: bool = None,
     justification: str = None,
-    stakeholders: list = None,
+    stakeholders: list[str] = None,
 ) -> str:
     """Update an attack path
 
@@ -2229,9 +2229,9 @@ async def update_operational_scenario(
     likelihood: int = None,
     is_selected: bool = None,
     justification: str = None,
-    threats: list = None,
+    threats: list[str] = None,
     likelihood_forced: int = None,
-    techniques: list = None,
+    techniques: list[str] = None,
 ) -> str:
     """Update an operational scenario
 
@@ -2306,7 +2306,7 @@ async def update_operating_mode(
     description: str = None,
     ref_id: str = None,
     likelihood: int = None,
-    elementary_actions: list = None,
+    elementary_actions: list[str] = None,
 ) -> str:
     """Update an operating mode (Workshop 4)
 
@@ -2374,11 +2374,11 @@ async def update_kill_chain_step(
     kill_chain_id: str,
     is_highlighted: bool = None,
     logic_operator: str = None,
-    antecedents: list = None,
+    antecedents: list[str] = None,
     success_probability: int = None,
     success_probability_pct: float = None,
     technical_difficulty: int = None,
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Update a kill chain step (Workshop 4)
 

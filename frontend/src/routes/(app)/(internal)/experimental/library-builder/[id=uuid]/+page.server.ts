@@ -12,14 +12,25 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 
 	// Import sources: every stored library (clone works from builtin too),
 	// plus other drafts (a draft is a library document you can borrow from
-	// without publishing it first).
-	const [storedLibraries, drafts] = await Promise.all([
-		fetchAllPages(fetch, `${BASE_API_URL}/stored-libraries/?ordering=name`).catch(() => []),
-		fetchAllPages<{ id: string }>(fetch, `${BASE_API_URL}/library-drafts/?ordering=name`).catch(
-			() => [] as { id: string }[]
+	// without publishing it first). Streamed: only the import picker needs them.
+	const storedLibraries = fetchAllPages<{
+		id: string;
+		name: string;
+		version: number;
+		builtin: boolean;
+	}>(fetch, `${BASE_API_URL}/stored-libraries/?ordering=name`)
+		.then((libraries) =>
+			libraries.map(({ id, name, version, builtin }) => ({ id, name, version, builtin }))
 		)
-	]);
-	const otherDrafts = (drafts ?? []).filter((d: { id: string }) => d.id !== params.id);
+		.catch(() => []);
+	const otherDrafts = fetchAllPages<{ id: string; name: string }>(
+		fetch,
+		`${BASE_API_URL}/library-drafts/?ordering=name`
+	)
+		.then((drafts) =>
+			drafts.filter((d) => d.id !== params.id).map(({ id, name }) => ({ id, name }))
+		)
+		.catch(() => []);
 
 	return { draft, storedLibraries, otherDrafts };
 };

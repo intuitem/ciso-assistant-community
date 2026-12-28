@@ -211,7 +211,7 @@
 				<input type="hidden" name={field} value={currentValue} />
 			{/if}
 			<div
-				class="p-3 border border-surface-300-700 rounded-md min-h-[120px] overflow-auto max-h-[75dvh] bg-surface-50-950"
+				class="compact:min-w-0! p-3 border border-surface-300-700 rounded-md min-h-[120px] overflow-auto max-h-[75dvh] bg-surface-50-950"
 				ondblclick={() => !disabled && (showPreview = false)}
 				role="button"
 				tabindex="0"

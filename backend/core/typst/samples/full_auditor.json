@@ -209,7 +209,8 @@
    "completion_bar.png",
    "compliance_donut.png",
    "compliance_radar.png"
-  ]
+  ],
+  "logo": ""
  },
  "images": [
   "chart_controls.png",

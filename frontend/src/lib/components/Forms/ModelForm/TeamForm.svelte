@@ -63,3 +63,15 @@
 	bind:cachedValue={formDataCache['members']}
 	label={m.members()}
 />
+<AutocompleteSelect
+	{form}
+	multiple
+	optionsEndpoint="user-groups"
+	lazy
+	field="user_groups"
+	pathField="path"
+	cacheLock={cacheLocks['user_groups']}
+	bind:cachedValue={formDataCache['user_groups']}
+	label={m.userGroups()}
+	helpText={m.teamUserGroupsHelpText()}
+/>

@@ -248,7 +248,7 @@
 	}
 </script>
 
-<div class="flex justify-between items-center w-full h-full">
+<div class="flex flex-wrap justify-between items-center gap-2 w-full h-full">
 	<div class="flex items-center gap-3">
 		<span class="text-sm font-medium text-surface-700-300">
 			{m.itemsSelected({ count: selectedIds.size })}
@@ -261,7 +261,7 @@
 			{m.clearSelection()}
 		</button>
 	</div>
-	<div class="flex gap-2 items-center">
+	<div class="flex flex-wrap gap-2 items-center">
 		{#each actions as action, index}
 			{#if action.type === 'group' && action.children}
 				<div class="relative">

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: التحقق '${validation_ref_id}': ${new_status}"
+body: |
+  مرحبًا،
+
+  تم تحديث طلب التحقق '${validation_ref_id}':
+
+  - الحالة الجديدة: ${new_status}
+  - حدّثه: ${actor_name}
+  - النطاق: ${folder_name}
+  - ملاحظات: ${event_notes}
+
+  عرض طلب التحقق: [عرض مسار التحقق](${validation_url})
+
+  شكرًا لك.

@@ -5,7 +5,7 @@ name: Audit completed — closure summary
 description: When an audit reaches Done, send its final score and requirement breakdown to the people
   who need to file it.
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-08-28
 provider: intuitem
 packager: intuitem
@@ -16,6 +16,10 @@ translations:
       Sendet die abschließende Punktzahl und die Aufschlüsselung der Anforderungen an die für die Ablage zuständigen Personen, sobald ein Audit den Status „Erledigt“ erreicht.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Lezárult audit – záró összefoglaló
+    description: |-
+      Amikor egy audit Kész állapotba kerül, elküldi a végső pontszámát és a követelmények bontását azoknak, akiknek ezt iktatniuk kell.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-compliance-audit-closed:workflow:audit-closed

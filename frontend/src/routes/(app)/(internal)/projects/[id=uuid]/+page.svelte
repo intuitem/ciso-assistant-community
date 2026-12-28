@@ -3,6 +3,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
+	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -12,6 +13,8 @@
 	import Select from '#lib/components/Forms/Select.svelte';
 	import SliderInput from '#lib/components/Forms/SliderInput.svelte';
 	import ProjectCustomFieldsPanel from '#lib/components/Forms/ProjectCustomFieldsPanel.svelte';
+	import TierBadge from '#lib/components/ModelTable/field/TierBadge.svelte';
+	import TerminologyBadge from '#lib/components/TerminologyBadge.svelte';
 	import { setContext } from 'svelte';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
@@ -20,9 +23,10 @@
 
 	interface Props {
 		data: PageData;
+		form?: { error?: string } | null;
 	}
 
-	let { data }: Props = $props();
+	let { data, form }: Props = $props();
 
 	let project = $derived(data.data);
 	let priorityOptions = $derived(data.priorityOptions);
@@ -42,6 +46,7 @@
 		filtering_labels: z.array(z.string().uuid()).default([]),
 		owner: z.string().uuid().nullable().optional(),
 		sponsor: z.string().uuid().nullable().optional(),
+		main_asset: z.string().uuid().nullable().optional(),
 		currency: z.string().nullable().optional()
 	});
 
@@ -59,6 +64,7 @@
 			filtering_labels: linkedIds.filtering_labels ?? [],
 			owner: linkedIds.owner ?? null,
 			sponsor: linkedIds.sponsor ?? null,
+			main_asset: linkedIds.main_asset ?? null,
 			currency: p.currency ?? ''
 		};
 	}
@@ -82,7 +88,8 @@
 
 	let activeTab = $state('overview');
 	// Opening a section resets workspaceForm — only one section can edit at a time.
-	type EditSection = 'basics' | 'overview' | 'charter' | 'schedule' | 'scope' | 'linked' | 'people';
+	type EditSection =
+		'basics' | 'overview' | 'charter' | 'schedule' | 'scope' | 'linked' | 'people' | 'security';
 	let editingSection: EditSection | null = $state(null);
 	let savingSection: string | null = $state(null);
 	let errorMessage = $state('');
@@ -118,23 +125,6 @@
 	};
 	let isPortfolio = $derived(project.kind === 'portfolio');
 
-	const statusColorMap: Record<string, string> = {
-		draft: 'bg-gray-100 text-gray-600',
-		initiated: 'bg-blue-50 text-blue-700',
-		planning: 'bg-indigo-100 text-indigo-700',
-		in_progress: 'bg-blue-100 text-blue-700',
-		on_hold: 'bg-amber-100 text-amber-700',
-		closing: 'bg-purple-100 text-purple-700',
-		closed: 'bg-green-100 text-green-700',
-		cancelled: 'bg-red-100 text-red-600'
-	};
-
-	const healthColorMap: Record<string, string> = {
-		green: 'bg-green-100 text-green-700',
-		amber: 'bg-amber-100 text-amber-700',
-		red: 'bg-red-100 text-red-600'
-	};
-
 	async function patchProject(payload: Record<string, unknown>, section: string) {
 		savingSection = section;
 		errorMessage = '';
@@ -148,7 +138,7 @@
 				const err = await res.json().catch(() => ({}));
 				const pick = err?.detail ?? err?.non_field_errors ?? Object.values(err ?? {})[0];
 				const text = Array.isArray(pick) ? pick[0] : pick;
-				errorMessage = String(text || `HTTP ${res.status}`);
+				errorMessage = safeTranslate(String(text || `HTTP ${res.status}`));
 				return false;
 			}
 			await refreshAll();
@@ -296,6 +286,25 @@
 		if ((await patchProject(payload, 'people')) === true) editingSection = null;
 	}
 
+	const securityJourney = $derived(data.securityJourney);
+	const STEP_ICONS: Record<string, string> = {
+		done: 'fa-circle-check text-green-600',
+		in_progress: 'fa-circle-half-stroke text-amber-500',
+		skipped: 'fa-forward text-surface-400',
+		not_applicable: 'fa-ban text-surface-400',
+		not_started: 'fa-circle text-surface-300'
+	};
+
+	function startSecurityEdit() {
+		resetWorkspaceFields();
+		editingSection = 'security';
+	}
+
+	async function saveSecurity() {
+		const payload = { main_asset: $workspaceFormData.main_asset };
+		if ((await patchProject(payload, 'security')) === true) editingSection = null;
+	}
+
 	let basicsTextDraft: {
 		name: string;
 		ref_id: string;
@@ -327,6 +336,10 @@
 	let latestSnapshot = $derived(
 		snapshots.length > 0 ? snapshots[snapshots.length - 1].metrics : null
 	);
+	let healthStripeColor = $derived.by(() => {
+		const color = data.healthColors?.get(latestSnapshot?.health) ?? '';
+		return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '';
+	});
 	let snapshot7dAgo = $derived(
 		snapshots.length >= 8 ? snapshots[snapshots.length - 8].metrics : null
 	);
@@ -689,12 +702,11 @@
 					{m.status()}
 				</div>
 				{#if project.status}
-					<span
-						class="badge text-sm font-semibold px-3 py-1 rounded-full self-start {statusColorMap[
-							project.status?.name
-						] ?? 'bg-surface-100-900 text-surface-600-400'}"
-						>{safeTranslate(project.status.name)}</span
-					>
+					<TerminologyBadge
+						name={project.status.name}
+						hexcolor={project.status.hexcolor}
+						class="text-sm font-semibold px-3 py-1 rounded-full self-start"
+					/>
 				{:else}
 					<span class="text-surface-500 text-sm italic">—</span>
 				{/if}
@@ -705,12 +717,11 @@
 					{m.projectHealth()}
 				</div>
 				{#if project.health}
-					<span
-						class="badge text-sm font-semibold px-3 py-1 rounded-full self-start {healthColorMap[
-							project.health?.name
-						] ?? 'bg-surface-100-900 text-surface-600-400'}"
-						>{safeTranslate(project.health.name)}</span
-					>
+					<TerminologyBadge
+						name={project.health.name}
+						hexcolor={project.health.hexcolor}
+						class="text-sm font-semibold px-3 py-1 rounded-full self-start"
+					/>
 				{:else}
 					<span class="text-surface-500 text-sm italic">—</span>
 				{/if}
@@ -841,6 +852,13 @@
 				class="px-4 py-3 text-sm font-medium text-surface-600-400 hover:text-surface-700-300 border-b-2 border-transparent transition-colors aria-[selected=true]:!text-primary-700 aria-[selected=true]:!border-primary-500"
 			>
 				<i class="fa-solid fa-users mr-2"></i>{m.people()}
+			</Tabs.Trigger>
+			<Tabs.Trigger
+				value="security"
+				class="px-4 py-3 text-sm font-medium text-surface-600-400 hover:text-surface-700-300 border-b-2 border-transparent transition-colors aria-[selected=true]:!text-primary-700 aria-[selected=true]:!border-primary-500"
+				data-testid="project-security-tab"
+			>
+				<i class="fa-solid fa-shield-halved mr-2"></i>{m.security()}
 			</Tabs.Trigger>
 			<Tabs.Trigger
 				value="analytics"
@@ -1616,6 +1634,162 @@
 				</div>
 			</div>
 		</Tabs.Content>
+		<Tabs.Content value="security" class="p-6">
+			<div class="flex justify-end mb-4">
+				{#if editingSection !== 'security'}
+					<button class="btn preset-tonal-primary btn-sm" onclick={startSecurityEdit}>
+						<i class="fa-solid fa-pen mr-2"></i>{m.edit()}
+					</button>
+				{:else}
+					<div class="flex gap-2">
+						<button
+							class="btn preset-tonal-surface btn-sm"
+							onclick={() => (editingSection = null)}
+							disabled={savingSection === 'security'}>{m.cancel()}</button
+						>
+						<button
+							class="btn preset-filled-primary-500 btn-sm"
+							onclick={saveSecurity}
+							disabled={savingSection === 'security'}
+						>
+							{#if savingSection === 'security'}<i class="fa-solid fa-spinner fa-spin mr-2"
+								></i>{/if}{m.save()}
+						</button>
+					</div>
+				{/if}
+			</div>
+
+			{#if errorMessage && editingSection === 'security'}
+				<div class="card preset-tonal-error p-3 mb-4 text-sm">{errorMessage}</div>
+			{/if}
+			{#if form?.error}
+				<div class="card preset-tonal-error p-3 mb-4 text-sm" role="alert">
+					{safeTranslate(form.error)}
+				</div>
+			{/if}
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+				<div>
+					{#if editingSection === 'security'}
+						<AutocompleteSelect
+							form={workspaceForm}
+							optionsEndpoint="assets"
+							lazy
+							optionsLabelField="auto"
+							optionsExtraFields={[['folder', 'str']]}
+							field="main_asset"
+							nullable={true}
+							label={m.mainAsset()}
+							helpText={m.mainAssetHelpText()}
+						/>
+					{:else}
+						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1">
+							{m.mainAsset()}
+						</div>
+						<p class="text-xs text-surface-600-400 mb-2">{m.mainAssetHelpText()}</p>
+						{#if project.main_asset?.id}
+							<Anchor href="/assets/{project.main_asset.id}" class="anchor text-sm"
+								>{project.main_asset.str}</Anchor
+							>
+						{:else}
+							<span class="text-sm text-surface-900-100">--</span>
+						{/if}
+					{/if}
+				</div>
+				<div data-testid="project-security-tier">
+					<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1">
+						{m.securityTier()}
+					</div>
+					<TierBadge cell={project.main_asset?.security_tier} />
+				</div>
+			</div>
+
+			{#if data.openQualification}
+				<div class="card preset-tonal-primary p-4 mb-6 flex flex-wrap items-center gap-3 text-sm">
+					<span>{m.qualificationUnderWay()}</span>
+					<Anchor
+						href="/quick-form-responses/{data.openQualification.open_response}"
+						label={data.openQualification.name}
+						class="btn btn-sm preset-filled-primary-500"
+						data-testid="project-security-open-response">{m.open()}</Anchor
+					>
+				</div>
+			{:else if data.securityForms.length}
+				<div class="space-y-2 mb-6">
+					{#each data.securityForms as securityForm (securityForm.id)}
+						<form
+							method="POST"
+							action="?/qualify"
+							use:enhance
+							class="flex flex-wrap items-center gap-2"
+						>
+							<input type="hidden" name="quick_form" value={securityForm.id} />
+							{#if data.securityForms.length > 1}
+								<span class="text-sm">{securityForm.name}</span>
+							{/if}
+							{#if project.main_asset?.security_tier && !securityJourney}
+								<button
+									name="start_journey"
+									value="true"
+									class="btn btn-sm preset-filled-primary-500"
+									data-testid="project-security-start"
+								>
+									<i class="fa-solid fa-play mr-2"></i>{m.startSecurityPath()}
+								</button>
+							{/if}
+							<button
+								class="btn btn-sm {project.main_asset?.security_tier
+									? 'preset-tonal-primary'
+									: 'preset-filled-primary-500'}"
+								data-testid="project-security-qualify"
+							>
+								<i class="fa-solid fa-clipboard-check mr-2"></i>{project.main_asset?.security_tier
+									? m.qualifyAgain()
+									: m.qualify()}
+							</button>
+						</form>
+					{/each}
+				</div>
+			{:else if !securityJourney}
+				<p class="text-sm text-surface-600-400">{m.noSecurityForm()}</p>
+			{/if}
+
+			{#if securityJourney}
+				<div data-testid="project-security-path">
+					<div class="flex items-center gap-3 mb-2">
+						<h3 class="text-sm font-semibold">{m.securityPath()}</h3>
+						{#if project.security_path}
+							<span class="text-sm tabular-nums text-surface-600-400"
+								>{project.security_path.done}/{project.security_path.total}</span
+							>
+						{/if}
+						<Anchor
+							href="/journeys/{securityJourney.id}"
+							label={securityJourney.name}
+							class="anchor text-sm">{m.open()}</Anchor
+						>
+					</div>
+					<ol class="border border-surface-200-800 rounded-lg divide-y divide-surface-200-800">
+						{#each securityJourney.steps ?? [] as step, i (step.id)}
+							{#if step.phase && step.phase !== securityJourney.steps[i - 1]?.phase}
+								<li class="px-4 py-2 text-xs font-semibold bg-surface-100-900">{step.phase}</li>
+							{/if}
+							<li
+								class="flex items-center gap-3 px-4 py-2 text-sm {step.status === 'not_applicable'
+									? 'text-surface-500'
+									: ''}"
+							>
+								<i class="fa-solid {STEP_ICONS[step.status] ?? STEP_ICONS.not_started}"></i>
+								<span>{step.title}</span>
+								<span class="ml-auto text-xs text-surface-600-400"
+									>{safeTranslate(step.status)}</span
+								>
+							</li>
+						{/each}
+					</ol>
+				</div>
+			{/if}
+		</Tabs.Content>
 		<Tabs.Content value="analytics" class="p-6">
 			{#if snapshots.length === 0}
 				<div class="text-center py-12 text-surface-500">
@@ -1665,13 +1839,11 @@
 							{m.status()}
 						</div>
 						{#if latestSnapshot?.status}
-							<span
-								class="badge text-sm font-semibold px-3 py-1 rounded-full {statusColorMap[
-									latestSnapshot.status
-								] ?? 'bg-surface-100-900 text-surface-600-400'}"
-							>
-								{safeTranslate(latestSnapshot.status)}
-							</span>
+							<TerminologyBadge
+								name={latestSnapshot.status}
+								hexcolor={data.statusColors?.get(latestSnapshot.status)}
+								class="text-sm font-semibold px-3 py-1 rounded-full"
+							/>
 						{:else}
 							<span class="text-surface-500 italic text-sm">—</span>
 						{/if}
@@ -1680,13 +1852,8 @@
 						class="relative rounded-lg bg-surface-50-950 border border-surface-200-800 p-4 overflow-hidden shadow-sm"
 					>
 						<div
-							class="absolute top-0 inset-x-0 h-1 {latestSnapshot?.health === 'green'
-								? 'bg-green-500'
-								: latestSnapshot?.health === 'amber'
-									? 'bg-amber-500'
-									: latestSnapshot?.health === 'red'
-										? 'bg-red-500'
-										: 'bg-surface-300-700'}"
+							class="absolute top-0 inset-x-0 h-1 bg-surface-300-700"
+							style={healthStripeColor ? `background-color: ${healthStripeColor}` : undefined}
 						></div>
 						<div
 							class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-2"
@@ -1694,13 +1861,11 @@
 							{m.projectHealth()}
 						</div>
 						{#if latestSnapshot?.health}
-							<span
-								class="badge text-sm font-semibold px-3 py-1 rounded-full {healthColorMap[
-									latestSnapshot.health
-								] ?? 'bg-surface-100-900 text-surface-600-400'}"
-							>
-								{safeTranslate(latestSnapshot.health)}
-							</span>
+							<TerminologyBadge
+								name={latestSnapshot.health}
+								hexcolor={data.healthColors?.get(latestSnapshot.health)}
+								class="text-sm font-semibold px-3 py-1 rounded-full"
+							/>
 						{:else}
 							<span class="text-surface-500 italic text-sm">—</span>
 						{/if}

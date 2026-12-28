@@ -1215,6 +1215,7 @@ def _dispatch_search_library(
         find_mappings,
         find_controls_for_threat,
         format_graph_result,
+        mapping_coverage,
     )
 
     action = arguments.get("action", "")
@@ -1261,6 +1262,15 @@ def _dispatch_search_library(
             framework = detected[0]
             framework_b = detected[1]
 
+    # The share of requirements mapped between two frameworks, drawn by the UI
+    # (widgets.py). A loose name ("ISO 27001") is settled by the mapping sets,
+    # and the text is then about that same pair.
+    coverage = None
+    if action in ("compare_frameworks", "find_mappings") and framework_b:
+        coverage = mapping_coverage(framework or query, framework_b)
+        if coverage:
+            framework, framework_b = (side["urn"] for side in coverage["frameworks"])
+
     if action == "find_frameworks":
         data = find_frameworks(query=query, provider=provider, locale=locale)
     elif action == "get_framework_detail":
@@ -1289,7 +1299,15 @@ def _dispatch_search_library(
     else:
         return {"type": "search_library", "text": f"Unknown action: {action}"}
 
-    return {"type": "search_library", "text": format_graph_result(data)}
+    result = {"type": "search_library", "text": format_graph_result(data)}
+    if coverage:
+        # drawn by the UI, kept out of the text: a small model swaps the two
+        # directions when it retypes them
+        result["coverage"] = coverage
+        # what was asked: a comparison is answered by the card, a mapping
+        # lookup by its data with the card beside it
+        result["action"] = action
+    return result
 
 
 def _ref_like(text: str) -> list[str]:

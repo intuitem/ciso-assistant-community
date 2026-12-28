@@ -4,7 +4,7 @@ ref_id: workflow-risk-findings-overdue
 name: Overdue findings — daily digest
 description: Emails the count of overdue, unclosed findings once a day.
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-08-28
 provider: intuitem
 packager: intuitem
@@ -15,6 +15,10 @@ translations:
       Versendet täglich eine E-Mail mit der Anzahl der Feststellungen, deren Fälligkeit überschritten ist und die noch nicht geschlossen sind.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Lejárt határidejű megállapítások – napi összefoglaló
+    description: |-
+      Naponta egyszer e-mailben elküldi a lejárt határidejű, le nem zárt megállapítások számát.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-risk-findings-overdue:workflow:findings-overdue

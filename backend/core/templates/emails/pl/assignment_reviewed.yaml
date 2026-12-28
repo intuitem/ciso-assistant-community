@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Twoje przypisanie do '${assessment_name}': ${decision}"
+body: |
+  Dzień dobry,
+
+  Twoje przypisanie do następującego audytu zostało sprawdzone:
+
+  - Audyt: ${assessment_name}
+  - Decyzja: ${decision}
+  ${reviewer_observation}
+
+  Zaloguj się do portalu CISO Assistant, aby poznać szczegóły: [Przejdź do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Dziękujemy.

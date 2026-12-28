@@ -30,6 +30,15 @@ def granted_actions(access) -> set[str]:
     return {READ}
 
 
+def allows(action: str) -> bool:
+    """Whether the current call may perform `action`. Only connections with an
+    access token (remote OAuth) are restricted; a local one may do anything."""
+    from mcp.server.auth.middleware.auth_context import get_access_token
+
+    access = get_access_token()
+    return access is None or action in granted_actions(access)
+
+
 def profile_name(access) -> str | None:
     return (access.claims or {}).get("profile") if access else None
 

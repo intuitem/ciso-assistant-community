@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Hurtigskjemaet «${response_name}» er klart for dine innspill"
+body: |
+  Hei,
+
+  Du er valgt som respondent på følgende hurtigskjema:
+
+  - Svar: ${response_name}
+  - Skjema: ${quick_form_name}
+  - Frist: ${due_date}
+
+  Logg inn på CISO Assistant for å fylle det ut: [Åpne skjemaet](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Takk.

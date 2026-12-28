@@ -73,7 +73,6 @@ export class SolutionHandler extends BaseResourceHandler {
   }
 
   private async list(): Promise<IDataObject> {
-    const folderIdFilter = this.getParameter<string>("folderIdFilter", "");
-    return this.listResources(folderIdFilter);
+    return this.listResources();
   }
 }

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Pridaný ako recenzent: ${object_type} '${object_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste pridaný ako recenzent nasledujúcej položky:
+
+  - Typ: ${object_type}
+  - Názov: ${object_name}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a posúďte ju: [Posúdiť túto položku](${object_url})
+
+  Ďakujeme.

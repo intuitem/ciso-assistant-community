@@ -250,3 +250,12 @@ def general_setting_is_enabled(key: str) -> bool:
     if gs is None or not isinstance(gs.value, dict):
         return False
     return bool(gs.value.get(key, False))
+
+
+def default_can_use_pat() -> bool:
+    """Initial value of `can_use_pat` on the user creation form. On when the
+    settings row or the key is missing, as before the setting existed."""
+    gs = GlobalSettings.objects.filter(name="general").only("value").first()
+    if gs is None or not isinstance(gs.value, dict):
+        return True
+    return bool(gs.value.get("default_can_use_pat", True))
