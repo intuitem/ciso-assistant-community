@@ -9226,6 +9226,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"advancedLookup": "Recherche avancée",
+	"advancedLookupSelection": "Sélection",
+	"advancedLookupEmptySelection": "Aucun élément sélectionné pour l'instant.",
 	"trackAcrossDomains": "Suivre dans tous les domaines",
 	"collectionDeployed": "Déployée",
 	"collectionOfDomains": [

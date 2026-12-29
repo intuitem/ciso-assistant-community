@@ -1,4 +1,5 @@
 import { writable, derived } from 'svelte/store';
+import type { ColumnWidthState } from './column-resize';
 import { browser } from '$app/env';
 import { persisted, type Persisted } from 'svelte-persisted-store';
 import type { Driver } from 'driver.js';
@@ -118,6 +119,12 @@ export const tableSortStates: Persisted<
 /** Persisted visible columns per URLModel, in display order (e.g. "applied-controls" -> ["ref_id", "name"]). Absent = defaults. */
 export const tableColumnStates: Persisted<Record<string, string[]>> = persisted(
 	'tableColumnStates',
+	{}
+);
+
+/** Persisted column widths per table, once its columns were resized by hand. Absent = automatic layout. */
+export const tableColumnWidths: Persisted<Record<string, ColumnWidthState>> = persisted(
+	'tableColumnWidths',
 	{}
 );
 
