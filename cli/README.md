@@ -166,7 +166,9 @@ uv run clica.py upload-attachment \
 **Parameters:**
 
 - `--file`: Path to the file to upload
-- `--name`: Name of the existing evidence record to attach the file to
+- `--name`: Name or UUID of the existing evidence record to attach the file to. If several evidences share the name, the command refuses it and you need to pass the UUID
+
+The command exits with code 1 if the file was not attached or the upload could not be confirmed.
 
 ### Backup and Restore Commands
 
@@ -289,6 +291,7 @@ uv run clica.py export-domain --folder "My Domain" --output ./my-domain.zip
 
 - `--folder`: Domain name or UUID to export (required)
 - `--output`: Output zip path (default: `./<folder>-domain-export.zip`)
+- `--include-assignments`: Also export who objects are assigned to (users by email address, teams by name), their commitments and the audit assignments, so an import can restore them (default: off, the archive holds the objects only). Third-party contacts (name, email address, phone number) are exported either way
 
 **Notes:**
 

@@ -2617,6 +2617,9 @@
 	],
 	"domainTreeMatchCount": "{count} af {total} domæner matcher",
 	"domainDetailIncludeSubdomains": "Medtag underdomæner",
+	"advancedLookup": "Avanceret opslag",
+	"advancedLookupSelection": "Markering",
+	"advancedLookupEmptySelection": "Intet markeret endnu.",
 	"accepted": "Accepteret",
 	"change_requested": "Ændring anmodet",
 	"validated": "Valideret"

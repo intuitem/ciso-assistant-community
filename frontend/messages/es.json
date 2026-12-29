@@ -5148,5 +5148,8 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Incluir subdominios",
+	"advancedLookup": "Búsqueda avanzada",
+	"advancedLookupSelection": "Selección",
+	"advancedLookupEmptySelection": "Aún no hay nada seleccionado.",
 	"validated": "Validado"
 }

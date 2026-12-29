@@ -6323,5 +6323,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
+	"domainDetailIncludeSubdomains": "Subdomeinen opnemen",
+	"advancedLookup": "Geavanceerd zoeken",
+	"advancedLookupSelection": "Selectie",
+	"advancedLookupEmptySelection": "Nog niets geselecteerd."
 }

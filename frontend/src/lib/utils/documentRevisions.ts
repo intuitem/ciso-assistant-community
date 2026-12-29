@@ -8,16 +8,19 @@ export const ACTIVE_REVISION_STATUSES: RevisionStatus[] = [
 	'validated'
 ];
 
-export const APPROVED_REVISION_STATUSES: RevisionStatus[] = [
-	'validated',
-	'published',
-	'deprecated'
-];
-
 interface RevisionLike {
 	id: string;
 	status: RevisionStatus;
 	version_number: number;
+}
+
+export function isApprovedRevision(revision: {
+	status: RevisionStatus;
+	published_at?: string | null;
+}): boolean {
+	// Publishing a newer revision also deprecates unapproved ones.
+	if (revision.status === 'deprecated') return Boolean(revision.published_at);
+	return revision.status === 'validated' || revision.status === 'published';
 }
 
 /**
