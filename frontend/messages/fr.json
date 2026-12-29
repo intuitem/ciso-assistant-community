@@ -2766,6 +2766,9 @@
 	"successfullyImportedFolder": "Domaine importé avec succès",
 	"importedFolderWithUnresolvedActors": "Domaine importé, mais ces personnes assignées n'ont pas pu être associées sur cette instance et ont été retirées : {actors}",
 	"importedFolderWithHiddenActors": "{count} personnes assignées ont été retirées du fichier d'export : le compte qui a exporté le domaine ne pouvait pas les voir.",
+	"domainExportTitle": "Exporter le domaine",
+	"domainExportIncludeAssignments": "Inclure les assignations et les engagements",
+	"domainExportIncludeAssignmentsHelp": "Ajoute les personnes assignées à chaque objet (utilisateurs par adresse e-mail, équipes par nom, tiers), l'historique des engagements et les assignations d'exigences, pour qu'un import puisse les restaurer. À utiliser pour déplacer un domaine vers une autre instance. Sans cela, le fichier ne contient que les objets. Les contacts des tiers (nom, adresse e-mail, téléphone) sont exportés dans tous les cas.",
 	"reopenedOnImport": "Rouvert à l'import : le responsable n'a pas été trouvé.",
 	"documentationScoreResult": "Score de documentation : ",
 	"implementationScoreResult": "Score d'implémentation : ",
@@ -9223,6 +9226,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"advancedLookup": "Recherche avancée",
+	"advancedLookupSelection": "Sélection",
+	"advancedLookupEmptySelection": "Aucun élément sélectionné pour l'instant.",
 	"trackAcrossDomains": "Suivre dans tous les domaines",
 	"collectionDeployed": "Déployée",
 	"collectionOfDomains": [

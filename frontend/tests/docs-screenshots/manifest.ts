@@ -152,6 +152,26 @@ async function openSelection(page: Page) {
 	await pickScenarios(page, 'current_level', '4 - high');
 }
 
+/** Leave no focus ring and no hovered row behind the last click of a shot. */
+async function settlePointer(page: Page) {
+	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	await page.mouse.move(0, 0);
+}
+
+/**
+ * The Add incident form with its Assets field in view: a multi-select over a
+ * list long enough to offer the advanced lookup. Returns the lookup button.
+ */
+async function openIncidentAssets(page: Page) {
+	await page.getByRole('button', { name: 'Add incident' }).click();
+	const form = page.getByRole('dialog').last();
+	await form.getByText('More', { exact: true }).click();
+	const lookup = page.getByTestId('form-input-assets-advanced-lookup');
+	await lookup.waitFor();
+	await lookup.scrollIntoViewIfNeeded();
+	return lookup;
+}
+
 export const shots: Shot[] = [
 	{
 		slug: 'analytics-overview',
@@ -567,5 +587,50 @@ export const shots: Shot[] = [
 			{ at: page.locator('input[name="openai_api_key"]'), label: '7', badgeRight: true },
 			{ at: page.getByRole('button', { name: 'Save', exact: true }), label: '8' }
 		]
+	},
+	// ---- advanced lookup: the large picker behind a long select field ----
+	{
+		slug: 'advanced-lookup-button',
+		url: '/incidents',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await openIncidentAssets(page);
+		},
+		annotate: (page) => [
+			{ at: page.getByTestId('form-input-assets-advanced-lookup'), label: '1', badgeRight: true }
+		],
+		// The outer dialog: the inner one re-renders as the form settles.
+		clip: (page) => page.getByRole('dialog').first()
+	},
+	{
+		slug: 'advanced-lookup-multi',
+		url: '/incidents',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await (await openIncidentAssets(page)).click();
+			const lookup = page.getByTestId('advanced-lookup');
+			await lookup.locator('tbody tr').first().waitFor();
+			for (const row of [0, 2, 3]) {
+				await lookup.locator('tbody input[type="checkbox"]').nth(row).check();
+			}
+			await settlePointer(page);
+		},
+		// No callouts here: the lookup sits in the browser's top layer, above any overlay.
+		clip: (page) => page.getByTestId('advanced-lookup')
+	},
+	{
+		slug: 'advanced-lookup-single',
+		url: '/applied-controls',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await page.getByRole('button', { name: 'Add applied control' }).click();
+			await page.getByTestId('form-input-reference-control-advanced-lookup').click();
+			const lookup = page.getByTestId('advanced-lookup');
+			await lookup.locator('tbody tr').first().waitFor();
+			await lookup.locator('tbody input[type="radio"]').nth(4).check();
+			await page.getByTestId('advanced-lookup-pick').waitFor();
+			await settlePointer(page);
+		},
+		clip: (page) => page.getByTestId('advanced-lookup')
 	}
 ];

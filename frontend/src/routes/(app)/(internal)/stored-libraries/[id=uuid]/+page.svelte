@@ -252,6 +252,7 @@
 		>
 			<ModelTable
 				source={riskMatricesTable}
+				columnStateKey="library|risk-matrices"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -273,6 +274,7 @@
 		>
 			<ModelTable
 				source={referenceControlsTable}
+				columnStateKey="library|reference-controls"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -291,6 +293,7 @@
 		>
 			<ModelTable
 				source={threatsTable}
+				columnStateKey="library|threats"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -309,6 +312,7 @@
 		>
 			<ModelTable
 				source={metricDefinitionsTable}
+				columnStateKey="library|metric-definitions"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}

@@ -2352,5 +2352,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں"
+	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں",
+	"advancedLookup": "اعلیٰ تلاش",
+	"advancedLookupSelection": "انتخاب",
+	"advancedLookupEmptySelection": "ابھی تک کچھ منتخب نہیں کیا گیا۔"
 }

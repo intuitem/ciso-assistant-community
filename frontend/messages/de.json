@@ -8591,6 +8591,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen",
+	"advancedLookup": "Erweiterte Suche",
+	"advancedLookupSelection": "Auswahl",
+	"advancedLookupEmptySelection": "Noch nichts ausgewählt.",
 	"userIsThirdPartyNotice": "Dies ist ein Konto einer Drittpartei: Es sieht eine eingeschränkte Oberfläche und kann keine persönlichen Zugriffstoken verwenden.",
 	"thirdPartyUserGroupsHelpText": "Eine Drittpartei erhält Zugang über die Befragtengruppe des jeweiligen Arbeitsbereichs, in dem sie antwortet. Nur diese Gruppen können hinzugefügt werden.",
 	"thirdPartyUserGroupsLimitedToRespondent": "Eine Drittpartei kann nur zu Befragtengruppen von Drittparteien hinzugefügt werden.",

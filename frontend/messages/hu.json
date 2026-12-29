@@ -9118,6 +9118,9 @@
 	],
 	"domainTreeMatchCount": "{total} tartományból {count} egyezik",
 	"domainDetailIncludeSubdomains": "Altartományokkal együtt",
+	"advancedLookup": "Speciális keresés",
+	"advancedLookupSelection": "Kijelölés",
+	"advancedLookupEmptySelection": "Még nincs kijelölve semmi.",
 	"trackAcrossDomains": "Nyomon követés tartományonként",
 	"collectionDeployed": "Használatban",
 	"collectionOfDomains": [
