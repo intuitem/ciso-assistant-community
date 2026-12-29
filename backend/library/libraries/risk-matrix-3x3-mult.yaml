@@ -4,7 +4,7 @@ ref_id: risk-matrix-3x3-mult
 name: Matrice 3x3 multiplicative
 description: Matrice de risque simple 3x3 multiplicative
 copyright: domaine public
-version: 3
+version: 4
 publication_date: 2024-05-04
 provider: intuitem
 packager: intuitem
@@ -17,6 +17,10 @@ translations:
     name: 3x3-multiplikative Risikomatrix
     description: Einfache 3x3-multiplikative Risikomatrix
     copyright: Gemeinfrei
+  hu:
+    name: 3×3-as szorzásos mátrix
+    description: Egyszerű 3×3-as szorzásos kockázati mátrix
+    copyright: közkincs
 objects:
   risk_matrix:
     - urn: urn:intuitem:risk:matrix:3x3-mult
@@ -30,6 +34,9 @@ objects:
         de:
           name: 3x3-multiplikative Risikomatrix
           description: Einfache 3x3-multiplikative Risikomatrix
+        hu:
+          name: 3×3-as szorzásos mátrix
+          description: Egyszerű 3×3-as szorzásos kockázati mátrix
       probability:
         - id: 0
           abbreviation: 1
@@ -42,6 +49,9 @@ objects:
             de:
               name: "[1] unwahrscheinlich"
               description: 0–33 %
+            hu:
+              name: "[1] kevéssé valószínű"
+              description: 0–33%
           hexcolor: "#92D050"
         - id: 1
           abbreviation: 2
@@ -54,6 +64,9 @@ objects:
             de:
               name: "[2] mäßig wahrscheinlich"
               description: 34–66 %
+            hu:
+              name: "[2] közepesen valószínű"
+              description: 34–66%
           hexcolor: "#FFFF00"
         - id: 2
           abbreviation: 3
@@ -66,6 +79,9 @@ objects:
             de:
               name: "[3] sehr wahrscheinlich"
               description: ">66 %"
+            hu:
+              name: "[3] nagyon valószínű"
+              description: ">66%"
           hexcolor: "#FF0000"
       impact:
         - id: 0
@@ -79,6 +95,9 @@ objects:
             de:
               name: "[1] geringfügig"
               description: Geringfügige Auswirkung
+            hu:
+              name: "[1] csekély"
+              description: csekély hatás
           hexcolor: "#92D050"
         - id: 1
           abbreviation: 2
@@ -91,6 +110,9 @@ objects:
             de:
               name: "[2] moderat"
               description: Moderate Auswirkung
+            hu:
+              name: "[2] mérsékelt"
+              description: mérsékelt hatás
           hexcolor: "#FFFF00"
         - id: 2
           abbreviation: 3
@@ -103,6 +125,9 @@ objects:
             de:
               name: "[3] erheblich"
               description: Erhebliche Auswirkung
+            hu:
+              name: "[3] jelentős"
+              description: jelentős hatás
           hexcolor: "#FF0000"
       risk:
         - id: 0
@@ -116,6 +141,9 @@ objects:
             de:
               name: "[1] gering"
               description: Vernachlässigbares Risiko
+            hu:
+              name: "[1] alacsony"
+              description: elhanyagolható
           hexcolor: "#92D050"
         - id: 1
           abbreviation: 2
@@ -128,6 +156,9 @@ objects:
             de:
               name: "[2] mittel"
               description: Tolerierbares Risiko
+            hu:
+              name: "[2] közepes"
+              description: tolerálható
           hexcolor: "#D3FF4E"
         - id: 2
           abbreviation: 3
@@ -140,6 +171,9 @@ objects:
             de:
               name: "[3] mittel"
               description: Tolerierbares Risiko
+            hu:
+              name: "[3] közepes"
+              description: tolerálható
           hexcolor: "#EAFF03"
         - id: 3
           abbreviation: 4
@@ -152,6 +186,9 @@ objects:
             de:
               name: "[4] mittel"
               description: Tolerierbares Risiko
+            hu:
+              name: "[4] közepes"
+              description: tolerálható
           hexcolor: "#FFFF00"
         - id: 4
           abbreviation: 6
@@ -164,6 +201,9 @@ objects:
             de:
               name: "[6] hoch"
               description: Risikobehandlung innerhalb von 6 Monaten
+            hu:
+              name: "[6] magas"
+              description: kezelés 6 hónapon belül
           hexcolor: "#FFC000"
         - id: 5
           abbreviation: 9
@@ -176,6 +216,9 @@ objects:
             de:
               name: "[9] kritisch"
               description: Risikobehandlung innerhalb von 2 Monaten
+            hu:
+              name: "[9] kritikus"
+              description: Kezelés 2 hónapon belül
           hexcolor: "#FF0000"
       grid:
         - - 0

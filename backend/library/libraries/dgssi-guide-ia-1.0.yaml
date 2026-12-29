@@ -1,0 +1,3412 @@
+urn: urn:intuitem:risk:library:dgssi-guide-ia-1.0
+locale: fr
+ref_id: DGSSI-IA-1.0
+name: Guide de bonnes pratiques pour une utilisation sécurisée de l’IA
+description: 'Guide de bonnes pratiques de la DGSSI (autorité nationale de la cybersécurité du Maroc)
+  pour une utilisation sécurisée de l’intelligence artificielle, version 1.0, décembre 2026, évalué au
+  moyen de sa grille d’autoévaluation officielle : 71 questions en 11 domaines, dont 27 prioritaires (★).
+  Chaque question reprend le texte des bonnes pratiques qu’elle couvre. Recueil de recommandations, non
+  opposable. Barème (partie 4) : niveaux 0 à 4, le niveau 1 comptant pour une demi-unité ; les scores
+  valent le double des points du guide (0, 1, 4, 6, 8). Le taux de mise en œuvre et le niveau de maturité,
+  plafonné par les questions prioritaires sous le niveau 3, sont calculés comme dans la grille. https://www.dgssi.gov.ma/fr/publications/guide-relatif-aux-bonnes-pratiques-de-lutilisation-de-l-ia/'
+copyright: © DGSSI 2026 – Royaume du Maroc
+version: 1
+publication_date: '2026-12-09'
+provider: DGSSI
+packager: intuitem
+objects:
+  framework:
+    urn: urn:intuitem:risk:framework:dgssi-guide-ia-1.0
+    ref_id: DGSSI-IA-1.0
+    name: Guide de bonnes pratiques pour une utilisation sécurisée de l’IA
+    description: 'Guide de bonnes pratiques de la DGSSI (autorité nationale de la cybersécurité du Maroc)
+      pour une utilisation sécurisée de l’intelligence artificielle, version 1.0, décembre 2026, évalué
+      au moyen de sa grille d’autoévaluation officielle : 71 questions en 11 domaines, dont 27 prioritaires
+      (★). Chaque question reprend le texte des bonnes pratiques qu’elle couvre. Recueil de recommandations,
+      non opposable. Barème (partie 4) : niveaux 0 à 4, le niveau 1 comptant pour une demi-unité ; les
+      scores valent le double des points du guide (0, 1, 4, 6, 8). Le taux de mise en œuvre et le niveau
+      de maturité, plafonné par les questions prioritaires sous le niveau 3, sont calculés comme dans
+      la grille. https://www.dgssi.gov.ma/fr/publications/guide-relatif-aux-bonnes-pratiques-de-lutilisation-de-l-ia/'
+    min_score: 0
+    max_score: 8
+    field_visibility:
+      score:
+        auditor: edit
+        respondent: hidden
+      is_scored:
+        auditor: edit
+        respondent: hidden
+      extended_result:
+        auditor: hidden
+        respondent: hidden
+      status:
+        auditor: hidden
+        respondent: hidden
+      documentation_score:
+        auditor: hidden
+        respondent: hidden
+    scores_definition:
+    - score: 0
+      name: 0 – Non mis en œuvre
+      description: Aucune mesure. 0 point.
+    - score: 1
+      name: 1 – Initié
+      description: Mesure identifiée ou décidée, non encore appliquée. 0,5 point.
+    - score: 4
+      name: 2 – Partiellement mis en œuvre
+      description: Mesure appliquée de manière incomplète. 2 points.
+    - score: 6
+      name: 3 – Mis en œuvre
+      description: Mesure appliquée sur l’ensemble du périmètre. 3 points.
+    - score: 8
+      name: 4 – Maîtrisé
+      description: Mesure contrôlée et régulièrement améliorée. 4 points.
+    implementation_groups_definition:
+    - ref_id: S
+      name: Socle commun
+      description: Questions applicables à toute entité, hors agents d’IA et infrastructures d’importance
+        vitale.
+    - ref_id: N1
+      name: Autonomie N1 — Accès en lecture
+      description: Socle commun et question N1, lorsque la solution la plus autonome consulte des sources
+        internes (assistant documentaire).
+    - ref_id: N2
+      name: Autonomie N2 ou N3 — Agents d’IA
+      description: Socle commun et questions sur les agents, lorsqu’une solution propose ou exécute des
+        actions.
+    - ref_id: IIV
+      name: Infrastructures d’importance vitale
+      description: Domaine 8, pour les seules infrastructures d’importance vitale ; indiquer N/A aux questions
+        « Environnement industriel » en leur absence.
+    - ref_id: T
+      name: Toutes les questions
+      description: Ensemble de la grille.
+    outcomes_definition:
+    - ref_id: points
+      kind: number
+      expression: double((size(requirements.filter(k, k in requirements && (k + ":question:1") in answers
+        && size(answers[k + ":question:1"].selected_choices) > 0 && answers[k + ":question:1"].score ==
+        1)) + 4 * size(requirements.filter(k, k in requirements && (k + ":question:1") in answers && size(answers[k
+        + ":question:1"].selected_choices) > 0 && answers[k + ":question:1"].score == 4)) + 6 * size(requirements.filter(k,
+        k in requirements && (k + ":question:1") in answers && size(answers[k + ":question:1"].selected_choices)
+        > 0 && answers[k + ":question:1"].score == 6)) + 8 * size(requirements.filter(k, k in requirements
+        && (k + ":question:1") in answers && size(answers[k + ":question:1"].selected_choices) > 0 &&
+        answers[k + ":question:1"].score == 8))))
+    - ref_id: applicable
+      kind: number
+      expression: double(size(requirements) - size(requirements.filter(k, k in requirements && (k + ":question:1")
+        in answers && size(answers[k + ":question:1"].selected_choices) > 0 && answers[k + ":question:1"].selected_choices.exists(c,
+        c.endsWith(":choice:1")))))
+    - ref_id: taux
+      label: Taux de mise en œuvre (%)
+      kind: number
+      expression: 'values.applicable > 0.0 ? 100.0 * values.points / (8.0 * values.applicable) : 0.0'
+    - ref_id: niveau_taux
+      kind: number
+      expression: '100.0 * values.points < 25.0 * 8.0 * values.applicable ? 1.0 : 100.0 * values.points
+        < 50.0 * 8.0 * values.applicable ? 2.0 : 100.0 * values.points < 70.0 * 8.0 * values.applicable
+        ? 3.0 : 100.0 * values.points < 85.0 * 8.0 * values.applicable ? 4.0 : 5.0'
+    - ref_id: plafond
+      kind: number
+      expression: 'size(["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "3.1", "3.2", "4.2", "4.5", "5.1",
+        "5.2", "5.3", "5.4", "5.8", "6.5", "6.6", "7.4", "8.1", "8.2", "8.3", "8.4", "9.1", "9.3", "10.1",
+        "10.2", "10.6"].filter(k, k in requirements && (k + ":question:1") in answers && size(answers[k
+        + ":question:1"].selected_choices) > 0 && !answers[k + ":question:1"].selected_choices.exists(c,
+        c.endsWith(":choice:1")) && answers[k + ":question:1"].score <= 1)) > 0 ? 2.0 : (size(["1.1",
+        "1.2", "1.3", "1.4", "2.1", "2.2", "3.1", "3.2", "4.2", "4.5", "5.1", "5.2", "5.3", "5.4", "5.8",
+        "6.5", "6.6", "7.4", "8.1", "8.2", "8.3", "8.4", "9.1", "9.3", "10.1", "10.2", "10.6"].filter(k,
+        k in requirements && (k + ":question:1") in answers && size(answers[k + ":question:1"].selected_choices)
+        > 0 && !answers[k + ":question:1"].selected_choices.exists(c, c.endsWith(":choice:1")) && answers[k
+        + ":question:1"].score < 6)) >= 2 ? 3.0 : (size(["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "3.1",
+        "3.2", "4.2", "4.5", "5.1", "5.2", "5.3", "5.4", "5.8", "6.5", "6.6", "7.4", "8.1", "8.2", "8.3",
+        "8.4", "9.1", "9.3", "10.1", "10.2", "10.6"].filter(k, k in requirements && (k + ":question:1")
+        in answers && size(answers[k + ":question:1"].selected_choices) > 0 && !answers[k + ":question:1"].selected_choices.exists(c,
+        c.endsWith(":choice:1")) && answers[k + ":question:1"].score < 6)) == 1 ? 4.0 : 5.0))'
+    - ref_id: niveau
+      kind: number
+      expression: 'values.niveau_taux < values.plafond ? values.niveau_taux : values.plafond'
+    - ref_id: incomplete
+      expression: requirements.exists(k, !((k + ":question:1") in answers && size(answers[k + ":question:1"].selected_choices)
+        > 0))
+      annotation: 'Évaluation incomplète : le niveau de maturité est calculé lorsque toutes les questions
+        ont une réponse'
+    - ref_id: maturite_1
+      expression: values.niveau == 1.0 && values.applicable > 0.0 && !("incomplete" in computed_outcomes)
+      annotation: 'Niveau de maturité : Initial'
+    - ref_id: maturite_2
+      expression: values.niveau == 2.0 && values.applicable > 0.0 && !("incomplete" in computed_outcomes)
+      annotation: 'Niveau de maturité : Émergent'
+    - ref_id: maturite_3
+      expression: values.niveau == 3.0 && values.applicable > 0.0 && !("incomplete" in computed_outcomes)
+      annotation: 'Niveau de maturité : Intermédiaire'
+    - ref_id: maturite_4
+      expression: values.niveau == 4.0 && values.applicable > 0.0 && !("incomplete" in computed_outcomes)
+      annotation: 'Niveau de maturité : Avancé'
+    - ref_id: maturite_5
+      expression: values.niveau == 5.0 && values.applicable > 0.0 && !("incomplete" in computed_outcomes)
+      annotation: 'Niveau de maturité : Maîtrisé'
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      assessable: false
+      depth: 1
+      ref_id: '1'
+      name: Gouvernance et encadrement des usages
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.1'
+      name: Politique d’utilisation de l’IA
+      description: |-
+        GOV-01 ★ — Politique d’utilisation de l’IA
+        Adopter une politique d’utilisation de l’IA, approuvée par la direction et intégrée à la politique de sécurité des systèmes d’information, précisant les usages admis et les usages à proscrire, les outils approuvés par niveau de classification, les responsabilités et la procédure d’autorisation.
+      annotation: |-
+        À proscrire : L’interdiction générale de l’IA sans mise à disposition d’une solution approuvée. Pourquoi : Les agents se tournent alors vers des outils personnels, hors de tout contrôle : l’interdiction déplace le risque au lieu de le réduire (GOV-01).
+
+        Emplacement dans le guide : Fiche 2
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:
+          type: unique_choice
+          text: Une politique d’utilisation de l’IA est-elle formalisée, approuvée et intégrée à la PSSI ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.2'
+      name: Responsabilités
+      description: |-
+        GOV-02 ★ — Responsabilités
+        Définir les responsabilités : la direction arbitre et accepte les risques résiduels ; le RSSI coordonne la sécurité ; les directions métiers sont responsables des cas d’usage ; la direction des systèmes d’information, le service juridique et/ou les autres fonctions concernées interviennent chacun dans son domaine.
+      annotation: |-
+        À proscrire : L’autorisation d’un cas d’usage sans désignation d’un responsable ni échéance de réexamen. Pourquoi : Personne ne répond de l’usage, et l’autorisation perdure alors que l’outil, ses conditions ou les données traitées évoluent (GOV-02, GOV-04).
+
+        Emplacement dans le guide : Fiche 2
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:
+          type: unique_choice
+          text: Les responsabilités relatives à la gouvernance et à la sécurité de l’IA sont-elles définies ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.3'
+      name: Inventaire des solutions et des cas d’usage
+      description: |-
+        GOV-03 ★ — Inventaire des solutions et des cas d’usage
+        Tenir à jour un inventaire des solutions et des cas d’usage, incluant les fonctionnalités d’IA intégrées aux logiciels en place ; désactiver par défaut ces fonctionnalités tant que leur usage n’a pas été autorisé.
+      annotation: |-
+        À proscrire : Le choix et le paramétrage des outils d’IA laissés à l’initiative de chaque service. Pourquoi : Cette pratique multiplie les fournisseurs et les conditions contractuelles non examinées, rend l’inventaire impossible et crée des niveaux de sécurité hétérogènes (GOV-03).
+
+        Emplacement dans le guide : Fiche 2
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:
+          type: unique_choice
+          text: Un inventaire à jour des solutions et des cas d’usage, y compris des fonctionnalités intégrées,
+            est-il tenu, et ces fonctionnalités sont-elles désactivées tant qu’elles ne sont pas autorisées ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.4'
+      name: Autorisation préalable des cas d’usage
+      description: |-
+        GOV-04 ★ — Autorisation préalable des cas d’usage
+        Soumettre à autorisation préalable tout nouveau cas d’usage et toute modification notable d’un cas existant, sur la base de la classification prévue en partie 2.
+      annotation: |-
+        À proscrire : L’autorisation d’un cas d’usage sans désignation d’un responsable ni échéance de réexamen. Pourquoi : Personne ne répond de l’usage, et l’autorisation perdure alors que l’outil, ses conditions ou les données traitées évoluent (GOV-02, GOV-04).
+
+        Emplacement dans le guide : Fiche 2
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:
+          type: unique_choice
+          text: Les cas d’usage font-ils l’objet d’une autorisation préalable ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.5'
+      name: Usages non déclarés
+      description: |-
+        GOV-05 — Usages non déclarés
+        Détecter les usages non déclarés de l’IA et mettre à la disposition des agents des outils approuvés répondant à leurs besoins.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:
+          type: unique_choice
+          text: Les usages non déclarés de l’IA sont-ils détectés et traités ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.6'
+      name: Revue périodique
+      description: |-
+        GOV-06 — Revue périodique
+        Réévaluer les usages et les risques au moins une fois par an ; les intégrer au contrôle interne et au programme d’audit.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:
+          type: unique_choice
+          text: Les usages et les risques sont-ils réévalués au moins annuellement ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.7'
+      name: Diffusion externe et information des usagers
+      description: |-
+        GOV-07 — Diffusion externe et information des usagers
+        Encadrer la diffusion externe des contenus produits à l’aide de l’IA ; informer les usagers lorsqu’ils dialoguent avec une solution d’IA et leur permettre de s’adresser à un interlocuteur humain ; ne pas tenir l’absence de marquage d’un contenu pour une preuve de son authenticité.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:
+          type: unique_choice
+          text: Des règles encadrent-elles la diffusion externe de contenus produits avec l’IA ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.7:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d1
+      ref_id: '1.8'
+      name: Diffusion externe et information des usagers
+      description: |-
+        GOV-07 — Diffusion externe et information des usagers
+        Encadrer la diffusion externe des contenus produits à l’aide de l’IA ; informer les usagers lorsqu’ils dialoguent avec une solution d’IA et leur permettre de s’adresser à un interlocuteur humain ; ne pas tenir l’absence de marquage d’un contenu pour une preuve de son authenticité.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:
+          type: unique_choice
+          text: Les usagers sont-ils informés lorsqu’ils dialoguent avec une solution d’IA, et peuvent-ils
+            s’adresser à un interlocuteur humain ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:1.8:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      assessable: false
+      depth: 1
+      ref_id: '2'
+      name: Classification et protection des données
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.1'
+      name: Classification de chaque cas d’usage
+      description: |-
+        CLA-01 ★ — Classification de chaque cas d’usage
+        Classifier chaque cas d’usage (niveau de classification de l’information et niveau d’autonomie) avant sa mise en œuvre, en y associant les directions métiers, le RSSI, le service juridique ainsi que toute autre fonction concernée par la nature des informations traitées ou par le cas d'usage.
+      annotation: 'Emplacement dans le guide : Partie 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:
+          type: unique_choice
+          text: Chaque cas d’usage est-il classifié (niveau de classification et niveau d’autonomie) avant
+            sa mise en œuvre ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.2'
+      name: Respect de la matrice d’autorisation
+      description: |-
+        CLA-02 ★ — Respect de la matrice d’autorisation
+        Ne recourir, pour un niveau de classification donné, qu’aux catégories de solutions que la matrice indique comme possibles, ou comme possibles sous conditions lorsque celles-ci sont réunies, y compris, le cas échéant, les formalités auprès de la CNDP.
+      annotation: 'Emplacement dans le guide : Partie 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:
+          type: unique_choice
+          text: Les solutions utilisées respectent-elles la matrice d’autorisation ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.3'
+      name: Cas d’usage mixtes
+      description: |-
+        CLA-03 — Cas d’usage mixtes
+        Retenir le niveau le plus élevé lorsque le cas d’usage porte sur des informations de niveaux différents, sauf séparation ou anonymisation dont l’efficacité est démontrée.
+      annotation: 'Emplacement dans le guide : Partie 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:
+          type: unique_choice
+          text: Le niveau le plus élevé est-il retenu pour les cas d’usage mixtes ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.4'
+      name: Prise en compte du niveau d’autonomie
+      description: |-
+        CLA-04 — Prise en compte du niveau d’autonomie
+        Tenir compte du niveau d’autonomie de la solution pour déterminer les mesures de sécurité.
+      annotation: 'Emplacement dans le guide : Partie 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:
+          type: unique_choice
+          text: Le niveau d’autonomie est-il pris en compte dans les mesures de sécurité ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.5'
+      name: Réexamen de la classification
+      description: |-
+        CLA-05 — Réexamen de la classification
+        Réexaminer la classification lors de toute évolution notable du cas d’usage, des informations traitées ou de la solution.
+      annotation: 'Emplacement dans le guide : Partie 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:
+          type: unique_choice
+          text: La classification est-elle réexaminée à chaque évolution significative ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d2
+      ref_id: '2.6'
+      name: Données à caractère personnel
+      description: |-
+        DON-04 — Données à caractère personnel
+        Rappel : les traitements de données à caractère personnel sont soumis au régime de protection relevant de la CNDP ; se conformer à ses prescriptions, y compris pour les transferts vers l’étranger. Il est en outre recommandé d’analyser l’impact sur la vie privée des traitements présentant un risque élevé.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:
+          type: unique_choice
+          text: Les traitements de données à caractère personnel sont-ils conformes aux prescriptions
+            de la CNDP, y compris les formalités préalables ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:2.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      assessable: false
+      depth: 1
+      ref_id: '3'
+      name: Fournisseurs et chaîne d’approvisionnement
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      ref_id: '3.1'
+      name: Évaluation préalable des fournisseurs
+      description: |-
+        FOU-01 ★ — Évaluation préalable des fournisseurs
+        Évaluer le fournisseur avant tout engagement : mesures de sécurité, localisation des traitements et droit applicable, sous-traitants, conditions de conservation, de suppression et de réutilisation des données ; pour une solution de catégorie C, vérifier que le prestataire est qualifié par la DGSSI au niveau requis (niveau 1 pour un système d’information sensible, niveau 2 pour des données sensibles).
+      annotation: |-
+        À proscrire : L’acceptation des conditions générales d’un fournisseur sans examen des clauses de conservation, de réutilisation et de localisation des données. Pourquoi : Ces conditions autorisent souvent la conservation des données et leur réutilisation pour l’entraînement, et le fournisseur peut les modifier seul ; l’entité s’engage alors sans garantie (FOU-01, FOU-02).
+
+        Emplacement dans le guide : Fiche 3
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:
+          type: unique_choice
+          text: Les fournisseurs font-ils l’objet d’une évaluation préalable, y compris la vérification
+            de la qualification DGSSI des prestataires de catégorie C ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      ref_id: '3.2'
+      name: Clauses contractuelles
+      description: |-
+        FOU-02 ★ — Clauses contractuelles
+        Prévoir au contrat des clauses relatives à la confidentialité, à la non-réutilisation des données, à la protection des données à caractère personnel, à la notification des incidents dans un délai déterminé, à la sous-traitance, à l’audit, à la localisation des données, à la réversibilité et à la restitution des données, ainsi qu’à l’information préalable de l’entité, dans un délai de préavis déterminé, de tout changement majeur du modèle, des conditions d’utilisation ou du lieu d’hébergement.
+      annotation: |-
+        À proscrire : L’acceptation des conditions générales d’un fournisseur sans examen des clauses de conservation, de réutilisation et de localisation des données. Pourquoi : Ces conditions autorisent souvent la conservation des données et leur réutilisation pour l’entraînement, et le fournisseur peut les modifier seul ; l’entité s’engage alors sans garantie (FOU-01, FOU-02).
+
+        Emplacement dans le guide : Fiche 3
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:
+          type: unique_choice
+          text: Les contrats comportent-ils les clauses recommandées (non-réutilisation, incidents, audit,
+            réversibilité, préavis en cas de changement majeur) ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      ref_id: '3.3'
+      name: Provenance des composants
+      description: |-
+        FOU-03 — Provenance des composants
+        Ne recourir qu’à des modèles, des bibliothèques et des jeux de données provenant de sources de confiance ; en vérifier l’intégrité ; tenir l’inventaire des composants.
+      annotation: |-
+        À proscrire : L’intégration d’un modèle ou d’une bibliothèque provenant d’une source non vérifiée. Pourquoi : Un modèle peut contenir du code malveillant ou un comportement piégé, déclenché par certaines entrées et indétectable lors d’un usage courant (FOU-03).
+
+        Emplacement dans le guide : Fiche 3
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:
+          type: unique_choice
+          text: La provenance et l’intégrité des modèles, bibliothèques et jeux de données sont-elles
+            vérifiées ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      ref_id: '3.4'
+      name: Dépendance et solution de repli
+      description: |-
+        FOU-04 — Dépendance et solution de repli
+        Évaluer la dépendance à l’égard du fournisseur et prévoir une solution de repli pour les usages importants.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:
+          type: unique_choice
+          text: La dépendance aux fournisseurs est-elle évaluée et une solution de repli prévue ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d3
+      ref_id: '3.5'
+      name: Suivi des fournisseurs
+      description: |-
+        FOU-05 — Suivi des fournisseurs
+        Suivre les évolutions du fournisseur (modèle, conditions d’utilisation, hébergement) ainsi que les vulnérabilités publiées.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:
+          type: unique_choice
+          text: Les évolutions des fournisseurs et les vulnérabilités publiées sont-elles suivies ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:3.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      assessable: false
+      depth: 1
+      ref_id: '4'
+      name: Architectures et accès
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.1'
+      name: Cloisonnement
+      description: |-
+        ARC-01 — Cloisonnement
+        Cloisonner les réseaux et séparer les environnements de développement, de test et de production.
+      annotation: |-
+        À proscrire : Le recours à des données réelles pour les essais lorsque des données fictives ou anonymisées suffisent. Pourquoi : Les environnements de test sont moins protégés que la production ; les données réelles y seraient exposées sans nécessité (UTI-03, ARC-01).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:
+          type: unique_choice
+          text: Les solutions sont-elles intégrées dans des architectures segmentées, avec séparation
+            des environnements ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.2'
+      name: Comptes et authentification
+      description: |-
+        ARC-02 ★ — Comptes et authentification
+        Accès des utilisateurs et des administrateurs à la solution d’IA : attribuer des comptes nominatifs selon le principe du moindre privilège ; recourir à l’authentification multifacteur pour les accès d’administration et les services exposés. L’accès de la solution d’IA aux données et aux applications de l’entité relève des bonnes pratiques AGT-03 et AGT-05.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:
+          type: unique_choice
+          text: Les accès des utilisateurs et des administrateurs à la solution reposent-ils sur des comptes
+            nominatifs, le moindre privilège et l’authentification multifacteur ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.3'
+      name: Chiffrement et gestion des secrets
+      description: |-
+        ARC-03 — Chiffrement et gestion des secrets
+        Chiffrer les données en transit et au repos ; ne faire figurer aucun secret dans le code ni dans les requêtes adressées au modèle.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:
+          type: unique_choice
+          text: Les données sont-elles chiffrées et les secrets gérés hors du code et des prompts ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.4'
+      name: Interfaces de programmation
+      description: |-
+        ARC-04 — Interfaces de programmation
+        Authentifier les interfaces de programmation (API), fixer des quotas et surveiller la consommation.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:
+          type: unique_choice
+          text: Les API sont-elles authentifiées et protégées par des quotas ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.5'
+      name: Journalisation
+      description: |-
+        ARC-05 ★ — Journalisation
+        Journaliser, d’une part, les accès des utilisateurs et des administrateurs à la solution d’IA et leurs requêtes, d’autre part, les accès de la solution aux données et aux applications de l’entité ainsi que ses actions à fort impact ; protéger les journaux, en fixer la durée de conservation, en restreindre l’accès et y limiter les informations protégées, notamment les données à caractère personnel contenues dans les requêtes.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:
+          type: unique_choice
+          text: Les accès des personnes à la solution, les accès de la solution aux données et aux applications,
+            les requêtes et les actions à fort impact sont-ils journalisés, avec des journaux protégés,
+            une durée de conservation définie et un accès restreint ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d4
+      ref_id: '4.6'
+      name: Sauvegarde et restauration
+      description: |-
+        ARC-06 — Sauvegarde et restauration
+        Sauvegarder les modèles, les configurations et les bases documentaires ; tester la restauration ; sécuriser les mises à jour.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:
+          type: unique_choice
+          text: Les sauvegardes et restaurations couvrent-elles modèles, configurations et bases documentaires ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:4.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      assessable: false
+      depth: 1
+      ref_id: '5'
+      name: IA générative et agentique
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.1'
+      name: Validation des sorties
+      description: |-
+        AGT-01 ★ — Validation des sorties
+        Tenir les sorties du modèle pour des données non fiables et les valider avant leur transmission à un autre composant (page web, base de données, commande système).
+      annotation: |-
+        À proscrire : Le recours à un filtre ou aux instructions de configuration du modèle comme unique mesure de protection. Pourquoi : Ces mécanismes se contournent par des formulations adaptées et ne constituent pas une frontière de sécurité ; la protection repose sur les droits d’accès, la validation des sorties et la supervision (AGT-01, AGT-02, AGT-06).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:
+          type: unique_choice
+          text: Les sorties des modèles sont-elles validées avant usage par d’autres composants ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.2'
+      name: Prévention de l’injection d’instructions
+      description: |-
+        AGT-02 ★ — Prévention de l’injection d’instructions
+        Prévenir l’injection d’instructions, directe et indirecte : séparation des instructions et des données, filtrage des entrées, limitation des sources externes, tests réguliers.
+      annotation: |-
+        À proscrire : Le recours à un filtre ou aux instructions de configuration du modèle comme unique mesure de protection. Pourquoi : Ces mécanismes se contournent par des formulations adaptées et ne constituent pas une frontière de sécurité ; la protection repose sur les droits d’accès, la validation des sorties et la supervision (AGT-01, AGT-02, AGT-06).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:
+          type: unique_choice
+          text: Des mesures et des tests contre l’injection d’instructions sont-ils en place ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.3'
+      name: Moindre privilège des agents
+      description: |-
+        AGT-03 ★ — Moindre privilège des agents
+        N’accorder aux agents que les permissions strictement nécessaires, au moyen de comptes de service dédiés et propres à chaque agent, sans héritage de droits d’administration.
+      annotation: |-
+        À proscrire : L’attribution à un agent de droits d’administration. Pourquoi : Un agent peut être détourné par une injection d’instructions ; avec de tels droits, une seule manipulation suffit à compromettre l’ensemble du système (AGT-03).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:
+          type: unique_choice
+          text: Les agents disposent-ils de permissions strictement limitées, au moyen de comptes de service
+            propres à chaque agent ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.4'
+      name: Validation humaine des actions à fort impact
+      description: |-
+        AGT-04 ★ — Validation humaine des actions à fort impact
+        Soumettre à une validation humaine préalable toute action à fort impact ou irréversible : envoi vers l’extérieur, suppression, paiement, modification de droits ou de configuration.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:
+          type: unique_choice
+          text: Les actions à fort impact ou irréversibles sont-elles soumises à une validation humaine
+            préalable ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.5'
+      name: Droits d’accès des assistants documentaires
+      description: |-
+        AGT-05 — Droits d’accès des assistants documentaires
+        Veiller à ce que les assistants documentaires respectent les droits d’accès attachés aux documents sources ; cloisonner les index selon le niveau de classification.
+      annotation: |-
+        À proscrire : Le raccordement d’un assistant à l’ensemble d’une base documentaire sans prise en compte des droits d’accès. Pourquoi : L’assistant restituerait à tout utilisateur des documents qu’il n’est pas habilité à consulter, ce qui constitue une fuite interne (AGT-05).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:
+          type: unique_choice
+          text: Les assistants documentaires respectent-ils les droits d’accès des sources ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.6'
+      name: Instructions de configuration
+      description: |-
+        AGT-06 — Instructions de configuration
+        Ne faire figurer aucun secret ni aucune information protégée dans les instructions de configuration du modèle (prompt système), celles-ci pouvant être divulguées.
+      annotation: |-
+        À proscrire : Le recours à un filtre ou aux instructions de configuration du modèle comme unique mesure de protection. Pourquoi : Ces mécanismes se contournent par des formulations adaptées et ne constituent pas une frontière de sécurité ; la protection repose sur les droits d’accès, la validation des sorties et la supervision (AGT-01, AGT-02, AGT-06).
+
+        Emplacement dans le guide : Fiche 4
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:
+          type: unique_choice
+          text: Les instructions de configuration des modèles (prompts système) sont-elles exemptes de
+            secrets et d’informations protégées ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.7'
+      name: Connecteurs, outils et mémoires des agents
+      description: |-
+        AGT-07 — Connecteurs, outils et mémoires des agents
+        Approuver, inventorier et réviser périodiquement les connecteurs, les outils et les mémoires persistantes mis à la disposition des agents ; encadrer les échanges entre agents.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:
+          type: unique_choice
+          text: Les connecteurs et outils des agents sont-ils approuvés et inventoriés ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.7:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.8'
+      name: Traçabilité et arrêt d’urgence
+      description: |-
+        AGT-08 ★ — Traçabilité et arrêt d’urgence
+        Assurer la traçabilité des actions des agents et prévoir un dispositif d’arrêt d’urgence.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:
+          type: unique_choice
+          text: Les actions des agents sont-elles tracées et peuvent-elles être suspendues immédiatement ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.8:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d5
+      ref_id: '5.9'
+      name: Connecteurs, outils et mémoires des agents
+      description: |-
+        AGT-07 — Connecteurs, outils et mémoires des agents
+        Approuver, inventorier et réviser périodiquement les connecteurs, les outils et les mémoires persistantes mis à la disposition des agents ; encadrer les échanges entre agents.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:
+          type: unique_choice
+          text: Les mémoires persistantes des agents et les échanges entre agents sont-ils encadrés et
+            révisés périodiquement ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:5.9:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      assessable: false
+      depth: 1
+      ref_id: '6'
+      name: Données, modèles et fiabilité des résultats
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.1'
+      name: Qualité et intégrité des données
+      description: |-
+        DON-01 — Qualité et intégrité des données
+        Contrôler l’origine, la qualité et l’intégrité des données d’entraînement et des bases documentaires.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:
+          type: unique_choice
+          text: L’origine, la qualité et l’intégrité des données sont-elles contrôlées ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.2'
+      name: Prévention de l’empoisonnement
+      description: |-
+        DON-02 — Prévention de l’empoisonnement
+        Prévenir l’altération malveillante des données (empoisonnement) : sources contrôlées, droits d’écriture restreints, détection des anomalies.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:
+          type: unique_choice
+          text: Des mesures contre l’empoisonnement des données sont-elles en place ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.3'
+      name: Protection des modèles
+      description: |-
+        DON-03 — Protection des modèles
+        Protéger les modèles contre le vol et l’altération ; vérifier l’intégrité des versions déployées.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:
+          type: unique_choice
+          text: Les modèles sont-ils protégés contre le vol et l’altération ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.4'
+      name: Biais et fiabilité
+      description: |-
+        DON-05 — Biais et fiabilité
+        Évaluer les biais et la fiabilité des résultats lorsque l’usage produit des effets à l’égard de personnes.
+      annotation: 'Emplacement dans le guide : Fiche 4'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:
+          type: unique_choice
+          text: Les biais et la fiabilité sont-ils évalués pour les usages ayant des effets sur des personnes ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.5'
+      name: Vérification des résultats
+      description: |-
+        UTI-05 ★ — Vérification des résultats
+        Vérifier les faits, les chiffres, les références juridiques et les sources avant toute utilisation des résultats, ceux-ci pouvant être inexacts ou inventés.
+      annotation: |-
+        À proscrire : La reprise d’un résultat dans un document officiel sans relecture ni vérification. Pourquoi : L’IA peut produire, avec assurance, des faits, des chiffres ou des références juridiques inexacts ou inventés ; un document officiel engage l’entité (UTI-05, UTI-06).
+
+        Emplacement dans le guide : Fiche 1
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:
+          type: unique_choice
+          text: Les résultats et les sources produits par l’IA sont-ils vérifiés avant usage ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d6
+      ref_id: '6.6'
+      name: Validation humaine
+      description: |-
+        UTI-06 ★ — Validation humaine
+        Soumettre à la validation d’une personne habilitée tout document officiel et toute décision emportant des conséquences administratives, financières, juridiques ou opérationnelles ; aucune décision produisant des effets juridiques à l’égard d’une personne ne devrait être prise sur le seul fondement d’un traitement automatisé.
+      annotation: |-
+        À proscrire : La reprise d’un résultat dans un document officiel sans relecture ni vérification. Pourquoi : L’IA peut produire, avec assurance, des faits, des chiffres ou des références juridiques inexacts ou inventés ; un document officiel engage l’entité (UTI-05, UTI-06).
+
+        Emplacement dans le guide : Fiche 1
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:
+          type: unique_choice
+          text: Les résultats utilisés pour des décisions importantes sont-ils validés par une personne
+            habilitée, sans qu’aucune décision produisant des effets juridiques à l’égard d’une personne
+            repose sur le seul traitement automatisé ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:6.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      assessable: false
+      depth: 1
+      ref_id: '7'
+      name: Cycle de vie
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.1'
+      name: Les projets font-ils l’objet d’une analyse de risques préalable ?
+      description: Fiche 5 — La présente fiche s’adresse aux chefs de projet et aux équipes chargées de
+        déployer une solution d’IA. Elle complète la démarche décrite au § 2.4, qui situe la classification
+        de l’usage dans le cycle de vie d’un projet, par les bonnes pratiques propres à la conduite des
+        projets.
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:
+          type: unique_choice
+          text: Les projets font-ils l’objet d’une analyse de risques préalable ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.2'
+      name: La sécurité est-elle intégrée dès la conception ?
+      description: Fiche 5 — La présente fiche s’adresse aux chefs de projet et aux équipes chargées de
+        déployer une solution d’IA. Elle complète la démarche décrite au § 2.4, qui situe la classification
+        de l’usage dans le cycle de vie d’un projet, par les bonnes pratiques propres à la conduite des
+        projets.
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:
+          type: unique_choice
+          text: La sécurité est-elle intégrée dès la conception ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.3'
+      name: Tests de sécurité
+      description: |-
+        CYC-02 — Tests de sécurité
+        Réaliser les tests de sécurité avant la mise en production et lors de toute évolution notable ; corriger les écarts ou faire accepter formellement les risques résiduels.
+      annotation: 'Emplacement dans le guide : Fiche 5'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:
+          type: unique_choice
+          text: Des tests de sécurité sont-ils réalisés avant la mise en production et à chaque évolution ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.4'
+      name: Validation formelle de la mise en production
+      description: |-
+        CYC-01 ★ — Validation formelle de la mise en production
+        Ne mettre aucune solution en production sans validation formelle fondée sur les résultats des évaluations et des tests.
+      annotation: |-
+        À proscrire : La mise en production d’une solution issue d’une expérimentation, sans analyse de risques ni validation formelle. Pourquoi : Un prototype conçu pour démontrer une faisabilité ne comporte généralement ni contrôle d’accès, ni journalisation, ni tests de sécurité ; le généraliser transporte ces lacunes en production (CYC-01).
+
+        Emplacement dans le guide : Fiche 5
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:
+          type: unique_choice
+          text: La mise en production fait-elle l’objet d’une validation formelle ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.5'
+      name: Changement de modèle
+      description: |-
+        CYC-03 — Changement de modèle
+        Tenir tout changement de modèle, y compris lorsqu’il est imposé par le fournisseur, pour une évolution à évaluer et à essayer avant sa mise en service ; désigner la personne habilitée à suspendre l’usage en cas d’anomalie et à en autoriser la reprise.
+      annotation: |-
+        À proscrire : L’acceptation, sans évaluation, d’un changement de modèle imposé par le fournisseur. Pourquoi : Un nouveau modèle peut modifier le comportement de la solution, sa fiabilité ou sa résistance aux attaques, sans qu’aucun réglage de l’entité n’ait changé (CYC-03).
+
+        Emplacement dans le guide : Fiche 5
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:
+          type: unique_choice
+          text: Les changements de modèle sont-ils évalués et essayés avant mise en service, et une personne
+            habilitée à suspendre l’usage et à autoriser sa reprise est-elle désignée ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d7
+      ref_id: '7.6'
+      name: Retrait sécurisé
+      description: |-
+        CYC-04 — Retrait sécurisé
+        Appliquer une procédure de retrait garantissant la suppression ou la restitution des données, la révocation des accès, la conservation des éléments de traçabilité requis et la continuité des activités.
+      annotation: 'Emplacement dans le guide : Fiche 5'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:
+          type: unique_choice
+          text: Une procédure de retrait sécurisé est-elle définie ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:7.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      assessable: false
+      depth: 1
+      ref_id: '8'
+      name: Infrastructures d’importance vitale (IIV uniquement)
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.1'
+      name: Analyse sûreté-sécurité
+      description: |-
+        IIV-01 ★ — Analyse sûreté-sécurité
+        Conduire une analyse de risques avant tout projet d’IA intéressant une fonction vitale de l’infrastructure ; lorsque le projet concerne un environnement industriel, l’analyse porte conjointement sur la sûreté et sur la sécurité.
+      annotation: 'Emplacement dans le guide : Fiche 6'
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:
+          type: unique_choice
+          text: Les projets d’IA intéressant une fonction vitale font-ils l’objet d’une analyse de risques,
+            étendue à la sûreté en environnement industriel ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.2'
+      name: Cloisonnement des environnements informatiques et industriels
+      description: |-
+        IIV-02 ★ — Cloisonnement des environnements informatiques et industriels
+        Cloisonner les environnements informatiques et industriels ; limiter les flux et les faire transiter par des passerelles maîtrisées. À proscrire : toute connexion directe d’une solution d’IA, en particulier externe, à un système de contrôle industriel, qui contournerait le cloisonnement et ouvrirait une voie d’accès vers les systèmes industriels.
+      annotation: 'Emplacement dans le guide : Fiche 6'
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:
+          type: unique_choice
+          text: 'Environnement industriel : les environnements informatiques et industriels sont-ils cloisonnés
+            et les connexions avec l’IA maîtrisées ?'
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.3'
+      name: Validation humaine des commandes
+      description: |-
+        IIV-03 ★ — Validation humaine des commandes
+        Soumettre à une validation humaine préalable toute action affectant une fonction vitale, notamment toute commande ou modification de paramètres d’un processus critique, sauf dispositif expressément autorisé à l’issue de l’analyse prévue en IIV-01.
+      annotation: |-
+        À proscrire : Le pilotage d’un processus critique par une IA sans supervision humaine. Pourquoi : Une erreur, une dérive du modèle ou une manipulation peut avoir des effets physiques immédiats sur la sûreté des personnes et la continuité du service (IIV-03, IIV-04).
+
+        Emplacement dans le guide : Fiche 6
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:
+          type: unique_choice
+          text: Les actions affectant une fonction vitale, notamment les commandes de processus critiques,
+            sont-elles soumises à validation humaine ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.4'
+      name: Reprise du contrôle manuel
+      description: |-
+        IIV-04 ★ — Reprise du contrôle manuel
+        Garantir aux opérateurs la reprise immédiate du contrôle ; veiller à ce que la désactivation de l’IA n’affecte pas les fonctions vitales.
+      annotation: |-
+        À proscrire : Le pilotage d’un processus critique par une IA sans supervision humaine. Pourquoi : Une erreur, une dérive du modèle ou une manipulation peut avoir des effets physiques immédiats sur la sûreté des personnes et la continuité du service (IIV-03, IIV-04).
+
+        À proscrire : L’abandon des procédures manuelles au motif que l’IA assure la fonction. Pourquoi : En cas de panne, de désactivation d’urgence ou de compromission de l’IA, les équipes doivent pouvoir reprendre la main, et les compétences non entretenues se perdent (IIV-04, IIV-07).
+
+        Emplacement dans le guide : Fiche 6
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:
+          type: unique_choice
+          text: Les opérateurs peuvent-ils reprendre immédiatement le contrôle, sans que la désactivation
+            de l’IA affecte les fonctions vitales ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.5'
+      name: Indépendance des systèmes instrumentés de sécurité
+      description: |-
+        IIV-05 — Indépendance des systèmes instrumentés de sécurité
+        Ne pas faire de l’IA l’unique barrière de sûreté ; maintenir l’indépendance des systèmes instrumentés de sécurité.
+      annotation: 'Emplacement dans le guide : Fiche 6'
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:
+          type: unique_choice
+          text: 'Environnement industriel : les systèmes instrumentés de sécurité sont-ils indépendants
+            de l’IA ?'
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.6'
+      name: Protection des données opérationnelles
+      description: |-
+        IIV-06 — Protection des données opérationnelles
+        Assurer une protection renforcée des données opérationnelles, des configurations et des modèles ; contrôler l’intégrité des données issues des capteurs.
+      annotation: |-
+        À proscrire : La transmission de données de supervision ou de configurations industrielles à un service d’IA externe. Pourquoi : Ces informations décrivent l’architecture et les points faibles de l’infrastructure ; hors de l’entité, elles faciliteraient la préparation d’une attaque (IIV-06).
+
+        Emplacement dans le guide : Fiche 6
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:
+          type: unique_choice
+          text: 'Environnement industriel : les données opérationnelles, les configurations et les modèles
+            bénéficient-ils d’une protection renforcée, et l’intégrité des données des capteurs est-elle
+            contrôlée ?'
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.7'
+      name: Modes dégradés et continuité
+      description: |-
+        IIV-07 — Modes dégradés et continuité
+        Définir et tester régulièrement les modes de fonctionnement dégradé, la désactivation d’urgence et le retour aux procédures conventionnelles ; les intégrer aux plans de continuité et de reprise d’activité ; veiller à ce que l’IA ne crée pas de dépendance compromettant la continuité des services essentiels.
+      annotation: |-
+        À proscrire : L’abandon des procédures manuelles au motif que l’IA assure la fonction. Pourquoi : En cas de panne, de désactivation d’urgence ou de compromission de l’IA, les équipes doivent pouvoir reprendre la main, et les compétences non entretenues se perdent (IIV-04, IIV-07).
+
+        Emplacement dans le guide : Fiche 6
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:
+          type: unique_choice
+          text: Les modes dégradés sont-ils définis, testés et intégrés aux PCA/PRA ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.7:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.8'
+      name: Données et systèmes d’information sensibles
+      description: |-
+        IIV-08 — Données et systèmes d’information sensibles
+        Rappel : les solutions d’IA qui traitent des données sensibles au sens de la loi n° 05-20, ou qui sont intégrées à un système d’information sensible, sont soumises à l’ensemble des dispositions applicables à ces données et à ces systèmes : hébergement sur le territoire national, recours à un prestataire de services Cloud qualifié (niveau 2 pour les données sensibles, niveau 1 au moins pour les systèmes d’information sensibles), inscription sur la liste des systèmes d’information sensibles, homologation et règles de sécurité associées (loi n° 05-20, décrets n° 2-21-406 et n° 2-24-921).
+      annotation: 'Emplacement dans le guide : Fiche 6'
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:
+          type: unique_choice
+          text: Les dispositions applicables aux données sensibles et aux systèmes d’information sensibles
+            (hébergement national, prestataire Cloud qualifié de niveau 1 ou 2, liste des SIS, homologation)
+            sont-elles respectées ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.8:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d8
+      ref_id: '8.9'
+      name: Surveillance et exercices
+      description: |-
+        IIV-09 — Surveillance et exercices
+        Assurer une surveillance continue et organiser des exercices portant sur des scénarios de compromission en environnement industriel.
+      annotation: 'Emplacement dans le guide : Fiche 6'
+      implementation_groups:
+      - IIV
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:
+          type: unique_choice
+          text: 'Environnement industriel : une surveillance continue et des exercices de compromission
+            sont-ils en place ?'
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:8.9:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      assessable: false
+      depth: 1
+      ref_id: '9'
+      name: Gestion des incidents
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      ref_id: '9.1'
+      name: Intégration au processus de gestion des incidents
+      description: |-
+        INC-01 ★ — Intégration au processus de gestion des incidents
+        Intégrer les incidents liés à l’IA au processus de gestion des incidents de sécurité : divulgation par l’intermédiaire d’un outil, injection d’instructions, action non autorisée d’un agent, altération des données, compromission d’un compte.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:
+          type: unique_choice
+          text: Les incidents liés à l’IA sont-ils intégrés au processus de gestion des incidents ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      ref_id: '9.2'
+      name: Surveillance
+      description: |-
+        INC-02 — Surveillance
+        Assurer une surveillance permettant de détecter les usages anormaux, les consommations inhabituelles et les tentatives d’exfiltration.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:
+          type: unique_choice
+          text: Une surveillance permet-elle de détecter les usages anormaux ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      ref_id: '9.3'
+      name: Déclaration au maCERT
+      description: |-
+        INC-03 ★ — Déclaration au maCERT
+        Rappel : déclarer les incidents à la DGSSI (maCERT) dans les conditions prévues par la loi n° 05-20 (article 8) et les textes pris pour son application ; appliquer la même procédure aux incidents impliquant une solution d’IA.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:
+          type: unique_choice
+          text: La déclaration des incidents à la DGSSI (maCERT) est-elle organisée ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      ref_id: '9.4'
+      name: Suspension, preuves et rétablissement
+      description: |-
+        INC-04 — Suspension, preuves et rétablissement
+        Définir les procédures de suspension, d’isolement, de conservation des éléments de preuve (journaux, requêtes, versions des modèles) et de rétablissement.
+      annotation: |-
+        À proscrire : La suppression des requêtes, des journaux ou de l’outil en cause après un incident, avant l’intervention du RSSI. Pourquoi : Ces éléments sont indispensables pour établir l’origine et l’étendue de l’incident ; les supprimer empêche l’analyse et compromet la déclaration au maCERT (INC-04).
+
+        Emplacement dans le guide : Fiche 3
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:
+          type: unique_choice
+          text: Les procédures de suspension, de préservation des preuves et de rétablissement sont-elles
+            définies ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d9
+      ref_id: '9.5'
+      name: Exercices
+      description: |-
+        INC-05 — Exercices
+        Intégrer des scénarios propres à l’IA aux exercices de gestion de crise et en tirer les enseignements.
+      annotation: 'Emplacement dans le guide : Fiche 3'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:
+          type: unique_choice
+          text: Des exercices intégrant des scénarios IA sont-ils organisés et suivis de retours d’expérience ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:9.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      assessable: false
+      depth: 1
+      ref_id: '10'
+      name: Utilisateurs, sensibilisation et formation
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.1'
+      name: Sensibilisation préalable
+      description: |-
+        FOR-01 ★ — Sensibilisation préalable
+        Sensibiliser tout utilisateur avant l’ouverture de son accès : règles d’usage, limites des résultats, procédure de signalement.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:
+          type: unique_choice
+          text: Les utilisateurs sont-ils sensibilisés avant l’ouverture de leur accès ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.2'
+      name: Outils autorisés · Informations confiées aux outils d’IA
+      description: |-
+        UTI-01 ★ — Outils autorisés
+        Utiliser exclusivement les outils d’IA autorisés par l’entité, au moyen du compte professionnel et d’un équipement autorisé.
+
+        UTI-02 ★ — Informations confiées aux outils d’IA
+        Ne saisir aucune donnée à caractère personnel, aucun document interne ou protégé, aucune donnée sensible au sens de la loi n° 05-20, aucun mot de passe ni aucune configuration technique dans un outil qui n’est pas autorisé pour le niveau de classification concerné.
+      annotation: |-
+        À proscrire : L’emploi d’un compte personnel, ou d’un outil non autorisé par l’entité, pour une tâche professionnelle. Pourquoi : L’entité n’a aucune maîtrise contractuelle sur la conservation, la localisation et la réutilisation des données ; l’usage échappe à l’inventaire, à la journalisation et à tout retrait des informations transmises (UTI-01).
+
+        À proscrire : La soumission d’un document interne ou protégé à un assistant grand public, y compris pour une simple synthèse. Pourquoi : Demander une synthèse revient à transmettre l’intégralité du document au fournisseur, qui peut le conserver ou le réutiliser ; la matrice d’autorisation classe cet usage « à proscrire » pour les niveaux 2 et 3 (UTI-02).
+
+        Emplacement dans le guide : Fiche 1
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:
+          type: unique_choice
+          text: Les utilisateurs connaissent-ils les outils autorisés et les informations à ne pas y saisir ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.3'
+      name: Demandes inhabituelles
+      description: |-
+        UTI-12 — Demandes inhabituelles
+        Vérifier par un canal indépendant et connu toute demande inhabituelle ou urgente (virement, octroi d’accès, communication d’informations) ; la prévention des fraudes au moyen de contenus synthétiques relève des actions de sensibilisation à la cybersécurité (voir § 1.7).
+      annotation: 'Emplacement dans le guide : Fiche 1'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:
+          type: unique_choice
+          text: Les demandes inhabituelles ou urgentes sont-elles vérifiées par un canal indépendant et
+            connu ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.4'
+      name: Formations par profil
+      description: |-
+        FOR-02 — Formations par profil
+        Dispenser des formations adaptées aux profils : décideurs, RSSI et équipes de sécurité, développeurs et intégrateurs, opérateurs des infrastructures d’importance vitale.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:
+          type: unique_choice
+          text: Des formations spécialisées sont-elles dispensées selon les profils ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.5'
+      name: Actualisation des contenus
+      description: |-
+        FOR-03 — Actualisation des contenus
+        Actualiser les contenus de sensibilisation et de formation au moins une fois par an.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:
+          type: unique_choice
+          text: Les contenus de formation sont-ils actualisés au moins annuellement ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      ref_id: '10.6'
+      name: Signalement
+      description: |-
+        UTI-15 ★ — Signalement
+        Signaler sans délai au RSSI toute divulgation involontaire, tout accès suspect ou tout comportement anormal d’un outil d’IA.
+      annotation: |-
+        À proscrire : L’absence de signalement d’une erreur de manipulation. Pourquoi : Un signalement rapide permet d’en limiter les conséquences : demande de suppression des données transmises, changement d’un mot de passe exposé (UTI-15).
+
+        Emplacement dans le guide : Fiche 1
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:
+          type: unique_choice
+          text: Une procédure de signalement est-elle connue des utilisateurs ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:10.6:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10
+      name: Autres bonnes pratiques de la fiche 1
+      description: Bonnes pratiques du guide sans question propre dans la grille d’autoévaluation ; elles
+        éclairent les questions 10.2 et 10.6.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-03
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-03
+      name: Minimisation des informations
+      description: Limiter les informations communiquées au strict nécessaire ; anonymiser les données
+        ou en retirer les éléments protégés chaque fois que cela est possible.
+      annotation: 'À proscrire : Le recours à des données réelles pour les essais lorsque des données
+        fictives ou anonymisées suffisent. Pourquoi : Les environnements de test sont moins protégés que
+        la production ; les données réelles y seraient exposées sans nécessité (UTI-03, ARC-01).'
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-04
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-04
+      name: Paramètres de l’outil
+      description: Maintenir les paramètres fixés par l’entité, notamment ceux qui régissent la conservation
+        de l’historique et la réutilisation des données pour l’entraînement.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-07
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-07
+      name: Code et commandes
+      description: Relire et tester dans un environnement approprié tout code, toute commande ou tout
+        script produit par l’IA avant son exécution.
+      annotation: 'À proscrire : L’ouverture d’un lien ou l’exécution d’une commande proposés par l’IA
+        sans contrôle préalable. Pourquoi : La réponse peut avoir été manipulée par un contenu malveillant
+        ou comporter une commande destructrice, exécutée avec les droits de l’utilisateur (UTI-07).'
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-08
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-08
+      name: Protection des identifiants
+      description: Protéger les identifiants, activer l’authentification multifacteur lorsqu’elle est
+        disponible et ne pas partager les comptes.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-09
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-09
+      name: Extensions et connecteurs
+      description: N’installer aucune extension ni application d’IA non approuvée, y compris les assistants
+        de prise de notes en réunion et les fonctions d’IA du navigateur ; ne connecter aucun assistant
+        à la messagerie, à l’agenda ou aux espaces documentaires professionnels sans autorisation.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-10
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-10
+      name: Contenus soumis à l’IA
+      description: Considérer avec prudence les documents, courriels et pages web soumis à l’IA, susceptibles
+        de contenir des instructions dissimulées ; interrompre l’opération lorsque l’outil propose une
+        action inattendue.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-11
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-11
+      name: Respect des règles de sécurité
+      description: Ne contourner aucune règle de sécurité ni aucune procédure interne sur la suggestion
+        d’un outil d’IA.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-13
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-13
+      name: Déontologie et propriété intellectuelle
+      description: Respecter les obligations de confidentialité, de déontologie et de propriété intellectuelle
+        ; ne pas présenter comme vérifiée une information qui ne l’a pas été.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:uti-14
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d10.guide
+      ref_id: UTI-14
+      name: Mention du recours à l’IA
+      description: Mentionner le recours à l’IA lorsque les règles internes le prévoient.
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      assessable: false
+      depth: 1
+      ref_id: '11'
+      name: Conformité et audit
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      ref_id: '11.1'
+      name: Les usages tiennent-ils compte du cadre national de cybersécurité (loi n° 05-20, DNSSI) ?
+      description: Annexe B — Références (cadre national et référentiels internationaux).
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:
+          type: unique_choice
+          text: Les usages tiennent-ils compte du cadre national de cybersécurité (loi n° 05-20, DNSSI) ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.1:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      ref_id: '11.2'
+      name: Les niveaux de qualification des prestataires Cloud (niveau 1 pour les SIS, niveau 2 pour
+        les données sensibles) et les règles d’hébergement sont-ils respectés ?
+      description: Annexe B — Références (cadre national et référentiels internationaux).
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:
+          type: unique_choice
+          text: Les niveaux de qualification des prestataires Cloud (niveau 1 pour les SIS, niveau 2 pour
+            les données sensibles) et les règles d’hébergement sont-ils respectés ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.2:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      ref_id: '11.3'
+      name: Les référentiels internationaux pertinents sont-ils pris en considération ?
+      description: Annexe B — Références (cadre national et référentiels internationaux).
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:
+          type: unique_choice
+          text: Les référentiels internationaux pertinents sont-ils pris en considération ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.3:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      ref_id: '11.4'
+      name: Revue périodique
+      description: |-
+        GOV-06 — Revue périodique
+        Réévaluer les usages et les risques au moins une fois par an ; les intégrer au contrôle interne et au programme d’audit.
+      annotation: 'Emplacement dans le guide : Fiche 2'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:
+          type: unique_choice
+          text: Des audits périodiques des solutions d’IA sont-ils réalisés ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.4:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant
+    - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:d11
+      ref_id: '11.5'
+      name: Les écarts constatés font-ils l’objet de plans de remédiation suivis ?
+      description: 'Partie 4 — Évaluer : autoévaluation (plan d’action et suivi des écarts).'
+      implementation_groups:
+      - S
+      - N1
+      - N2
+      - T
+      questions:
+        urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:
+          type: unique_choice
+          text: Les écarts constatés font-ils l’objet de plans de remédiation suivis ?
+          choices:
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:1
+            value: N/A – Non applicable
+            compute_result: not_applicable
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:2
+            value: 0 – Non mis en œuvre
+            add_score: 0
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:3
+            value: 1 – Initié
+            add_score: 1
+            compute_result: non_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:4
+            value: 2 – Partiellement mis en œuvre
+            add_score: 4
+            compute_result: partially_compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:5
+            value: 3 – Mis en œuvre
+            add_score: 6
+            compute_result: compliant
+          - urn: urn:intuitem:risk:req_node:dgssi-guide-ia-1.0:11.5:question:1:choice:6
+            value: 4 – Maîtrisé
+            add_score: 8
+            compute_result: compliant

@@ -25,6 +25,7 @@
 		coverage: 'full' | 'partial' | 'not_related';
 		source_framework?: SourceFramework;
 		used_mapping_set?: UsedMappingSet;
+		annotation?: string | null;
 	}
 
 	type SourceRequirementAssessmentSingular = {
@@ -63,7 +64,10 @@
 		if (mappingInference.source_requirement_assessments !== undefined) {
 			return Object.values(mappingInference.source_requirement_assessments);
 		} else {
-			return [mappingInference.source_requirement_assessment];
+			// The older format has one source; an annotation, if any, is next to it
+			const source =
+				mappingInference.source_requirement_assessment as MappedRequirementAssessmentInfo;
+			return [{ ...source, annotation: mappingInference.annotation }];
 		}
 	});
 
@@ -79,6 +83,7 @@
 		><i class="fa-solid fa-circle-info"></i> {m.mappingInferenceHelpText()}</span
 	>
 	<button
+		type="button"
 		onclick={() => (expandedInferences = !expandedInferences)}
 		class="block mt-2 text-blue-800 dark:text-blue-300"
 		aria-expanded={expandedInferences}
@@ -146,9 +151,9 @@
 						{safeTranslate(mappingInference.result)}
 					</span>
 
-					{#if mappingInference.annotation}
+					{#if source_requirement_assessment.annotation}
 						<span class="font-medium">{m.annotationColon()}</span>
-						<span>{mappingInference.annotation}</span>
+						<span>{source_requirement_assessment.annotation}</span>
 					{/if}
 				</div>
 			</li>

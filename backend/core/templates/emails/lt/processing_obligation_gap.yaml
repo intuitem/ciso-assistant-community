@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Duomenų tvarkymo veiklų su BDAR įrašų trūkumais: ${processing_count}"
+body: |
+  Sveiki,
+
+  Šiose jums priskirtose duomenų tvarkymo veiklose yra duomenų tvarkymo veiklos įrašų trūkumų:
+
+  ${gap_list}
+
+  [Atidaryti CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

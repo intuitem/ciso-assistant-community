@@ -13,7 +13,7 @@ description: 'Commission Delegated Regulation (EU) 2025/301 of 23 October 2024 s
 
   Lien : https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R0301'
 copyright: EUROPEAN COMMISSION
-version: 1
+version: 2
 publication_date: 2025-09-19
 provider: EUROPEAN COMMISSION
 packager: intuitem
@@ -28,6 +28,17 @@ translations:
       \ aff\xE9rents, et le contenu de la notification volontaire en ce qui concerne\
       \ les cybermenaces importantes\n\nLien : https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32025R0301"
     copyright: "COMMISSION EUROP\xC9ENNE"
+  hu:
+    name: "RTS DORA \u2013 IKT-vonatkoz\xE1s\xFA esem\xE9nyek bejelent\xE9se"
+    description: "A Bizotts\xE1g (EU) 2025/301 felhatalmaz\xE1son alapul\xF3 rendelete\
+      \ (2024. okt\xF3ber 23.) az (EU) 2022/2554 eur\xF3pai parlamenti \xE9s tan\xE1\
+      csi rendeletnek a jelent\u0151s IKT-vonatkoz\xE1s\xFA esem\xE9nyekr\u0151l sz\xF3\
+      l\xF3 kezdeti \xE9rtes\xEDt\xE9s, id\u0151k\xF6zi jelent\xE9s \xE9s z\xE1r\xF3\
+      jelent\xE9s tartalm\xE1t \xE9s hat\xE1ridej\xE9t, valamint a jelent\u0151s kiberfenyeget\xE9\
+      sekr\u0151l sz\xF3l\xF3 \xF6nk\xE9ntes \xE9rtes\xEDt\xE9s tartalm\xE1t meghat\xE1\
+      roz\xF3 szab\xE1lyoz\xE1stechnikai standardok tekintet\xE9ben t\xF6rt\xE9n\u0151\
+      \ kieg\xE9sz\xEDt\xE9s\xE9r\u0151l\n\nHivatkoz\xE1s: https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32025R0301"
+    copyright: "EUR\xD3PAI BIZOTTS\xC1G"
 objects:
   framework:
     urn: urn:intuitem:risk:framework:rts-dora-incident-reporting_official
@@ -52,6 +63,17 @@ objects:
           \ des incidents majeurs li\xE9s aux TIC, et pour les rapports interm\xE9\
           diaire et final y aff\xE9rents, et le contenu de la notification volontaire\
           \ en ce qui concerne les cybermenaces importantes\n\nLien : https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32025R0301"
+      hu:
+        name: "RTS DORA \u2013 IKT-vonatkoz\xE1s\xFA esem\xE9nyek bejelent\xE9se"
+        description: "A Bizotts\xE1g (EU) 2025/301 felhatalmaz\xE1son alapul\xF3 rendelete\
+          \ (2024. okt\xF3ber 23.) az (EU) 2022/2554 eur\xF3pai parlamenti \xE9s tan\xE1\
+          csi rendeletnek a jelent\u0151s IKT-vonatkoz\xE1s\xFA esem\xE9nyekr\u0151\
+          l sz\xF3l\xF3 kezdeti \xE9rtes\xEDt\xE9s, id\u0151k\xF6zi jelent\xE9s \xE9\
+          s z\xE1r\xF3jelent\xE9s tartalm\xE1t \xE9s hat\xE1ridej\xE9t, valamint a\
+          \ jelent\u0151s kiberfenyeget\xE9sekr\u0151l sz\xF3l\xF3 \xF6nk\xE9ntes\
+          \ \xE9rtes\xEDt\xE9s tartalm\xE1t meghat\xE1roz\xF3 szab\xE1lyoz\xE1stechnikai\
+          \ standardok tekintet\xE9ben t\xF6rt\xE9n\u0151 kieg\xE9sz\xEDt\xE9s\xE9\
+          r\u0151l\n\nHivatkoz\xE1s: https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32025R0301"
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recitals
       assessable: false
@@ -60,6 +82,8 @@ objects:
       translations:
         fr:
           name: "Pr\xE9ambule"
+        hu:
+          name: "Preambulumbekezd\xE9sek"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-1
       assessable: false
       depth: 2
@@ -86,6 +110,20 @@ objects:
             \ du possible, suivre une approche coh\xE9rente avec les exigences \xE9\
             nonc\xE9es dans la directive (UE) 2022/2555 du Parlement europ\xE9en et\
             \ du Conseil (2), et avoir au moins un effet \xE9quivalent \xE0 celles-ci."
+        hu:
+          name: "(1) preambulumbekezd\xE9s"
+          description: "A jelent\u0151s IKT-vonatkoz\xE1s\xFA esem\xE9nyekkel kapcsolatos,\
+            \ az (EU) 2022/2554 rendelet 19. cikk\xE9nek (4) bekezd\xE9s\xE9ben eml\xED\
+            tett \xE9rtes\xEDt\xE9si \xE9s bejelent\xE9si k\xF6vetelm\xE9nyek harmoniz\xE1\
+            l\xE1sa \xE9s egyszer\u0171s\xEDt\xE9se \xE9rdek\xE9ben a jelent\u0151\
+            s IKT-vonatkoz\xE1s\xFA esem\xE9nyek bejelent\xE9s\xE9re alkalmazand\xF3\
+            \ hat\xE1rid\u0151knek k\xF6vetkezetes megk\xF6zel\xEDt\xE9st kell alkalmazniuk\
+            \ a p\xE9nz\xFCgyi szervezetek valamennyi t\xEDpusa eset\xE9ben. Ezen\
+            \ okokb\xF3l kifoly\xF3lag a hat\xE1rid\u0151knek a lehet\u0151 legnagyobb\
+            \ m\xE9rt\xE9kben \xF6sszhangban kell lenni\xFCk az (EU) 2022/2555 eur\xF3\
+            pai parlamenti \xE9s tan\xE1csi ir\xE1nyelvben (2) meghat\xE1rozott k\xF6\
+            vetelm\xE9nyekkel, \xE9s legal\xE1bbis azokkal azonos hat\xE1s\xFAnak\
+            \ kell lenni\xFCk."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-2
       assessable: false
       depth: 2
@@ -123,6 +161,27 @@ objects:
             s dans le temps, si les entit\xE9s financi\xE8res ont besoin de plus de\
             \ temps pour traiter l\u2019incident li\xE9 aux TIC apr\xE8s en avoir\
             \ pris connaissance."
+        hu:
+          name: "(2) preambulumbekezd\xE9s"
+          description: "Annak elker\xFCl\xE9se \xE9rdek\xE9ben, hogy a p\xE9nz\xFC\
+            gyi szervezetekre indokolatlan jelent\xE9st\xE9teli teher nehezedjen az\
+            \ IKT-vonatkoz\xE1s\xFA esem\xE9ny kezel\xE9se sor\xE1n, a kezdeti \xE9\
+            rtes\xEDt\xE9s tartalm\xE1t a legl\xE9nyegesebb inform\xE1ci\xF3kra kell\
+            \ korl\xE1tozni. Ahhoz, hogy megfelel\u0151 fel\xFCgyeleti int\xE9zked\xE9\
+            seket lehessen hozni, az illet\xE9kes hat\xF3s\xE1goknak a lehet\u0151\
+            \ leggyorsabban t\xE1j\xE9koztat\xE1st kell kapniuk a jelent\u0151s IKT-vonatkoz\xE1\
+            s\xFA esem\xE9nyekr\u0151l, miut\xE1n a p\xE9nz\xFCgyi szervezet egy adott\
+            \ IKT-vonatkoz\xE1s\xFA esem\xE9nyt jelent\u0151sk\xE9nt oszt\xE1lyozott.\
+            \ K\xF6vetkez\xE9sk\xE9ppen az (EU) 2022/2554 rendelet 19. cikke (4) bekezd\xE9\
+            s\xE9nek a) pontj\xE1ban eml\xEDtett kezdeti \xE9rtes\xEDt\xE9s beny\xFA\
+            jt\xE1sa hat\xE1ridej\xE9nek a lehet\u0151 legr\xF6videbbnek kell lennie\
+            \ az IKT-vonatkoz\xE1s\xFA esem\xE9ny jelent\u0151sk\xE9nt val\xF3 oszt\xE1\
+            lyoz\xE1s\xE1t k\xF6vet\u0151en, ugyanakkor rugalmass\xE1got kell biztos\xED\
+            tania \u2013 k\xFCl\xF6n\xF6sen az id\u0151 szempontj\xE1b\xF3l nem kritikus\
+            \ szolg\xE1ltat\xE1si \xFCzleti modellek eset\xE9ben \u2013 arra az esetre,\
+            \ ha a p\xE9nz\xFCgyi szervezeteknek a tudom\xE1sszerz\xE9st k\xF6vet\u0151\
+            en t\xF6bb id\u0151re van sz\xFCks\xE9g\xFCk az IKT-vonatkoz\xE1s\xFA\
+            \ esem\xE9ny kezel\xE9s\xE9re."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-3
       assessable: false
       depth: 2
@@ -145,6 +204,18 @@ objects:
             tentes d\u2019\xE9valuer plus avant l\u2019incident li\xE9 aux TIC et\
             \ d\u2019\xE9valuer les mesures de surveillance qu\u2019elles pourraient\
             \ souhaiter prendre."
+        hu:
+          name: "(3) preambulumbekezd\xE9s"
+          description: "A kezdeti \xE9rtes\xEDt\xE9s k\xE9zhezv\xE9tel\xE9t k\xF6\
+            vet\u0151en r\xE9szletesebb t\xE1j\xE9koztat\xE1ssal kell szolg\xE1lni\
+            \ az illet\xE9kes hat\xF3s\xE1goknak az IKT-vonatkoz\xE1s\xFA esem\xE9\
+            nyr\u0151l az id\u0151k\xF6zi jelent\xE9sben, \xE9s minden relev\xE1ns\
+            \ inform\xE1ci\xF3t meg kell adni a z\xE1r\xF3jelent\xE9sben. A jelent\xE9\
+            sekben szerepl\u0151 inform\xE1ci\xF3knak lehet\u0151v\xE9 kell tenni\xFC\
+            k az illet\xE9kes hat\xF3s\xE1gok sz\xE1m\xE1ra, hogy m\xE9lyrehat\xF3\
+            bban \xE9rt\xE9kelj\xE9k az IKT-vonatkoz\xE1s\xFA esem\xE9nyeket, \xE9\
+            s m\xE9rlegelj\xE9k az esetlegesen meghozand\xF3 fel\xFCgyeleti int\xE9\
+            zked\xE9seket."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-4
       assessable: false
       depth: 2
@@ -165,6 +236,15 @@ objects:
             \ et la n\xE9cessit\xE9 d\u2019accorder aux entit\xE9s financi\xE8res\
             \ suffisamment de temps pour obtenir des informations compl\xE8tes et\
             \ exactes."
+        hu:
+          name: "(4) preambulumbekezd\xE9s"
+          description: "Az (EU) 2022/2554 rendelet 20. cikke (1) bekezd\xE9se a) pontj\xE1\
+            nak ii. alpontj\xE1ban eml\xEDtett bejelent\xE9si hat\xE1rid\u0151knek\
+            \ ez\xE9rt egyens\xFAlyt kell teremteni\xFCk annak sz\xFCks\xE9gess\xE9\
+            ge k\xF6z\xF6tt, hogy az illet\xE9kes hat\xF3s\xE1gok gyorsan megkapj\xE1\
+            k az inform\xE1ci\xF3kat, \xE9s hogy a p\xE9nz\xFCgyi szervezeteknek elegend\u0151\
+            \ id\u0151 \xE1lljon rendelkez\xE9s\xFCkre a teljesk\xF6r\u0171 \xE9s\
+            \ pontos inform\xE1ci\xF3k beszerz\xE9s\xE9re."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-5
       assessable: false
       depth: 2
@@ -187,6 +267,16 @@ objects:
             \ de notification devraient tenir compte des weekends et jours f\xE9ri\xE9\
             s, afin d\u2019\xE9viter de faire supporter une charge disproportionn\xE9\
             e aux entit\xE9s financi\xE8res."
+        hu:
+          name: "(5) preambulumbekezd\xE9s"
+          description: "Figyelembe v\xE9ve az (EU) 2022/2554 rendelet 20. cikke (1)\
+            \ bekezd\xE9s\xE9nek a) pontj\xE1ban meghat\xE1rozott krit\xE9riumokat,\
+            \ a bejelent\xE9si hat\xE1rid\u0151k nem r\xF3hatnak ar\xE1nytalan terhet\
+            \ a mikrov\xE1llalkoz\xE1sokra \xE9s m\xE1s, nem jelent\u0151s p\xE9nz\xFC\
+            gyi szervezetekre. A p\xE9nz\xFCgyi szervezetekre nehezed\u0151 ar\xE1\
+            nytalan terhek elker\xFCl\xE9se \xE9rdek\xE9ben tov\xE1bb\xE1 a bejelent\xE9\
+            si hat\xE1rid\u0151k meghat\xE1roz\xE1sa sor\xE1n figyelembe kell venni\
+            \ a h\xE9tv\xE9g\xE9ket \xE9s a munkasz\xFCneti napokat."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-6
       assessable: false
       depth: 2
@@ -204,6 +294,14 @@ objects:
             \ ne devrait pas imposer de charge aux entit\xE9s financi\xE8res et devrait\
             \ \xEAtre plus limit\xE9 que les informations demand\xE9es pour les incidents\
             \ majeurs li\xE9s aux TIC."
+        hu:
+          name: "(6) preambulumbekezd\xE9s"
+          description: "Mivel a jelent\u0151s kiberfenyeget\xE9sekr\u0151l sz\xF3\
+            l\xF3 \xE9rtes\xEDt\xE9seket \xF6nk\xE9ntes alapon ny\xFAjtj\xE1k be,\
+            \ az ilyen \xE9rtes\xEDt\xE9sek tartalma nem r\xF3hat terhet a p\xE9nz\xFC\
+            gyi szervezetekre, \xE9s korl\xE1tozottabbnak kell lennie, mint a jelent\u0151\
+            s IKT-vonatkoz\xE1s\xFA esem\xE9nyek eset\xE9ben k\xE9rt inform\xE1ci\xF3\
+            k."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-7
       assessable: false
       depth: 2
@@ -217,6 +315,11 @@ objects:
           description: "Le pr\xE9sent r\xE8glement se fonde sur le projet de normes\
             \ techniques de r\xE9glementation soumis \xE0 la Commission par les autorit\xE9\
             s europ\xE9ennes de surveillance."
+        hu:
+          name: "(7) preambulumbekezd\xE9s"
+          description: "Ez a rendelet az eur\xF3pai fel\xFCgyeleti hat\xF3s\xE1gok\
+            \ \xE1ltal a Bizotts\xE1ghoz beny\xFAjtott szab\xE1lyoz\xE1stechnikai\
+            \ standardtervezeteken alapul."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-8
       assessable: false
       depth: 2
@@ -239,6 +342,16 @@ objects:
             ress\xE9es institu\xE9 en application de l\u2019article 37 des r\xE8glements\
             \ (UE) no 1093/2010 (3), (UE) no 1094/2010 (4) et (UE) no 1095/2010 (5)\
             \ du Parlement europ\xE9en et du Conseil."
+        hu:
+          name: "(8) preambulumbekezd\xE9s"
+          description: "Az eur\xF3pai fel\xFCgyeleti hat\xF3s\xE1gok nyilv\xE1nos\
+            \ konzult\xE1ci\xF3t folytattak az e rendelet alapj\xE1t k\xE9pez\u0151\
+            \ szab\xE1lyoz\xE1stechnikai standardtervezetekr\u0151l, elemezt\xE9k\
+            \ az esetleges kapcsol\xF3d\xF3 k\xF6lts\xE9geket \xE9s hasznot, tov\xE1\
+            bb\xE1 kik\xE9rt\xE9k az 1093/2010/EU (3), az 1094/2010/EU (4) \xE9s az\
+            \ 1095/2010/EU eur\xF3pai parlamenti \xE9s tan\xE1csi rendelet (5) 37.\
+            \ cikk\xE9vel \xF6sszhangban l\xE9trehozott \xE9rdekk\xE9pviseleti csoportok\
+            \ tan\xE1cs\xE1t."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:recital-9
       assessable: false
       depth: 2
@@ -261,6 +374,16 @@ objects:
             \ du pr\xE9sent r\xE8glement devrait \xEAtre effectu\xE9 conform\xE9ment\
             \ aux principes applicables en mati\xE8re de protection des donn\xE9es\
             \ et aux dispositions du r\xE8glement (UE) 2018/1725."
+        hu:
+          name: "(9) preambulumbekezd\xE9s"
+          description: "Az (EU) 2018/1725 eur\xF3pai parlamenti \xE9s tan\xE1csi rendelet\
+            \ (6) 42. cikk\xE9nek (1) bekezd\xE9s\xE9vel \xF6sszhangban a Bizotts\xE1\
+            g egyeztetett az eur\xF3pai adatv\xE9delmi biztossal, aki 2024. j\xFA\
+            lius 22-\xE9n kedvez\u0151 v\xE9lem\xE9nyt nyilv\xE1n\xEDtott. A szem\xE9\
+            lyes adatok e rendelet hat\xE1lya al\xE1 tartoz\xF3 kezel\xE9s\xE9t az\
+            \ (EU) 2018/1725 rendelet alkalmazand\xF3 adatv\xE9delmi elveivel \xE9\
+            s rendelkez\xE9seivel \xF6sszhangban kell v\xE9gezni, ELFOGADTA EZT A\
+            \ RENDELETET:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-1
       assessable: false
       depth: 1
@@ -273,6 +396,12 @@ objects:
           description: "Informations g\xE9n\xE9rales \xE0 fournir dans les notifications\
             \ initiales et les rapports interm\xE9diaire et final sur les incidents\
             \ majeurs li\xE9s aux TIC"
+        hu:
+          name: 1. cikk
+          description: "A jelent\u0151s IKT-vonatkoz\xE1s\xFA esem\xE9nyekr\u0151\
+            l sz\xF3l\xF3 kezdeti \xE9rtes\xEDt\xE9sben, valamint az id\u0151k\xF6\
+            zi jelent\xE9sben \xE9s a z\xE1r\xF3jelent\xE9sben beny\xFAjtand\xF3 \xE1\
+            ltal\xE1nos inform\xE1ci\xF3k"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-1:1
       assessable: true
       depth: 2
@@ -286,6 +415,12 @@ objects:
             \ initiale, le rapport interm\xE9diaire et le rapport final, vis\xE9s\
             \ \xE0 l\u2019article 19, paragraphe 4, du r\xE8glement (UE) 2022/2554,\
             \ les informations g\xE9n\xE9rales suivantes:"
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek az (EU) 2022/2554 rendelet 19.\
+            \ cikk\xE9nek (4) bekezd\xE9s\xE9ben eml\xEDtett kezdeti \xE9rtes\xED\
+            t\xE9sbe, id\u0151k\xF6zi jelent\xE9sbe \xE9s z\xE1r\xF3jelent\xE9sbe\
+            \ belefoglalj\xE1k a k\xF6vetkez\u0151 \xE1ltal\xE1nos inform\xE1ci\xF3\
+            kat:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.a
       assessable: true
       depth: 3
@@ -297,6 +432,9 @@ objects:
         fr:
           description: "le type de soumission (notification initiale, rapport interm\xE9\
             diaire ou rapport final);"
+        hu:
+          description: "a beadv\xE1ny t\xEDpusa (kezdeti \xE9rtes\xEDt\xE9s, id\u0151\
+            k\xF6zi jelent\xE9s vagy z\xE1r\xF3jelent\xE9s);"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.b
       assessable: true
       depth: 3
@@ -309,6 +447,11 @@ objects:
           description: "le nom de l\u2019entit\xE9 financi\xE8re, son code LEI et\
             \ le type d\u2019entit\xE9 financi\xE8re vis\xE9 \xE0 l\u2019article 2,\
             \ paragraphe 1, du r\xE8glement (UE) 2022/2554;"
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet neve, jogalany-azonos\xEDt\xF3\
+            \ k\xF3dja (LEI), valamint a p\xE9nz\xFCgyi szervezetnek az (EU) 2022/2554\
+            \ rendelet 2. cikk\xE9nek (1) bekezd\xE9s\xE9ben eml\xEDtettek szerinti\
+            \ t\xEDpusa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.c
       assessable: true
       depth: 3
@@ -321,6 +464,11 @@ objects:
           description: "le nom et le code d\u2019identification de l\u2019entit\xE9\
             \ qui soumet la notification initiale, ou le rapport interm\xE9diaire\
             \ ou final, pour l\u2019entit\xE9 financi\xE8re;"
+        hu:
+          description: "annak a szervezetnek a neve \xE9s azonos\xEDt\xF3 k\xF3dja,\
+            \ amely a p\xE9nz\xFCgyi szervezetre vonatkoz\xF3an a kezdeti \xE9rtes\xED\
+            t\xE9st, illetve az id\u0151k\xF6zi vagy z\xE1r\xF3jelent\xE9st beny\xFA\
+            jtja;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.d
       assessable: true
       depth: 3
@@ -333,6 +481,10 @@ objects:
           description: "le cas \xE9ch\xE9ant, les noms et codes LEI de toutes les\
             \ entit\xE9s financi\xE8res couvertes par la notification initiale agr\xE9\
             g\xE9e ou le rapport interm\xE9diaire ou final;"
+        hu:
+          description: "adott esetben az \xF6sszes\xEDtett kezdeti \xE9rtes\xEDt\xE9\
+            sben, id\u0151k\xF6zi jelent\xE9sben, illetve z\xE1r\xF3jelent\xE9sben\
+            \ foglalt valamennyi p\xE9nz\xFCgyi szervezet neve \xE9s LEI-k\xF3dja;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.e
       assessable: true
       depth: 3
@@ -345,6 +497,10 @@ objects:
           description: "les coordonn\xE9es des personnes charg\xE9es de communiquer\
             \ avec l\u2019autorit\xE9 comp\xE9tente au sujet de l\u2019incident majeur\
             \ li\xE9 aux TIC;"
+        hu:
+          description: "az illet\xE9kes hat\xF3s\xE1ggal a jelent\u0151s IKT-vonatkoz\xE1\
+            s\xFA esem\xE9nnyel kapcsolatos kommunik\xE1ci\xF3\xE9rt felel\u0151s\
+            \ szem\xE9lyek el\xE9rhet\u0151s\xE9ge;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.f
       assessable: true
       depth: 3
@@ -356,6 +512,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, l\u2019identification de l\u2019entreprise\
             \ m\xE8re du groupe auquel l\u2019entit\xE9 financi\xE8re appartient;"
+        hu:
+          description: "adott esetben a csoport anyav\xE1llalat\xE1nak azonos\xED\
+            t\xE1sa, amelyhez a p\xE9nz\xFCgyi szervezet tartozik;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:1.g
       assessable: true
       depth: 3
@@ -367,6 +526,9 @@ objects:
         fr:
           description: "en cas d\u2019incidence sur la situation mon\xE9taire, la\
             \ monnaie dans laquelle les montants sont calcul\xE9s."
+        hu:
+          description: "amennyiben az esem\xE9nynek van p\xE9nz\xFCgyi hat\xE1sa,\
+            \ az a p\xE9nznem, amelyben az \xF6sszegek szerepelnek."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-2
       assessable: false
       depth: 1
@@ -377,6 +539,10 @@ objects:
           name: Article 2
           description: "Informations sp\xE9cifiques \xE0 fournir dans les notifications\
             \ initiales"
+        hu:
+          name: 2. cikk
+          description: "A kezdeti \xE9rtes\xEDt\xE9sekben szolg\xE1ltatand\xF3 konkr\xE9\
+            t inform\xE1ci\xF3k"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-2:1
       assessable: true
       depth: 2
@@ -389,6 +555,11 @@ objects:
           description: "Les notifications initiales vis\xE9es \xE0 l\u2019article\
             \ 19, paragraphe 4, point a), du r\xE8glement (UE) 2022/2554 contiennent\
             \ au moins toutes les informations sp\xE9cifiques suivantes:"
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 19. cikke (4) bekezd\xE9s\xE9nek\
+            \ a) pontj\xE1ban eml\xEDtett kezdeti \xE9rtes\xEDt\xE9seknek tartalmazniuk\
+            \ kell legal\xE1bb a k\xF6vetkez\u0151 konkr\xE9t inform\xE1ci\xF3k mindegyik\xE9\
+            t:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.a
       assessable: true
       depth: 3
@@ -399,6 +570,9 @@ objects:
         fr:
           description: "le code de r\xE9f\xE9rence de l\u2019incident attribu\xE9\
             \ par l\u2019entit\xE9 financi\xE8re;"
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet \xE1ltal az esem\xE9nyhez rendelt\
+            \ hivatkoz\xE1si k\xF3d;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.b
       assessable: true
       depth: 3
@@ -412,6 +586,10 @@ objects:
           description: "la date et l\u2019heure de d\xE9tection de l\u2019incident\
             \ et sa classification conform\xE9ment \xE0 l\u2019article 8 du r\xE8\
             glement d\xE9l\xE9gu\xE9 (UE) 2024/1772 de la Commission (7);"
+        hu:
+          description: "az esem\xE9ny \xE9szlel\xE9s\xE9nek d\xE1tuma, \xE9szlel\xE9\
+            s\xE9nek id\u0151pontja \xE9s oszt\xE1lyoz\xE1sa a (EU) 2024/1772 felhatalmaz\xE1\
+            son alapul\xF3 bizotts\xE1gi rendelet (7) 8. cikk\xE9vel \xF6sszhangban;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.c
       assessable: true
       depth: 3
@@ -421,6 +599,8 @@ objects:
       translations:
         fr:
           description: "une description de l\u2019incident li\xE9 aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny ismertet\xE9se;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.d
       assessable: true
       depth: 3
@@ -435,6 +615,11 @@ objects:
             glement d\xE9l\xE9gu\xE9 (UE) 2024/1772, sur la base desquels l\u2019\
             entit\xE9 financi\xE8re a class\xE9 l\u2019incident li\xE9 aux TIC comme\
             \ majeur;"
+        hu:
+          description: "az (EU) 2024/1772 felhatalmaz\xE1son alapul\xF3 rendelet 1\u2013\
+            8. cikk\xE9ben meghat\xE1rozott krit\xE9riumok, amelyek alapj\xE1n a p\xE9\
+            nz\xFCgyi szervezet az IKT-vonatkoz\xE1s\xFA esem\xE9nyt jelent\u0151\
+            snek min\u0151s\xEDtette;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.e
       assessable: true
       depth: 3
@@ -445,6 +630,9 @@ objects:
         fr:
           description: "les \xC9tats membres touch\xE9s par l\u2019incident li\xE9\
             \ aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny \xE1ltal \xE9rintett tag\xE1\
+            llamok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.f
       assessable: true
       depth: 3
@@ -455,6 +643,9 @@ objects:
         fr:
           description: "des informations sur la mani\xE8re dont l\u2019incident li\xE9\
             \ aux TIC a \xE9t\xE9 d\xE9tect\xE9;"
+        hu:
+          description: "arra vonatkoz\xF3 inform\xE1ci\xF3, hogy mik\xE9nt fedezt\xE9\
+            k fel az IKT-vonatkoz\xE1s\xFA esem\xE9nyt;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.g
       assessable: true
       depth: 3
@@ -466,6 +657,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, des informations sur l\u2019origine\
             \ de l\u2019incident li\xE9 aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny eredet\xE9re vonatkoz\xF3\
+            \ inform\xE1ci\xF3 (amennyiben rendelkez\xE9sre \xE1ll);"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.h
       assessable: true
       depth: 3
@@ -477,6 +671,9 @@ objects:
         fr:
           description: "des informations indiquant si l\u2019entit\xE9 financi\xE8\
             re a activ\xE9 un plan de continuit\xE9 des activit\xE9s;"
+        hu:
+          description: "arra vonatkoz\xF3 inform\xE1ci\xF3, hogy a p\xE9nz\xFCgyi\
+            \ szervezet aktiv\xE1lt-e \xFCzletmenet-folytonoss\xE1gi tervet;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.i
       assessable: true
       depth: 3
@@ -488,6 +685,10 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, des informations sur le reclassement\
             \ de l\u2019incident li\xE9 aux TIC de majeur \xE0 non majeur;"
+        hu:
+          description: "adott esetben az IKT-vonatkoz\xE1s\xFA esem\xE9ny oszt\xE1\
+            lyoz\xE1s\xE1nak jelent\u0151sr\u0151l nem jelent\u0151sre t\xF6rt\xE9\
+            n\u0151 m\xF3dos\xEDt\xE1s\xE1ra vonatkoz\xF3 inform\xE1ci\xF3;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:2.j
       assessable: true
       depth: 3
@@ -497,6 +698,9 @@ objects:
       translations:
         fr:
           description: "le cas \xE9ch\xE9ant, toute autre information pertinente."
+        hu:
+          description: "minden egy\xE9b l\xE9nyeges inform\xE1ci\xF3 (amennyiben rendelkez\xE9\
+            sre \xE1ll)."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-3
       assessable: false
       depth: 1
@@ -507,6 +711,10 @@ objects:
           name: Article 3
           description: "Informations sp\xE9cifiques \xE0 fournir dans les rapports\
             \ interm\xE9diaires"
+        hu:
+          name: 3. cikk
+          description: "Az id\u0151k\xF6zi jelent\xE9sekben szolg\xE1ltatand\xF3 konkr\xE9\
+            t inform\xE1ci\xF3k"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-3:1
       assessable: true
       depth: 2
@@ -519,6 +727,11 @@ objects:
           description: "Les rapports interm\xE9diaires vis\xE9s \xE0 l\u2019article\
             \ 19, paragraphe 4, point b), du r\xE8glement (UE) 2022/2554 contiennent\
             \ au moins toutes les informations sp\xE9cifiques suivantes:"
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 19. cikke (4) bekezd\xE9s\xE9nek\
+            \ b) pontj\xE1ban eml\xEDtett id\u0151k\xF6zi jelent\xE9seknek tartalmazniuk\
+            \ kell legal\xE1bb a k\xF6vetkez\u0151 konkr\xE9t inform\xE1ci\xF3k mindegyik\xE9\
+            t:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.a
       assessable: true
       depth: 3
@@ -530,6 +743,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, le code de r\xE9f\xE9rence de l\u2019\
             incident attribu\xE9 par l\u2019autorit\xE9 comp\xE9tente;"
+        hu:
+          description: "adott esetben az illet\xE9kes hat\xF3s\xE1g \xE1ltal az esem\xE9\
+            nyhez rendelt hivatkoz\xE1si k\xF3d;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.b
       assessable: true
       depth: 3
@@ -540,6 +756,9 @@ objects:
         fr:
           description: "la date et l\u2019heure auxquelles l\u2019incident li\xE9\
             \ aux TIC est survenu;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny el\u0151fordul\xE1s\xE1\
+            nak d\xE1tuma \xE9s id\u0151pontja;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.c
       assessable: true
       depth: 3
@@ -551,6 +770,10 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, la date et l\u2019heure auxquelles l\u2019\
             entit\xE9 financi\xE8re a repris ses activit\xE9s r\xE9guli\xE8res;"
+        hu:
+          description: "adott esetben az a d\xE1tum \xE9s id\u0151pont, amikor a p\xE9\
+            nz\xFCgyi szervezet helyre\xE1ll\xEDtotta rendes tev\xE9kenys\xE9g\xE9\
+            t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.d
       assessable: true
       depth: 3
@@ -565,6 +788,12 @@ objects:
             nonc\xE9s aux articles 1er \xE0 8 du r\xE8glement d\xE9l\xE9gu\xE9 (UE)\
             \ 2024/1772 ont \xE9t\xE9 remplis, sur la base desquels l\u2019entit\xE9\
             \ financi\xE8re a class\xE9 l\u2019incident li\xE9 aux TIC comme majeur;"
+        hu:
+          description: "arra vonatkoz\xF3 inform\xE1ci\xF3, hogy milyen m\xF3don teljes\xFC\
+            ltek az (EU) 2024/1772 felhatalmaz\xE1son alapul\xF3 rendelet 1\u2013\
+            8. cikk\xE9ben meghat\xE1rozott krit\xE9riumok, amelyek alapj\xE1n a p\xE9\
+            nz\xFCgyi szervezet az IKT-vonatkoz\xE1s\xFA esem\xE9nyt jelent\u0151\
+            snek min\u0151s\xEDtette;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.e
       assessable: true
       depth: 3
@@ -574,6 +803,8 @@ objects:
       translations:
         fr:
           description: "le type d\u2019incident li\xE9 aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny t\xEDpusa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.f
       assessable: true
       depth: 3
@@ -585,6 +816,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, les menaces et les techniques utilis\xE9\
             es par l\u2019acteur de la menace;"
+        hu:
+          description: "adott esetben a fenyeget\xE9sek \xE9s a fenyeget\u0151 szerepl\u0151\
+            \ \xE1ltal alkalmazott technik\xE1k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.g
       assessable: true
       depth: 3
@@ -595,6 +829,9 @@ objects:
         fr:
           description: "les domaines fonctionnels et les processus op\xE9rationnels\
             \ concern\xE9s;"
+        hu:
+          description: "az \xE9rintett funkcion\xE1lis ter\xFCletek \xE9s \xFCzleti\
+            \ folyamatok;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.h
       assessable: true
       depth: 3
@@ -605,6 +842,9 @@ objects:
         fr:
           description: "les composants d\u2019infrastructure concern\xE9s soutenant\
             \ les processus op\xE9rationnels;"
+        hu:
+          description: "az \xFCzleti folyamatokat t\xE1mogat\xF3, \xE9rintett infrastruktur\xE1\
+            lis elemek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.i
       assessable: true
       depth: 3
@@ -614,6 +854,9 @@ objects:
       translations:
         fr:
           description: "l\u2019incidence sur les int\xE9r\xEAts financiers des clients;"
+        hu:
+          description: "az \xFCgyfelek p\xE9nz\xFCgyi \xE9rdekeire gyakorolt hat\xE1\
+            s;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.j
       assessable: true
       depth: 3
@@ -625,6 +868,10 @@ objects:
         fr:
           description: "des informations sur la notification de l\u2019incident li\xE9\
             \ aux TIC \xE0 d\u2019autres autorit\xE9s;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9nyr\u0151l m\xE1s hat\xF3\
+            s\xE1goknak t\xF6rt\xE9nt bejelent\xE9sre vonatkoz\xF3 inform\xE1ci\xF3\
+            k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.k
       assessable: true
       depth: 3
@@ -637,6 +884,10 @@ objects:
           description: "les actions ou mesures temporaires prises ou pr\xE9vues par\
             \ l\u2019entit\xE9 financi\xE8re pour se r\xE9tablir \xE0 la suite de\
             \ l\u2019incident li\xE9 aux TIC;"
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet \xE1ltal az IKT-vonatkoz\xE1s\xFA\
+            \ esem\xE9ny ut\xE1ni helyre\xE1ll\xE1s \xE9rdek\xE9ben tett vagy tervezett\
+            \ ideiglenes l\xE9p\xE9sek vagy int\xE9zked\xE9sek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:3.l
       assessable: true
       depth: 3
@@ -647,6 +898,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, des informations sur les indicateurs\
             \ de compromis."
+        hu:
+          description: "adott esetben a fert\u0151z\xF6tts\xE9gi mutat\xF3kra vonatkoz\xF3\
+            \ inform\xE1ci\xF3k."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-4
       assessable: false
       depth: 1
@@ -657,6 +911,10 @@ objects:
           name: Article 4
           description: "Informations sp\xE9cifiques \xE0 fournir dans les rapports\
             \ finaux"
+        hu:
+          name: 4. cikk
+          description: "A z\xE1r\xF3jelent\xE9sekben szolg\xE1ltatand\xF3 konkr\xE9\
+            t inform\xE1ci\xF3k"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-4:1
       assessable: true
       depth: 2
@@ -668,6 +926,11 @@ objects:
           description: "Les rapports finaux vis\xE9s \xE0 l\u2019article 19, paragraphe\
             \ 4, point c), du r\xE8glement (UE) 2022/2554 contiennent toutes les informations\
             \ sp\xE9cifiques suivantes:"
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 19. cikke (4) bekezd\xE9s\xE9nek\
+            \ c) pontj\xE1ban eml\xEDtett z\xE1r\xF3jelent\xE9seknek tartalmazniuk\
+            \ kell a k\xF6vetkez\u0151 konkr\xE9t inform\xE1ci\xF3k mindegyik\xE9\
+            t:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.a
       assessable: true
       depth: 3
@@ -678,6 +941,9 @@ objects:
         fr:
           description: "des informations sur les causes originelles de l\u2019incident\
             \ li\xE9 aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny kiv\xE1lt\xF3 okaira vonatkoz\xF3\
+            \ inform\xE1ci\xF3;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.b
       assessable: true
       depth: 3
@@ -690,6 +956,9 @@ objects:
           description: "les dates et heures auxquelles l\u2019incident li\xE9 aux\
             \ TIC a \xE9t\xE9 r\xE9solu et la ou les causes originelles ont \xE9t\xE9\
             \ trait\xE9es;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny megold\xE1s\xE1nak \xE9\
+            s a kiv\xE1lt\xF3 oka(i) kezel\xE9s\xE9nek d\xE1tuma \xE9s id\u0151pontja;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.c
       assessable: true
       depth: 3
@@ -700,6 +969,9 @@ objects:
         fr:
           description: "des informations sur la r\xE9solution de l\u2019incident li\xE9\
             \ aux TIC;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9ny megold\xE1s\xE1ra vonatkoz\xF3\
+            \ inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.d
       assessable: true
       depth: 3
@@ -710,6 +982,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, les informations pertinentes pour les\
             \ autorit\xE9s de r\xE9solution;"
+        hu:
+          description: "adott esetben a szan\xE1l\xE1si hat\xF3s\xE1gok sz\xE1m\xE1\
+            ra relev\xE1ns inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.e
       assessable: true
       depth: 3
@@ -722,6 +997,11 @@ objects:
           description: "des informations sur les co\xFBts et pertes directs et indirects\
             \ d\xE9coulant de l\u2019incident li\xE9 aux TIC et des informations sur\
             \ les recouvrements financiers;"
+        hu:
+          description: "az IKT-vonatkoz\xE1s\xFA esem\xE9nyb\u0151l ered\u0151 k\xF6\
+            zvetlen \xE9s k\xF6zvetett k\xF6lts\xE9gekre \xE9s vesztes\xE9gekre vonatkoz\xF3\
+            \ inform\xE1ci\xF3k, valamint a megt\xE9r\xFCl\xE9sekre vonatkoz\xF3 inform\xE1\
+            ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:4.f
       assessable: true
       depth: 3
@@ -732,6 +1012,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, des informations sur les incidents r\xE9\
             currents li\xE9s aux TIC."
+        hu:
+          description: "adott esetben az ism\xE9tl\u0151d\u0151 IKT-vonatkoz\xE1s\xFA\
+            \ esem\xE9nyekre vonatkoz\xF3 inform\xE1ci\xF3k."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-5
       assessable: false
       depth: 1
@@ -743,6 +1026,10 @@ objects:
           name: Article 5
           description: "D\xE9lais pour la notification initiale et pour les rapports\
             \ interm\xE9diaire et final"
+        hu:
+          name: 5. cikk
+          description: "A kezdeti \xE9rtes\xEDt\xE9s, az id\u0151k\xF6zi jelent\xE9\
+            s \xE9s a z\xE1r\xF3jelent\xE9s beny\xFAjt\xE1si hat\xE1rideje"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.1
       assessable: true
       depth: 2
@@ -757,6 +1044,12 @@ objects:
             \ et les rapports interm\xE9diaire et final vis\xE9s \xE0 l\u2019article\
             \ 19, paragraphe 4, points a), b) et c), du r\xE8glement (UE) 2022/2554\
             \ dans les d\xE9lais suivants:"
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek az (EU) 2022/2554 rendelet 19.\
+            \ cikke (4) bekezd\xE9s\xE9nek a), b) \xE9s c) pontj\xE1ban eml\xEDtett\
+            \ kezdeti \xE9rtes\xEDt\xE9st, id\u0151k\xF6zi jelent\xE9st \xE9s z\xE1\
+            r\xF3jelent\xE9st az al\xE1bbi hat\xE1rid\u0151k\xF6n bel\xFCl ny\xFA\
+            jtj\xE1k be:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.1.a
       assessable: true
       depth: 3
@@ -773,6 +1066,14 @@ objects:
             \ de la classification de l\u2019incident li\xE9 aux TIC comme majeur\
             \ et au plus tard 24 heures \xE0 compter du moment o\xF9 l\u2019entit\xE9\
             \ financi\xE8re en a eu connaissance;"
+        hu:
+          description: "a kezdeti \xE9rtes\xEDt\xE9s eset\xE9ben: a lehet\u0151 leghamarabb,\
+            \ de mindenk\xE9ppen azt k\xF6vet\u0151 n\xE9gy \xF3r\xE1n bel\xFCl, hogy\
+            \ egy IKT-vonatkoz\xE1s\xFA esem\xE9ny \u201Ejelent\u0151s IKT-vonatkoz\xE1\
+            s\xFA esem\xE9ny\u201D oszt\xE1lyoz\xE1st kapott, \xE9s legk\xE9s\u0151\
+            bb att\xF3l a pillanatt\xF3l sz\xE1m\xEDtott 24 \xF3r\xE1n bel\xFCl, hogy\
+            \ a p\xE9nz\xFCgyi szervezet tudom\xE1st szerzett az IKT-vonatkoz\xE1\
+            s\xFA esem\xE9nyr\u0151l;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.1.b
       assessable: true
       depth: 3
@@ -794,6 +1095,15 @@ objects:
             res soumettent sans retard injustifi\xE9 un rapport interm\xE9diaire actualis\xE9\
             \ et, en tout \xE9tat de cause, lorsque les activit\xE9s r\xE9guli\xE8\
             res ont repris;"
+        hu:
+          description: "az id\u0151k\xF6zi jelent\xE9s eset\xE9ben: legk\xE9s\u0151\
+            bb a kezdeti \xE9rtes\xEDt\xE9s beny\xFAjt\xE1s\xE1t\xF3l sz\xE1m\xED\
+            tott 72 \xF3r\xE1n bel\xFCl, m\xE9g akkor is, ha az esem\xE9ny \xE1llapota\
+            \ vagy kezel\xE9se nem v\xE1ltozott az (EU) 2022/2554 rendelet 19. cikke\
+            \ (4) bekezd\xE9s\xE9nek b) pontj\xE1ban eml\xEDtettek szerint. A p\xE9\
+            nz\xFCgyi szervezetek indokolatlan k\xE9sedelem n\xE9lk\xFCl, minden esetben\
+            \ beny\xFAjtanak friss\xEDtett id\u0151k\xF6zi jelent\xE9st, amikor a\
+            \ szok\xE1sos tev\xE9kenys\xE9gek helyre\xE1lltak;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.1.c
       assessable: true
       depth: 3
@@ -807,6 +1117,11 @@ objects:
           description: "pour le rapport final: au plus tard un mois apr\xE8s la soumission\
             \ du rapport interm\xE9diaire ou, le cas \xE9ch\xE9ant, apr\xE8s la derni\xE8\
             re mise \xE0 jour du rapport interm\xE9diaire."
+        hu:
+          description: "a z\xE1r\xF3jelent\xE9s eset\xE9ben: legk\xE9s\u0151bb egy\
+            \ h\xF3nappal az id\u0151k\xF6zi jelent\xE9s beny\xFAjt\xE1s\xE1t k\xF6\
+            vet\u0151en vagy \u2013 adott esetben \u2013 a legut\xF3bbi friss\xED\
+            tett id\u0151k\xF6zi jelent\xE9st k\xF6vet\u0151en."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.2
       assessable: true
       depth: 2
@@ -827,6 +1142,15 @@ objects:
             \ soumet la notification initiale dans un d\xE9lai de quatre heures \xE0\
             \ compter de la classification de l\u2019incident li\xE9 aux TIC comme\
             \ majeur."
+        hu:
+          description: "Ha a p\xE9nz\xFCgyi szervezet az IKT-vonatkoz\xE1s\xFA esem\xE9\
+            nyt nem min\u0151s\xEDtette jelent\u0151snek att\xF3l a pillanatt\xF3\
+            l sz\xE1m\xEDtott 24 \xF3r\xE1n bel\xFCl, hogy a p\xE9nz\xFCgyi szervezet\
+            \ tudom\xE1st szerzett az IKT-vonatkoz\xE1s\xFA esem\xE9nyr\u0151l, ugyanakkor\
+            \ azt k\xE9s\u0151bb jelent\u0151snek min\u0151s\xEDti, akkor a p\xE9\
+            nz\xFCgyi szervezetnek az IKT-vonatkoz\xE1s\xFA esem\xE9ny jelent\u0151\
+            snek min\u0151s\xEDt\xE9s\xE9t\u0151l sz\xE1m\xEDtott n\xE9gy \xF3r\xE1\
+            n bel\xFCl be kell ny\xFAjtania a kezdeti \xE9rtes\xEDt\xE9st."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.3
       assessable: true
       depth: 2
@@ -845,6 +1169,15 @@ objects:
             \ l\u2019autorit\xE9 comp\xE9tente dans les meilleurs d\xE9lais, mais\
             \ au plus tard dans les d\xE9lais respectifs pour la soumission de la\
             \ notification ou du rapport, et en expliquent les raisons."
+        hu:
+          description: "Azok a p\xE9nz\xFCgyi szervezetek, amelyek nem tudj\xE1k az\
+            \ (1) bekezd\xE9sben meghat\xE1rozott hat\xE1rid\u0151n bel\xFCl beny\xFA\
+            jtani a kezdeti \xE9rtes\xEDt\xE9st, az id\u0151k\xF6zi jelent\xE9st vagy\
+            \ a z\xE1r\xF3jelent\xE9st, err\u0151l indokolatlan k\xE9sedelem n\xE9\
+            lk\xFCl, de legk\xE9s\u0151bb az \xE9rtes\xEDt\xE9s vagy a jelent\xE9\
+            s beny\xFAjt\xE1s\xE1ra vonatkoz\xF3 hat\xE1rid\u0151n bel\xFCl t\xE1\
+            j\xE9koztatj\xE1k az illet\xE9kes hat\xF3s\xE1got, \xE9s megindokolj\xE1\
+            k a k\xE9sedelmet."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.4
       assessable: true
       depth: 2
@@ -863,6 +1196,14 @@ objects:
             \ membre de l\u2019entit\xE9 financi\xE8re d\xE9clarante, l\u2019entit\xE9\
             \ financi\xE8re peut soumettre la notification initiale, le rapport interm\xE9\
             diaire ou le rapport final au plus tard \xE0 midi le jour ouvrable suivant."
+        hu:
+          description: "Amennyiben a kezdeti \xE9rtes\xEDt\xE9s, az id\u0151k\xF6\
+            zi jelent\xE9s vagy a z\xE1r\xF3jelent\xE9s beny\xFAjt\xE1s\xE1nak hat\xE1\
+            rideje a jelent\xE9st beny\xFAjt\xF3 p\xE9nz\xFCgyi szervezet tag\xE1\
+            llam\xE1ban h\xE9tv\xE9gi napra vagy munkasz\xFCneti napra esik, a p\xE9\
+            nz\xFCgyi szervezet a kezdeti \xE9rtes\xEDt\xE9st, az id\u0151k\xF6zi\
+            \ jelent\xE9st vagy a z\xE1r\xF3jelent\xE9st a k\xF6vetkez\u0151 munkanapon\
+            \ d\xE9li 12 \xF3r\xE1ig is beny\xFAjthatja."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.5
       assessable: true
       depth: 2
@@ -881,6 +1222,13 @@ objects:
             \ entit\xE9s financi\xE8res consid\xE9r\xE9es comme des entit\xE9s essentielles\
             \ ou importantes conform\xE9ment \xE0 l\u2019article 3 de la directive\
             \ (UE) 2022/2555."
+        hu:
+          description: "A (4) bekezd\xE9s nem alkalmazand\xF3 a kezdeti \xE9rtes\xED\
+            t\xE9sek vagy id\u0151k\xF6zi jelent\xE9sek hitelint\xE9zetek, k\xF6zponti\
+            \ szerz\u0151d\u0151 felek, keresked\xE9si helysz\xEDnek \xFCzemeltet\u0151\
+            i \xE9s m\xE1s, az (EU) 2022/2555 ir\xE1nyelv 3. cikke szerint alapvet\u0151\
+            \ vagy fontos szervezetk\xE9nt azonos\xEDtott p\xE9nz\xFCgyi szervezetek\
+            \ \xE1ltali beny\xFAjt\xE1s\xE1ra."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:5.6
       assessable: true
       depth: 2
@@ -907,6 +1255,20 @@ objects:
             \ ne s\u2019applique qu\u2019en ce qui concerne les incidents d\xE9clar\xE9\
             s apr\xE8s la date de la notification de la d\xE9cision par l\u2019autorit\xE9\
             \ comp\xE9tente aux entit\xE9s financi\xE8res concern\xE9es."
+        hu:
+          description: "Az illet\xE9kes hat\xF3s\xE1gok hat\xE1rozhatnak \xFAgy, hogy\
+            \ a (4) bekezd\xE9s nem alkalmazand\xF3 az (5) bekezd\xE9sben eml\xED\
+            tettekt\u0151l elt\xE9r\u0151 azon p\xE9nz\xFCgyi szervezetek \xE1ltal\
+            \ beny\xFAjtand\xF3 kezdeti \xE9rtes\xEDt\xE9sekre vagy id\u0151k\xF6\
+            zi jelent\xE9sekre, amelyek nemzeti vagy uni\xF3s szinten a p\xE9nz\xFC\
+            gyi \xE1gazat szempontj\xE1b\xF3l jelent\u0151sek vagy rendszerszint\u0171\
+            \ jelleg\u0171ek. Az illet\xE9kes hat\xF3s\xE1gok err\u0151l a hat\xE1\
+            rozatukr\xF3l \xE9rtes\xEDtik az ekk\xE9nt azonos\xEDtott p\xE9nz\xFC\
+            gyi szervezeteket. Az illet\xE9kes hat\xF3s\xE1g hat\xE1rozata csak azon\
+            \ esem\xE9nyek tekintet\xE9ben alkalmazand\xF3, amelyeket azt k\xF6vet\u0151\
+            en jelentettek be, hogy az illet\xE9kes hat\xF3s\xE1g \xE9rtes\xEDtette\
+            \ az azonos\xEDtott p\xE9nz\xFCgyi szervezeteket hat\xE1rozat\xE1r\xF3\
+            l."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-6
       assessable: false
       depth: 1
@@ -916,6 +1278,10 @@ objects:
         fr:
           name: Article 6
           description: Contenu de la notification volontaire des cybermenaces importantes
+        hu:
+          name: 6. cikk
+          description: "A jelent\u0151s kiberfenyeget\xE9sekr\u0151l sz\xF3l\xF3 \xF6\
+            nk\xE9ntes \xE9rtes\xEDt\xE9s tartalma"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-6:1
       assessable: true
       depth: 2
@@ -929,6 +1295,11 @@ objects:
             \ les cybermenaces importantes vis\xE9e \xE0 l\u2019article 19, paragraphe\
             \ 2, du r\xE8glement (UE) 2022/2554 couvre l\u2019ensemble des \xE9l\xE9\
             ments suivants:"
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 19. cikk\xE9nek (2) bekezd\xE9\
+            s\xE9ben eml\xEDtett jelent\u0151s kiberfenyeget\xE9sekkel kapcsolatos\
+            \ \xF6nk\xE9ntes \xE9rtes\xEDt\xE9snek a k\xF6vetkez\u0151k mindegyik\xE9\
+            t tartalmaznia kell:"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.a
       assessable: true
       depth: 3
@@ -940,6 +1311,10 @@ objects:
         fr:
           description: "des informations g\xE9n\xE9rales sur l\u2019entit\xE9 financi\xE8\
             re notifiante, conform\xE9ment \xE0 l\u2019article 1er;"
+        hu:
+          description: "a bejelent\u0151 p\xE9nz\xFCgyi szervezetre vonatkoz\xF3,\
+            \ az 1. cikkben meghat\xE1rozottak szerinti \xE1ltal\xE1nos inform\xE1\
+            ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.b
       assessable: true
       depth: 3
@@ -952,6 +1327,10 @@ objects:
           description: "la date et l\u2019heure de d\xE9tection de la cybermenace\
             \ importante et de tout autre horodatage pertinent li\xE9 \xE0 cette derni\xE8\
             re;"
+        hu:
+          description: "a jelent\u0151s kiberfenyeget\xE9s \xE9szlel\xE9s\xE9nek d\xE1\
+            tuma \xE9s id\u0151pontja, valamint a jelent\u0151s kiberfenyeget\xE9\
+            ssel kapcsolatos egy\xE9b relev\xE1ns id\u0151b\xE9lyegz\u0151k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.c
       assessable: true
       depth: 3
@@ -961,6 +1340,8 @@ objects:
       translations:
         fr:
           description: une description de la cybermenace importante;
+        hu:
+          description: "a jelent\u0151s kiberfenyeget\xE9s ismertet\xE9se;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.d
       assessable: true
       depth: 3
@@ -973,6 +1354,10 @@ objects:
           description: "des informations sur l\u2019incidence potentielle de la cybermenace\
             \ importante sur l\u2019entit\xE9 financi\xE8re, ses clients ou ses contreparties\
             \ financi\xE8res;"
+        hu:
+          description: "a jelent\u0151s kiberfenyeget\xE9snek a p\xE9nz\xFCgyi szervezetre,\
+            \ annak \xFCgyfeleire vagy p\xE9nz\xFCgyi partnereire gyakorolt lehets\xE9\
+            ges hat\xE1s\xE1ra vonatkoz\xF3 inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.e
       assessable: true
       depth: 3
@@ -987,6 +1372,12 @@ objects:
             \ \xE9t\xE9 \xE0 l\u2019origine d\u2019un rapport d\u2019incident majeur\
             \ pr\xE9vus aux articles 1er \xE0 8 du r\xE8glement d\xE9l\xE9gu\xE9 (UE)\
             \ 2024/1772 en cas de mat\xE9rialisation de la cybermenace;"
+        hu:
+          description: "az (EU) 2024/1772 felhatalmaz\xE1son alapul\xF3 rendelet 1\u2013\
+            8. cikk\xE9ben meghat\xE1rozott azon oszt\xE1lyoz\xE1si krit\xE9riumok,\
+            \ amelyek alapj\xE1n a kiberfenyeget\xE9s megval\xF3sul\xE1sa eset\xE9\
+            n jelent\u0151s esem\xE9nyr\u0151l sz\xF3l\xF3 bejelent\xE9st kellett\
+            \ volna tenni;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.f
       assessable: true
       depth: 3
@@ -998,6 +1389,10 @@ objects:
         fr:
           description: "des informations sur la situation de la cybermenace importante\
             \ et sur tout changement dans l\u2019activit\xE9 de la menace;"
+        hu:
+          description: "a jelent\u0151s kiberfenyeget\xE9s \xE1llapot\xE1ra \xE9s\
+            \ a fenyeget\xE9st jelent\u0151 tev\xE9kenys\xE9gben bek\xF6vetkezett\
+            \ v\xE1ltoz\xE1sokra vonatkoz\xF3 inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.g
       assessable: true
       depth: 3
@@ -1010,6 +1405,10 @@ objects:
           description: "le cas \xE9ch\xE9ant, une description des mesures prises par\
             \ l\u2019entit\xE9 financi\xE8re pour emp\xEAcher la mat\xE9rialisation\
             \ des cybermenaces importantes;"
+        hu:
+          description: "adott esetben a p\xE9nz\xFCgyi szervezet \xE1ltal a jelent\u0151\
+            s kiberfenyeget\xE9sek megval\xF3sul\xE1s\xE1nak megel\u0151z\xE9se \xE9\
+            rdek\xE9ben tett int\xE9zked\xE9sek le\xEDr\xE1sa;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.h
       assessable: true
       depth: 3
@@ -1022,6 +1421,10 @@ objects:
           description: "des informations sur toute notification de la cybermenace\
             \ importante \xE0 d\u2019autres entit\xE9s ou autorit\xE9s financi\xE8\
             res;"
+        hu:
+          description: "m\xE1s p\xE9nz\xFCgyi szervezeteknek vagy hat\xF3s\xE1goknak\
+            \ a jelent\u0151s kiberfenyeget\xE9ssel kapcsolatos \xE9rtes\xEDt\xE9\
+            s\xE9re vonatkoz\xF3 inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.i
       assessable: true
       depth: 3
@@ -1032,6 +1435,9 @@ objects:
         fr:
           description: "le cas \xE9ch\xE9ant, des informations sur les indicateurs\
             \ de compromis;"
+        hu:
+          description: "adott esetben a fert\u0151z\xF6tts\xE9gi mutat\xF3kra vonatkoz\xF3\
+            \ inform\xE1ci\xF3k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:6.j
       assessable: true
       depth: 3
@@ -1041,6 +1447,9 @@ objects:
       translations:
         fr:
           description: "le cas \xE9ch\xE9ant, toute autre information pertinente."
+        hu:
+          description: "minden egy\xE9b l\xE9nyeges inform\xE1ci\xF3 (amennyiben rendelkez\xE9\
+            sre \xE1ll)."
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-7
       assessable: false
       depth: 1
@@ -1050,6 +1459,9 @@ objects:
         fr:
           name: Article 7
           description: "Entr\xE9e en vigueur"
+        hu:
+          name: 7. cikk
+          description: "Hat\xE1lybal\xE9p\xE9s"
     - urn: urn:intuitem:risk:req_node:rts-dora-incident-reporting_official:article-7:1
       assessable: false
       depth: 2
@@ -1066,3 +1478,8 @@ objects:
             Union europ\xE9enne.\nLe pr\xE9sent r\xE8glement est obligatoire dans\
             \ tous ses \xE9l\xE9ments et directement applicable dans tout \xC9tat\
             \ membre."
+        hu:
+          description: "Ez a rendelet az Eur\xF3pai Uni\xF3 Hivatalos Lapj\xE1ban\
+            \ val\xF3 kihirdet\xE9s\xE9t k\xF6vet\u0151 huszadik napon l\xE9p hat\xE1\
+            lyba.\nEz a rendelet teljes eg\xE9sz\xE9ben k\xF6telez\u0151 \xE9s k\xF6\
+            zvetlen\xFCl alkalmazand\xF3 valamennyi tag\xE1llamban."

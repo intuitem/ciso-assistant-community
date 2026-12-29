@@ -97,7 +97,7 @@ total        = total + item
 
 A `number` variable holds an int or a double depending on what wrote it, so unlike canonical CEL the two mix: when one side of an operator is a double, the other is promoted (`3 * 2.5` is `7.5`). An expression with only ints stays int, so dividing two ints drops the remainder as in CEL (`7 / 2` is `3`, `7 / 2.0` is `3.5`). A number and a string do not mix. The step fails with a message that names the row and the problem.
 
-On top of CEL's own `size`, `has`, `int`, `double`, `string`, `timestamp` and the `map`, `filter`, `exists`, `all` macros, these functions are available: `sum` and `avg` over a list of numbers; `min` and `max` over a list of numbers, of strings (ISO dates sort correctly) or of timestamps; `round(x)`, `round(x, digits)` (half up: `round(2.5)` is `3`), `floor`, `ceil`, `abs`. `%` takes two ints. The macros nest at most two deep: `a.map(x, b.filter(y, y > x))` is fine, a third level inside is refused, because each level multiplies the work.
+On top of CEL's own `size`, `has`, `int`, `double`, `string`, `timestamp` and the `map`, `filter`, `exists`, `all` macros, these functions are available: `sum` and `avg` over a list of numbers; `min` and `max` over a list of numbers, of strings (ISO dates sort correctly) or of timestamps; `round(x)`, `round(x, digits)` (half up: `round(2.5)` is `3`), `floor`, `ceil`, `abs`; `upper(text)`, `lower(text)`, `replace(text, old, new)` and `substring(text, start, length)` for text. `substring` counts from 0 and its third argument is a length, not an end position: `substring('Acme corp', 5, 2)` is `co`. Leave it out to read to the end. `%` takes two ints. The macros nest at most two deep: `a.map(x, b.filter(y, y > x))` is fine, a third level inside is refused, because each level multiplies the work.
 
 In the editor, each row shows its result as you type, `= 16` with the type, evaluated against the reference run shown under **Available data** or, before any run, against the variables' defaults. A row that cannot be evaluated shows the same error the run would log. Typing opens suggestions: variables with their current value, `nodes.<ref>.` paths, `item` and `index` inside a loop, functions, and list or string methods after a dot. Clicking a value under **Available data** inserts its path.
 
@@ -324,7 +324,7 @@ The object must be inside the workflow's subtree and changeable by the run ident
 
 Planning states are `planned`, `in_progress`, `in_review`, `done`, `deprecated`. Names are never writable. Results, scores, levels and decisions are never writable. Moving evidence off `approved` or `rejected` puts its latest file back in the review queue, as changing the status by hand does.
 
-A document revision's status is not writable either, and a submitted, validated or published revision's markdown cannot be touched at all — the same rule the document editor applies. Publishing deprecates the revision it replaces and repoints the document at the new one, which a field write would not do. A workflow writes the draft; someone publishes it, and the rewrite is recorded in the document's edit history under the identity the workflow runs as.
+A document revision's status is not writable either, and a submitted, validated or published revision's markdown cannot be touched at all — the same rule the document editor applies. Publishing deprecates the revision it replaces and repoints the document at the new one, which a field write would not do. A workflow can only open a new draft when the document has no other revision in progress. A workflow writes the draft; someone publishes it, and the rewrite is recorded in the document's edit history under the identity the workflow runs as.
 
 **Replace** replaces the whole relation. It refuses to detach objects outside the workflow's scope, so a workflow cannot silently unlink a parent-domain object.
 
@@ -407,7 +407,7 @@ Files a batch of results against a technical posture, for one asset. Each result
 
 Output: `run_id`, `created`, `updated`, `unknown_count`, `unknown_ref_ids` (the first 20), `enrolled_asset`. Permission: `change_postureassessment`.
 
-Each row's `ref_id` is matched against the requirements of the posture's framework, so a scanner that reports benchmark numbers needs no mapping table. `result` must be one of `pass`, `fail`, `not_applicable`, `error` or `not_checked`; anything else fails the step. Rows whose `ref_id` matches nothing are counted and reported rather than failing the run, which is what you want when a scanner covers more than the framework does.
+Each row's `ref_id` is matched against the requirements of the posture's framework, so a scanner that reports benchmark numbers needs no mapping table. `result` must be one of `pass`, `fail`, `not_applicable`, `error` or `not_checked`; anything else fails the step. The results cannot come from an AI step, for the reason given in [What the model is and is not allowed to do](#what-the-model-is-and-is-not-allowed-to-do): publishing refuses it. Rows whose `ref_id` matches nothing are counted and reported rather than failing the run, which is what you want when a scanner covers more than the framework does.
 
 {% hint style="info" %}
 Set **Run id** to a value the step can compute the same way twice, and a retried or re-delivered batch patches the same run instead of stacking duplicates. Leave it empty and every run starts a new one, which is what a nightly scan wants.
@@ -514,6 +514,52 @@ Adds a user to a group or removes them.
 | Operation | **Add** or **Remove** |
 
 Output: `user_id`, `group_id`, `group_name`, `operation`. Permission: `change_usergroup`. The domain must be inside the workflow's subtree. Removing the last global administrator is refused.
+
+## Request approval
+
+Asks people for a decision and holds the run until they answer. In the palette, it is under **People**. The request is a [validation](../../concepts/validation-flows.md): approvers find it under **Validations** and are told by email and in the app, as for any other.
+
+| Setting | |
+|---|---|
+| Message to the approvers *expr* | What needs a decision, and why |
+| Stages | Decided in order. Each names **Approvers**, **Approver teams**, or both. With several, choose **One approver is enough** or **Every approver must approve**, which needs a different person for each |
+| Also ask someone named by the run | Adds an approver read from the run, for example `{{nodes.<ref>.object.owner}}`. **If the value is empty, ask** is required: that user or team is asked when nobody is named, when the person named cannot decide or view the objects, or when an earlier stage already needs them |
+| Objects to approve *expr* | A type and an id per object. Approvers must be able to view them to approve |
+| Days to answer | Covers the whole request, all stages included. Empty means no deadline |
+| Lock the approved assessments | Off by default. Locks the linked assessments once approved, as a manual validation does. The run identity needs the right to edit them, or the step fails before asking anyone |
+
+The step has four outputs. Connect the ones you need: an output left unconnected ends its path.
+
+| Output | When |
+|---|---|
+| **Approved** | Every stage approved |
+| **Rejected** | Someone rejected it |
+| **Changes requested** | Someone asked for changes. The request closes, and the workflow decides what comes next. To ask again, lead this path back to the step |
+| **Expired** | The deadline passed without an answer |
+
+Output: `decision` (`approved`, `rejected`, `changes_requested`, `expired`), `decided_by` (email), `decided_at`, `comment`, `ref_id`, `flow_id`, `stages`.
+
+Permission: add validation flows.
+
+Approvers decide, the run acts. They need access to the objects to approve, but not the right to edit them: a manager with read access to an audit can approve it. The steps that follow make their changes with the run identity, which needs the rights, as for any other step.
+
+The person who started the run cannot approve it, nor can the person whose change or form submission triggered it, unless **Allow self-validation** is on in the [general settings](../../configuration/settings/general.md). If the request is dropped or deleted before an answer, the step fails.
+
+### Stages or separate steps
+
+* **Several stages in one step** are signatures on the same decision. Any refusal refuses the whole request, and one person cannot sign two stages, unless **Allow the same approver on several stages** is on.
+* **Several Request approval steps** are separate decisions, each with its own outputs. Other steps and other teams can work in between, and the same person can be asked again: approve the scope, let a team do the work, then approve the result.
+
+What a refusal leads to is yours to draw:
+
+| To | Connect **Rejected** or **Changes requested** to |
+|---|---|
+| Ask an earlier approver again | That earlier step. It sends a new request, and the previous one stays in the history |
+| Have something fixed first | The steps that fix it, then back to the approval |
+| Stop the whole run | A **Stop run** step. Parallel paths stop and their pending requests are withdrawn |
+| End this path only | Nothing |
+
+Going back does not undo what the run already changed or locked. Place changes after the last approval they depend on.
 
 ## AI steps
 

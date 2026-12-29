@@ -54,6 +54,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { deserialize } from '$app/forms';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { updateLinksAction } from '#lib/utils/requirementLinks.js';
 
 	interface Props {
 		data: PageData;
@@ -122,6 +123,8 @@
 	let isReadOnly = $derived(
 		complianceAssessment.is_locked || complianceAssessment.status === 'in_review' || !canEdit
 	);
+	const isRowReadOnly = (ra: Record<string, any>) =>
+		isReadOnly || Boolean(data.submittedIds?.includes(ra.id));
 
 	// Field visibility based on viewer role (server-computed from actor membership)
 	const viewerRole: 'respondent' | 'auditor' = $derived(
@@ -384,7 +387,9 @@
 				form: requirementAssessment.updateForm,
 				model: requirementAssessment.updatedModel,
 				object: requirementAssessment.object,
-				formAction: '?/update&id=' + requirementAssessment.id,
+				formAction: updateLinksAction(requirementAssessment.id, context),
+				// Without the domain field: it is not part of what this dialog saves.
+				customFolder: true,
 				context
 			}
 		};
@@ -798,7 +803,7 @@
 								min={raMin}
 								max={raMax}
 								scoresDefinition={raScoresDef}
-								disabled={isReadOnly || !canEditScore}
+								disabled={isRowReadOnly(ra) || !canEditScore}
 								onChange={(v) => {
 									ra.score = v;
 									if (!ra.is_scored) {
@@ -822,7 +827,7 @@
 									max={raMax}
 									scoresDefinition={raScoresDef}
 									isDoc
-									disabled={isReadOnly || !canEditDocumentationScore}
+									disabled={isRowReadOnly(ra) || !canEditDocumentationScore}
 									onChange={(v) => {
 										ra.documentation_score = v;
 										if (!ra.is_scored) {
@@ -1325,7 +1330,7 @@
 																	options={result_options}
 																	value={requirementAssessment.result}
 																	colorMap={complianceResultColorMap}
-																	disabled={isReadOnly || !canEditResult}
+																	disabled={isRowReadOnly(requirementAssessment) || !canEditResult}
 																	size="sm"
 																	ariaLabel={m.result()}
 																	onChange={async (newValue) => {
@@ -1352,7 +1357,7 @@
 																options={status_options}
 																value={requirementAssessment.status}
 																colorMap={complianceStatusColorMap}
-																disabled={isReadOnly || !canEditStatus}
+																disabled={isRowReadOnly(requirementAssessment) || !canEditStatus}
 																size="sm"
 																ariaLabel={m.status()}
 																onChange={(newValue) => {
@@ -1373,7 +1378,8 @@
 																options={extended_result_options}
 																value={requirementAssessment.extended_result}
 																colorMap={extendedResultColorMap}
-																disabled={isReadOnly || !canEditExtendedResult}
+																disabled={isRowReadOnly(requirementAssessment) ||
+																	!canEditExtendedResult}
 																size="sm"
 																ariaLabel={m.extendedResult()}
 																onChange={(newValue) => {
@@ -1389,7 +1395,7 @@
 													{#if applicabilityToggle && !shallow}
 														<ApplicabilityToggle
 															applicable={!isNotApplicable(requirementAssessment)}
-															disabled={isReadOnly || !canEditScore}
+															disabled={isRowReadOnly(requirementAssessment) || !canEditScore}
 															onChange={(result) => setApplicability(requirementAssessment, result)}
 														/>
 													{/if}
@@ -1398,7 +1404,7 @@
 											{/if}
 
 											<!-- Additional information (annotation / typical evidence / mapping inference) -->
-											{#if !questionnaireMode && (requirementAssessment.requirement.annotation || requirementAssessment.requirement.typical_evidence || requirementAssessment.mapping_inference?.result)}
+											{#if !questionnaireMode && (requirementAssessment.requirement.annotation || requirementAssessment.requirement.typical_evidence || requirementAssessment.requirement.associated_reference_controls?.length || requirementAssessment.mapping_inference?.result)}
 												<div class="card p-3 preset-tonal-secondary text-sm cursor-auto w-full">
 													<h2
 														class="font-medium text-sm flex flex-row justify-between items-center"
@@ -1445,6 +1451,34 @@
 																</div>
 															</div>
 														{/if}
+														{#if requirementAssessment.requirement.associated_reference_controls?.length}
+															<div class="my-2">
+																<p class="font-medium">
+																	<i class="fa-solid fa-gears"></i>
+																	{m.suggestedReferenceControls()}
+																</p>
+																<ul class="list-disc ml-4">
+																	{#each requirementAssessment.requirement.associated_reference_controls as referenceControl}
+																		<li>
+																			{#if referenceControl.id && !page.data.user.is_third_party}
+																				<a
+																					class="anchor"
+																					href="/reference-controls/{referenceControl.id}"
+																					title={referenceControl.str}
+																					>{referenceControl.display_short ||
+																						referenceControl.str}</a
+																				>
+																			{:else}
+																				<span title={referenceControl.str}
+																					>{referenceControl.display_short ||
+																						referenceControl.str}</span
+																				>
+																			{/if}
+																		</li>
+																	{/each}
+																</ul>
+															</div>
+														{/if}
 														{#if requirementAssessment.mapping_inference?.result}
 															<MappingInferenceView
 																mappingInference={requirementAssessment.mapping_inference}
@@ -1461,7 +1495,9 @@
 														questions={requirementAssessment.requirement.questions}
 														initialValue={requirementAssessment.answers}
 														field="answers"
-														disabled={isReadOnly || !questionnaireMode || !canEditAnswers}
+														disabled={isRowReadOnly(requirementAssessment) ||
+															!questionnaireMode ||
+															!canEditAnswers}
 														shallow={shallow || !questionnaireMode}
 														onChange={async (urn, newAnswer) => {
 															requirementAssessment.answers[urn] = newAnswer;
@@ -1492,7 +1528,7 @@
 															)
 														}}
 														field="respondent_alignment"
-														disabled={isReadOnly || !questionnaireMode}
+														disabled={isRowReadOnly(requirementAssessment) || !questionnaireMode}
 														shallow={shallow || !questionnaireMode}
 														onChange={(_urn, choiceUrn) => {
 															const newAlignment = alignmentValueFromChoiceUrn(choiceUrn);
@@ -1626,8 +1662,10 @@
 																emptyLabel: m.noAppliedControlYet(),
 																createLabel: m.addAppliedControl(),
 																selectLabel: m.selectAppliedControls(),
-																canCreate: canEditAppliedControls,
-																canSelect: canEditAppliedControls,
+																canCreate:
+																	canEditAppliedControls && !isRowReadOnly(requirementAssessment),
+																canSelect:
+																	canEditAppliedControls && !isRowReadOnly(requirementAssessment),
 																onCreate: () => modalMeasureCreateForm(requirementAssessment),
 																onSelect: () =>
 																	modalUpdateForm(requirementAssessment, 'selectAppliedControls')
@@ -1644,8 +1682,10 @@
 																createTestId: 'create-evidence-button',
 																selectTestId: 'select-evidence-button',
 																linkTestId: 'evidence-link',
-																canCreate: canEditEvidences,
-																canSelect: canEditEvidences,
+																canCreate:
+																	canEditEvidences && !isRowReadOnly(requirementAssessment),
+																canSelect:
+																	canEditEvidences && !isRowReadOnly(requirementAssessment),
 																onCreate: () => modalEvidenceCreateForm(requirementAssessment),
 																onSelect: () =>
 																	modalUpdateForm(requirementAssessment, 'selectEvidences')
@@ -1660,7 +1700,8 @@
 																<div class="card border border-surface-200-800 rounded-lg p-3">
 																	<TableMarkdownField
 																		value={requirementAssessment.observation}
-																		disabled={isReadOnly || !canEditObservation}
+																		disabled={isRowReadOnly(requirementAssessment) ||
+																			!canEditObservation}
 																		onSave={async (newValue) => {
 																			requirementAssessment.observation = newValue;
 																			await update(requirementAssessment, 'observation');

@@ -4,7 +4,7 @@ ref_id: risk-matrix-5x5-sensitive
 name: 5x5 sensitive
 description: 5x5 matrix for highly sensitive
 copyright: domaine public
-version: 2
+version: 3
 publication_date: 2024-05-04
 provider: intuitem
 packager: intuitem
@@ -12,6 +12,9 @@ translations:
   de:
     name: 5x5 – hochsensible Risikomatrix
     description: 5x5-Matrix für hochsensible Risiken
+  hu:
+    name: 5×5-ös érzékeny mátrix
+    description: 5×5-ös mátrix kiemelten érzékeny kockázatokhoz
 objects:
   risk_matrix:
   - urn: urn:intuitem:risk:matrix:5x5-sensitive
@@ -22,6 +25,9 @@ objects:
       de:
         name: 5x5 – hochsensible Risikomatrix
         description: 5x5-Matrix für hochsensible Risiken
+      hu:
+        name: 5×5-ös érzékeny mátrix
+        description: 5×5-ös mátrix kiemelten érzékeny kockázatokhoz
     probability:
     - id: 0
       abbreviation: AC
@@ -32,6 +38,9 @@ objects:
         de:
           name: Selten
           description: Selten
+        hu:
+          name: ritka
+          description: ritka
     - id: 1
       abbreviation: LI
       name: unlikely
@@ -41,6 +50,9 @@ objects:
         de:
           name: Unwahrscheinlich
           description: Unwahrscheinlich
+        hu:
+          name: valószínűtlen
+          description: valószínűtlen
     - id: 2
       abbreviation: MO
       name: moderate
@@ -50,6 +62,9 @@ objects:
         de:
           name: Moderat
           description: Moderat
+        hu:
+          name: mérsékelt
+          description: mérsékelt
     - id: 3
       abbreviation: UN
       name: likely
@@ -59,6 +74,9 @@ objects:
         de:
           name: Wahrscheinlich
           description: Wahrscheinlich
+        hu:
+          name: valószínű
+          description: valószínű
     - id: 4
       abbreviation: RA
       name: almost certain
@@ -68,6 +86,9 @@ objects:
         de:
           name: Nahezu sicher
           description: Nahezu sicher
+        hu:
+          name: szinte biztos
+          description: szinte biztos
     impact:
     - id: 0
       abbreviation: IN
@@ -78,6 +99,9 @@ objects:
         de:
           name: Unbedeutend
           description: Unbedeutend
+        hu:
+          name: jelentéktelen
+          description: jelentéktelen
     - id: 1
       abbreviation: MI
       name: minor
@@ -87,6 +111,9 @@ objects:
         de:
           name: Geringfügig
           description: Geringfügig
+        hu:
+          name: csekély
+          description: csekély
     - id: 2
       abbreviation: SI
       name: significant
@@ -96,6 +123,9 @@ objects:
         de:
           name: Bedeutend
           description: Bedeutend
+        hu:
+          name: számottevő
+          description: számottevő
     - id: 3
       abbreviation: MA
       name: major
@@ -105,6 +135,9 @@ objects:
         de:
           name: Schwerwiegend
           description: Schwerwiegend
+        hu:
+          name: jelentős
+          description: jelentős
     - id: 4
       abbreviation: SE
       name: severe
@@ -114,6 +147,9 @@ objects:
         de:
           name: Schwer
           description: Schwer
+        hu:
+          name: súlyos
+          description: súlyos
     risk:
     - id: 0
       abbreviation: LO
@@ -124,6 +160,9 @@ objects:
         de:
           name: Niedrig
           description: Niedrig
+        hu:
+          name: alacsony
+          description: alacsony
     - id: 1
       abbreviation: ME
       name: medium
@@ -133,6 +172,9 @@ objects:
         de:
           name: Mittel
           description: Mittel
+        hu:
+          name: közepes
+          description: közepes
     - id: 2
       abbreviation: HI
       name: high
@@ -142,6 +184,9 @@ objects:
         de:
           name: Hoch
           description: Hoch
+        hu:
+          name: magas
+          description: magas
     - id: 3
       abbreviation: CR
       name: critical
@@ -151,6 +196,9 @@ objects:
         de:
           name: Kritisch
           description: Kritisch
+        hu:
+          name: kritikus
+          description: kritikus
     grid:
     - - 0
       - 0

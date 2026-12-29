@@ -12,7 +12,7 @@ Deliberately unoptimized for now (user decision — correctness first):
 from django.contrib.auth.models import Permission
 from django.db.models import QuerySet
 
-from iam.models import RoleAssignment
+from iam.models import Folder, RoleAssignment
 
 
 def can(user, codename, folder) -> bool:
@@ -28,6 +28,20 @@ def can(user, codename, folder) -> bool:
     if permission is None:
         return False
     return RoleAssignment.is_access_allowed(user=user, perm=permission, folder=folder)
+
+
+def can_under(user, codenames, folder) -> bool:
+    """May ``user`` exercise all ``codenames`` in one same folder of this subtree?"""
+    if user is None or not user.is_active:
+        return False
+    folders = Folder.objects.all()
+    for permission in Permission.objects.filter(codename__in=codenames):
+        folders = folders.filter(
+            pk__in=RoleAssignment.get_allowed_folder_ids(
+                user, permission, base_folder=folder
+            )
+        )
+    return folders.exists()
 
 
 def viewable_ids(user, model) -> QuerySet:

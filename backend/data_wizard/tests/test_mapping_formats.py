@@ -4,10 +4,12 @@ reads whole (EGERIE, ARM, EBIOS RM, CyFun)."""
 import io
 import json
 
+import openpyxl
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from core.models import RiskMatrix, TaskNode, TaskTemplate
+from core.views import AUDIT_QUESTIONS_COLUMNS, AUDIT_QUESTIONS_SHEET
 from data_wizard import mapping
 from data_wizard.tests.test_arm_helpers import (
     EN_SHEETS,
@@ -68,6 +70,25 @@ def test_template_side_sheets_are_not_imported_as_records():
         "3-Internal ISMS audit": "occurrences",
         "4-task": "occurrences",
     }
+
+
+@pytest.mark.django_db
+def test_audit_questions_sheet_is_not_imported_beside_a_template():
+    workbook = openpyxl.load_workbook(
+        IMPORT_TEMPLATES_DIR / IMPORT_TEMPLATES[ModelType.ASSET]
+    )
+    data_sheet = workbook.sheetnames[0]
+    questions = workbook.create_sheet(AUDIT_QUESTIONS_SHEET)
+    questions.append(AUDIT_QUESTIONS_COLUMNS)
+    questions.append(["urn:r", "R1", "Name", "Text", "Q?", "Yes", "compliant"])
+    content = io.BytesIO()
+    workbook.save(content)
+    content.seek(0)
+
+    sheets = {s["name"]: s for s in mapping.analyze(content, set())["sheets"]}
+
+    assert sheets[data_sheet]["target"]["model_type"] == ModelType.ASSET.value
+    assert sheets[AUDIT_QUESTIONS_SHEET]["companion"] == "notes"
 
 
 @pytest.mark.django_db
@@ -217,6 +238,10 @@ class TestRecognisedFormats:
         [step] = resp.json()["steps"]
         assert step["status"] == 200
         assert EbiosRMStudy.objects.exists() is not dry_run
+        if not dry_run:
+            study = EbiosRMStudy.objects.get()
+            study.save()
+            assert study.operational_scenarios.get().likelihood == 2
 
 
 def test_whole_file_importers_may_analyse(monkeypatch):

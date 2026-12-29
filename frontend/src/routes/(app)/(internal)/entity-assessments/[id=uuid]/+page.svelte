@@ -8,6 +8,8 @@
 	import RingProgress from '#lib/components/DataViz/RingProgress.svelte';
 	import ComplianceOverview from '#lib/components/DataViz/ComplianceOverview.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
+	import { getLocale } from '#paraglide/runtime.js';
 	import type { ModalComponent, ModalSettings } from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import DetailView from '#lib/components/DetailView/DetailView.svelte';
@@ -152,6 +154,13 @@
 							<span class="text-surface-600-400">{m.assignmentStatus()}</span>
 							<span class="badge preset-tonal-secondary">
 								{safeTranslate(data.data.assignment_status)}
+							</span>
+						{/if}
+						{#if data.data.questionnaire_sent_at}
+							<span class="text-surface-600-400" data-testid="questionnaire-sent-at">
+								{m.questionnaireLastSent({
+									date: formatDateOrDateTime(data.data.questionnaire_sent_at, getLocale()) ?? ''
+								})}
 							</span>
 						{/if}
 					</div>

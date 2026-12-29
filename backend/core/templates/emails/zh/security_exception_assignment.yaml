@@ -1,0 +1,24 @@
+subject: "CISO Assistant：您已被分配到“${exception_name}”"
+body: |
+  您好，
+
+  您已被分配到以下安全例外：
+
+  - 名称：${exception_name}
+  - 参考编号：${exception_ref_id}
+  - 严重程度：${exception_severity}
+  - 状态：${exception_status}
+  - 到期日期：${expiration_date}
+  - 域：${folder_name}
+
+  描述：
+
+  ${exception_description}
+
+  观察意见：
+
+  ${exception_observation}
+
+  请登录您的 CISO Assistant 门户查看并管理此安全例外：[查看此安全例外](${exception_url})
+
+  谢谢。

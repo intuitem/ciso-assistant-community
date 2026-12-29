@@ -310,7 +310,7 @@ BUILTIN_METRICS = {
         "evidence_expired": {
             "label": _("Expired Evidence"),
             "type": METRIC_TYPE_NUMBER,
-            "description": _("Evidence marked as expired"),
+            "description": _("Evidence marked as expired or past its expiry date"),
         },
         "tasks_overdue": {
             "label": _("Tasks Overdue"),

@@ -4,7 +4,7 @@ import click
 import requests
 import json
 from kafka import KafkaConsumer, KafkaProducer
-from kafka.errors import NoBrokersAvailable, UnsupportedCodecError
+from kafka.errors import KafkaTimeoutError, UnsupportedCodecError
 
 from messages import message_registry
 import settings
@@ -59,7 +59,7 @@ def consume():
             **kafka_cfg,
             # value_deserializer=lambda v: v,
         )
-    except NoBrokersAvailable as e:
+    except KafkaTimeoutError as e:
         logger.error(
             "No brokers available. Please check your Kafka configuration and make sure your broker is running",
             bootstrap_servers=settings.BOOTSTRAP_SERVERS,
@@ -72,7 +72,7 @@ def consume():
         error_producer = KafkaProducer(
             **kafka_cfg,
         )
-    except NoBrokersAvailable as e:
+    except KafkaTimeoutError as e:
         logger.error(
             "No brokers available. Please check your Kafka configuration and make sure your broker is running",
             bootstrap_servers=settings.BOOTSTRAP_SERVERS,

@@ -16,6 +16,8 @@ test.describe('SSO settings', () => {
 			await ssoTab.click();
 			await expect(ssoTab).toHaveAttribute('aria-selected', 'true');
 			await page.getByTestId('form-input-is-enabled').check();
+			// A retry runs after the OIDC test has saved provider=oidc.
+			await page.getByText('SAML', { exact: true }).click();
 			await page.getByTestId('form-input-idp-entity-id').click();
 			await page.getByTestId('form-input-idp-entity-id').fill('http://localhost:8080/realms/test');
 			await page.getByTestId('form-input-sp-entity-id').click();

@@ -22,7 +22,10 @@ export const load = (async ({ fetch, url }) => {
 	}
 
 	const fullEndpoint = `${endpoint}?${queryParams.toString()}`;
-	const applied_controls = await fetchAllPages(fetch, fullEndpoint);
+	const [applied_controls, actors] = await Promise.all([
+		fetchAllPages(fetch, fullEndpoint),
+		fetchAllPages(fetch, `${BASE_API_URL}/actors/`).catch(() => [])
+	]);
 
 	// Extract UI parameters for the flash mode page
 	const backUrl = getSecureRedirect(searchParams.get('backUrl')) || '/applied-controls';
@@ -31,6 +34,7 @@ export const load = (async ({ fetch, url }) => {
 	return {
 		URLModel,
 		applied_controls,
+		actors,
 		backUrl,
 		backLabel
 	};
@@ -46,6 +50,8 @@ export const actions: Actions = {
 			priority?: string;
 			control_impact?: string;
 			csf_function?: string;
+			eta?: string | null;
+			owner?: string[];
 		} = data;
 
 		const URLModel = 'applied-controls';

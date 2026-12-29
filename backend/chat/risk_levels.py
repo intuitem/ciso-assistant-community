@@ -101,6 +101,46 @@ def resolve_levels_by_matrix(term: str, matrices) -> dict[str, set[int]]:
     return resolved
 
 
+def resolve_labels_by_matrix(label: str, matrices) -> dict[str, set[int]]:
+    """
+    The levels shown under exactly this label, per matrix.
+
+    For a label the platform displayed itself (a bar of a breakdown): the loose
+    matching of `resolve_levels_by_matrix` would add the "High" of another
+    matrix to a bar that counted "4 - high" alone.
+    """
+    wanted = str(label).strip().casefold()
+    if not wanted:
+        return {}
+
+    def matching(names) -> dict[str, set[int]]:
+        found: dict[str, set[int]] = {}
+        for matrix in matrices:
+            levels = {
+                index
+                for index in range(len(_risk_defs(matrix)))
+                if wanted in names(matrix, index)
+            }
+            if levels:
+                found[str(matrix.id)] = levels
+        return found
+
+    def shown(matrix, index: int) -> set[str]:
+        return {level_label(matrix, index).strip().casefold()}
+
+    def any_language(matrix, index: int) -> set[str]:
+        entry = _risk_defs(matrix)[index]
+        names = [entry.get("name")] + [
+            translation.get("name")
+            for translation in (entry.get("translations") or {}).values()
+            if isinstance(translation, dict)
+        ]
+        return {name.strip().casefold() for name in names if isinstance(name, str)}
+
+    # as displayed now; the language may have changed since the bar was drawn
+    return matching(shown) or matching(any_language)
+
+
 def known_level_names(matrices, locale: str | None = None) -> list[str]:
     """Level names available across the matrices, lowest to highest, deduplicated."""
     locale = locale or get_language()

@@ -10,9 +10,11 @@ from django.utils.translation import gettext_lazy as _
 from iam.models import Folder, FolderMixin
 from core.models import (
     AppliedControl,
+    Asset,
     FilteringLabelMixin,
     FindingsAssessment,
     Policy,
+    PresetJourneyStep,
     ComplianceAssessment,
     RiskAssessment,
     Evidence,
@@ -158,6 +160,14 @@ class Accreditation(AutoRefIdMixin, NameDescriptionFolderMixin, FilteringLabelMi
     auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(max_length=100, blank=True)
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="accreditations",
+        help_text="The system this accreditation covers",
+    )
     category = models.ForeignKey(
         Terminology,
         on_delete=models.PROTECT,
@@ -390,11 +400,35 @@ class Project(
         blank=True,
         related_name="sub_projects",
     )
+    main_asset = models.ForeignKey(
+        Asset,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="main_projects",
+        verbose_name=_("Main asset"),
+    )
     tolerances = models.JSONField(default=dict, blank=True)
 
     observation = models.TextField(blank=True, null=True)
 
     fields_to_check = ["ref_id", "name"]
+
+    def security_work_started(self) -> bool:
+        """Work done for an application must not pass for work on another one,
+        even once that application is deleted."""
+        Status = PresetJourneyStep.Status
+        steps = PresetJourneyStep.objects.filter(journey__project=self).exclude(
+            key__in=["intake", "qualification"]
+        )
+        # A deleted deliverable leaves its link behind.
+        return steps.exclude(
+            status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE]
+        ).exists() or any(
+            link.target_object is not None
+            for step in steps.prefetch_related("produced_links")
+            for link in step.produced_links.all()
+        )
 
     @transaction.atomic
     def save(self, *args, **kwargs):

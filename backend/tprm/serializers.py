@@ -5,19 +5,22 @@ from django.conf import settings
 from core import mailer
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
-    Answer,
     ComplianceAssessment,
     Framework,
-    RequirementAssessment,
     RequirementAssignment,
     Terminology,
 )
-from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
+from core.serializer_fields import (
+    FieldsRelatedField,
+    HashSlugRelatedField,
+    ValidationFlowsField,
+)
 from core.serializers import (
     CollectionMembershipMixin,
     AssignmentNotificationMixin,
@@ -307,12 +310,14 @@ class EntityAssessmentImportExportSerializer(BaseModelSerializer):
         # authors / reviewers / representatives are User/Actor relations that
         # are not part of a domain export, so they are intentionally omitted.
         fields = [
+            "ref_id",
             "name",
             "description",
             "folder",
             "perimeter",
             "version",
             "status",
+            "is_locked",
             "observation",
             "eta",
             "due_date",
@@ -454,6 +459,7 @@ class EntityAssessmentReadSerializer(CustomFieldsSerializerMixin, BaseModelSeria
     completion = serializers.SerializerMethodField()
     review_progress = serializers.SerializerMethodField()
     assignment_status = serializers.SerializerMethodField()
+    questionnaire_sent_at = serializers.SerializerMethodField()
     compliance_overview = serializers.SerializerMethodField()
     evidence = FieldsRelatedField()
     perimeter = FieldsRelatedField()
@@ -464,16 +470,7 @@ class EntityAssessmentReadSerializer(CustomFieldsSerializerMixin, BaseModelSeria
     representatives = FieldsRelatedField(many=True)
     authors = FieldsRelatedField(many=True)
     reviewers = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     def get_completion(self, obj):
         """How far the third party has got: the respondent's number, not `review_progress`."""
@@ -545,6 +542,17 @@ class EntityAssessmentReadSerializer(CustomFieldsSerializerMixin, BaseModelSeria
         order = [s.value for s in RequirementAssignment.WORKFLOW_ORDER]
         return min(statuses, key=lambda s: order.index(s) if s in order else len(order))
 
+    def get_questionnaire_sent_at(self, obj):
+        audit_id = obj.compliance_assessment_id
+        if not audit_id:
+            return None
+        cached = (self.context.get("optimized_data") or {}).get("sent_at")
+        if cached is not None:
+            return cached.get(audit_id)
+        return obj.compliance_assessment.requirement_assignments.aggregate(
+            last=Max("last_sent_at")
+        )["last"]
+
     class Meta:
         model = EntityAssessment
         exclude = ["penetration", "dependency", "maturity", "trust"]
@@ -604,9 +612,25 @@ class EntityAssessmentWriteSerializer(
                 else perimeter.folder
             )
         entity = attrs.get("entity", getattr(instance, "entity", None))
+        entity_changed = instance is None or entity != instance.entity
+        if (
+            instance is not None
+            and entity_changed
+            and instance.compliance_assessment_id is not None
+        ):
+            # The audit sits in the workspace of the entity it was sent to, with
+            # that entity's other rounds: another entity's contacts would be let
+            # into it.
+            raise serializers.ValidationError(
+                {"entity": ["entityAssessmentEntityLockedByAudit"]}
+            )
         representatives = attrs.get("representatives")
-        if representatives is None and instance is not None and "entity" in attrs:
+        if representatives is None and entity_changed and instance is not None:
             representatives = list(instance.representatives.all())
+        if representatives and not entity_changed:
+            # Only users being added: a representative deleted earlier must not block edits.
+            kept = set(instance.representatives.values_list("id", flat=True))
+            representatives = [user for user in representatives if user.id not in kept]
         if entity and representatives:
             linked = set(
                 Representative.objects.filter(
@@ -674,6 +698,8 @@ class EntityAssessmentWriteSerializer(
             instance.compliance_assessment = audit
 
     def _link_existing_audit(self, instance, audit_data):
+        from tprm.services import move_audit_into_workspace
+
         with transaction.atomic():
             self._lock_instance_without_audit(instance, "link_audit")
             source_audit = ComplianceAssessment.objects.select_for_update().get(
@@ -683,6 +709,20 @@ class EntityAssessmentWriteSerializer(
             # change_complianceassessment in the audit's current folder —
             # not this serializer's own change_entityassessment.
             self._check_object_perm(source_audit, "change", model=ComplianceAssessment)
+            # Leaving its domain cuts the audit off from that domain's users.
+            if (
+                not instance.folder.get_sub_folders(include_self=True)
+                .filter(pk=source_audit.folder_id)
+                .exists()
+            ):
+                try:
+                    self._check_object_perm(
+                        source_audit, "delete", model=ComplianceAssessment
+                    )
+                except PermissionDenied:
+                    raise serializers.ValidationError(
+                        {"link_audit": ["linkAuditOtherDomainForbidden"]}
+                    )
             if (
                 EntityAssessment.objects.filter(compliance_assessment=source_audit)
                 .exclude(pk=instance.pk)
@@ -693,20 +733,8 @@ class EntityAssessmentWriteSerializer(
                     {"link_audit": ["auditAlreadyLinkedToEntityAssessment"]}
                 )
 
-            enclave = self._make_enclave_folder(instance)
-
             audit = source_audit
-            audit.folder = enclave
-            # Enclave audits carry no perimeter — drop the one it had in its
-            # previous domain.
-            audit.perimeter = None
-            audit.save()
-            RequirementAssessment.objects.filter(compliance_assessment=audit).update(
-                folder=enclave
-            )
-            Answer.objects.filter(
-                requirement_assessment__compliance_assessment=audit
-            ).update(folder=enclave)
+            move_audit_into_workspace(audit, self._make_enclave_folder(instance))
 
             self._finalize_linked_audit(instance, audit)
 
@@ -749,6 +777,8 @@ class EntityAssessmentWriteSerializer(
         if instance.compliance_assessment:
             enclave = instance.compliance_assessment.folder
             respondents = grant_respondent_access(instance, third_party_users)
+            if respondents is None:
+                return
             # Never revoke someone the defaults just put back.
             for user in old_third_party_users - third_party_users:
                 if not user.is_third_party:
@@ -1120,6 +1150,8 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Representative
         exclude = []
+        # Linked only through create_user and the email: never to an arbitrary account.
+        read_only_fields = ["user"]
 
 
 class SolutionSubcontractorReadSerializer(BaseModelSerializer):
@@ -1476,16 +1508,7 @@ class ContractReadSerializer(BaseModelSerializer):
     solutions = FieldsRelatedField(many=True)
     overarching_contract = FieldsRelatedField()
     filtering_labels = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = Contract

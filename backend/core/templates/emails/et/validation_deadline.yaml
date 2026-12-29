@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Valideerimistaotluse tähtaeg ${days} päeva pärast"
+body: |
+  Tere!
+
+  See on meeldetuletus, et järgmiste valideerimistaotluste tähtaeg läheneb ${days} päeva pärast (kokku ${validation_count}):
+
+  ${validation_list}
+
+  Vaadake taotlused palun üle ja tegutsege enne tähtaega: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

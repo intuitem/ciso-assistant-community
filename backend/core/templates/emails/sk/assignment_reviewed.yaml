@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaše zadanie k '${assessment_name}' malo výsledok: ${decision}"
+body: |
+  Dobrý deň,
+
+  Vaše zadanie k nasledujúcemu auditu bolo posúdené:
+
+  - Audit: ${assessment_name}
+  - Rozhodnutie: ${decision}
+  ${reviewer_observation}
+
+  Ďalšie podrobnosti nájdete po prihlásení do portálu CISO Assistant: [Prejsť do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Ďakujeme.

@@ -91,3 +91,25 @@ describe('slash-separated choice labels', () => {
 		expect(safeTranslate('Observation / sensitive point')).toBe('Observation / point sensible');
 	});
 });
+
+describe('keys that differ only by case', () => {
+	it('resolves permission codenames and upper-case values to the one message', () => {
+		expect(safeTranslate('add_tasktemplate')).toBe('Add task');
+		expect(safeTranslate('view_ebiosrmstudy')).toBe('View EBIOS RM study');
+		expect(safeTranslate('DOMAIN')).toBe('Domain');
+		expect(safeTranslate('YES')).toBe('✅');
+		expect(safeTranslate('NO')).toBe('❌');
+	});
+
+	it('never carry the same English text twice', async () => {
+		const en: Record<string, unknown> = (await import('../../../messages/en.json')).default;
+		const seen = new Map<string, string>();
+		const twins = Object.keys(en).filter((key) => {
+			const id = `${key.toLowerCase()}\u0000${en[key]}`;
+			if (seen.has(id)) return true;
+			seen.set(id, key);
+			return false;
+		});
+		expect(twins).toEqual([]);
+	});
+});

@@ -15,6 +15,8 @@
 	import { fetchHookSecret, publicHookUrl } from './hook-url';
 	import { postOps } from './ops';
 	import DataBrowser from './DataBrowser.svelte';
+	import ApprovalConfig from './ApprovalConfig.svelte';
+	import ObjectPicker from './ObjectPicker.svelte';
 	import CelInput from '#lib/components/Cel/CelInput.svelte';
 	import type { Scope as CelScope } from '#lib/components/Cel/compute-assist.js';
 	import { dig, renderTemplate } from '#lib/components/Cel/expressions.js';
@@ -56,6 +58,8 @@
 		onDeleteBranch?: (branchId: string) => void;
 		onMoveBranch?: (index: number, delta: number) => void;
 		readonly?: boolean;
+		// Undo and redo swap the config under pickers that only read it on mount.
+		restoreCount?: number;
 		variables: { id: string; key: string; type: string }[];
 		secrets?: { id: string; name: string }[];
 		// Creates the variable (or finds the existing one on a duplicate key)
@@ -105,6 +109,7 @@
 		onDeleteBranch,
 		onMoveBranch,
 		readonly = false,
+		restoreCount = 0,
 		variables,
 		secrets = [],
 		onAddVariable,
@@ -207,7 +212,7 @@
 
 	// Functions the compute step adds on top of CEL's own, shown as a hint.
 	const COMPUTE_FUNCTIONS =
-		'sum avg min max round floor ceil abs size has int double string timestamp duration';
+		'sum avg min max round floor ceil abs upper lower substring replace size has int double string timestamp duration';
 
 	const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
@@ -231,6 +236,13 @@
 
 	const ACTION_CONFIG_DEFAULTS: Record<string, object> = {
 		log: { message: '' },
+		request_approval: {
+			message: '',
+			stages: [{ name: '', mode: 'any', approvers: [] }],
+			objects: [],
+			deadline_days: null,
+			lock_on_accept: false
+		},
 		set_variables: { variables: {} },
 		date_offset: { base: '', days: 30, weeks: 0, output: '' },
 		compute: { expressions: [] },
@@ -377,14 +389,17 @@
 	}
 
 	function initActionConfig() {
+		// Drop the previous type's keys so a switch leaves no dead config behind.
+		for (const key of Object.keys(actionConfig)) {
+			if (key !== 'type') delete actionConfig[key];
+		}
 		applyActionDefaults(actionConfig, ACTION_CONFIG_DEFAULTS[actionConfig.type] ?? {});
 		onChange();
 	}
 
-	// Older nodes may carry a bare {type} config — so do the ones the palette
-	// drops pre-typed; make sure the shape the bindings expect exists before
-	// the template reads it.
-	$effect(() => {
+	// .pre, not a plain $effect: this must seed the config before the render
+	// that reads it, or a bare update_object node crashes on action_config.fields.
+	$effect.pre(() => {
 		if (nodeDomain?.type === 'action' && actionConfig?.type) {
 			applyActionDefaults(actionConfig, ACTION_CONFIG_DEFAULTS[actionConfig.type] ?? {});
 		}
@@ -420,6 +435,7 @@
 		send_email: 'subject',
 		ai_extract: 'category',
 		ai_generate: 'text',
+		request_approval: 'decided_by',
 		date_offset: 'result',
 		log: 'message'
 	};
@@ -1127,6 +1143,15 @@
 		syncAiFields();
 	}
 
+	// Too many rows to list up front: these pickers search the server instead.
+	function isSearchedEndpoint(endpoint: unknown): endpoint is 'users' | 'actors' {
+		return endpoint === 'users' || endpoint === 'actors';
+	}
+
+	function isTemplate(value: unknown): boolean {
+		return typeof value === 'string' && value.trim().startsWith('{{');
+	}
+
 	function optionLabel(option: Option): string {
 		return option.name ?? option.str ?? option.id;
 	}
@@ -1685,7 +1710,14 @@
 				</label>
 			{/if}
 
-			{#if nodeDomain.type === 'action'}
+			{#if nodeDomain.type === 'action' && actionConfig.type === 'request_approval'}
+				<!-- No type switch: its exits are wired, and no other action has any. -->
+				{#key `${selectedNode.id}:${restoreCount}`}
+					{#if actionConfig.stages}
+						<ApprovalConfig config={actionConfig} {onChange} />
+					{/if}
+				{/key}
+			{:else if nodeDomain.type === 'action'}
 				<label>
 					{@render fieldLabel(m.actionType())}
 					<select
@@ -1828,29 +1860,68 @@
 					{#each Object.entries(creatableEntry?.fk_fields ?? {}) as [fkName, endpoint] (fkName)}
 						<label>
 							{@render fieldLabel(safeTranslate(fkName))}
-							<select
-								class="select w-full text-sm"
-								bind:value={actionConfig.fields[fkName]}
-								onchange={onChange}
-							>
-								<option value={''}>—</option>
-								{#if fkOptions[endpoint as string]?.length}
-									<optgroup label={safeTranslate(endpoint as string)}>
-										{#each fkOptions[endpoint as string] as option (option.id)}
-											<option value={option.id}>{optionLabel(option)}</option>
-										{/each}
-									</optgroup>
-								{/if}
-								{#if variables.length}
-									<optgroup label={m.workflowVariables()}>
-										{#each variables as variable (variable.id)}
-											<option value={'{{' + variable.key + '}}'}>
-												{'{{' + variable.key + '}}'}
-											</option>
-										{/each}
-									</optgroup>
-								{/if}
-							</select>
+							{#if isSearchedEndpoint(endpoint)}
+								<div class="flex flex-col gap-1">
+									{#if !isTemplate(actionConfig.fields[fkName])}
+										<!-- Remount per node: a value pushed into a live picker is only
+										looked up in its loaded page, and a miss would clear the field. -->
+										{#key selectedNode?.id}
+											<div>
+												<ObjectPicker
+													field={`fk_${fkName}`}
+													{endpoint}
+													bind:value={actionConfig.fields[fkName]}
+													{onChange}
+												/>
+											</div>
+										{/key}
+									{/if}
+									{#if variables.length}
+										<select
+											class="select w-full text-xs px-1 py-0.5"
+											aria-label={m.workflowVariables()}
+											value={isTemplate(actionConfig.fields[fkName])
+												? actionConfig.fields[fkName]
+												: ''}
+											onchange={(e) => {
+												actionConfig.fields[fkName] = e.currentTarget.value;
+												onChange();
+											}}
+										>
+											<option value={''}>{'{{…}}'}</option>
+											{#each variables as variable (variable.id)}
+												<option value={'{{' + variable.key + '}}'}>
+													{'{{' + variable.key + '}}'}
+												</option>
+											{/each}
+										</select>
+									{/if}
+								</div>
+							{:else}
+								<select
+									class="select w-full text-sm"
+									bind:value={actionConfig.fields[fkName]}
+									onchange={onChange}
+								>
+									<option value={''}>—</option>
+									{#if fkOptions[endpoint as string]?.length}
+										<optgroup label={safeTranslate(endpoint as string)}>
+											{#each fkOptions[endpoint as string] as option (option.id)}
+												<option value={option.id}>{optionLabel(option)}</option>
+											{/each}
+										</optgroup>
+									{/if}
+									{#if variables.length}
+										<optgroup label={m.workflowVariables()}>
+											{#each variables as variable (variable.id)}
+												<option value={'{{' + variable.key + '}}'}>
+													{'{{' + variable.key + '}}'}
+												</option>
+											{/each}
+										</optgroup>
+									{/if}
+								</select>
+							{/if}
 						</label>
 					{/each}
 				{:else if actionConfig.type === 'upsert_objects' && actionConfig.fields}
@@ -2059,6 +2130,19 @@
 										<i class="fa-solid fa-xmark"></i>
 									</button>
 								</div>
+								{#if isSearchedEndpoint(endpoint)}
+									<div class="mb-1">
+										<ObjectPicker
+											field={`m2m_${name}`}
+											{endpoint}
+											onPick={(picked) => {
+												const current = actionConfig.m2m[name].values;
+												actionConfig.m2m[name].values = current ? `${current},${picked}` : picked;
+												onChange();
+											}}
+										/>
+									</div>
+								{/if}
 							{/each}
 						</div>
 					{/if}

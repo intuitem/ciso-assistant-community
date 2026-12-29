@@ -21,12 +21,20 @@ import { setFlash } from 'sveltekit-flash-message/server';
 import { m } from '#paraglide/messages.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
 
-export const load: PageServerLoad = async ({ params, fetch, url }) => {
+export const load: PageServerLoad = async ({ params, fetch, url, locals }) => {
 	const schema = z.object({ id: z.string().uuid() });
 	const deleteForm = await superValidate(zod(schema));
 	const URLModel = params.model!;
 	const createSchema = modelSchema(params.model!);
-	const createForm = await superValidate(zod(createSchema));
+	// The PAT checkbox of a new user starts from the organisation default.
+	const createForm =
+		params.model === 'users'
+			? await superValidate(
+					{ can_use_pat: (await locals.getSettings())?.default_can_use_pat !== false },
+					zod(createSchema),
+					{ errors: false }
+				)
+			: await superValidate(zod(createSchema));
 	const model: ModelInfo = getModelInfo(params.model!);
 	const selectFields = urlParamModelSelectFields(params.model);
 
@@ -131,11 +139,29 @@ export const actions: Actions = {
 			return fail(400, withFiles({ form }));
 		}
 
+		// Accounts are never created on import: say whose assignments were dropped.
+		const unresolved: string[] = res.unresolved_actors ?? [];
+		// The flash travels in one cookie, which the browser drops past ~4 KB: keep it short.
+		const more = unresolved.length - 10;
+		const actors = unresolved.slice(0, 10).join(', ') + (more > 0 ? ` (+${more})` : '');
+		// Left out of the file by an exporter who could not see them.
+		const hiddenActors: number = res.hidden_actors ?? 0;
+		const warnings = [
+			unresolved.length ? m.importedFolderWithUnresolvedActors({ actors }) : '',
+			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : ''
+		].filter(Boolean);
 		setFlash(
-			{
-				type: 'success',
-				message: m.successfullyImportedFolder()
-			},
+			warnings.length
+				? {
+						type: 'warning',
+						message: warnings.join(' '),
+						// Stays until dismissed: it is the only report of what to reassign.
+						autohide: false
+					}
+				: {
+						type: 'success',
+						message: m.successfullyImportedFolder()
+					},
 			event
 		);
 

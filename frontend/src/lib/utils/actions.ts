@@ -203,7 +203,7 @@ export async function defaultWriteFormAction({
 		message: getSuccessMessage({ urlModel, action }) as string
 	};
 
-	if (urlModel == 'users') {
+	if (urlModel == 'users' && !(form.data.user_groups as string[] | undefined)?.length) {
 		((flashParams.type = 'warning'), (flashParams.message += safeTranslate('userHasNoRights')));
 	}
 	setFlash(flashParams, event);
@@ -276,10 +276,8 @@ export async function defaultDeleteFormAction({
 	const res = await event.fetch(endpoint, requestInitOptions);
 	if (!res.ok) {
 		const response = await res.json();
-		// 409 Conflict: backend blocks deletion (e.g. Entity referenced as
-		// subcontractor). Body shape: { detail: "...", blocking_subcontracts: [...] }.
-		// Surface the detail message so the user sees why deletion was refused.
-		if (res.status === 409 && response.detail) {
+		// Refusals (403, 409 conflicts) carry their reason in `detail`.
+		if ([403, 409].includes(res.status) && response.detail) {
 			setFlash({ type: 'error', message: response.detail }, event);
 			return message(deleteForm, { status: res.status });
 		}

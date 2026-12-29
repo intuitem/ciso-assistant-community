@@ -2,6 +2,7 @@
 	import { handlers } from 'svelte/legacy';
 	import { page } from '$app/state';
 
+	import CleanIamGroupsModal from '#lib/components/Modals/CleanIamGroupsModal.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import ChoiceCardsModal from '#lib/components/Modals/ChoiceCardsModal.svelte';
 	import ImportWorkflowModal from '#lib/components/Modals/ImportWorkflowModal.svelte';
@@ -11,11 +12,14 @@
 		type ExportOption
 	} from '#lib/components/Modals/ExportModal.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
+	import DomainTreeTable from '#lib/components/DomainTree/DomainTreeTable.svelte';
+	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
+	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { buildCustomFieldFilters, listViewFields, quickFilterPresets } from '#lib/utils/table.js';
 	import { NON_CREATABLE_URL_MODELS } from '#lib/utils/crud.js';
 	import { consumeCreateIntent } from '#lib/utils/create-intent.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { driverInstance, tableRefreshers } from '#lib/utils/stores.js';
+	import { domainsView, driverInstance, tableRefreshers } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -159,6 +163,74 @@
 	);
 
 	const modalStore: ModalStore = getModalStore();
+
+	// The domains list can be read as a tree. The choice is a browser preference, so
+	// it is only known once mounted: until then the domains page renders neither view,
+	// rather than a table that would fetch its rows and be swapped out.
+	let domainsViewReady = $state(false);
+	const isDomainsPage = $derived(URLModel === 'folders');
+	const isDomainTree = $derived(isDomainsPage && domainsViewReady && $domainsView === 'tree');
+	const canAddDomain = $derived(hasPermissionAnywhere(page.data.user, 'add_folder'));
+
+	// Removes the IAM groups of the domains where none of them is in use. The
+	// backend decides on which domains (those the user manages) and which groups;
+	// its preview is shown before anything is removed.
+	// Both rights on a same folder, as the backend asks: each permission set is
+	// what the user holds on at least one folder.
+	const canCleanIamGroups = $derived(
+		(page.data.user?.permission_sets ?? []).some(
+			(codenames: string[]) =>
+				codenames.includes('delete_usergroup') && codenames.includes('change_folder')
+		)
+	);
+	let cleaningIamGroups = $state(false);
+
+	async function cleanUnusedIamGroups() {
+		if (cleaningIamGroups) return;
+		cleaningIamGroups = true;
+		const endpoint = '/fe-api/folders/clean-unused-iam-groups';
+		const failed = () =>
+			toastStore.trigger({ message: m.iamGroupsCleanUnusedFailed(), preset: 'error' });
+		try {
+			const preview = await fetch(endpoint);
+			if (!preview.ok) return failed();
+			const { groups, domains } = await preview.json();
+			if (!groups) {
+				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
+				return;
+			}
+			// The dialog answers with the domains left ticked, or nothing on cancel.
+			const folders = await new Promise<string[] | undefined>((resolve) =>
+				modalStore.trigger({
+					type: 'component',
+					component: { ref: CleanIamGroupsModal, props: { domains } },
+					response: (r: unknown) => resolve(Array.isArray(r) ? r : undefined)
+				})
+			);
+			if (!folders?.length) return;
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ folders })
+			});
+			if (!res.ok) return failed();
+			const result = await res.json();
+			toastStore.trigger({
+				message: m.iamGroupsCleanUnusedDone({
+					groups: result.groups,
+					domains: result.domains.length
+				}),
+				preset: 'success'
+			});
+			const refresh = $tableRefreshers['/user-groups'];
+			if (refresh) await refresh().catch(() => {});
+			else await refreshAll().catch(() => {});
+		} catch {
+			failed();
+		} finally {
+			cleaningIamGroups = false;
+		}
+	}
 
 	function buildTableExportOptions(filterSearch: string): ExportOption[] {
 		const opts: ExportOption[] = [
@@ -358,6 +430,7 @@
 	});
 
 	onMount(() => {
+		domainsViewReady = true;
 		// Add event listener when component mounts
 		window.addEventListener('keydown', handleKeyDown);
 
@@ -368,7 +441,44 @@
 	});
 </script>
 
-{#if data?.table}
+{#snippet domainsViewSwitch()}
+	<SegmentedControl
+		options={[
+			{ value: 'list', label: m.domainTreeListView() },
+			{ value: 'tree', label: m.domainTreeTreeView() }
+		]}
+		value={isDomainTree ? 'tree' : 'list'}
+		onChange={(value) => ($domainsView = value === 'tree' ? 'tree' : 'list')}
+		size="sm"
+		ariaLabel={m.viewMode()}
+		class="flex-nowrap! shrink-0"
+	/>
+{/snippet}
+
+{#if isDomainsPage && !domainsViewReady}
+	<!-- The saved view is not known yet. -->
+{:else if isDomainTree}
+	<div class="shadow-lg">
+		<DomainTreeTable model={data.model} deleteForm={data.deleteForm}>
+			{#snippet toolbar()}
+				{@render domainsViewSwitch()}
+				{#if canAddDomain}
+					<div class="inline-flex overflow-hidden rounded-md border bg-surface-50-950 shadow-xs">
+						<button
+							class="inline-block p-3 btn-mini-primary w-12 focus:relative"
+							data-testid="add-button"
+							id="add-button"
+							title={safeTranslate('add-' + data.model.localName)}
+							aria-label={safeTranslate('add-' + data.model.localName)}
+							onclick={modalAddForm}
+							><i class="fa-solid fa-file-circle-plus"></i>
+						</button>
+					</div>
+				{/if}
+			{/snippet}
+		</DomainTreeTable>
+	</div>
+{:else if data?.table}
 	{#if isSyncing}
 		<div
 			class="h-1 w-full overflow-hidden bg-surface-200-800"
@@ -412,6 +522,7 @@
 			<ModelTable
 				source={data.table}
 				{tableFilters}
+				customFields={data.customFields}
 				deleteForm={data.deleteForm}
 				{URLModel}
 				disableEdit={['user-groups', 'validation-flows', 'commitments', 'notifications'].includes(
@@ -449,6 +560,22 @@
 						</div>
 					{/if}
 				{/snippet}
+				{#snippet optButton()}
+					{#if URLModel === 'folders'}
+						{@render domainsViewSwitch()}
+					{:else if URLModel === 'user-groups' && canCleanIamGroups}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface shrink-0"
+							title={m.iamGroupsCleanUnusedHelp()}
+							data-testid="clean-unused-iam-groups-button"
+							disabled={cleaningIamGroups}
+							onclick={cleanUnusedIamGroups}
+						>
+							<i class="fa-solid fa-broom mr-2"></i>{m.iamGroupsCleanUnused()}
+						</button>
+					{/if}
+				{/snippet}
 				{#snippet addButton()}
 					<div class="relative">
 						<div class="inline-flex overflow-hidden rounded-md border bg-surface-50-950 shadow-xs">
@@ -471,7 +598,7 @@
 									onclick={handlers(modalAddForm, handleClickForGT)}
 									><i class="fa-solid fa-file-circle-plus"></i>
 								</button>
-								{#if ['applied-controls', 'assets', 'incidents', 'security-exceptions', 'risk-scenarios', 'processings', 'task-templates', 'entities', 'solutions', 'contracts', 'representatives', 'entity-assessments', 'folders', 'organisation-objectives', 'findings'].includes(URLModel)}
+								{#if ['applied-controls', 'assets', 'incidents', 'security-exceptions', 'risk-scenarios', 'processings', 'task-templates', 'entities', 'solutions', 'contracts', 'representatives', 'entity-assessments', 'folders', 'organisation-objectives', 'findings', 'filtering-labels', 'metric-instances'].includes(URLModel)}
 									<button
 										class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
 										title={m.exportButton()}

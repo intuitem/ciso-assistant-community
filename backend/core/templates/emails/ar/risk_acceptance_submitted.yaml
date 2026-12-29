@@ -1,0 +1,14 @@
+subject: "CISO Assistant: قبول المخاطر '${acceptance_name}' بانتظار قرارك"
+body: |
+  مرحبًا،
+
+  قدّم ${actor_name} قبول المخاطر التالي للحصول على موافقتك:
+
+  - الاسم: ${acceptance_name}
+  - سيناريوهات المخاطر: ${risk_scenarios}
+  - تاريخ انتهاء الصلاحية: ${expiry_date}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لقبوله أو رفضه: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

@@ -1,0 +1,24 @@
+subject: "CISO Assistant: '${exception_name}'에 배정되었습니다"
+body: |
+  안녕하세요,
+
+  다음 보안 예외에 배정되었습니다:
+
+  - 이름: ${exception_name}
+  - 참조 ID: ${exception_ref_id}
+  - 심각도: ${exception_severity}
+  - 상태: ${exception_status}
+  - 만료일: ${expiration_date}
+  - 도메인: ${folder_name}
+
+  설명:
+
+  ${exception_description}
+
+  관찰 사항:
+
+  ${exception_observation}
+
+  CISO Assistant 포털에 로그인하여 이 보안 예외를 확인하고 관리하세요: [이 보안 예외 보기](${exception_url})
+
+  감사합니다.

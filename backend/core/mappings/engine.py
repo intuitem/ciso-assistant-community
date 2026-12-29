@@ -3,13 +3,16 @@ from core.models import (
     Framework,
     StoredLibrary,
     ComplianceAssessment,
+    RequirementAssessment,
     RequirementNode,
     rescale_score,
 )
+from iam.models import RoleAssignment
 from django.db.models.query import QuerySet
 from collections import defaultdict, deque
 from typing import Optional
 import json
+import re
 import zlib
 
 # What a mapping link proves about its target, from its relationship (the
@@ -44,6 +47,36 @@ RESULT_ORDER = [
     "compliant",
     "not_applicable",
 ]
+
+
+# Between the observations of several sources gathered on one requirement.
+OBSERVATION_SEPARATOR = "\n\n---\n"
+
+
+def observation_parts(text: Optional[str]) -> list[str]:
+    """The non-blank parts of an observation, split on OBSERVATION_SEPARATOR,
+    each kept as written: an observation gathered from several sources is
+    compared part by part, so a source's text is never repeated."""
+    return [part for part in (text or "").split(OBSERVATION_SEPARATOR) if part.strip()]
+
+
+def join_observations(parts: list[str]) -> str:
+    """The parts below one another, each findable again by observation_parts.
+    A part ending in a horizontal rule would otherwise take the separator's
+    first newline to complete it, and hide the part that follows."""
+    rule = OBSERVATION_SEPARATOR.rstrip("\n")
+    return OBSERVATION_SEPARATOR.join(
+        [part + "\n" if part.endswith(rule) else part for part in parts[:-1]]
+        + parts[-1:]
+    )
+
+
+def _natural_key(urn: str) -> list:
+    """Sort key putting urn:...:1.2 before urn:...:1.10."""
+    return [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in re.split(r"(\d+)", urn)
+    ]
 
 
 class MappingEngine:
@@ -128,6 +161,15 @@ class MappingEngine:
             return None
         return self._decompress_rms(data)
 
+    def used_mapping_sets(self, path: list[str]) -> list[dict]:
+        """The mapping sets a path goes through, in order: id, name and
+        description of each, in the user's language."""
+        return [
+            rms["library"]
+            for hop in zip(path, path[1:])
+            if (rms := self.get_rms(hop)) is not None
+        ]
+
     def load_rms_data(
         self,
     ) -> tuple[dict, "defaultdict[str, list[str]]", set[tuple[str, str]]]:
@@ -146,9 +188,14 @@ class MappingEngine:
             Q(content__requirement_mapping_set__isnull=False)
             | Q(content__requirement_mapping_sets__isnull=False),
             is_loaded=True,
-        ):
+        ).order_by("urn"):
             library_urn = lib.urn
             lib_id = lib.id
+            library = {
+                "id": str(lib_id),
+                "name": lib.get_name_translated,
+                "description": lib.get_description_translated,
+            }
             content = lib.content
 
             if isinstance(content, dict):
@@ -157,6 +204,7 @@ class MappingEngine:
                     index = (obj["source_framework_urn"], obj["target_framework_urn"])
                     obj["library_urn"] = library_urn
                     obj["id"] = str(lib_id)
+                    obj["library"] = library
                     all_rms[index] = self._compress_rms(obj)
 
                 if "requirement_mapping_sets" in content:
@@ -167,6 +215,7 @@ class MappingEngine:
                         )
                         obj["library_urn"] = library_urn
                         obj["id"] = str(lib_id)
+                        obj["library"] = library
                         all_rms[index] = self._compress_rms(obj)
 
         for src, tgt in all_rms:
@@ -572,13 +621,6 @@ class MappingEngine:
             )
 
             mapping_inference["used_path"] = path
-            incoming_annotation = src_assessment.get("mapping_inference", {}).get(
-                "annotation", ""
-            )
-            if incoming_annotation:
-                mapping_inference["annotation"] = incoming_annotation
-            else:
-                mapping_inference.setdefault("annotation", "")
 
             target_assessment["mapping_inference"] = mapping_inference
             target_assessment["mapping_inference"]["source_requirement_assessments"] = (
@@ -623,6 +665,7 @@ class MappingEngine:
                         "is_scored": ra.get("is_scored"),
                         "source_framework": ra.get("source_framework"),
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
             else:
@@ -663,6 +706,7 @@ class MappingEngine:
                             "name": src_fw_info.get("name", src_fw_urn),
                         },
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
 
@@ -680,18 +724,14 @@ class MappingEngine:
             target_assessment["result"] = result
             target_assessment["mapping_inference"]["result"] = result
 
-            # Status and observation come from the full-coverage links, scores
-            # from those whose scores are comparable, or else from the partial
-            # links whose scores are. On a contradiction, scores come only from
-            # the links that give the target's result, so its result and its
-            # score agree. One link supplies each group (_decisive_link), so
-            # the order of the links doesn't matter.
             status_link = self._decisive_link(full_links[dst])
             if status_link is not None:
                 _, src_assessment, _, _, _ = status_link
-                for field in ("status", "observation"):
-                    if field in src_assessment:
-                        target_assessment[field] = src_assessment[field]
+                if "status" in src_assessment:
+                    target_assessment["status"] = src_assessment["status"]
+            observation = self._merged_observation(full_links[dst])
+            if observation is not None:
+                target_assessment["observation"] = observation
             if contradiction:
                 score_link = self._decisive_link(
                     [
@@ -715,6 +755,24 @@ class MappingEngine:
                         )
 
         return target_audit
+
+    def _merged_observation(self, links) -> Optional[str]:
+        """The non-empty observations of the links, each once, separated as
+        map-from separates them (core/mappings/merge.py), in the natural order
+        of their source urns so the order of the links doesn't matter. None
+        when no link carries a non-blank observation, so the target's own
+        observation is left as it is."""
+        observations = [
+            link[1].get("observation")
+            for link in sorted(links, key=lambda link: (_natural_key(link[0]), link[0]))
+        ]
+        parts, seen = [], set()
+        for observation in observations:
+            for part in observation_parts(observation):
+                if part.strip() not in seen:
+                    seen.add(part.strip())
+                    parts.append(part)
+        return join_observations(parts) if parts else None
 
     def _decisive_link(self, links):
         """Returns the link that supplies a target's fields among several, the
@@ -784,10 +842,14 @@ class MappingEngine:
         dest_urn: str,
         max_depth: Optional[int] = None,
         target_range: Optional[tuple[int, int]] = None,
+        target_urns: Optional[set[str]] = None,
     ) -> tuple[dict, list[str]]:
+        """The inferences of the path that reaches the most requirements, the
+        first on a tie, and that path. `target_urns` limits what counts."""
         paths = self.all_paths_between(source_urn, dest_urn, max_depth)
         inferences = {}
         best_path = []
+        best_coverage = -1
 
         for path in paths:
             tmp_inferences = source_audit.copy()
@@ -807,19 +869,33 @@ class MappingEngine:
                 hop_index += 1
                 tmp_urn = urn
 
-            if len(tmp_inferences) > len(inferences):
+            reached = tmp_inferences.get("requirement_assessments", {}).keys()
+            coverage = len(reached if target_urns is None else reached & target_urns)
+            if tmp_inferences and coverage > best_coverage:
                 inferences = tmp_inferences
                 best_path = path
+                best_coverage = coverage
         return inferences, best_path
+
+    @staticmethod
+    def assessable_urns(framework: Framework) -> set[str]:
+        """The requirements that an audit on the framework can assess."""
+        return set(
+            framework.requirement_nodes.filter(assessable=True).values_list(
+                "urn", flat=True
+            )
+        )
 
     def load_audit_fields(
         self,
         audit: ComplianceAssessment,
+        user=None,
     ) -> dict[str, str | dict[str, str]]:
         """
         Extracts requirement assessments from a compliance audit.
         Args:
             audit: The compliance assessment object.
+            user: When given, linked objects they cannot view are left out.
             fields: The fields to extrract from each requirement assessment.
         Returns:
             A dictionary mapping requirement URNs to their requested fields.
@@ -830,6 +906,14 @@ class MappingEngine:
             "min_score": audit.min_score,
             "max_score": audit.max_score,
             "requirement_assessments": defaultdict(dict),
+        }
+        viewable_ids = {
+            field: set(
+                RoleAssignment.get_viewable_object_ids(
+                    user, RequirementAssessment._meta.get_field(field).related_model
+                )
+            )
+            for field in (self.m2m_fields if user else ())
         }
         for ra in all_ra:
             audit_results["requirement_assessments"][ra.requirement.urn] = {
@@ -853,7 +937,11 @@ class MappingEngine:
                     related_items = list(attr.all())
                     audit_results["requirement_assessments"][ra.requirement.urn][
                         m2m_field
-                    ] = [item.id for item in related_items]
+                    ] = [
+                        item.id
+                        for item in related_items
+                        if not user or item.id in viewable_ids[m2m_field]
+                    ]
                 else:
                     audit_results["requirement_assessments"][ra.requirement.urn][
                         m2m_field

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Jūs pridėtas(-a) audito '${assessment_name}' recenzentu"
+body: |
+  Sveiki,
+
+  Jūs pridėtas(-a) šio audito recenzentu:
+
+  - Pavadinimas: ${assessment_name}
+  - Aprašymas: ${assessment_description}
+  - Sistema: ${framework_name}
+  - Būsena: ${assessment_status}
+  - Terminas: ${assessment_due_date}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte šį auditą: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

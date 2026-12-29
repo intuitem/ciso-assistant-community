@@ -416,7 +416,6 @@ export const test = base.extend<Fixtures>({
 			{ name: 'description', type: type.TEXT },
 			{ name: 'folder', type: type.SELECT_AUTOCOMPLETE },
 			{ name: 'perimeter', type: type.SELECT_AUTOCOMPLETE },
-			{ name: 'create_audit', type: type.CHECKBOX },
 			{ name: 'framework', type: type.SELECT_AUTOCOMPLETE },
 			{ name: 'solutions', type: type.SELECT_MULTIPLE_AUTOCOMPLETE },
 			{ name: 'due_date', type: type.DATE },
@@ -483,7 +482,7 @@ export const test = base.extend<Fixtures>({
 		const loginPage = new LoginPage(page);
 		await loginPage.goto();
 		await loginPage.login(testData.thirdPartyUser.email, testData.thirdPartyUser.password);
-		await loginPage.skipWelcome(/^.*\/auditee-dashboard$/);
+		await expect(page).toHaveURL(/^.*\/auditee-dashboard$/);
 		await use(loginPage);
 	},
 

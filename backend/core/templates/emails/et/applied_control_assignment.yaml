@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Teid on määratud objektile '${control_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele kontrollimeetmele:
+
+  - Nimi: ${control_name}
+  - Kirjeldus: ${control_description}
+  - Viite ID: ${control_ref_id}
+  - Olek: ${control_status}
+  - Prioriteet: ${control_priority}
+  - Tähtaeg (ETA): ${control_eta}
+  - Domeen: ${folder_name}
+
+  Selle kontrollimeetme vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

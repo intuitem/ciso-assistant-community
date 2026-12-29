@@ -7,7 +7,6 @@ from django.db import transaction
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 from rest_framework.status import (
     HTTP_201_CREATED,
@@ -24,6 +23,7 @@ from core.views import (
     GenericFilterSet,
     NullableModelChoiceFilter,
     actor_prefetch,
+    annotate_actor_ordering,
     escape_excel_formula,
 )
 from core.models import (
@@ -41,11 +41,13 @@ from core.utils import (
     viewable_audit_ids,
 )
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from core.search_filters import LabelSearchFilter
 from django.db.models import (
     Case,
     Count,
     Exists,
     IntegerField,
+    Max,
     OuterRef,
     Q,
     Subquery,
@@ -191,6 +193,46 @@ class EntityFilterSet(GenericFilterSet):
         return queryset.filter(condition)
 
 
+ENTITY_ASSESSMENT_FILTERSET_FIELDS = [
+    "name",
+    "status",
+    "perimeter",
+    "perimeter__folder",
+    "folder",
+    "authors",
+    "entity",
+    "criticality",
+    "conclusion",
+    # A third-party campaign owns the questionnaire; the assessment hangs off it.
+    "compliance_assessment__campaign",
+    "due_date",
+    "expiry_date",
+    "filtering_labels",
+]
+
+
+class EntityAssessmentFilterSet(GenericFilterSet):
+    """`assignment_status` is computed, so the auto-built FilterSet misses it."""
+
+    assignment_status = df.MultipleChoiceFilter(
+        choices=RequirementAssignment.Status.choices,
+        method="filter_assignment_status",
+    )
+
+    class Meta(GenericFilterSet.Meta):
+        model = EntityAssessment
+        fields = ENTITY_ASSESSMENT_FILTERSET_FIELDS
+
+    def filter_assignment_status(self, queryset, name, value):
+        if not value:
+            return queryset
+        # Same rank the viewset annotates for sorting: the least advanced assignment.
+        order = RequirementAssignment.WORKFLOW_ORDER
+        return queryset.filter(
+            assignment_status_rank__in=[order.index(v) for v in value]
+        )
+
+
 # Create your views here.
 class EntityViewSet(ExportMixin, BaseModelViewSet):
     """
@@ -198,6 +240,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = Entity
+    usage_relations = (
+        ("tprm.EntityAssessment", "entity"),
+        ("tprm.Representative", "entity"),
+        ("tprm.Solution", "provider_entity"),
+        ("tprm.Contract", "provider_entity"),
+        ("core.Incident", "entities"),
+        ("tprm.EntityScore", "entity"),
+        ("tprm.EntityTierChange", "entity"),
+    )
     export_config = {
         "filename": "entities_export",
         "fields": {
@@ -1348,32 +1399,21 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         "wrap_columns": ["name", "description", "observation"],
     }
     filter_backends = [
-        CustomFieldSearchFilter if backend is SearchFilter else backend
+        CustomFieldSearchFilter if backend is LabelSearchFilter else backend
         for backend in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    filterset_fields = [
-        "name",
-        "status",
-        "perimeter",
-        "perimeter__folder",
-        "folder",
-        "authors",
-        "entity",
-        "criticality",
-        "conclusion",
-        # A third-party campaign owns the questionnaire; the assessment hangs off it.
-        "compliance_assessment__campaign",
-        "due_date",
-        "expiry_date",
-        "filtering_labels",
-    ]
+    filterset_class = EntityAssessmentFilterSet
 
     # Ordering the raw string would be alphabetical; the annotation ranks it by
-    # workflow position.
-    ordering_remap = {"assignment_status": "assignment_status_rank"}
+    # workflow position. `authors` is an M2M: see annotate_actor_ordering.
+    ordering_remap = {
+        "assignment_status": "assignment_status_rank",
+        "authors": "authors_label",
+    }
+    ordering_nulls_last = ("authors_label",)
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = annotate_actor_ordering(super().get_queryset(), self)
         order = RequirementAssignment.WORKFLOW_ORDER
         rank = Case(
             *[
@@ -1453,6 +1493,12 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         ).values_list("compliance_assessment_id", "status"):
             statuses.setdefault(audit_id, []).append(status_value)
         data["assignment_statuses"] = statuses
+        data["sent_at"] = dict(
+            RequirementAssignment.objects.filter(compliance_assessment_id__in=audit_ids)
+            .order_by()
+            .values_list("compliance_assessment_id")
+            .annotate(Max("last_sent_at"))
+        )
 
         return data
 
@@ -1639,6 +1685,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     @action(detail=False, name="Get conclusion choices")
     def conclusion(self, request):
         return Response(dict(EntityAssessment.Conclusion.choices))
+
+    @action(detail=False, name="Get assignment status choices")
+    def assignment_status(self, request):
+        # Workflow order, not declaration order.
+        return Response(
+            {s.value: s.label for s in RequirementAssignment.WORKFLOW_ORDER}
+        )
 
     @action(detail=False, name="Get TPRM metrics")
     def metrics(self, request):
@@ -2123,6 +2176,38 @@ class RepresentativeViewSet(ExportMixin, BaseModelViewSet):
     def get_queryset(self):
         # folder is serialized via source="entity.folder"; pull it in one join
         return super().get_queryset().select_related("entity__folder")
+
+    def perform_destroy(self, instance):
+        user = instance.user
+        with transaction.atomic():
+            # Serialize deletes for one entity so the "still a representative" check is exact.
+            Entity.objects.select_for_update().filter(pk=instance.entity_id).first()
+            super().perform_destroy(instance)
+            if (
+                user is None
+                or Representative.objects.filter(
+                    entity=instance.entity, user=user
+                ).exists()
+            ):
+                return
+            # No longer representing the entity ends access to its assessments.
+            from tprm.serializers import EntityAssessmentWriteSerializer
+
+            for assessment in EntityAssessment.objects.filter(
+                entity=instance.entity, representatives=user
+            ):
+                assessment.representatives.remove(user)
+                audit = assessment.compliance_assessment
+                if audit is None:
+                    continue
+                if actor := getattr(user, "actor", None):
+                    # Remove only this user: split assignments keep their scopes.
+                    audit.authors.remove(actor)
+                    for assignment in audit.requirement_assignments.all():
+                        assignment.actor.remove(actor)
+                EntityAssessmentWriteSerializer()._assign_third_party_respondents(
+                    assessment, set(assessment.representatives.all()), {user}
+                )
 
 
 SOLUTION_FILTERSET_FIELDS = [

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: '${portal_name}' üzerinde bekleyen erişim talepleri var"
+body: |
+  Merhaba,
+
+  '${portal_name}' güven merkezinin bir ziyaretçisi, onayınızı gerektiren bir belge talep etti.
+
+  Talebi onaylamak veya reddetmek için CISO Assistant'ta oturum açın: [Erişim taleplerini aç](${ciso_assistant_url}/portal-editor/requests)
+
+  Bu güven merkezi için günde en fazla bir e-posta alırsınız.
+
+  Teşekkür ederiz.

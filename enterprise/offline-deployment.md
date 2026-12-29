@@ -137,6 +137,8 @@ DJANGO_SETTINGS_MODULE=enterprise_core.settings
 # License configuration
 LICENSE_SEATS=50
 LICENSE_EXPIRATION=2025-12-31
+# Days of write access kept after the expiration date (default and maximum: 30)
+# LICENSE_GRACE_PERIOD_DAYS=30
 
 # S3 Storage (optional)
 # USE_S3=True

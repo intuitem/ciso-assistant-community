@@ -1,6 +1,6 @@
 """Editor counting and the license fields of the instance status."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from io import StringIO
 
 import pytest
@@ -8,11 +8,14 @@ from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.test import override_settings
 from prometheus_client import REGISTRY
+from rest_framework.test import APIRequestFactory
 
-from enterprise_core import instance_status
+from enterprise_core import instance_status, permissions, views
 from enterprise_core.license import (
     check_restored_seats,
+    effective_expiration,
     get_editors,
+    grace_period,
     seat_limit_reachable,
 )
 from iam.models import Role, RoleAssignment, User
@@ -130,3 +133,99 @@ class TestInstanceStatus:
             instance_status.update_metrics()
 
         assert REGISTRY.get_sample_value("ciso_assistant_license_expiration") == -1
+
+
+EXPIRATION = datetime(2026, 1, 31)
+
+
+class TestGracePeriod:
+    @pytest.mark.parametrize(
+        "configured, expected_days",
+        [(30, 30), (10, 10), (0, 0), (60, 30), (-5, 0)],
+    )
+    def test_grace_period_is_capped(self, configured, expected_days):
+        with override_settings(LICENSE_GRACE_PERIOD_DAYS=configured):
+            assert grace_period() == timedelta(days=expected_days)
+
+    def test_effective_expiration_adds_the_grace_period(self):
+        with override_settings(LICENSE_GRACE_PERIOD_DAYS=10):
+            # End of the expiration day, then ten days of grace
+            assert effective_expiration(EXPIRATION) == datetime(2026, 2, 11)
+
+
+@pytest.mark.django_db
+class TestGracePeriodEnforcement:
+    """Writes pass until the grace period ends; the status tells the two
+    phases apart."""
+
+    def _at(self, monkeypatch, now):
+        class FrozenDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now
+
+        monkeypatch.setattr(permissions, "datetime", FrozenDatetime)
+        monkeypatch.setattr(views, "datetime", FrozenDatetime)
+
+    @pytest.fixture(autouse=True)
+    def _license(self, monkeypatch):
+        monkeypatch.setenv("LICENSE_EXPIRATION", "2026-01-31")
+        with override_settings(
+            LICENSE_EXPIRATION="2026-01-31", LICENSE_GRACE_PERIOD_DAYS=10
+        ):
+            yield
+
+    def _write_allowed(self):
+        request = APIRequestFactory().post("/")
+        return permissions.LicensePermission().has_permission(request, None)
+
+    def test_before_expiration(self, monkeypatch, admin_client):
+        self._at(monkeypatch, datetime(2026, 1, 31, 12))
+
+        assert self._write_allowed()
+        assert admin_client.get("/api/license-status/").json() == {
+            "status": "active",
+            # Counted to the expiration date, not to the end of the grace period
+            "days_left": 0,
+            "in_grace_period": False,
+        }
+
+    def test_countdown_before_expiration_ignores_the_grace_period(
+        self, monkeypatch, admin_client
+    ):
+        """The renewal warning is driven by days_left: it must reach the
+        notification threshold before the license expires."""
+        self._at(monkeypatch, datetime(2026, 1, 25, 12))
+
+        assert admin_client.get("/api/license-status/").json() == {
+            "status": "active",
+            "days_left": 6,
+            "in_grace_period": False,
+        }
+
+    def test_during_grace_period(self, monkeypatch, admin_client):
+        self._at(monkeypatch, datetime(2026, 2, 5, 12))
+
+        assert self._write_allowed()
+        assert admin_client.get("/api/license-status/").json() == {
+            "status": "active",
+            "days_left": 5,
+            "in_grace_period": True,
+            "grace_period_end": "2026-02-10",
+        }
+
+    def test_after_grace_period(self, monkeypatch, admin_client):
+        self._at(monkeypatch, datetime(2026, 2, 11, 12))
+
+        assert not self._write_allowed()
+        assert admin_client.get("/api/license-status/").json() == {
+            "status": "expired",
+            "days_expired": 0,
+        }
+
+    def test_cap_applies_to_enforcement(self, monkeypatch):
+        with override_settings(LICENSE_GRACE_PERIOD_DAYS=60):
+            self._at(monkeypatch, datetime(2026, 3, 2, 23))
+            assert self._write_allowed()
+            self._at(monkeypatch, datetime(2026, 3, 3, 1))
+            assert not self._write_allowed()

@@ -25,11 +25,11 @@ jobs:
         python-version: ["3.14"]
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install uv and set up python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -41,12 +41,9 @@ jobs:
       - name: Syntax check
         working-directory: ${{env.working-directory}}
         run: uv run python -m compileall -q clica.py ca_mcp
-      - name: Run pagination client tests
-        working-directory: ${{env.working-directory}}
-        run: uv run pytest tests/test_pagination_client.py -q
       - name: Run CLI tests
         working-directory: ${{env.working-directory}}
-        run: uv run pytest tests/test_cli.py -q
+        run: uv run pytest tests -q --ignore=tests/mcp
       - name: Run MCP tools tests
         working-directory: ${{env.working-directory}}
         run: uv run pytest tests/mcp -q

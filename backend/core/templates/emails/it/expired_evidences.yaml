@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Evidenza scaduta da ${expired_since} giorno/i"
+body: |
+  Salve,
+
+  Hai ${evidence_count} evidenza/e scaduta/e da ${expired_since} giorno/i:
+
+  ${evidence_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e aggiornare queste evidenze: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

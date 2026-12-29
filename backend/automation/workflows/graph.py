@@ -148,6 +148,8 @@ class GraphValidationError(Exception):
 @transaction.atomic
 def save_graph(version, payload):
     """Replace the version's graph with the payload. Draft versions only."""
+    from .approvals import is_approval, pin_approvers
+
     nodes_data = payload.get("nodes", [])
     edges_data = payload.get("edges", [])
     variables_data = payload.get("variables", [])
@@ -201,6 +203,8 @@ def save_graph(version, payload):
         for field in NODE_FIELDS:
             if field in data:
                 setattr(node, field, data[field])
+        if is_approval(node):
+            pin_approvers(node.action_config, version.workflow.folder)
         if node.ref and not REF_RE.match(node.ref):
             raise GraphValidationError(
                 f"Invalid node ref '{node.ref}': lowercase letters, digits and "

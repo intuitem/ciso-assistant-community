@@ -80,6 +80,7 @@ OBJECTS = {
     "tactics": "tactics",
     "techniques": "techniques",
     "cwes": "cwes",
+    "security_advisories": "security-advisories",
     # journeys / portals / presets
     "journeys": "journeys",
     "journey_steps": "journey-steps",
@@ -88,6 +89,10 @@ OBJECTS = {
     "portal_presets": "portal-presets",
     "validation_flows": "validation-flows",
     "library_drafts": "library-drafts",
+    # metrology (indicators)
+    "metric_definitions": "metrology/metric-definitions",
+    "metric_instances": "metrology/metric-instances",
+    "custom_metric_samples": "metrology/custom-metric-samples",
     # libraries
     "stored_libraries": "stored-libraries",
     "loaded_libraries": "loaded-libraries",
@@ -111,6 +116,13 @@ PREFERRED = [
     "severity",
     "treatment",
     "category",
+    # metrics: the latest value, and each sample's own
+    "metric_instance",
+    "timestamp",
+    "period_start",
+    "current_value",
+    "target_value",
+    "display_value",
     "folder",
     "description",
 ]
@@ -177,7 +189,7 @@ async def list_objects(
     filters: dict = None,
     limit: int = None,
     offset: int = None,
-    fields: list = None,
+    fields: list[str] = None,
 ):
     """List objects of any supported type, as a table. Use when no dedicated get_* tool exists.
 

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} plazo(s) de notificación regulatoria"
+body: |
+  Hola,
+
+  Los siguientes plazos de notificación regulatoria requieren su atención:
+
+  ${deadline_list}
+
+  Una vez enviada una notificación a la autoridad, registre su fecha en el incidente o en la violación de datos: [Abrir CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

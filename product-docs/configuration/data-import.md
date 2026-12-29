@@ -134,6 +134,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
   * `XL`
   * full names also accepted, e.g. `Extra Small`
 * control\_impact - integer 1–5; also accepted as `impact`
+* progress - whole number from 0 to 100, as a percentage (`75` or `75%`); also accepted as `progress_field`. In Excel, a cell in percentage format works too: a cell holding 75% is read as 75. In any other cell, `0.75` is rejected
 * start\_date - date (YYYY-MM-DD)
 * eta - estimated completion date (YYYY-MM-DD)
 * expiry\_date - expiry date (YYYY-MM-DD)
@@ -152,6 +153,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
 
 * status will default to `to_do`
 * csf\_function will default to `govern`
+* progress defaults to 0 for a new control. A control whose status is `active` is always at 100, whatever the file says. A row whose progress is not a whole number from 0 to 100 is rejected
 * The `owner` field resolves against existing users (by email) and teams (by name). Ensure any referenced users and teams are created before importing. Unresolved entries are skipped with a warning and will not block the import.
 
 
@@ -331,6 +333,8 @@ Controls are created on picked based on the perimeter's domain. Line breaks are 
   Newline-, semicolon- or comma-separated asset names or ref\_ids. Missing assets are auto-created in the domain folder with the default type Support, provided you may add assets there — otherwise the name is reported as a warning on the row.
 * **threats**\
   Pipe-, newline-, semicolon- or comma-separated threat ref\_ids or names (ref\_id first, then name), matched among the threats you can view in the risk assessment's domain and its parent domains, up to the global domain where library threats live. Threats are only linked, never created: an unknown threat is reported as a warning on the row. `threat` is accepted as an alias.
+* **qualifications**\
+  Pipe-, newline-, semicolon- or comma-separated risk categories, as named in the terminology or in any language of the interface. Matching ignores case. Categories are only linked, never created: an unknown or hidden one, or a name shared by several categories, is reported as a warning on the row. `risk_categories` is accepted as an alias.
 * **justification**: String
 
 1: The string must be the name of a level of the chosen risk matrix, or one of its translations. Matching ignores case and surrounding spaces. Use `--` to mark a level as not rated. An empty cell leaves the level untouched. A value that matches no level is reported as a warning on the row and leaves the level untouched. Untouched levels are unrated on a new scenario and keep their current rating when updating an existing one.
@@ -339,8 +343,8 @@ Controls are created on picked based on the perimeter's domain. Line breaks are 
 
 * When the same threat ref\_id or name exists at several levels, the threat of the nearest domain wins. Several matches within the same domain are ambiguous: none of them is linked and the row is reported as a warning.
 * Threats from other domains, sibling or sub-domains, are not matched.
-* On update, a filled `threats` cell replaces the threats linked to the scenario with the ones it resolves; a blank cell, or one where no threat resolves, leaves them untouched.
-* The risk assessment's CSV and XLSX exports write threats as ref\_ids (the name when a threat has none), so the `threats` column can be re-imported as is. Give a ref\_id to any threat whose name contains a pipe, a semicolon or a comma: its name would be split on re-import.
+* On update, a filled `threats` cell replaces the threats linked to the scenario with the ones it resolves; a blank cell, or one where no threat resolves, leaves them untouched. A `qualifications` cell replaces the linked ones only when every name in it resolves; otherwise the scenario keeps its current qualifications and the row gets a warning. A blank cell leaves them untouched.
+* The risk assessment's CSV and XLSX exports write threats as ref\_ids (the name when a threat has none), so the `threats` column can be re-imported as is. Give a ref\_id to any threat whose name contains a pipe, a semicolon or a comma: its name would be split on re-import. They write `qualifications` in the language of the user, which can be re-imported whatever the language, except for a category whose name contains a pipe, a semicolon or a comma.
 * The template's threats (`ICT-001` to `ICT-003`) come from the INTUITEM Common Catalog library, which must be loaded for them to be linked.
 
 
@@ -542,6 +546,7 @@ Reference controls can be bundled also as a library.
 * name
 * description&#x20;
 * domain
+* filtering\_labels - pipe- or comma-separated label names (created if missing)
 
 {% file src="../.gitbook/assets/sample_threats.xlsx" %}
 
@@ -683,7 +688,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
   * Joint Controller
   * Data Processor
 * controllers - names of existing third-party entities, one per line or comma-separated: the co-controllers of a joint controller processing, or the clients of a processor one
-* assigned\_to - comma-separated user emails
+* assigned\_to - user emails and names of teams or third-party entities, one per line or comma-separated. If one matches nobody, the import warns you, and **Update** keeps the current assignees as well
 * labels - comma-separated label names (created if missing)
 * dpia\_required
   * FALSE
@@ -699,9 +704,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
 
 {% file src="../.gitbook/assets/sample_processing_workbook.xlsx" %}
 
-The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors** and **Transfers**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
-
-An export also carries a **Controllers** sheet (each client's name, country and contacts) and a **Security measures** sheet (the processing's applied controls). Both are there to be read, and the import ignores them.
+The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors**, **Transfers**, **Controllers** and **Security measures**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
 
 Every choice column accepts either the raw key (e.g. `privacy_contract`) or its English label (e.g. `Performance of a Contract`), case-insensitively.
 
@@ -720,7 +723,7 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * retention
 * deletion\_policy
 * is\_sensitive - `true` / `false`; forced to `true` automatically for GDPR Article 9/10 categories
-* assets - comma-separated asset names; the assets must already exist
+* assets - asset names, one per line or comma-separated; the assets must already exist. Give a name that holds a comma its own line
 
 #### Data subjects sheet
 
@@ -753,13 +756,25 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * guarantees
 * documentation\_link - URL
 
+#### Controllers sheet
+
+* name\* - name of an existing third-party entity, linked to a joint controller or processor processing; `country` and `contacts` are there to be read and are not imported
+
+#### Security measures sheet
+
+* ref\_id - optional; when filled, the control must have this reference too, which tells apart controls of the same name
+* name\* - name of an existing applied control; the other columns are there to be read and are not imported
+
 #### Special considerations
 
+* The **Controllers** and **Security measures** sheets link objects that already exist and that you can view; they never create one or remove a link. A name that cannot be matched is listed in the import report, and the rest of the workbook is still imported.
 * Sub-objects are attached to the processing described on the **Processing** sheet. A `processing` column (name, ref\_id or UUID) on a sub-object row overrides this when present.
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.
-* Referenced records (entities, assets, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
-* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record.
+* Referenced records (entities, assets, applied controls, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
+* Entities, assets, applied controls and teams are matched by name, ignoring case, among those you can view. When several share the name, the one already linked is kept. If none is linked, the import takes the one in the processing's domain, then the one in the closest parent domain, then one in any other domain. The exact casing breaks a remaining tie; if several still match equally, the reference is unresolved. A name listed twice in `assets`, `controllers` or `assigned_to`, or on two rows of the **Controllers** or **Security measures** sheet, stands for two objects: the next best match is linked too.
+* An export leaves out the linked objects you can't view. **Update** keeps those links when you import the file back yourself. It replaces the `assets` and `assigned_to` lists with what the file holds, so someone who can view more than you should complete those cells before importing your file. A contractor or transfer with a blank `entity` is matched by its `name`. In a new processing, a contractor or transfer whose entity was left out comes back without one. It is listed as a failed row if the processing already has a contractor with the same relationship type, or a transfer to the same country; the rest of the workbook is still imported.
+* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record. If the row of the **Processing** sheet fails, the other sheets are not imported. **Skip** leaves existing rows as they are, but new sub-objects, controllers and security measures are still added to a processing that already exists.
 
 
 
@@ -786,6 +801,8 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
   * integer 1–4
 * `effort`&#x20;
   * size estimate: `XS`, `S`, `M`, `L`, `XL`
+* `progress`&#x20;
+  * whole number from 0 to 100 (`75` or `75%`), same rules as for [applied controls](#applied-controls)
 * `eta`&#x20;
   * estimated completion date (YYYY-MM-DD)
 * `expiry_date`&#x20;

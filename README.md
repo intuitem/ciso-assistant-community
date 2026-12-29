@@ -25,12 +25,12 @@ Star the project 🌟 to get releases notification and help growing the communit
 ![](gh_banner.png)
 
 ![GitHub Release](https://img.shields.io/github/v/release/intuitem/ciso-assistant-community?style=for-the-badge)
-![GitHub contributors](https://img.shields.io/github/contributors-anon/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
+![GitHub contributors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fintuitem.github.io%2Fmetrics%2Factivity%2Fsummary.json&query=%24.trends.contributors.total&label=contributors&style=for-the-badge&color=%235D4596)
 ![GitHub Repo stars](https://img.shields.io/github/stars/intuitem/ciso-assistant-community?style=for-the-badge)
 ![GitHub forks](https://img.shields.io/github/forks/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
 ![Discord](https://img.shields.io/discord/1155083727932764190?style=for-the-badge&label=Discord)
 <a href="https://intuitem.gitbook.io/ciso-assistant"><img src="https://img.shields.io/static/v1?message=Documentation&logo=gitbook&logoColor=ffffff&label=%20&labelColor=5c5c5c&color=F4E28D&style=for-the-badge"></a>
-<a href="https://ca-api-doc.pages.dev/"><img src="https://img.shields.io/static/v1?message=API&logo=swagger&label=%20&style=for-the-badge"></a>
+<a href="https://intuitem.gitbook.io/ciso-assistant/api-documentation/api-reference"><img src="https://img.shields.io/static/v1?message=API&logo=swagger&label=%20&style=for-the-badge"></a>
 
 CISO Assistant offers a fresh perspective on Cybersecurity Management and **GRC** (Governance, Risk, and Compliance) practices:
 
@@ -230,7 +230,7 @@ At the heart of CISO Assistant lies the **decoupling principle**, which enables 
 
 Here is an illustration of the **decoupling** principle and its advantages:
 
-<https://github.com/user-attachments/assets/87bd4497-5cc2-4221-aeff-396f6b6ebe62>
+<https://github.com/user-attachments/assets/45a73241-b996-4f0e-98da-5c2a0c6c8881>
 
 ## System architecture
 
@@ -270,7 +270,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 18. OWASP Application Security Verification Standard (ASVS) 4.0.3 and 5.0.0 🐝🖥️
 19. RGS v2.0, including Annexe B2 🇫🇷
 20. AirCyber v1.5.2 ✈️🌐
-21. Cyber Resilience Act (CRA) - Annexes 🇪🇺
+21. Cyber Resilience Act (CRA) - Annexes and obligations of manufacturers (Articles 13 and 14) 🇪🇺
 22. TIBER-EU 🇪🇺
 23. NIST Privacy Framework 1.0 🇺🇸
 24. TISAX (VDA ISA) v5.1, v6.0.2 and v2027 🚘
@@ -280,7 +280,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 28. NIST SP 800-171 rev2 (2021) and rev3 (2024) 🇺🇸
 29. ANSSI : Recommandations de sécurité pour un système d'IA générative (v1.0) 🇫🇷🤖
 30. NIST SP 800-218: Secure Software Development Framework (SSDF) 1.1 🖥️
-31. GSA FedRAMP rev5 ☁️🇺🇸
+31. GSA FedRAMP rev5 and 20x (Key Security Indicators) ☁️🇺🇸
 32. Cadre Conformité Cyber France (3CF) v1 (2021), v2 (2024) and v3.1 (2026) ✈️🇫🇷
 33. ANSSI : SecNumCloud v3.2, including Annexe 2 (recommandations aux commanditaires) ☁️🇫🇷
 34. ANSSI : outil d’autoévaluation de gestion de crise cyber (v1.0.2) 💥🇫🇷
@@ -324,7 +324,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 72. Cisco Cloud Controls Framework (CCF) v3.0 ☁️🌐
 73. FINMA - Circular 2023/01 - Operational risks and resilience - Banks 🇨🇭
 74. Post-Quantum Cryptography (PQC) Migration Roadmap (May 2025) 🔐
-75. Cloud Sovereignty Framework - 1.2.1 - Oct 2025 🇪🇺
+75. Cloud Sovereignty Framework - 1.2.1 (Oct 2025) and June 2026 edition 🇪🇺
 76. ISO 22301:2019 outline - Business continuity management systems 🌐
 77. Prestataires de détection des incidents de sécurité (PDIS) - Référentiel d’exigences 🇫🇷
 78. Vendor Due Diligence - simple baseline - intuitem 🌐
@@ -367,6 +367,18 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 115. OWASP Software Assurance Maturity Model (SAMM) v2.2 🐝🖥️
 116. Australian Information Security Manual (ASD ISM) (September 2026) 🇦🇺
 117. ITSP.10.033 - Security and privacy controls and assurance activities catalogue, with the medium impact profile (ITSP.10.033-01) 🇨🇦
+118. WA Government Cyber Security Policy 2026 (Western Australia) 🇦🇺
+119. ASD Essentials for enterprise IT 🇦🇺
+120. BSI-Gesetz (BSIG): NIS2 implementation 2025 🇩🇪
+121. Cloud and AI Development Act (CADA) proposal - Union assurance levels ☁️🤖🇪🇺
+122. ISO/IEC 26585:2026 (Secure Software Development Framework) 🖥️🌐
+123. ISO/IEC 27017:2026 and ISO/IEC 27018:2025 outlines - cloud security and PII protection in public clouds ☁️🌐
+124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
+125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
+126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
+127. ICO Data protection audit framework: the nine audit toolkits, including AI and age appropriate design 🇬🇧
+128. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
+129. COBAC R-2024/01 - Gestion du risque informatique dans les établissements assujettis à la COBAC (CEMAC) 🏦🌍
 
 ### Community contributions
 
@@ -401,7 +413,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 29. AI Defense Matrix 🤖🌐
 30. Zero Trust for Operational Technology (ZT OT) 🇺🇸🏭
 31. T.C. CBDDO Bilgi ve İletişim Güvenliği Rehberi (BİGR) 🇹🇷
-32. NCA NCNICC-1:2025 and CCC-1:2020 🇸🇦
+32. NCA NCNICC-1:2025, CCC-1:2020, CCC-2:2024, CSCC-1:2019, CSCC-2:2026 and DCC-1:2022 🇸🇦
 33. Hungarian NIS2 audit requirements – elementary requirements of 1/2025. (I. 31.) SZTFH rendelet, structured by the 7/2024. (VI. 24.) MK rendelet protective measures 🇭🇺
 34. Hungarian NIS2 protective measures catalogue (7/2024. (VI. 24.) MK rendelet, annex 2) 🇭🇺
 35. BCCR–SINPE NT-RCS edition 7, categories 1 and 2 (Banco Central de Costa Rica) 🏦🇨🇷
@@ -409,6 +421,15 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 37. R-CNMV-2024-08-MV - Cybersecurity and Information Security Regulation for the Securities Market (CNMV, Dominican Republic) 🏦🇩🇴
 38. Vyhláška 409/2025 Sb. (Czech cybersecurity decree) - compliance questionnaire 🇨🇿
 39. LYSS - Lyaazale Switch Security: network switch security controls (draft) 🇲🇦🌐
+40. SAMA Business Continuity Management Framework and IT Governance Framework 🏦🇸🇦
+41. NDMO Data Management and Personal Data Protection Standards 🇸🇦
+42. INDOTEL Res. 126-2021 - Reglamento de Ciberseguridad para la Prestación del Servicio de Acceso a Internet 🇩🇴
+43. Ley 172-13 - Protección Integral de los Datos Personales 🇩🇴
+44. MSIA-CL v0.6 - Marco de Seguridad y Gobierno de la IA para Chile 🤖🇨🇱
+45. ISO 9001:2015 and ISO 14001:2015 outlines - quality and environmental management systems 🌐
+46. Marco de Ciberseguridad (MCU) v5.0, Agesic Uruguay 🇺🇾
+47. Modelo de Seguridad y Privacidad de la Información (MSPI) v5.0, MinTIC Colombia 🇨🇴
+48. Ley 21.663 - Ley Marco de Ciberseguridad 🇨🇱
 
 ### Threat and TTP catalogs
 
@@ -439,13 +460,9 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 
 Checkout the [library](/backend/library/libraries/) and [tools](/tools/) for the Domain Specific Language used and how you can define your own.
 
-### Coming soon
+### Something is missing?
 
-- Indonesia PDP 🇮🇩
-- COBAC R-2024/01
-- ICO Data protection self-assessment 🇬🇧
-
-- and much more: just ask on [Discord](https://discord.gg/qvkaMdQ8da). If it's an open standard, we'll do it for you, _free of charge_ 😉
+just ask on Github or Discord. If it's an open standard, we'll do it for you, _free of charge_ 😉
 
 ## Add your own custom library
 
@@ -486,6 +503,7 @@ To run CISO Assistant locally in a straightforward way, you can use Docker compo
 0. Update docker
 
 Make sure you have a recent version of docker (>= 27.0).
+Podman (>= 5.0) with podman-compose (>= 1.4) works too: the Linux/macOS scripts detect it (see the [Podman guide](product-docs/installation/podman.md)).
 
 1. Clone the repository
 
@@ -512,7 +530,7 @@ When asked for, enter your email and password for your superuser.
 
 You can then reach CISO Assistant using your web browser at [https://localhost:8443/](https://localhost:8443/)
 
-For the following executions, use "docker compose up" directly.
+For the following executions, use "docker compose up" (or "podman-compose up") directly.
 
 ## Setting up CISO Assistant for development
 
@@ -981,4 +999,4 @@ Unless otherwise noted, all files are © intuitem.
 
 ## Activity
 
-![Alt](https://repobeats.axiom.co/api/embed/02f80d1b099ffd1ae66d9cfdc3a0e13234606f35.svg "Repobeats analytics image")
+[![Project activity](https://intuitem.github.io/metrics/activity/activity.svg)](https://intuitem.github.io/metrics/activity/)

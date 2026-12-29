@@ -517,7 +517,12 @@ test('ebios rm study', async ({
 			await page.getByTestId('form-input-icon').selectOption('skull');
 			await page.getByTestId('save-button').click();
 			await expect(page.getByTestId('modal-title')).not.toBeVisible();
-			await page.getByRole('cell', { name: 'reconnaissance', exact: true }).click();
+			// Elementary actions are listed across all domains: a retry sees the previous attempt's.
+			await page
+				.getByRole('row')
+				.filter({ hasText: vars.folderName })
+				.getByRole('cell', { name: 'reconnaissance', exact: true })
+				.click();
 			await expect(page).not.toHaveURL(/.*workshop-4.*/);
 			await page.getByRole('link', { name: 'Prepare elementary actions' }).click();
 			await expect(page).toHaveURL(/.*workshop-4.*/);

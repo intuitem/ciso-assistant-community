@@ -80,6 +80,28 @@ class TestQuantitativeRiskStudyBudgetOverview:
         assert body["count"] == 1
         assert body["total_annual_cost"] == 1200
 
+    def test_empty_study_has_no_average_progress(self, setup):
+        study = QuantitativeRiskStudy.objects.create(
+            name="Empty", folder=setup["study"].folder
+        )
+        res = setup["client"].get(budget_url(study))
+        assert res.json()["average_progress"] is None
+
+    def test_average_progress_is_the_mean_of_the_plan_controls(self, setup):
+        study = setup["study"]
+        hypothesis = QuantitativeRiskHypothesis.objects.get(name="With EDR")
+        AppliedControl.objects.filter(name="EDR").update(progress_field=40)
+        # The discarded hypothesis's control stays out of the mean.
+        AppliedControl.objects.filter(name="SOC").update(progress_field=100)
+        mfa = AppliedControl.objects.create(
+            name="MFA", folder=study.folder, progress_field=81
+        )
+        hypothesis.added_applied_controls.add(mfa)
+
+        res = setup["client"].get(budget_url(study))
+        assert res.status_code == 200, res.content
+        assert res.json()["average_progress"] == 60.5
+
     def test_hidden_owners_are_merged_into_one_anonymous_bucket(self, setup):
         label = str(setup["owner_actor"])
         named = setup["client"].get(budget_url(setup["study"])).json()

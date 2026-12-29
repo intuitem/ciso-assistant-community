@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Teid on määratud auditile '${assessment_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmise auditi autoriks:
+
+  - Nimi: ${assessment_name}
+  - Kirjeldus: ${assessment_description}
+  - Raamistik: ${framework_name}
+  - Olek: ${assessment_status}
+  - Tähtaeg: ${assessment_due_date}
+  - Domeen: ${folder_name}
+
+  Selle auditi vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

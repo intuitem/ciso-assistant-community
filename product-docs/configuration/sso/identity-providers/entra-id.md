@@ -139,5 +139,5 @@ You have successfully configured OpenID Connect (OIDC) integration with EntraID.
 {% endtabs %}
 
 {% hint style="warning" %}
-<mark style="color:orange;">Adding a user in your Entra application doesn't automatically create the user on CISO Assistant</mark>
+<mark style="color:orange;">By default, adding a user in your Entra application doesn't create the user in CISO Assistant.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](../README.md#auto-provisioning-jit).
 {% endhint %}

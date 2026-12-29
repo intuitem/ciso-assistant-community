@@ -3,7 +3,7 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from dateutil.relativedelta import relativedelta
 from rest_framework import serializers
-from core.serializer_fields import FieldsRelatedField
+from core.serializer_fields import FieldsRelatedField, ValidationFlowsField
 from .models import (
     Purpose,
     PersonalData,
@@ -234,16 +234,7 @@ class ProcessingReadSerializer(BaseModelSerializer):
             for category in sorted({ds.category for ds in obj.data_subjects.all()})
         ]
 
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = Processing

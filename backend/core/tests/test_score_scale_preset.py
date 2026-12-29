@@ -476,6 +476,21 @@ class TestWrappedFrameworkScale:
         assert ca.scores_definition == wrapped
         assert [lvl["score"] for lvl in ca.get_scale_levels()] == [1, 2, 3, 4]
 
+    def test_edit_with_bare_levels_keeps_alternatives(self, setup):
+        alternatives = {"yes-no": [{"score": 0}, {"score": 1}]}
+        ca = setup["ca"]
+        ca.scores_definition = {"scale": _levels(0, 100), "alternatives": alternatives}
+        ca.save()
+        serializer, valid = _update(
+            ca, {"name": "renamed", "scores_definition": _levels(0, 50, 100)}
+        )
+        assert valid, serializer.errors
+        ca = serializer.save()
+        assert ca.scores_definition == {
+            "scale": _levels(0, 50, 100),
+            "alternatives": alternatives,
+        }
+
 
 class TestRescaleScore:
     @pytest.mark.parametrize(

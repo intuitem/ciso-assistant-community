@@ -46,6 +46,8 @@ from .tools.read_tools import (
     get_task_nodes,
     get_vulnerabilities,
     get_vulnerability,
+    get_security_advisories,
+    get_security_advisory,
     get_asset_classes,
     get_users,
     get_teams,
@@ -87,11 +89,14 @@ from .tools.write_tools import (
     refresh_quantitative_risk_study_simulations,
     create_task_template,
     create_vulnerability,
+    create_security_advisory,
     create_findings_assessment,
     create_finding,
     create_evidence,
+    prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
+    record_metric_value,
     create_document,
     submit_document_for_review,
     approve_document,
@@ -121,15 +126,36 @@ from .tools.update_tools import (
     delete_task_template,
     update_vulnerability,
     delete_vulnerability,
+    update_security_advisory,
+    delete_security_advisory,
+    enrich_security_advisory,
+    update_findings_assessment,
+    delete_findings_assessment,
     update_finding,
     update_incident,
     update_timeline_entry,
 )
 
+from .tools.audit_prep_tools import (
+    get_auditor_preread,
+    pair_evidence_request,
+    record_rehearsal,
+)
+from .tools.document_tools import read_document
 from .tools.evidence_review_tools import (
     get_evidences_to_review,
     read_evidence,
     review_evidence,
+)
+from .tools.privacy_tools import (
+    create_processing,
+    create_purpose,
+    create_personal_data,
+    create_data_subject,
+    update_processing,
+    update_purpose,
+    update_personal_data,
+    update_data_subject,
 )
 from .tools.tprm_tools import (
     # Read tools
@@ -189,8 +215,10 @@ from .tools.ebios_rm_tools import (
 )
 
 READ_TOOLS = [
+    get_auditor_preread,
     get_evidences_to_review,
     read_evidence,
+    read_document,
     find_requirements,
     get_requirement_mappings,
     count_objects,
@@ -221,6 +249,8 @@ READ_TOOLS = [
     get_task_nodes,
     get_vulnerabilities,
     get_vulnerability,
+    get_security_advisories,
+    get_security_advisory,
     get_asset_classes,
     get_users,
     get_teams,
@@ -269,11 +299,14 @@ CREATE_TOOLS = [
     create_quantitative_risk_hypothesis,
     create_task_template,
     create_vulnerability,
+    create_security_advisory,
     create_findings_assessment,
     create_finding,
     create_evidence,
+    prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
+    record_metric_value,
     create_entity,
     create_entity_assessment,
     create_representative,
@@ -289,6 +322,12 @@ CREATE_TOOLS = [
     create_elementary_action,
     create_operating_mode,
     create_kill_chain_step,
+    create_processing,
+    create_purpose,
+    create_personal_data,
+    create_data_subject,
+    record_rehearsal,
+    pair_evidence_request,
 ]
 
 UPDATE_TOOLS = [
@@ -298,6 +337,9 @@ UPDATE_TOOLS = [
     sync_risk_assessment_from_ebios_rm,
     refresh_quantitative_risk_study_simulations,
     update_vulnerability,
+    update_security_advisory,
+    enrich_security_advisory,
+    update_findings_assessment,
     update_finding,
     update_evidence,
     review_evidence,
@@ -334,9 +376,18 @@ UPDATE_TOOLS = [
     update_operational_scenario,
     update_operating_mode,
     update_kill_chain_step,
+    update_processing,
+    update_purpose,
+    update_personal_data,
+    update_data_subject,
 ]
 
-DELETE_TOOLS = [delete_task_template, delete_vulnerability]
+DELETE_TOOLS = [
+    delete_task_template,
+    delete_vulnerability,
+    delete_security_advisory,
+    delete_findings_assessment,
+]
 
 WRITE_TOOLS = CREATE_TOOLS + UPDATE_TOOLS + DELETE_TOOLS
 
@@ -360,8 +411,17 @@ ALSO_NEEDS = {
     approve_document.__name__: {actions.CREATE},
     request_document_changes.__name__: {actions.CREATE},
     publish_document.__name__: {actions.CREATE},
+    # enriches the advisory it creates
+    create_security_advisory.__name__: {actions.UPDATE},
+    # the backend checks change_auditpreparation
+    record_rehearsal.__name__: {actions.UPDATE},
+    pair_evidence_request.__name__: {actions.UPDATE},
+    # a value for a taken second or period replaces it
+    record_metric_value.__name__: {actions.UPDATE},
     # sets the content on the revision it creates
     create_document.__name__: {actions.UPDATE},
+    # sets the file on the evidence it creates, or changes an existing one
+    prepare_evidence_upload.__name__: {actions.UPDATE},
 }
 
 
@@ -396,11 +456,26 @@ def _annotations(fn, is_read):
             read_only_hint=False, destructive_hint=True, idempotent_hint=True
         )
     # review_: overwrites an earlier decision and the evidence status
+    # enrich_: fills fields from NVD/EUVD and refreshes EPSS in place
     if name.startswith(
-        ("update_", "sync_", "review_", "submit_", "approve_", "request_", "publish_")
+        (
+            "update_",
+            "sync_",
+            "review_",
+            "submit_",
+            "approve_",
+            "request_",
+            "publish_",
+            "enrich_",
+        )
     ):
         return ToolAnnotations(
             read_only_hint=False, destructive_hint=True, idempotent_hint=True
+        )
+    # a value for a taken second or period replaces it; "now" by default
+    if name == record_metric_value.__name__:
+        return ToolAnnotations(
+            read_only_hint=False, destructive_hint=True, idempotent_hint=False
         )
     # create_/import_/refresh_: additive, and not idempotent
     return ToolAnnotations(
@@ -459,6 +534,9 @@ def _register_on(server, read_only, guard_write=None, hooks=None, remote=False):
     for tool in WRITE_TOOLS:
         # reads files from the server's disk: only for a local stdio user
         if (remote or config.IS_HTTP) and tool is create_evidence:
+            continue
+        # the client uploads from its own sandbox: only for a remote/HTTP client
+        if not (remote or config.IS_HTTP) and tool is prepare_evidence_upload:
             continue
         if remote and tool in ADMIN_TOOLS:
             continue

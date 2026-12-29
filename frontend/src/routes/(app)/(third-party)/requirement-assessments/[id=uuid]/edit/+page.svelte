@@ -420,7 +420,8 @@
 	const showRespondentAlignment = $derived(fieldVis.showRespondentAlignment);
 	const showComments = $derived(fieldVis.showComments);
 	// A field can be visible but read-only for the viewer's role.
-	const canEdit = (field: string) => isFieldEditable(complianceAssessment, field, viewerRole);
+	const canEdit = (field: string) =>
+		!data.isSubmitted && isFieldEditable(complianceAssessment, field, viewerRole);
 	const canEditAnswers = $derived(canEdit('answers'));
 	const canEditStatus = $derived(canEdit('status'));
 	const canEditResult = $derived(canEdit('result'));
@@ -643,7 +644,7 @@
 			<MarkdownRenderer content={data.requirement.description} />
 		</div>
 	{/if}
-	{#if has_threats || has_reference_controls || annotation || mappingInference.result || typical_evidence}
+	{#if has_threats || has_reference_controls || annotation || mappingInference?.result || typical_evidence}
 		<div class="card p-4 preset-tonal-secondary text-sm flex flex-col justify-evenly cursor-auto">
 			<h2 class="font-semibold text-base flex flex-row justify-between">
 				<div>
@@ -726,7 +727,7 @@
 						</div>
 					</div>
 				{/if}
-				{#if mappingInference.result}
+				{#if mappingInference?.result}
 					<MappingInferenceView {mappingInference} />
 				{/if}
 			{/if}
@@ -1310,21 +1311,41 @@
 						type="button"
 						onclick={cancel}>{m.cancel()}</button
 					>
-					<button
-						class="btn preset-filled-secondary-500 font-semibold w-full"
-						data-testid="save-no-continue-button"
-						type="submit"
-						onclick={() =>
-							form.form.update((data) => {
-								return { ...data, noRedirect: true };
-							})}>{m.saveAndContinue()}</button
-					>
-					<button
-						class="btn preset-filled-primary-500 font-semibold w-full"
-						data-testid="save-button"
-						type="submit"
-						>{page.data.nextRequirementAssessmentId ? m.saveAndNext() : m.save()}</button
-					>
+					{#if !page.data.isSubmitted}
+						<button
+							class="btn preset-filled-secondary-500 font-semibold w-full"
+							data-testid="save-no-continue-button"
+							type="submit"
+							onclick={() =>
+								form.form.update((data) => {
+									return { ...data, noRedirect: true };
+								})}>{m.saveAndContinue()}</button
+						>
+						{#if page.data.nextRequirementAssessmentId}
+							<button
+								class="btn preset-tonal-primary font-semibold w-full"
+								data-testid="save-and-return-button"
+								type="submit"
+								onclick={() =>
+									form.form.update((data) => {
+										return { ...data, noRedirect: false, nextRequirementAssessmentId: null };
+									})}>{m.saveAndReturn()}</button
+							>
+						{/if}
+						<button
+							class="btn preset-filled-primary-500 font-semibold w-full"
+							data-testid="save-button"
+							type="submit"
+							onclick={() =>
+								form.form.update((data) => {
+									return {
+										...data,
+										noRedirect: false,
+										nextRequirementAssessmentId: page.data.nextRequirementAssessmentId ?? null
+									};
+								})}>{page.data.nextRequirementAssessmentId ? m.saveAndNext() : m.save()}</button
+						>
+					{/if}
 				</div>
 			{/snippet}
 		</SuperForm>

@@ -18,13 +18,13 @@ description: "La certification, mission confi\xE9e \xE0 la Haute Autorit\xE9 de 
   \ de sant\xE9 et tous les \xE9l\xE9ments n\xE9cessaires \xE0 leur compr\xE9hension\
   \ et leur \xE9valuation."
 copyright: "Haute autorit\xE9 de la sant\xE9"
-version: 1
+version: 2
 publication_date: 2026-04-03
 provider: "Haute autorit\xE9 de la sant\xE9"
 packager: intuitem
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins
+  frameworks:
+  - urn: urn:intuitem:risk:framework:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins
     ref_id: "Referentiel Certification des \xE9tablissements de sant\xE9 pour la qualit\xE9\
       \ des soins"
     name: "Referentiel Certification des \xE9tablissements de sant\xE9 pour la qualit\xE9\
@@ -158,12 +158,12 @@ objects:
         \ personne accompagn\xE9e. Exemples : comportements, attitudes respectueuses\
         \ vis-\xE0-vis de la personne, environnement adapt\xE9."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.2
       assessable: false
       depth: 2
@@ -190,12 +190,12 @@ objects:
         \ accompagn\xE9e peut identifier les professionnels et autres intervenants."
       annotation: "Exemples : badge, trombinoscope, diff\xE9renciation des tenues."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-02
       assessable: false
       depth: 3
@@ -214,12 +214,12 @@ objects:
         \ associ\xE9s.\nLa personne accompagn\xE9e a la possibilit\xE9 de poser toutes\
         \ les questions facilitant sa compr\xE9hension."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-03
       assessable: false
       depth: 3
@@ -237,12 +237,12 @@ objects:
         e de la possibilit\xE9 de d\xE9signer une personne de confiance.\nLa personne\
         \ accompagn\xE9e est inform\xE9e du r\xF4le de la personne de confiance."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PA PHA PDS AHI
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PDS-AHI
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-04
       assessable: false
       depth: 3
@@ -258,12 +258,12 @@ objects:
         La personne accompagn\xE9e est inform\xE9e des modalit\xE9s d'acc\xE8s \xE0\
         \ son dossier."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-05
       assessable: false
       depth: 3
@@ -284,12 +284,12 @@ objects:
       annotation: "Affichage de la charte des droits et libert\xE9s de la personne\
         \ accueillie.\nAffichage de la liste des personnes qualifi\xE9es."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-06
       assessable: false
       depth: 3
@@ -312,12 +312,12 @@ objects:
         \ d'accueil, plaquette d'information, r\xE8glement de fonctionnement, proc\xE9\
         dure d'accueil."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.2-07
       assessable: false
       depth: 3
@@ -338,12 +338,12 @@ objects:
         \ actions de sensibilisation, feuilles d'\xE9margement, ressources p\xE9dagogiques,\
         \ modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.3
       assessable: false
       depth: 2
@@ -372,12 +372,12 @@ objects:
         \ des outils favorisant leur compr\xE9hension.\nEntretien avec les membres\
         \ du Conseil de la vie sociale."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.3-02
       assessable: false
       depth: 3
@@ -400,12 +400,12 @@ objects:
         \ de la personne accompagn\xE9e dans la construction des r\xE8gles de vie\
         \ collective. Exemples : Compte-rendus de r\xE9union (CVS, groupe d'\xE9changes)."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.4
       assessable: false
       depth: 2
@@ -429,12 +429,12 @@ objects:
       description: "La personne exprime ses choix sur son cadre de vie ou d'accompagnement.\n\
         Les choix de la personne accompagn\xE9e sont pris en compte."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.4-02
       assessable: false
       depth: 3
@@ -456,12 +456,12 @@ objects:
         , espace respectueux de l'intimit\xE9, la dignit\xE9, la s\xE9curit\xE9, l'int\xE9\
         grit\xE9."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Etablissement
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Etablissement
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.5
       assessable: false
       depth: 2
@@ -495,12 +495,12 @@ objects:
         \ de participation, supports d'information, mise \xE0 disposition de moyens\
         \ de recueil des sujets \xE0 mettre \xE0 l'ordre du jour des \xE9changes."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.5-02
       assessable: false
       depth: 3
@@ -523,12 +523,12 @@ objects:
         \ ou toutes autres formes de participation accessibles aux personnes accompagn\xE9\
         es, mise \xE0 disposition de supports de diffusion adapt\xE9s."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.5-03
       assessable: false
       depth: 3
@@ -549,12 +549,12 @@ objects:
       typical_evidence: "Exemples : Relev\xE9 des \xE9changes (instances ou toutes\
         \ autres formes de participation) ou r\xE9sultat d'enqu\xEAtes."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.6
       assessable: false
       depth: 2
@@ -583,12 +583,12 @@ objects:
         \ personne accompagn\xE9e. Exemples :\nsignes d'attention, de sollicitation\
         \ et d'\xE9coute des professionnels."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.6-02
       assessable: false
       depth: 3
@@ -612,12 +612,12 @@ objects:
         \ de recueil de l'expression d\xE9di\xE9s (exemples : questionnaire, tablette,\
         \ etc.), outils de communication alternatifs (images, pictogrammes)"
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.6-03
       assessable: false
       depth: 3
@@ -638,12 +638,12 @@ objects:
         \ de l'analyse de l'expression de la personne accompagn\xE9e, dossier de la\
         \ personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.7
       assessable: false
       depth: 2
@@ -669,12 +669,12 @@ objects:
         \ consentement \xE9clair\xE9.\nLa personne accompagn\xE9e re\xE7oit des explications\
         \ claires et adapt\xE9es, n\xE9cessaires \xE0 sa compr\xE9hension."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PA PHA PDS AHI
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PDS-AHI
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.7-02
       assessable: false
       depth: 3
@@ -695,12 +695,12 @@ objects:
         \ communication claire, compr\xE9hensible et adapt\xE9e, utilisation d'outils\
         \ et/ou supports adapt\xE9s."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PE PJJ PHE
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PE-PJJ-PHE
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.7-03
       assessable: false
       depth: 3
@@ -719,12 +719,12 @@ objects:
       typical_evidence: "Tous \xE9l\xE9ments de tra\xE7abilit\xE9 dans le dossier\
         \ de la personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.7-04
       assessable: false
       depth: 3
@@ -743,12 +743,12 @@ objects:
       typical_evidence: "Tous \xE9l\xE9ments de tra\xE7abilit\xE9 dans le dossier\
         \ de la personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.8
       assessable: false
       depth: 2
@@ -776,12 +776,12 @@ objects:
       annotation: "Exemples : affichage, communication sur les modalit\xE9s d'acc\xE8\
         s \xE0 l'\xE9tablissement, les moments de passage des professionnels au domicile."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.8-02
       assessable: false
       depth: 3
@@ -806,12 +806,12 @@ objects:
         nements li\xE9s \xE0 la vie sociale et culturelle. Exemples : affiches, contacts\
         \ des associations, plannings des activit\xE9s."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.8-03
       assessable: false
       depth: 3
@@ -835,12 +835,12 @@ objects:
         \ d'activit\xE9s sportives, socio-culturelles et de loisirs.\nDossier de la\
         \ personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.8-04
       assessable: false
       depth: 3
@@ -863,12 +863,12 @@ objects:
         \ personne accompagn\xE9e. Exemples: Programme d'activit\xE9s / \xE9v\xE9\
         nements, partenariats."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.8-05
       assessable: false
       depth: 3
@@ -890,12 +890,12 @@ objects:
       typical_evidence: "Tous \xE9l\xE9ments de tra\xE7abilit\xE9 dans le dossier\
         \ de la personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.9
       assessable: false
       depth: 2
@@ -920,12 +920,12 @@ objects:
         \ citoyenne au regard de ses besoins et souhaits. \nLa personne accompagn\xE9\
         e b\xE9n\xE9ficie des informations utiles \xE0 l'exercice de la vie citoyenne."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.9-02
       assessable: false
       depth: 3
@@ -949,12 +949,12 @@ objects:
         Exemples : plannification d'atelier d'\xE9ducation \xE0 la citoyennet\xE9\
         , accompagnement \xE0 des \xE9v\xE8nements en lien avec la vie citoyenne (vote)."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.10
       assessable: false
       depth: 2
@@ -977,12 +977,12 @@ objects:
       description: "La  personne est sollicit\xE9e pour exprimer ses attentes sur\
         \ son projet d'accompagnement."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.10-02
       assessable: false
       depth: 3
@@ -999,12 +999,12 @@ objects:
         \ le projet d'accompagnement.\nL'entourage est associ\xE9, selon les souhaits\
         \ de la personne, \xE0 la coconstruction de son projet d'accompagnement."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.10-03
       assessable: false
       depth: 3
@@ -1025,12 +1025,12 @@ objects:
         \ de la personne accompagn\xE9e sur l'\xE9valuation de ses besoins\nTous outils\
         \ d'\xE9valuation valid\xE9s."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.10-04
       assessable: false
       depth: 3
@@ -1049,12 +1049,12 @@ objects:
       typical_evidence: "Tous \xE9l\xE9ments de tra\xE7abilit\xE9 dans le dossier\
         \ de la personne apportant la preuve de la coconstruction du projet d'accompagnement."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.10-05
       assessable: false
       depth: 3
@@ -1077,12 +1077,12 @@ objects:
         \ mobilis\xE9s dans le cadre du projet d'accompagnement.\nListe des partenariats\
         \ mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.10-06
       assessable: false
       depth: 3
@@ -1104,12 +1104,12 @@ objects:
         \ de la personne apportant la preuve de la r\xE9\xE9valuation du projet d'accompagnement\
         \ (dates des projets d'accompagnement et des r\xE9\xE9valuations)."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.11
       assessable: false
       depth: 2
@@ -1133,12 +1133,12 @@ objects:
         Le choix fait par la personne accompagn\xE9e, sur la place donn\xE9e \xE0\
         \ son entourage, est respect\xE9."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.11-02
       assessable: false
       depth: 3
@@ -1161,12 +1161,12 @@ objects:
         \ Exemples : Partenariats mobilisables, plaquette d'information sur l'offre\
         \ de r\xE9pit existant sur le territoire."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PA PHA PHE PDS AHI
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PHE-PDS-AHI
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.12
       assessable: false
       depth: 2
@@ -1193,12 +1193,12 @@ objects:
         \ accompagn\xE9e est r\xE9guli\xE8rement sollicit\xE9e pour exprimer ses attentes\
         \ en vue de pr\xE9server son autonomie."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.12-02
       assessable: false
       depth: 3
@@ -1220,12 +1220,12 @@ objects:
         guli\xE8re de ses besoins. Exemples: Dates du projet d'accompagnement et des\
         \ r\xE9\xE9valuations."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.12-03
       assessable: false
       depth: 3
@@ -1249,12 +1249,12 @@ objects:
         \ et d'isolement social. Exemples : Outils de rep\xE9rage et d'\xE9valuation\
         \ des risques. Personnes ressources \xE0 alerter."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.13
       assessable: false
       depth: 2
@@ -1279,12 +1279,12 @@ objects:
         \ attentes en mati\xE8re de logement ou d'h\xE9bergement. \nLes attentes formul\xE9\
         es par la personne accompagn\xE9e sont prises en compte."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.13-02
       assessable: false
       depth: 3
@@ -1303,12 +1303,12 @@ objects:
         \ dans ses d\xE9marches d'acc\xE8s ou de maintien dans son logement/h\xE9\
         bergement."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.13-03
       assessable: false
       depth: 3
@@ -1329,12 +1329,12 @@ objects:
         \ de la personne permettant de confirmer son accompagnement dans sa recherche\
         \ de logement ou d'h\xE9bergement."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.14
       assessable: false
       depth: 2
@@ -1361,12 +1361,12 @@ objects:
         e est sollicit\xE9e pour exprimer ses attentes en mati\xE8re d\u2019\xE9ducation\
         \ \xE0 la sant\xE9."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.14-02
       assessable: false
       depth: 3
@@ -1387,12 +1387,12 @@ objects:
         \ de la personne accompagn\xE9e qui attestent de l'\xE9valuation de ses besoins\
         \ en mati\xE8re de pr\xE9vention et d'\xE9ducation \xE0 la sant\xE9."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.14-03
       assessable: false
       depth: 3
@@ -1415,12 +1415,12 @@ objects:
         e, de la mise en place de programme de pr\xE9vention et d'\xE9ducation \xE0\
         \ la sant\xE9."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.14-04
       assessable: false
       depth: 3
@@ -1447,12 +1447,12 @@ objects:
         \  messages de pr\xE9vention et d'\xE9ducation \xE0 la sant\xE9 par la personne\
         \ accompagn\xE9e."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.14-05
       assessable: false
       depth: 3
@@ -1472,12 +1472,12 @@ objects:
         \ son accompagnement lors des d\xE9pistages et des soins de pr\xE9vention.\n\
         Outils et moyens existants (exemple : t\xE9l\xE9consultation)"
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.14-06
       assessable: false
       depth: 3
@@ -1498,12 +1498,12 @@ objects:
         \ feuilles d'\xE9margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019\
         acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.15
       assessable: false
       depth: 2
@@ -1529,12 +1529,12 @@ objects:
         \ propos\xE9s.\nLa personne accompagn\xE9e re\xE7oit des explications claires\
         \ et adapt\xE9es, n\xE9cessaires \xE0 la compr\xE9hension de ses soins."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-02
       assessable: false
       depth: 3
@@ -1555,12 +1555,12 @@ objects:
         \ de ses choix sur son accompagnement en sant\xE9, les soins qui lui sont\
         \ propos\xE9s et sa strat\xE9gie th\xE9rapeutique."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-03
       assessable: false
       depth: 3
@@ -1577,12 +1577,12 @@ objects:
         \ de soins.\nLa personne confirme que l'accompagnement propos\xE9 est adapt\xE9\
         \ \xE0 son refus de soins."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-04
       assessable: false
       depth: 3
@@ -1602,12 +1602,12 @@ objects:
         \ de son traitement.\nL'adh\xE9sion de la personne accompagn\xE9e est syst\xE9\
         matiquement recherch\xE9e."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-05
       assessable: false
       depth: 3
@@ -1629,12 +1629,12 @@ objects:
         \ en sant\xE9. Exemples : Bilan sant\xE9 d'entr\xE9e, recueil d'information\
         \ sant\xE9."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-06
       assessable: false
       depth: 3
@@ -1654,12 +1654,12 @@ objects:
       typical_evidence: "Tous \xE9l\xE9ments dans le dossier de la personne accompagn\xE9\
         e permettant d'attester du rep\xE9rage pr\xE9coce des risques en sant\xE9."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-07
       assessable: false
       depth: 3
@@ -1681,12 +1681,12 @@ objects:
         \ permettant d'attester l'adaptation des modalit\xE9s d'accompagnement \xE0\
         \ la sant\xE9, selon le rapport b\xE9n\xE9fice risque."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-08
       assessable: false
       depth: 3
@@ -1712,12 +1712,12 @@ objects:
         e permettant de confirmer l'utilisation d'activit\xE9s et d'approches non\
         \ m\xE9dicamenteuses dans son accompagnement.\nListe des partenariats mobilisables."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-09
       assessable: false
       depth: 3
@@ -1738,12 +1738,12 @@ objects:
         \ de sensibilisation, feuilles d'\xE9margement, ressources p\xE9dagogiques,\
         \ modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.15-10
       assessable: false
       depth: 3
@@ -1765,12 +1765,12 @@ objects:
         \ territoires mobilis\xE9s dans le cadre de son accompagnement \xE0 la sant\xE9\
         ."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.16
       assessable: false
       depth: 2
@@ -1794,12 +1794,12 @@ objects:
       description: "La personne exprime ses douleurs tout au long de son accompagnement.\n\
         La personne accompagn\xE9e estime que ses douleurs sont prises en compte."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.16-02
       assessable: false
       depth: 3
@@ -1824,12 +1824,12 @@ objects:
         e de l'\xE9valuation des douleurs et de leurs r\xE9\xE9valuations.\nOutils\
         \ de rep\xE9rage et proc\xE9dure d'\xE9valuation."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.16-03
       assessable: false
       depth: 3
@@ -1851,12 +1851,12 @@ objects:
         e des informations issues de l'entourage pour aider les professionnels \xE0\
         \ mieux identifier les manifestations des douleurs."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.16-04
       assessable: false
       depth: 3
@@ -1877,12 +1877,12 @@ objects:
         e de la strat\xE9gie de prise en charge de la douleur.\nProc\xE9dure d'\xE9\
         valuation et de r\xE9\xE9valuation de la douleur."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.16-05
       assessable: false
       depth: 3
@@ -1902,12 +1902,12 @@ objects:
       typical_evidence: "Proc\xE9dure d'alerte et de prise en charge de la douleur\n\
         Liste des personnes-ressources."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:1.17
       assessable: false
       depth: 2
@@ -1931,12 +1931,12 @@ objects:
       description: "La personne est accompagn\xE9e pour pr\xE9venir les situations\
         \ de transition ou de rupture dans son parcours."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible La personne
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-La-personne
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.17-02
       assessable: false
       depth: 3
@@ -1961,12 +1961,12 @@ objects:
         \ de rupture.\nOutils de rep\xE9rage des situations de rupture.\nListe des\
         \ partenariats mobilisables."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.17-03
       assessable: false
       depth: 3
@@ -1986,12 +1986,12 @@ objects:
       typical_evidence: "Tra\xE7abilit\xE9 dans le dossier de la personne accompagn\xE9\
         e des professionnels intervenants dans son accompagnement."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-1.17-04
       assessable: false
       depth: 3
@@ -2012,12 +2012,12 @@ objects:
       typical_evidence: "Liste des r\xE9seaux / partenariats \nComptes rendus de r\xE9\
         union de coordination"
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2
       assessable: false
       depth: 1
@@ -2050,12 +2050,12 @@ objects:
         \ de la personne identifiant les questionnements \xE9thiques propres \xE0\
         \ son accompagnement.\nComptes rendus de r\xE9union / synth\xE8ses."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.1-02
       assessable: false
       depth: 3
@@ -2075,12 +2075,12 @@ objects:
         \ de l'association de la personne et son entourage, aux questionnements \xE9\
         thiques, li\xE9s \xE0 son accompagnement."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.1-03
       assessable: false
       depth: 3
@@ -2101,12 +2101,12 @@ objects:
         \ d'\xE9margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8\
         s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.1-04
       assessable: false
       depth: 3
@@ -2126,12 +2126,12 @@ objects:
       typical_evidence: "Projet d'\xE9tablissement/de service.\nComptes-rendus d'instances/r\xE9\
         unions."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.2
       assessable: false
       depth: 2
@@ -2160,12 +2160,12 @@ objects:
       typical_evidence: "R\xE8glement de fonctionnement.\nProc\xE9dures (Exemple :\
         \ prescription en cas de contention)."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Etablissement
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Etablissement
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-02
       assessable: false
       depth: 3
@@ -2188,12 +2188,12 @@ objects:
       typical_evidence: "Tous moyens utilis\xE9s par les professionnels pour respecter\
         \ la dignit\xE9 et l'int\xE9grit\xE9 de la personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-03
       assessable: false
       depth: 3
@@ -2216,12 +2216,12 @@ objects:
       typical_evidence: "Tous moyens utilis\xE9s par les professionnels pour respecter\
         \ la vie priv\xE9e et l'intimit\xE9 de la personne accompagn\xE9e."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-04
       assessable: false
       depth: 3
@@ -2244,12 +2244,12 @@ objects:
         \ la libert\xE9 d'opinion, les croyances et la vie spirituelle de la personne\
         \ accompagn\xE9e."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-05
       assessable: false
       depth: 3
@@ -2268,12 +2268,12 @@ objects:
       typical_evidence: "Tra\xE7abilit\xE9 dans le dossier de la personne accompagn\xE9\
         e de son autorisation au droit \xE0 l'image."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-06
       assessable: false
       depth: 3
@@ -2295,12 +2295,12 @@ objects:
         \ accueillie."
       typical_evidence: "Projet d'\xE9tablissement/de service.\nR\xE8glement de fonctionnement."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.2-07
       assessable: false
       depth: 3
@@ -2325,12 +2325,12 @@ objects:
       typical_evidence: "Projet d'\xE9tablissement/de service.\nR\xE8glement de fonctionnement.\n\
         Plan de formation / programme de sensibilisation des professionnels."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.3
       assessable: false
       depth: 2
@@ -2357,12 +2357,12 @@ objects:
         \ personne accompagn\xE9e."
       annotation: "Observation des espaces de vie et des modalit\xE9s d'acc\xE8s."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.3-02
       assessable: false
       depth: 3
@@ -2383,12 +2383,12 @@ objects:
         \ le soutien et / ou l'accompagnement dont elle a b\xE9n\xE9fici\xE9 pour\
         \ acc\xE9der aux services et dispositifs de droit commun."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.4
       assessable: false
       depth: 2
@@ -2420,12 +2420,12 @@ objects:
         \ l'adaptation de son projet d'accompagnement.\nProc\xE9dure en cas de fugue\
         \ ou de disparition, y compris disparition inqui\xE9tante."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Etablissement
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Etablissement
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-02
       assessable: false
       depth: 3
@@ -2451,12 +2451,12 @@ objects:
         \ de l'adaptation de son projet d'accompagnement.\nProc\xE9dures li\xE9es\
         \ aux addictions et conduites \xE0 risques. \nListe des partenariats mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-03
       assessable: false
       depth: 3
@@ -2480,12 +2480,12 @@ objects:
         \ d'accompagnement.\nProc\xE9dures li\xE9es aux risques de chutes.\nListe\
         \ des partenariats mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PA PHA PHE
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PHE
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-04
       assessable: false
       depth: 3
@@ -2512,12 +2512,12 @@ objects:
         Proc\xE9dures li\xE9es aux risques de d\xE9nutrition, malnutrition et/ou des\
         \ troubles de la d\xE9glutition.\nListe des partenariats mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-05
       assessable: false
       depth: 3
@@ -2540,12 +2540,12 @@ objects:
         \ sexualit\xE9 auxquels la personne est confront\xE9e et, si besoin, l'adaptation\
         \ de son projet d'accompagnement.\nListe des partenariats mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-06
       assessable: false
       depth: 3
@@ -2572,12 +2572,12 @@ objects:
         \ risques de harc\xE8lement ou d'abus de faiblesse.\nListe des partenariats\
         \ mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.4-07
       assessable: false
       depth: 3
@@ -2604,12 +2604,12 @@ objects:
         \ risques de radicalisation et/ou de pros\xE9lytisme.\nListe des partenariats\
         \ mobilisables."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.5
       assessable: false
       depth: 2
@@ -2638,12 +2638,12 @@ objects:
         \ qui permettent de confirmer le soutien et l'accompagnement de la personne\
         \ dans son parcours scolaire."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PE PJJ PHE AHI
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PE-PJJ-PHE-AHI
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.5-02
       assessable: false
       depth: 3
@@ -2664,12 +2664,12 @@ objects:
         \ qui permettent de confirmer le soutien et l'accompagnement de la personne\
         \ dans son parcours professionnel."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public PHA PDS AHI PE PJJ PHE
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-PHA-PDS-AHI-PE-PJJ-PHE
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.5-03
       assessable: false
       depth: 3
@@ -2692,12 +2692,12 @@ objects:
         \ dans le d\xE9veloppement de ses comp\xE9tences, la stimulation, le maintien\
         \ et la valorisation de ses acquis/acquisitions."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.6
       assessable: false
       depth: 2
@@ -2730,12 +2730,12 @@ objects:
         \ en sant\xE9 mentale.\nTous moyens et outils permettant d'\xE9valuer ces\
         \ besoins."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.6-02
       assessable: false
       depth: 3
@@ -2756,12 +2756,12 @@ objects:
         \ permettant de confirmer la coconstruction du projet d'accompagnement en\
         \ sant\xE9 mentale."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.6-03
       assessable: false
       depth: 3
@@ -2785,12 +2785,12 @@ objects:
         \ ressources mobilisables (Exemples : \xE9quipe mobile psychiatrie, infirmi\xE8\
         re de secteur, m\xE9decin traitant, etc.)."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.7
       assessable: false
       depth: 2
@@ -2821,12 +2821,12 @@ objects:
         \ sur son accompagnement de fin de vie et ses directives anticip\xE9es.\n\
         Tous supports d'information sur les directives anticip\xE9es."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public PA PHA PDS
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PDS
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.7-02
       assessable: false
       depth: 3
@@ -2846,12 +2846,12 @@ objects:
       typical_evidence: "Tra\xE7abilit\xE9 dans le dossier de la personne de l'adaptation\
         \ de l'accompagnement \xE0 la fin de vie."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public PA PHA PDS
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-PA-PHA-PDS
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.7-03
       assessable: false
       depth: 3
@@ -2871,12 +2871,12 @@ objects:
         \ permettant d'attester du rep\xE9rage des situations de deuil v\xE9cu par\
         \ la personne et de l'adaptation de son accompagnement."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.7-04
       assessable: false
       depth: 3
@@ -2897,12 +2897,12 @@ objects:
         \ de la personne.\nListe des partenaires et personnes ressources-mobilisables.\n\
         Proc\xE9dures d'accompagnement en fin de vie."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.8
       assessable: false
       depth: 2
@@ -2934,12 +2934,12 @@ objects:
         \ rep\xE9rage, outils de rep\xE9rage et d'\xE9valuation des risques , liste\
         \ des personnes-ressources \xE0 alerter."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.8-02
       assessable: false
       depth: 3
@@ -2960,12 +2960,12 @@ objects:
         \ d'attester des adaptations apport\xE9es par les professionnels apr\xE8s\
         \ interruptions ou ruptures dans l'accompagnement de la personne."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.8-03
       assessable: false
       depth: 3
@@ -2989,12 +2989,12 @@ objects:
         \ feuilles d'\xE9margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019\
         acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.9
       assessable: false
       depth: 2
@@ -3024,12 +3024,12 @@ objects:
         \ personne accompagn\xE9e.\nCompte rendu de r\xE9union.\nSupports d'\xE9changes\
         \ d'informations."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.9-02
       assessable: false
       depth: 3
@@ -3051,12 +3051,12 @@ objects:
         \ d'autres dispositifs, relev\xE9 d'entretien avec la personne accompagn\xE9\
         e et/ou son entourage."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.9-03
       assessable: false
       depth: 3
@@ -3080,12 +3080,12 @@ objects:
         \ de l'accompagnement de la personne et \xE0 l'entourage. Exemples: Dossier\
         \ de liaison d'urgence (DLU), fiche de transfert/navette, prescription."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:2.10
       assessable: false
       depth: 2
@@ -3112,12 +3112,12 @@ objects:
       typical_evidence: "Comptes-rendus de r\xE9union.\nTransmissions cibl\xE9es,\
         \ synth\xE8ses."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-2.10-02
       assessable: false
       depth: 3
@@ -3141,12 +3141,12 @@ objects:
         \ d\xE9crivant les r\xE8gles de s\xE9curisation des donn\xE9es, des dossiers\
         \ et des acc\xE8s."
       implementation_groups:
-      - Thematique Continuite et fluidite des parcours
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Continuite-et-fluidite-des-parcours
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3
       assessable: false
       depth: 1
@@ -3181,12 +3181,12 @@ objects:
         \ en mati\xE8re de bientraitance. \nExemples: Projet d'\xE9tablissement/de\
         \ service, livret d\u2019accueil."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.1-02
       assessable: false
       depth: 3
@@ -3210,12 +3210,12 @@ objects:
         \ : charte, r\xE9f\xE9rents, proc\xE9dure / protocole, analyse des pratiques\
         \ professionnelles."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.1-03
       assessable: false
       depth: 3
@@ -3235,12 +3235,12 @@ objects:
         \ de sensibilisation, comptes-rendus de r\xE9union, livret d'accueil, proc\xE9\
         dure / protocole."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.1-04
       assessable: false
       depth: 3
@@ -3261,12 +3261,12 @@ objects:
         margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8s ou supports\
         \ sp\xE9cifiques."
       implementation_groups:
-      - Thematique Bientraitance et ethique
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Bientraitance-et-ethique
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.2
       assessable: false
       depth: 2
@@ -3299,12 +3299,12 @@ objects:
         \ Liste des ressources mobilisables pour aider les personnes accompagn\xE9\
         es dans leurs d\xE9marches."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Service
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Service
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.2-02
       assessable: false
       depth: 3
@@ -3324,12 +3324,12 @@ objects:
       annotation: "Observations des espaces de vie \xE0 destination des personnes\
         \ accompagn\xE9es."
       implementation_groups:
-      - Thematique Droits de la personne accompagnee
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Etablissement
-      - Public Tous publics
+      - Thematique-Droits-de-la-personne-accompagnee
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Etablissement
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.3
       assessable: false
       depth: 2
@@ -3360,12 +3360,12 @@ objects:
         \ espaces d\xE9di\xE9s \xE0 l'apaisement et au bien-\xEAtre,\nleur facilit\xE9\
         \ d'acc\xE8s et leur occupation."
       implementation_groups:
-      - Thematique Expression et participation de la personne accompagnee
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Etablissement
-      - Public Tous publics
+      - Thematique-Expression-et-participation-de-la-personne-accompagnee
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Etablissement
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.4
       assessable: false
       depth: 2
@@ -3394,12 +3394,12 @@ objects:
         \ mati\xE8re d'approche inclusive des accompagnements. Exemples: Projet d'\xE9\
         tablissement/de service, r\xE8glement de fonctionnement, livret d'accueil."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.4-02
       assessable: false
       depth: 3
@@ -3417,12 +3417,12 @@ objects:
         \ les partenaires lui permettant d'enrichir son offre d'accompagnement."
       typical_evidence: Liste des partenaires mobilisables.
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.4-03
       assessable: false
       depth: 3
@@ -3441,12 +3441,12 @@ objects:
         \ des projets communs avec des partenaires. Exemples : Appels \xE0 projets,\
         \ Projet d'\xE9tablissement/de service."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.4-04
       assessable: false
       depth: 3
@@ -3466,12 +3466,12 @@ objects:
         \ des actions d'innovation. \nExemples: modalit\xE9s d'organisation, d'accompagnement\
         \ innovantes."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.4-05
       assessable: false
       depth: 3
@@ -3494,12 +3494,12 @@ objects:
         \ cibl\xE9es, participation \xE0 des journ\xE9es pour l'emploi, pr\xEAt de\
         \ locaux."
       implementation_groups:
-      - Thematique Coconstruction et personnalisation du projet daccompagnement
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Coconstruction-et-personnalisation-du-projet-daccompagnement
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.5
       assessable: false
       depth: 2
@@ -3532,12 +3532,12 @@ objects:
         \ d'isolement des personnes accompagn\xE9es. Exemples : Projet d'\xE9tablissement/de\
         \ service, \xE9l\xE9ments de communication."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.5-02
       assessable: false
       depth: 3
@@ -3559,12 +3559,12 @@ objects:
         \ d'autonomie et d'isolement des personnes accompagn\xE9es\nTous moyens et\
         \ outils permettant d'\xE9valuer ces situations d'accompagnement."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.5-03
       assessable: false
       depth: 3
@@ -3588,12 +3588,12 @@ objects:
         \ feuilles d'\xE9margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019\
         acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Accompagnement a lautonomie
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-lautonomie
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.6
       assessable: false
       depth: 2
@@ -3630,12 +3630,12 @@ objects:
         \ des derni\xE8res r\xE9visions de la strat\xE9gie de prise en charge m\xE9\
         dicamenteuse."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.6-02
       assessable: false
       depth: 3
@@ -3659,12 +3659,12 @@ objects:
       typical_evidence: "Toutes les proc\xE9dures li\xE9es au circuit du m\xE9dicament,\
         \ \xE0 toutes les \xE9tapes de la prise en charge et \xE0 la s\xE9curisation."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.6-03
       assessable: false
       depth: 3
@@ -3686,12 +3686,12 @@ objects:
         dicamenteuse,\nla tra\xE7abilit\xE9 des \xE9ventuelles alertes,\nles actions\
         \ de pr\xE9vention et de suivi mises en place."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.6-04
       assessable: false
       depth: 3
@@ -3716,12 +3716,12 @@ objects:
         \ permettant d'alerter en cas de non observance, de iatrog\xE9nie des m\xE9\
         dicaments : fiches de signalement, num\xE9ros d'urgence."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.6-05
       assessable: false
       depth: 3
@@ -3742,12 +3742,12 @@ objects:
         \ formation, actions de sensibilisation, feuilles d'\xE9margement, ressources\
         \ p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur medico social
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-medico-social
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.7
       assessable: false
       depth: 2
@@ -3785,12 +3785,12 @@ objects:
         lioration.\nDates des derni\xE8res r\xE9visions de la politique de pr\xE9\
         vention et de ma\xEEtrise du risque infectieux."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.7-02
       assessable: false
       depth: 3
@@ -3814,12 +3814,12 @@ objects:
         \ pour d\xE9clarer, analyser le risque infectieux. Exemples : Plan bleu, DARI,\
         \ fiche de signalement, d'alerte."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.7-03
       assessable: false
       depth: 3
@@ -3840,12 +3840,12 @@ objects:
         \ formation, actions de sensibilisation, feuilles d'\xE9margement, ressources\
         \ p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Accompagnement a la sante
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Accompagnement-a-la-sante
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.8
       assessable: false
       depth: 2
@@ -3880,12 +3880,12 @@ objects:
         \ moyens mis en place pour garantir la s\xE9curit\xE9 des professionnels (rails\
         \ de transfert, l\xE8ve-malade), formation \xE0 la gestion de la violence."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.8-02
       assessable: false
       depth: 3
@@ -3904,12 +3904,12 @@ objects:
       typical_evidence: "Tous documents d\xE9crivant la proc\xE9dure d'accueil des\
         \ nouveaux arrivants (organisation, r\xF4les et responsabilit\xE9s)."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.8-03
       assessable: false
       depth: 3
@@ -3929,12 +3929,12 @@ objects:
       typical_evidence: "Tous documents d\xE9crivant la GEPP, ses modalit\xE9s de\
         \ mise en \u0153uvre et de suivi."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.8-04
       assessable: false
       depth: 3
@@ -3957,12 +3957,12 @@ objects:
         \ formation, entretiens annuels, dossiers des salari\xE9s (dipl\xF4mes, attestation\
         \ de formation)."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.8-05
       assessable: false
       depth: 3
@@ -3985,12 +3985,12 @@ objects:
         \ de garantir la s\xE9curit\xE9, la continuit\xE9 et la qualit\xE9 des accompagnements.\
         \ \nExemples : planning, charte t\xE9l\xE9travail, organisation des transmissions."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.8-06
       assessable: false
       depth: 3
@@ -4014,12 +4014,12 @@ objects:
         margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8s ou supports\
         \ sp\xE9cifiques."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.9
       assessable: false
       depth: 2
@@ -4052,12 +4052,12 @@ objects:
         \ \xE0 disposition des professionnels (DUERP).\nToutes actions de communication\
         \ sur la politique QVT et les actions mises en place."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.9-02
       assessable: false
       depth: 3
@@ -4085,12 +4085,12 @@ objects:
         \ technique, organisationnel).\nToutes actions de communication sur les actions\
         \ mises en place."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.9-03
       assessable: false
       depth: 3
@@ -4115,12 +4115,12 @@ objects:
         \ et/ou \xE9thique pour les professionnels. \nExemples : groupes d'analyse\
         \ de pratiques professionnelles, groupes d'\xE9changes."
       implementation_groups:
-      - Thematique Politique ressources humaines
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Politique-ressources-humaines
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.10
       assessable: false
       depth: 2
@@ -4157,12 +4157,12 @@ objects:
         \ la d\xE9marche qualit\xE9 et gestion des risques (plaquettes, affichage,\
         \ protocoles)."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.10-02
       assessable: false
       depth: 3
@@ -4191,12 +4191,12 @@ objects:
         Dates des derni\xE8res r\xE9visions de la politique et du programme qualit\xE9\
         \ et gestion des risques."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.11
       assessable: false
       depth: 2
@@ -4228,12 +4228,12 @@ objects:
         \ des risques de maltraitance et de violence, comptes-rendus de r\xE9union,\
         \ proc\xE9dure de d\xE9claration, d'alerte, de gestion de la violence."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.11-02
       assessable: false
       depth: 3
@@ -4254,12 +4254,12 @@ objects:
         \ compl\xE9t\xE9es, comptes-rendus de r\xE9union, plan d'actions d'am\xE9\
         lioration, suivi des actions mises en place et communication."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.11-03
       assessable: false
       depth: 3
@@ -4282,12 +4282,12 @@ objects:
         \ actions de sensibilisation, feuilles d'\xE9margement, ressources p\xE9dagogiques,\
         \ modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.12
       assessable: false
       depth: 2
@@ -4315,12 +4315,12 @@ objects:
         \ plaintes et des r\xE9clamations, support de recueil des plaintes et r\xE9\
         clamations."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.12-02
       assessable: false
       depth: 3
@@ -4342,12 +4342,12 @@ objects:
         \ prenantes. Exemples : tous supports de communication, d\xE9claration aux\
         \ autorit\xE9s le cas \xE9ch\xE9ant."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.12-03
       assessable: false
       depth: 3
@@ -4366,12 +4366,12 @@ objects:
         \ exploitent les plaintes et r\xE9clamations. \nExemples : comptes-rendus\
         \ de r\xE9union, retour d'exp\xE9rience, plan d'actions."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.13
       assessable: false
       depth: 2
@@ -4401,12 +4401,12 @@ objects:
         \ support de d\xE9claration des \xE9v\xE8nements ind\xE9sirables, tra\xE7\
         abilit\xE9 des r\xE9ponses apport\xE9es."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.13-02
       assessable: false
       depth: 3
@@ -4428,12 +4428,12 @@ objects:
         \ : tous supports de communication (courrier, affichage, ateliers)\nD\xE9\
         claration aux autorit\xE9s."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.13-03
       assessable: false
       depth: 3
@@ -4453,12 +4453,12 @@ objects:
         \ exploitent les \xE9v\xE8nements ind\xE9sirables. \nExemples : comptes-rendus\
         \ de r\xE9union, retours d'exp\xE9rience, plan d'actions."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.13-04
       assessable: false
       depth: 3
@@ -4479,12 +4479,12 @@ objects:
         \ de sensibilisation, feuilles d'\xE9margement, ressources p\xE9dagogiques,\
         \ modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.14
       assessable: false
       depth: 2
@@ -4515,12 +4515,12 @@ objects:
         \ : Plan de gestion de crise (PCA, Plan bleu, plan blanc, etc.), comptes-rendus\
         \ de r\xE9union."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.14-02
       assessable: false
       depth: 3
@@ -4540,12 +4540,12 @@ objects:
         s et coordonn\xE9es \xE0 jour.\nTous supports de communication d\xE9di\xE9\
         s."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Imperatif
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Imperatif
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.14-03
       assessable: false
       depth: 3
@@ -4567,12 +4567,12 @@ objects:
         \ retours d'exp\xE9riences, date d'actualisation du plan de gestion de crise\
         \ \xE0 la suite aux exercices de simulation."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.14-04
       assessable: false
       depth: 3
@@ -4593,12 +4593,12 @@ objects:
         \ ressources p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8s ou supports sp\xE9\
         cifiques."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:3.15
       assessable: false
       depth: 2
@@ -4630,12 +4630,12 @@ objects:
         \ proc\xE9dures d\xE9di\xE9es, d\xE9mat\xE9rialisation des factures, des bulletins\
         \ de paie."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.15-02
       assessable: false
       depth: 3
@@ -4661,12 +4661,12 @@ objects:
         curisation du r\xE9seau, supports d'information, Charte informatique, liste\
         \ des personnes habilit\xE9es."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible LESSMS
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-LESSMS
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics
     - urn: urn:intuitem:risk:req_node:referentiel_certification_des_etablissements_de_sante_pour_la_qualite_des_soins:critere-3.15-03
       assessable: false
       depth: 3
@@ -4687,9 +4687,9 @@ objects:
         \ d'\xE9margement, ressources p\xE9dagogiques, modalit\xE9s d\u2019acc\xE8\
         s ou supports sp\xE9cifiques."
       implementation_groups:
-      - Thematique Demarche qualite et gestion des risques
-      - Cible Les professionnels
-      - Niveau Standard
-      - Secteur Tous ESSMS
-      - Structure Toutes structures
-      - Public Tous publics
+      - Thematique-Demarche-qualite-et-gestion-des-risques
+      - Cible-Les-professionnels
+      - Niveau-Standard
+      - Secteur-Tous-ESSMS
+      - Structure-Toutes-structures
+      - Public-Tous-publics

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining}일 후 만료되는 통제"
+body: |
+  안녕하세요,
+
+  ${days_remaining}일 후 만료되는 통제가 ${control_count}개 있습니다:
+
+  ${control_list}
+
+  CISO Assistant 포털에 로그인하여 이 통제를 검토하고 완료해 주세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Anda memiliki ${task_count} tugas yang terlambat"
+body: |
+  Halo,
+
+  Tugas berikut telah melewati tenggat dan masih tertunda:
+
+  ${task_list}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk menyelesaikan atau memperbarui tugas ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.
