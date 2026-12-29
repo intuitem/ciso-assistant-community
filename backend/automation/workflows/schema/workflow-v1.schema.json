@@ -286,10 +286,14 @@
           ]
         },
         "source_port": {
-          "description": "Loop-node output port; required on edges leaving a loop node, absent elsewhere.",
+          "description": "Output port; required on edges leaving a loop node (each, done) or a request_approval action (approved, rejected, changes, expired), absent elsewhere.",
           "enum": [
             "each",
-            "done"
+            "done",
+            "approved",
+            "rejected",
+            "changes",
+            "expired"
           ]
         }
       },

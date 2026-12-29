@@ -735,6 +735,7 @@ class Folder(NameDescriptionMixin):
             ["folder"],
             ["parent_folder"],
             ["perimeter", "folder"],
+            ["stage", "validation_flow", "folder"],
             ["user", "folder"],
             ["team", "folder"],
             ["entity", "folder"],
@@ -745,6 +746,7 @@ class Folder(NameDescriptionMixin):
             ["questionnaire_run", "folder"],
             ["agent_run", "folder"],
             ["collection", "folder"],
+            ["validation_flow", "folder"],
             ["asset", "folder"],
         ]
 
