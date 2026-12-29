@@ -3864,7 +3864,7 @@
 	"noResourceMatchQuery": "Nenašli sa žiadne zdroje zodpovedajúce vášmu dopytu.",
 	"targetDomains": "Cieľové organizačné oblasti",
 	"webhookEndpointTargetDomainsHelpText": "Zvoliť organizačné oblasti, pre ktoré sa tento koncový bod webhooku spustí. Ak nie je vybratá žiadna oblasť, webhook sa spustí pre všetky oblasti.",
-	"thin": "Tenký",
+	"thin": "Stručné",
 	"payloadFormat": "Formát užitočného zaťaženia",
 	"payloadFormatHelpText": "Zvoliť formát užitočného zaťaženia webhooku.",
 	"cve": "CVE",

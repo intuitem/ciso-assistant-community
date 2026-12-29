@@ -3321,7 +3321,7 @@
 	"accreditationAuthority": "Organ za akreditacijo",
 	"authorityName": "Ime organa po meri",
 	"authorityNameHelpText": "Ime organa v obliki prostega besedila (za organe, ki niso registrirani kot subjekti)",
-	"commissionDate": "Datum izdaje",
+	"commissionDate": "Datum odločitve akreditacijske komisije",
 	"durationMonths": "Trajanje (mesecev)",
 	"decisionEvidence": "Dokazilo o odločitvi",
 	"decisionEvidenceHelpText": "Dokazni dokumenti za odločitev o akreditaciji (npr. zapisnik)",

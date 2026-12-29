@@ -4096,7 +4096,7 @@
 	"accreditationAuthority": "جهة الاعتماد",
 	"authorityName": "اسم جهة مخصص",
 	"authorityNameHelpText": "اسم جهة بنص حر، للجهات غير المسجّلة ككيانات",
-	"commissionDate": "تاريخ التكليف",
+	"commissionDate": "تاريخ قرار لجنة الاعتماد",
 	"durationMonths": "المدة (بالأشهر)",
 	"decisionEvidence": "دليل القرار",
 	"decisionEvidenceHelpText": "مستندات إثبات قرار الاعتماد (مثل المحاضر)",

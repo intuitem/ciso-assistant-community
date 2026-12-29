@@ -4393,7 +4393,7 @@
 	"accreditationAuthority": "Орган акредитації",
 	"authorityName": "Власна назва органу",
 	"authorityNameHelpText": "Довільна назва органу для тих, що не зареєстровані як сутності",
-	"commissionDate": "Дата введення в дію",
+	"commissionDate": "Дата рішення комісії з акредитації",
 	"durationMonths": "Тривалість (місяців)",
 	"decisionEvidence": "Доказ рішення",
 	"decisionEvidenceHelpText": "Документи-докази для рішення про акредитацію (наприклад, протоколи)",

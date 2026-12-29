@@ -3932,7 +3932,7 @@
 	"noResourceMatchQuery": "Sinu päringule vastavat ressurssi ei leitud.",
 	"targetDomains": "Sihtvaldkonnad",
 	"webhookEndpointTargetDomainsHelpText": "Vali valdkonnad, mille jaoks see webhooki lõpp-punkt käivitatakse. Kui ühtegi valdkonda pole valitud, käivitatakse webhook kõigi valdkondade jaoks.",
-	"thin": "Õhuke",
+	"thin": "Lühendatud",
 	"payloadFormat": "Andmepaketi vorming",
 	"payloadFormatHelpText": "Vali webhooki andmepaketi vorming.",
 	"cve": "CVE",
