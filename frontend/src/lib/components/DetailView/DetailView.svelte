@@ -735,7 +735,7 @@
 						{@const isRelatedField = relatedFieldNames.has(key)}
 						{@const hiddenCountForValue = isRelatedField ? countMasked(value) : 0}
 						<div
-							class="grid grid-cols-1 gap-1 py-3 px-2 even:bg-surface-100-900 sm:grid-cols-5 sm:gap-4 {index >=
+							class="grid grid-cols-1 gap-1 py-3 px-2 even:bg-surface-100-900 sm:grid-cols-5 compact:grid-cols-1 sm:gap-4 {index >=
 								MAX_ROWS &&
 							!expandedTable &&
 							!showAllFields
@@ -768,7 +768,9 @@
 								{/if}
 							</dt>
 							<!-- Value column -->
-							<dd class="text-surface-700-300 sm:col-span-4">
+							<dd
+								class="text-surface-700-300 sm:col-span-4 compact:col-span-1 compact:[overflow-wrap:anywhere]"
+							>
 								<ul class="">
 									<li
 										class="list-none whitespace-pre-line"
@@ -1210,7 +1212,9 @@
 			orientation="vertical"
 			class="w-full max-lg:flex-col"
 		>
-			<Tabs.List class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto">
+			<Tabs.List
+				class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto max-lg:*:whitespace-nowrap"
+			>
 				{#each relatedModels as [urlmodel, model]}
 					<Tabs.Trigger
 						value={urlmodel}
