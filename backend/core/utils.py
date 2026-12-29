@@ -5,6 +5,7 @@ from decimal import Decimal
 from enum import Enum
 
 import json
+import math
 import re
 from re import sub
 from typing import Literal
@@ -1770,11 +1771,15 @@ def render_answers_cell(questions_dict, answers_dict):
         answer_value = answers_dict.get(q_urn)
 
         readable = ""
-        if answer_value:
+        # 0 and False are answers, not missing ones.
+        if answer_value or answer_value == 0:
             if q_type in ("text", "date"):
                 readable = str(answer_value)
             elif q_type == "multiple_choice" and isinstance(answer_value, list):
                 readable = " | ".join(choices_map.get(a, a) for a in answer_value)
+            elif isinstance(answer_value, list):
+                # Object ids: not editable here, so bracketed for the import to skip.
+                readable = f"[{', '.join(str(a) for a in answer_value)}]"
             else:
                 readable = choices_map.get(answer_value, str(answer_value))
 
@@ -1786,6 +1791,10 @@ def render_answers_cell(questions_dict, answers_dict):
             )
         elif q_type in ("text", "date"):
             lines.append(f"[{q_urn}] {q_text} >> [free text]")
+        elif q_type == "number":
+            lines.append(f"[{q_urn}] {q_text} >> [number]")
+        elif q_type == "boolean":
+            lines.append(f"[{q_urn}] {q_text} >> [True / False]")
         else:
             lines.append(f"[{q_urn}] {q_text} >> [{' / '.join(choices_map.values())}]")
 
@@ -1824,7 +1833,8 @@ def _parse_answer_body(qdef, body, label):
     """Parse one "... >> answer" block into (value, warning).
 
     `value` is `_SKIP` to leave the stored answer untouched, None to clear it,
-    otherwise a choice URN, a list of choice URNs, or a raw string.
+    otherwise a choice URN, a list of choice URNs, a number, a boolean or a raw
+    string.
     """
     if ">>" not in body:
         return _SKIP, f"No '>>' separator for {label}, line skipped"
@@ -1842,6 +1852,24 @@ def _parse_answer_body(qdef, body, label):
     q_type = qdef.get("type")
     if q_type in ("text", "date"):
         return answer, None
+
+    # The import stores the value as is, so it must come out with its own type.
+    if q_type == "number":
+        try:
+            # Not through float(): it would round the integers above 2**53.
+            if re.fullmatch(r"[+-]?[0-9]+", answer):
+                return int(answer), None
+            number = float(answer)
+        except ValueError:  # not a number, or too many digits for int()
+            number = math.nan
+        if "_" in answer or not math.isfinite(number):
+            return _SKIP, f"Invalid number '{answer}' for {label}"
+        return number, None
+    if q_type == "boolean":
+        value = {"true": True, "false": False}.get(answer.lower())
+        if value is None:
+            return _SKIP, f"Expected True or False, got '{answer}' for {label}"
+        return value, None
 
     value_to_urn = {}
     for choice in qdef.get("choices", []):
