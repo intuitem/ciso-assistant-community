@@ -7,7 +7,6 @@ from django.db import transaction
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 from rest_framework.status import (
     HTTP_201_CREATED,
@@ -42,6 +41,7 @@ from core.utils import (
     viewable_audit_ids,
 )
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from core.search_filters import LabelSearchFilter
 from django.db.models import (
     Case,
     Count,
@@ -1390,7 +1390,7 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         "wrap_columns": ["name", "description", "observation"],
     }
     filter_backends = [
-        CustomFieldSearchFilter if backend is SearchFilter else backend
+        CustomFieldSearchFilter if backend is LabelSearchFilter else backend
         for backend in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     filterset_class = EntityAssessmentFilterSet

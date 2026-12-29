@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Η επικύρωση '${validation_ref_id}' έχει λάβει την κατάσταση ${new_status}"
+body: |
+  Γεια σας,
+
+  Το αίτημα επικύρωσης '${validation_ref_id}' ενημερώθηκε:
+
+  - Νέα κατάσταση: ${new_status}
+  - Ενημερώθηκε από: ${actor_name}
+  - Τομέας: ${folder_name}
+  - Σημειώσεις: ${event_notes}
+
+  Προβολή του αιτήματος επικύρωσης: [Προβολή της ροής επικύρωσης](${validation_url})
+
+  Ευχαριστούμε.

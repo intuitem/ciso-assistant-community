@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodijeljen vam je zadatak '${task_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljen vam je sljedeći zadatak:
+
+  - Naziv: ${task_name}
+  - Opis: ${task_description}
+  - Referentni ID: ${task_ref_id}
+  - Datum zadatka: ${task_date}
+  - Ponavljajući: ${is_recurrent}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovim zadatkom: [Idi na CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Hvala.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Du har ${task_count} forfalt(e) oppgave(r)"
+body: |
+  Hei,
+
+  Følgende oppgaver har forfalt og er fortsatt ubehandlet:
+
+  ${task_list}
+
+  Logg inn på CISO Assistant-portalen din for å fullføre eller oppdatere disse oppgavene: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

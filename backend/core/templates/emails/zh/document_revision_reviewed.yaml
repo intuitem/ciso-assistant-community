@@ -1,0 +1,16 @@
+subject: "CISO Assistant：文档“${document_name}”（版本 ${version_number}）：${decision}"
+body: |
+  您好，
+
+  您撰写的一份修订版有了新的状态：
+
+  - 文档：${document_name}
+  - 版本：${version_number}
+  - 状态：${decision}
+  - 操作人：${actor_name}
+  - 审核意见：${reviewer_comments}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

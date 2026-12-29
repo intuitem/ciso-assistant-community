@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Rýchly formulár '${response_name}' bol znovu otvorený"
+body: |
+  Dobrý deň,
+
+  Nasledujúca odpoveď na rýchly formulár vám bola vrátená na úpravu:
+
+  - Odpoveď: ${response_name}
+  - Formulár: ${quick_form_name}
+  - Poznámka recenzenta: ${observation}
+
+  Prihláste sa do CISO Assistant a aktualizujte svoje odpovede: [Otvoriť formulár](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ďakujeme.

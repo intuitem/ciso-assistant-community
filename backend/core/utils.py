@@ -738,6 +738,7 @@ def compare_schema_versions(
     version_b: str = settings.VERSION.split("-")[0],
     schema_ver_b: int = settings.SCHEMA_VERSION,
     level: Literal["major", "minor", "patch"] = "patch",
+    oldest_schema_ver: int | None = None,
 ):
     """
     Compares the schema version in a backup with the current schema version,
@@ -753,6 +754,8 @@ def compare_schema_versions(
         level (str, optional): Granularity to compare for the semantic version check:
                                'major' (first component), 'minor' (first two components),
                                or 'patch' (all three components). Defaults to 'patch'.
+        oldest_schema_ver (int, optional): The oldest schema version still accepted.
+                                           Defaults to `schema_ver_b`: an exact match.
 
     Raises:
         ValidationError: If the backup's schema version is greater than the current schema version,
@@ -789,7 +792,7 @@ def compare_schema_versions(
                 ciso_assistant_schema_version=schema_ver_b,
             )
             raise ValidationError({"error": "backupGreaterVersionError"})
-        elif schema_ver_a < schema_ver_b:
+        elif schema_ver_a < (oldest_schema_ver or schema_ver_b):
             logger.info(
                 "Backup schema version less than current schema version",
                 backup_schema_version=schema_ver_a,
