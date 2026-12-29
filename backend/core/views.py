@@ -46,6 +46,7 @@ from django.db.models import (
     ProtectedError,
     QuerySet,
     Prefetch,
+    prefetch_related_objects,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
@@ -77,6 +78,7 @@ from webhooks.service import dispatch_webhook_event
 from .generators import (
     REPORT_PROFILES,
     action_plan_context,
+    answer_rows,
     findings_assessment_context,
     incident_context,
     nis2_notification_context,
@@ -239,7 +241,6 @@ from core.utils import (
     respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
-    visible_questions,
     _generate_occurrences,
     _create_task_dict,
     UserGroupCodename,
@@ -598,6 +599,20 @@ def export_shows_documentation_score(user, audit):
     return audit.show_documentation_score and "documentation_score" in (
         visible_layers(audit, audit_reader_role(user, audit))
     )
+
+
+# Second sheet of the audit Excel export. The import wizard recognises it by
+# these headers, so as not to read it as another audit.
+AUDIT_QUESTIONS_SHEET = "Questions"
+AUDIT_QUESTIONS_COLUMNS = [
+    "urn",
+    "ref_id",
+    "name",
+    "description",
+    "question",
+    "answer",
+    "compliance_result",
+]
 
 
 def export_documentation_and_maturity(audit, ra):
@@ -16714,10 +16729,13 @@ class ComplianceAssessmentViewSet(
             )
         audit = ComplianceAssessment.objects.get(id=pk)
         entries = []
+        question_entries = []
         show_documentation_score = export_shows_documentation_score(request.user, audit)
         requirement_assessments, _hidden = scoped_requirement_assessments(
             audit, request.user
         )
+        # `answer_rows` lists the files of the file questions.
+        prefetch_related_objects(requirement_assessments, "answers__attachments")
         shown = field_reader(audit, request.user)
         req_node_ids = [req.requirement.id for req in requirement_assessments]
         req_nodes = {
@@ -16796,6 +16814,26 @@ class ComplianceAssessmentViewSet(
                         answers_by_req.get(req.id, {}),
                     ),
                 )
+                if shown("answers", True):
+                    for row in answer_rows(req, missing=""):
+                        answer = row["answer"]
+                        # A negative number is no formula. Checked on the value too:
+                        # the API accepts any text for a number question.
+                        if row["type"] != "number" or not re.fullmatch(
+                            r"-[0-9.]+(e[+-]?[0-9]+)?", answer
+                        ):
+                            answer = escape_excel_formula(answer)
+                        question_entries.append(
+                            {
+                                "urn": entry["urn"],
+                                "ref_id": entry["ref_id"],
+                                "name": entry["name"],
+                                "description": entry["description"],
+                                "question": escape_excel_formula(row["question"]),
+                                "answer": answer,
+                                "compliance_result": entry["compliance_result"],
+                            }
+                        )
 
             if show_documentation_score:
                 # Last, and read by no import: it is computed from the two
@@ -16806,37 +16844,45 @@ class ComplianceAssessmentViewSet(
 
             entries.append(entry)
 
-        df = pd.DataFrame(entries)
+        # The import wizard leaves the questions sheet out: it is for reading, answers
+        # are edited in the "answers" column.
+        sheets = {"Sheet1": entries}
+        if question_entries:
+            sheets[AUDIT_QUESTIONS_SHEET] = question_entries
+
+        wrap_columns = [
+            "name",
+            "description",
+            "typical_evidence",
+            "annotation",
+            "observations",
+            "answers",
+            "question",
+            "answer",
+        ]
         buffer = io.BytesIO()
 
         with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False)
-            worksheet = writer.sheets["Sheet1"]
+            for sheet_name, sheet_entries in sheets.items():
+                df = pd.DataFrame(
+                    [
+                        {k: sanitize_xlsx_value(v) for k, v in row.items()}
+                        for row in sheet_entries
+                    ]
+                )
+                df.to_excel(writer, index=False, sheet_name=sheet_name)
+                worksheet = writer.sheets[sheet_name]
 
-            wrap_columns = [
-                "name",
-                "description",
-                "typical_evidence",
-                "annotation",
-                "observations",
-                "answers",
-            ]
-            wrap_indices = [
-                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-            ]
-
-            for col_idx in wrap_indices:
-                for row_idx in range(2, len(df) + 2):
-                    cell = worksheet.cell(row=row_idx, column=col_idx)
-                    cell.alignment = Alignment(wrap_text=True)
-
-            for idx, col in enumerate(df.columns):
-                column_width = 40
-                if col in wrap_columns:
-                    column_width = 60
-                worksheet.column_dimensions[
-                    worksheet.cell(row=1, column=idx + 1).column_letter
-                ].width = column_width
+                for idx, col in enumerate(df.columns, start=1):
+                    wrapped = col in wrap_columns
+                    worksheet.column_dimensions[get_column_letter(idx)].width = (
+                        60 if wrapped else 40
+                    )
+                    if wrapped:
+                        for row_idx in range(2, len(df) + 2):
+                            worksheet.cell(
+                                row=row_idx, column=idx
+                            ).alignment = Alignment(wrap_text=True)
 
         buffer.seek(0)
         response = HttpResponse(
@@ -21343,27 +21389,12 @@ def generate_html(
     assessments_prefetched = assessments.select_related("requirement").prefetch_related(
         "answers__question",
         "answers__selected_choices",
+        "answers__attachments",
+        "requirement__questions__choices",
         "evidences",
         "applied_controls__evidences",
     )
     assessment_by_urn = {a.requirement.urn: a for a in assessments_prefetched}
-
-    # Pre-build answers and questions dicts keyed by requirement URN
-    answers_dict_by_urn = {}
-    for a in assessments_prefetched:
-        answers_dict_by_urn[a.requirement.urn] = build_answers_dict(a.answers.all())
-
-    questions_dict_by_urn = {}
-    # requirement_nodes is already evaluated (node_per_urn) with questions__choices
-    # prefetched; calling prefetch_related() again would clone and re-run it.
-    for node in requirement_nodes:
-        # A question hidden by an unsatisfied depends_on does not apply here, so
-        # the report must not list it as unanswered.
-        qd = visible_questions(
-            node.get_questions_translated, answers_dict_by_urn.get(node.urn, {})
-        )
-        if qd:
-            questions_dict_by_urn[node.urn] = qd
 
     def sorted_by_name[T: NameDescriptionMixin](objects: Iterable[T]) -> list[T]:
         """Return `objects` sorted by name, so two exports of the same audit match.
@@ -21411,12 +21442,7 @@ def generate_html(
             if assessment:
                 toc_entry["assessment"] = assessment
                 node_data["assessments"] = assessment
-                node_data["answers_dict"] = answers_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
-                node_data["questions_dict"] = questions_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
+                node_data["answers"] = answer_rows(assessment, missing="")
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
                 direct_evidences = sorted_by_name(assessment.evidences.all())
