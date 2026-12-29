@@ -255,7 +255,7 @@
 		</span>
 		<button
 			type="button"
-			class="text-sm text-primary-600 hover:text-primary-800-200 underline"
+			class="text-sm text-primary-600 hover:text-primary-800-200 underline compact:min-h-11"
 			onclick={onClearSelection}
 		>
 			{m.clearSelection()}
@@ -267,7 +267,7 @@
 				<div class="relative">
 					<button
 						type="button"
-						class="btn text-sm preset-tonal-primary hover:ring-2 hover:ring-primary-500"
+						class="btn text-sm preset-tonal-primary hover:ring-2 hover:ring-primary-500 compact:min-h-11"
 						onclick={() => toggleGroup(index)}
 					>
 						<i class={action.icon}></i>
@@ -276,12 +276,12 @@
 					</button>
 					{#if openGroupIndex === index}
 						<div
-							class="absolute right-0 top-full mt-1 bg-surface-50-950 border border-surface-200-800 rounded shadow-lg z-50 min-w-max"
+							class="absolute right-0 top-full mt-1 bg-surface-50-950 border border-surface-200-800 rounded shadow-lg z-50 min-w-max compact:max-w-[calc(100vw-2rem)]"
 						>
 							{#each action.children as child}
 								<button
 									type="button"
-									class="flex items-center gap-2 w-full px-4 py-2 text-sm text-surface-700-300 hover:bg-surface-100-900"
+									class="flex items-center gap-2 w-full px-4 py-2 compact:min-h-11 text-sm text-surface-700-300 hover:bg-surface-100-900"
 									onclick={() => triggerAction(child)}
 								>
 									<i class={child.icon}></i>
@@ -294,7 +294,8 @@
 			{:else}
 				<button
 					type="button"
-					class="btn text-sm {action.type === 'delete' || action.type === 'parent_action'
+					class="btn text-sm compact:min-h-11 {action.type === 'delete' ||
+					action.type === 'parent_action'
 						? 'preset-tonal-error hover:ring-2 hover:ring-error-500'
 						: 'preset-tonal-primary hover:ring-2 hover:ring-primary-500'}"
 					onclick={() => triggerAction(action)}

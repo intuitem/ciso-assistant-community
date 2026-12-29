@@ -418,7 +418,7 @@
 {/if}
 
 {#if isCreate && mode === 'define'}
-	<div class="grid grid-cols-[auto_minmax(0,1fr)] gap-4 items-start">
+	<div class="grid grid-cols-[auto_minmax(0,1fr)] compact:grid-cols-1 gap-4 items-start">
 		<div class="form-group">
 			<span class="text-sm font-semibold block mb-1">{m.kind()}</span>
 			<SegmentedControl
@@ -434,7 +434,7 @@
 				<OrderedEntryList bind:entries={levels} onchange={(entries) => (levels = entries)} />
 			</div>
 		{:else}
-			<div class="grid grid-cols-[minmax(0,1fr)_8rem] gap-4">
+			<div class="grid grid-cols-[minmax(0,1fr)_8rem] compact:grid-cols-1 gap-4">
 				<AutocompleteSelect
 					{form}
 					optionsEndpoint="terminologies?field_path=metric_definition.unit&is_visible=true"
@@ -530,7 +530,7 @@
 		bind:cachedValue={formDataCache['status']}
 	/>
 {/if}
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-2 compact:grid-cols-1 gap-4">
 	<Select
 		{form}
 		options={model.selectOptions['collection_frequency']}
