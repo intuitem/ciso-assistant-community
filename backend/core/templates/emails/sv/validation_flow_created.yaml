@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Ny valideringsbegäran kräver ditt godkännande"
+body: |
+  Hej,
+
+  En ny valideringsbegäran har tilldelats dig för godkännande:
+
+  - Referens: ${validation_ref_id}
+  - Beställare: ${requester_name}
+  - Tidsfrist för validering: ${validation_deadline}
+  - Domän: ${folder_name}
+
+  Granska och vidta åtgärder för denna valideringsbegäran: [Visa valideringsflödet](${validation_url})
+
+  Tack.

@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Dodijeljen vam je incident '${incident_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljen vam je sljedeći incident:
+
+  - Naziv: ${incident_name}
+  - Referentni ID: ${incident_ref_id}
+  - Ozbiljnost: ${incident_severity}
+  - Status: ${incident_status}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovim incidentom: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

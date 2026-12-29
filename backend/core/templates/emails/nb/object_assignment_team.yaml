@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Tildelt teamet ${team_name}: ${object_type} «${object_name}»"
+body: |
+  Hei,
+
+  Teamet ditt er tildelt følgende element:
+
+  - Type: ${object_type}
+  - Navn: ${object_name}
+  - Domene: ${folder_name}
+  - Tildelt team: ${team_name}
+
+  Logg inn på CISO Assistant-portalen din for å se det: [Se dette elementet](${object_url})
+
+  Takk.

@@ -6,13 +6,14 @@
 	import {
 		EDGE_STYLE,
 		EDGE_MARKER,
-		NODE_TYPE_LABELS
+		flowNodeType,
+		nodeLabel
 	} from '../../../routes/(app)/(internal)/workflows/[id=uuid]/node-visuals';
 	import StepNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/StepNode.svelte';
 	import ConditionNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/ConditionNode.svelte';
 	import TerminalNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/TerminalNode.svelte';
 	import TriggerNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/TriggerNode.svelte';
-	import LoopNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/LoopNode.svelte';
+	import PortsNode from '../../../routes/(app)/(internal)/workflows/[id=uuid]/nodes/PortsNode.svelte';
 	import WorkflowEdge from '../../../routes/(app)/(internal)/workflows/[id=uuid]/edges/WorkflowEdge.svelte';
 	import { computeLayout } from '../../../routes/(app)/(internal)/workflows/[id=uuid]/graph-layout';
 
@@ -37,7 +38,7 @@
 		condition: ConditionNode,
 		terminal: TerminalNode,
 		trigger: TriggerNode,
-		loop: LoopNode
+		ports: PortsNode
 	};
 	const edgeTypes = { workflow: WorkflowEdge };
 
@@ -85,19 +86,14 @@
 	function toFlowNode(node: any): Node {
 		return {
 			id: node.ref,
-			type:
-				node.type === 'end'
-					? 'terminal'
-					: ['trigger', 'condition', 'loop'].includes(node.type)
-						? node.type
-						: 'step',
+			type: flowNodeType(node),
 			position: { x: 0, y: 0 },
 			draggable: false,
 			deletable: false,
 			connectable: false,
 			data: {
 				nodeType: node.type,
-				label: node.label || NODE_TYPE_LABELS[node.type]?.() || node.type,
+				label: nodeLabel(node),
 				meta: nodeMeta(node),
 				branches: node.type === 'condition' ? branchVisuals(node) : undefined,
 				triggerType: node.type === 'trigger' ? (node.trigger_config?.type ?? 'manual') : undefined,

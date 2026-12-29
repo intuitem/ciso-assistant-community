@@ -7,7 +7,6 @@ from django.db import transaction
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 from rest_framework.status import (
     HTTP_201_CREATED,
@@ -42,11 +41,13 @@ from core.utils import (
     viewable_audit_ids,
 )
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from core.search_filters import LabelSearchFilter
 from django.db.models import (
     Case,
     Count,
     Exists,
     IntegerField,
+    Max,
     OuterRef,
     Q,
     Subquery,
@@ -239,6 +240,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = Entity
+    usage_relations = (
+        ("tprm.EntityAssessment", "entity"),
+        ("tprm.Representative", "entity"),
+        ("tprm.Solution", "provider_entity"),
+        ("tprm.Contract", "provider_entity"),
+        ("core.Incident", "entities"),
+        ("tprm.EntityScore", "entity"),
+        ("tprm.EntityTierChange", "entity"),
+    )
     export_config = {
         "filename": "entities_export",
         "fields": {
@@ -1389,7 +1399,7 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         "wrap_columns": ["name", "description", "observation"],
     }
     filter_backends = [
-        CustomFieldSearchFilter if backend is SearchFilter else backend
+        CustomFieldSearchFilter if backend is LabelSearchFilter else backend
         for backend in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     filterset_class = EntityAssessmentFilterSet
@@ -1483,6 +1493,12 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         ).values_list("compliance_assessment_id", "status"):
             statuses.setdefault(audit_id, []).append(status_value)
         data["assignment_statuses"] = statuses
+        data["sent_at"] = dict(
+            RequirementAssignment.objects.filter(compliance_assessment_id__in=audit_ids)
+            .order_by()
+            .values_list("compliance_assessment_id")
+            .annotate(Max("last_sent_at"))
+        )
 
         return data
 

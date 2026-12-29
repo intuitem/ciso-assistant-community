@@ -16,7 +16,7 @@ description: "El Esquema Nacional de Seguridad (ENS) es el marco normativo que g
   \nHere is the link of the document :\nhttps://www.boe.es/eli/es/rd/2022/05/03/311\n\
   \nHere is the link of the CCN-STIC Security Guides:\nhttps://www.ccn-cert.cni.es/es/guias.html"
 copyright: "BOLET\xCDN OFICIAL DEL ESTADO"
-version: 3
+version: 4
 publication_date: 2026-06-14
 provider: "Ministerio para la Transformaci\xF3n Digital y de la Funci\xF3n P\xFAblica\
   \ - Gobierno de Espa\xF1a"
@@ -37,8 +37,8 @@ translations:
       \ compliance is mandatory for public entities and for technology providers handling\
       \ sensitive data on their behalf.\n\nHere is the link of the document :\nhttps://ens.ccn.cni.es/es/docman/documentos-publicos/39-boe-a-2022-7191-national-security-framework-ens/file"
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:esquema-nacional-de-seguridad
+  frameworks:
+  - urn: urn:intuitem:risk:framework:esquema-nacional-de-seguridad
     ref_id: ENS
     name: Esquema Nacional de Seguridad - ENS (Real Decreto 311/2022)
     description: "El Esquema Nacional de Seguridad (ENS) es el marco normativo que\
@@ -208,15 +208,6 @@ objects:
         en:
           name: Availability
           description: Security dimension
-    - ref_id: None
-      name: None
-      description: null
-      translations:
-        en:
-          description: Level of security dimensions A measure that applies to systems
-            of BASIC category or higher An information system shall be of the BASIC
-            category if any of its security dimensions reaches the LOW level, and
-            none reaches a higher level."
     requirement_nodes:
     - urn: "urn:intuitem:risk:req_node:esquema-nacional-de-seguridad:cap\xEDtulo-i"
       assessable: false
@@ -13141,7 +13132,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13163,7 +13153,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13185,7 +13174,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13207,7 +13195,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13233,7 +13220,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13261,7 +13247,6 @@ objects:
       - "B\xC1SICA"
       - MEDIA
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13291,7 +13276,6 @@ objects:
         \ en el mismo sea de nivel MEDIO."
       implementation_groups:
       - ALTA
-      - ''
       - C
       - I
       - T
@@ -13320,7 +13304,6 @@ objects:
         \ acceso sea controlado y a salvo de hurtos y miradas indiscretas."
       implementation_groups:
       - ALTA
-      - ''
       - C
       - I
       - T

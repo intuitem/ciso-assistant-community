@@ -271,6 +271,11 @@ export const getSearchTarget = (opt: Option): string => {
 		}
 	}
 
+	// Filtering labels, so "wifi rouge" matches the wifi asset labelled rouge
+	if (Array.isArray(opt.searchLabels)) {
+		components.push(...opt.searchLabels.filter(Boolean).map(String));
+	}
+
 	// Combine all components with spaces
 	const searchTarget = components.join(' ');
 
@@ -300,6 +305,18 @@ export function isQuestionVisible(
 	const dependency = question.depends_on;
 	const targetUrn = dependency.question;
 
+	const targetAnswer = answers[targetUrn];
+	// Mirror backend default: missing `condition` (e.g. hand-authored YAML)
+	// is treated as "any".
+	const condition = dependency.condition ?? 'any';
+	const unanswered =
+		targetAnswer === undefined ||
+		targetAnswer === null ||
+		targetAnswer === '' ||
+		(Array.isArray(targetAnswer) && targetAnswer.length === 0);
+	if (condition === 'unanswered') return unanswered;
+	if (condition === 'answered') return !unanswered;
+
 	if (questions && targetUrn && !visited.has(targetUrn)) {
 		const parent = questions[targetUrn];
 		if (parent) {
@@ -309,12 +326,7 @@ export function isQuestionVisible(
 		}
 	}
 
-	const targetAnswer = answers[targetUrn];
-	if (targetAnswer === undefined || targetAnswer === null) return false;
-
-	// Mirror backend default: missing `condition` (e.g. hand-authored YAML)
-	// is treated as "any".
-	const condition = dependency.condition ?? 'any';
+	if (unanswered) return false;
 
 	if (condition === 'any') {
 		if (Array.isArray(targetAnswer)) {
@@ -662,7 +674,8 @@ export const VISIBILITY_FIELDS = [
 	'evidences',
 	'observation',
 	'audit_observation',
-	'comments'
+	'comments',
+	'annotation'
 ] as const;
 
 export type VisibilityField = (typeof VISIBILITY_FIELDS)[number];

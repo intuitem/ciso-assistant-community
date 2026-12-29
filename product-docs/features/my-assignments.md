@@ -27,7 +27,7 @@ Categories surfaced (in render order):
 | **Exceptions** | Security exceptions you co-own | `owners` |
 | **Findings binders** | Findings binders where you're an author | `authors` |
 | **Findings** | Findings you own | `owner` |
-| **Validation flows** | Approval requests waiting for you | `approver` _(user, not actor)_ |
+| **Validation flows** | Approval requests waiting for you | approvers of any stage, by name or through a team |
 | **Organisation objectives** | Objectives assigned to you | `assigned_to` |
 | **Right requests** | Privacy right requests you own | `owner` |
 | **Metric instances** | Metric instances you own | `owner` |
@@ -43,7 +43,7 @@ Most match rules use the **actor** abstraction — and an actor wraps a user, a 
 
 The toggle button in the top right switches between the two modes. The backend resolves the actor list via `Actor.get_all_for_user(user)`: it walks team memberships (member, leader, deputy) and returns every actor that maps to you.
 
-Validation flows are the one exception — their `approver` is a **User** foreign key, not an Actor. The page wraps that automatically: when filtering by team, all team members' user IDs are added to the approver filter.
+Validation flows are the one exception: they list every request where you are an approver, by name or through one of your teams, whether or not team assignments are included.
 
 ## Filter by actor _(PRO)_
 

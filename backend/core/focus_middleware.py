@@ -12,6 +12,7 @@ from uuid import UUID
 
 from core.context import focus_folder_id_var
 from global_settings.utils import ff_is_enabled
+from iam.models import Folder
 
 logger = structlog.getLogger(__name__)
 
@@ -80,14 +81,20 @@ class FocusModeMiddleware:
                 focus_folder_id_var.set(None)
                 return self.get_response(request)
             folder_id = _validate_uuid(focus_header)
-            if folder_id:
-                focus_folder_id_var.set(folder_id)
-            else:
+            if folder_id is None:
                 logger.warning(
                     "Invalid X-Focus-Folder-Id header value",
                     value=focus_header,
                     path=request.path,
                 )
+            elif not Folder.objects.filter(id=folder_id).exists():
+                # Deleted since it was chosen. A scope on a folder that is gone
+                # contains nothing, so every list would come back empty: the
+                # request is served without a focus instead.
+                folder_id = None
+            # Always set: the variable must not keep the focus of the request
+            # this thread served before.
+            focus_folder_id_var.set(folder_id)
         else:
             focus_folder_id_var.set(None)
 

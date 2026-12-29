@@ -4,7 +4,13 @@ workflow engine so a questionnaire is built one way only."""
 import structlog
 from django.db import transaction
 
-from core.models import ComplianceAssessment, RequirementAssignment
+from core.models import (
+    Answer,
+    ComplianceAssessment,
+    RequirementAssessment,
+    RequirementAssignment,
+    RequirementAssignmentEvent,
+)
 from iam.models import Folder, User
 
 logger = structlog.get_logger(__name__)
@@ -45,6 +51,95 @@ def enclave_folder(entity_assessment):
     )
 
 
+def move_audit_into_workspace(audit, enclave):
+    """The audit and every row of it that carries a folder: whatever stays behind
+    is out of reach of the respondents, whose rights stop at the workspace."""
+    audit.folder = enclave
+    # Enclave audits carry no perimeter: drop the one it had in its domain, which
+    # would otherwise pull the audit back there on its next save.
+    audit.perimeter = None
+    # Only what the move changes: a whole-row save would write back whatever else
+    # this instance read, over an edit made since.
+    audit.save(update_fields=["folder", "perimeter", "updated_at"])
+    RequirementAssessment.objects.filter(compliance_assessment=audit).update(
+        folder=enclave
+    )
+    Answer.objects.filter(requirement_assessment__compliance_assessment=audit).update(
+        folder=enclave
+    )
+    RequirementAssignment.objects.filter(compliance_assessment=audit).update(
+        folder=enclave
+    )
+    RequirementAssignmentEvent.objects.filter(
+        assignment__compliance_assessment=audit
+    ).update(folder=enclave)
+
+
+def _workspace_to_return_to(entity_assessment):
+    """The workspace the audit came from, when its own rows still say which: an
+    earlier move took the audit and left its answers and assignments there. Else
+    the third party's workspace, as for a newly linked audit."""
+    audit = entity_assessment.compliance_assessment
+    left_behind = set(
+        RequirementAssignment.objects.filter(
+            compliance_assessment=audit,
+            folder__content_type=Folder.ContentType.ENCLAVE,
+        ).values_list("folder_id", flat=True)
+    ) | set(
+        Answer.objects.filter(
+            requirement_assessment__compliance_assessment=audit,
+            folder__content_type=Folder.ContentType.ENCLAVE,
+        ).values_list("folder_id", flat=True)
+    )
+    if len(left_behind) == 1:
+        return Folder.objects.get(pk=left_behind.pop())
+    return enclave_folder(entity_assessment)
+
+
+def return_audits_to_workspaces():
+    """Put each linked audit found outside a third-party workspace back into one.
+
+    A linked audit can no longer leave its workspace, but earlier versions moved it
+    to its perimeter's domain on any save of its form. Its link, answers,
+    assignments and history are kept; the third party's contacts open it again
+    through the workspace, and only there. Idempotent. Returns the assessments
+    repaired.
+    """
+    from tprm.models import EntityAssessment
+
+    returned = []
+    for entity_assessment in (
+        EntityAssessment.objects.filter(compliance_assessment__isnull=False)
+        .exclude(compliance_assessment__folder__content_type=Folder.ContentType.ENCLAVE)
+        .select_related("entity", "folder", "compliance_assessment__folder")
+    ):
+        audit = entity_assessment.compliance_assessment
+        previous = audit.folder
+        try:
+            with transaction.atomic():
+                enclave = _workspace_to_return_to(entity_assessment)
+                move_audit_into_workspace(audit, enclave)
+                grant_respondent_access(entity_assessment)
+        except Exception:
+            # One awkward assessment must not block a startup.
+            logger.error(
+                "Could not return the audit to a third-party workspace",
+                entity_assessment=str(entity_assessment.pk),
+                audit=str(audit.pk),
+                exc_info=True,
+            )
+            continue
+        logger.info(
+            "Returned the audit to its third-party workspace",
+            entity_assessment=str(entity_assessment.pk),
+            audit=str(audit.pk),
+            previous_folder=previous.name,
+            workspace=enclave.name,
+        )
+        returned.append(entity_assessment)
+    return returned
+
+
 def sync_requirement_assignment(audit, representatives):
     """Create or update the RequirementAssignment so its actors match the
     representatives."""
@@ -79,6 +174,16 @@ def grant_respondent_access(entity_assessment, users=None):
 
     audit = entity_assessment.compliance_assessment
     if audit is None:
+        return None
+    if audit.folder.content_type != Folder.ContentType.ENCLAVE:
+        # The role is recursive: granted on a domain, it would open the whole domain.
+        # A linked audit cannot leave its workspace; this holds whatever put it there.
+        logger.warning(
+            "Respondent access not granted: the audit is outside a third-party workspace",
+            entity_assessment=str(entity_assessment.pk),
+            audit=str(audit.pk),
+            folder=str(audit.folder_id),
+        )
         return None
     enclave = audit.folder
     respondents, _ = UserGroup.objects.get_or_create(

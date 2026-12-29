@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Obdelave z vrzelmi v evidenci GDPR (${processing_count})"
+body: |
+  Pozdravljeni,
+
+  Naslednje dejavnosti obdelave, ki so vam dodeljene, imajo vrzeli v evidenci dejavnosti obdelave:
+
+  ${gap_list}
+
+  [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Lagt til som gjennomgår: ${object_type} «${object_name}»"
+body: |
+  Hei,
+
+  Du er lagt til som gjennomgår av følgende element:
+
+  - Type: ${object_type}
+  - Navn: ${object_name}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå det: [Gjennomgå dette elementet](${object_url})
+
+  Takk.

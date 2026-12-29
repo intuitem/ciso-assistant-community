@@ -33,7 +33,7 @@ def test_flow_on_a_risk_scenario_is_filterable_and_listed(admin_client, domain):
     )
     approver = User.objects.create(email="approver@test.local")
     flow = ValidationFlow.objects.create(folder=domain, approver=approver)
-    flow.risk_scenarios.add(scenario)
+    flow.set_items("risk_scenarios", [scenario])
 
     res = admin_client.get(f"/api/validation-flows/?risk_scenarios={scenario.id}")
     assert res.status_code == 200

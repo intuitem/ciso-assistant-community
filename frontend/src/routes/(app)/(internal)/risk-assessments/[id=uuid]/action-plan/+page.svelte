@@ -47,6 +47,7 @@
 	const appliedControlsHead = {
 		ref_id: 'refId',
 		name: 'name',
+		assets: 'assets',
 		status: 'status',
 		progress_field: 'progress',
 		priority: 'priority',
@@ -195,6 +196,7 @@
 			fields={[
 				'ref_id',
 				'name',
+				'assets',
 				'status',
 				'progress_field',
 				'priority',

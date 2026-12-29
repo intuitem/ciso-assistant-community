@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Din opgave i '${assessment_name}' har fået afgørelsen: ${decision}"
+body: |
+  Hej,
+
+  Din opgave i følgende audit er blevet gennemgået:
+
+  - Audit: ${assessment_name}
+  - Afgørelse: ${decision}
+  ${reviewer_observation}
+
+  Log ind på din CISO Assistant-portal for flere oplysninger: [Gå til CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Tak.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Se le ha asignado a '${scenario_name}'"
+body: |
+  Hola,
+
+  Se le ha asignado al siguiente escenario de riesgo:
+
+  - Nombre: ${scenario_name}
+  - Descripción: ${scenario_description}
+  - ID de referencia: ${scenario_ref_id}
+  - Evaluación de riesgos: ${risk_assessment_name}
+  - Tratamiento: ${scenario_treatment}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para ver y gestionar este escenario de riesgo: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

@@ -1,0 +1,19 @@
+subject: "CISO Assistant: '${exception_name}' güvenlik istisnasının durumu: ${new_status}"
+body: |
+  Merhaba,
+
+  Aşağıdaki güvenlik istisnasının durumu değişti:
+
+  - Ad: ${exception_name}
+  - Referans No: ${exception_ref_id}
+  - Yeni durum: ${new_status}
+  - Güncelleyen: ${actor_name}
+  - Alan: ${folder_name}
+
+  Gözlem:
+
+  ${exception_observation}
+
+  Bu güvenlik istisnasını görüntülemek için CISO Assistant portalınızda oturum açın: [Bu güvenlik istisnasını görüntüle](${exception_url})
+
+  Teşekkür ederiz.

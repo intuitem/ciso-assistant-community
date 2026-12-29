@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Priradené vám: ${object_type} '${object_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcej položke:
+
+  - Typ: ${object_type}
+  - Názov: ${object_name}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si ju: [Zobraziť túto položku](${object_url})
+
+  Ďakujeme.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${scenario_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί το ακόλουθο σενάριο κινδύνου:
+
+  - Όνομα: ${scenario_name}
+  - Περιγραφή: ${scenario_description}
+  - Αναγνωριστικό αναφοράς: ${scenario_ref_id}
+  - Αξιολόγηση κινδύνου: ${risk_assessment_name}
+  - Αντιμετώπιση: ${scenario_treatment}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτό το σενάριο κινδύνου: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

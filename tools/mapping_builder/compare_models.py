@@ -75,7 +75,8 @@ def compare_results(result_files: list[Path], output_file: Path):
     dfs = []
     for file in result_files:
         if file and file.exists():
-            df = pd.read_csv(file)
+            # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+            df = pd.read_csv(file, dtype={"source_ref_id": str, "target_ref_id": str})
             dfs.append(df)
 
     if not dfs:

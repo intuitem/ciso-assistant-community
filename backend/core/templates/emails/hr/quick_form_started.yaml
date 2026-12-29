@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Brzi obrazac '${response_name}' spreman je za vaš unos"
+body: |
+  Pozdrav,
+
+  Odabrani ste kao ispitanik na sljedećem brzom obrascu:
+
+  - Odgovor: ${response_name}
+  - Obrazac: ${quick_form_name}
+  - Krajnji rok: ${due_date}
+
+  Prijavite se u CISO Assistant kako biste ga ispunili: [Otvori obrazac](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Hvala.

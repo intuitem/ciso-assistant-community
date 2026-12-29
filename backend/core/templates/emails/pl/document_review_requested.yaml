@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokument '${document_name}' oczekuje na Twój przegląd"
+body: |
+  Dzień dobry,
+
+  ${actor_name} przesłał do Twojego przeglądu nową wersję następującego dokumentu:
+
+  - Dokument: ${document_name}
+  - Wersja: ${version_number}
+  - Podsumowanie zmian: ${change_summary}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby go zatwierdzić lub poprosić o zmiany: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

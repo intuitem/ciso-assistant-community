@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Sua atribuição em '${assessment_name}' foi ${decision}"
+body: |
+  Olá,
+
+  Sua atribuição na auditoria a seguir foi revisada:
+
+  - Auditoria: ${assessment_name}
+  - Decisão: ${decision}
+  ${reviewer_observation}
+
+  Faça login no seu portal CISO Assistant para mais detalhes: [Ir para o CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Obrigado.

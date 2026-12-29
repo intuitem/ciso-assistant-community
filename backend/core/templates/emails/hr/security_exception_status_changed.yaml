@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Sigurnosna iznimka '${exception_name}' sada ima status: ${new_status}"
+body: |
+  Pozdrav,
+
+  Status sljedeće sigurnosne iznimke je promijenjen:
+
+  - Naziv: ${exception_name}
+  - Referentni ID: ${exception_ref_id}
+  - Novi status: ${new_status}
+  - Ažurirao/la: ${actor_name}
+  - Domena: ${folder_name}
+
+  Napomena:
+
+  ${exception_observation}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali ovu sigurnosnu iznimku: [Pogledaj ovu sigurnosnu iznimku](${exception_url})
+
+  Hvala.

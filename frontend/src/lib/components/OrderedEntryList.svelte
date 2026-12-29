@@ -65,19 +65,19 @@
 
 <div class="space-y-4 border-2 border-dashed border-surface-300-700 rounded-lg p-4">
 	<!-- Add Entry Form -->
-	<div class="flex gap-2">
+	<div class="flex gap-2 compact:flex-wrap">
 		<input
 			type="text"
 			bind:value={newRefId}
 			placeholder={m.orderedEntryListRefIdPlaceholder()}
-			class="input px-3 py-2 border border-surface-300-700 rounded w-1/3"
+			class="input px-3 py-2 border border-surface-300-700 rounded w-1/3 compact:w-full"
 			onkeydown={(e) => e.key === 'Enter' && addEntry()}
 		/>
 		<input
 			type="text"
 			bind:value={newName}
 			placeholder={m.orderedEntryListNamePlaceholder()}
-			class="input px-3 py-2 border border-surface-300-700 rounded w-2/3"
+			class="input px-3 py-2 border border-surface-300-700 rounded w-2/3 compact:w-full"
 			onkeydown={(e) => e.key === 'Enter' && addEntry()}
 		/>
 		<button
@@ -128,8 +128,8 @@
 							/>
 						</svg>
 					</div>
-					<div class="flex-1 flex gap-4">
-						<div class="w-1/3">
+					<div class="flex-1 flex gap-4 compact:flex-col compact:gap-2 compact:min-w-0">
+						<div class="w-1/3 compact:w-full">
 							<input
 								type="text"
 								value={entry.ref_id}
@@ -137,7 +137,7 @@
 								onchange={(e) => updateEntry(index, 'ref_id', e.currentTarget.value)}
 							/>
 						</div>
-						<div class="w-2/3">
+						<div class="w-2/3 compact:w-full">
 							<input
 								type="text"
 								value={entry.name}

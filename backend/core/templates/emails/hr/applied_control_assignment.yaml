@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Dodijeljena vam je kontrola '${control_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljena vam je sljedeća kontrola:
+
+  - Naziv: ${control_name}
+  - Opis: ${control_description}
+  - Referentni ID: ${control_ref_id}
+  - Status: ${control_status}
+  - Prioritet: ${control_priority}
+  - Procijenjeni rok: ${control_eta}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovom kontrolom: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

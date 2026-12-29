@@ -568,9 +568,7 @@ class TestThirdPartyObjects:
             )
         )
         assert instance.status == WorkflowInstance.Status.FAILED
-        assert not Representative.objects.filter(
-            email="ada@foreign.example"
-        ).exists()
+        assert not Representative.objects.filter(email="ada@foreign.example").exists()
 
     def test_solution_upsert_is_scoped_to_its_provider(self):
         domain = make_domain("Solutions upsert")
@@ -605,3 +603,89 @@ class TestThirdPartyObjects:
         assert Solution.objects.get(provider_entity=second).description == (
             "Second provider"
         )
+
+    def _upsert(self, domain, model, **fields):
+        return start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": model,
+                    "upsert": True,
+                    "fields": fields,
+                },
+            )
+        )
+
+    @pytest.mark.parametrize("email", ["ada@vendor.example", "Ada@Vendor.example"])
+    def test_an_upsert_never_takes_another_entitys_contact(self, email):
+        domain = make_domain("Mine")
+        mine = Entity.objects.create(name="Mine", folder=domain)
+        theirs = Entity.objects.create(name="Theirs", folder=make_domain("Theirs"))
+        contact = Representative.objects.create(
+            entity=theirs, email="ada@vendor.example", role="CTO"
+        )
+        instance = self._upsert(
+            domain, "representative", entity=str(mine.id), email=email, role="CISO"
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        contact.refresh_from_db()
+        assert (contact.entity, contact.role) == (theirs, "CTO")
+        assert Representative.objects.count() == 1
+
+    def test_a_representative_upsert_ignores_the_email_case(self):
+        domain = make_domain("Case")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        Representative.objects.create(entity=entity, email="Ada@vendor.example")
+        instance = self._upsert(
+            domain,
+            "representative",
+            entity=str(entity.id),
+            email="ada@vendor.example",
+            role="CISO",
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert Representative.objects.get().role == "CISO"
+
+    def test_a_contract_upsert_never_changes_its_provider(self):
+        """Contract names are unique per domain, so a second provider's fails."""
+        domain = make_domain("Contracts upsert")
+        first = Entity.objects.create(name="Provider A", folder=domain)
+        second = Entity.objects.create(name="Provider B", folder=domain)
+
+        def upsert(provider, status):
+            return self._upsert(
+                domain,
+                "contract",
+                name="MSA",
+                provider_entity=str(provider.id),
+                status=status,
+            ).status
+
+        assert upsert(first, "draft") == WorkflowInstance.Status.COMPLETED
+        assert upsert(second, "expired") == WorkflowInstance.Status.FAILED
+        assert upsert(first, "active") == WorkflowInstance.Status.COMPLETED
+        contract = Contract.objects.get()
+        assert (contract.provider_entity, contract.status) == (first, "active")
+
+    @pytest.mark.parametrize(
+        "model, parent, fields",
+        [
+            ("contract", "provider_entity", {"name": "Orphan"}),
+            ("solution", "provider_entity", {"name": "Orphan"}),
+            ("representative", "entity", {"email": "ada@vendor.example"}),
+        ],
+    )
+    def test_a_parent_that_renders_empty_fails_the_run(self, model, parent, fields):
+        instance = start_instance(
+            action_flow(
+                make_domain("Empty parent"),
+                {
+                    "type": "create_object",
+                    "model": model,
+                    "fields": {**fields, parent: "{{payload.missing}}"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not CREATABLE_MODELS[model]["model"].objects.exists()
