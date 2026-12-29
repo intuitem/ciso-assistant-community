@@ -1038,8 +1038,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["count", "countPlural"],
 			"match": {
-				"countPlural=one": "ساعة {count} ",
-				"countPlural=other": "ساعات {count} "
+				"countPlural=zero": "{count} ساعة",
+				"countPlural=one": "ساعة واحدة",
+				"countPlural=two": "ساعتان",
+				"countPlural=few": "{count} ساعات",
+				"countPlural=many": "{count} ساعة",
+				"countPlural=other": "{count} ساعة"
 			}
 		}
 	],
@@ -1048,8 +1052,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "دقيقة {count}",
-				"countPlural=other": "دقائق {count}"
+				"countPlural=zero": "{count} دقيقة",
+				"countPlural=one": "دقيقة واحدة",
+				"countPlural=two": "دقيقتان",
+				"countPlural=few": "{count} دقائق",
+				"countPlural=many": "{count} دقيقة",
+				"countPlural=other": "{count} دقيقة"
 			}
 		}
 	],
@@ -1058,8 +1066,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "يوم {count}",
-				"countPlural=other": "أيام {count}"
+				"countPlural=zero": "{count} يوم",
+				"countPlural=one": "يوم واحد",
+				"countPlural=two": "يومان",
+				"countPlural=few": "{count} أيام",
+				"countPlural=many": "{count} يومًا",
+				"countPlural=other": "{count} يوم"
 			}
 		}
 	],
@@ -1068,8 +1080,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} عنصر غير مرئي.",
-				"countPlural=other": "{count} عناصر غير مرئية."
+				"countPlural=zero": "لا توجد كائنات مخفية.",
+				"countPlural=one": "كائن واحد مخفي.",
+				"countPlural=two": "كائنان مخفيان.",
+				"countPlural=few": "{count} كائنات مخفية.",
+				"countPlural=many": "{count} كائنًا مخفيًا.",
+				"countPlural=other": "{count} كائن مخفي."
 			}
 		}
 	],
@@ -1159,9 +1175,13 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["count", "countPlural"],
 			"match": {
-				"count=0": "لا سيؤثر على أي كائنات أخرى.",
-				"countPlural=one": "سيتم حذف {count} كائن(أ) مرتبط(ة) ولكنهم سيخسرون أحد أو أكثر من العلاقات.",
-				"countPlural=other": "سيتم حذف {count} كائن(أ) مرتبط(ة) ولكنهم سيخسرون أحد أو أكثر من العلاقات."
+				"count=0": "لن تتأثر أي كائنات أخرى.",
+				"countPlural=zero": "لن تتأثر أي كائنات أخرى.",
+				"countPlural=one": "لن يُحذف كائن واحد مرتبط، لكنه سيفقد علاقة واحدة أو أكثر.",
+				"countPlural=two": "لن يُحذف كائنان مرتبطان، لكنهما سيفقدان علاقة واحدة أو أكثر.",
+				"countPlural=few": "لن تُحذف {count} كائنات مرتبطة، لكنها ستفقد علاقة واحدة أو أكثر.",
+				"countPlural=many": "لن يُحذف {count} كائنًا مرتبطًا، لكنها ستفقد علاقة واحدة أو أكثر.",
+				"countPlural=other": "لن يُحذف {count} كائن مرتبط، لكنها ستفقد علاقة واحدة أو أكثر."
 			}
 		}
 	],
@@ -1330,8 +1350,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} قواعد نتائج",
-				"countPlural=other": "{count} قواعد نتائج"
+				"countPlural=zero": "لا توجد قواعد نتائج",
+				"countPlural=one": "قاعدة نتائج واحدة",
+				"countPlural=two": "قاعدتا نتائج",
+				"countPlural=few": "{count} قواعد نتائج",
+				"countPlural=many": "{count} قاعدة نتائج",
+				"countPlural=other": "{count} قاعدة نتائج"
 			}
 		}
 	],
@@ -1340,8 +1364,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} مجموعات",
-				"countPlural=other": "{count} مجموعات"
+				"countPlural=zero": "لا توجد مجموعات",
+				"countPlural=one": "مجموعة واحدة",
+				"countPlural=two": "مجموعتان",
+				"countPlural=few": "{count} مجموعات",
+				"countPlural=many": "{count} مجموعة",
+				"countPlural=other": "{count} مجموعة"
 			}
 		}
 	],
@@ -1354,8 +1382,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} مستويات",
-				"countPlural=other": "{count} مستويات"
+				"countPlural=zero": "لا توجد مستويات",
+				"countPlural=one": "مستوى واحد",
+				"countPlural=two": "مستويان",
+				"countPlural=few": "{count} مستويات",
+				"countPlural=many": "{count} مستوى",
+				"countPlural=other": "{count} مستوى"
 			}
 		}
 	],
@@ -1425,8 +1457,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "قابل للتقييم · {count} عنصر فرعي",
-				"countPlural=other": "قابل للتقييم · {count} عناصر فرعية"
+				"countPlural=zero": "قابل للتقييم · لا عناصر فرعية",
+				"countPlural=one": "قابل للتقييم · عنصر فرعي واحد",
+				"countPlural=two": "قابل للتقييم · عنصران فرعيان",
+				"countPlural=few": "قابل للتقييم · {count} عناصر فرعية",
+				"countPlural=many": "قابل للتقييم · {count} عنصرًا فرعيًا",
+				"countPlural=other": "قابل للتقييم · {count} عنصر فرعي"
 			}
 		}
 	],
@@ -1435,8 +1471,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "مجموعة · {count} عنصر فرعي",
-				"countPlural=other": "مجموعة · {count} عناصر فرعية"
+				"countPlural=zero": "مجموعة · لا عناصر فرعية",
+				"countPlural=one": "مجموعة · عنصر فرعي واحد",
+				"countPlural=two": "مجموعة · عنصران فرعيان",
+				"countPlural=few": "مجموعة · {count} عناصر فرعية",
+				"countPlural=many": "مجموعة · {count} عنصرًا فرعيًا",
+				"countPlural=other": "مجموعة · {count} عنصر فرعي"
 			}
 		}
 	],
@@ -1463,8 +1503,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} عنصر فرعي مخفي",
-				"countPlural=other": "{count} عناصر فرعية مخفية"
+				"countPlural=zero": "لا عناصر فرعية مخفية",
+				"countPlural=one": "عنصر فرعي واحد مخفي",
+				"countPlural=two": "عنصران فرعيان مخفيان",
+				"countPlural=few": "{count} عناصر فرعية مخفية",
+				"countPlural=many": "{count} عنصرًا فرعيًا مخفيًا",
+				"countPlural=other": "{count} عنصر فرعي مخفي"
 			}
 		}
 	],
@@ -1491,8 +1535,12 @@
 			"declarations": ["input count", "input ref", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "يظهر عندما {ref} = {count} إجابات",
-				"countPlural=other": "يظهر عندما {ref} = {count} إجابات"
+				"countPlural=zero": "يظهر عندما {ref} = لا إجابات",
+				"countPlural=one": "يظهر عندما {ref} = إجابة واحدة",
+				"countPlural=two": "يظهر عندما {ref} = إجابتان",
+				"countPlural=few": "يظهر عندما {ref} = {count} إجابات",
+				"countPlural=many": "يظهر عندما {ref} = {count} إجابة",
+				"countPlural=other": "يظهر عندما {ref} = {count} إجابة"
 			}
 		}
 	],
@@ -4048,7 +4096,7 @@
 	"accreditationAuthority": "جهة الاعتماد",
 	"authorityName": "اسم جهة مخصص",
 	"authorityNameHelpText": "اسم جهة بنص حر، للجهات غير المسجّلة ككيانات",
-	"commissionDate": "تاريخ التكليف",
+	"commissionDate": "تاريخ قرار لجنة الاعتماد",
 	"durationMonths": "المدة (بالأشهر)",
 	"decisionEvidence": "دليل القرار",
 	"decisionEvidenceHelpText": "مستندات إثبات قرار الاعتماد (مثل المحاضر)",
@@ -6715,5 +6763,298 @@
 	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية",
 	"advancedLookup": "بحث متقدم",
 	"advancedLookupSelection": "التحديد",
-	"advancedLookupEmptySelection": "لم يتم تحديد أي عنصر بعد."
+	"advancedLookupEmptySelection": "لم يتم تحديد أي عنصر بعد.",
+	"iamGroupsCleanUnused": "تنظيف المجموعات غير المستخدمة",
+	"iamGroupsCleanUnusedHelp": "إزالة مجموعات IAM للنطاقات التي لا تُستخدم فيها أي مجموعة منها، وإيقاف مجموعات IAM فيها.",
+	"iamGroupsCleanUnusedNothing": "لا توجد مجموعة غير مستخدمة لإزالتها.",
+	"iamGroupsCleanUnusedDone": "تمت إزالة {groups} من المجموعات من {domains} من النطاقات.",
+	"iamGroupsCleanUnusedFailed": "تعذرت إزالة المجموعات غير المستخدمة.",
+	"cascadeBlockedHidden": "لا يمكن عرض {count} منها لك.",
+	"riskTrajectory": "مسار تطور المخاطر",
+	"play": "تشغيل",
+	"pause": "إيقاف مؤقت",
+	"trajectoryMovedCount": "انتقل {count}/{total} من السيناريوهات",
+	"trajectoryWorsenedCount": "تفاقم {count}",
+	"speed": "السرعة",
+	"trajectoryStages": "المراحل",
+	"trajectoryProjection": "التوقع",
+	"trajectoryReachedCount": "{count}/{total} من السيناريوهات عند المخاطر المتبقية",
+	"trajectoryNoEta": "بدون ETA",
+	"trajectoryBurndownTitle": "مستويات المخاطر المتوقعة",
+	"trajectoryControlsLoadError": "تعذر تحميل الضوابط الإضافية، التوقع غير متاح",
+	"container": "المستند",
+	"templateUsed": "القالب",
+	"reviewEvidences": "مراجعة الأدلة",
+	"userIsThirdPartyNotice": "هذا حساب طرف خارجي: يرى واجهة مقيّدة ولا يمكنه استخدام رموز الوصول الشخصية.",
+	"attachmentHash": "تجزئة المرفق",
+	"noUnreadNotifications": "لا توجد إشعارات غير مقروءة",
+	"markAsRead": "وضع علامة مقروء",
+	"markAsUnread": "وضع علامة غير مقروء",
+	"thirdPartyAudit": "تدقيق طرف خارجي",
+	"scaleMax": "الحد الأقصى للمقياس",
+	"resendQuestionnaire": "إعادة إرسال الاستبيان",
+	"questionnaireLastSent": "آخر إرسال: {date}",
+	"myQuestionnaires": "استبياناتي",
+	"importedFolderWithUnresolvedActors": "تم استيراد المجلد، لكن تعذرت مطابقة هؤلاء المكلَّفين في هذه النسخة فتم استبعادهم: {actors}",
+	"importedFolderWithHiddenActors": "استُبعد {count} من المكلَّفين من ملف التصدير: الحساب الذي صدّر النطاق لم يكن يستطيع رؤيتهم.",
+	"demoDataAlreadyImported": "البيانات التجريبية محمّلة بالفعل. احذف النطاق التجريبي لتحميلها من جديد.",
+	"demoDomainNameTaken": "يوجد نطاق يستخدم اسم النطاق التجريبي بالفعل. أعد تسميته لتحميل البيانات التجريبية.",
+	"connectedApps": "التطبيقات المتصلة",
+	"canConnectApps": "يمكنه ربط تطبيقات الذكاء الاصطناعي (MCP)",
+	"allowAppConnections": "السماح باتصالات تطبيقات الذكاء الاصطناعي",
+	"blockAppConnections": "إيقاف اتصالات تطبيقات الذكاء الاصطناعي",
+	"blockAppConnectionsConfirm": "سيتم فصل المستخدمين المحددين ({count}) عن جميع تطبيقات الذكاء الاصطناعي الخاصة بهم فورًا.",
+	"canUsePat": "يمكنه استخدام رموز الوصول الشخصية",
+	"allowPersonalAccessTokens": "السماح برموز الوصول الشخصية",
+	"blockPersonalAccessTokens": "إيقاف رموز الوصول الشخصية",
+	"blockPersonalAccessTokensConfirm": "سيتم حذف رموز الوصول الشخصية للمستخدمين المحددين ({count}) فورًا.",
+	"changeRetention": "تغيير الاحتفاظ",
+	"changeEta": "تغيير ETA",
+	"changeDocumentType": "تغيير نوع المستند",
+	"changeClassification": "تغيير التصنيف",
+	"quotationMethodExpressDirect": "سريع (تقدير مباشر)",
+	"quotationMethodExpressOperatingModes": "سريع (نمط التشغيل الأرجح)",
+	"quotationMethodStandard": "قياسي",
+	"quotationMethodAdvanced": "متقدم",
+	"saveAndReturn": "حفظ والعودة",
+	"defaultCollectionFrequency": "تكرار الجمع الافتراضي",
+	"jsonArray": "مصفوفة JSON",
+	"staticHeaders": "ترويسات ثابتة",
+	"oauth2ClientCredentials": "بيانات اعتماد عميل OAuth 2.0",
+	"every15Minutes": "كل 15 دقيقة",
+	"addPreset": "إضافة إعداد جاهز",
+	"addTtpCatalog": "إضافة كتالوج التكتيكات والأساليب",
+	"addWorkflow": "إضافة مسار عمل",
+	"notApplicableCountsAsScore": "غير قابل للتطبيق: يُحتسب {score}",
+	"toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
+	"refreshing": "جارٍ التحديث…",
+	"lastComputedAt": "آخر احتساب في",
+	"roleAssignment": "تعيين الدور",
+	"outcomeMet": "متحققة",
+	"outcomeNotMet": "غير متحققة",
+	"table": "جدول",
+	"equal": "مساوٍ",
+	"subset": "مجموعة جزئية",
+	"superset": "مجموعة شاملة",
+	"intersect": "تقاطع",
+	"notRelated": "غير مرتبط",
+	"syntactic": "تركيبي",
+	"semantic": "دلالي",
+	"functional": "وظيفي",
+	"sharedWithOthers": "مُشارَك مع آخرين",
+	"onlyYou": "أنت فقط",
+	"recipients": "المستلمون",
+	"dpia": "تقييم أثر حماية البيانات",
+	"dpiaScreening": "الفحص الأولي لتقييم أثر حماية البيانات",
+	"targetObjectiveCategory": "فئة الهدف المستهدف",
+	"tierNoteHelpText": "اختياري. يُحفظ في سجل المستويات.",
+	"changeTier": "فرض المستوى",
+	"tierAssessedOn": "قُيّم في {date}",
+	"tierAdjustedOn": "عُدّل عند القبول في {date}",
+	"tierSetManuallyOn": "حُدّد يدويًا في {date}",
+	"tierRaisedBySolutionOn": "رُفع بسبب حل في {date}",
+	"tierFloorHint": "تتطلب حلوله على الأقل",
+	"response": "الاستجابة",
+	"solutionTierChange": "تغيير المستوى",
+	"solutionTierChanges": "سجل المستويات",
+	"addTier": "إضافة مستوى",
+	"noTierYet": "لم يُحدَّد مستوى بعد.",
+	"override": "تجاوز",
+	"maximum": "الحد الأقصى",
+	"tierAssessment": "التقييم",
+	"assessTier": "تقييم المستوى",
+	"noTierFormPublished": "لا يوجد نموذج يقيّم المستويات بعد.",
+	"setOneUp": "أعدّ واحدًا",
+	"alwaysReview": "طلب المراجعة دائمًا",
+	"alwaysReviewHelpText": "حتى إذا كان بإمكان مقدّم الطلب إجراء التغيير بنفسه، يقبله مراجع قبل كتابة أي شيء.",
+	"quickFormEnabledHelpText": "عند الإيقاف، لا يمكن لأحد بدء طلب جديد بهذا النموذج، بما في ذلك عبر نشراته وبطاقات البوابة. تُحفظ الطلبات الحالية.",
+	"standard": "قياسي",
+	"privacyController": "المتحكم",
+	"controllers": "العملاء (متحكمون أو معالجون)",
+	"controllerRegister": "سجل المتحكم",
+	"processorRegister": "سجل المعالج",
+	"dpiaScreenedOn": "فُحص في {date}",
+	"dpiaNotScreenedYet": "لم يُفحص بعد",
+	"noDpiaScreeningForm": "لا يوجد نموذج فحص أولي محمّل. حمّل مكتبة \"Pre-DPIA screening\"، أو نموذجًا خاصًا بك يحدد ما إذا كان تقييم أثر حماية البيانات مطلوبًا.",
+	"noDpiaForm": "لا يوجد نموذج لتقييم أثر حماية البيانات محمّل. حمّل مكتبة \"Data protection impact assessment (DPIA)\"، أو نموذجًا خاصًا بك يسجل تقييم أثر حماية البيانات للمعالجة، لبدء تقييم أو استيراده.",
+	"dpiaSetManuallyOn": "حُدّد يدويًا في {date}",
+	"dpiaAdjustedOn": "عُدّل عند القبول في {date}",
+	"dpiaSourceOverride": "عُدّل عند القبول",
+	"dpiaSourceManual": "يدوي",
+	"setDpiaRequirementManually": "تحديد يدويًا",
+	"dpiaRequirementNoteHelpText": "اختياري. يُحفظ في سجل متطلب تقييم أثر حماية البيانات.",
+	"startDpia": "بدء تقييم أثر حماية البيانات",
+	"importCnilPia": "استيراد CNIL PIA",
+	"cnilPiaImported": "تم استيراد CNIL PIA: {answers} من الإجابات، {controls} من الضوابط المطبقة الجديدة. راجع المسودة قبل إرسالها.",
+	"cnilPiaNotImported": "لم يُستورد: {items}",
+	"piaInvalidFile": "هذا الملف ليس تصدير CNIL PIA",
+	"piaLabelResponsibilities": "المسؤوليات:",
+	"piaLabelDataProcessed": "البيانات المعالجة:",
+	"piaLabelLegalBasis": "الأساس القانوني:",
+	"piaOpinionFavourable": "إيجابي",
+	"piaOpinionUnfavourable": "سلبي",
+	"newComputedMetric": "مؤشر محسوب جديد",
+	"computeFromSelection": "احتساب من التحديد",
+	"composeMaxSelection": "حدد {n} من المؤشرات كحد أقصى لدمجها",
+	"usage": "الاستخدام",
+	"unused": "غير مستخدم",
+	"usedOnceOrTwice": "استُخدم مرة أو مرتين",
+	"lookAlikes": "المتشابهة",
+	"mergeLabels": "دمج العلامات",
+	"backup": "نسخ احتياطي",
+	"viewComplianceAssessmentFull": "عرض جميع المتطلبات (عرض المدقق)",
+	"viewUserFull": "عرض سجل المستخدم الكامل",
+	"viewPublishedDocumentcontainer": "عرض النسخة المنشورة فقط",
+	"presetJourney": "مسار الإعداد الجاهز",
+	"responsibilityMatrixActivity": "نشاط مصفوفة المسؤوليات",
+	"responsibilityMatrixActor": "فاعل مصفوفة المسؤوليات",
+	"staircaseNotDetermined": "غير محدد",
+	"scenarioSelectionCount": "{count} من {total} سيناريو",
+	"outsideSelectionHidden": "أُخفي {count} من السيناريوهات خارج التحديد",
+	"selectionError": "تعذر تطبيق هذا التحديد.",
+	"rootCause": "السبب الجذري",
+	"nis2Significant": "حادث كبير (NIS2)",
+	"nis2MaliciousIntent": "اشتباه في نية خبيثة",
+	"nis2CrossBorderImpact": "أثر عابر للحدود",
+	"nis2EarlyWarningAt": "أُرسل الإنذار المبكر في",
+	"nis2NotificationAt": "أُرسل إشعار الحادث في",
+	"nis2FinalReportAt": "أُرسل التقرير النهائي في",
+	"nis2Reference": "مرجع الإشعار",
+	"finalReport": "التقرير النهائي (شهر واحد)",
+	"uncertain": "غير مؤكد",
+	"breachNotificationWorksheet": "ورقة عمل الإشعار (المادة 33)",
+	"lifecycleStage": "دورة الحياة",
+	"assetLifecycleStage": "دورة حياة الأصل",
+	"changeLifecycleStage": "تغيير دورة الحياة",
+	"briefingAllClearHint": "تم الوفاء بجميع المواعيد النهائية وكل قوائم الانتظار فارغة. أحسنت.",
+	"briefingNis2Overdue": "مواعيد NIS2 النهائية الفائتة",
+	"briefingNis2OverdueHint": "حوادث كبيرة تجاوزت موعدًا نهائيًا للإبلاغ وفق NIS2",
+	"briefingOverdueVulnerabilities": "ثغرات تجاوزت SLA",
+	"briefingOverdueVulnerabilitiesHint": "لم تُعالج قبل تاريخ استحقاق SLA",
+	"briefingRightRequestsDue": "طلبات حقوق مستحقة",
+	"briefingRightRequestsDueHint": "تستحق خلال 7 أيام أو متأخرة بالفعل",
+	"briefingExpiredAcceptances": "قبول مخاطر منتهي الصلاحية",
+	"briefingExpiredAcceptancesHint": "مقبولة، لكن تجاوزت تاريخ انتهائها",
+	"briefingExpiredExceptions": "استثناءات أمنية منتهية الصلاحية",
+	"briefingExpiredExceptionsHint": "ما زالت معتمدة بعد تاريخ انتهائها",
+	"briefingOverdueAudits": "تدقيقات متأخرة",
+	"briefingOverdueRiskAssessments": "تقييمات مخاطر متأخرة",
+	"briefingOverdueEntityAssessments": "تقييمات أطراف خارجية متأخرة",
+	"briefingPastDueHint": "تجاوزت تاريخ استحقاقها ولم تُنجز بعد",
+	"briefingExpiringEvidences": "أدلة تنتهي صلاحيتها قريبًا",
+	"briefingExpiringEvidencesHint": "تنتهي صلاحيتها خلال 30 يومًا",
+	"briefingEndingContracts": "عقود تنتهي قريبًا",
+	"briefingEndingContractsHint": "سارية، وتنتهي خلال 30 يومًا",
+	"briefingEvidencesToReview": "أدلة للمراجعة",
+	"briefingEvidencesToReviewHint": "توجد نسخة جديدة في انتظار المراجعة",
+	"briefingMore": "+{count} أخرى",
+	"briefingShowLess": "عرض أقل",
+	"inactiveAssessment": "تقييم مسودة أو غير محدث",
+	"uploadedBy": "رُفع بواسطة",
+	"reviewStatus": "حالة المراجعة",
+	"reviewedBy": "راجعه",
+	"reviewedAt": "تاريخ المراجعة",
+	"reviewComment": "تعليق المراجعة",
+	"targetTreatmentDate": "تاريخ المعالجة المستهدف",
+	"effectiveTreatmentDate": "التاريخ الفعلي: {date}",
+	"effectiveTreatmentDateHelpText": "أحدث ETA للضوابط الإضافية، أو للضوابط الحالية إذا لم يكن لأي ضابط إضافي ETA",
+	"showLateControls": "عرض هذه الضوابط",
+	"showAllControls": "عرض جميع الضوابط",
+	"etaAfterTargetTreatmentDate": "ETA بعد تاريخ المعالجة المستهدف",
+	"approvers": "الموافقون",
+	"submittedOnDate": "أُرسل في {date}",
+	"loginToOpenQuestionnaire": "سجّل الدخول لفتح استبيانك.",
+	"onRequest": "عند الطلب",
+	"teamUserGroups": "مجموعات مستخدمي الفريق",
+	"teamsAdded": "الفرق المضافة",
+	"teamsRemoved": "الفرق المزالة",
+	"trackAcrossDomains": "المتابعة عبر النطاقات",
+	"collectionLatePill": "{count} متأخرة",
+	"collectionDueOn": "الاستحقاق {date}",
+	"collectionStandingLate": "{period} متأخر",
+	"collectionStandingRecordedLate": "{period} سُجّل متأخرًا",
+	"collectionStandingRecorded": "{period} مُسجَّل",
+	"collectionStandingDue": "{period} يستحق {date}",
+	"collectionSummaryOnTime": "{count}/{total} في الموعد",
+	"securityTier": "المستوى الأمني",
+	"assetSecurityTier": "المستوى الأمني للأصل",
+	"isInternetFacing": "مكشوف على الإنترنت",
+	"isCrownJewel": "أصل بالغ الأهمية",
+	"mainAsset": "الأصل الرئيسي",
+	"securityPath": "خطوات الأمن",
+	"assetTierChange": "تغيير المستوى الأمني",
+	"assetTierChanges": "سجل المستويات الأمنية",
+	"tierNoteRequiredHelpText": "مطلوب. يُحفظ في سجل المستويات.",
+	"moreFields": "حقول أكثر ({count})",
+	"fewerFields": "حقول أقل",
+	"unreadNotifications": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا توجد إشعارات غير مقروءة",
+				"countPlural=one": "إشعار واحد غير مقروء",
+				"countPlural=two": "إشعاران غير مقروءين",
+				"countPlural=few": "{count} إشعارات غير مقروءة",
+				"countPlural=many": "{count} إشعارًا غير مقروء",
+				"countPlural=other": "{count} إشعار غير مقروء"
+			}
+		}
+	],
+	"verdictsMet": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا نتائج متحققة",
+				"countPlural=one": "نتيجة متحققة",
+				"countPlural=two": "نتيجتان متحققتان",
+				"countPlural=few": "نتائج متحققة",
+				"countPlural=many": "نتيجة متحققة",
+				"countPlural=other": "نتيجة متحققة"
+			}
+		}
+	],
+	"alsoNotified": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لم يتم إشعار أي شخص آخر",
+				"countPlural=one": "تم إشعار شخص آخر",
+				"countPlural=two": "تم إشعار شخصين آخرين",
+				"countPlural=few": "تم إشعار {count} أشخاص آخرين",
+				"countPlural=many": "تم إشعار {count} شخصًا آخر",
+				"countPlural=other": "تم إشعار {count} شخص آخر"
+			}
+		}
+	],
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا توجد ضوابط تتجاوز تاريخ المعالجة المستهدف",
+				"countPlural=one": "ضابط واحد لا يفي بتاريخ المعالجة المستهدف",
+				"countPlural=two": "ضابطان لا يفيان بتاريخ المعالجة المستهدف",
+				"countPlural=few": "{count} ضوابط لا تفي بتاريخ المعالجة المستهدف",
+				"countPlural=many": "{count} ضابطًا لا يفي بتاريخ المعالجة المستهدف",
+				"countPlural=other": "{count} ضابط لا يفي بتاريخ المعالجة المستهدف"
+			}
+		}
+	],
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا توجد مؤشرات",
+				"countPlural=one": "مؤشر واحد",
+				"countPlural=two": "مؤشران",
+				"countPlural=few": "{count} مؤشرات",
+				"countPlural=many": "{count} مؤشرًا",
+				"countPlural=other": "{count} مؤشر"
+			}
+		}
+	]
 }
