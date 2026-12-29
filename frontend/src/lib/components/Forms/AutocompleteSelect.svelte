@@ -203,6 +203,8 @@
 	// Ids of the initial value the user cannot see: no option carries them, so they
 	// stay in the value apart from `selected` until the user removes them.
 	let hiddenIds: string[] = $state([]);
+	// Ids whose hydration GET failed: kept in the value until a remount re-resolves them.
+	let unresolvedSelectionIds: string[] = $state([]);
 	let isInternalUpdate = false;
 	let optionsLoaded = $state(Boolean(options.length));
 	const default_value = nullable ? null : '';
@@ -450,15 +452,23 @@
 		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
 		// Opt-in: resolve the selection ignoring the browse filters, so a link
 		// outside them isn't dropped on save.
-		const data = await fetchAllByIds(
-			cachedFetch,
-			buildEndpoint(
-				isActors ? { include_inactive: 'true' } : undefined,
-				lookupBase,
-				!hydrateSelectionUnfiltered
-			),
-			ids
-		);
+		let data: Awaited<ReturnType<typeof fetchAllByIds>>;
+		try {
+			data = await fetchAllByIds(
+				cachedFetch,
+				buildEndpoint(
+					isActors ? { include_inactive: 'true' } : undefined,
+					lookupBase,
+					!hydrateSelectionUnfiltered
+				),
+				ids
+			);
+		} catch (error) {
+			// Keep these ids on failure so the save doesn't silently unlink them.
+			unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...ids])];
+			throw error;
+		}
+		unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !ids.includes(id));
 		if (data.length > 0) {
 			const hydrated = processOptions(data);
 			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
@@ -662,9 +672,15 @@
 						: [$value]
 					: []
 			).map(String);
-			// An external change (reset, dependent field) decides the hidden ids too.
+			// An external change (reset, dependent field) decides the hidden and the
+			// unresolved ids too.
 			const keptHidden = untrack(() => hiddenIds).filter((id) => valueArray.includes(id));
 			if (keptHidden.length !== untrack(() => hiddenIds).length) hiddenIds = keptHidden;
+			const keptUnresolved = untrack(() => unresolvedSelectionIds).filter((id) =>
+				valueArray.includes(id)
+			);
+			if (keptUnresolved.length !== untrack(() => unresolvedSelectionIds).length)
+				unresolvedSelectionIds = keptUnresolved;
 			if (valueArray.length === 0) {
 				selected = [];
 			} else {
@@ -741,9 +757,11 @@
 	});
 
 	run(() => {
-		// A single-value field links one object: picking one replaces the hidden one.
-		if (!multiple && selectedValues.length > 0 && untrack(() => hiddenIds.length > 0)) {
-			hiddenIds = [];
+		// A single-value field links one object: picking one replaces the hidden or
+		// unresolved one.
+		if (!multiple && selectedValues.length > 0) {
+			if (untrack(() => hiddenIds.length > 0)) hiddenIds = [];
+			if (untrack(() => unresolvedSelectionIds.length > 0)) unresolvedSelectionIds = [];
 		}
 	});
 
@@ -751,7 +769,12 @@
 		// Only update value after options are loaded.
 		// Read $value with untrack so this run() only fires on selected changes (user actions),
 		// not on external form resets — preventing fight-back against programmatic value clears.
-		const nextValues = [...selectedValues, ...hiddenIds];
+		const selectedIds = new Set(selectedValues.map(String));
+		const nextValues = [
+			...selectedValues,
+			...hiddenIds,
+			...unresolvedSelectionIds.filter((id) => !hiddenIds.includes(id) && !selectedIds.has(id))
+		];
 		if (
 			!isInternalUpdate &&
 			optionsLoaded &&
@@ -1089,7 +1112,14 @@
 						type="button"
 						aria-label={m.removeHiddenLinks()}
 						title={m.removeHiddenLinks()}
-						onclick={() => (hiddenIds = [])}
+						onclick={() => {
+							// A full outage can land an id in both lists: drop it from the
+							// unresolved ids too, or the value sync would re-add the link.
+							unresolvedSelectionIds = unresolvedSelectionIds.filter(
+								(id) => !hiddenIds.includes(id)
+							);
+							hiddenIds = [];
+						}}
 					>
 						<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 					</button>

@@ -104,6 +104,86 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		expect(hydration[0].searchParams.get('include_inactive')).toBe('true');
 	});
 
+	it('keeps a selected id in the value when its hydration request fails', async () => {
+		// The filtered hydration fails; the unfiltered browse and visibility lookup
+		// succeed, so BOB is visible (not a hidden link) yet never resolved.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const byId = url.searchParams.has('id');
+			const filtered = url.searchParams.has('processing');
+			if (byId && filtered) throw new Error('hydration failed');
+			const rows = byId ? [BOB] : [ALICE];
+			return {
+				ok: true,
+				json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'people',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		// Wait for the visibility lookup (after the failed hydration), then let the
+		// value sync settle.
+		await waitFor(() =>
+			expect(
+				fetchMock.mock.calls.some(([u]) => {
+					const url = new URL(String(u), 'http://localhost');
+					return url.searchParams.has('id') && !url.searchParams.has('processing');
+				})
+			).toBe(true)
+		);
+		await new Promise((r) => setTimeout(r, 100));
+		expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
+	});
+
+	it('removing the hidden links also drops an id whose hydration failed', async () => {
+		// A full outage fails every by-id GET, so BOB lands in both the hidden and the
+		// unresolved ids. Removing the hidden-links chip must not leave it in the value.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			if (url.searchParams.has('id')) throw new Error('outage');
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		const { container } = render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'people',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		const chip = await waitFor(() => {
+			const el = container.querySelector('[data-testid="form-input-owner-hidden-links"]');
+			expect(el).not.toBeNull();
+			return el as Element;
+		});
+		expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
+
+		await fireEvent.click(chip.querySelector('button') as HTMLButtonElement);
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id]));
+	});
+
 	it.each([false, true])(
 		'keeps a stored approver who can no longer be picked (lazy: %s)',
 		async (lazy) => {
