@@ -7,7 +7,12 @@ It checks for mandatory and recommended fields before generating the actual repo
 
 from typing import List, Dict, Any
 from tprm.models import Entity, Contract, Solution, SolutionSubcontractor
-from tprm.dora_export import IDENTIFIER_PRIORITY, ga_location, get_entity_identifier
+from tprm.dora_export import (
+    IDENTIFIER_PRIORITY,
+    ga_location,
+    get_entity_identifier,
+    get_provider_chain,
+)
 from core.models import Asset
 from core.constants import REGION_CODES
 from django.db.models import Q
@@ -18,10 +23,10 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
     """
     Validate provider entities used in DORA ROI reports.
 
-    Checks that third-party providers have:
+    Checks that providers, including intra-group ones, have:
     - At least one legal identifier (LEI, EUID, VAT, DUNS)
     - Country set
-    - DORA provider person type set (mandatory for b_05.01 c0040)
+    - DORA provider person type set (mandatory for b_05.01 c0070)
     - Parent entity with legal identifier (if parent exists)
 
     Returns:
@@ -29,10 +34,9 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
     """
     results = []
 
-    # Get all provider entities from non-draft third-party contracts
+    # Get all provider entities from non-draft contracts
     provider_entities = (
         Entity.objects.filter(
-            contracts__is_intragroup=False,
             contracts__isnull=False,
             contracts__dora_exclude=False,
         )
@@ -86,7 +90,7 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
             )
             provider_has_error = True
 
-        # Check DORA provider person type (mandatory for b_05.01 c0040)
+        # Check DORA provider person type (mandatory for b_05.01 c0070)
         if not provider.dora_provider_person_type:
             results.append(
                 {
@@ -156,6 +160,22 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
         )
 
     return results
+
+
+def _has_b_05_01_row(entity: Entity) -> bool:
+    """
+    Whether the export writes a b_05.01 row for this entity.
+
+    Same scope as generate_b_05_01_provider_details: contract providers, their
+    subcontractors, and the ancestors of both.
+    """
+    contracts = Contract.objects.filter(provider_entity__isnull=False).exclude(
+        Q(status=Contract.Status.DRAFT) | Q(dora_exclude=True)
+    )
+    exported = Entity.objects.filter(
+        Q(contracts__in=contracts) | Q(subcontracts__solution__contracts__in=contracts)
+    ).distinct()
+    return any(entity in get_provider_chain(e) for e in exported)
 
 
 def lint_main_entity(entity: Entity) -> List[Dict[str, Any]]:
@@ -336,6 +356,34 @@ def lint_main_entity(entity: Entity) -> List[Dict[str, Any]]:
                 "object_name": entity.name,
             }
         )
+
+    # Check person type (mandatory for b_05.01 c0070). The main entity only gets a
+    # b_05.01 row when it is a provider or the parent of one, e.g. intra-group.
+    if _has_b_05_01_row(entity):
+        if entity.dora_provider_person_type:
+            results.append(
+                {
+                    "severity": "ok",
+                    "category": "Main Entity",
+                    "message": "Provider person type is set",
+                    "field": "dora_provider_person_type",
+                    "object_type": "entities",
+                    "object_id": str(entity.id),
+                    "object_name": entity.name,
+                }
+            )
+        else:
+            results.append(
+                {
+                    "severity": "error",
+                    "category": "Main Entity",
+                    "message": "Main entity is reported in b_05.01 and must have a DORA provider person type set",
+                    "field": "dora_provider_person_type",
+                    "object_type": "entities",
+                    "object_id": str(entity.id),
+                    "object_name": entity.name,
+                }
+            )
 
     return results
 
@@ -1649,7 +1697,7 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
     )
 
     # --- Compute B_05.02 scope ---
-    # B_05.02 includes non-intragroup contracts with provider, solutions,
+    # B_05.02 includes contracts with provider, solutions,
     # and at least one solution with dora_ict_service_type set
     b_05_02_candidates = (
         Contract.objects.filter(
@@ -1718,8 +1766,6 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
     if missing_b_05_02:
         for contract in missing_b_05_02:
             reasons = []
-            if contract.is_intragroup:
-                reasons.append("is intragroup")
             if not contract.provider_entity:
                 reasons.append("has no provider entity")
             if not contract.solutions.exists():
@@ -1729,8 +1775,8 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
             ).exists():
                 reasons.append("all its solutions are missing ICT service type")
             reason = "; ".join(reasons) if reasons else "unknown reason"
-            # Contracts excluded from B_05.02 scope by design (intragroup,
-            # missing provider, etc.) are informational, not errors.
+            # Contracts excluded from B_05.02 scope by design (missing
+            # provider, etc.) are informational, not errors.
             severity = "info" if reasons else "error"
             contract_ref = contract.ref_id or contract.name
             results.append(

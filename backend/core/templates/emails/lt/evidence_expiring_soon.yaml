@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Įrodymų galiojimas baigiasi po ${days_remaining} d."
+body: |
+  Sveiki,
+
+  Įrodymų, kurių galiojimas baigiasi po ${days_remaining} d., skaičius: ${evidence_count}:
+
+  ${evidence_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir atnaujintumėte šiuos įrodymus: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

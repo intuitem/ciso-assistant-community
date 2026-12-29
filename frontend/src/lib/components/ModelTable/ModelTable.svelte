@@ -5,7 +5,7 @@
 	import { goto as _goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import TableRowActions from '#lib/components/TableRowActions/TableRowActions.svelte';
-	import { booleanDisplay } from '#lib/utils/boolean-display.js';
+	import { booleanDisplay, isBooleanIneffective } from '#lib/utils/boolean-display.js';
 	import { DATE_FIELDS_TO_FORMAT, ISO_8601_REGEX } from '#lib/utils/constants.js';
 	import {
 		CUSTOM_ACTIONS_COMPONENT,
@@ -56,6 +56,7 @@
 	import ColumnSelector from './ColumnSelector.svelte';
 	import HexColorPill from './HexColorPill.svelte';
 	import type { urlModel } from '#lib/utils/types.js';
+	import type { CustomFieldDef } from '#lib/utils/customFields.js';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -83,8 +84,16 @@
 		tableRefreshers,
 		tableStates,
 		tableColumnStates,
+		tableColumnWidths,
 		tableSortStates
 	} from '#lib/utils/stores.js';
+	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
+	import {
+		columnStyleWidth,
+		parseColumnWidthState,
+		tableWidth,
+		type ColumnWidthState
+	} from '#lib/utils/column-resize.js';
 	import DeleteConfirmModal from '#lib/components/Modals/DeleteConfirmModal.svelte';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
@@ -144,13 +153,14 @@
 		fieldComponents?: Record<string, Component<any>>;
 		detailQueryParameter?: string;
 		fields?: string[];
-		columnSelector?: boolean;
 		columnStateKey?: string;
 		canSelectObject?: boolean;
 		overrideFilters?: { [key: string]: any[] };
 		defaultFilters?: { [key: string]: any[] };
 		hideFilters?: boolean;
 		tableFilters?: Record<string, ListViewFilterConfig>;
+		/** Custom field definitions of the listed model: `cf__` columns show choice labels from them. */
+		customFields?: CustomFieldDef[];
 		/** Page-specific filters added to the table's own. */
 		extraFilters?: Record<string, ListViewFilterConfig>;
 		folderId?: string;
@@ -214,7 +224,6 @@
 		fieldComponents = {},
 		detailQueryParameter = $bindable(),
 		fields = [],
-		columnSelector = undefined,
 		columnStateKey = undefined,
 		canSelectObject = false,
 		overrideFilters = {},
@@ -225,6 +234,7 @@
 		Object.hasOwn(listViewFields[URLModel], 'filters')
 			? filtersForActiveFlags(URLModel)
 			: {},
+		customFields = [],
 		extraFilters = {},
 		folderId = '',
 		forcePreventDelete = false,
@@ -292,7 +302,7 @@
 			)
 	);
 
-	// Column visibility & order, persisted per URLModel through the column selector.
+	// Column visibility & order, persisted through the column selector.
 	const allColumns = $derived(
 		Object.entries(tableSource.head).map(([key, label]) => ({ key, label: label as string }))
 	);
@@ -306,16 +316,9 @@
 				: allColumnKeys
 		).filter((key) => allColumnKeys.includes(key))
 	);
-	// Offered on standalone list pages, or wherever a page opts in explicitly (even alongside `fields`).
-	const showColumnSelector = $derived(
-		(columnSelector ?? Boolean(deleteForm)) &&
-			Boolean(URLModel) &&
-			(columnSelector === true || isStandaloneTable) &&
-			(columnSelector === true || fields.length === 0) &&
-			allColumns.length > 1
-	);
-	// Persistence key: distinct per embedded table when set, else the shared per-model key.
-	const stateKey = $derived(columnStateKey ?? URLModel);
+	const showColumnSelector = $derived(Boolean(URLModel) && allColumns.length > 1);
+	// Persistence key: `columnStateKey` when set, else one key per page route and model.
+	const stateKey = $derived(columnStateKey ?? `${page.route.id}|${URLModel}`);
 	// Stored choice, with stale keys dropped and a fallback to defaults so a table is never empty.
 	const storedColumns = $derived(stateKey ? $tableColumnStates[stateKey] : undefined);
 	const sanitizedStored = $derived(storedColumns?.filter((key) => allColumnKeys.includes(key)));
@@ -340,19 +343,44 @@
 
 	function setVisibleColumns(visible: string[]) {
 		if (!stateKey) return;
-		if (sameAsDefault(visible)) {
-			resetColumns();
-			return;
-		}
-		$tableColumnStates = { ...$tableColumnStates, [stateKey]: visible };
+		const next = { ...$tableColumnStates };
+		if (sameAsDefault(visible)) delete next[stateKey];
+		else next[stateKey] = visible;
+		$tableColumnStates = next;
 	}
 
 	function resetColumns() {
-		if (!stateKey) return;
-		const next = { ...$tableColumnStates };
-		delete next[stateKey];
-		$tableColumnStates = next;
+		setVisibleColumns(defaultColumns);
+		// Their widths go with them.
+		onColumnWidths(undefined, true);
 	}
+
+	const SELECT_COLUMN = '__select';
+	const ACTIONS_COLUMN = '__actions';
+	const widthKey = $derived(stateKey);
+
+	// Column widths set by hand, as on list pages. `dragWidths` follows a drag
+	// in progress; the widths are saved once it ends.
+	let dragWidths: ColumnWidthState | undefined | null = $state(null);
+	const columnWidths = $derived(
+		dragWidths !== null ? dragWidths : parseColumnWidthState($tableColumnWidths[widthKey])
+	);
+	function onColumnWidths(next: ColumnWidthState | undefined, done: boolean) {
+		if (!done) {
+			dragWidths = next;
+			return;
+		}
+		const saved = { ...$tableColumnWidths };
+		if (next) saved[widthKey] = next;
+		else delete saved[widthKey];
+		$tableColumnWidths = saved;
+		dragWidths = null;
+	}
+	const widthColumns = $derived([
+		...(hasBatchActions ? [SELECT_COLUMN] : []),
+		...renderColumnKeys,
+		...(displayActions ? [ACTIONS_COLUMN] : [])
+	]);
 
 	/**
 	 * Open the object a row points at, rather than the row itself. Returns true when it
@@ -376,7 +404,10 @@
 
 		const targetModel = urlModelForDjangoName(rowMetaData[nav.modelField]);
 		const targetId = rowMetaData[nav.idField];
-		if (!targetModel || !targetId) {
+		const path =
+			nav.pathByType?.[rowMetaData.type] ??
+			(targetModel && targetId ? `/${targetModel}/${targetId}` : undefined);
+		if (!path) {
 			// Unmapped model, or a target deleted under the row: still counts as read, so
 			// only the navigation is skipped. Refetching before the PATCH lands would
 			// bring the row back unread.
@@ -385,9 +416,9 @@
 		}
 
 		if (newTab) {
-			window.open(`/${targetModel}/${targetId}`, '_blank', 'noopener');
+			window.open(path, '_blank', 'noopener');
 			marked.finally(() => handler.invalidate());
-		} else goto(`/${targetModel}/${targetId}`, { breadcrumbAction: 'push' });
+		} else goto(path, { breadcrumbAction: 'push' });
 		return true;
 	}
 
@@ -432,7 +463,8 @@
 		'qualifications',
 		'relationship',
 		'nature',
-		'lifecycle_stage'
+		'lifecycle_stage',
+		'security_tier'
 	]);
 	const getRelatedFieldHref = (
 		fieldName: string,
@@ -553,6 +585,7 @@
 											: Object.keys(tableSource.body)
 								},
 				featureFlags: page.data?.featureflags,
+				customFields,
 				onError: (error) => {
 					failed = true;
 					console.error(error);
@@ -638,9 +671,9 @@
 	// A filter emits one query param per key by default; `params` lets one widget drive several
 	// (a date range emits both bounds).
 	const paramsOf = (field: string): string[] => filters[field]?.params ?? [field];
-	// Standalone list pages only: offer the column selector (embedded tables pass
-	// a curated `fields` prop) and sync filters with the URL.
+	// Standalone list pages only: sync filters with the URL.
 	const isStandaloneTable = $derived(hasRemoteSource && baseEndpoint === `/${URLModel}`);
+
 	// Embedded tables share the page URL with sibling tables (DetailView keeps
 	// visited tabs mounted) and their filter names overlap (status, owner, ...):
 	// syncing them would leak one table's filters into another. They persist
@@ -1221,7 +1254,7 @@
 </script>
 
 <div class="card w-full {classesBase}" bind:this={tableWrapEl}>
-	<header class="flex items-center justify-between gap-2 px-2 h-16">
+	<header class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 min-h-16">
 		{#if hasBatchActions && selectedIds.size > 0}
 			<BatchActionBar
 				{selectedIds}
@@ -1341,12 +1374,28 @@
 	<!-- Own box for the sticky footer: it can rise over rows, never over the header and add button. -->
 	<div>
 		<div class="overflow-x-auto">
-			<table class="table caption-bottom {classesTable}" class:table-interactive={interactive}>
+			<!-- Once its columns are resized by hand, each has its width and the table their sum. -->
+			<table
+				class="table caption-bottom {classesTable} {columnWidths
+					? 'table-fixed [&_td]:overflow-hidden [&_td]:break-words'
+					: ''}"
+				class:table-interactive={interactive}
+				style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+				style:min-width={columnWidths ? '100%' : undefined}
+			>
+				{#if columnWidths}
+					<colgroup>
+						{#each widthColumns as key (key)}
+							<col style:width={columnStyleWidth(columnWidths, widthColumns, key)} />
+						{/each}
+					</colgroup>
+				{/if}
 				<thead class="table-head {regionHead}">
 					<tr>
 						{#if hasBatchActions}
 							<th
 								class="{regionHeadCell} group/check w-10 text-center cursor-pointer"
+								data-column={SELECT_COLUMN}
 								title={m.selectAll()}
 								onclick={(e) => {
 									e.stopPropagation();
@@ -1370,11 +1419,22 @@
 							<Th
 								{handler}
 								orderBy={isUnsortableColumn(key) ? undefined : key}
-								class={regionHeadCell}>{safeTranslate(tableSource.head[key])}</Th
+								class={regionHeadCell}
+								column={key}
 							>
+								{safeTranslate(tableSource.head[key])}
+								{#snippet resizer()}
+									<ColumnResizer
+										column={key}
+										label={safeTranslate(tableSource.head[key])}
+										state={columnWidths}
+										onChange={onColumnWidths}
+									/>
+								{/snippet}
+							</Th>
 						{/each}
 						{#if displayActions}
-							<th class="{regionHeadCell} select-none text-end"></th>
+							<th class="{regionHeadCell} select-none text-end" data-column={ACTIONS_COLUMN}></th>
 						{/if}
 					</tr>
 					{#if thFilter}
@@ -1493,7 +1553,7 @@
 																					{/if}
 																				{:else if val.str}
 																					{safeTranslate(val.str)}
-																				{:else if typeof val === 'string' && val.includes(':') && unsafeTranslate(val.split(':')[0])}
+																				{:else if typeof val === 'string' && !key.startsWith('cf__') && val.includes(':') && unsafeTranslate(val.split(':')[0])}
 																					{@const [labelKey, ...valueParts] = val.split(':')}
 																					<span class="text"
 																						>{unsafeTranslate(labelKey + 'Colon') ??
@@ -1566,8 +1626,14 @@
 																{formatDateOrDateTime(value, getLocale())}
 															{:else if [true, false].includes(value)}
 																{@const bd = booleanDisplay(value, key, URLModel)}
-																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
-															{:else if value === 'YES' || value === 'NO'}
+																<span class="ml-4"
+																	><i
+																		class="{bd.icon} {isBooleanIneffective(key, URLModel, row.meta)
+																			? 'text-gray-400 opacity-40'
+																			: bd.colorClass}"
+																	></i></span
+																>
+															{:else if (value === 'YES' || value === 'NO') && !key.startsWith('cf__')}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
 															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}

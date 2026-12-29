@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Доказ «${evidence_name}»: ${decision}"
+body: |
+  Вітаємо,
+
+  Доказ, яким ви володієте, розглянуто:
+
+  - Назва: ${evidence_name}
+  - Статус: ${decision}
+  - Розглянув(-ла): ${actor_name}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути його: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

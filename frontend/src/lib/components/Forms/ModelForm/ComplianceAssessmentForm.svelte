@@ -10,6 +10,7 @@
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import { page } from '$app/state';
 	import FrameworkResultSnippet from '#lib/components/Snippets/AutocompleteSelect/FrameworkResultSnippet.svelte';
+	import UsedMappingSets from '#lib/components/Mapping/UsedMappingSets.svelte';
 	import VisibilityEditor from '#lib/components/ComplianceAssessment/VisibilityEditor.svelte';
 	import ScoreScalePicker from '#lib/components/ComplianceAssessment/ScoreScalePicker.svelte';
 	import {
@@ -19,7 +20,7 @@
 		type ScaleOption,
 		type ScoreScaleValue
 	} from '#lib/utils/score-scales.js';
-	import { untrack } from 'svelte';
+	import { untrack, type ComponentProps } from 'svelte';
 
 	interface Props {
 		form: SuperForm<any>;
@@ -29,6 +30,8 @@
 		initialData?: Record<string, any>;
 		object?: any;
 		context: string;
+		// True while the selected framework's settings load: saving then would send the previous one's.
+		loading?: boolean;
 	}
 
 	let {
@@ -38,12 +41,18 @@
 		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
-		context
+		context,
+		loading = $bindable(false)
 	}: Props = $props();
 
 	const formData = form.form;
 
 	let suggestions = $state(false);
+
+	// The target framework picked for a mapped audit, with the mapping sets it is reached through.
+	let mappedFramework = $state<
+		{ used_mapping_sets?: ComponentProps<typeof UsedMappingSets>['mappingSets'] }[]
+	>([]);
 
 	let implementationGroupsChoices = $state<{ label: string; value: string }[]>([]);
 
@@ -314,14 +323,15 @@
 			pickedScale = null;
 			baselineScale = null;
 		}
+		loading = Boolean(id);
 		if (!id) {
 			frameworkScoring = null;
 			frameworkHasRequiredEvidence = false;
 		}
 		if (id) {
 			await fetch(`/frameworks/${id}`)
-				.then((r) => r.json())
-				.then((r) => {
+				.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+				.then(async (r) => {
 					if (request !== frameworkRequest) return;
 					is_dynamic = r['is_dynamic'] || false;
 					const implementation_groups = r['implementation_groups_definition'] || [];
@@ -347,7 +357,6 @@
 						scores_definition: r['scores_definition'],
 						is_scale_bound: r['is_scale_bound']
 					};
-					if (!object.id) loadBaselineScale(id, request);
 
 					defaultImplementationGroups = withLowerLevels(
 						implementation_groups
@@ -367,7 +376,27 @@
 							anchor_na_to_target: defaultScoring?.anchor_na_to_target ?? false,
 							target_score: proposedTarget
 						}));
+						await loadBaselineScale(id, request);
 					}
+				})
+				.catch((error) => {
+					console.error('Failed to load the framework settings', error);
+					if (request !== frameworkRequest || object?.id) return;
+					// Nothing of the previous framework may be saved: the backend applies its defaults.
+					frameworkScoring = null;
+					defaultScoring = null;
+					implementationGroupsChoices = [];
+					writeScale(null, false);
+					form.form.update((d) => ({
+						...d,
+						selected_implementation_groups: [],
+						score_calculation_method: 'average',
+						anchor_na_to_target: false,
+						target_score: null
+					}));
+				})
+				.finally(() => {
+					if (request === frameworkRequest) loading = false;
 				});
 		}
 	}
@@ -408,11 +437,13 @@
 		{form}
 		disabled={object.id}
 		optionsEndpoint="compliance-assessments/{page.params.id}/frameworks"
+		advancedLookup={false}
 		field="framework"
 		cacheLock={cacheLocks['framework']}
 		optionsLabelField="str"
 		optionsValueField="id"
 		bind:cachedValue={formDataCache['framework']}
+		bind:cachedOptions={mappedFramework}
 		label={m.targetFramework()}
 		onChange={async (e) => handleFrameworkChange(e)}
 		mount={async (e) => handleFrameworkChange(e)}
@@ -425,6 +456,7 @@
 			<FrameworkResultSnippet {option} />
 		{/snippet}
 	</AutocompleteSelect>
+	<UsedMappingSets mappingSets={mappedFramework[0]?.used_mapping_sets} />
 {:else}
 	<AutocompleteSelect
 		{form}

@@ -1,0 +1,19 @@
+subject: "CISO Assistant：安全例外“${exception_name}”状态更新为${new_status}"
+body: |
+  您好，
+
+  以下安全例外的状态已更改：
+
+  - 名称：${exception_name}
+  - 参考编号：${exception_ref_id}
+  - 新状态：${new_status}
+  - 更新人：${actor_name}
+  - 域：${folder_name}
+
+  观察意见：
+
+  ${exception_observation}
+
+  请登录您的 CISO Assistant 门户查看此安全例外：[查看此安全例外](${exception_url})
+
+  谢谢。

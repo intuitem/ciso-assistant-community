@@ -1,0 +1,15 @@
+subject: "CISO Assistant: تم إسنادك إلى '${incident_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى الحادث التالي:
+
+  - الاسم: ${incident_name}
+  - المعرّف المرجعي: ${incident_ref_id}
+  - الخطورة: ${incident_severity}
+  - الحالة: ${incident_status}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذا الحادث وإدارته: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

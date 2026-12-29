@@ -152,7 +152,7 @@ class TestFolderReorganize:
         self, authenticated_client, nesting_allowed
     ):
         """root->a->a1 becomes root->a1->a: whichever half applies first is momentarily
-        a cycle, so this only passes because movers are parked at the root first."""
+        a cycle, so this only passes because parents are moved before their children."""
         root, a, a1, _, _ = _tree()
         response = authenticated_client.post(
             ENDPOINT,

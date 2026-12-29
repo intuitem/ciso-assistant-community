@@ -204,6 +204,11 @@ export const POST: RequestHandler = async ({ fetch, request, url, params }) => {
 			return proxy(fetch, `${BASE_API_URL}/workflows/workflow-instances/${instanceId}/`, 'GET');
 		}
 
+		case 'stop-run': {
+			const tokenId = requireUuid(body.token, 'token');
+			return proxy(fetch, `${BASE_API_URL}/workflows/workflow-tokens/${tokenId}/abort/`, 'POST');
+		}
+
 		case 'instance-logs': {
 			const instanceId = requireUuid(body.instance, 'instance');
 			return proxy(

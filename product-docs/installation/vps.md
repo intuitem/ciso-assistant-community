@@ -67,7 +67,7 @@ You can go back and update the docker-compose.yml according to your needs or res
 
 
 
-You can choose Traefik or BunkerWeb instead of Caddy using the config builder. Please note that BunkerWeb deployment is still experimental at the moment.
+You can choose Traefik or BunkerWeb instead of Caddy using the config builder. Please note that BunkerWeb deployment is still experimental at the moment. With BunkerWeb, the config builder downloads the BunkerWeb template from GitHub, so the host needs outbound access to `github.com` when you run it.
 
 
 
@@ -78,7 +78,8 @@ You can choose Traefik or BunkerWeb instead of Caddy using the config builder. P
 * If you're starting a production environment:
   * make sure to disable the debug mode,
   * have your docker-compose-custom renamed and stored out of the repo,
-  * have your db folder outside of the repo.
+  * have your db folder outside of the repo,
+  * with BunkerWeb, move the `bunkerweb-templates` folder with the compose file and keep them side by side.
 
 ### Clean up
 

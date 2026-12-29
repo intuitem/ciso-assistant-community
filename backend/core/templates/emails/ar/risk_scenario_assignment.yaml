@@ -1,0 +1,16 @@
+subject: "CISO Assistant: تم إسنادك إلى '${scenario_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى سيناريو المخاطر التالي:
+
+  - الاسم: ${scenario_name}
+  - الوصف: ${scenario_description}
+  - المعرّف المرجعي: ${scenario_ref_id}
+  - تقييم المخاطر: ${risk_assessment_name}
+  - المعالجة: ${scenario_treatment}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض سيناريو المخاطر هذا وإدارته: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

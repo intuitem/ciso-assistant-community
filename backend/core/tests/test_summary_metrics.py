@@ -273,6 +273,8 @@ def test_attention_counts_match_their_list_filters(admin_client, domain):  # noq
     Evidence.objects.create(
         name="marked expired", folder=domain, expiry_date=ahead, status="expired"
     )
+    # Past its date, not yet marked by the nightly job.
+    Evidence.objects.create(name="lapsed", folder=domain, expiry_date=past)
     Contract.objects.create(
         name="ending", folder=domain, status=Contract.Status.ACTIVE, end_date=ahead
     )
@@ -286,6 +288,7 @@ def test_attention_counts_match_their_list_filters(admin_client, domain):  # noq
     assert data["risk"]["expired_exceptions"] == 1
     assert data["risk"]["overdue_assessments"] == 1
     assert data["compliance"]["expiring_evidences"] == 1
+    assert data["compliance"]["expired_evidences"] == 2
     assert data["compliance"]["evidences_to_review"] == 0
     assert data["compliance"]["overdue_audits"] == 0
     assert data["third_party"] == {"overdue_assessments": 0, "ending_contracts": 1}
@@ -313,6 +316,10 @@ def test_attention_counts_match_their_list_filters(admin_client, domain):  # noq
         f"/api/evidences/?expiry_date__gte={today}&expiry_date__lte={soon}"
         "&status=draft&status=missing&status=in_review&status=approved&status=rejected"
     ) == ["soon"]
+    assert sorted(listed("/api/evidences/?expired=true")) == [
+        "lapsed",
+        "marked expired",
+    ]
     # The two filtersets declared here keep GenericFilterSet's multi-value relations.
     other = Folder.objects.create(
         name="other",
@@ -390,3 +397,19 @@ def test_draft_and_deprecated_assessments_are_left_out(admin_client, domain):  #
         ).status_code
         == 200
     )
+
+
+@pytest.mark.django_db
+def test_stale_metrics_count_matches_their_list(admin_client, domain):  # noqa: F811
+    from metrology.models import MetricDefinition, MetricInstance
+
+    definition = MetricDefinition.objects.create(name="d", folder=domain)
+    for name, status in [("late", "stale"), ("fresh", "active"), ("off", "draft")]:
+        MetricInstance.objects.create(
+            name=name, folder=domain, metric_definition=definition, status=status
+        )
+
+    data = admin_client.get("/api/get_metrics/").json()["results"]
+    assert data["metrology"] == {"stale_metrics": 1}
+    listed = admin_client.get("/api/metrology/metric-instances/?status=stale").json()
+    assert [r["name"] for r in listed["results"]] == ["late"]

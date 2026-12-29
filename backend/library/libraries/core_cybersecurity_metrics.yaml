@@ -8,7 +8,7 @@ description: A curated set of 25 essential cybersecurity metrics for organizatio
   of all sizes and industries. Covers governance, vulnerabilities, incidents, access,
   awareness, third-party risk, assets, and resilience.
 copyright: intuitem
-version: 3
+version: 4
 publication_date: 2025-12-13
 provider: intuitem
 packager: intuitem
@@ -19,6 +19,9 @@ translations:
       Eine Auswahl von 25 wesentlichen Cybersicherheitskennzahlen für Organisationen aller Größen und Branchen. Deckt Governance, Schwachstellen, Vorfälle, Zugriff, Sensibilisierung, Drittparteirisiken, Assets und Resilienz ab.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Alapvető kiberbiztonsági metrikák
+    description: Válogatott gyűjtemény 25 alapvető kiberbiztonsági metrikából bármilyen méretű és bármely ágazatban működő szervezet számára. Kiterjed az irányításra, a sérülékenységekre, az incidensekre, a hozzáférésekre, a biztonságtudatosságra, a harmadik felek kockázataira, az eszközökre és a rezilienciára.
 objects:
   metric_definitions:
   - urn: urn:intuitem:risk:metric:core:gov-01
@@ -34,6 +37,9 @@ objects:
         name: Konformitätsgrad
         description: Gesamter prozentualer Erfüllungsgrad der anwendbaren Sicherheitsreferenzwerke und regulatorischen
           Anforderungen
+      hu:
+        name: Megfelelőségi pontszám
+        description: Az alkalmazandó biztonsági keretrendszereknek és szabályozási követelményeknek való megfelelés összesített százalékos aránya
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -51,6 +57,9 @@ objects:
         name: Reifegrad des Sicherheitsprogramms
         description: Gesamtreife des Cybersicherheitsprogramms der Organisation anhand der personellen, prozessualen
           und technischen Fähigkeiten
+      hu:
+        name: Biztonsági program érettsége
+        description: A szervezet kiberbiztonsági programjának összesített érettsége a személyi, folyamatbeli és technológiai képességek alapján
     category: qualitative
     higher_is_better: true
     choices_definition:
@@ -60,24 +69,36 @@ objects:
         de:
           name: Initial
           description: Ad-hoc-Sicherheitspraktiken, reaktives Vorgehen, kein formelles Programm
+        hu:
+          name: Kezdeti
+          description: Eseti biztonsági gyakorlat, reaktív megközelítés, nincs formális program
     - name: Developing
       description: Basic policies exist, some processes documented, limited resources
       translations:
         de:
           name: Im Aufbau
           description: Grundlegende Richtlinien vorhanden, einige Prozesse dokumentiert, begrenzte Ressourcen
+        hu:
+          name: Fejlődő
+          description: Vannak alapvető szabályzatok, egyes folyamatok dokumentáltak, korlátozottak az erőforrások
     - name: Defined
       description: Formal security program, documented processes, dedicated team
       translations:
         de:
           name: Definiert
           description: Formelles Sicherheitsprogramm, dokumentierte Prozesse, eigenes zuständiges Team
+        hu:
+          name: Meghatározott
+          description: Formális biztonsági program, dokumentált folyamatok, erre kijelölt csapat
     - name: Managed
       description: Metrics-driven, regular assessments, integrated with business
       translations:
         de:
           name: Gesteuert
           description: Kennzahlengestützte Steuerung, regelmäßige Bewertungen, in die Geschäftsprozesse eingebunden
+        hu:
+          name: Irányított
+          description: Metrikaalapú működés, rendszeres értékelések, integráció az üzleti működéssel
     - name: Optimized
       description: Continuous improvement, proactive threat management, security culture
         embedded
@@ -85,6 +106,9 @@ objects:
         de:
           name: Optimiert
           description: Kontinuierliche Verbesserung, vorausschauendes Bedrohungsmanagement, verankerte Sicherheitskultur
+        hu:
+          name: Optimalizált
+          description: Folyamatos fejlesztés, proaktív fenyegetéskezelés, beágyazott biztonsági kultúra
   - urn: urn:intuitem:risk:metric:core:gov-03
     ref_id: GOV-03
     name: Risk Management Maturity
@@ -98,6 +122,9 @@ objects:
         name: Reifegrad des Risikomanagements
         description: Reifegrad der Prozesse zur Risikoidentifikation, Risikobewertung, Risikobehandlung und
           Risikoüberwachung
+      hu:
+        name: Kockázatkezelési érettség
+        description: A kockázatok azonosítására, értékelésére, kezelésére és nyomon követésére szolgáló folyamatok érettsége
     category: qualitative
     higher_is_better: true
     choices_definition:
@@ -107,12 +134,18 @@ objects:
         de:
           name: Initial
           description: Kein formeller Risikomanagementprozess; Risiken werden reaktiv behandelt
+        hu:
+          name: Kezdeti
+          description: Nincs formális kockázatkezelési folyamat, a kockázatokat reaktívan kezelik
     - name: Developing
       description: Basic risk register, informal assessments
       translations:
         de:
           name: Im Aufbau
           description: Einfaches Risikoregister, informelle Bewertungen
+        hu:
+          name: Fejlődő
+          description: Alapszintű kockázat-nyilvántartás, informális értékelések
     - name: Defined
       description: Formal risk framework, regular assessments, documented treatment
         plans
@@ -121,12 +154,18 @@ objects:
           name: Definiert
           description: Formelles Rahmenwerk für das Risikomanagement, regelmäßige Bewertungen, dokumentierte
             Risikobehandlungspläne
+        hu:
+          name: Meghatározott
+          description: Formális kockázatkezelési keretrendszer, rendszeres értékelések, dokumentált kockázatkezelési tervek
     - name: Managed
       description: Quantitative risk analysis, KRIs tracked, risk-informed decisions
       translations:
         de:
           name: Gesteuert
           description: Quantitative Risikoanalyse, Überwachung von Risikokennzahlen (KRI), risikobasierte Entscheidungen
+        hu:
+          name: Irányított
+          description: Kvantitatív kockázatelemzés, a KRI-k nyomon követése, kockázattudatos döntések
     - name: Optimized
       description: Real-time risk monitoring, predictive analytics, full business
         integration
@@ -135,6 +174,9 @@ objects:
           name: Optimiert
           description: Risikoüberwachung in Echtzeit, vorausschauende Analysen, vollständige Einbindung in die
             Geschäftsprozesse
+        hu:
+          name: Optimalizált
+          description: Valós idejű kockázatfigyelés, prediktív elemzés, teljes integráció az üzleti működéssel
   - urn: urn:intuitem:risk:metric:core:vuln-01
     ref_id: VULN-01
     name: Open Critical/High Vulnerabilities
@@ -148,6 +190,9 @@ objects:
         name: Offene kritische und schwere Schwachstellen
         description: Gesamtzahl der noch nicht behobenen Schwachstellen mit kritischem oder hohem Schweregrad
           über alle Systeme hinweg
+      hu:
+        name: Nyitott kritikus/magas súlyosságú sérülékenységek
+        description: A kritikus és magas súlyosságú, megoldatlan sérülékenységek teljes száma az összes rendszerben
     category: quantitative
     unit: count
     higher_is_better: false
@@ -165,6 +210,9 @@ objects:
         name: Dauer der Schwachstellenbehebung
         description: Durchschnittliche Anzahl von Tagen von der Entdeckung bis zur Behebung identifizierter
           Schwachstellen
+      hu:
+        name: Sérülékenységjavítási idő
+        description: Az azonosított sérülékenységek javításához szükséges napok átlagos száma a felfedezéstől a megoldásig
     category: quantitative
     unit: days
     higher_is_better: false
@@ -182,6 +230,9 @@ objects:
         name: Patch-Abdeckung
         description: Anteil der Systeme in Prozent, auf denen Sicherheitspatches innerhalb der festgelegten
           SLA-Fristen installiert wurden
+      hu:
+        name: Frissítési lefedettség
+        description: Azon rendszerek százalékos aránya, amelyeken a biztonsági frissítéseket a meghatározott SLA-határidőn belül telepítették
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -198,6 +249,9 @@ objects:
       de:
         name: Anzahl der Sicherheitsvorfälle
         description: Gesamtzahl bestätigter Sicherheitsvorfälle im Messzeitraum
+      hu:
+        name: Biztonsági incidensek száma
+        description: A megerősített biztonsági incidensek teljes száma a mérési időszakban
     category: quantitative
     unit: count
     higher_is_better: false
@@ -215,6 +269,9 @@ objects:
         name: Mittlere Erkennungszeit
         description: Durchschnittliche Zeit in Stunden vom Eintritt eines Sicherheitsvorfalls bis zu seiner
           Erkennung
+      hu:
+        name: Átlagos észlelési idő
+        description: A biztonsági incidens bekövetkezésétől az észleléséig eltelt átlagos idő órában
     category: quantitative
     unit: hours
     higher_is_better: false
@@ -232,6 +289,9 @@ objects:
         name: Mittlere Reaktionszeit
         description: Durchschnittliche Zeit in Stunden von der Erkennung eines Vorfalls bis zur ersten Reaktion
           zur Eindämmung
+      hu:
+        name: Átlagos reagálási idő
+        description: Az incidens észlelésétől az első elszigetelő intézkedésig eltelt átlagos idő órában
     category: quantitative
     unit: hours
     higher_is_better: false
@@ -249,6 +309,9 @@ objects:
         name: Bereitschaft zur Vorfallbehandlung
         description: Bewertung der Vorbereitung der Organisation auf die Erkennung und Behandlung von Sicherheitsvorfällen
           sowie die anschließende Wiederherstellung
+      hu:
+        name: Incidenskezelési felkészültség
+        description: Annak értékelése, mennyire felkészült a szervezet a biztonsági incidensek észlelésére, kezelésére és az azokat követő helyreállításra
     category: qualitative
     higher_is_better: true
     choices_definition:
@@ -258,6 +321,9 @@ objects:
         de:
           name: Unvorbereitet
           description: Kein Plan zur Vorfallbehandlung, keine festgelegten Rollen oder Verfahren
+        hu:
+          name: Felkészületlen
+          description: Nincs incidenskezelési terv, sem meghatározott szerepkörök vagy eljárások
     - name: Basic
       description: Documented IR plan exists but rarely tested, limited team training
       translations:
@@ -265,6 +331,9 @@ objects:
           name: Grundlegend
           description: Dokumentierter Plan zur Vorfallbehandlung vorhanden, aber selten getestet; begrenzte
             Schulung des Teams
+        hu:
+          name: Alapszintű
+          description: Van dokumentált incidenskezelési terv, de ritkán tesztelik, a csapat képzése korlátozott
     - name: Capable
       description: IR plan tested annually, trained response team, basic playbooks
       translations:
@@ -272,6 +341,9 @@ objects:
           name: Handlungsfähig
           description: Plan zur Vorfallbehandlung wird jährlich getestet, geschultes Reaktionsteam, grundlegende
             Ablaufanweisungen (Playbooks)
+        hu:
+          name: Működőképes
+          description: Az incidenskezelési tervet évente tesztelik, képzett reagálási csapat, alapszintű eljárásrendek (playbookok)
     - name: Advanced
       description: Regular tabletop and live exercises, automated detection, established
         partnerships
@@ -279,6 +351,9 @@ objects:
         de:
           name: Fortgeschritten
           description: Regelmäßige Planspiele und praktische Übungen, automatisierte Erkennung, etablierte Partnerschaften
+        hu:
+          name: Fejlett
+          description: Rendszeres asztali és éles gyakorlatok, automatizált észlelés, kiépített partnerkapcsolatok
     - name: Elite
       description: 24/7 response capability, threat hunting, continuous improvement
         from lessons learned
@@ -287,6 +362,9 @@ objects:
           name: Führend
           description: Reaktionsfähigkeit rund um die Uhr (24/7), aktive Bedrohungssuche, kontinuierliche Verbesserung
             anhand gewonnener Erkenntnisse
+        hu:
+          name: Kiemelkedő
+          description: 24/7-es reagálási képesség, fenyegetésvadászat, a tanulságokra épülő folyamatos fejlesztés
   - urn: urn:intuitem:risk:metric:core:iam-01
     ref_id: IAM-01
     name: MFA Adoption Rate
@@ -300,6 +378,9 @@ objects:
         name: MFA-Abdeckung
         description: Anteil der durch Multi-Faktor-Authentifizierung geschützten Benutzerkonten und kritischen
           Systeme in Prozent
+      hu:
+        name: MFA-használati arány
+        description: A többfaktoros hitelesítéssel (MFA) védett felhasználói fiókok és kritikus rendszerek százalékos aránya
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -317,6 +398,9 @@ objects:
         name: Absicherung privilegierter Konten
         description: Anteil privilegierter Konten in Prozent, die durch Maßnahmen zur Verwaltung privilegierter
           Zugriffe (PAM) gesteuert werden
+      hu:
+        name: Privilegizált hozzáférések lefedettsége
+        description: A privilegizált hozzáférés-kezelési (PAM) kontrollokkal kezelt privilegizált fiókok százalékos aránya
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -334,6 +418,9 @@ objects:
         name: Anteil inaktiver Konten
         description: Anteil der Benutzerkonten in Prozent, deren Inaktivität die festgelegte Grenze überschreitet
           und die noch nicht deaktiviert wurden
+      hu:
+        name: Inaktív fiókok aránya
+        description: Azon felhasználói fiókok százalékos aránya, amelyek a meghatározott küszöbértéknél hosszabb ideje inaktívak, és még nincsenek letiltva
     category: quantitative
     unit: percentage
     higher_is_better: false
@@ -351,6 +438,9 @@ objects:
         name: Abschlussquote Sicherheitsschulungen
         description: Anteil der Beschäftigten in Prozent, die die verpflichtende Sicherheitssensibilisierung
           innerhalb des vorgegebenen Zeitraums abgeschlossen haben
+      hu:
+        name: Biztonsági képzés teljesítési aránya
+        description: Azon munkavállalók százalékos aránya, akik az előírt határidőn belül elvégezték a kötelező biztonságtudatossági képzést
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -368,6 +458,9 @@ objects:
         name: Phishing-Klickrate
         description: Anteil der Beschäftigten in Prozent, die bei Sensibilisierungstests in simulierten Phishing-E-Mails
           auf einen Link geklickt haben
+      hu:
+        name: Adathalász-kattintási arány
+        description: Azon munkavállalók százalékos aránya, akik a tudatosságot tesztelő kampányok során rákattintottak a szimulált adathalász e-mailekre
     category: quantitative
     unit: percentage
     higher_is_better: false
@@ -385,6 +478,9 @@ objects:
         name: Prüfquote kritischer Anbieter
         description: Anteil kritischer Anbieter und Anbieter mit hohem Risiko in Prozent, deren Sicherheitsprüfung
           innerhalb des erforderlichen Zeitraums abgeschlossen wurde
+      hu:
+        name: Beszállítói értékelések lefedettsége
+        description: Azon kritikus és magas kockázatú beszállítók százalékos aránya, amelyek biztonsági értékelése az előírt időszakon belül lezárult
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -402,6 +498,9 @@ objects:
         name: Vollständigkeit des Asset-Inventars
         description: Anteil der IT-Assets (Hardware, Software, Cloud-Ressourcen) in Prozent, die im Asset-Inventar
           dokumentiert sind
+      hu:
+        name: Eszköznyilvántartás lefedettsége
+        description: Az eszköznyilvántartásban dokumentált informatikai eszközök (hardver, szoftver, felhőerőforrások) százalékos aránya
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -418,6 +517,9 @@ objects:
       de:
         name: Reifegrad des Schutzes von Daten
         description: Reifegrad von Datenklassifizierung, Verschlüsselung, Schutz vor Datenabfluss und Datenschutzmaßnahmen
+      hu:
+        name: Adatok védelmének érettsége
+        description: Az adatbesorolás, a titkosítás, az adatszivárgás-megelőzés és az adatvédelmi kontrollok érettsége
     category: qualitative
     higher_is_better: true
     choices_definition:
@@ -428,6 +530,9 @@ objects:
           name: Initial
           description: Keine Datenklassifizierung, uneinheitliche Verschlüsselung, kein Schutz vor Datenabfluss
             (DLP)
+        hu:
+          name: Kezdeti
+          description: Nincs adatbesorolás, a titkosítás alkalmazása következetlen, nincs DLP
     - name: Developing
       description: Basic classification scheme, encryption for some data at rest
       translations:
@@ -435,18 +540,27 @@ objects:
           name: Im Aufbau
           description: Grundlegendes Klassifizierungsschema, Verschlüsselung für einen Teil der gespeicherten
             Daten
+        hu:
+          name: Fejlődő
+          description: Alapszintű besorolási séma, a tárolt adatok egy részének titkosítása
     - name: Defined
       description: Formal classification policy, encryption standards, basic DLP rules
       translations:
         de:
           name: Definiert
           description: Formelle Klassifizierungsrichtlinie, Verschlüsselungsstandards, grundlegende DLP-Regeln
+        hu:
+          name: Meghatározott
+          description: Formális adatbesorolási szabályzat, titkosítási szabványok, alapszintű DLP-szabályok
     - name: Managed
       description: Automated classification, comprehensive encryption, DLP with monitoring
       translations:
         de:
           name: Gesteuert
           description: Automatisierte Klassifizierung, umfassende Verschlüsselung, DLP mit Überwachung
+        hu:
+          name: Irányított
+          description: Automatizált besorolás, átfogó titkosítás, megfigyeléssel kiegészített DLP
     - name: Optimized
       description: Data-centric security, advanced DLP with ML, privacy by design
         embedded
@@ -455,6 +569,9 @@ objects:
           name: Optimiert
           description: Datenzentrierte Sicherheit, fortgeschrittene DLP mit maschinellem Lernen, verankerter
             Datenschutz durch Technikgestaltung
+        hu:
+          name: Optimalizált
+          description: Adatközpontú biztonság, gépi tanulásra épülő fejlett DLP, beépített adatvédelem
   - urn: urn:intuitem:risk:metric:core:mon-01
     ref_id: MON-01
     name: Security Monitoring Maturity
@@ -467,6 +584,9 @@ objects:
       de:
         name: Reifegrad des Sicherheitsmonitorings
         description: Reifegrad von Sicherheitsüberwachung, Protokollierung, SIEM-Fähigkeiten und Bedrohungserkennung
+      hu:
+        name: Biztonsági megfigyelés érettsége
+        description: A biztonsági megfigyelés, a naplózás, a SIEM-képességek és a fenyegetésészlelés érettsége
     category: qualitative
     higher_is_better: true
     choices_definition:
@@ -476,12 +596,18 @@ objects:
         de:
           name: Initial
           description: Minimale Protokollierung, keine zentrale Überwachung, ausschließlich reaktives Vorgehen
+        hu:
+          name: Kezdeti
+          description: Minimális naplózás, nincs központosított megfigyelés, csak reaktív működés
     - name: Developing
       description: Basic log collection, some alerting, limited coverage
       translations:
         de:
           name: Im Aufbau
           description: Grundlegende Protokollsammlung, teilweise Alarmierung, begrenzte Abdeckung
+        hu:
+          name: Fejlődő
+          description: Alapszintű naplógyűjtés, részleges riasztás, korlátozott lefedettség
     - name: Defined
       description: Centralized SIEM, correlation rules, defined use cases, 8x5 monitoring
       translations:
@@ -489,6 +615,9 @@ objects:
           name: Definiert
           description: Zentrales SIEM, Korrelationsregeln, definierte Anwendungsfälle, Überwachung an fünf Tagen
             für jeweils acht Stunden (8x5)
+        hu:
+          name: Meghatározott
+          description: Központosított SIEM, korrelációs szabályok, meghatározott használati esetek, 8x5-ös megfigyelés
     - name: Managed
       description: Comprehensive visibility, tuned detection, threat intelligence
         integrated, 24x7 monitoring
@@ -497,6 +626,9 @@ objects:
           name: Gesteuert
           description: Umfassender Überblick, abgestimmte Erkennung, eingebundene Bedrohungsinformationen, Überwachung
             rund um die Uhr (24x7)
+        hu:
+          name: Irányított
+          description: Átfogó láthatóság, finomhangolt észlelés, integrált fenyegetési információk, 24x7-es megfigyelés
     - name: Optimized
       description: Advanced analytics, proactive threat hunting, automated response,
         continuous optimization
@@ -505,6 +637,9 @@ objects:
           name: Optimiert
           description: Fortgeschrittene Analysen, vorausschauende aktive Bedrohungssuche, automatisierte Reaktion,
             kontinuierliche Optimierung
+        hu:
+          name: Optimalizált
+          description: Fejlett elemzés, proaktív fenyegetésvadászat, automatizált reagálás, folyamatos optimalizálás
   - urn: urn:intuitem:risk:metric:core:res-01
     ref_id: RES-01
     name: Backup Coverage
@@ -518,6 +653,9 @@ objects:
         name: Backup-Abdeckung
         description: Anteil kritischer Systeme und Daten in Prozent, für die regelmäßige automatisierte Sicherungen
           eingerichtet sind
+      hu:
+        name: Biztonsági mentések lefedettsége
+        description: Azon kritikus rendszerek és adatok százalékos aránya, amelyekhez rendszeres, automatikus biztonsági mentés van beállítva
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -535,6 +673,9 @@ objects:
         name: Abdeckung geschützter Backups
         description: Anteil kritischer Systeme in Prozent, deren Backups durch Netztrennung (Air Gap) oder Unveränderbarkeit
           gegen Ransomware geschützt sind
+      hu:
+        name: Módosíthatatlan biztonsági mentések lefedettsége
+        description: Azon kritikus rendszerek százalékos aránya, amelyekhez zsarolóvírus ellen védett, fizikailag elkülönített (air-gapped) vagy módosíthatatlan biztonsági mentés tartozik
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -552,6 +693,9 @@ objects:
         name: Erfolgsquote der Wiederherstellungstests
         description: Anteil der erfolgreich innerhalb der festgelegten Wiederanlaufzeit (RTO) abgeschlossenen
           Backup-Wiederherstellungstests in Prozent
+      hu:
+        name: Visszaállítási tesztek sikerességi aránya
+        description: A biztonsági mentésekből végzett, a meghatározott RTO-n belül sikeresen lezárult visszaállítási tesztek százalékos aránya
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -569,6 +713,9 @@ objects:
         name: Einhaltung der Wiederherstellungsziele
         description: Anteil kritischer Systeme in Prozent, die ihre festgelegte Wiederanlaufzeit (RTO) und ihren
           maximal tolerierbaren Datenverlust in Zeit (RPO) einhalten
+      hu:
+        name: Helyreállítási célok teljesülése
+        description: Azon kritikus rendszerek százalékos aránya, amelyek teljesítik a számukra meghatározott helyreállítási időcélt (RTO) és helyreállítási pontcélt (RPO)
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -586,6 +733,9 @@ objects:
         name: Abdeckung durch Notfallpläne
         description: Anteil kritischer Geschäftsprozesse in Prozent, für die dokumentierte und getestete Pläne
           zur Geschäftsfortführung und Wiederherstellung vorhanden sind
+      hu:
+        name: BCP/DRP-lefedettség
+        description: Azon kritikus üzleti folyamatok százalékos aránya, amelyekhez dokumentált és tesztelt üzletmenet-folytonossági és katasztrófa-helyreállítási terv tartozik
     category: quantitative
     unit: percentage
     higher_is_better: true
@@ -603,6 +753,9 @@ objects:
         name: Mittlere Wiederherstellungszeit
         description: Durchschnittliche Zeit in Stunden bis zur vollständigen Wiederherstellung kritischer Geschäftsabläufe
           nach einem schwerwiegenden Vorfall oder einer Katastrophe
+      hu:
+        name: Átlagos helyreállítási idő
+        description: A kritikus üzleti működés teljes helyreállításához szükséges átlagos idő órában egy jelentős incidens vagy katasztrófa után
     category: quantitative
     unit: hours
     higher_is_better: false

@@ -49,10 +49,12 @@ from core.models import (
     RiskScenario,
     TaskNode,
     TaskTemplate,
+    Team,
     Terminology,
     TimelineEntry,
     SecurityException,
     ValidationFlow,
+    enough_people,
     Vulnerability,
 )
 from core import mailer
@@ -73,7 +75,7 @@ from privacy.models import (
     RightRequest,
 )
 from resilience.models import AssetAssessment, BusinessImpactAnalysis
-from tprm.models import Entity, EntityAssessment, EntityScore
+from tprm.models import Entity, EntityAssessment, EntityScore, Solution
 
 from .context import RESERVED_VARIABLE_KEYS, VARIABLE_KEY_RE, temporal_seeds
 from core.expressions import ExpressionError, compile_expression, evaluate
@@ -714,7 +716,9 @@ def _construct_validation_flow(kwargs, params, instance):
             validation_deadline=deadline,
             **kwargs,
         )
-        _link_targets(flow, params, instance, relations)
+        for name, model in relations.items():
+            if rows := _rows_for(model, params.get(name), instance, name):
+                flow.set_items(name, rows)
         # The flow's history starts here, as it does for a request raised by
         # hand: without it the timeline opens on nothing.
         FlowEvent.objects.create(
@@ -1594,6 +1598,10 @@ class UpdateEntry:
     m2m_fields: dict[str, tuple[type[Model], str]] = dataclass_field(
         default_factory=dict
     )
+    #: Relations that, as in the API, only link what the run identity may view.
+    #: shortcut: the older relations check scope alone; extend once existing
+    #: workflows are known to hold the view rights.
+    viewable_m2m: frozenset[str] = frozenset()
     #: Rows this model is writable on at all, when only some of them are (a
     #: published document revision is a record, its open draft is work).
     base_filter: Q | None = None
@@ -1604,6 +1612,8 @@ class UpdateEntry:
     #: field names, their pre-save values, instance) after save() so a run
     #: leaves the same trail.
     after_save: Callable | None = None
+    #: Same, for relations: called (obj, written relation names) once they are set.
+    after_relations: Callable | None = None
 
 
 _ACTOR = (Actor, "actors")
@@ -1612,6 +1622,8 @@ _CONTROLS = (AppliedControl, "applied-controls")
 _EVIDENCES = (Evidence, "evidences")
 _ASSETS = (Asset, "assets")
 _EXCEPTIONS = (SecurityException, "security-exceptions")
+_RELATIONSHIPS = (Terminology, "terminologies")
+_SOLUTIONS = (Solution, "solutions")
 
 # Lifecycle only; the verdict lives in the results, which are not writable.
 _ASSESSMENT_STATUSES = frozenset(
@@ -1655,6 +1667,28 @@ def _reopen_evidence_review(evidence, updated, before, instance):
         and revision.review_status != EvidenceRevision.ReviewStatus.PENDING
     ):
         revision.clear_review()
+
+
+def _sync_entity_assessment_audit(entity_assessment, updated, before, instance):
+    """What EntityAssessmentWriteSerializer does on a deadline edit: the
+    questionnaire the vendor sees carries the same dates."""
+    if not {"due_date", "eta"} & updated.keys():
+        return
+    audit = entity_assessment.compliance_assessment
+    if audit is None:
+        return
+    from tprm.services import sync_audit_schedule
+
+    # Rendered values may still be strings in memory; sync compares dates.
+    entity_assessment.refresh_from_db(fields=["due_date", "eta"])
+    sync_audit_schedule(entity_assessment, audit)
+
+
+def _sync_entity_assessment_reviewers(entity_assessment, relations):
+    """Also from EntityAssessmentWriteSerializer: both share their reviewers."""
+    audit = entity_assessment.compliance_assessment
+    if "reviewers" in relations and audit is not None:
+        audit.reviewers.set(entity_assessment.reviewers.all())
 
 
 UPDATABLE_MODELS: dict[str, UpdateEntry] = {
@@ -1742,7 +1776,11 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
     "entity": UpdateEntry(
         model=Entity,
         fields=["description", "ref_id", "mission", "reference_link"],
-        m2m_fields={"filtering_labels": _LABELS},
+        m2m_fields={
+            "relationship": _RELATIONSHIPS,
+            "filtering_labels": _LABELS,
+        },
+        viewable_m2m=frozenset({"relationship"}),
     ),
     "findings_assessment": UpdateEntry(
         model=FindingsAssessment,
@@ -1785,6 +1823,10 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         # No `conclusion`: that is the reviewer's verdict on the third party.
         fields=["status", "eta", "due_date", "description", "observation"],
         allowed_values={"status": _ASSESSMENT_STATUSES},
+        m2m_fields={"reviewers": _ACTOR, "solutions": _SOLUTIONS},
+        viewable_m2m=frozenset({"reviewers", "solutions"}),
+        after_save=_sync_entity_assessment_audit,
+        after_relations=_sync_entity_assessment_reviewers,
     ),
     "task_node": UpdateEntry(
         model=TaskNode,
@@ -1909,6 +1951,8 @@ def _as_id_list(value):
 class UpdateObjectAction(BaseAction):
     action_type = "update_object"
 
+    # The engine keeps what a refused action wrote: undo the whole update here.
+    @transaction.atomic
     def execute(self, config, instance):
         entry = UPDATABLE_MODELS.get(config.get("model"))
         if entry is None:
@@ -1966,6 +2010,8 @@ class UpdateObjectAction(BaseAction):
             relations[field_name] = self._apply_m2m(
                 entry, obj, field_name, spec or {}, context, instance
             )
+        if relations and entry.after_relations is not None:
+            entry.after_relations(obj, relations.keys())
         return {
             "object_id": str(obj.id),
             "str": str(obj),
@@ -1974,6 +2020,9 @@ class UpdateObjectAction(BaseAction):
         }
 
     def _apply_m2m(self, entry, obj, field_name, spec, context, instance):
+        from . import authz
+        from .engine import run_identity
+
         relation = entry.m2m_fields.get(field_name)
         if relation is None:
             raise FatalActionError(
@@ -1989,8 +2038,21 @@ class UpdateObjectAction(BaseAction):
         if not ids:
             # `set` would clear the relation, add/remove would no-op.
             raise FatalActionError(f"update_object: '{field_name}' has no values")
+        manager = getattr(obj, field_name)
         try:
-            rows = list(target_model.objects.filter(id__in=ids))
+            targets = target_model.objects.filter(id__in=ids)
+            if operation != "remove":
+                # What the field itself accepts; a value since hidden can still go.
+                targets = targets.complex_filter(
+                    entry.model._meta.get_field(field_name).get_limit_choices_to()
+                )
+                if field_name in entry.viewable_m2m:
+                    identity = run_identity(instance)
+                    targets = targets.filter(
+                        Q(id__in=authz.viewable_ids(identity, target_model))
+                        | Q(id__in=manager.values("id"))
+                    )
+            rows = list(targets)
         except ValueError, ValidationError:
             raise FatalActionError(f"update_object: '{field_name}' has invalid ids")
         if len(rows) != len(set(ids)):
@@ -2001,12 +2063,11 @@ class UpdateObjectAction(BaseAction):
         # labels live in root.
         allowed_folders = accessible_folder_ids(instance.folder)
         for row in rows:
-            folder_id = getattr(row, "folder_id", None)
+            folder_id = _relation_folder_id(row)
             if folder_id is not None and folder_id not in allowed_folders:
                 raise ActionError(
                     f"update_object: {field_name} is outside this workflow's scope"
                 )
-        manager = getattr(obj, field_name)
         if operation == "add":
             manager.add(*rows)
         elif operation == "remove":
@@ -2017,8 +2078,8 @@ class UpdateObjectAction(BaseAction):
             displaced = [
                 row
                 for row in manager.exclude(id__in=[row.id for row in rows])
-                if getattr(row, "folder_id", None) is not None
-                and row.folder_id not in allowed_folders
+                if (folder_id := _relation_folder_id(row)) is not None
+                and folder_id not in allowed_folders
             ]
             if displaced:
                 raise ActionError(
@@ -2027,6 +2088,13 @@ class UpdateObjectAction(BaseAction):
                 )
             manager.set(rows)
         return {"op": operation, "count": len(rows)}
+
+
+def _relation_folder_id(row):
+    """Where a linked row lives; a solution, without a folder, with its provider."""
+    if isinstance(row, Solution):
+        return row.provider_entity.folder_id
+    return getattr(row, "folder_id", None)
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):
@@ -3158,7 +3226,7 @@ class ManageGroupMembershipAction(BaseAction):
     action_type = "manage_group_membership"
 
     def execute(self, config, instance):
-        from iam.models import Folder, User, UserGroup
+        from iam.models import Folder, ServiceAccount, User, UserGroup
 
         context = _render_context(instance)
         user_ref = render(config.get("user", ""), context).strip()
@@ -3226,6 +3294,20 @@ class ManageGroupMembershipAction(BaseAction):
             else:
                 user.user_groups.remove(group)
         else:
+            from core.utils import is_third_party_respondent_group
+
+            # Same rule as the user form and add-members: a third party holds
+            # rights through respondent groups only.
+            if user.is_third_party and not is_third_party_respondent_group(group):
+                raise ActionError(
+                    "manage_group_membership: a third-party user can only join "
+                    "third-party respondent groups"
+                )
+            if ServiceAccount.objects.filter(user=user).exists():
+                raise ActionError(
+                    "manage_group_membership: a service account cannot join a "
+                    "user group"
+                )
             user.user_groups.add(group)
         return {
             "user_id": str(user.id),
@@ -3399,6 +3481,8 @@ def required_permissions(action_config):
         return ["change_evidence", "add_evidencerevision"]
     if action_type == "record_measurement":
         return ["add_custommetricsample"]
+    if action_type == "request_approval":
+        return ["add_validationflow"]
     if action_type == "post_results":
         return ["change_postureassessment"]
     if action_type == "update_object":
@@ -4164,11 +4248,224 @@ def _is_templated(value):
     return isinstance(value, str) and TEMPLATE_RE.search(value) is not None
 
 
+@register
+class RequestApprovalAction(BaseAction):
+    """Ask people to decide, and wait. See approvals.py."""
+
+    action_type = "request_approval"
+
+    def execute(self, config, instance):
+        from .approvals import ApprovalRequest
+
+        return ApprovalRequest(config, instance)
+
+
+def _fallback_problem(stages, reuse):
+    """What stops a run that names nobody, so asks every fallback. Same steps as
+    _Approvers.stages. `stages` are `(mode, {approver: who can decide for it})`."""
+    earlier, signatures = set(), []
+    for order, (mode, asked) in enumerate(stages, start=1):
+        left = {a: people for a, people in asked.items() if reuse or a not in earlier}
+        if not left:
+            return (
+                "action_approval_duplicate_approver",
+                f"Stage {order}: when the fallbacks are asked, everyone here already "
+                "decides an earlier stage",
+            )
+        groups = list(left.values())
+        if mode == "all" and not enough_people(groups):
+            return (
+                "action_approval_not_enough_people",
+                f"Stage {order}: every approver must approve, but there are not enough "
+                "different people when the fallback is asked",
+            )
+        earlier |= {a for a in left if isinstance(a, User)}
+        signatures += groups if mode == "all" else [set().union(*groups)]
+    if not reuse and not enough_people(signatures):
+        return (
+            "action_approval_not_enough_people",
+            "When the fallbacks are asked, there are not enough different people for "
+            "every stage",
+        )
+    return None
+
+
+def validate_request_approval_config(node):
+    from global_settings.utils import general_setting_is_enabled
+
+    from . import authz
+    from .approvals import DECIDE_PERMISSIONS
+
+    config = node.action_config or {}
+    scope = node.version.workflow.folder
+
+    def fixed(entry):
+        return isinstance(entry, dict) and bool(entry.get("user")) != bool(
+            entry.get("team")
+        )
+
+    def find(entry):
+        model, value = (
+            (User, entry["user"]) if entry.get("user") else (Team, entry["team"])
+        )
+        value = str(value)
+        # The scopes of _rows_for, which refuses a name shared by several.
+        if UUID_RE.match(value):
+            lookup, folders = Q(pk=value), accessible_folder_ids(scope)
+        else:
+            lookup, folders = _identifier_q(model, value), _name_scope_folder_ids(scope)
+        found = model.objects.filter(lookup, folder_id__in=folders)[:2]
+        return found[0] if len(found) == 1 else None
+
+    def deciders(approver):
+        users = approver.get_users() if isinstance(approver, Team) else [approver]
+        return {
+            user.pk
+            for user in users
+            if authz.can_under(user, DECIDE_PERMISSIONS, scope)
+        }
+
+    errors = []
+    stages = config.get("stages")
+    if not isinstance(stages, list) or not stages:
+        return [("action_approval_no_stage", "An approval needs at least one stage")]
+    reuse = general_setting_is_enabled("allow_same_validation_approver")
+    earlier = set()
+    signatures = []
+    resolved = []
+    for order, stage in enumerate(stages, start=1):
+        approvers = stage.get("approvers") if isinstance(stage, dict) else None
+        if not isinstance(approvers, list) or not approvers:
+            errors.append(
+                ("action_approval_no_approver", f"Stage {order} needs an approver")
+            )
+            continue
+        if stage.get("mode", "any") not in ("any", "all"):
+            errors.append(
+                (
+                    "action_approval_bad_mode",
+                    f"Stage {order}: 'mode' must be 'any' or 'all'",
+                )
+            )
+        named, groups = [], []
+        asked = {}
+        open_ended = False
+        for entry in approvers:
+            from_run = isinstance(entry, dict) and entry.get("from")
+            if from_run:
+                open_ended = True
+                if not _is_templated(entry["from"]):
+                    errors.append(
+                        (
+                            "action_approval_bad_source",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "{{path}} to a user, a team or an owner",
+                        )
+                    )
+                entry = entry.get("fallback")
+                if not fixed(entry):
+                    errors.append(
+                        (
+                            "action_approval_no_fallback",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "fallback, for when the value is empty",
+                        )
+                    )
+                    continue
+            elif not fixed(entry):
+                errors.append(
+                    (
+                        "action_approval_no_approver",
+                        f"Stage {order}: an approver is one user or one team",
+                    )
+                )
+                continue
+            if (approver := find(entry)) is None:
+                errors.append(
+                    (
+                        "action_approval_unknown_approver",
+                        f"Stage {order}: an approver does not exist, is outside this "
+                        "workflow's scope, or has the same name as another",
+                    )
+                )
+                continue
+            people = deciders(approver)
+            if not from_run:
+                named.append(approver)
+                groups.append(people)
+            asked[approver] = people
+            if not people:
+                errors.append(
+                    (
+                        "action_approval_approver_without_rights",
+                        f"Stage {order}: '{approver}' is not allowed to decide "
+                        "validations in this domain",
+                    )
+                )
+        users = {approver for approver in named if isinstance(approver, User)}
+        if len(set(named)) < len(named) or (users & earlier and not reuse):
+            errors.append(
+                (
+                    "action_approval_duplicate_approver",
+                    f"Stage {order}: the same person is asked twice",
+                )
+            )
+        elif stage.get("mode") == "all" and all(groups) and not enough_people(groups):
+            errors.append(
+                (
+                    "action_approval_not_enough_people",
+                    f"Stage {order}: every approver must approve, but there are not "
+                    "enough different people to do so",
+                )
+            )
+        resolved.append((stage.get("mode"), asked))
+        earlier |= users
+        if stage.get("mode") == "all":
+            signatures += groups
+        elif not open_ended:
+            signatures.append(set().union(*groups))
+
+    if not errors and not reuse and not enough_people(signatures):
+        errors.append(
+            (
+                "action_approval_not_enough_people",
+                "Nobody can approve two stages, and these stages do not have enough "
+                "different people",
+            )
+        )
+    if not errors and (problem := _fallback_problem(resolved, reuse)):
+        errors.append(problem)
+
+    objects = config.get("objects") or []
+    if not isinstance(objects, list) or not all(
+        isinstance(item, dict)
+        and isinstance(item.get("type"), str)
+        and item["type"] in ValidationFlow.ITEM_TYPES
+        and item.get("id")
+        for item in objects
+    ):
+        errors.append(
+            (
+                "action_approval_bad_object",
+                "Each object to approve needs a type and an id",
+            )
+        )
+    days = config.get("deadline_days")
+    if days not in (None, "") and (
+        isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 3650
+    ):
+        errors.append(
+            ("action_approval_bad_deadline", "The deadline is a number of days")
+        )
+    return errors
+
+
 # Publish-time config validation, one entry per action type. A missing entry
 # means a graph publishes clean and fails on its first run, so
 # test_every_action_type_is_accounted_for holds this to ACTION_REGISTRY: a new
 # action either validates its config or says here that it has nothing to check.
 ACTION_CONFIG_VALIDATORS = {
+    "request_approval": validate_request_approval_config,
     "read_objects": validate_read_config,
     "create_object": validate_create_config,
     "upsert_objects": validate_upsert_objects_config,

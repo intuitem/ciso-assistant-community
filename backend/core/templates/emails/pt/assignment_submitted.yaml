@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Atribuição enviada para '${assessment_name}'"
+body: |
+  Olá,
+
+  Uma atribuição foi enviada para revisão na auditoria a seguir:
+
+  - Auditoria: ${assessment_name}
+  - Enviado por: ${actor_names}
+  - Requisitos avaliados: ${requirement_count}
+
+  Faça login no seu portal CISO Assistant para revisar o envio: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

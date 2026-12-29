@@ -66,6 +66,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "daily_rate": 500,
         "mapping_max_depth": 3,
         "allow_self_validation": False,
+        "allow_same_validation_approver": False,
         "evidence_four_eyes": False,
         "auto_lock_overdue_assessments": False,
         "auto_ref_id": False,
@@ -76,6 +77,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "builtin_metrics_retention_days": 730,  # 2 years default, minimum is 1
         "allow_assignments_to_entities": False,
         "enforce_mfa": False,
+        "default_can_use_pat": True,
         "default_language": "en",
         "default_date_format": "auto",
         "report_timezone": "UTC",

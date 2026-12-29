@@ -1,7 +1,7 @@
 # Docker Hardened Images via the GHCR mirror, not dhi.io: DHI's free tier serves
 # anonymous pulls, so dhi.io 401s for anyone logged in to Docker Hub.
-ARG NODE_BUILD_IMAGE=ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:24-dev
-ARG NODE_RUNTIME_IMAGE=ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:24
+ARG NODE_BUILD_IMAGE=ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:26-dev
+ARG NODE_RUNTIME_IMAGE=ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:26
 
 FROM ${NODE_BUILD_IMAGE} AS builder
 ENV NODE_OPTIONS="--max-old-space-size=10240"

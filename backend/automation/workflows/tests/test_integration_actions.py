@@ -4,7 +4,7 @@ import pytest
 from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from core.models import AppliedControl
-from iam.models import Folder, User, UserGroup
+from iam.models import Folder, Role, ServiceAccount, User, UserGroup
 from automation.workflows.engine import start_instance
 from automation.workflows.graph import save_graph
 from automation.workflows.models import (
@@ -423,6 +423,74 @@ class TestIamActions:
         assert instance.status == WorkflowInstance.Status.FAILED
         user = User.objects.get(email="climber@example.com")
         assert root_admins not in user.user_groups.all()
+
+    @pytest.mark.parametrize(
+        "name,builtin,accepted",
+        [("internal team", False, False), ("BI-UG-TPR", True, True)],
+    )
+    def test_membership_keeps_a_third_party_to_respondent_groups(
+        self, name, builtin, accepted
+    ):
+        _, version = make_workflow()
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        workspace = Folder.objects.create(
+            name="Vendor workspace", content_type=Folder.ContentType.ENCLAVE
+        )
+        group = UserGroup.objects.create(name=name, folder=workspace, builtin=builtin)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "vendor@example.com",
+                "group": str(group.id),
+                "operation": "add",
+            },
+        )
+        instance = start_instance(version)
+        assert (instance.status == WorkflowInstance.Status.COMPLETED) is accepted
+        assert vendor.user_groups.filter(pk=group.pk).exists() is accepted
+
+    @pytest.mark.parametrize("operation,completes", [("add", False), ("remove", True)])
+    def test_membership_refuses_a_service_account(self, operation, completes):
+        """A service account holds its configured role only: it joins no user
+        group. One that is already in a group can still be taken out."""
+        _, version = make_workflow()
+        account = User.objects.create_user(email="sa@example.com")
+        ServiceAccount.objects.create(
+            name="sa", user=account, role=Role.objects.create(name="sa role")
+        )
+        group = UserGroup.objects.create(
+            name="internal team", folder=Folder.get_root_folder()
+        )
+        if operation == "remove":
+            account.user_groups.add(group)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "sa@example.com",
+                "group": str(group.id),
+                "operation": operation,
+            },
+        )
+        instance = start_instance(version)
+        assert (instance.status == WorkflowInstance.Status.COMPLETED) is completes
+        assert not account.user_groups.filter(pk=group.pk).exists()
+
+    @pytest.mark.parametrize("default", [True, False])
+    def test_provisioned_user_gets_the_default_pat_setting(self, default):
+        from global_settings.models import GlobalSettings
+
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _, version = make_workflow()
+        linear_graph(version, {"type": "provision_user", "email": "new@example.com"})
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert User.objects.get(email="new@example.com").can_use_pat is default
 
     def test_provision_user_deactivation(self):
         _, version = make_workflow()

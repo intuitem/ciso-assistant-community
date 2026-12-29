@@ -68,6 +68,7 @@
 * Deployment methods
   * [Local](installation/local.md)
   * [Docker rootless configuration](installation/docker-rootless.md)
+  * [Podman](installation/podman.md)
   * [Remote/Virtualization](installation/remote-virtualization.md)
   * [Deploy on a VPS](installation/vps.md)
   * [Windows](installation/windows.md)
@@ -82,6 +83,7 @@
   * [Shared cache and login rate limiting](installation/shared-cache.md)
   * [Reaching services on a private network](installation/private-network-requests.md)
 * Maintenance
+  * [Backup recommendations](installation/backups.md)
   * [Updating your local instance](installation/updating.md)
   * [Special cases](installation/special-cases.md)
   * [Migrate between different databases](installation/migrate-database.md)
@@ -169,6 +171,7 @@
   * [Conducting a Business Impact Analysis](guides/bia.md)
 * Programme management
   * [Managing a project](guides/projects.md)
+  * [Security in projects](guides/security-in-projects.md)
   * [Managing a collection](guides/collections.md)
   * [Managing an accreditation](guides/accreditations.md)
   * [Managing a responsibility matrix](guides/responsibility-matrix.md)
@@ -222,6 +225,8 @@
 * [Risk trajectory](features/risk-trajectory.md)
 * [Scenario selection](features/scenario-selection.md)
 * [Working with tables](features/working-with-tables.md)
+* [Advanced lookup](features/advanced-lookup.md)
+* [Small screens](features/small-screens.md)
 * [Custom fields](features/custom-fields.md)
 * [Labels](features/labels.md)
 * [Relations graph](features/relations-graph.md)
@@ -260,6 +265,7 @@
 * [Audit log forwarding](integrations/audit-log-forwarding.md)
 * [Microsoft Sentinel](integrations/sentinel.md)
 * [Splunk](integrations/splunk.md)
+* [AI in CISO Assistant](integrations/ai-overview.md)
 * [Setting up the AI assistant](integrations/ai-assistant-setup.md)
 * [Hosted AI providers](integrations/ai-providers.md)
 * [Paul, the EBIOS RM model](integrations/paul.md)

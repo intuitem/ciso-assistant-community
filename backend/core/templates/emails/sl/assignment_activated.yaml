@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaša naloga pri '${assessment_name}' se je začela"
+body: |
+  Pozdravljeni,
+
+  Vaša naloga pri naslednji reviziji se je začela in čaka na vaš vnos:
+
+  - Revizija: ${assessment_name}
+  - Okvir: ${framework_name}
+  - Rok: ${due_date}
+
+  Prijavite se v svoj portal CISO Assistant, da začnete z oceno: [Odpri CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Hvala.

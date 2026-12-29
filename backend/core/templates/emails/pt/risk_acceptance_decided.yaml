@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Aceite de risco '${acceptance_name}': ${decision}"
+body: |
+  Olá,
+
+  Uma aceitação de risco que abrange cenários de risco de sua propriedade tem um novo estado:
+
+  - Nome: ${acceptance_name}
+  - Estado: ${decision}
+  - Decidido por: ${actor_name}
+  - Justificativa: ${justification}
+  - Cenários de risco: ${risk_scenarios}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizá-la: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

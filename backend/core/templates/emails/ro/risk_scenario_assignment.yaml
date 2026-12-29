@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Ați fost desemnat(ă) pentru '${scenario_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) pentru următorul scenariu de risc:
+
+  - Nume: ${scenario_name}
+  - Descriere: ${scenario_description}
+  - ID de referință: ${scenario_ref_id}
+  - Evaluarea riscurilor: ${risk_assessment_name}
+  - Tratament: ${scenario_treatment}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza și gestiona acest scenariu de risc: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

@@ -17,6 +17,16 @@
 	const showDisableMFA = $derived(isAdmin && !isSelf && data.object.has_mfa_enabled);
 </script>
 
+{#if data.object.is_third_party}
+	<p
+		class="card preset-tonal-warning p-3 mb-2 text-sm flex gap-2"
+		data-testid="third-party-user-notice"
+	>
+		<i class="fa-solid fa-handshake mt-0.5"></i>
+		<span>{m.userIsThirdPartyNotice()}</span>
+	</p>
+{/if}
+
 <div class="card bg-surface-50-950 shadow-sm p-4">
 	<ModelForm form={data.form} schema={UserEditSchema} model={data.model} />
 </div>

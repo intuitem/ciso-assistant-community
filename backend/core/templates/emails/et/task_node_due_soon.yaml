@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Ülesande tähtaeg saabub ${days_remaining} päeva pärast"
+body: |
+  Tere!
+
+  Järgmiste ülesannete tähtaeg saabub ${days_remaining} päeva pärast (kokku ${task_count}):
+
+  ${task_list}
+
+  Nende ülesannete läbivaatamiseks ja lõpetamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

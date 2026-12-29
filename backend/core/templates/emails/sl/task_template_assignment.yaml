@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodeljeni ste bili nalogi '${task_name}'"
+body: |
+  Pozdravljeni,
+
+  Dodeljeni ste bili naslednji nalogi:
+
+  - Ime: ${task_name}
+  - Opis: ${task_description}
+  - Referenčna oznaka: ${task_ref_id}
+  - Datum naloge: ${task_date}
+  - Ponavljajoča se: ${is_recurrent}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled in upravljanje te naloge: [Odpri CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Hvala.

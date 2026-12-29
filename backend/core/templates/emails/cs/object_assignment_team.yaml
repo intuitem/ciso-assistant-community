@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Přiděleno týmu ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Dobrý den,
+
+  Vašemu týmu byla přidělena následující položka:
+
+  - Typ: ${object_type}
+  - Název: ${object_name}
+  - Doména: ${folder_name}
+  - Přidělený tým: ${team_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde si ji můžete zobrazit: [Zobrazit tuto položku](${object_url})
+
+  Děkujeme.

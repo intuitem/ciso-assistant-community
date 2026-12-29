@@ -28,6 +28,9 @@
 	}: Props = $props();
 
 	const languageChoices = $derived(languageOptions(model.selectOptions?.['language']));
+	// A third party holds rights through respondent groups only
+	// (UserWriteSerializer._enforce_third_party_rules).
+	const isThirdParty = $derived(Boolean(page.data.object?.is_third_party));
 </script>
 
 <TextField
@@ -65,6 +68,7 @@
 		cacheLock={cacheLocks['user_groups']}
 		bind:cachedValue={formDataCache['user_groups']}
 		label={m.userGroups()}
+		helpText={isThirdParty ? m.thirdPartyUserGroupsHelpText() : undefined}
 	/>
 {/if}
 {#if shape.is_active}
@@ -96,6 +100,10 @@
 		label={m.canConnectApps()}
 		helpText={m.canConnectAppsHelpText()}
 	/>
+	<!-- third parties cannot create tokens whatever the flag says -->
+	{#if !isThirdParty}
+		<Checkbox {form} field="can_use_pat" label={m.canUsePat()} helpText={m.canUsePatHelpText()} />
+	{/if}
 {/if}
 {#if shape.expiry_date && !page.data.object?.is_superuser}
 	<TextField

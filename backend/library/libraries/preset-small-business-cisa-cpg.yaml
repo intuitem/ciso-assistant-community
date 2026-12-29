@@ -3,13 +3,16 @@ locale: en
 ref_id: preset-small-business-cisa-cpg
 name: "Small Business — CISA CPG 2.0"
 description: "Lightweight cybersecurity baseline for small organisations. Uses the CISA Cross-Sector Cybersecurity Performance Goals aligned with the NIST CSF — practical, actionable controls with built-in reference controls auto-created for you."
-version: 1
+version: 2
 provider: intuitem
 packager: intuitem
 translations:
   fr:
     name: "Petite entreprise — CISA CPG 2.0"
     description: "Socle de cybersécurité léger pour les petites entreprises. Utilise les objectifs de performance en cybersécurité (CPG) de la CISA, alignés sur le NIST CSF — des contrôles pratiques et actionnables avec des mesures de référence créées automatiquement."
+  hu:
+    name: "Kisvállalkozás – CISA CPG 2.0"
+    description: "Egyszerű kiberbiztonsági alapszint kis szervezetek számára. A CISA ágazatokon átívelő, a NIST CSF-hez igazodó kiberbiztonsági teljesítménycéljaira (Cross-Sector Cybersecurity Performance Goals) épül – gyakorlatias, közvetlenül megvalósítható kontrollok beépített referenciakontrollokkal, amelyeket a rendszer automatikusan létrehoz."
 
 dependencies:
   - urn:intuitem:risk:library:cisa-cpg-2.0
@@ -40,6 +43,8 @@ objects:
         translations:
           fr:
             name: "Analyse de risques initiale"
+          hu:
+            name: "Kezdeti kockázatértékelés"
       - type: compliance_assessment
         name: "CISA CPG 2.0 Assessment"
         framework: urn:intuitem:risk:library:cisa-cpg-2.0
@@ -48,6 +53,8 @@ objects:
         translations:
           fr:
             name: "Évaluation CISA CPG 2.0"
+          hu:
+            name: "CISA CPG 2.0 szerinti audit"
 
       # --- Assets ---
       - type: asset
@@ -59,6 +66,9 @@ objects:
           fr:
             name: "Réseau du bureau"
             description: "Connexion Internet, routeur Wi-Fi et tout équipement réseau local."
+          hu:
+            name: "Irodai hálózat"
+            description: "Internetkapcsolat, Wi-Fi-router és minden helyi hálózati berendezés."
       - type: asset
         name: "Computers and mobile devices"
         description: "Laptops, desktops, tablets, and smartphones used by staff."
@@ -68,6 +78,9 @@ objects:
           fr:
             name: "Ordinateurs et appareils mobiles"
             description: "Ordinateurs portables, fixes, tablettes et smartphones utilisés par le personnel."
+          hu:
+            name: "Számítógépek és mobileszközök"
+            description: "A munkatársak által használt laptopok, asztali számítógépek, táblagépek és okostelefonok."
       - type: asset
         name: "Email and collaboration"
         description: "Email service and shared file storage (e.g. Google Workspace, Microsoft 365)."
@@ -77,6 +90,9 @@ objects:
           fr:
             name: "Messagerie et collaboration"
             description: "Service de messagerie et stockage de fichiers partagé (ex. Google Workspace, Microsoft 365)."
+          hu:
+            name: "E-mail és együttműködés"
+            description: "E-mail-szolgáltatás és megosztott fájltárolás (pl. Google Workspace, Microsoft 365)."
       - type: asset
         name: "Business application"
         description: "Main application used to run the business (invoicing, CRM, e-commerce, etc.)."
@@ -86,6 +102,9 @@ objects:
           fr:
             name: "Application métier"
             description: "Application principale utilisée pour faire fonctionner l'activité (facturation, CRM, e-commerce, etc.)."
+          hu:
+            name: "Üzleti alkalmazás"
+            description: "A vállalkozás működtetéséhez használt fő alkalmazás (számlázás, CRM, webáruház stb.)."
       - type: asset
         name: "Customer and business data"
         description: "Customer records, financial data, contracts, and other critical business information."
@@ -95,6 +114,9 @@ objects:
           fr:
             name: "Données clients et métier"
             description: "Fichiers clients, données financières, contrats et autres informations critiques."
+          hu:
+            name: "Ügyfél- és üzleti adatok"
+            description: "Ügyfélnyilvántartások, pénzügyi adatok, szerződések és egyéb kritikus üzleti információk."
 
       # --- Risk scenarios (using CPG threats) ---
       - type: risk_scenario
@@ -107,6 +129,9 @@ objects:
           fr:
             name: "Vol d'identifiants par hameçonnage"
             description: "Un employé se fait piéger par un email d'hameçonnage et divulgue ses identifiants, donnant accès à la messagerie et aux applications."
+          hu:
+            name: "Hitelesítő adatok ellopása adathalászattal"
+            description: "Egy munkavállaló bedől egy adathalász e-mailnek, és kiadja a hitelesítő adatait, így a támadók hozzáférnek a levelezéshez és az üzleti alkalmazásokhoz."
       - type: risk_scenario
         name: "Malware on business data"
         description: "Malware encrypts or destroys files on computers and shared storage, blocking access to critical business data."
@@ -117,6 +142,9 @@ objects:
           fr:
             name: "Logiciel malveillant sur les données métier"
             description: "Un logiciel malveillant chiffre ou détruit les fichiers sur les ordinateurs et le stockage partagé, bloquant l'accès aux données critiques."
+          hu:
+            name: "Az üzleti adatokat érintő kártékony kód"
+            description: "Kártékony kód titkosítja vagy megsemmisíti a számítógépeken és a megosztott tárhelyen lévő fájlokat, és ezzel elzárja a hozzáférést a kritikus üzleti adatokhoz."
       - type: risk_scenario
         name: "Exploitation of unpatched systems"
         description: "Attackers exploit known vulnerabilities in unpatched software on computers or the business application to gain unauthorized access."
@@ -127,6 +155,9 @@ objects:
           fr:
             name: "Exploitation de systèmes non mis à jour"
             description: "Des attaquants exploitent des vulnérabilités connues dans des logiciels non corrigés sur les ordinateurs ou l'application métier pour obtenir un accès non autorisé."
+          hu:
+            name: "Nem frissített rendszerek kihasználása"
+            description: "A támadók a számítógépeken futó, nem frissített szoftverek vagy az üzleti alkalmazás ismert sérülékenységeit kihasználva jogosulatlan hozzáférést szereznek."
       - type: risk_scenario
         name: "Unauthorized access and lateral movement"
         description: "An attacker gains access to one system and moves laterally across the network, escalating privileges and compromising sensitive data."
@@ -137,6 +168,9 @@ objects:
           fr:
             name: "Accès non autorisé et mouvement latéral"
             description: "Un attaquant accède à un système et se déplace latéralement sur le réseau, élevant ses privilèges et compromettant les données sensibles."
+          hu:
+            name: "Jogosulatlan hozzáférés és oldalirányú mozgás"
+            description: "Egy támadó hozzáférést szerez egy rendszerhez, majd oldalirányban mozog a hálózaton, kiterjeszti a jogosultságait, és kompromittálja az érzékeny adatokat."
 
     journey:
       steps:
@@ -148,6 +182,9 @@ objects:
             fr:
               title: "Identifier vos actifs"
               description: "Examinez et complétez la liste des équipements, applications et données essentiels à votre activité."
+            hu:
+              title: "Az eszközök azonosítása"
+              description: "Tekintse át és egészítse ki a vállalkozása számára legfontosabb készülékek, alkalmazások és adatok listáját."
         - key: cpg_assessment
           title: "Assess your cybersecurity posture"
           description: "Go through the CISA CPG goals and assess where you stand today — each goal has concrete, actionable recommendations."
@@ -157,6 +194,9 @@ objects:
             fr:
               title: "Évaluer votre posture cybersécurité"
               description: "Parcourez les objectifs CPG de la CISA et évaluez votre situation actuelle — chaque objectif propose des recommandations concrètes et actionnables."
+            hu:
+              title: "A kiberbiztonsági helyzet felmérése"
+              description: "Haladjon végig a CISA CPG céljain, és mérje fel, hol tart most – minden célhoz konkrét, megvalósítható ajánlások tartoznak."
         - key: risk_assessment
           title: "Conduct a risk assessment"
           description: "Review the pre-created risk scenarios, adjust likelihood and impact, and add any missing risks."
@@ -166,6 +206,9 @@ objects:
             fr:
               title: "Mener une analyse de risque"
               description: "Examinez les scénarios de risque pré-créés, ajustez la vraisemblance et l'impact, et ajoutez les risques manquants."
+            hu:
+              title: "Kockázatértékelés elvégzése"
+              description: "Tekintse át az előre létrehozott kockázati forgatókönyveket, pontosítsa a valószínűséget és a hatást, és vegye fel a hiányzó kockázatokat."
         - key: controls
           title: "Implement and track security controls"
           description: "Review the auto-created controls from the CPG reference controls, assign owners, and start implementing the most critical ones first."
@@ -174,3 +217,6 @@ objects:
             fr:
               title: "Implémenter et suivre les mesures de sécurité"
               description: "Examinez les contrôles créés automatiquement à partir des mesures de référence CPG, assignez des responsables et commencez par les plus critiques."
+            hu:
+              title: "Biztonsági kontrollok bevezetése és nyomon követése"
+              description: "Tekintse át a CPG referenciakontrolljaiból automatikusan létrehozott kontrollokat, jelölje ki a felelősöket, és kezdje a legkritikusabbak bevezetésével."

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Jums priskirtas rizikos scenarijus '${scenario_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirtas šis rizikos scenarijus:
+
+  - Pavadinimas: ${scenario_name}
+  - Aprašymas: ${scenario_description}
+  - Nuorodos ID: ${scenario_ref_id}
+  - Rizikos vertinimas: ${risk_assessment_name}
+  - Valdymas: ${scenario_treatment}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šį rizikos scenarijų: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.
