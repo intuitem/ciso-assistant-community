@@ -2928,6 +2928,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων",
+	"advancedLookup": "Σύνθετη αναζήτηση",
+	"advancedLookupSelection": "Επιλογή",
+	"advancedLookupEmptySelection": "Δεν έχει επιλεγεί τίποτα ακόμη.",
 	"accepted": "Αποδεκτό",
 	"change_requested": "Ζητήθηκε αλλαγή",
 	"validated": "Επικυρωμένο"

@@ -2757,6 +2757,9 @@
 	"successfullyImportedFolder": "Folder successfully imported",
 	"importedFolderWithUnresolvedActors": "Folder imported, but these assignees could not be matched on this instance and were left out: {actors}",
 	"importedFolderWithHiddenActors": "{count} assignees were left out of the export file: the account that exported the domain could not see them.",
+	"domainExportTitle": "Export domain",
+	"domainExportIncludeAssignments": "Include assignments and commitments",
+	"domainExportIncludeAssignmentsHelp": "Adds who each object is assigned to (users by email address, teams by name, third parties), the commitment history and the audit assignments, so that an import can restore them. Use it to move a domain to another instance. Without it, the file holds the objects only. Third-party contacts (name, email address, phone number) are exported either way.",
 	"reopenedOnImport": "Reopened on import: the accountable actor was not found.",
 	"documentationScoreResult": "Documentation score: ",
 	"implementationScoreResult": "Implementation score: ",
@@ -9205,6 +9208,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"advancedLookup": "Advanced lookup",
+	"advancedLookupSelection": "Selection",
+	"advancedLookupEmptySelection": "Nothing selected yet.",
 	"trackAcrossDomains": "Track across domains",
 	"collectionDeployed": "Deployed",
 	"collectionOfDomains": [
