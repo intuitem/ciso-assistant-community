@@ -1308,9 +1308,13 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
             revision.publish()
         except DjangoValidationError as exc:
             # The editor reads `error`, not the serializer's non_field_errors, so a
-            # refusal would otherwise reach the user as a bare "Error: 400".
+            # refusal would otherwise reach the user as a bare "Error: 400". The
+            # exception's own text is logged, not returned.
+            logger.info("Publish refused for revision %s: %s", revision.pk, exc)
             return Response(
-                {"error": exc.messages[0] if exc.messages else "Publish refused."},
+                {
+                    "error": "An older revision cannot be published once a newer one is in force."
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         _queue_review_notification(request, revision)

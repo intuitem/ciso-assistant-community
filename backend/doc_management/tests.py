@@ -681,9 +681,33 @@ class TestPublishingAnOlderRevision:
         older.refresh_from_db()
         newer.refresh_from_db()
         document.refresh_from_db()
-        assert older.status == DocumentRevision.Status.VALIDATED
+        # Publishing v2 retired the older revision instead of leaving a validated
+        # one that can never be published.
+        assert older.status == DocumentRevision.Status.DEPRECATED
         assert newer.status == DocumentRevision.Status.PUBLISHED
         assert document.current_revision == newer
+
+    @pytest.mark.parametrize(
+        "older_status",
+        [
+            DocumentRevision.Status.IN_REVIEW,
+            DocumentRevision.Status.CHANGE_REQUESTED,
+            DocumentRevision.Status.DRAFT,
+        ],
+    )
+    def test_an_older_live_revision_is_retired_when_a_newer_one_publishes(
+        self, older_status
+    ):
+        document = self._document()
+        older = document.revisions.first()
+        older.status = older_status
+        older.save()
+        newer = self._validated(document, 2, "the text in force")
+
+        newer.publish()
+
+        older.refresh_from_db()
+        assert older.status == DocumentRevision.Status.DEPRECATED
 
     def test_a_newer_validated_revision_still_publishes(self):
         document = self._document()
@@ -726,12 +750,21 @@ class TestPublishRefusalReachesTheEditor:
         newer.publish()
         return older
 
-    def test_publishing_a_stale_revision_returns_the_reason(self):
+    def test_publishing_a_stale_revision_returns_a_constant_message(self):
         older = self._stale_document()
+        # Publishing the newer revision retires this one, so put it back the way
+        # documents created before that change look: validated under a newer text.
+        DocumentRevision.objects.filter(pk=older.pk).update(
+            status=DocumentRevision.Status.VALIDATED
+        )
         client = APIClient()
         client.force_authenticate(User.objects.create_superuser("publisher@tests.com"))
 
         response = client.post(f"/api/document-revisions/{older.id}/publish/")
 
         assert response.status_code == 400, response.content
-        assert "already published" in response.json()["error"]
+        assert response.json()["error"] == (
+            "An older revision cannot be published once a newer one is in force."
+        )
+        # The exception's own text stays in the log.
+        assert "v2 is already published" not in response.json()["error"]

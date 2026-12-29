@@ -317,9 +317,13 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             self.published_at = timezone.now()
             self.save()
 
-            # Deprecate previous published revisions
-            self.document.revisions.filter(status=self.Status.PUBLISHED).exclude(
-                pk=self.pk
+            # Retire every older revision that is still live. A validated one keeps a
+            # Publish button that can no longer work, and one still in review could be
+            # approved afterwards and reach the same dead end: the document's text is
+            # this revision's now.
+            self.document.revisions.filter(
+                version_number__lt=self.version_number,
+                status__in=[*self.ACTIVE_STATUSES, self.Status.PUBLISHED],
             ).update(status=self.Status.DEPRECATED)
 
             # Set as current revision
