@@ -271,6 +271,65 @@ def resolve_folder_id(
     return None
 
 
+def _import_totals(results: dict) -> tuple[dict, bool]:
+    """Row counts of a wizard report, summed over its nested sheets, and whether it stopped.
+
+    Multi-sheet imports (processing, BIA, EBIOS) nest one report per sheet, so
+    the counts are read from every report in the tree rather than the top level.
+    """
+    totals = {"created": 0, "updated": 0, "skipped": 0, "failed": 0}
+    stopped = False
+
+    def walk(node) -> None:
+        nonlocal stopped
+        if isinstance(node, dict):
+            failed = node.get("failed")
+            if isinstance(failed, int) and not isinstance(failed, bool):
+                for key in totals:
+                    value = node.get(key)
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        totals[key] += value
+                if node.get("stopped"):
+                    stopped = True
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(results)
+    return totals, stopped
+
+
+def wizard_import_problem(body) -> Optional[str]:
+    """What the wizard's report says went wrong, or ``None`` for a clean import.
+
+    A 200 only says the request was read: the report inside carries the rows
+    that did not go in, a stop on the first conflict, and an error for a
+    workbook the server could not read at all. Without this a script cannot
+    tell a clean import from a partial one.
+    """
+    if not isinstance(body, dict):
+        return None
+    results = body.get("results")
+    if not isinstance(results, dict):
+        return None
+    error = results.get("error")
+    if isinstance(error, str) and error:
+        return f"Import failed: {error}"
+    totals, stopped = _import_totals(results)
+    if not totals["failed"] and not stopped:
+        return None
+    summary = ", ".join(
+        f"{totals[key]} {key}" for key in ("created", "updated", "skipped", "failed")
+    )
+    return (
+        f"Import incomplete: {summary}"
+        + (", stopped on the first conflict" if stopped else "")
+        + ". See the report above for the rows that were rejected."
+    )
+
+
 def upload_data_wizard_file(
     *,
     model_type: str,
@@ -340,6 +399,12 @@ def upload_data_wizard_file(
     # A server error does not always come back as JSON: a proxy page or an
     # empty body would otherwise leave the import looking like it worked.
     if response.status_code >= 400:
+        sys.exit(1)
+    # A 200 does not mean every row went in: the report inside says which ones
+    # did not, so an import that dropped rows must not exit 0.
+    problem = wizard_import_problem(body)
+    if problem:
+        print(problem, file=sys.stderr)
         sys.exit(1)
 
 
