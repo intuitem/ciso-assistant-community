@@ -85,8 +85,16 @@
 		tableRefreshers,
 		tableStates,
 		tableColumnStates,
+		tableColumnWidths,
 		tableSortStates
 	} from '#lib/utils/stores.js';
+	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
+	import {
+		columnStyleWidth,
+		parseColumnWidthState,
+		tableWidth,
+		type ColumnWidthState
+	} from '#lib/utils/column-resize.js';
 	import DeleteConfirmModal from '#lib/components/Modals/DeleteConfirmModal.svelte';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
@@ -336,19 +344,49 @@
 
 	function setVisibleColumns(visible: string[]) {
 		if (!stateKey) return;
-		if (sameAsDefault(visible)) {
-			resetColumns();
-			return;
-		}
-		$tableColumnStates = { ...$tableColumnStates, [stateKey]: visible };
+		const next = { ...$tableColumnStates };
+		if (sameAsDefault(visible)) delete next[stateKey];
+		else next[stateKey] = visible;
+		$tableColumnStates = next;
 	}
 
 	function resetColumns() {
-		if (!stateKey) return;
-		const next = { ...$tableColumnStates };
-		delete next[stateKey];
-		$tableColumnStates = next;
+		setVisibleColumns(defaultColumns);
+		// Their widths go with them.
+		onColumnWidths(undefined, true);
 	}
+
+	const SELECT_COLUMN = '__select';
+	const ACTIONS_COLUMN = '__actions';
+	const widthKey = $derived(stateKey);
+
+	// Column widths set by hand, as on list pages. `dragWidths` follows a drag
+	// in progress; the widths are saved once it ends.
+	let dragWidths: ColumnWidthState | undefined | null = $state(null);
+	const columnWidths = $derived(
+		// Cards have no columns: the widths are for the table layout only.
+		$isBelowLg
+			? undefined
+			: dragWidths !== null
+				? dragWidths
+				: parseColumnWidthState($tableColumnWidths[widthKey])
+	);
+	function onColumnWidths(next: ColumnWidthState | undefined, done: boolean) {
+		if (!done) {
+			dragWidths = next;
+			return;
+		}
+		const saved = { ...$tableColumnWidths };
+		if (next) saved[widthKey] = next;
+		else delete saved[widthKey];
+		$tableColumnWidths = saved;
+		dragWidths = null;
+	}
+	const widthColumns = $derived([
+		...(hasBatchActions ? [SELECT_COLUMN] : []),
+		...renderColumnKeys,
+		...(displayActions ? [ACTIONS_COLUMN] : [])
+	]);
 
 	/**
 	 * Open the object a row points at, rather than the row itself. Returns true when it
@@ -1377,10 +1415,22 @@
 	<!-- Own box for the sticky footer: it can rise over rows, never over the header and add button. -->
 	<div>
 		<div class="overflow-x-auto">
+			<!-- Once its columns are resized by hand, each has its width and the table their sum. -->
 			<table
-				class="table caption-bottom {classesTable} compact:block"
+				class="table caption-bottom {classesTable} compact:block {columnWidths
+					? 'table-fixed [&_td]:overflow-hidden [&_td]:break-words'
+					: ''}"
 				class:table-interactive={interactive}
+				style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+				style:min-width={columnWidths ? '100%' : undefined}
 			>
+				{#if columnWidths}
+					<colgroup>
+						{#each widthColumns as key (key)}
+							<col style:width={columnStyleWidth(columnWidths, widthColumns, key)} />
+						{/each}
+					</colgroup>
+				{/if}
 				<thead class="table-head {regionHead} compact:block">
 					<tr
 						class="compact:flex compact:flex-nowrap compact:items-center compact:overflow-x-auto mobile-scroll-fade"
@@ -1388,6 +1438,7 @@
 						{#if hasBatchActions}
 							<th
 								class="{regionHeadCell} group/check w-10 text-center cursor-pointer compact:shrink-0 compact:min-h-11 compact:min-w-11"
+								data-column={SELECT_COLUMN}
 								title={m.selectAll()}
 								onclick={(e) => {
 									e.stopPropagation();
@@ -1412,11 +1463,26 @@
 								{handler}
 								orderBy={isUnsortableColumn(key) ? undefined : key}
 								class="{regionHeadCell} compact:shrink-0 compact:whitespace-nowrap compact:[&>button]:min-h-11 compact:[&>button]:px-2"
-								>{safeTranslate(tableSource.head[key])}</Th
+								column={key}
 							>
+								{safeTranslate(tableSource.head[key])}
+								{#snippet resizer()}
+									{#if !$isBelowLg}
+										<ColumnResizer
+											column={key}
+											label={safeTranslate(tableSource.head[key])}
+											state={columnWidths}
+											onChange={onColumnWidths}
+										/>
+									{/if}
+								{/snippet}
+							</Th>
 						{/each}
 						{#if displayActions}
-							<th class="{regionHeadCell} select-none text-end compact:hidden"></th>
+							<th
+								class="{regionHeadCell} select-none text-end compact:hidden"
+								data-column={ACTIONS_COLUMN}
+							></th>
 						{/if}
 					</tr>
 					{#if thFilter}

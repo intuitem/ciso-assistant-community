@@ -508,7 +508,7 @@ def flow(w):
         folder=w.d,
     )
     flow = ValidationFlow.objects.create(folder=w.d, requester=w.asta, approver=w.oskar)
-    flow.compliance_assessments.set([w.ca])
+    flow.set_items("compliance_assessments", [w.ca])
     return flow
 
 
@@ -518,7 +518,7 @@ def test_bystander_cannot_touch_a_flow(w, flow):
         assert w.ac.patch(url, data, format="json").status_code == 403
     flow.refresh_from_db()
     assert flow.approver == w.oskar
-    assert flow.compliance_assessments.count() == 1
+    assert flow.get_items("compliance_assessments").count() == 1
 
 
 def test_open_flow_handover(w, flow):
@@ -577,7 +577,7 @@ def test_validation_flow_self_approval_follows_the_setting(w, flow):
         w.sc.post("/api/validation-flows/", payload, format="json").status_code == 400
     )
     assert w.sc.patch(url, to_self, format="json").status_code == 400
-    ValidationFlow.objects.filter(pk=flow.pk).update(approver=w.asta)
+    flow.set_stages([{"approvers": [{"user": w.asta}]}])
     assert w.sc.patch(url, accept, format="json").status_code == 403
 
     allow_self_validation()

@@ -2378,6 +2378,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Include subdomeniile",
+	"advancedLookup": "Căutare avansată",
+	"advancedLookupSelection": "Selecție",
+	"advancedLookupEmptySelection": "Nimic selectat încă.",
 	"accepted": "Acceptat",
 	"approved": "Aprobat",
 	"change_requested": "Modificare solicitată",

@@ -274,6 +274,19 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 // departed owner is how their leftover items get found and reassigned.
 const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
 
+export const ACTOR_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'user', value: 'user' },
+			{ label: 'team', value: 'team' },
+			{ label: 'entity', value: 'entity' }
+		],
+		multiple: true
+	}
+};
+
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -335,6 +348,7 @@ export const DOCUMENT_SOURCE_FILTER: ListViewFilterConfig = {
 export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		optionsEndpoint: 'filtering-labels',
 		label: 'filtering_labels',
 		optionsLabelField: 'label',
@@ -878,6 +892,7 @@ export const STATE_FILTER: ListViewFilterConfig = {
 export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'approver',
 		optionsEndpoint: 'users?is_approver=true',
 		optionsLabelField: 'email',
@@ -888,6 +903,7 @@ export const APPROVER_FILTER: ListViewFilterConfig = {
 export const REQUESTER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'requester',
 		optionsEndpoint: 'users',
 		optionsLabelField: 'email',
@@ -986,6 +1002,7 @@ export const THREAT_FILTER: ListViewFilterConfig = {
 export const LIBRARY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'library',
 		optionsEndpoint: 'loaded-libraries',
 		multiple: true
@@ -2182,7 +2199,7 @@ export const listViewFields = {
 			'createdAt',
 			'requester',
 			'validationDeadline',
-			'approver',
+			'approvers',
 			'linkedModels',
 			'labels',
 			'domain'
@@ -2193,7 +2210,7 @@ export const listViewFields = {
 			'created_at',
 			'requester',
 			'validation_deadline',
-			'approver',
+			'current_approvers',
 			'linked_models',
 			'filtering_labels',
 			'folder'
@@ -4290,7 +4307,10 @@ export const listViewFields = {
 	},
 	actors: {
 		head: ['name', 'type'],
-		body: ['specific', 'type']
+		body: ['specific', 'type'],
+		filters: {
+			type: ACTOR_TYPE_FILTER
+		}
 	},
 	extra: {
 		filters: {

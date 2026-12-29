@@ -5,7 +5,7 @@ from rest_framework import serializers
 from core.asset_tiers import replan
 from core.models import PresetJourney, PresetJourneyStep, Terminology
 from core.serializers import BaseModelSerializer
-from core.serializer_fields import FieldsRelatedField, PathField
+from core.serializer_fields import FieldsRelatedField, PathField, ValidationFlowsField
 from custom_fields.serializers import CustomFieldsSerializerMixin
 from doc_management.access import readable_ids
 from doc_management.models import DocumentContainer
@@ -130,16 +130,7 @@ class AccreditationReadSerializer(BaseModelSerializer):
     status_hexcolor = serializers.CharField(source="status.hexcolor", default="")
     category_hexcolor = serializers.CharField(source="category.hexcolor", default="")
     checklist_progress = serializers.SerializerMethodField()
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     def get_status(self, obj):
         return obj.status.get_name_translated
