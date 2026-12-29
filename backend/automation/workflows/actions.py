@@ -1282,6 +1282,12 @@ class CreateObjectAction(BaseAction):
         for key in entry.get("required_fields") or []:
             if not kwargs.get(key):
                 raise ActionError(f"create_object: '{key}' is required")
+        if "email" in kwargs:
+            # Saving does not run the field's own format check.
+            try:
+                validate_email(kwargs["email"])
+            except ValidationError:
+                raise FatalActionError("create_object: 'email' is not a valid address")
 
         for fk_name, (fk_model, _endpoint) in (entry.get("fk_fields") or {}).items():
             raw = fields.get(fk_name)

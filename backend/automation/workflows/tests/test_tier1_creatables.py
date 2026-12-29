@@ -689,3 +689,22 @@ class TestThirdPartyObjects:
         )
         assert instance.status == WorkflowInstance.Status.FAILED
         assert not CREATABLE_MODELS[model]["model"].objects.exists()
+
+    @pytest.mark.parametrize("upsert", [False, True])
+    @pytest.mark.parametrize("email", ["not-an-email", "a@x.example, b@x.example"])
+    def test_an_invalid_email_fails_the_run(self, email, upsert):
+        domain = make_domain("Bad email")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "upsert": upsert,
+                    "fields": {"entity": str(entity.id), "email": email},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Representative.objects.exists()
