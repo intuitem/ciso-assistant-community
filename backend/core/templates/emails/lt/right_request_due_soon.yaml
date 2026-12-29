@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Duomenų subjektų prašymų, kurių terminas po ${days_remaining} d.: ${request_count}"
+body: |
+  Sveiki,
+
+  Šių duomenų subjektų prašymų terminas baigiasi po ${days_remaining} d.:
+
+  ${request_list}
+
+  BDAR 12 straipsnio 3 dalis reikalauja atsakyti per vieną mėnesį nuo prašymo gavimo. [Atidaryti CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

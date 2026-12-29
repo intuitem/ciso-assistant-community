@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Zadanie odovzdané pre '${assessment_name}'"
+body: |
+  Dobrý deň,
+
+  V nasledujúcom audite bolo odovzdané zadanie na posúdenie:
+
+  - Audit: ${assessment_name}
+  - Odovzdal(a): ${actor_names}
+  - Posúdené požiadavky: ${requirement_count}
+
+  Prihláste sa do portálu CISO Assistant a skontrolujte odovzdanie: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

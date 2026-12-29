@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Oppdrag levert for «${assessment_name}»"
+body: |
+  Hei,
+
+  Et oppdrag er levert til gjennomgang for følgende revisjon:
+
+  - Revisjon: ${assessment_name}
+  - Levert av: ${actor_names}
+  - Vurderte krav: ${requirement_count}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå leveransen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

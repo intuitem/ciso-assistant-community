@@ -1,0 +1,11 @@
+subject: "CISO Assistant: solicitări de acces în așteptare pe '${portal_name}'"
+body: |
+  Bună ziua,
+
+  Un vizitator al centrului de încredere '${portal_name}' a solicitat un document care necesită aprobarea dvs.
+
+  Conectați-vă la CISO Assistant pentru a aproba sau respinge solicitarea: [Deschideți solicitările de acces](${ciso_assistant_url}/portal-editor/requests)
+
+  Primiți cel mult un e-mail pe zi pentru acest centru de încredere.
+
+  Vă mulțumim.

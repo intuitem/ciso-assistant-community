@@ -1,0 +1,17 @@
+subject: "CISO Assistant：您已被分配到“${control_name}”"
+body: |
+  您好，
+
+  您已被分配到以下控制措施：
+
+  - 名称：${control_name}
+  - 描述：${control_description}
+  - 参考编号：${control_ref_id}
+  - 状态：${control_status}
+  - 优先级：${control_priority}
+  - 预计完成时间：${control_eta}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看并管理此控制措施：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

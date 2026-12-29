@@ -1,0 +1,11 @@
+subject: "CISO Assistant: zahtjevi za pristup čekaju na '${portal_name}'"
+body: |
+  Pozdrav,
+
+  Posjetitelj centra povjerenja '${portal_name}' zatražio je dokument koji zahtijeva vaše odobrenje.
+
+  Prijavite se u CISO Assistant kako biste odobrili ili odbili zahtjev: [Otvori zahtjeve za pristup](${ciso_assistant_url}/portal-editor/requests)
+
+  Za ovaj centar povjerenja primate najviše jednu poruku dnevno.
+
+  Hvala.

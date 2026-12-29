@@ -69,7 +69,7 @@
 	"iamGroups": "IAM گروپس",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM گروپس صارفین کو کردار تفویض کرنے کیلئے استعمال ہوتے ہیں",
 	"globalFolderMustKeepIamGroupsEnabled": "گلوبل فولڈر کو IAM گروپس کو فعال رکھنا ہوگا۔",
-	"cannotDisableIamGroupsAssignedUsers": "IAM گروپس کو اس وقت تک غیر فعال نہیں کیا جا سکتا جب تک وہ صارفین کو تفویض ہوں۔",
+	"cannotDisableIamGroupsAssignedUsers": "IAM گروپس کو اس وقت تک غیر فعال نہیں کیا جا سکتا جب تک ان میں سے کوئی ایک زیر استعمال ہو۔",
 	"addPerimeter": "پیریمیٹر شامل کریں",
 	"addUser": "صارف شامل کریں",
 	"addPolicy": "پالیسی شامل کریں",
@@ -2352,5 +2352,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں"
+	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں",
+	"advancedLookup": "اعلیٰ تلاش",
+	"advancedLookupSelection": "انتخاب",
+	"advancedLookupEmptySelection": "ابھی تک کچھ منتخب نہیں کیا گیا۔"
 }

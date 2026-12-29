@@ -39,7 +39,8 @@ def build_heatmap(
         title: Custom title for the heatmap
     """
     print(f"Reading mapping data from: {csv_path}")
-    df = pd.read_csv(csv_path)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(csv_path, dtype={"source_ref_id": str, "target_ref_id": str})
 
     # Get unique source and target items (maintaining order)
     source_items = df["source_ref_id"].unique()
@@ -163,7 +164,8 @@ def build_filtered_heatmap(
     print(f"Building filtered heatmap (threshold >= {threshold})...")
 
     # Read and filter data
-    df = pd.read_csv(csv_path)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(csv_path, dtype={"source_ref_id": str, "target_ref_id": str})
     df_filtered = df[df["score"] >= threshold]
 
     print(f"Total mappings: {len(df)}")

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Подано завдання щодо «${assessment_name}»"
+body: |
+  Вітаємо,
+
+  Завдання щодо наведеного нижче аудиту подано на розгляд:
+
+  - Аудит: ${assessment_name}
+  - Подано: ${actor_names}
+  - Оцінено вимог: ${requirement_count}
+
+  Будь ласка, увійдіть до порталу CISO Assistant, щоб розглянути подані матеріали: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

@@ -116,6 +116,10 @@ class EntityTierTarget(Target):
     permission = "change_entity"
     label = "tier"
 
+    def tiers(self):
+        """The scale: a queryset of rows with key, rank, name, hexcolor, is_visible."""
+        return Tier.objects.all()
+
     def validate_config(self, config, quick_form) -> list[str]:
         """The config's own shape against the form's rules. Which tiers exist
         is the instance's business: see `health`."""
@@ -156,9 +160,10 @@ class EntityTierTarget(Target):
         problems = self.validate_config(config, quick_form)
         if cache is None:
             cache = {}
-        if "tiers_by_key" not in cache:
-            cache["tiers_by_key"] = {t.key: t for t in Tier.objects.all()}
-        tiers = cache["tiers_by_key"]
+        scale = f"tiers_by_key:{self.subject_model}"
+        if scale not in cache:
+            cache[scale] = {t.key: t for t in self.tiers()}
+        tiers = cache[scale]
         used = _used_keys(config)
         if any(key not in tiers for key in used):
             problems.append("unknownTier")
@@ -206,7 +211,7 @@ class EntityTierTarget(Target):
             note = str(override.get("note") or "").strip()
             if not note:
                 return Proposal.refuse("noteRequired")
-            tier = Tier.objects.filter(id=override.get("tier"), is_visible=True).first()
+            tier = self.tiers().filter(id=override.get("tier"), is_visible=True).first()
             if tier is None:
                 return Proposal.refuse("unknownTier")
             return self._proposal(tier, overridden=True, note=note)
@@ -216,7 +221,7 @@ class EntityTierTarget(Target):
         quick_form = getattr(response, "quick_form", None)
         if quick_form is not None and self.validate_config(config, quick_form):
             return Proposal.refuse("tierSetupInvalid")
-        tiers = {t.key: t for t in Tier.objects.all()}
+        tiers = {t.key: t for t in self.tiers()}
         # A key this scale lacks would let a lower band or mapping win: the
         # tier written would not be the one the form asked for.
         if any(key not in tiers for key in _used_keys(config)):
@@ -274,7 +279,7 @@ class EntityTierTarget(Target):
     def apply(self, subject, proposal, *, response, user) -> None:
         self.set_tier(
             subject,
-            Tier.objects.get(id=proposal.value["tier"]),
+            self.tiers().get(id=proposal.value["tier"]),
             source=TierSource.OVERRIDE
             if proposal.overridden
             else TierSource.ASSESSMENT,

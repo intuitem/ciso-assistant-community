@@ -63,7 +63,7 @@
 	"iamGroups": "Skupiny IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Skupiny IAM slouží k přiřazení rolí uživatelům",
 	"globalFolderMustKeepIamGroupsEnabled": "Globální složka musí mít skupiny IAM povolené.",
-	"cannotDisableIamGroupsAssignedUsers": "Skupiny IAM nelze deaktivovat, pokud jsou přiřazeny uživatelům.",
+	"cannotDisableIamGroupsAssignedUsers": "Skupiny IAM nelze deaktivovat, dokud se některá z nich používá.",
 	"addPerimeter": "Nový rozsah",
 	"addUser": "Přidat uživatele",
 	"addPolicy": "Přidat politiku",
@@ -6006,7 +6006,7 @@
 	"unknownReferenceModel": "Tato otázka ukazuje na typ objektu, který platforma nedokáže přeložit.",
 	"referenceMustBeListOfIds": "Odkazy na objekty musí být seznam identifikátorů (ID).",
 	"onlyOneObjectAllowed": "Tato otázka umožňuje výběr pouze jediného objektu.",
-	"unreachableObjectReference": "Tento objekt není v oblasti této žádosti dostupný.",
+	"unreachableObjectReference": "Tento objekt neexistuje nebo k němu nemáte přístup.",
 	"quickFormAwaitingRequester": "Čeká se na opětovné předložení žadatelem",
 	"onlyRequesterCanSubmit": "Tuto žádost může podat pouze žadatel.",
 	"openFile": "Otevřít na nové kartě",
@@ -6835,5 +6835,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Zahrnout subdomény"
+	"domainDetailIncludeSubdomains": "Zahrnout subdomény",
+	"advancedLookup": "Pokročilé vyhledávání",
+	"advancedLookupSelection": "Výběr",
+	"advancedLookupEmptySelection": "Zatím není nic vybráno."
 }

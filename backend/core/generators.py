@@ -1991,9 +1991,20 @@ _STATE_LABELS = {
     },
 }
 
+_REOPENED_ON_IMPORT = {
+    "en": "Reopened on import: the accountable actor was not found.",
+    "fr": "Rouvert à l'import : le responsable n'a pas été trouvé.",
+}
+
 
 def _date_str(value):
     return value.isoformat() if value else "-"
+
+
+def _note_text(notes, lang):
+    if notes == Commitment.REOPENED_ON_IMPORT:
+        return _REOPENED_ON_IMPORT.get(lang, _REOPENED_ON_IMPORT["en"])
+    return notes or ""
 
 
 def _commitment_row(obj, lang, kind):
@@ -2006,7 +2017,7 @@ def _commitment_row(obj, lang, kind):
         "committed_eta": _date_str(obj.committed_eta),
         "current_date": _date_str(obj.commitment_date),
         "has_slipped": obj.commitment_has_slipped,
-        "notes": obj.commitment_notes or "",
+        "notes": _note_text(obj.commitment_notes, lang),
     }
 
 

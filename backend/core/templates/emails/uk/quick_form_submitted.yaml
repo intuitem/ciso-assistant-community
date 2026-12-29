@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Швидку форму «${response_name}» подано"
+body: |
+  Вітаємо,
+
+  Відповідь на швидку форму, яку ви рецензуєте, подано:
+
+  - Відповідь: ${response_name}
+  - Форма: ${quick_form_name}
+
+  Будь ласка, увійдіть до CISO Assistant, щоб розглянути її: [Відкрити відповідь](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Дякуємо.

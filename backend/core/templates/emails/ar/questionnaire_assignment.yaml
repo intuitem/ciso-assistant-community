@@ -1,0 +1,17 @@
+subject: "CISO Assistant: تم إسناد استبيان إليك"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **منصّتك المتكاملة لإدارة GRC**
+
+  مرحبًا،
+
+  تم إسناد استبيان إليك. انقر أدناه للمتابعة:
+
+  [الانتقال إلى الاستبيان](${questionnaire_url})
+
+  إذا واجهت مشكلة مع الرابط، فانسخ العنوان التالي والصقه في متصفحك:
+  ${questionnaire_url}
+
+  مع خالص التقدير،
+  فريق CISO Assistant

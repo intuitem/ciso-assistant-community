@@ -44,7 +44,7 @@
 	"iamGroups": "IAM-grupper",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-grupper brukes til å tildele roller til brukere",
 	"globalFolderMustKeepIamGroupsEnabled": "Det globale domenet må beholde IAM-grupper aktivert.",
-	"cannotDisableIamGroupsAssignedUsers": "Kan ikke deaktivere IAM-grupper mens de er tildelt brukere.",
+	"cannotDisableIamGroupsAssignedUsers": "Kan ikke deaktivere IAM-grupper mens en av dem er i bruk.",
 	"defaultRoleMustContainOnlyViewPermissions": "En standardrolle kan bare inneholde visningstillatelser.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Denne rollen brukes som standardrolle og kan bare inneholde visningstillatelser.",
 	"addPerimeter": "Legg til avgrensning",
@@ -3347,7 +3347,7 @@
 	"unknownReferenceModel": "Dette spørsmålet viser til en objekttype som plattformen ikke kan finne.",
 	"referenceMustBeListOfIds": "Objektreferanser må være en liste med identifikatorer.",
 	"onlyOneObjectAllowed": "Dette spørsmålet godtar ett enkelt objekt.",
-	"unreachableObjectReference": "Dette objektet er ikke tilgjengelig fra domenet til denne forespørselen.",
+	"unreachableObjectReference": "Dette objektet finnes ikke, eller du har ikke tilgang til det.",
 	"quickFormAwaitingRequester": "Venter på at innsenderen sender inn på nytt",
 	"onlyRequesterCanSubmit": "Bare den som opprettet forespørselen, kan sende den inn.",
 	"openFile": "Åpne i ny fane",
@@ -5435,7 +5435,6 @@
 	"socialAppRequired": "En føderert tjenestekonto krever en identitetsleverandør.",
 	"federatedSubjectRequired": "En føderert tjenestekonto krever en subject-verdi.",
 	"question": "Spørsmål",
-	"question": "Spørsmål",
 	"briefingActiveControls": "Aktive tiltak",
 	"briefingNeedsAttention": "Krever oppmerksomhet",
 	"briefingAllClear": "Ingenting krever oppmerksomheten din akkurat nå.",
@@ -5509,5 +5508,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} av {total} domener samsvarer",
-	"domainDetailIncludeSubdomains": "Inkluder underdomener"
+	"domainDetailIncludeSubdomains": "Inkluder underdomener",
+	"advancedLookup": "Avansert oppslag",
+	"advancedLookupSelection": "Valg",
+	"advancedLookupEmptySelection": "Ingenting valgt ennå."
 }

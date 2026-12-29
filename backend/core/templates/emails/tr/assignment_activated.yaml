@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}' üzerindeki göreviniz başladı"
+body: |
+  Merhaba,
+
+  Aşağıdaki denetimdeki göreviniz başlamıştır ve katkınızı beklemektedir:
+
+  - Denetim: ${assessment_name}
+  - Çerçeve: ${framework_name}
+  - Son Tarih: ${due_date}
+
+  Değerlendirmenize başlamak için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url}/auditee-dashboard)
+
+  Teşekkür ederiz.
