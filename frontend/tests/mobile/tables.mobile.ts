@@ -12,7 +12,7 @@ test('rows are cards with their own menu button below md only', async ({ page })
 	await openList(page);
 	const row = page.locator('tbody tr').first();
 	const small = width < 768;
-	await expect(row).toHaveCSS('display', small ? 'block' : 'table-row');
+	await expect(row).toHaveCSS('display', small ? 'flex' : 'table-row');
 	await expect(row.getByTestId('card-fields-toggle')).toBeVisible({ visible: small });
 	await expect(row.getByTestId('tablerow-menu-button')).toBeVisible({ visible: small });
 });

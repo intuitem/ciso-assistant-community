@@ -1926,7 +1926,7 @@
 												{#if hasContextMenu && row.meta[identifierField]}
 													<button
 														type="button"
-														class="unstyled lg:hidden print:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-xl text-surface-700-300 hover:text-primary-500"
+														class="unstyled md:hidden print:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-xl text-surface-700-300 hover:text-primary-500"
 														aria-label={m.actions()}
 														aria-haspopup="menu"
 														data-testid="tablerow-menu-button"
@@ -1995,9 +1995,12 @@
 								<ContextMenu.Item
 									class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
 									onclick={() => {
-										goto(`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}/`, {
-											breadcrumbAction: 'push'
-										});
+										goto(
+											`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}${detailQueryParameter}`,
+											{
+												breadcrumbAction: 'push'
+											}
+										);
 									}}
 								>
 									{m.view()}

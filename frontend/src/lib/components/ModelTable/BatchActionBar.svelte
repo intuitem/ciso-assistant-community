@@ -281,7 +281,7 @@
 							{#each action.children as child}
 								<button
 									type="button"
-									class="flex items-center gap-2 w-full px-4 py-2 text-sm text-surface-700-300 hover:bg-surface-100-900"
+									class="flex items-center gap-2 w-full px-4 py-2 compact:min-h-11 text-sm text-surface-700-300 hover:bg-surface-100-900"
 									onclick={() => triggerAction(child)}
 								>
 									<i class={child.icon}></i>
