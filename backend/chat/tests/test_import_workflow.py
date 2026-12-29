@@ -242,7 +242,7 @@ def test_digest_xlsx():
         "status",
         "impact",
         "ref_id",
-        "custom col",
+        "custom_col",
     ]
     assert digest.row_count == 2
     assert digest.sample_rows[0]["name"] == "MFA"
@@ -284,7 +284,7 @@ def test_extract_records_keeps_source_headers_and_drops_unknown():
     assert records[0]["name"] == "MFA"
     # Source header is preserved — the consumer resolves the alias itself.
     assert records[0]["impact"] == 3
-    assert "custom col" not in records[0]
+    assert "custom_col" not in records[0]
 
 
 def test_extract_records_keeps_every_cost_column():
@@ -305,6 +305,47 @@ def test_extract_records_keeps_every_cost_column():
     assert record["cost_currency"] == "EUR"
     assert record["cost_build_fixed"] == 1000
     assert record["cost_run_fixed"] == 200
+
+
+def test_extract_records_reads_percent_progress_cells():
+    workbook = Workbook()
+    sheet = workbook.active
+    for row in (["Name", "Progress", "Impact"], [], ["MFA", 1, 1], ["Backups", 1, 1]):
+        sheet.append(row)
+    sheet["B3"].number_format = "0%"
+    sheet["C3"].number_format = "0%"
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    doc = _StubDocument(buffer.getvalue(), XLSX_CT, "progress.xlsx")
+    mapped, _ = map_columns(["name", "progress", "impact"], "applied_control")
+
+    records = extract_records(doc, mapped)
+    assert [r["progress"] for r in records] == [100, 1]
+    assert records[0]["impact"] == 1  # only progress is a percentage
+
+
+def test_extract_records_stops_reading_percents_at_the_record_limit(monkeypatch):
+    import data_wizard.views as dw
+
+    workbook = Workbook()
+    sheet = workbook.active
+    for row in (["Name", "Progress"], [], ["A", 0.1], [], ["B", 0.2], ["C", 0.3]):
+        sheet.append(row)
+    for cell in sheet["B"]:
+        cell.number_format = "0%"
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    doc = _StubDocument(buffer.getvalue(), XLSX_CT, "progress.xlsx")
+    mapped, _ = map_columns(["name", "progress"], "applied_control")
+
+    found = []
+    read = dw.percent_cells
+    monkeypatch.setattr(
+        dw, "percent_cells", lambda *a, **kw: found.append(read(*a, **kw)) or found[-1]
+    )
+    monkeypatch.setattr("chat.tabular.MAX_COUNTED_ROWS", 2)
+    assert [r["progress"] for r in extract_records(doc, mapped)] == [10, 20]
+    assert found == [{2: 10, 4: 20}]  # blank rows count, the third record does not
 
 
 def test_detect_target_prefers_applied_control():
@@ -429,6 +470,29 @@ class TestImporter:
         assert report["updated"] == 0
         assert report["failed"] == 0
         assert AppliedControl.objects.count() == 0
+
+    def test_headers_written_with_spaces_are_imported(self, admin_request, domain):
+        from chat.importer import run_import
+        from core.models import AppliedControl
+
+        rows = [["Name", "Ref ID", "Start Date"], ["MFA", "CTL-1", "2026-03-01"]]
+        doc = _StubDocument(_xlsx_bytes(rows), XLSX_CT, "controls.xlsx")
+        mapped, unmapped = map_columns(
+            digest_document(doc).normalized_headers, "applied_control"
+        )
+        assert not unmapped
+
+        run_import(
+            admin_request,
+            doc,
+            mapped,
+            "applied_control",
+            folder_id=str(domain.id),
+            dry_run=False,
+        )
+        control = AppliedControl.objects.get(folder=domain)
+        assert control.ref_id == "CTL-1"
+        assert str(control.start_date) == "2026-03-01"
 
     def test_apply_then_reapply_updates(self, admin_request, domain, controls_document):
         from chat.importer import run_import
@@ -740,7 +804,7 @@ class TestWorkflowWithDocument:
             if e.type == "token" and isinstance(e.content, str)
         )
         assert "controls.xlsx" in narration
-        assert "custom col" in narration  # exceptions-first: ignored column named
+        assert "custom_col" in narration  # exceptions-first: ignored column named
 
         actions = [e for e in events if e.type == "pending_action"]
         assert len(actions) == 1

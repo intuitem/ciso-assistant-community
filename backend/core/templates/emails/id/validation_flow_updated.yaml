@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Validasi '${validation_ref_id}': status baru ${new_status}"
+body: |
+  Halo,
+
+  Permintaan validasi '${validation_ref_id}' telah diperbarui:
+
+  - Status baru: ${new_status}
+  - Diperbarui oleh: ${actor_name}
+  - Domain: ${folder_name}
+  - Catatan: ${event_notes}
+
+  Lihat permintaan validasi: [Lihat alur validasi](${validation_url})
+
+  Terima kasih.

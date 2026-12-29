@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Permintaan validasi baru memerlukan persetujuan Anda"
+body: |
+  Halo,
+
+  Permintaan validasi baru telah ditugaskan kepada Anda untuk disetujui:
+
+  - Referensi: ${validation_ref_id}
+  - Pemohon: ${requester_name}
+  - Tenggat validasi: ${validation_deadline}
+  - Domain: ${folder_name}
+
+  Silakan tinjau dan ambil tindakan atas permintaan validasi ini: [Lihat alur validasi](${validation_url})
+
+  Terima kasih.

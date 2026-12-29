@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Um questionário foi designado a você"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Sua plataforma de gestão de GRC tudo-em-um**
+
+  Olá,
+
+  Você foi designado para um questionário. Clique abaixo para continuar:
+
+  [Ir para o Questionário](${questionnaire_url})
+
+  Se você tiver problemas com o link, copie e cole a seguinte URL no seu navegador:
+  ${questionnaire_url}
+
+  Atenciosamente,
+  Equipe CISO Assistant

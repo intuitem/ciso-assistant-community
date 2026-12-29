@@ -1,0 +1,13 @@
+subject: "CISO Assistant: تم إرسال مهمة بخصوص '${assessment_name}'"
+body: |
+  مرحبًا،
+
+  تم إرسال مهمة للمراجعة على التدقيق التالي:
+
+  - التدقيق: ${assessment_name}
+  - أرسلها: ${actor_names}
+  - المتطلبات التي تم تقييمها: ${requirement_count}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة ما تم إرساله: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

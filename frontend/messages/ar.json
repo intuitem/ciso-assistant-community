@@ -67,7 +67,7 @@
 	"iamGroups": "مجموعات IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "تُستخدم مجموعات IAM لإسناد الأدوار إلى المستخدمين",
 	"globalFolderMustKeepIamGroupsEnabled": "يجب أن يحتفظ المجلد العالمي بمجموعات IAM مفعلة.",
-	"cannotDisableIamGroupsAssignedUsers": "لا يمكن تعطيل مجموعات IAM طالما أنها مُسندة إلى مستخدمين.",
+	"cannotDisableIamGroupsAssignedUsers": "لا يمكن تعطيل مجموعات IAM طالما أن إحداها قيد الاستخدام.",
 	"addPerimeter": "أضف محيطًا",
 	"addUser": "أضف مستخدمًا",
 	"addPolicy": "أضف سياسة",
@@ -6712,5 +6712,8 @@
 		}
 	],
 	"domainTreeMatchCount": "يطابق {count} من أصل {total} من النطاقات",
-	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية"
+	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية",
+	"advancedLookup": "بحث متقدم",
+	"advancedLookupSelection": "التحديد",
+	"advancedLookupEmptySelection": "لم يتم تحديد أي عنصر بعد."
 }

@@ -16,7 +16,6 @@ export const FIELD_KEYS = new Set([
 	'applied_by',
 	'applied_controls',
 	'applied_version',
-	'approver',
 	'as_of',
 	'assessable',
 	'asset',
@@ -64,6 +63,7 @@ export const FIELD_KEYS = new Set([
 	'country',
 	'create_iam_groups',
 	'created_at',
+	'current_approvers',
 	'csf_function',
 	'current_ale_display',
 	'current_criticality',
@@ -288,7 +288,10 @@ export const FIELD_KEYS = new Set([
 	'version',
 	'version_number',
 	'widget_count',
-	'within_tolerance'
+	'within_tolerance',
+	'idp_group_count',
+	'team_count',
+	'user_count'
 ]);
 
 // Every listViewFields[*].filters key, matched by [filter=filters]

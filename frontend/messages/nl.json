@@ -57,7 +57,7 @@
 	"iamGroups": "IAM-groepen",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-groepen worden gebruikt om rollen aan gebruikers toe te wijzen",
 	"globalFolderMustKeepIamGroupsEnabled": "De globale map moet IAM-groepen ingeschakeld houden.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM-groepen kunnen niet worden uitgeschakeld zolang ze aan gebruikers zijn toegewezen.",
+	"cannotDisableIamGroupsAssignedUsers": "IAM-groepen kunnen niet worden uitgeschakeld zolang een ervan in gebruik is.",
 	"addPerimeter": "Perimeter toevoegen",
 	"addUser": "Gebruiker toevoegen",
 	"addPolicy": "Beleid toevoegen",
@@ -6323,5 +6323,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
+	"domainDetailIncludeSubdomains": "Subdomeinen opnemen",
+	"advancedLookup": "Geavanceerd zoeken",
+	"advancedLookupSelection": "Selectie",
+	"advancedLookupEmptySelection": "Nog niets geselecteerd."
 }

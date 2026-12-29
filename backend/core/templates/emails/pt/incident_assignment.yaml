@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Você foi designado para '${incident_name}'"
+body: |
+  Olá,
+
+  Você foi designado para o seguinte Incidente:
+
+  - Nome: ${incident_name}
+  - ID de referência: ${incident_ref_id}
+  - Gravidade: ${incident_severity}
+  - Status: ${incident_status}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar este incidente: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

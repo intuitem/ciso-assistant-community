@@ -277,6 +277,17 @@ class TestOpeningTheNextDraft:
             document.revisions.filter(status=DocumentRevision.Status.DRAFT).count() == 1
         )
 
+    @pytest.mark.parametrize("live", ["change_requested", "in_review", "validated"])
+    def test_no_draft_opens_next_to_a_revision_in_progress(self, live):
+        domain = make_domain("In progress")
+        _container, document, _revision = make_document(domain)
+        DocumentRevision.objects.create(
+            document=document, version_number=2, status=live
+        )
+        instance = start_instance(self._flow(domain, document))
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert document.revisions.count() == 2
+
     def test_the_revision_is_named_by_its_version(self):
         """A built model need not have a `name` column."""
         domain = make_domain("Naming")

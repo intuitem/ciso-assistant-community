@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Akceptace rizika '${acceptance_name}': ${decision}"
+body: |
+  Dobrý den,
+
+  Akceptace rizika týkající se rizikových scénářů, které vlastníte, má nový stav:
+
+  - Název: ${acceptance_name}
+  - Stav: ${decision}
+  - Rozhodl(a): ${actor_name}
+  - Zdůvodnění: ${justification}
+  - Rizikové scénáře: ${risk_scenarios}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde si ji můžete zobrazit: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

@@ -1,0 +1,15 @@
+subject: "CISO Assistant: '${incident_name}' olayına atandınız"
+body: |
+  Merhaba,
+
+  Aşağıdaki olaya atandınız:
+
+  - Ad: ${incident_name}
+  - Referans No: ${incident_ref_id}
+  - Önem derecesi: ${incident_severity}
+  - Durum: ${incident_status}
+  - Alan: ${folder_name}
+
+  Bu olayı görüntülemek ve yönetmek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

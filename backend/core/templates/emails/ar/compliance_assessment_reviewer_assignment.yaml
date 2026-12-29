@@ -1,0 +1,16 @@
+subject: "CISO Assistant: تمت إضافتك كمراجع لـ '${assessment_name}'"
+body: |
+  مرحبًا،
+
+  تمت إضافتك كمراجع للتدقيق التالي:
+
+  - الاسم: ${assessment_name}
+  - الوصف: ${assessment_description}
+  - الإطار: ${framework_name}
+  - الحالة: ${assessment_status}
+  - تاريخ الاستحقاق: ${assessment_due_date}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لمراجعة هذا التدقيق: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

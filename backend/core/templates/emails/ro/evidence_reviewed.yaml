@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dovada '${evidence_name}': ${decision}"
+body: |
+  Bună ziua,
+
+  O dovadă pe care o dețineți a fost revizuită:
+
+  - Nume: ${evidence_name}
+  - Stare: ${decision}
+  - Revizuită de: ${actor_name}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a o vizualiza: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.
