@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import pytest
 import requests
@@ -436,3 +437,36 @@ def test_get_folders_exits_non_zero_when_the_reply_is_not_json():
 
     assert result.exit_code == 1
     assert "didn't reply with a JSON object" in result.output
+def _run_ids_command(command, payload):
+    runner = CliRunner()
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch("clica.requests.get", return_value=response(payload)),
+    ):
+        return runner.invoke(cli, [command])
+
+
+def test_get_matrices_prints_the_global_folder():
+    result = _run_ids_command("get-matrices", {"Global": {"Matrix A": "id-1"}})
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == {"Matrix A": "id-1"}
+
+
+def test_get_matrices_fails_when_the_server_has_no_global_folder():
+    # A missing folder used to print "null" and exit 0, so a caller could not
+    # tell it apart from a server that returned the matrices.
+    result = _run_ids_command("get-matrices", {"Other": {"Matrix A": "id-1"}})
+
+    assert result.exit_code == 1, result.output
+    assert "null" not in result.output
+    assert "Global" in (result.output + result.stderr)
+
+
+def test_get_folders_returns_what_the_server_sends():
+    result = _run_ids_command("get-folders", {"Global": {"Matrix A": "id-1"}})
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == {"Global": {"Matrix A": "id-1"}}

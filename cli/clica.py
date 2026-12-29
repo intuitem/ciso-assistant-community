@@ -109,6 +109,13 @@ def ids_map(model, folder=None, url_parameters=None):
             data.setdefault("results", []).extend(next_page.get("results") or [])
     if folder and isinstance(data, dict):
         my_map = data.get(folder)
+        if my_map is None:
+            print(
+                f"The server returned no {model} for the {folder} folder. "
+                "Check the folder name and your permissions.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
     else:
         my_map = data
     return my_map
