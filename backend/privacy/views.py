@@ -366,6 +366,18 @@ def _assignee_lines(actors) -> str:
 
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     model = Processing
+    usage_relations = (
+        ("privacy.PersonalData", "processing"),
+        ("privacy.DataSubject", "processing"),
+        ("privacy.Purpose", "processing"),
+        ("privacy.DataRecipient", "processing"),
+        ("privacy.DataContractor", "processing"),
+        ("privacy.DataTransfer", "processing"),
+        ("privacy.DpiaRequirementChange", "processing"),
+        ("privacy.RightRequest", "processings"),
+        ("core.AppliedControl", "processings"),
+        ("core.Evidence", "processings"),
+    )
     search_fields = ["ref_id", "name", "description"]
     permission_overrides = {"import_pia": "add_quickformresponse"}
 

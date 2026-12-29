@@ -242,3 +242,12 @@ def _restore_response(payload=None):
     mocked_response.status_code = 200
     mocked_response.json.return_value = payload or {"status": "success"}
     return mocked_response
+
+
+def test_restore_full_prints_markup_characters_in_a_mismatched_filename():
+    entry = {**_entry("rev-1"), "filename": "report[bold].pdf", "hash": "0" * 64}
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [entry])
+        _, summary, _ = _run_restore(dest)
+
+    assert "Hash mismatch for report[bold].pdf, skipping" in summary
