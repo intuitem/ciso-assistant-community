@@ -276,7 +276,7 @@ def upload_data_wizard_file(
     headers = {
         "Authorization": f"Token {TOKEN}",
         "X-Model-Type": model_type,
-        "Content-Disposition": f'attachment; filename="{filename}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(filename)}",
     }
     if folder_id:
         headers["X-Folder-Id"] = folder_id
@@ -303,8 +303,8 @@ def upload_data_wizard_file(
         body = None
         pretty_body = response.text
 
-    rprint(f"{response.status_code} {response.reason} {response.url}")
-    rprint(escape(pretty_body))
+    rprint(Text(f"{response.status_code} {response.reason} {response.url}"))
+    rprint(Text(pretty_body))
     # A server error does not always come back as JSON: a proxy page or an
     # empty body would otherwise leave the import looking like it worked.
     if response.status_code >= 400:
@@ -1045,13 +1045,13 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold red]Error exporting database: {res.status_code}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     backup_file = dest_path / "backup.json.gz"
     with open(backup_file, "wb") as f:
         f.write(res.content)
-    rprint(f"[green]✓ Database backup saved to {backup_file}[/green]")
+    rprint(f"[green]✓ Database backup saved to {escape(str(backup_file))}[/green]")
 
     # Step 2: Backup attachments using streaming approach
     rprint("[bold blue]Step 2/2: Backing up attachments...[/bold blue]")
@@ -1092,7 +1092,7 @@ def backup_full(dest_dir, batch_size, resume):
                 f"[bold red]Error fetching metadata: {res.status_code}[/bold red]",
                 file=sys.stderr,
             )
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
             sys.exit(1)
 
         data = res.json()
@@ -1173,7 +1173,7 @@ def backup_full(dest_dir, batch_size, resume):
                     f"[bold red]Error downloading batch: {res.status_code}[/bold red]",
                     file=sys.stderr,
                 )
-                rprint(res.text, file=sys.stderr)
+                rprint(Text(res.text), file=sys.stderr)
                 continue
 
             # Parse streaming response
@@ -1187,7 +1187,7 @@ def backup_full(dest_dir, batch_size, resume):
                 except requests.RequestException as exc:
                     failed_batches += 1
                     rprint(
-                        f"[bold red]Error reading batch {i // batch_size + 1}: {exc}[/bold red]",
+                        f"[bold red]Error reading batch {i // batch_size + 1}: {escape(str(exc))}[/bold red]",
                         file=sys.stderr,
                     )
                     break
@@ -1244,7 +1244,7 @@ def backup_full(dest_dir, batch_size, resume):
                         with open(quarantine_path, "wb") as f:
                             f.write(file_bytes)
                         rprint(
-                            f"[bold yellow]Warning: {filename} does not match its recorded hash, saved to {quarantine_path}[/bold yellow]"
+                            f"[bold yellow]Warning: {escape(filename)} does not match its recorded hash, saved to {escape(str(quarantine_path))}[/bold yellow]"
                         )
                         continue
 
@@ -1315,7 +1315,7 @@ def backup_full(dest_dir, batch_size, resume):
         sys.exit(1)
 
     rprint("[bold green]Full backup completed successfully![/bold green]")
-    rprint(f"[dim]Location: {dest_path}[/dim]")
+    rprint(f"[dim]Location: {escape(str(dest_path))}[/dim]")
 
 
 @cli.command(name="restore-full")
@@ -1346,7 +1346,7 @@ def restore_full(src_dir, verify_hashes):
     backup_file = src_path / "backup.json.gz"
     if not backup_file.exists():
         rprint(
-            f"[bold red]Error: backup.json.gz not found in {src_dir}[/bold red]",
+            f"[bold red]Error: backup.json.gz not found in {escape(str(src_dir))}[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -1378,7 +1378,7 @@ def restore_full(src_dir, verify_hashes):
                 _, dumped_objects = json.load(f)
         except (OSError, EOFError, ValueError) as exc:
             rprint(
-                f"[bold red]Error: could not read {backup_file.name}: {exc}[/bold red]",
+                f"[bold red]Error: could not read {backup_file.name}: {escape(str(exc))}[/bold red]",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -1424,7 +1424,7 @@ def restore_full(src_dir, verify_hashes):
                 if actual_hash != expected_hash:
                     hash_mismatches += 1
                     rprint(
-                        f"[yellow]Warning: Hash mismatch for {filename}, skipping[/yellow]"
+                        f"[yellow]Warning: Hash mismatch for {escape(filename)}, skipping[/yellow]"
                     )
                     continue
 
@@ -1530,9 +1530,9 @@ def restore_full(src_dir, verify_hashes):
         )
         try:
             error_data = res.json()
-            rprint(f"[red]{error_data}[/red]", file=sys.stderr)
+            rprint(Text(str(error_data), style="red"), file=sys.stderr)
         except:
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     result = res.json()
@@ -1629,10 +1629,10 @@ def export_domain(folder, output, include_assignments):
         ):
             if res.status_code != 200:
                 rprint(
-                    f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
+                    f"[bold red]Error exporting domain: {res.status_code} {escape(str(res.reason))}[/bold red]",
                     file=sys.stderr,
                 )
-                rprint(escape(res.text), file=sys.stderr)
+                rprint(Text(res.text), file=sys.stderr)
                 sys.exit(1)
 
             for chunk in res.iter_content(chunk_size=1024 * 1024):
@@ -1680,13 +1680,16 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
 
     file_path = Path(file)
     if not file_path.exists():
-        rprint(f"[bold red]File not found: {file_path}[/bold red]", file=sys.stderr)
+        rprint(
+            f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     domain_name = name or file_path.stem
     headers = {
         "Authorization": f"Token {TOKEN}",
-        "Content-Disposition": f'attachment; filename="{file_path.name}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(file_path.name)}",
         "X-CISOAssistantDomainName": domain_name,
     }
     url = f"{API_URL}/folders/import/"
@@ -1706,13 +1709,13 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
 
     if res.status_code != 200:
         rprint(
-            f"[bold red]Error importing domain: {res.status_code} {res.reason}[/bold red]",
+            f"[bold red]Error importing domain: {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
-    rprint(f"[green]✓ Domain '{domain_name}' imported successfully[/green]")
+    rprint(f"[green]✓ Domain '{escape(domain_name)}' imported successfully[/green]")
 
 
 if __name__ == "__main__":
