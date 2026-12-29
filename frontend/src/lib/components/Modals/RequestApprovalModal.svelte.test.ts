@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import RequestApprovalModal from './RequestApprovalModal.svelte';
 
@@ -16,9 +16,10 @@ vi.mock('#paraglide/messages.js', () => {
 	);
 	return messages;
 });
+const modals = vi.hoisted(() => ({ store: null as any }));
 vi.mock('./stores', async () => {
 	const { writable } = await import('svelte/store');
-	return { getModalStore: () => ({ ...writable([{}]) }) };
+	return { getModalStore: () => (modals.store = writable([{}])) };
 });
 // The pickers have tests of their own.
 vi.mock('#lib/components/ValidationFlows/ValidationStageEditor.svelte', () => ({
@@ -27,7 +28,7 @@ vi.mock('#lib/components/ValidationFlows/ValidationStageEditor.svelte', () => ({
 
 const setup = (
 	suggested: object | null,
-	answer = new Response('{}'),
+	answer: Response | Promise<Response> = new Response('{}'),
 	defaultApprovers: object[] = []
 ) => {
 	const fetchMock = vi.fn<typeof fetch>(async (url) =>
@@ -35,9 +36,10 @@ const setup = (
 	);
 	vi.stubGlobal('fetch', fetchMock);
 	const onSuccess = vi.fn();
+	const onClose = vi.fn();
 	render(RequestApprovalModal, {
 		props: {
-			parent: { onClose: vi.fn() },
+			parent: { onClose },
 			endpoint: '/ask',
 			stepId: 'gate',
 			stepTitle: 'Go-live',
@@ -57,7 +59,7 @@ const setup = (
 		}
 	});
 	const sent = () => fetchMock.mock.calls.filter(([url]) => url === '/ask');
-	return { sent, onSuccess, fetchMock };
+	return { sent, onSuccess, onClose, fetchMock };
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -104,4 +106,20 @@ it('shows the approvers set by an administrator and does not send any', async ()
 	await fireEvent.click(screen.getByTestId('request-approval-send'));
 	await waitFor(() => expect(onSuccess).toHaveBeenCalled());
 	expect(JSON.parse(String(sent()[0][1]?.body))).not.toHaveProperty('stages');
+});
+
+it('closes itself, never the dialog that took its place', async () => {
+	const first = setup({ type: 'user', id: 'ann' });
+	await fireEvent.click(screen.getByTestId('request-approval-send'));
+	await waitFor(() => expect(first.onSuccess).toHaveBeenCalled());
+	expect(first.onClose).toHaveBeenCalledOnce();
+	cleanup();
+
+	const answer = Promise.withResolvers<Response>();
+	const second = setup({ type: 'user', id: 'ann' }, answer.promise);
+	await fireEvent.click(screen.getByTestId('request-approval-send'));
+	modals.store.set([{ type: 'confirm' }]);
+	answer.resolve(new Response('{}'));
+	await waitFor(() => expect(second.onSuccess).toHaveBeenCalled());
+	expect(second.onClose).not.toHaveBeenCalled();
 });

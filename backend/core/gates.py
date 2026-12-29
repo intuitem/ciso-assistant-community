@@ -11,7 +11,7 @@ from django.contrib.auth.models import Permission
 from django.db.models import F
 from django.db.models.signals import post_save, pre_delete
 from django.dispatch import receiver
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from core.asset_tiers import replan
 from core.models import (
@@ -27,6 +27,21 @@ from iam.models import RoleAssignment, User
 
 Status = PresetJourneyStep.Status
 OPEN_STATUSES = (Status.NOT_STARTED, Status.IN_PROGRESS)
+
+
+def lock(steps) -> list[PresetJourneyStep]:
+    """Lock gates with their requests. Always the request first, as a decision does:
+    the other way round, the two would wait for each other."""
+    flows = ValidationFlow.objects.select_for_update().in_bulk(
+        [pk for pk in steps.values_list("validation_flow", flat=True) if pk]
+    )
+    locked = list(steps.select_for_update())
+    for step in locked:
+        if step.validation_flow_id and step.validation_flow_id not in flows:
+            # Another request was sent in between.
+            raise ValidationError({"status": "journeyGateAwaitingApproval"})
+        step.validation_flow = flows.get(step.validation_flow_id)
+    return locked
 
 
 def last_decision(flow) -> StageApprover | None:
@@ -70,6 +85,8 @@ def follow_request(sender, instance, created, raw=False, **kwargs):
 @receiver(pre_delete, sender=ValidationFlow, dispatch_uid="gate_reopens")
 def reopen_step(sender, instance, **kwargs):
     # Before the deletion: SET_NULL has already cut the link in post_delete.
+    # The request first, see `lock`.
+    ValidationFlow.objects.select_for_update().filter(pk=instance.pk).first()
     for step in PresetJourneyStep.objects.select_for_update().filter(
         validation_flow=instance
     ):
@@ -82,8 +99,9 @@ def reopen_step(sender, instance, **kwargs):
 
 
 def release(steps, folder, user) -> None:
-    """Before deleting `steps`: whoever could not skip or reopen a gate cannot delete
-    it either, and nobody has to answer its request any more."""
+    """Before deleting `steps`, in the same transaction: whoever could not skip or
+    reopen a gate cannot delete it either, and nobody has to answer its request any
+    more."""
     gates = steps.filter(kind=PresetJourneyStep.Kind.GATE)
     if gates.exclude(
         status=Status.NOT_APPLICABLE
@@ -91,10 +109,9 @@ def release(steps, folder, user) -> None:
         user=user, perm=Permission.objects.get(codename="change_folder"), folder=folder
     ):
         raise PermissionDenied({"error": "journeyGateDeleteNotAllowed"})
-    for flow in ValidationFlow.objects.select_for_update().filter(
-        pk__in=gates.values("validation_flow")
-    ):
-        if flow.is_open:
+    for step in lock(gates):
+        flow = step.validation_flow
+        if flow and flow.is_open:
             flow.close_unanswered(ValidationFlow.Status.DROPPED)
 
 

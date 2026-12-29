@@ -35,6 +35,7 @@
 	let { parent, endpoint, stepId, stepTitle, preview, onSuccess }: Props = $props();
 
 	const modalStore: ModalStore = getModalStore();
+	const thisModal = $modalStore[0];
 	const typeLabels = validationFlowModelLabels();
 	const fixed = $derived(preview.default_approvers.length > 0);
 
@@ -126,7 +127,8 @@
 					m.anErrorOccurred();
 				return;
 			}
-			parent.onClose();
+			// Escape may have closed it meanwhile: another dialog could be in its place.
+			if (thisModal && $modalStore[0] === thisModal) parent.onClose();
 			onSuccess();
 		} catch {
 			errorMessage = m.anErrorOccurred();

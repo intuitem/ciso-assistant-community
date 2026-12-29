@@ -24,10 +24,16 @@
 	const modalStore = getModalStore();
 	const toastStore = getToastStore();
 
+	// A second click, on any template, would queue a second dialog.
+	let isOpeningApprovers = $state(false);
+
 	async function editDefaultApprovers(preset: any) {
 		const endpoint = `/presets/${preset.id}/default-approvers`;
-		const response = await fetch(endpoint);
-		if (!response.ok) {
+		isOpeningApprovers = true;
+		const response = await fetch(endpoint).catch(() => null);
+		const gates = response?.ok ? (await response.json().catch(() => null))?.steps : null;
+		isOpeningApprovers = false;
+		if (!gates) {
 			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
 			return;
 		}
@@ -35,7 +41,7 @@
 			type: 'component',
 			component: {
 				ref: DefaultApproversModal,
-				props: { endpoint, presetName: preset.name, gates: (await response.json()).steps }
+				props: { endpoint, presetName: preset.name, gates }
 			}
 		});
 	}
@@ -469,6 +475,7 @@
 									class="mx-4 mb-3 self-start text-sm font-medium hover:text-primary-700"
 									data-testid="preset-default-approvers-{preset.id}"
 									onclick={() => editDefaultApprovers(preset)}
+									disabled={isOpeningApprovers}
 								>
 									<i class="fa-solid fa-user-check text-xs mr-1"></i>
 									{m.defaultApprovers()}

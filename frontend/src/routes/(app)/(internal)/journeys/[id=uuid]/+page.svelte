@@ -113,10 +113,16 @@
 		});
 	}
 
+	// A second click would queue a second dialog.
+	let isOpeningRequest = $state(false);
+
 	async function requestApproval(step: any) {
 		const endpoint = `/journeys/${page.params.id}/step/${step.id}/request-approval`;
-		const response = await fetch(endpoint);
-		if (!response.ok) return notifyError();
+		isOpeningRequest = true;
+		const response = await fetch(endpoint).catch(() => null);
+		const preview = response?.ok ? await response.json().catch(() => null) : null;
+		isOpeningRequest = false;
+		if (!preview) return notifyError();
 		modalStore.trigger({
 			type: 'component',
 			component: {
@@ -125,7 +131,7 @@
 					endpoint,
 					stepId: step.id,
 					stepTitle: step.title,
-					preview: await response.json(),
+					preview,
 					onSuccess: () => {
 						toastStore.trigger({
 							message: m.gateApprovalRequested(),
@@ -758,6 +764,7 @@
 												class="btn btn-sm preset-filled-primary-500"
 												data-testid="journey-step-{i}-request-approval"
 												onclick={() => requestApproval(step)}
+												disabled={isOpeningRequest}
 											>
 												<i class="fa-solid fa-paper-plane mr-1"></i>
 												{m.requestApproval()}

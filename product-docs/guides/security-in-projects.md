@@ -73,9 +73,9 @@ Approvers find the request in **Assignments**, even when **Validations** is off 
 
 To reopen an approved step, an approver revokes the approval. The work signed off is not locked.
 
-Only an administrator or a manager of the domain can delete a journey with a go-live step. A request still waiting is then dropped.
+When the application needs a go-live step, only an administrator or a manager of the domain can delete the journey. A request still waiting is then dropped.
 
-An administrator can **Skip** a go-live step and must give the reason. If a request is waiting, it is dropped. An administrator or a manager of the domain can reopen a skipped step.
+An administrator can **Skip** a go-live step and must give the reason. If a request is waiting, it is dropped. An administrator or a manager of the domain can reopen a skipped step. If the tier is lowered afterwards, the skip also covers the go-live step of the lower tier.
 
 The sign-off also shows on the project's **Security** tab and on the page of the asset.
 

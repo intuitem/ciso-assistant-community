@@ -15657,7 +15657,9 @@ class JourneyStepViewSet(BaseModelViewSet):
             data |= {name: [obj.pk for obj in objs] for name, objs in work.items()}
         with transaction.atomic():
             # Two people may ask at once.
-            step = PresetJourneyStep.objects.select_for_update().get(pk=step.pk)
+            step = get_object_or_404(
+                PresetJourneyStep.objects.select_for_update(), pk=step.pk
+            )
             if (
                 step.kind != PresetJourneyStep.Kind.GATE
                 or step.status not in gates.OPEN_STATUSES

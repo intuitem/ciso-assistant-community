@@ -46,7 +46,7 @@ from django.contrib.auth.models import Permission
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import APIException, NotFound, PermissionDenied
 from django.core.exceptions import FieldDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 
@@ -7817,19 +7817,6 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError("Set by the asset's security tier.")
         return value
 
-    def _lock_gate(self, instance):
-        """The step and its request, locked in the order a decision locks them."""
-        flow = (
-            ValidationFlow.objects.select_for_update()
-            .filter(pk=instance.validation_flow_id)
-            .first()
-        )
-        step = PresetJourneyStep.objects.select_for_update().get(pk=instance.pk)
-        if step.validation_flow_id != (flow and flow.pk):
-            # Another request was sent in between.
-            raise serializers.ValidationError({"status": "journeyGateAwaitingApproval"})
-        return step, flow
-
     def _manages_domain(self, step) -> bool:
         """What sets domain managers apart from analysts, who can edit steps too."""
         return RoleAssignment.is_access_allowed(
@@ -7873,10 +7860,17 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError({"status": "journeyGateAwaitingApproval"})
 
     def update(self, instance, validated_data):
+        from core import gates
+
         if instance.kind != PresetJourneyStep.Kind.GATE:
             return self._update(instance, validated_data)
         with transaction.atomic():
-            step, flow = self._lock_gate(instance)
+            step = next(
+                iter(gates.lock(PresetJourneyStep.objects.filter(pk=instance.pk))), None
+            )
+            if step is None:
+                raise NotFound()
+            flow = step.validation_flow
             self._check_gate(step, flow, validated_data)
             step = self._update(step, validated_data)
             if (

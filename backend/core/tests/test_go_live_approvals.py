@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from django.contrib.auth.models import Permission
 from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
@@ -650,10 +651,10 @@ def test_sign_offs_on_the_project_and_the_asset(w):
 # ---------- two people at once ----------
 
 
-@pytest.fixture
-def concurrent(transactional_db):
-    if connection.vendor != "postgresql":
-        pytest.skip("SQLite has no row locks")
+# Skipped before its fixtures: transactional_db empties the database for later tests.
+needs_row_locks = pytest.mark.skipif(
+    connection.vendor != "postgresql", reason="SQLite has no row locks"
+)
 
 
 def together(*calls):
@@ -671,13 +672,15 @@ def together(*calls):
         return list(pool.map(run, calls))
 
 
-def test_two_requests_at_once(concurrent, w):
+@needs_row_locks
+def test_two_requests_at_once(transactional_db, w):
     codes = together(lambda: ask(w), lambda: ask(w, client=w.mgr_c))
     assert sorted(codes) == [200, 400]
     assert ValidationFlow.objects.count() == 1
 
 
-def test_an_approval_and_a_skip_at_once(concurrent, w):
+@needs_row_locks
+def test_an_approval_and_a_skip_at_once(transactional_db, w):
     flow, gate = asked(w), step(w)
     url = f"/api/validation-flows/{flow.id}/"
     codes = together(
@@ -691,6 +694,50 @@ def test_an_approval_and_a_skip_at_once(concurrent, w):
         (Status.DONE, "accepted"),
         (Status.SKIPPED, "dropped"),
     )
+
+
+@needs_row_locks
+def test_a_journey_deleted_while_an_approval_is_asked(transactional_db, w):
+    journey = w.journey.pk
+    codes = together(
+        lambda: ask(w),
+        lambda: w.mgr_c.delete(f"/api/journeys/{journey}/"),
+    )
+    assert codes[0] in (200, 404) and codes[1] in (204, 400), codes
+    # No open request is left without its step.
+    for flow in ValidationFlow.objects.filter(status="submitted"):
+        assert flow.journey_steps.exists()
+
+
+@needs_row_locks
+def test_requests_are_locked_before_their_steps(transactional_db, w):
+    """Or a deletion and a decision could wait for each other."""
+
+    def locks(call):
+        with CaptureQueriesContext(connection) as queries:
+            assert call().status_code in (200, 204)
+        tables = ("core_validationflow", "core_presetjourneystep")
+        return [
+            table
+            for query in queries
+            if "FOR UPDATE" in query["sql"]
+            for table in tables
+            if f'FROM "{table}"' in query["sql"]
+        ][:2]
+
+    expected = ["core_validationflow", "core_presetjourneystep"]
+    flow = asked(w)
+    assert (
+        locks(lambda: w.admin_c.delete(f"/api/validation-flows/{flow.id}/")) == expected
+    )
+    asked(w)
+    assert (
+        locks(lambda: patch(w.admin_c, step(w), status="skipped", notes="P"))
+        == expected
+    )
+    assert patch(w.admin_c, step(w), status="not_started").status_code == 200
+    asked(w)
+    assert locks(lambda: w.mgr_c.delete(f"/api/journeys/{w.journey.id}/")) == expected
 
 
 # ---------- default approvers ----------
@@ -1007,3 +1054,25 @@ def test_the_asset_only_lists_sign_offs_of_visible_steps(w):
     _, viewer_c = limited("no_journey", w.d, "view_asset", "view_validationflow")
     res = viewer_c.get(url)
     assert (res.status_code, res.json()) == (200, [])
+
+
+# ---------- decided on purpose ----------
+
+
+def test_a_skipped_sign_off_covers_the_one_of_a_lower_tier(w):
+    set_tier(w, "critical")
+    skipped = patch(w.admin_c, step(w, "critical"), status="skipped", notes="Waived")
+    assert skipped.status_code == 200
+    set_tier(w, "important")
+    assert statuses(w)["critical"] == Status.SKIPPED
+    assert statuses(w)["important"] == Status.NOT_APPLICABLE
+
+
+@pytest.mark.parametrize("status", [Status.DONE, Status.SKIPPED])
+def test_an_upgrade_keeps_a_finished_step_that_becomes_a_gate(w, status):
+    w.journey.steps.filter(key="check").update(status=status)
+    w.preset.steps = [STEPS[0] | {"kind": "gate"}, *STEPS[1:]]
+    w.preset.save()
+    PresetExecutor(w.preset, w.admin).upgrade_journey(w.journey)
+    check = step(w, "check")
+    assert (check.kind, check.status) == ("gate", status)
