@@ -9,7 +9,7 @@ import tempfile
 import hashlib
 import struct
 import zipfile
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 import click
 import requests
 import os
@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 import json
 from rich import print as rprint
 from rich.markup import escape
+from rich.text import Text
 from typing import Optional, Dict
 import uuid
 
@@ -853,9 +854,17 @@ def _named_evidence_ids(name: str, headers: Dict[str, str]) -> tuple[list[str], 
             f"[bold red]Error looking up evidence '{escape(name)}': {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(escape(res.text), file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
-    data = res.json()
+    try:
+        data = res.json()
+    except ValueError:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': the server did not "
+            "return JSON. Check API_URL.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     results = data.get("results") or []
     # The page size is a server setting, so one page does not prove the name is
     # unique: count is the number of matches the API found in total.
@@ -923,10 +932,23 @@ def upload_attachment(file, name):
         )
         sys.exit(1)
 
+    if not name.strip():
+        rprint("[bold red]--name cannot be blank[/bold red]", file=sys.stderr)
+        sys.exit(1)
+
     file_path = Path(file)
-    if not file_path.exists():
+    if not file_path.is_file():
         rprint(
             f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    filename = file_path.name
+    if filename == "undefined":
+        rprint(
+            "[bold red]The server ignores files named 'undefined'. Rename the file "
+            "first.[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -937,10 +959,9 @@ def upload_attachment(file, name):
     evidence_id = resolve_evidence_id(name, headers)
 
     url = f"{API_URL}/evidences/{evidence_id}/upload/"
-    filename = file_path.name
     headers = {
         "Authorization": f"Token {TOKEN}",
-        "Content-Disposition": f'attachment;filename="{filename}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(filename)}",
     }
     try:
         with open(file_path, "rb") as f:
@@ -972,7 +993,7 @@ def upload_attachment(file, name):
             f"[bold red]Error uploading {escape(filename)}: {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(escape(res.text), file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     rprint(f"[green]✓ {escape(filename)} attached to evidence '{escape(name)}'[/green]")
