@@ -9318,5 +9318,7 @@
 	"mainAssetLocked": "The security steps have already started: the main asset can no longer change. For another asset, create a new project",
 	"projectPermissionRequired": "You need the right to edit the project and start its journey",
 	"noProject": "No project given, so no journey starts",
-	"subjectNotCreated": "The application could not be created"
+	"subjectNotCreated": "The application could not be created",
+	"moreFields": "More fields ({count})",
+	"fewerFields": "Fewer fields"
 }

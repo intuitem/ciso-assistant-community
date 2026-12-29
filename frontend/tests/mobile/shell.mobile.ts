@@ -6,7 +6,7 @@ async function open(page: Page, path = '/my-profile') {
 	await page.locator('body[data-hydrated="true"]').waitFor();
 }
 
-test('a dialog takes the width of the screen below lg only, and does not scroll sideways', async ({
+test('a dialog takes the width of the screen below md only, and does not scroll sideways', async ({
 	page
 }) => {
 	const { width } = page.viewportSize()!;
@@ -15,7 +15,7 @@ test('a dialog takes the width of the screen below lg only, and does not scroll 
 	const dialog = page.getByTestId('modal-component').locator('> *');
 	await expect(dialog.getByTestId('save-button')).toBeInViewport({ ratio: 1 });
 	const dialogWidth = expect.poll(async () => (await dialog.boundingBox())?.width);
-	await (width < 1024 ? dialogWidth.toBe(width) : dialogWidth.toBeLessThan(width));
+	await (width < 768 ? dialogWidth.toBe(width) : dialogWidth.toBeLessThan(width));
 	expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
 });
 
