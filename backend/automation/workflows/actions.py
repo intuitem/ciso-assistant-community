@@ -794,7 +794,7 @@ def _construct_managed_document(kwargs, params, instance):
 
 def _construct_document_revision(kwargs, params, instance):
     """The next draft of an existing document. Version numbering and the
-    one-open-draft rule are the editor's (doc_management create-new-draft), held
+    one-open-revision rule are the editor's (doc_management create-new-draft), held
     under the same row lock; with no `content` the draft clones what is current,
     which is what opening a draft in the editor does."""
     from .engine import run_identity
@@ -814,10 +814,12 @@ def _construct_document_revision(kwargs, params, instance):
             .filter(document=document)
             .values_list("version_number", "status")
         )
-        if any(status == DocumentRevision.Status.DRAFT for _version, status in locked):
-            # Fatal: a retry would find the same draft.
+        if any(
+            status in DocumentRevision.ACTIVE_STATUSES for _version, status in locked
+        ):
+            # Fatal: a retry would find the same revision.
             raise FatalActionError(
-                f"create_object: '{document.display_name}' already has an open draft"
+                f"create_object: '{document.display_name}' already has a revision in progress"
             )
         if content is None:
             source = document.current_revision or document.revisions.first()

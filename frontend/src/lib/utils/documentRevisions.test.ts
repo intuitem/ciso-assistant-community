@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	isApprovedRevision,
 	pickInForceRevision,
 	pickInForceRevisionToShow,
 	pickWorkingRevision,
@@ -11,6 +12,20 @@ const rev = (version: number, status: RevisionStatus) => ({
 	id: `v${version}`,
 	status,
 	version_number: version
+});
+
+describe('isApprovedRevision', () => {
+	it('counts a deprecated revision only if it was published', () => {
+		expect(isApprovedRevision({ status: 'deprecated', published_at: null })).toBe(false);
+		expect(isApprovedRevision({ status: 'deprecated', published_at: '2026-12-29' })).toBe(true);
+	});
+
+	it('follows the status otherwise', () => {
+		expect(isApprovedRevision({ status: 'validated' })).toBe(true);
+		expect(isApprovedRevision({ status: 'published' })).toBe(true);
+		expect(isApprovedRevision({ status: 'change_requested' })).toBe(false);
+		expect(isApprovedRevision({ status: 'in_review' })).toBe(false);
+	});
 });
 
 describe('pickWorkingRevision', () => {
