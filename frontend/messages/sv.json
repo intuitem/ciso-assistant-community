@@ -9039,7 +9039,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} av {total} domäner matchar",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domän av {total} matchar",
+				"countPlural=other": "{count} domäner av {total} matchar"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Inkludera underdomäner",
 	"advancedLookup": "Avancerad sökning",
 	"advancedLookupSelection": "Markering",

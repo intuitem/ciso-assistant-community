@@ -212,10 +212,7 @@
 				cache: 'no-store'
 			});
 			if (seq !== loadSeq) return;
-			if (!res.ok) {
-				loadError = true;
-				return;
-			}
+			if (!res.ok) throw new Error(`${res.status}`);
 			const data = await res.json();
 			if (seq !== loadSeq) return;
 			const results: Record<string, any>[] = data?.results ?? (Array.isArray(data) ? data : []);
@@ -228,7 +225,10 @@
 				if (rows.some((row) => Array.isArray(row[key]))) unsortable.add(key);
 			}
 		} catch {
-			if (seq === loadSeq) loadError = true;
+			if (seq !== loadSeq) return;
+			loadError = true;
+			rows = [];
+			count = 0;
 		} finally {
 			if (seq === loadSeq) loading = false;
 		}

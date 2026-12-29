@@ -170,6 +170,18 @@ describe('AdvancedLookup on a multi-select', () => {
 		expect(lookup.onClose).not.toHaveBeenCalled();
 	});
 
+	it('drops the previous rows when a page fails to load', async () => {
+		const fetchMock = stubListEndpoint();
+		const { dialog } = open();
+		await waitFor(() => expect(dialog.querySelectorAll('tbody tr')).toHaveLength(25));
+
+		fetchMock.mockResolvedValueOnce({ ok: false, status: 500 } as Response);
+		await fireEvent.click(dialog.querySelector('[aria-label="next"]') as HTMLElement);
+
+		await waitFor(() => expect(dialog.textContent).toContain('error'));
+		expect(dialog.querySelectorAll('tbody tr')).toHaveLength(0);
+	});
+
 	it('ticks and unticks the whole page from the header', async () => {
 		stubListEndpoint();
 		const lookup = open();
