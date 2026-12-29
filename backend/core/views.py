@@ -16672,8 +16672,8 @@ class ComplianceAssessmentViewSet(
 
             entries.append(entry)
 
-        # The import reads the first sheet only: the questions sheet is for reading,
-        # answers are edited in the "answers" column.
+        # The import wizard leaves the questions sheet out: it is for reading, answers
+        # are edited in the "answers" column.
         sheets = {"Sheet1": entries}
         if question_entries:
             sheets[AUDIT_QUESTIONS_SHEET] = question_entries

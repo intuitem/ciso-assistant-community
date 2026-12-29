@@ -325,6 +325,29 @@ class TestExportQuestionsSheet:
         assert answer_rows(first)[0]["answer"] == "policy.pdf, proof.png"
         assert answer_rows(second)[0]["answer"] == "-"
 
+    @pytest.mark.parametrize("condition", ["answered", "unanswered"])
+    def test_both_sheets_show_the_same_follow_up_to_a_file_question(
+        self,
+        admin_client,  # noqa: F811
+        condition,
+    ):
+        audit = build_audit("followup", 1)
+        attach_files(audit, "REQ-0", "policy.pdf")
+        Question.objects.filter(type=Question.Type.UNIQUE_CHOICE).update(
+            depends_on={
+                "question": "urn:test:followup:q:text:0",
+                "condition": condition,
+            }
+        )
+
+        workbook = export_workbook(admin_client, audit)
+
+        (requirement,) = sheet_rows(workbook["Sheet1"])
+        shown = [r["question"] for r in sheet_rows(workbook["Questions"])]
+        assert ("Is it in place" in shown) == (
+            "Is it in place" in requirement["answers"]
+        )
+
     def test_files_do_not_add_a_query_per_question(self, admin_client):  # noqa: F811
         counts = []
         for name, size in (("fewfiles", 1), ("manyfiles", 5)):

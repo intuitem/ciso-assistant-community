@@ -385,11 +385,15 @@ def answer_rows(ra, missing="-"):
 
     given = ra.answers.all()
     answers = build_answers_dict(given)
-    for answer in given:
-        if answer.question.type == Question.Type.FILE:
-            answers[answer.question.urn] = [
-                attachment.filename for attachment in answer.attachments.all()
-            ]
+    # Apart from `answers`: visibility is decided on the stored values, as in the
+    # first sheet of the Excel export.
+    filenames = {
+        answer.question.urn: [
+            attachment.filename for attachment in answer.attachments.all()
+        ]
+        for answer in given
+        if answer.question.type == Question.Type.FILE
+    }
     # `visible_questions` drops questions hidden by an unsatisfied `depends_on`,
     # so a conditional question that does not apply is not listed as unanswered.
     questions = visible_questions(ra.requirement.get_questions_translated, answers)
@@ -420,7 +424,8 @@ def answer_rows(ra, missing="-"):
             {
                 "type": question.get("type"),
                 "question": question.get("text", "-"),
-                "answer": resolve(question, answers.get(urn)) or missing,
+                "answer": resolve(question, filenames.get(urn, answers.get(urn)))
+                or missing,
             }
         )
     return rows
