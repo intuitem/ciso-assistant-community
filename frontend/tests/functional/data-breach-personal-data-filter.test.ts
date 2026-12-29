@@ -203,6 +203,72 @@ test('editing a breach keeps personal data whose processing is not selected', as
 	await expect(selectedPersonalData).toContainText(resumeName);
 });
 
+test('changing the processings keeps an already-linked personal data outside the new filter', async ({
+	logedPage,
+	page
+}) => {
+	test.slow();
+	const token = await getAuthToken(page.context());
+	const { domain, payroll, salary, resume, salaryName, resumeName } = await seedBreachData(
+		page,
+		token
+	);
+
+	// A third processing with no personal data. Adding it engages the cascade
+	// filter (processings become [Payroll, Other]) while leaving Resume's
+	// processing (Hiring) out of it.
+	const otherName = `Other-${randomBytes(3).toString('hex')}`;
+	await apiPost(page, token, '/privacy/processings/', {
+		name: otherName,
+		folder: domain.id
+	});
+
+	const breach = await apiPost(page, token, '/privacy/data-breaches/', {
+		name: getUniqueValue('filter-engaged-breach'),
+		folder: domain.id,
+		discovered_on: '2026-10-13T09:00:00Z',
+		breach_type: 'privacy_loss',
+		risk_level: 'privacy_risk',
+		status: 'privacy_discovered',
+		affected_processings: [payroll.id],
+		affected_personal_data: [salary.id, resume.id]
+	});
+
+	await page.goto(`/data-breaches/${breach.id}/edit`);
+	await page.locator('body[data-hydrated="true"]').waitFor();
+	await page.getByRole('button', { name: 'Risk assessment' }).click();
+
+	// Engage the filter: adding Other remounts the picker with processing=Payroll,Other,
+	// which excludes Resume's Hiring from the browsable list.
+	await page.getByTestId('form-input-affected-processings').click();
+	await page.getByRole('option', { name: otherName }).click();
+	await page.keyboard.press('Escape');
+
+	// Resume is outside the new filter but already linked: it must stay selected,
+	// not be silently dropped by the filtered re-query.
+	const selectedPersonalData = page
+		.getByTestId('form-input-affected-personal-data')
+		.getByRole('group', { name: 'selected options' });
+	await expect(selectedPersonalData).toContainText(salaryName);
+	await expect(selectedPersonalData).toContainText(resumeName);
+
+	// And the link must survive the save round-trip, not just the UI.
+	const saveResponse = page.waitForResponse(
+		(response) =>
+			response.request().method() === 'POST' &&
+			response.url().includes(`/data-breaches/${breach.id}/edit`)
+	);
+	await page.getByTestId('save-button').click();
+	expect((await saveResponse).ok()).toBeTruthy();
+
+	const refetched = await apiGet(page, token, `/privacy/data-breaches/${breach.id}/`);
+	const linkedIds = (refetched.affected_personal_data ?? []).map((v: string | { id: string }) =>
+		typeof v === 'string' ? v : v.id
+	);
+	expect(linkedIds).toContain(salary.id);
+	expect(linkedIds).toContain(resume.id);
+});
+
 test.afterAll('cleanup', async ({ browser }) => {
 	const page = await browser.newPage();
 	const loginPage = new LoginPage(page);

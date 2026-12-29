@@ -48,6 +48,9 @@
 		options?: Option[];
 		optionsEndpoint?: string;
 		optionsDetailedUrlParameters?: [string, string][];
+		/** Resolve selected values ignoring `optionsDetailedUrlParameters`, so a link
+		 * outside the dependent filter isn't dropped on save. */
+		hydrateSelectionUnfiltered?: boolean;
 		optionsLabelField?: string;
 		optionsValueField?: string;
 		browserCache?: RequestCache;
@@ -104,6 +107,7 @@
 		options = [],
 		optionsEndpoint = '',
 		optionsDetailedUrlParameters = [],
+		hydrateSelectionUnfiltered = false,
 		optionsLabelField = 'name',
 		optionsValueField = 'id',
 		browserCache = 'default',
@@ -254,11 +258,15 @@
 		}
 	}
 
-	function buildEndpoint(extra?: Record<string, string>, baseOverride?: string) {
+	function buildEndpoint(
+		extra?: Record<string, string>,
+		baseOverride?: string,
+		includeDetailedParams = true
+	) {
 		let endpoint = `/${baseOverride ?? optionsEndpoint}`;
 		const urlParams = new URLSearchParams();
 
-		if (Array.isArray(optionsDetailedUrlParameters)) {
+		if (includeDetailedParams && Array.isArray(optionsDetailedUrlParameters)) {
 			for (const [param, value] of optionsDetailedUrlParameters) {
 				// URLSearchParams already encodes; pre-encoding would double-encode.
 				if (param && value) {
@@ -426,9 +434,15 @@
 		// Actors hide deactivated users from browsing: a lookup by id asks for
 		// them, so a value an object already holds still resolves.
 		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
+		// Opt-in: resolve the selection ignoring the browse filters, so a link
+		// outside them isn't dropped on save.
 		const data = await fetchAllByIds(
 			cachedFetch,
-			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lazyBase),
+			buildEndpoint(
+				isActors ? { include_inactive: 'true' } : undefined,
+				lazyBase,
+				!hydrateSelectionUnfiltered
+			),
 			ids
 		);
 		if (data.length > 0) {
@@ -614,7 +628,10 @@
 		await fetchOptions();
 		mount($value);
 		const cacheResult = await cacheLock.promise;
-		if (cacheResult && cacheResult.length > 0) {
+		// Restore the cached draft once per form session: a `{#key}` remount shares
+		// this cacheLock, so replaying it would overwrite the current selection.
+		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied) {
+			cacheLock.applied = true;
 			selected = cacheResult.map((value: string | number) => optionHashmap[value]).filter(Boolean);
 		}
 	});

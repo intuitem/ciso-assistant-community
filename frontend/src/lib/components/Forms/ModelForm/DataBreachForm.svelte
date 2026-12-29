@@ -1,11 +1,8 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
-	import { superForm, formFieldProxy } from 'sveltekit-superforms';
-	import { zod4 as zod } from 'sveltekit-superforms/adapters';
+	import { formFieldProxy } from 'sveltekit-superforms';
 	import * as m from '#paraglide/messages.js';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
-	import Select from '#lib/components/Forms/Select.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
@@ -34,8 +31,9 @@
 	const toIdList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 	const sortedKey = (ids: string[]): string => [...ids].sort().join(',');
 
-	// Filter only after the user edits the processings, to keep already-linked data.
-	const initialProcessingsKey = sortedKey(toIdList($affectedProcessingsValue));
+	// Baseline from initialData (the live store can hydrate after mount): only
+	// filter once the user actually edits the processings, to keep linked data.
+	const initialProcessingsKey = sortedKey(toIdList(initialData.affected_processings));
 
 	let selectedProcessings = $derived(toIdList($affectedProcessingsValue));
 	let processingsFilterEngaged = $derived(sortedKey(selectedProcessings) !== initialProcessingsKey);
@@ -148,6 +146,7 @@
 						optionsDetailedUrlParameters={[
 							['processing', processingsFilterEngaged ? selectedProcessings.join(',') : '']
 						]}
+						hydrateSelectionUnfiltered
 						optionsExtraFields={[['folder', 'str']]}
 						cacheLock={cacheLocks['affected_personal_data']}
 						bind:cachedValue={formDataCache['affected_personal_data']}
