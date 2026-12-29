@@ -10,7 +10,7 @@
 	import {
 		pickWorkingRevision,
 		pickInForceRevisionToShow,
-		APPROVED_REVISION_STATUSES
+		isApprovedRevision
 	} from '#lib/utils/documentRevisions.js';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
@@ -761,6 +761,7 @@
 	let isChangeRequested = $derived(currentRevision?.status === 'change_requested');
 	let canEdit = $derived((isDraft || isChangeRequested) && hasLock);
 	let isInReview = $derived(currentRevision?.status === 'in_review');
+	let isValidated = $derived(currentRevision?.status === 'validated');
 	let hasDraft = $derived(revisions.some((r: any) => r.status === 'draft'));
 	let inForceRevision = $derived(pickInForceRevisionToShow(revisions, currentRevision?.id));
 	let hasActiveRevision = $derived(
@@ -1077,7 +1078,7 @@
 				</button>
 			{/if}
 
-			{#if currentRevision?.status === 'validated'}
+			{#if isValidated}
 				<button
 					class="btn btn-sm preset-filled-success-500"
 					disabled={!canTransition}
@@ -1086,6 +1087,15 @@
 				>
 					<i class="fa-solid fa-upload"></i>
 					<span class="ml-1">{m.publish()}</span>
+				</button>
+				<button
+					class="btn btn-sm preset-filled-error-500"
+					disabled={!canTransition}
+					title={canTransition ? undefined : m.permissionDenied()}
+					onclick={() => requestChanges()}
+				>
+					<i class="fa-solid fa-rotate-left"></i>
+					<span class="ml-1 hidden lg:inline">{m.requestChanges()}</span>
 				</button>
 			{/if}
 
@@ -1296,7 +1306,7 @@
 			</div>
 		{/if}
 
-		{#if isInReview}
+		{#if isInReview || isValidated}
 			<div
 				class="mx-6 mt-4 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-500/15 dark:border-blue-500/30 px-4 py-3"
 			>
@@ -1586,7 +1596,7 @@
 											{revision.author.str || revision.author.email || ''}
 										</p>
 									{/if}
-									{#if revision.reviewer && APPROVED_REVISION_STATUSES.includes(revision.status)}
+									{#if revision.reviewer && isApprovedRevision(revision)}
 										<p class="text-xs text-surface-500 truncate">
 											<i class="fa-solid fa-circle-check text-[9px] opacity-70"></i>
 											{m.approvedBy()}: {revision.reviewer.str || revision.reviewer.email || ''}
