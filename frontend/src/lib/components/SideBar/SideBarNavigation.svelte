@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { canSeeNavItem } from '#lib/components/SideBar/navVisibility.js';
+	import { findActiveNavItem } from '#lib/components/SideBar/activeNavItem.js';
 	import { driverInstance } from '#lib/utils/stores.js';
 
 	const user = page.data.user;
@@ -26,26 +27,22 @@
 
 	let { sideBarVisibleItems }: Props = $props();
 
+	const visibleItems = $derived(
+		items
+			.filter((item) => sideBarVisibleItems?.[item.name] !== false)
+			.flatMap((item) =>
+				item.items
+					.filter((subItem) => sideBarVisibleItems?.[subItem.name] !== false)
+					.map((subItem) => ({ href: subItem.href, section: item.name }))
+			)
+	);
+	const activeItem = $derived(findActiveNavItem(visibleItems, page.url));
+
 	// Open the section holding the current page, e.g. after jumping there from the command palette.
 	$effect(() => {
-		const { pathname, searchParams } = page.url;
-		let best: { section: string; length: number } | undefined;
-		for (const item of items) {
-			if (sideBarVisibleItems?.[item.name] === false) continue;
-			for (const subItem of item.items) {
-				if (!subItem.href || subItem.href === '/') continue;
-				if (sideBarVisibleItems?.[subItem.name] === false) continue;
-				const [href, query] = subItem.href.split('?');
-				const pathMatches = pathname === href || pathname.startsWith(href + '/');
-				const queryMatches = [...new URLSearchParams(query)].every(
-					([k, v]) => searchParams.get(k) === v
-				);
-				if (pathMatches && queryMatches && subItem.href.length > (best?.length ?? 0)) {
-					best = { section: item.name, length: subItem.href.length };
-				}
-			}
-		}
-		const section = best?.section;
+		const section = activeItem?.href === '/' ? undefined : activeItem?.section;
+		// Read the URL so that a navigation within a collapsed section opens it again.
+		void page.url.href;
 		untrack(() => {
 			if (section && !$lastAccordionItem.includes(section)) $lastAccordionItem = [section];
 		});
@@ -88,7 +85,7 @@
 						</Accordion.ItemIndicator>
 					</Accordion.ItemTrigger>
 					<Accordion.ItemContent class="space-y-2">
-						<SideBarItem item={item.items} {sideBarVisibleItems} />
+						<SideBarItem item={item.items} {sideBarVisibleItems} activeHref={activeItem?.href} />
 					</Accordion.ItemContent>
 				</Accordion.Item>
 			{/if}

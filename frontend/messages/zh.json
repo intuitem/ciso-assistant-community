@@ -68,7 +68,7 @@
 	"iamGroups": "IAM 组",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM 组用于为用户分配角色",
 	"globalFolderMustKeepIamGroupsEnabled": "全局文件夹必须保持启用 IAM 组。",
-	"cannotDisableIamGroupsAssignedUsers": "在 IAM 组仍分配给用户时无法禁用它们。",
+	"cannotDisableIamGroupsAssignedUsers": "只要有任一 IAM 组仍在使用，就无法禁用 IAM 组。",
 	"addPerimeter": "添加范围",
 	"addUser": "添加用户",
 	"addPolicy": "添加策略",
@@ -294,7 +294,7 @@
 	"submitted": "已提交",
 	"rejected": "已拒绝",
 	"revoked": "已撤销",
-	"change_requested": "已请求变更",
+	"change_requested": "已要求变更",
 	"locale": "语言环境",
 	"defaultLocale": "默认语言环境",
 	"annotation": "注释",
@@ -4057,5 +4057,9 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} 个域中有 {count} 个匹配",
-	"domainDetailIncludeSubdomains": "包含子域"
+	"domainDetailIncludeSubdomains": "包含子域",
+	"advancedLookup": "高级查找",
+	"advancedLookupSelection": "所选项",
+	"advancedLookupEmptySelection": "尚未选择任何内容。",
+	"validated": "已验证"
 }

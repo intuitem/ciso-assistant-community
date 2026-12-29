@@ -2,6 +2,7 @@
 	import { handlers } from 'svelte/legacy';
 	import { page } from '$app/state';
 
+	import CleanIamGroupsModal from '#lib/components/Modals/CleanIamGroupsModal.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import ChoiceCardsModal from '#lib/components/Modals/ChoiceCardsModal.svelte';
 	import ImportWorkflowModal from '#lib/components/Modals/ImportWorkflowModal.svelte';
@@ -170,6 +171,66 @@
 	const isDomainsPage = $derived(URLModel === 'folders');
 	const isDomainTree = $derived(isDomainsPage && domainsViewReady && $domainsView === 'tree');
 	const canAddDomain = $derived(hasPermissionAnywhere(page.data.user, 'add_folder'));
+
+	// Removes the IAM groups of the domains where none of them is in use. The
+	// backend decides on which domains (those the user manages) and which groups;
+	// its preview is shown before anything is removed.
+	// Both rights on a same folder, as the backend asks: each permission set is
+	// what the user holds on at least one folder.
+	const canCleanIamGroups = $derived(
+		(page.data.user?.permission_sets ?? []).some(
+			(codenames: string[]) =>
+				codenames.includes('delete_usergroup') && codenames.includes('change_folder')
+		)
+	);
+	let cleaningIamGroups = $state(false);
+
+	async function cleanUnusedIamGroups() {
+		if (cleaningIamGroups) return;
+		cleaningIamGroups = true;
+		const endpoint = '/fe-api/folders/clean-unused-iam-groups';
+		const failed = () =>
+			toastStore.trigger({ message: m.iamGroupsCleanUnusedFailed(), preset: 'error' });
+		try {
+			const preview = await fetch(endpoint);
+			if (!preview.ok) return failed();
+			const { groups, domains } = await preview.json();
+			if (!groups) {
+				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
+				return;
+			}
+			// The dialog answers with the domains left ticked, or nothing on cancel.
+			const folders = await new Promise<string[] | undefined>((resolve) =>
+				modalStore.trigger({
+					type: 'component',
+					component: { ref: CleanIamGroupsModal, props: { domains } },
+					response: (r: unknown) => resolve(Array.isArray(r) ? r : undefined)
+				})
+			);
+			if (!folders?.length) return;
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ folders })
+			});
+			if (!res.ok) return failed();
+			const result = await res.json();
+			toastStore.trigger({
+				message: m.iamGroupsCleanUnusedDone({
+					groups: result.groups,
+					domains: result.domains.length
+				}),
+				preset: 'success'
+			});
+			const refresh = $tableRefreshers['/user-groups'];
+			if (refresh) await refresh().catch(() => {});
+			else await refreshAll().catch(() => {});
+		} catch {
+			failed();
+		} finally {
+			cleaningIamGroups = false;
+		}
+	}
 
 	function buildTableExportOptions(filterSearch: string): ExportOption[] {
 		const opts: ExportOption[] = [
@@ -502,6 +563,17 @@
 				{#snippet optButton()}
 					{#if URLModel === 'folders'}
 						{@render domainsViewSwitch()}
+					{:else if URLModel === 'user-groups' && canCleanIamGroups}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface shrink-0"
+							title={m.iamGroupsCleanUnusedHelp()}
+							data-testid="clean-unused-iam-groups-button"
+							disabled={cleaningIamGroups}
+							onclick={cleanUnusedIamGroups}
+						>
+							<i class="fa-solid fa-broom mr-2"></i>{m.iamGroupsCleanUnused()}
+						</button>
 					{/if}
 				{/snippet}
 				{#snippet addButton()}

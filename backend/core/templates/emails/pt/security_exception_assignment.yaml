@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Você foi designado para '${exception_name}'"
+body: |
+  Olá,
+
+  Você foi designado para a seguinte Exceção de Segurança:
+
+  - Nome: ${exception_name}
+  - ID de referência: ${exception_ref_id}
+  - Gravidade: ${exception_severity}
+  - Status: ${exception_status}
+  - Data de expiração: ${expiration_date}
+  - Domínio: ${folder_name}
+
+  Descrição:
+
+  ${exception_description}
+
+  Observação:
+
+  ${exception_observation}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar esta exceção de segurança: [Ver esta exceção de segurança](${exception_url})
+
+  Obrigado.

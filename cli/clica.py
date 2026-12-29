@@ -1,18 +1,23 @@
 #! python3
 from datetime import datetime
+import gzip
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+import shutil
 import tempfile
 import hashlib
 import struct
-from urllib.parse import urljoin
+import zipfile
+from urllib.parse import quote, urljoin
 import click
 import requests
 import os
 from dotenv import load_dotenv
 import json
 from rich import print as rprint
+from rich.markup import escape
+from rich.text import Text
 from typing import Optional, Dict
 import uuid
 
@@ -271,7 +276,7 @@ def upload_data_wizard_file(
     headers = {
         "Authorization": f"Token {TOKEN}",
         "X-Model-Type": model_type,
-        "Content-Disposition": f'attachment; filename="{filename}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(filename)}",
     }
     if folder_id:
         headers["X-Folder-Id"] = folder_id
@@ -298,9 +303,11 @@ def upload_data_wizard_file(
         body = None
         pretty_body = response.text
 
-    rprint(f"{response.status_code} {response.reason} {response.url}")
-    rprint(pretty_body)
-    if body and response.status_code >= 400:
+    rprint(Text(f"{response.status_code} {response.reason} {response.url}"))
+    rprint(Text(pretty_body))
+    # A server error does not always come back as JSON: a proxy page or an
+    # empty body would otherwise leave the import looking like it worked.
+    if response.status_code >= 400:
         sys.exit(1)
 
 
@@ -331,7 +338,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, category, "
             "status (to_do/in_progress/on_hold/active/deprecated), csf_function, "
-            "priority, effort (XS/S/M/L/XL), control_impact (1-5), "
+            "priority, effort (XS/S/M/L/XL), control_impact (1-5), progress (0-100), "
             "start_date, eta, expiry_date, link, observation, reference_control "
             "(ref_id), filtering_labels, owner (semicolon-separated emails/team names), "
             "domain\n"
@@ -553,7 +560,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, "
             "status (to_do/in_progress/on_hold/active/deprecated), "
-            "csf_function, priority, effort (XS/S/M/L/XL), "
+            "csf_function, priority, effort (XS/S/M/L/XL), progress (0-100), "
             "eta, expiry_date, link, filtering_labels, domain\n"
             "\nConflict detection: by name + folder"
         ),
@@ -823,9 +830,99 @@ for cfg in DATA_WIZARD_COMMANDS:
     register_data_wizard_command(cfg)
 
 
+def _named_evidence_ids(name: str, headers: Dict[str, str]) -> tuple[list[str], int]:
+    """IDs of the evidences named exactly `name`, and how many the API counted.
+
+    Exits on a lookup failure, because a failed lookup is not "no such evidence".
+    """
+    try:
+        res = requests.get(
+            f"{API_URL}/evidences/",
+            headers=headers,
+            params={"name": name},
+            verify=VERIFY_CERTIFICATE,
+            timeout=(10, 60),
+        )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': {escape(str(e))}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': {res.status_code} {escape(str(res.reason))}[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(Text(res.text), file=sys.stderr)
+        sys.exit(1)
+    try:
+        data = res.json()
+    except ValueError:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': the server did not "
+            "return JSON. Check API_URL.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    results = data.get("results") or []
+    # The page size is a server setting, so one page does not prove the name is
+    # unique: count is the number of matches the API found in total.
+    return [str(item["id"]) for item in results], (data.get("count") or len(results))
+
+
+def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
+    """Evidence ID for a name, or for a UUID passed as the name.
+
+    Evidence names are not unique: the API filters on the exact name and returns
+    every match, so an ambiguous name is refused instead of filing the file
+    against whichever one came back first.
+    """
+    if is_uuid(name):
+        # The upload route only matches the canonical hyphenated form, and
+        # uuid.UUID also accepts a 32-character or URN spelling.
+        canonical = str(uuid.UUID(name))
+        # A name can itself be a UUID string, and then this argument means two
+        # different evidences. Refuse rather than pick one: the name reading
+        # used to win here, and filing a file against the wrong evidence is
+        # worse than asking for the right one.
+        named_ids, named_total = _named_evidence_ids(name, headers)
+        if named_total and canonical not in named_ids:
+            shown = ", ".join(named_ids[:5])
+            rprint(
+                f"[bold red]'{escape(name)}' is a UUID and also the name of "
+                f"{named_total} other evidence(s) ({escape(shown)}). Refusing to "
+                "guess which one you mean.[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        return canonical
+    ids, total = _named_evidence_ids(name, headers)
+    if not ids:
+        rprint(
+            f"[bold red]No evidence found with name '{escape(name)}'[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if total > 1:
+        matches = ", ".join(ids)
+        rprint(
+            f"[bold red]{total} evidences are named '{escape(name)}' (ids on the first "
+            f"page: {escape(matches)}). Pass the UUID of the one you mean with "
+            "--name.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return ids[0]
+
+
 @cli.command(name="upload-attachment")
 @click.option("--file", required=True, help="Path to the attachment to upload")
-@click.option("--name", required=True, help="Name of the evidence")
+@click.option(
+    "--name",
+    required=True,
+    help="Name of the evidence to file the attachment against, or its UUID.",
+)
 def upload_attachment(file, name):
     """Upload attachment as evidence"""
     if not TOKEN:
@@ -835,37 +932,71 @@ def upload_attachment(file, name):
         )
         sys.exit(1)
 
+    if not name.strip():
+        rprint("[bold red]--name cannot be blank[/bold red]", file=sys.stderr)
+        sys.exit(1)
+
+    file_path = Path(file)
+    if not file_path.is_file():
+        rprint(
+            f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    filename = file_path.name
+    if filename == "undefined":
+        rprint(
+            "[bold red]The server ignores files named 'undefined'. Rename the file "
+            "first.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     headers = {
         "Authorization": f"Token {TOKEN}",
     }
-    # Get evidence ID by name
-    url = f"{API_URL}/evidences/"
-    res = requests.get(
-        url, headers=headers, params={"name": name}, verify=VERIFY_CERTIFICATE
-    )
-    data = res.json()
-    rprint(data)
-    if res.status_code != 200:
-        rprint(data)
-        rprint(f"Error: check credentials or filename.", file=sys.stderr)
-        return
-    if not data["results"]:
-        rprint(f"Error: No evidence found with name '{name}'", file=sys.stderr)
-        return
+    evidence_id = resolve_evidence_id(name, headers)
 
-    evidence_id = data["results"][0]["id"]
-
-    # Upload file
     url = f"{API_URL}/evidences/{evidence_id}/upload/"
-    filename = Path(file).name
     headers = {
         "Authorization": f"Token {TOKEN}",
-        "Content-Disposition": f'attachment;filename="{filename}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(filename)}",
     }
-    with open(file, "rb") as f:
-        res = requests.post(url, headers=headers, data=f, verify=VERIFY_CERTIFICATE)
-    rprint(res)
-    rprint(res.text)
+    try:
+        with open(file_path, "rb") as f:
+            res = requests.post(
+                url,
+                headers=headers,
+                data=f,
+                verify=VERIFY_CERTIFICATE,
+                timeout=(10, 300),
+            )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error uploading {escape(filename)}: {escape(str(e))}[/bold red]",
+            file=sys.stderr,
+        )
+        if isinstance(e, requests.exceptions.ConnectTimeout):
+            # The connection was never established, so no bytes reached the server.
+            rprint("The upload did not reach the server.", file=sys.stderr)
+        else:
+            # A reset or a read timeout can come after the server read the body.
+            rprint(
+                "The server may have stored the attachment before the error; "
+                "check the evidence before retrying.",
+                file=sys.stderr,
+            )
+        sys.exit(1)
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error uploading {escape(filename)}: {res.status_code} {escape(str(res.reason))}[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(Text(res.text), file=sys.stderr)
+        sys.exit(1)
+
+    rprint(f"[green]✓ {escape(filename)} attached to evidence '{escape(name)}'[/green]")
 
 
 @cli.command(name="backup-full")
@@ -901,6 +1032,7 @@ def backup_full(dest_dir, batch_size, resume):
 
     manifest_file = dest_path / "backup-manifest.jsonl"
     attachments_dir = dest_path / "attachments" / "evidence-revisions"
+    quarantine_dir = dest_path / "attachments" / "quarantine"
     attachments_dir.mkdir(parents=True, exist_ok=True)
 
     # Step 1: Backup database
@@ -913,13 +1045,13 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold red]Error exporting database: {res.status_code}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     backup_file = dest_path / "backup.json.gz"
     with open(backup_file, "wb") as f:
         f.write(res.content)
-    rprint(f"[green]✓ Database backup saved to {backup_file}[/green]")
+    rprint(f"[green]✓ Database backup saved to {escape(str(backup_file))}[/green]")
 
     # Step 2: Backup attachments using streaming approach
     rprint("[bold blue]Step 2/2: Backing up attachments...[/bold blue]")
@@ -960,7 +1092,7 @@ def backup_full(dest_dir, batch_size, resume):
                 f"[bold red]Error fetching metadata: {res.status_code}[/bold red]",
                 file=sys.stderr,
             )
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
             sys.exit(1)
 
         data = res.json()
@@ -1001,6 +1133,11 @@ def backup_full(dest_dir, batch_size, resume):
 
     total_downloaded = 0
     total_bytes = 0
+    failed_batches = 0
+    unreadable_blocks = 0
+    corrupt_files = 0
+    unverified_files = 0
+    missing_attachments = 0
 
     if not to_download:
         rprint("[green]✓ All attachments already downloaded[/green]")
@@ -1013,6 +1150,8 @@ def backup_full(dest_dir, batch_size, resume):
         for i in range(0, len(to_download), batch_size):
             batch = to_download[i : i + batch_size]
             batch_ids = [meta["id"] for meta in batch]
+            received_ids = set()
+            rejected_ids = set()
 
             rprint(
                 f"[dim]Downloading batch {i // batch_size + 1}/{(len(to_download) + batch_size - 1) // batch_size}...[/dim]"
@@ -1029,16 +1168,30 @@ def backup_full(dest_dir, batch_size, resume):
             )
 
             if res.status_code != 200:
+                failed_batches += 1
                 rprint(
                     f"[bold red]Error downloading batch: {res.status_code}[/bold red]",
                     file=sys.stderr,
                 )
-                rprint(res.text, file=sys.stderr)
+                rprint(Text(res.text), file=sys.stderr)
                 continue
 
             # Parse streaming response
             buffer = b""
-            for chunk in res.iter_content(chunk_size=10240 * 1024):  # NOTE: 10MB chunks
+            chunks = res.iter_content(chunk_size=10240 * 1024)  # NOTE: 10MB chunks
+            while True:
+                try:
+                    chunk = next(chunks)
+                except StopIteration:
+                    break
+                except requests.RequestException as exc:
+                    failed_batches += 1
+                    rprint(
+                        f"[bold red]Error reading batch {i // batch_size + 1}: {escape(str(exc))}[/bold red]",
+                        file=sys.stderr,
+                    )
+                    break
+
                 buffer += chunk
 
                 while len(buffer) >= 4:
@@ -1061,10 +1214,11 @@ def backup_full(dest_dir, batch_size, resume):
                             header = json.loads(block_data[:j].decode("utf-8"))
                             header_end = j
                             break
-                        except (json.JSONDecodeError, UnicodeDecodeError):
+                        except json.JSONDecodeError, UnicodeDecodeError:
                             continue
 
                     if not header:
+                        unreadable_blocks += 1
                         rprint(
                             "[yellow]Warning: Could not parse header in block[/yellow]"
                         )
@@ -1078,10 +1232,27 @@ def backup_full(dest_dir, batch_size, resume):
                     filename = header["filename"]
                     file_hash = header["hash"]
 
+                    if not file_hash:
+                        unverified_files += 1
+                    elif hashlib.sha256(file_bytes).hexdigest() != file_hash:
+                        corrupt_files += 1
+                        rejected_ids.add(header["id"])
+                        quarantine_dir.mkdir(exist_ok=True)
+                        quarantine_path = (
+                            quarantine_dir / f"{evidence_id}_v{version}_{filename}"
+                        )
+                        with open(quarantine_path, "wb") as f:
+                            f.write(file_bytes)
+                        rprint(
+                            f"[bold yellow]Warning: {escape(filename)} does not match its recorded hash, saved to {escape(str(quarantine_path))}[/bold yellow]"
+                        )
+                        continue
+
                     file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
                     with open(file_path, "wb") as f:
                         f.write(file_bytes)
 
+                    received_ids.add(header["id"])
                     total_downloaded += 1
                     total_bytes += len(file_bytes)
 
@@ -1099,6 +1270,17 @@ def backup_full(dest_dir, batch_size, resume):
 
                     existing_manifest[header["id"]] = manifest_entry
 
+            missing = [
+                revision_id
+                for revision_id in batch_ids
+                if revision_id not in received_ids and revision_id not in rejected_ids
+            ]
+            if missing:
+                missing_attachments += len(missing)
+                rprint(
+                    f"[bold yellow]Warning: {len(missing)} attachment(s) in batch {i // batch_size + 1} could not be read from the server's response[/bold yellow]"
+                )
+
             rprint(
                 f"[green]✓ Batch {i // batch_size + 1} completed ({total_downloaded} files, {total_bytes / 1024 / 1024:.1f} MB)[/green]"
             )
@@ -1107,14 +1289,33 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold green]✓ Downloaded {total_downloaded} attachments ({total_bytes / 1024 / 1024:.1f} MB total)[/bold green]"
         )
 
-    # Rebuild manifest removing duplicates and missing files
-    if existing_manifest or total_downloaded > 0:
-        rprint("[dim]Cleaning up manifest...[/dim]")
-        with open(manifest_file, "w") as f:
-            for entry in existing_manifest.values():
-                f.write(json.dumps(entry) + "\n")
+    # Rewrite the manifest from what was verified on disk in this run, so a
+    # rejected download cannot leave an older entry that --resume would trust.
+    rprint("[dim]Cleaning up manifest...[/dim]")
+    with open(manifest_file, "w") as f:
+        for entry in existing_manifest.values():
+            f.write(json.dumps(entry) + "\n")
+    if unverified_files:
+        rprint(
+            f"[bold yellow]Warning: {unverified_files} attachment(s) have no recorded hash on the server, "
+            "so their contents were not verified[/bold yellow]"
+        )
+
+    if failed_batches or unreadable_blocks or corrupt_files or missing_attachments:
+        rprint(
+            f"[bold red]Backup incomplete: {missing_attachments} missing, "
+            f"{corrupt_files} failed hash verification, {unreadable_blocks} unreadable blocks, "
+            f"{failed_batches} failed batches[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(
+            "[bold red]The backup directory is not a complete copy. Re-run backup-full to fetch the missing files.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     rprint("[bold green]Full backup completed successfully![/bold green]")
-    rprint(f"[dim]Location: {dest_path}[/dim]")
+    rprint(f"[dim]Location: {escape(str(dest_path))}[/dim]")
 
 
 @cli.command(name="restore-full")
@@ -1145,7 +1346,7 @@ def restore_full(src_dir, verify_hashes):
     backup_file = src_path / "backup.json.gz"
     if not backup_file.exists():
         rprint(
-            f"[bold red]Error: backup.json.gz not found in {src_dir}[/bold red]",
+            f"[bold red]Error: backup.json.gz not found in {escape(str(src_dir))}[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -1157,7 +1358,11 @@ def restore_full(src_dir, verify_hashes):
 
     # Prepare attachments data if available
     attachments_data = None
-    if attachments_dir.exists() and manifest_file.exists():
+    database_only = False
+    unlisted_files = False
+    missing_files = 0
+    hash_mismatches = 0
+    if manifest_file.exists():
         rprint("[dim]Loading manifest and preparing attachments...[/dim]")
 
         # Load manifest
@@ -1168,10 +1373,35 @@ def restore_full(src_dir, verify_hashes):
                     entry = json.loads(line)
                     manifest[entry["id"]] = entry
 
+        try:
+            with gzip.open(backup_file, "rt", encoding="utf-8") as f:
+                _, dumped_objects = json.load(f)
+        except (OSError, EOFError, ValueError) as exc:
+            rprint(
+                f"[bold red]Error: could not read {backup_file.name}: {escape(str(exc))}[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
+        # A reused backup directory can list revisions the dump no longer has,
+        # and an incomplete backup can lack some that it does have.
+        dumped_ids = {
+            obj["pk"]
+            for obj in dumped_objects
+            if obj["model"] == "core.evidencerevision"
+            and obj["fields"].get("attachment")
+        }
+        manifest = {k: v for k, v in manifest.items() if k in dumped_ids}
+        missing_files = len(dumped_ids - manifest.keys())
+
         # Scan attachments directory and match with manifest
 
+        if not attachments_dir.exists():
+            missing_files += len(manifest)
+
         to_upload = []
-        for manifest_id, entry in manifest.items():
+        entries = manifest.items() if attachments_dir.exists() else []
+        for manifest_id, entry in entries:
             evidence_id = entry["evidence_id"]
             version = entry["version"]
             filename = entry["filename"]
@@ -1180,6 +1410,7 @@ def restore_full(src_dir, verify_hashes):
             file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
 
             if not file_path.exists():
+                missing_files += 1
                 continue
 
             # Verify hash if requested
@@ -1191,8 +1422,9 @@ def restore_full(src_dir, verify_hashes):
                 actual_hash = hash_obj.hexdigest()
 
                 if actual_hash != expected_hash:
+                    hash_mismatches += 1
                     rprint(
-                        f"[yellow]Warning: Hash mismatch for {filename}, skipping[/yellow]"
+                        f"[yellow]Warning: Hash mismatch for {escape(filename)}, skipping[/yellow]"
                     )
                     continue
 
@@ -1243,6 +1475,19 @@ def restore_full(src_dir, verify_hashes):
                 f"[dim]Prepared {len(to_upload)} attachments for upload ({total_size_mb:.1f} MB)[/dim]"
             )
 
+        if missing_files or hash_mismatches:
+            rprint(
+                f"[bold yellow]Warning: {missing_files} attachment(s) are missing from the backup "
+                f"directory and {hash_mismatches} failed hash verification, so they will not be restored[/bold yellow]"
+            )
+    else:
+        database_only = True
+        unlisted_files = attachments_dir.exists() and any(attachments_dir.iterdir())
+        rprint(
+            f"[bold yellow]Warning: {manifest_file.name} is missing, so only the database will be "
+            "restored and no attachments will be touched[/bold yellow]"
+        )
+
     # Send SINGLE request with both database and attachments
     url = f"{API_URL}/serdes/full-restore/"
 
@@ -1285,9 +1530,9 @@ def restore_full(src_dir, verify_hashes):
         )
         try:
             error_data = res.json()
-            rprint(f"[red]{error_data}[/red]", file=sys.stderr)
+            rprint(Text(str(error_data), style="red"), file=sys.stderr)
         except:
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     result = res.json()
@@ -1307,12 +1552,37 @@ def restore_full(src_dir, verify_hashes):
                 f"[yellow]Warning: {result['attachment_errors_count']} errors encountered[/yellow]"
             )
 
-    if result.get("status") == "partial_success":
+    partial = result.get("status") == "partial_success"
+    if partial:
         rprint("[bold yellow]Restore completed with warnings[/bold yellow]")
+    elif database_only or missing_files or hash_mismatches:
+        rprint("[bold green]Database restored successfully[/bold green]")
     else:
         rprint("[bold green]Full restore completed successfully![/bold green]")
 
     rprint("[dim]Note: You will need to regenerate your Personal Access Token[/dim]")
+
+    if partial or missing_files or hash_mismatches or unlisted_files:
+        reasons = []
+        if unlisted_files:
+            reasons.append(
+                f"attachment files were found but not restored because {manifest_file.name} is missing"
+            )
+        if missing_files:
+            reasons.append(
+                f"{missing_files} attachment(s) missing from the backup directory"
+            )
+        if hash_mismatches:
+            reasons.append(f"{hash_mismatches} failed hash verification")
+        if partial:
+            reasons.append(
+                f"the server reported {result.get('attachment_errors_count', 0)} attachment error(s)"
+            )
+        rprint(
+            f"[bold red]Restore incomplete: {', '.join(reasons)}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 @cli.command(name="export-domain")
@@ -1323,7 +1593,14 @@ def restore_full(src_dir, verify_hashes):
     type=click.Path(dir_okay=False),
     help="Output zip path (default: ./<folder>-domain-export.zip).",
 )
-def export_domain(folder, output):
+@click.option(
+    "--include-assignments",
+    is_flag=True,
+    default=False,
+    help="Also export who objects are assigned to (users by email address), "
+    "their commitments and the audit assignments.",
+)
+def export_domain(folder, output, include_assignments):
     """Export a domain (folder) as a zip archive."""
     if not TOKEN:
         print(
@@ -1335,27 +1612,46 @@ def export_domain(folder, output):
     folder_id = resolve_folder_id(folder, required=True)
     headers = {"Authorization": f"Token {TOKEN}"}
     url = f"{API_URL}/folders/{folder_id}/export/"
+    params = {"include_assignments": "true"} if include_assignments else {}
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
 
-    with requests.get(
-        url,
-        headers=headers,
-        verify=VERIFY_CERTIFICATE,
-        stream=True,
-        timeout=(10, 3600),
-    ) as res:
-        if res.status_code != 200:
-            rprint(
-                f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
-                file=sys.stderr,
-            )
-            rprint(res.text, file=sys.stderr)
-            sys.exit(1)
+    try:
+        with (
+            tempfile.TemporaryFile() as tmp,
+            requests.get(
+                url,
+                params=params,
+                headers=headers,
+                verify=VERIFY_CERTIFICATE,
+                stream=True,
+                timeout=(10, 3600),
+            ) as res,
+        ):
+            if res.status_code != 200:
+                rprint(
+                    f"[bold red]Error exporting domain: {res.status_code} {escape(str(res.reason))}[/bold red]",
+                    file=sys.stderr,
+                )
+                rprint(Text(res.text), file=sys.stderr)
+                sys.exit(1)
 
-        with open(out_path, "wb") as f:
             for chunk in res.iter_content(chunk_size=1024 * 1024):
-                f.write(chunk)
-    rprint(f"[green]✓ Domain exported to {out_path}[/green]")
+                tmp.write(chunk)
+            if not zipfile.is_zipfile(tmp):
+                rprint(
+                    "[bold red]Export failed: the server did not send a complete zip archive.[/bold red]",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            tmp.seek(0)
+            with open(out_path, "wb") as f:
+                shutil.copyfileobj(tmp, f)
+    except (requests.RequestException, OSError) as exc:
+        rprint(
+            f"[bold red]Export failed: {escape(str(exc))}[/bold red]", file=sys.stderr
+        )
+        sys.exit(1)
+    rprint(f"[green]✓ Domain exported to {escape(str(out_path))}[/green]")
 
 
 @cli.command(name="import-domain")
@@ -1384,13 +1680,16 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
 
     file_path = Path(file)
     if not file_path.exists():
-        rprint(f"[bold red]File not found: {file_path}[/bold red]", file=sys.stderr)
+        rprint(
+            f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     domain_name = name or file_path.stem
     headers = {
         "Authorization": f"Token {TOKEN}",
-        "Content-Disposition": f'attachment; filename="{file_path.name}"',
+        "Content-Disposition": f"attachment;filename*=UTF-8''{quote(file_path.name)}",
         "X-CISOAssistantDomainName": domain_name,
     }
     url = f"{API_URL}/folders/import/"
@@ -1410,13 +1709,13 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
 
     if res.status_code != 200:
         rprint(
-            f"[bold red]Error importing domain: {res.status_code} {res.reason}[/bold red]",
+            f"[bold red]Error importing domain: {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
-    rprint(f"[green]✓ Domain '{domain_name}' imported successfully[/green]")
+    rprint(f"[green]✓ Domain '{escape(domain_name)}' imported successfully[/green]")
 
 
 if __name__ == "__main__":

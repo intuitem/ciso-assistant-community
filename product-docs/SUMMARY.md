@@ -171,6 +171,7 @@
   * [Conducting a Business Impact Analysis](guides/bia.md)
 * Programme management
   * [Managing a project](guides/projects.md)
+  * [Security in projects](guides/security-in-projects.md)
   * [Managing a collection](guides/collections.md)
   * [Managing an accreditation](guides/accreditations.md)
   * [Managing a responsibility matrix](guides/responsibility-matrix.md)
@@ -224,6 +225,8 @@
 * [Risk trajectory](features/risk-trajectory.md)
 * [Scenario selection](features/scenario-selection.md)
 * [Working with tables](features/working-with-tables.md)
+* [Advanced lookup](features/advanced-lookup.md)
+* [Small screens](features/small-screens.md)
 * [Custom fields](features/custom-fields.md)
 * [Labels](features/labels.md)
 * [Relations graph](features/relations-graph.md)

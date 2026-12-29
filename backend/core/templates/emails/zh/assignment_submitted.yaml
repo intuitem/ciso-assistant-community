@@ -1,0 +1,13 @@
+subject: "CISO Assistant：“${assessment_name}”的任务已提交"
+body: |
+  您好，
+
+  以下审计的一项任务已提交，等待审核：
+
+  - 审计：${assessment_name}
+  - 提交人：${actor_names}
+  - 已评估的要求数：${requirement_count}
+
+  请登录您的 CISO Assistant 门户审核该提交：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

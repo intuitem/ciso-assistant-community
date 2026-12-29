@@ -27,6 +27,7 @@ import ProcessingScreenDpia from '#lib/components/ContextMenu/processings/Screen
 import ProcessingChangeDpiaRequired from '#lib/components/ContextMenu/processings/ChangeDpiaRequired.svelte';
 import ChangeChoiceField from '#lib/components/ContextMenu/ChangeChoiceField.svelte';
 import ToggleBooleanField from '#lib/components/ContextMenu/ToggleBooleanField.svelte';
+import FolderToggleIamGroups from '#lib/components/ContextMenu/folders/ToggleIamGroups.svelte';
 import ToggleRecoveryFlags from '#lib/components/ContextMenu/asset-assessments/ToggleRecoveryFlags.svelte';
 import MetricInstanceEditValue from '#lib/components/ContextMenu/metric-instances/EditValue.svelte';
 
@@ -224,6 +225,17 @@ export const ASSET_LIFECYCLE_STAGE_FILTER: ListViewFilterConfig = {
 	}
 };
 
+const ASSET_SECURITY_TIER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=asset.security_tier',
+		optionsLabelField: 'translated_name',
+		label: 'securityTier',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
 export const PROJECT_KIND_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -261,6 +273,19 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 // Pickers hide deactivated users; filters must not, since filtering on a
 // departed owner is how their leftover items get found and reassigned.
 const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
+
+export const ACTOR_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'user', value: 'user' },
+			{ label: 'team', value: 'team' },
+			{ label: 'entity', value: 'entity' }
+		],
+		multiple: true
+	}
+};
 
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
@@ -323,6 +348,7 @@ export const DOCUMENT_SOURCE_FILTER: ListViewFilterConfig = {
 export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		optionsEndpoint: 'filtering-labels',
 		label: 'filtering_labels',
 		optionsLabelField: 'label',
@@ -866,6 +892,7 @@ export const STATE_FILTER: ListViewFilterConfig = {
 export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'approver',
 		optionsEndpoint: 'users?is_approver=true',
 		optionsLabelField: 'email',
@@ -876,6 +903,7 @@ export const APPROVER_FILTER: ListViewFilterConfig = {
 export const REQUESTER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'requester',
 		optionsEndpoint: 'users',
 		optionsLabelField: 'email',
@@ -974,6 +1002,7 @@ export const THREAT_FILTER: ListViewFilterConfig = {
 export const LIBRARY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'library',
 		optionsEndpoint: 'loaded-libraries',
 		multiple: true
@@ -1532,6 +1561,24 @@ const ASSET_IS_BUSINESS_FUNCTION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_business_function',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+const ASSET_IS_INTERNET_FACING_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isInternetFacing',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+const ASSET_IS_CROWN_JEWEL_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isCrownJewel',
 		options: YES_NO_OPTIONS,
 		multiple: false
 	}
@@ -2152,7 +2199,7 @@ export const listViewFields = {
 			'createdAt',
 			'requester',
 			'validationDeadline',
-			'approver',
+			'approvers',
 			'linkedModels',
 			'labels',
 			'domain'
@@ -2163,7 +2210,7 @@ export const listViewFields = {
 			'created_at',
 			'requester',
 			'validation_deadline',
-			'approver',
+			'current_approvers',
 			'linked_models',
 			'filtering_labels',
 			'folder'
@@ -2368,8 +2415,26 @@ export const listViewFields = {
 			'filtering_labels'
 		],
 		optionalFields: {
-			head: ['assetClass', 'lifecycleStage', 'referenceLink', 'createdAt', 'updatedAt'],
-			body: ['asset_class', 'lifecycle_stage', 'reference_link', 'created_at', 'updated_at']
+			head: [
+				'assetClass',
+				'lifecycleStage',
+				'securityTier',
+				'isInternetFacing',
+				'isCrownJewel',
+				'referenceLink',
+				'createdAt',
+				'updatedAt'
+			],
+			body: [
+				'asset_class',
+				'lifecycle_stage',
+				'security_tier',
+				'is_internet_facing',
+				'is_crown_jewel',
+				'reference_link',
+				'created_at',
+				'updated_at'
+			]
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2377,6 +2442,9 @@ export const listViewFields = {
 			filtering_labels: LABELS_FILTER,
 			asset_class: ASSET_CLASS_FILTER,
 			lifecycle_stage: ASSET_LIFECYCLE_STAGE_FILTER,
+			security_tier: ASSET_SECURITY_TIER_FILTER,
+			is_internet_facing: ASSET_IS_INTERNET_FACING_FILTER,
+			is_crown_jewel: ASSET_IS_CROWN_JEWEL_FILTER,
 			is_business_function: ASSET_IS_BUSINESS_FUNCTION_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
@@ -2440,9 +2508,13 @@ export const listViewFields = {
 		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
-		head: ['name'],
-		body: ['name'],
-		meta: ['id', 'builtin']
+		head: ['domain', 'name', 'users', 'teams', 'idpGroups'],
+		body: ['folder', 'name', 'user_count', 'team_count', 'idp_group_count'],
+		meta: ['id', 'builtin'],
+		// The role is part of the name, which the search box matches.
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	'idp-groups': {
 		head: ['name', 'userGroups'],
@@ -2874,6 +2946,14 @@ export const listViewFields = {
 		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'entity'],
 		filters: {
 			tier: TIER_FILTER,
+			source: TIER_SOURCE_FILTER
+		}
+	},
+	'asset-tier-changes': {
+		head: ['createdAt', 'tier', 'previousTier', 'source', 'changedBy', 'note', 'asset'],
+		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'asset'],
+		filters: {
+			tier: ASSET_SECURITY_TIER_FILTER,
 			source: TIER_SOURCE_FILTER
 		}
 	},
@@ -3920,13 +4000,36 @@ export const listViewFields = {
 		}
 	},
 	projects: {
-		head: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
-		body: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
+		head: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'securityTier',
+			'securityPath',
+			'owner',
+			'progress',
+			'folder'
+		],
+		body: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'main_asset',
+			'security_path',
+			'owner',
+			'progress',
+			'folder'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			kind: PROJECT_KIND_FILTER,
 			status: PROJECT_STATUS_FILTER,
 			health: PROJECT_HEALTH_FILTER,
+			main_asset__security_tier: ASSET_SECURITY_TIER_FILTER,
 			filtering_labels: LABELS_FILTER
 		}
 	},
@@ -4204,7 +4307,10 @@ export const listViewFields = {
 	},
 	actors: {
 		head: ['name', 'type'],
-		body: ['specific', 'type']
+		body: ['specific', 'type'],
+		filters: {
+			type: ACTOR_TYPE_FILTER
+		}
 	},
 	extra: {
 		filters: {
@@ -4217,8 +4323,8 @@ export const listViewFields = {
 		body: ['users']
 	},
 	journeys: {
-		head: ['name', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
-		body: ['name', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
+		head: ['name', 'project', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
+		body: ['name', 'project', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
 		filters: {
 			folder: DOMAIN_FILTER
 		}
@@ -4259,6 +4365,7 @@ export const contextMenuActions = {
 		{ component: ReplaceWith, props: {} }
 	],
 	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	folders: [{ component: FolderToggleIamGroups, props: {} }],
 	workflows: [{ component: WorkflowToggleActive, props: {} }],
 	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],
@@ -4281,6 +4388,7 @@ export const contextMenuActions = {
 		{ component: AssessTier, props: {} },
 		{ component: ChangeTier, props: {} }
 	],
+	assets: [{ component: AssessTier, props: {} }],
 	processings: [
 		{ component: ProcessingScreenDpia, props: {} },
 		{ component: ProcessingChangeDpiaRequired, props: {} }

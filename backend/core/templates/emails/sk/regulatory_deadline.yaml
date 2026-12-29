@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet termínov regulačných oznámení: ${deadline_count}"
+body: |
+  Dobrý deň,
+
+  Nasledujúce termíny regulačných oznámení vyžadujú vašu pozornosť:
+
+  ${deadline_list}
+
+  Po odoslaní oznámenia orgánu zaznamenajte jeho dátum pri incidente alebo narušení ochrany údajov: [Otvoriť CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

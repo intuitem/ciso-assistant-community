@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Turvaerandi '${exception_name}' uus olek: ${new_status}"
+body: |
+  Tere!
+
+  Järgmise turvaerandi olek on muutunud:
+
+  - Nimi: ${exception_name}
+  - Viite ID: ${exception_ref_id}
+  - Uus olek: ${new_status}
+  - Uuendaja: ${actor_name}
+  - Domeen: ${folder_name}
+
+  Tähelepanek:
+
+  ${exception_observation}
+
+  Selle turvaerandi vaatamiseks logige sisse oma CISO Assistanti portaali: [Vaata seda turvaerandit](${exception_url})
+
+  Täname!

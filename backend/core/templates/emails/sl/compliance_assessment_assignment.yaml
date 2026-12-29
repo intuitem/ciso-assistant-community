@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodeljeni ste bili reviziji '${assessment_name}'"
+body: |
+  Pozdravljeni,
+
+  Dodeljeni ste bili kot avtor naslednje revizije:
+
+  - Ime: ${assessment_name}
+  - Opis: ${assessment_description}
+  - Okvir: ${framework_name}
+  - Status: ${assessment_status}
+  - Rok: ${assessment_due_date}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled in upravljanje te revizije: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dokument '${document_name}' (versioon ${version_number}): ${decision}"
+body: |
+  Tere!
+
+  Teie koostatud redaktsiooni olek on muutunud:
+
+  - Dokument: ${document_name}
+  - Versioon: ${version_number}
+  - Olek: ${decision}
+  - Autor: ${actor_name}
+  - Ülevaataja kommentaarid: ${reviewer_comments}
+  - Domeen: ${folder_name}
+
+  Selle vaatamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

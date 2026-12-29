@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${control_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί το ακόλουθο μέτρο ελέγχου:
+
+  - Όνομα: ${control_name}
+  - Περιγραφή: ${control_description}
+  - Αναγνωριστικό αναφοράς: ${control_ref_id}
+  - Κατάσταση: ${control_status}
+  - Προτεραιότητα: ${control_priority}
+  - Εκτιμώμενη ημερομηνία ολοκλήρωσης: ${control_eta}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτό το μέτρο ελέγχου: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

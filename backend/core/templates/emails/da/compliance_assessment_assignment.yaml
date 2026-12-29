@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du er blevet tildelt '${assessment_name}'"
+body: |
+  Hej,
+
+  Du er blevet tildelt som forfatter af følgende audit:
+
+  - Navn: ${assessment_name}
+  - Beskrivelse: ${assessment_description}
+  - Rammeværk: ${framework_name}
+  - Status: ${assessment_status}
+  - Forfaldsdato: ${assessment_due_date}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at se og administrere denne audit: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

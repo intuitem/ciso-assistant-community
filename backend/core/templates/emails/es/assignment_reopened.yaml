@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Su asignación en '${assessment_name}' se ha reabierto para su edición"
+body: |
+  Hola,
+
+  Su asignación en la siguiente auditoría se ha puesto en pausa:
+
+  - Auditoría: ${assessment_name}
+  ${reviewer_observation}
+
+  Póngase en contacto con el equipo correspondiente para obtener más información.
+
+  Gracias.

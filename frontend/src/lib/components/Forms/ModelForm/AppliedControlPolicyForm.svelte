@@ -214,7 +214,7 @@
 		<!-- Build Costs -->
 		<div class="space-y-2">
 			<h5 class="font-medium text-surface-600-400 my-2 py-2">{m.buildCosts()}</h5>
-			<div class="grid grid-cols-2 gap-4">
+			<div class="grid grid-cols-2 compact:grid-cols-1 gap-4">
 				<NumberField
 					{form}
 					field="cost.build.fixed_cost"
@@ -247,7 +247,7 @@
 		<!-- Run Costs -->
 		<div class="space-y-2">
 			<h5 class="font-medium text-surface-600-400 my-2 py-2">{m.runCosts()}</h5>
-			<div class="grid grid-cols-2 gap-4">
+			<div class="grid grid-cols-2 compact:grid-cols-1 gap-4">
 				<NumberField
 					{form}
 					field="cost.run.fixed_cost"

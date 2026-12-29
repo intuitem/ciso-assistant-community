@@ -56,8 +56,21 @@ class FrameworkParser:
             data = yaml.safe_load(f)
 
         self.framework_name = data.get("name", "")
-        framework = data.get("objects", {}).get("framework", {})
-        requirement_nodes = framework.get("requirement_nodes", [])
+        # Libraries store the framework either under "framework" (deprecated,
+        # a single dict) or under "frameworks" (a list), as the backend does.
+        objects = data.get("objects", {})
+        if "framework" in objects and "frameworks" in objects:
+            raise ValueError(
+                "A library can't have both 'framework' and 'frameworks' objects fields."
+            )
+        frameworks = objects.get("frameworks") or objects.get("framework") or []
+        if isinstance(frameworks, dict):
+            frameworks = [frameworks]
+        requirement_nodes = [
+            node
+            for framework in frameworks
+            for node in framework.get("requirement_nodes", [])
+        ]
 
         # First pass: collect all nodes
         all_nodes = {}
@@ -591,10 +604,13 @@ def build_mapping_table(
 
     if resume and output_path and Path(output_path).exists():
         print(f"\nResuming from existing file: {output_path}")
+        # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1
+        # and is written back that way.
+        ref_id_types = {"source_ref_id": str, "target_ref_id": str}
         existing_df = (
-            pd.read_csv(output_path)
+            pd.read_csv(output_path, dtype=ref_id_types)
             if output_path.endswith(".csv")
-            else pd.read_excel(output_path)
+            else pd.read_excel(output_path, dtype=ref_id_types)
         )
 
         # Filter results for current model only

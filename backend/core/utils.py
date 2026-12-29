@@ -5,6 +5,7 @@ from decimal import Decimal
 from enum import Enum
 
 import json
+import math
 import re
 from re import sub
 from typing import Literal
@@ -737,6 +738,7 @@ def compare_schema_versions(
     version_b: str = settings.VERSION.split("-")[0],
     schema_ver_b: int = settings.SCHEMA_VERSION,
     level: Literal["major", "minor", "patch"] = "patch",
+    oldest_schema_ver: int | None = None,
 ):
     """
     Compares the schema version in a backup with the current schema version,
@@ -752,6 +754,8 @@ def compare_schema_versions(
         level (str, optional): Granularity to compare for the semantic version check:
                                'major' (first component), 'minor' (first two components),
                                or 'patch' (all three components). Defaults to 'patch'.
+        oldest_schema_ver (int, optional): The oldest schema version still accepted.
+                                           Defaults to `schema_ver_b`: an exact match.
 
     Raises:
         ValidationError: If the backup's schema version is greater than the current schema version,
@@ -788,7 +792,7 @@ def compare_schema_versions(
                 ciso_assistant_schema_version=schema_ver_b,
             )
             raise ValidationError({"error": "backupGreaterVersionError"})
-        elif schema_ver_a < schema_ver_b:
+        elif schema_ver_a < (oldest_schema_ver or schema_ver_b):
             logger.info(
                 "Backup schema version less than current schema version",
                 backup_schema_version=schema_ver_a,
@@ -1262,6 +1266,16 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
             return True
         visited = visited | {q_urn}
 
+    target_answer = answers_by_urn.get(dep_ref)
+    condition = depends_on.get("condition", "any")
+    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
+    unanswered = target_answer in (None, "") or (
+        isinstance(target_answer, list) and not target_answer
+    )
+    # Whether or not the target is itself shown: a question may depend on its own answer.
+    if condition in ("answered", "unanswered"):
+        return unanswered == (condition == "unanswered")
+
     # Check parent question visibility first (recursive chain)
     if questions_by_urn:
         parent_question = questions_by_urn.get(dep_ref)
@@ -1270,12 +1284,9 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
         ):
             return False
 
-    target_answer = answers_by_urn.get(dep_ref)
-    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
-    if target_answer is None or (isinstance(target_answer, list) and not target_answer):
+    if unanswered:
         return False
 
-    condition = depends_on.get("condition", "any")
     dep_answers = depends_on.get("answers", [])
 
     if condition == "any":
@@ -1361,9 +1372,15 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                 if isinstance(answer_value, list)
                 else ([answer_value] if answer_value else [])
             )
+            if owner_field == "response":
+                owner.refresh_subject_from_answers()
             try:
                 answer.value = validate_ids(
-                    question, owner.folder, [str(i) for i in ids], user=user
+                    question,
+                    owner.folder,
+                    [str(i) for i in ids],
+                    user=user,
+                    subject=getattr(owner, "subject", None),
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)
@@ -1754,11 +1771,15 @@ def render_answers_cell(questions_dict, answers_dict):
         answer_value = answers_dict.get(q_urn)
 
         readable = ""
-        if answer_value:
+        # 0 and False are answers, not missing ones.
+        if answer_value or answer_value == 0:
             if q_type in ("text", "date"):
                 readable = str(answer_value)
             elif q_type == "multiple_choice" and isinstance(answer_value, list):
                 readable = " | ".join(choices_map.get(a, a) for a in answer_value)
+            elif isinstance(answer_value, list):
+                # Object ids: not editable here, so bracketed for the import to skip.
+                readable = f"[{', '.join(str(a) for a in answer_value)}]"
             else:
                 readable = choices_map.get(answer_value, str(answer_value))
 
@@ -1770,6 +1791,10 @@ def render_answers_cell(questions_dict, answers_dict):
             )
         elif q_type in ("text", "date"):
             lines.append(f"[{q_urn}] {q_text} >> [free text]")
+        elif q_type == "number":
+            lines.append(f"[{q_urn}] {q_text} >> [number]")
+        elif q_type == "boolean":
+            lines.append(f"[{q_urn}] {q_text} >> [True / False]")
         else:
             lines.append(f"[{q_urn}] {q_text} >> [{' / '.join(choices_map.values())}]")
 
@@ -1808,7 +1833,8 @@ def _parse_answer_body(qdef, body, label):
     """Parse one "... >> answer" block into (value, warning).
 
     `value` is `_SKIP` to leave the stored answer untouched, None to clear it,
-    otherwise a choice URN, a list of choice URNs, or a raw string.
+    otherwise a choice URN, a list of choice URNs, a number, a boolean or a raw
+    string.
     """
     if ">>" not in body:
         return _SKIP, f"No '>>' separator for {label}, line skipped"
@@ -1826,6 +1852,24 @@ def _parse_answer_body(qdef, body, label):
     q_type = qdef.get("type")
     if q_type in ("text", "date"):
         return answer, None
+
+    # The import stores the value as is, so it must come out with its own type.
+    if q_type == "number":
+        try:
+            # Not through float(): it would round the integers above 2**53.
+            if re.fullmatch(r"[+-]?[0-9]+", answer):
+                return int(answer), None
+            number = float(answer)
+        except ValueError:  # not a number, or too many digits for int()
+            number = math.nan
+        if "_" in answer or not math.isfinite(number):
+            return _SKIP, f"Invalid number '{answer}' for {label}"
+        return number, None
+    if q_type == "boolean":
+        value = {"true": True, "false": False}.get(answer.lower())
+        if value is None:
+            return _SKIP, f"Expected True or False, got '{answer}' for {label}"
+        return value, None
 
     value_to_urn = {}
     for choice in qdef.get("choices", []):

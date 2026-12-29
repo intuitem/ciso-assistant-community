@@ -444,32 +444,22 @@ class RoleViewSet(BaseModelViewSet):
             if ug_ids:
                 UserGroup.objects.filter(id__in=ug_ids).update(name=role.name)
 
+    @staticmethod
+    def _groups_removed_with(role):
+        """The generated groups that only this role is assigned to."""
+        assigned = RoleAssignment.objects.filter(user_group__isnull=False)
+        return UserGroup.objects.filter(
+            builtin=True, pk__in=assigned.filter(role=role).values("user_group")
+        ).exclude(pk__in=assigned.exclude(role=role).values("user_group"))
+
+    def cascade_blockers(self, instance):
+        return UserGroup.configured_with(self._groups_removed_with(instance))
+
     def perform_destroy(self, instance):
-        """
-        Delete only user groups tied to this role’s assignments, atomically.
-        """
         with transaction.atomic():
-            ras_qs = RoleAssignment.objects.select_related("user_group").filter(
-                role=instance
-            )
-            ug_ids = list(
-                ras_qs.exclude(user_group__isnull=True).values_list(
-                    "user_group_id", flat=True
-                )
-            )
-            # Remove this role's assignments first
-            ras_qs.delete()
-            if ug_ids:
-                # Delete only non-builtin groups that are now orphaned (no remaining RAs)
-                orphan_ug_ids = list(
-                    UserGroup.objects.filter(id__in=ug_ids, builtin=True)
-                    .annotate(ra_count=models.Count("roleassignment"))
-                    .filter(ra_count=0)
-                    .values_list("id", flat=True)
-                )
-                if orphan_ug_ids:
-                    UserGroup.objects.filter(id__in=orphan_ug_ids).delete()
+            ug_ids = UserGroup.lock_before_removal(self._groups_removed_with(instance))
             super().perform_destroy(instance)
+            UserGroup.objects.filter(id__in=ug_ids).delete()
 
 
 class PermissionViewSet(BaseModelViewSet):
