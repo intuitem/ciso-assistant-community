@@ -79,8 +79,8 @@ class Migration(migrations.Migration):
     atomic = False  # PostgreSQL: avoids trigger event conflicts when adding the FK
 
     dependencies = [
-        ("core", "0218_alter_terminology_field_path"),
-        ("doc_management", "0009_published_read_permission"),
+        ("core", "0219_alter_terminology_field_path"),
+        ("doc_management", "0010_retire_older_active_revisions"),
     ]
 
     operations = [
