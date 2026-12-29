@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontrollimeede aegub ${days_remaining} päeva pärast"
+body: |
+  Tere!
+
+  Järgmised kontrollimeetmed aeguvad ${days_remaining} päeva pärast (kokku ${control_count}):
+
+  ${control_list}
+
+  Nende kontrollimeetmete läbivaatamiseks ja lõpetamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

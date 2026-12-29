@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Прийняття ризику «${acceptance_name}»: ${decision}"
+body: |
+  Вітаємо,
+
+  Прийняття ризику, що стосується сценаріїв ризику, якими ви володієте, отримало новий стан:
+
+  - Назва: ${acceptance_name}
+  - Стан: ${decision}
+  - Рішення ухвалив(-ла): ${actor_name}
+  - Обґрунтування: ${justification}
+  - Сценарії ризику: ${risk_scenarios}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути його: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

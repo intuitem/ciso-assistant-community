@@ -70,6 +70,7 @@ from .views import (
     ThreatRecordConsumer,
     get_accessible_folders_map,
     is_excel_file,
+    percent_cells,
 )
 
 logger = structlog.get_logger(__name__)
@@ -181,6 +182,7 @@ COLUMN_FIELDS = {
     "compliance_result": "result",
     "requirement_progress": "status",
     "observations": "observation",
+    "progress": "progress_field",
 }
 
 HEADER_SCAN_ROWS = 20
@@ -321,6 +323,7 @@ class SourceSheet:
     name: str
     raw: pd.DataFrame  # header=None, every cell as read
     header_row: int = 0  # 0-based index into raw
+    file: io.BytesIO | None = None  # the workbook, for cell formats raw has lost
 
     @property
     def headers(self) -> list[str]:
@@ -357,7 +360,7 @@ def read_source(file: io.BytesIO) -> list[SourceSheet]:
             keep_default_na=False,
             na_values=[""],
         )
-        return [SourceSheet(str(name), df) for name, df in sheets.items()]
+        return [SourceSheet(str(name), df, file=file) for name, df in sheets.items()]
     # Every line as cells, header included: a title line above the table is
     # found like on a sheet, and "007" or "1.10" stay text.
     text = file.read().decode("utf-8-sig", errors="replace")
@@ -1221,6 +1224,13 @@ def apply_sheet(source: SourceSheet, mapping: SheetMapping) -> pd.DataFrame:
                 v if pd.isna(v) else translate.get(_cell_key(v), v)
             )
         )
+        if key == "progress" and source.file is not None:
+            position = source.headers.index(header)
+            percents = percent_cells(source.file, source.name, position)
+            for row in percents.keys() & set(frame.index):
+                # A translated value is final: only the others are percentages.
+                if _cell_key(frame.loc[row, header]) not in translate:
+                    out.loc[row, key] = percents[row]
     return out
 
 

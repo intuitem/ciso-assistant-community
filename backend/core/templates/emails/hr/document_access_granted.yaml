@@ -1,0 +1,11 @@
+subject: "${portal_name}: vaš pristup dokumentima"
+body: |
+  Pozdrav,
+
+  Ovdje su dokumenti koje ste zatražili na ${portal_name}:
+
+  ${document_links}
+
+  Ove su poveznice osobne i vrijede do ${expiry_date}.
+
+  Ako niste uputili ovaj zahtjev, možete zanemariti ovu poruku.

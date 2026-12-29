@@ -91,7 +91,8 @@ async function transition(event: RequestEvent, action: keyof typeof TRANSITIONS)
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({
 			status: TRANSITIONS[action].status,
-			event_notes: formData.get('notes') as string
+			event_notes: formData.get('notes') as string,
+			stage: formData.get('stage') || undefined
 		})
 	});
 

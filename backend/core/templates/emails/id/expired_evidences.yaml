@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Bukti telah kedaluwarsa sejak ${expired_since} hari"
+body: |
+  Halo,
+
+  Anda memiliki ${evidence_count} bukti yang telah kedaluwarsa sejak ${expired_since} hari:
+
+  ${evidence_list}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk meninjau dan memperbarui bukti ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

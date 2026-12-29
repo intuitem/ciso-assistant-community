@@ -1,0 +1,13 @@
+subject: "CISO Assistant：快速表单“${response_name}”已重新开放"
+body: |
+  您好，
+
+  以下快速表单回复已退回给您进行修改：
+
+  - 回复：${response_name}
+  - 表单：${quick_form_name}
+  - 审核人备注：${observation}
+
+  请登录 CISO Assistant 更新您的回答：[打开表单](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  谢谢。

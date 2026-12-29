@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Incarico inviato per '${assessment_name}'"
+body: |
+  Salve,
+
+  Un incarico è stato inviato per la revisione sul seguente audit:
+
+  - Audit: ${assessment_name}
+  - Inviato da: ${actor_names}
+  - Requisiti valutati: ${requirement_count}
+
+  Accedi al tuo portale CISO Assistant per esaminare l'invio: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Pogodbe, ki potečejo čez ${days_remaining} d. (${contract_count})"
+body: |
+  Pozdravljeni,
+
+  Naslednje pogodbe potečejo čez ${days_remaining} d.:
+
+  ${contract_list}
+
+  Preglejte njihovo podaljšanje in skladnost dobavitelja: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

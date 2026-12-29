@@ -9,10 +9,15 @@
 */
 @import '../ciso-theme.css';
 @import '@skeletonlabs/skeleton-svelte';
+@import './lib/styles/mobile.css';
 
 @source './**/*.{html,js,svelte,ts}';
 
 @custom-variant dark (&:is(.dark, .dark *));
+
+/* Compact layout, below lg. Unlike max-lg it is for screens only: a printed page is narrower
+   than lg too, and has to keep its layout. */
+@custom-variant compact (@media screen and (width < 64rem));
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,

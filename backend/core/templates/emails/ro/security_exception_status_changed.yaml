@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Excepția de securitate '${exception_name}' are acum starea: ${new_status}"
+body: |
+  Bună ziua,
+
+  Starea următoarei excepții de securitate s-a modificat:
+
+  - Nume: ${exception_name}
+  - ID de referință: ${exception_ref_id}
+  - Stare nouă: ${new_status}
+  - Actualizată de: ${actor_name}
+  - Domeniu: ${folder_name}
+
+  Observație:
+
+  ${exception_observation}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza această excepție de securitate: [Vizualizați această excepție de securitate](${exception_url})
+
+  Vă mulțumim.

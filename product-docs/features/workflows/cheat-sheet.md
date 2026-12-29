@@ -181,6 +181,7 @@ See [Steps](steps.md).
 | Post scan results | `run_id`, `created`, `updated`, `unknown_count`, `unknown_ref_ids`, `enrolled_asset` | `change_postureassessment` |
 | Send email | `recipients`, `subject` | None |
 | HTTP request | `status`, `body`, `items`, `count`, `pages`, `truncated`, `unreachable`, `host`, `reason` | None |
+| Request approval | `decision`, `decided_by`, `decided_at`, `comment`, `ref_id`, `flow_id`, `stages` | `add_validationflow` |
 | Ask AI for values | One key per value, `_input_truncated` | None |
 | Ask AI for text | `text`, `_input_truncated` | None |
 | Provision domain | `folder_id`, `folder_name`, `created` | `add_folder`, `change_folder` |
@@ -305,6 +306,17 @@ See [HTTP request](actions.md#http-request).
 
 See [Identity steps](actions.md#identity-steps).
 
+### Request approval
+
+- Four outputs: **Approved**, **Rejected**, **Changes requested**, **Expired**. Unconnected = that path ends. Inside a Loop, all four must return to it.
+- Approvers: users, teams, or someone named by the run with a required fallback. Several stages, decided in order.
+- Approvers need access to the objects, not edit rights. Changes are made with the run identity.
+- Stages = signatures on one decision. Separate steps = separate decisions, and the same person can answer both.
+- A refusal can lead back to an earlier step, to **Stop run** (cancels everything), or nowhere (ends that path).
+- Waiting does not count in the **Time limit**.
+
+See [Request approval](actions.md#request-approval).
+
 ### AI steps
 
 - Use the chat assistant's provider. Run in the worker.
@@ -427,7 +439,7 @@ See [Permissions and security](permissions-and-security.md).
 
 - **Execute** starts from Manual. Without one, a picker asks which trigger.
 - **Run with variables** overrides values for one run, type-checked.
-- Statuses: Active (running or waiting on email), Completed, Failed.
+- Statuses: Active (running, or waiting on an email or an approval), Completed, Failed. **Stop this run** ends a run waiting for an approval.
 - Buttons: **Use as reference data** (real values everywhere in the builder), **Show on canvas**, **Replay**.
 - Runs are history: never edited, resumed or deleted. Fix and run again.
 - Safety nets: 5000 step executions per run, email waiting more than 15 minutes fails (`deferred action was never delivered`).
