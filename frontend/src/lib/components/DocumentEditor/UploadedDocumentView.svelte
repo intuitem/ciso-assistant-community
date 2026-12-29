@@ -328,6 +328,26 @@
 			<p class="text-sm text-surface-500">{m.noFileUploaded()}</p>
 		{/if}
 
+		{#if status === 'change_requested' && currentRevision.reviewer_comments}
+			<div
+				class="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-500/30 dark:bg-red-500/15"
+			>
+				<i class="fa-solid fa-comment-dots mt-0.5 text-red-400"></i>
+				<div class="min-w-0 flex-1">
+					<p class="mb-1 text-sm font-medium text-red-700 dark:text-red-300">
+						{m.reviewerComments()}
+						{#if currentRevision.reviewer}
+							— {currentRevision.reviewer.first_name || ''}
+							{currentRevision.reviewer.last_name || currentRevision.reviewer.email || ''}
+						{/if}
+					</p>
+					<p class="whitespace-pre-line text-sm text-red-600 dark:text-red-300">
+						{currentRevision.reviewer_comments}
+					</p>
+				</div>
+			</div>
+		{/if}
+
 		<!-- Reviewer comments (shown while under review) -->
 		{#if isInReview || isValidated}
 			<div
