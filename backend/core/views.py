@@ -4929,6 +4929,7 @@ class FilteringLabelViewSet(ExportMixin, BaseModelViewSet):
     model = FilteringLabel
     filterset_class = FilteringLabelFilterSet
     search_fields = ["label"]
+    autocomplete_fields = ["label"]
     ordering = ["label"]
 
     export_config = {
@@ -10120,18 +10121,38 @@ class ValidationFlowViewSet(BaseModelViewSet):
             )
 
 
+class ActorFilter(GenericFilterSet):
+    type = df.MultipleChoiceFilter(
+        choices=[(kind, kind) for kind in ("user", "team", "entity")],
+        method="filter_type",
+    )
+
+    def filter_type(self, queryset, name, value):
+        # An actor's type is which of its three links is set, not a column.
+        query = Q()
+        for kind in value:
+            query |= Q(**{f"{kind}__isnull": False})
+        return queryset.filter(query)
+
+    class Meta:
+        model = Actor
+        fields = []
+
+
 class ActorViewSet(BaseModelViewSet):
     """
     Users, teams and entities that can own or be assigned to objects.
 
     Lists hide third-party users and deactivated users by default; pass
     `include_third_parties=true` or `include_inactive=true` to include them.
-    A deactivated user's actor can still be retrieved by id.
+    A deactivated user's actor can still be retrieved by id. `type` keeps
+    users, teams or entities only, and can be repeated.
     """
 
     http_method_names = ["get", "head", "options"]
 
     model = Actor
+    filterset_class = ActorFilter
     autocomplete_fields = ["type"]
     # An actor is searched through whichever of user/team/entity it wraps: with no
     # search fields the lazy pickers returned an unfiltered, page-capped list.
@@ -10147,6 +10168,8 @@ class ActorViewSet(BaseModelViewSet):
         "display_name",
         "id",
     ]
+    # The two list columns are computed: they sort through their annotations.
+    ordering_remap = {"specific": "name_label", "type": "type_rank"}
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -10165,6 +10188,7 @@ class ActorViewSet(BaseModelViewSet):
             display_name=Coalesce(
                 "user__email", "team__name", "entity__name", output_field=CharField()
             ),
+            name_label=ACTOR_ORDERING_LABEL,
         )
 
         allow_entities = (
@@ -12077,10 +12101,21 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=True, methods=["get"])
     def export(self, request, pk):
-        """Export the domain as a zip file containing a JSON dump of all objects and their relationships"""
+        """Export the domain as a zip file containing a JSON dump of all objects and their relationships
+
+        `?include_assignments=true` adds who the objects are assigned to (users by
+        email address), their commitments and the requirement assignments.
+        """
         from serdes import domain_io
 
-        return domain_io.export_domain(self.get_object(), request.user)
+        return domain_io.export_domain(
+            self.get_object(),
+            request.user,
+            include_assignments=request.query_params.get(
+                "include_assignments", ""
+            ).lower()
+            == "true",
+        )
 
     @action(
         detail=False,

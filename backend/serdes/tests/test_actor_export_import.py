@@ -14,6 +14,7 @@ import pytest
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from core.models import (
@@ -62,7 +63,9 @@ def actor_of(user):
 
 def round_trip(domain, user):
     """Export, drop the source domain (as on another instance), import back."""
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, user, include_assignments=True).content)
+    )
     domain.delete()
     result = import_objects(
         dump, domain_name="Actor Imported", load_missing_libraries=True, user=user
@@ -95,7 +98,9 @@ def test_missing_user_is_dropped_and_reported(domain, admin_user):
     kept = User.objects.create(email="kept@client.test", password="x")
     evidence = Evidence.objects.create(name="Policy", folder=domain)
     evidence.owner.set([actor_of(gone), actor_of(kept)])
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
     domain.delete()
     gone.delete()
 
@@ -256,7 +261,9 @@ def test_dump_without_actor_keys_still_imports(domain, admin_user):
     evidence = Evidence.objects.create(name="Old", folder=domain)
     evidence.owner.set([actor_of(admin_user)])
     TaskTemplate.objects.create(name="Old task", folder=domain)
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
     for obj in dump["objects"]:
         for key in ("owner", "assigned_to", "commitments"):
             obj["fields"].pop(key, None)
@@ -327,7 +334,9 @@ def test_promise_without_its_accountable_actor_is_reopened(domain, admin_user):
         committed_eta=date(2027, 3, 1),
         committed_by=actor_of(gone),
     )
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
     domain.delete()
     gone.delete()
 
@@ -382,7 +391,9 @@ def test_exact_email_wins_and_case_alone_is_ambiguous(domain, admin_user):
     Evidence.objects.create(name="Ambiguous", folder=domain).owner.set(
         [actor_of(shouted)]
     )
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
     domain.delete()
     shouted.delete()
 
@@ -418,7 +429,7 @@ def test_export_masks_actors_the_exporter_cannot_see(domain, admin_user):
         committed_by=actor_of(alice),
     )
 
-    response = export_domain(domain, reader)
+    response = export_domain(domain, reader, include_assignments=True)
 
     dump = process_uploaded_file(io.BytesIO(response.content))
     (exported,) = [o for o in dump["objects"] if o["model"] == "core.tasktemplate"]
@@ -491,7 +502,9 @@ def test_requirement_assignments_keep_their_rows_status_and_actors(
 
 def exported(domain, user):
     """The export's data.json, as an editable dict."""
-    with zipfile.ZipFile(io.BytesIO(export_domain(domain, user).content)) as zipf:
+    with zipfile.ZipFile(
+        io.BytesIO(export_domain(domain, user, include_assignments=True).content)
+    ) as zipf:
         return json.loads(zipf.read("data.json"))
 
 
@@ -638,7 +651,9 @@ def test_restored_owners_are_in_the_audit_trail(domain, admin_user):
     alice = User.objects.create(email="alice@client.test", password="x")
     control = AppliedControl.objects.create(name="MFA", folder=domain)
     control.owner.set([actor_of(alice)])
-    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
     domain.delete()
 
     with set_actor(admin_user):
@@ -660,3 +675,223 @@ def test_restored_owners_are_in_the_audit_trail(domain, admin_user):
     }
     assert entry.actor == admin_user
     assert entry.object_repr == str(imported)
+
+
+@pytest.mark.django_db
+def test_export_without_assignments_holds_the_objects_only(
+    domain, admin_user, framework
+):
+    """A row is then what its serializer exports: nobody is named, and neither
+    commitments nor requirement assignments travel."""
+    from django.apps import apps
+
+    from core.models import RequirementAssignment
+    from serdes.utils import import_export_serializer_class
+
+    alice = User.objects.create(email="alice@client.test", password="x")
+    team = Team.objects.create(name="Blue Team", folder=Folder.get_root_folder())
+    vendor = Entity.objects.create(name="Vendor", folder=domain)
+    evidence = Evidence.objects.create(name="Policy", folder=domain)
+    evidence.owner.set(
+        [
+            actor_of(alice),
+            actor_of(admin_user),
+            Actor.objects.get(team=team),
+            Actor.objects.get(entity=vendor),
+        ]
+    )
+    task = TaskTemplate.objects.create(
+        name="Patch", folder=domain, task_date=date(2027, 3, 1)
+    )
+    task.assigned_to.set([actor_of(alice)])
+    Commitment.objects.create(
+        target=task,
+        state="committed",
+        committed_eta=date(2027, 3, 1),
+        committed_by=actor_of(alice),
+    )
+    audit = ComplianceAssessment.objects.create(
+        name="Internal audit",
+        framework=framework,
+        perimeter=Perimeter.objects.create(name="Scope", folder=domain),
+        folder=domain,
+        field_visibility=build_initial_field_visibility(framework),
+    )
+    audit.create_requirement_assessments()
+    assignment = RequirementAssignment.objects.create(
+        compliance_assessment=audit, folder=domain, status="submitted"
+    )
+    assignment.actor.set([actor_of(alice)])
+    assignment.requirement_assessments.set(audit.requirement_assessments.all())
+
+    content = export_domain(domain, admin_user).content
+
+    with zipfile.ZipFile(io.BytesIO(content)) as zipf:
+        raw = zipf.read("data.json")
+    for name in (b"alice@client.test", admin_user.email.encode(), b"Blue Team"):
+        assert name not in raw
+    exported_objects = json.loads(raw)["objects"]
+    assert "core.requirementassignment" not in {o["model"] for o in exported_objects}
+    for obj in exported_objects:
+        serializer = import_export_serializer_class(apps.get_model(obj["model"]))
+        assert set(obj["fields"]) == set(serializer().fields), obj["model"]
+
+    dump = process_uploaded_file(io.BytesIO(content))
+    domain.delete()
+    result = import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+    assert result["unresolved_actors"] == []
+    assert result["hidden_actors"] == 0
+    assert not Evidence.objects.get(folder__name="Actor Imported").owner.exists()
+    imported = TaskTemplate.objects.get(folder__name="Actor Imported")
+    assert not imported.assigned_to.exists()
+    assert imported.commitment_state == Commitment.State.UNDEFINED
+    imported_audit = ComplianceAssessment.objects.get(folder__name="Actor Imported")
+    assert not imported_audit.requirement_assignments.exists()
+
+
+@pytest.mark.django_db
+def test_assignment_rights_are_needed_only_to_export_assignments(domain):
+    reader = User.objects.create(email="reader@client.test", password="x")
+    role = Role.objects.create(name="reader-without-assignments")
+    role.permissions.set(
+        Permission.objects.filter(codename__startswith="view_").exclude(
+            codename__in=["view_commitment", "view_requirementassignment"]
+        )
+    )
+    RoleAssignment.objects.create(
+        user=reader, role=role, folder=domain, is_recursive=True
+    ).perimeter_folders.add(domain)
+
+    assert export_domain(domain, reader).status_code == 200
+    with pytest.raises(PermissionDenied):
+        export_domain(domain, reader, include_assignments=True)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "query, named",
+    [
+        ("", False),
+        ("?include_assignments=false", False),
+        ("?include_assignments=true", True),
+    ],
+)
+def test_export_endpoint_sends_assignments_only_on_request(
+    domain, admin_user, query, named
+):
+    from rest_framework.test import APIClient
+
+    alice = User.objects.create(email="alice@client.test", password="x")
+    Evidence.objects.create(name="Policy", folder=domain).owner.set([actor_of(alice)])
+    client = APIClient()
+    client.force_authenticate(admin_user)
+
+    response = client.get(f"/api/folders/{domain.id}/export/{query}")
+
+    assert response.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(response.content)) as zipf:
+        assert (b"alice@client.test" in zipf.read("data.json")) is named
+
+
+@pytest.mark.django_db
+def test_questionnaire_exported_without_assignments_comes_back_unassigned(
+    domain, admin_user, framework
+):
+    from core.utils import UserGroupCodename, ensure_audit_assignment
+    from tprm.services import create_enclave_audit
+
+    rep = User.objects.create(
+        email="rep@vendor.test", password="x", is_third_party=True
+    )
+    vendor = Entity.objects.create(name="Vendor", folder=domain)
+    # The contact's record is exported, email included; its account link is not.
+    Representative.objects.create(entity=vendor, email="rep@vendor.test", user=rep)
+    assessment = EntityAssessment.objects.create(
+        name="Vendor review", folder=domain, entity=vendor
+    )
+    assessment.representatives.set([rep])
+    audit = create_enclave_audit(assessment, framework)
+    audit.requirement_assignments.update(status="submitted")
+
+    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    domain.delete()
+    import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+
+    imported = EntityAssessment.objects.get(name="Vendor review")
+    imported_audit = imported.compliance_assessment
+    assert imported_audit.folder.content_type == Folder.ContentType.ENCLAVE
+    assert not imported.representatives.exists()
+    assert Representative.objects.get(email="rep@vendor.test").user is None
+    assert not rep.user_groups.filter(
+        name=UserGroupCodename.THIRD_PARTY_RESPONDENT
+    ).exists()
+    assert not imported_audit.requirement_assignments.exists()
+    # Set up again, the representative starts a new round on the whole questionnaire.
+    imported.representatives.set([rep])
+    assignment = ensure_audit_assignment(imported_audit)
+    assert assignment.status == "draft"
+    assert (
+        assignment.requirement_assessments.count()
+        == imported_audit.requirement_assessments.count()
+        > 0
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("case", ["no workspace", "workspace in another domain"])
+def test_assignment_follows_its_questionnaire_into_the_workspace(
+    domain, admin_user, framework, case
+):
+    """Neither dump carries the workspace, so the import makes one: an assignment
+    left in the domain folder is out of the respondent's reach."""
+    from core.models import RequirementAssignment
+    from tprm.services import create_enclave_audit
+
+    rep = User.objects.create(
+        email="rep@vendor.test", password="x", is_third_party=True
+    )
+    scope = Perimeter.objects.create(name="Scope", folder=domain)
+    home = domain
+    if case == "workspace in another domain":
+        # Reached through its perimeter, which is in the exported domain.
+        home = Folder.objects.create(
+            name="Elsewhere",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+    assessment = EntityAssessment.objects.create(
+        name="Vendor review",
+        folder=home,
+        perimeter=scope,
+        entity=Entity.objects.create(name="Vendor", folder=home),
+    )
+    assessment.representatives.set([rep])
+    audit = create_enclave_audit(assessment, framework)
+    if case == "no workspace":
+        workspace = audit.folder
+        ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=domain)
+        audit.requirement_assessments.update(folder=domain)
+        audit.requirement_assignments.update(folder=domain)
+        workspace.delete()
+
+    dump = process_uploaded_file(
+        io.BytesIO(export_domain(domain, admin_user, include_assignments=True).content)
+    )
+    assert not [o for o in dump["objects"] if o["model"] == "iam.folder"]
+    import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+
+    imported = (
+        EntityAssessment.objects.exclude(pk=assessment.pk).get().compliance_assessment
+    )
+    assert imported.folder.content_type == Folder.ContentType.ENCLAVE
+    assignment = imported.requirement_assignments.get()
+    assert assignment.folder == imported.folder
+    assert assignment.id in RoleAssignment.get_viewable_object_ids(
+        rep, RequirementAssignment
+    )

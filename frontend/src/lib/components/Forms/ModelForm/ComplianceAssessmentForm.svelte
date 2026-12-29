@@ -437,6 +437,7 @@
 		{form}
 		disabled={object.id}
 		optionsEndpoint="compliance-assessments/{page.params.id}/frameworks"
+		advancedLookup={false}
 		field="framework"
 		cacheLock={cacheLocks['framework']}
 		optionsLabelField="str"

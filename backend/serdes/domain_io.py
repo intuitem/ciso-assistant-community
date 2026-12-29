@@ -56,6 +56,7 @@ from core.models import (
     QuestionChoice,
     ReferenceControl,
     RequirementAssessment,
+    RequirementAssignment,
     RequirementNode,
     RiskAcceptance,
     RiskAssessment,
@@ -113,21 +114,35 @@ BATCH_SIZE = 100  # Batch size for domain import validation / creation
 
 
 def export_domain(
-    instance: Folder, user: User, include_attachments: bool = True
+    instance: Folder,
+    user: User,
+    include_attachments: bool = True,
+    *,
+    include_assignments: bool = False,
 ) -> HttpResponse:
-    """Build the domain export zip (JSON dump + evidence attachments)."""
+    """Build the domain export zip (JSON dump + evidence attachments).
+
+    The dump holds the objects alone. Who they are assigned to, their commitments
+    and the requirement assignments travel only on `include_assignments`: they name
+    users by email address, so disclosing them is a choice.
+    """
     logger.info(
         "Starting domain export",
         domain_id=instance.id,
         domain_name=instance.name,
         include_attachments=include_attachments,
+        include_assignments=include_assignments,
         user=user.username,
     )
 
     objects = get_domain_export_objects(instance)
+    if not include_assignments:
+        del objects["requirementassignment"]
     # Commitments travel inside their target's row, so their right is checked apart.
     needed = [*objects.keys()]
-    if any(issubclass(qs.model, CommitmentMixin) for qs in objects.values()):
+    if include_assignments and any(
+        issubclass(qs.model, CommitmentMixin) for qs in objects.values()
+    ):
         needed.append("commitment")
 
     for model in needed:
@@ -182,7 +197,11 @@ def export_domain(
         dumpfile_name = (
             f"ciso-assistant-{slugify(instance.name)}-domain-{timezone.now()}"
         )
-        dump_data = ExportSerializer.dump_data(scope=[*objects.values()], user=user)
+        dump_data = ExportSerializer.dump_data(
+            scope=[*objects.values()],
+            user=user,
+            include_assignments=include_assignments,
+        )
 
         logger.debug(
             "Adding JSON dump to zip",
@@ -1960,6 +1979,10 @@ def restore_entity_assessment_enclaves(
         Answer.objects.filter(
             requirement_assessment__compliance_assessment=audit
         ).update(folder=enclave)
+        # Left in the domain, a respondent could not see it, nor submit their answers.
+        RequirementAssignment.objects.filter(compliance_assessment=audit).update(
+            folder=enclave
+        )
 
 
 class ActorResolver:

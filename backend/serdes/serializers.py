@@ -90,7 +90,9 @@ class ExportSerializer(serializers.Serializer):
     objects = ObjectSerializer(many=True)
 
     @staticmethod
-    def dump_data(scope: list[QuerySet], user: User) -> dict:
+    def dump_data(
+        scope: list[QuerySet], user: User, *, include_assignments: bool = False
+    ) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
 
@@ -99,6 +101,9 @@ class ExportSerializer(serializers.Serializer):
 
         Args:
             scope (list[QuerySet]): List of querysets to be included in the backup.
+            user (User): Who exports: actors they may not see are masked.
+            include_assignments (bool): Also export who objects are assigned to and
+                their commitments. Off, a row is what its serializer exports.
 
         Returns:
             dict: A dictionary containing:
@@ -156,8 +161,8 @@ class ExportSerializer(serializers.Serializer):
             model = queryset.model
             serializer_class = import_export_serializer_class(model)
             # Added here rather than per serializer so every exported model gets them.
-            fields_to_actors = actor_fields(model)
-            has_commitments = issubclass(model, CommitmentMixin)
+            fields_to_actors = actor_fields(model) if include_assignments else []
+            has_commitments = include_assignments and issubclass(model, CommitmentMixin)
             queryset = queryset.prefetch_related(
                 *_actor_prefetches(fields_to_actors, has_commitments)
             )
