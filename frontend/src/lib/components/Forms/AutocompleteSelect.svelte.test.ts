@@ -3,6 +3,7 @@ import type { ComponentProps } from 'svelte';
 import { get, type Writable } from 'svelte/store';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AutocompleteSelect from './AutocompleteSelect.svelte';
+import type { CacheLock } from '#lib/utils/types.js';
 
 // svelte-multiselect reads prefers-reduced-motion at import; jsdom has no matchMedia.
 vi.hoisted(() => {
@@ -240,6 +241,48 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 		await new Promise((r) => setTimeout(r, 50));
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('AutocompleteSelect cache restore', () => {
+	it('a torn-down picker does not consume the shared cache restore', async () => {
+		stubActorsEndpoint();
+		field.initial = [];
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		// The first picker parks at `await cacheLock.promise` once its options load.
+		const first = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'actors',
+			optionsLabelField: 'str',
+			cacheLock
+		});
+		await waitFor(() => expect(first.container.textContent).toContain(ALICE.str));
+
+		// Destroy it, then release the cache: the dead instance must not claim the lock,
+		// or a `{#key}` remount's live picker would skip its own restore.
+		first.unmount();
+		releaseCache([ALICE.id]);
+		await new Promise((r) => setTimeout(r, 20));
+		expect(cacheLock.applied).toBeFalsy();
+
+		// A fresh picker sharing the same lock still restores.
+		field.initial = [];
+		render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'actors',
+			optionsLabelField: 'str',
+			cacheLock
+		});
+		await waitFor(() => expect(cacheLock.applied).toBe(true));
 	});
 });
 

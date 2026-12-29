@@ -639,13 +639,15 @@
 		return path.split('.').reduce((o, p) => (o || {})[p], obj);
 	}
 
+	let isDestroyed = false;
+
 	onMount(async () => {
 		await fetchOptions();
 		mount($value);
 		const cacheResult = await cacheLock.promise;
-		// Restore the cached draft once per form session: a `{#key}` remount shares
-		// this cacheLock, so replaying it would overwrite the current selection.
-		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied) {
+		// Claim the restore once per session, never from a torn-down instance whose
+		// async mount is still resolving: a stale claim robs the live picker's restore.
+		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied && !isDestroyed) {
 			cacheLock.applied = true;
 			selected = cacheResult.map((value: string | number) => optionHashmap[value]).filter(Boolean);
 		}
@@ -773,6 +775,7 @@
 	});
 
 	onDestroy(() => {
+		isDestroyed = true;
 		if (updateMissingConstraint) {
 			updateMissingConstraint(field, false);
 		}
