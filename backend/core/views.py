@@ -240,7 +240,6 @@ from core.utils import (
     respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
-    visible_questions,
     _generate_occurrences,
     _create_task_dict,
     UserGroupCodename,
@@ -20982,27 +20981,12 @@ def generate_html(
     assessments_prefetched = assessments.select_related("requirement").prefetch_related(
         "answers__question",
         "answers__selected_choices",
+        "answers__attachments",
+        "requirement__questions__choices",
         "evidences",
         "applied_controls__evidences",
     )
     assessment_by_urn = {a.requirement.urn: a for a in assessments_prefetched}
-
-    # Pre-build answers and questions dicts keyed by requirement URN
-    answers_dict_by_urn = {}
-    for a in assessments_prefetched:
-        answers_dict_by_urn[a.requirement.urn] = build_answers_dict(a.answers.all())
-
-    questions_dict_by_urn = {}
-    # requirement_nodes is already evaluated (node_per_urn) with questions__choices
-    # prefetched; calling prefetch_related() again would clone and re-run it.
-    for node in requirement_nodes:
-        # A question hidden by an unsatisfied depends_on does not apply here, so
-        # the report must not list it as unanswered.
-        qd = visible_questions(
-            node.get_questions_translated, answers_dict_by_urn.get(node.urn, {})
-        )
-        if qd:
-            questions_dict_by_urn[node.urn] = qd
 
     def sorted_by_name[T: NameDescriptionMixin](objects: Iterable[T]) -> list[T]:
         """Return `objects` sorted by name, so two exports of the same audit match.
@@ -21050,12 +21034,7 @@ def generate_html(
             if assessment:
                 toc_entry["assessment"] = assessment
                 node_data["assessments"] = assessment
-                node_data["answers_dict"] = answers_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
-                node_data["questions_dict"] = questions_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
+                node_data["answers"] = answer_rows(assessment, missing="")
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
                 direct_evidences = sorted_by_name(assessment.evidences.all())

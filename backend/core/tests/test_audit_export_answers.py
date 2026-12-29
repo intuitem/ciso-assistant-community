@@ -2,6 +2,8 @@
 exercised through the same model access the export views use."""
 
 import io
+import re
+import zipfile
 
 import pytest
 from django.db import connection
@@ -333,5 +335,97 @@ class TestExportQuestionsSheet:
             with CaptureQueriesContext(connection) as queries:
                 export_workbook(admin_client, audit)
             counts.append(len(queries))
+
+        assert counts[0] == counts[1]
+
+
+def archive_answers(client, audit):
+    """The (question, answer) pairs of the zip's index.html, as raw HTML."""
+    response = client.get(f"/api/compliance-assessments/{audit.id}/export/")
+    assert response.status_code == 200
+    archive = zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content)))
+    return re.findall(
+        r'<p class="label">([^<]*)</p>\s*<span class="(?:answer|muted)">([^<]*)</span>',
+        archive.read("index.html").decode(),
+    )
+
+
+@pytest.mark.django_db
+class TestArchiveAnswers:
+    @pytest.mark.parametrize(
+        "question_type, value, shown",
+        [
+            (Question.Type.TEXT, "a < b", "a &lt; b"),
+            (Question.Type.TEXT, "urn:example:asset:123", "urn:example:asset:123"),
+            (Question.Type.TEXT, None, "No answer"),
+            (Question.Type.NUMBER, 5, "5"),
+            (Question.Type.NUMBER, 0, "0"),
+            (Question.Type.BOOLEAN, True, "True"),
+            (Question.Type.BOOLEAN, False, "False"),
+        ],
+    )
+    def test_answer_as_shown(self, admin_client, question_type, value, shown):  # noqa: F811
+        audit = build_audit("archive", 1)
+        answer = Answer.objects.get(question__type=Question.Type.TEXT)
+        Question.objects.filter(id=answer.question_id).update(type=question_type)
+        Answer.objects.filter(id=answer.id).update(value=value)
+
+        assert archive_answers(admin_client, audit) == [
+            ("Describe the control", shown),
+            ("Is it in place", "No answer"),
+        ]
+
+    def test_choices_show_their_labels(self, admin_client):  # noqa: F811
+        audit = build_audit("labels", 1)
+        choices = QuestionChoice.objects.order_by("order")
+        answer = Answer.objects.get(question__type=Question.Type.UNIQUE_CHOICE)
+        answer.selected_choices.set(choices[:1])
+        assert archive_answers(admin_client, audit)[1] == ("Is it in place", "Yes")
+
+        Question.objects.filter(id=answer.question_id).update(
+            type=Question.Type.MULTIPLE_CHOICE
+        )
+        answer.selected_choices.set(choices)
+        _, (_, shown) = archive_answers(admin_client, audit)
+        assert sorted(shown.split(", ")) == ["No", "Yes"]
+
+    def test_file_question_lists_its_files(self, admin_client):  # noqa: F811
+        audit = build_audit("archivefiles", 1)
+        attach_files(audit, "REQ-0", "policy.pdf", "proof.png")
+
+        assert archive_answers(admin_client, audit)[0] == (
+            "Describe the control",
+            "policy.pdf, proof.png",
+        )
+
+    def test_question_hidden_by_depends_on_is_left_out(self, admin_client):  # noqa: F811
+        audit = build_audit("archivedepends", 1)
+        Question.objects.filter(type=Question.Type.TEXT).update(
+            depends_on={
+                "question": "urn:test:archivedepends:q:choice:0",
+                "answers": ["urn:test:archivedepends:choice:0:Yes"],
+                "condition": "any",
+            }
+        )
+
+        assert archive_answers(admin_client, audit) == [("Is it in place", "No answer")]
+
+    def test_answers_do_not_add_a_query_per_requirement(self, admin_client):  # noqa: F811
+        from core.views import generate_html
+
+        counts = []
+        for name, size in (("fewzip", 1), ("manyzip", 5)):
+            audit = build_audit(name, size)
+            for index in range(size):
+                attach_files(audit, f"REQ-{index}", "policy.pdf")
+            with CaptureQueriesContext(connection) as queries:
+                generate_html(audit)
+            counts.append(
+                sum(
+                    f'FROM "core_{table}"' in q["sql"]
+                    for q in queries
+                    for table in ("answerattachment", "question", "questionchoice")
+                )
+            )
 
         assert counts[0] == counts[1]
