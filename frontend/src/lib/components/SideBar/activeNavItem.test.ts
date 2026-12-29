@@ -7,6 +7,7 @@ const items = [
 	{ href: '/campaigns' },
 	{ href: '/campaigns?kind=internal' },
 	{ href: '/entities' },
+	{ href: '/entities?kind=internal' },
 	{ href: '/entities/graph' }
 ];
 const active = (path: string) => findActiveNavItem(items, new URL(path, 'https://localhost'))?.href;
@@ -20,7 +21,8 @@ describe('findActiveNavItem', () => {
 		['/applied-controls/afa64e81-b045-4d27-87a1-6e89daa0b589/edit', '/applied-controls'],
 		['/campaigns', '/campaigns'],
 		['/campaigns?kind=internal', '/campaigns?kind=internal'],
-		['/entities/graph', '/entities/graph']
+		['/entities/graph', '/entities/graph'],
+		['/entities/graph?kind=internal', '/entities/graph']
 	])('%s belongs to %s', (path, expected) => {
 		expect(active(path)).toBe(expected);
 	});
