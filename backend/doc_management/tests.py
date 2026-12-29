@@ -5,7 +5,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
-from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
 from django.db import connection
 from django.db.models import Prefetch
@@ -418,6 +418,29 @@ class TestPdfApproverRow:
         rev = self._revision(DocumentRevision.Status.PUBLISHED)
         assert self._reviewer_name(rev) == str(rev.reviewer)
 
+    def test_retired_change_requested_reviewer_is_not_an_approver(self):
+        rev = self._revision(DocumentRevision.Status.CHANGE_REQUESTED)
+        DocumentRevision.objects.create(
+            document=rev.document,
+            version_number=2,
+            status=DocumentRevision.Status.VALIDATED,
+        ).publish()
+        rev.refresh_from_db()
+        assert rev.status == DocumentRevision.Status.DEPRECATED
+        assert self._reviewer_name(rev) == ""
+
+    def test_replaced_published_revision_names_its_approver(self):
+        rev = self._revision(DocumentRevision.Status.VALIDATED)
+        rev.publish()
+        DocumentRevision.objects.create(
+            document=rev.document,
+            version_number=2,
+            status=DocumentRevision.Status.VALIDATED,
+        ).publish()
+        rev.refresh_from_db()
+        assert rev.status == DocumentRevision.Status.DEPRECATED
+        assert self._reviewer_name(rev) == str(rev.reviewer)
+
     def test_validated_revision_names_its_approver(self):
         rev = self._revision(DocumentRevision.Status.VALIDATED)
         assert self._reviewer_name(rev) == str(rev.reviewer)
@@ -643,11 +666,7 @@ def test_upload_link_initial_version_parsing(raw, expected):
 
 
 @pytest.mark.django_db
-class TestPublishingAnOlderRevision:
-    """A validated revision a newer one has replaced must not be published
-    afterwards: it would deprecate the newer text and put the old one in force.
-    """
-
+class TestPublishRetiresOlderRevisions:
     def _document(self):
         folder = Folder.objects.create(
             name="stale-revision", parent_folder=Folder.get_root_folder()
@@ -667,29 +686,10 @@ class TestPublishingAnOlderRevision:
             content=content,
         )
 
-    def test_an_older_validated_revision_cannot_replace_a_newer_published_one(self):
-        document = self._document()
-        older = document.revisions.first()
-        older.status = DocumentRevision.Status.VALIDATED
-        older.save()
-        newer = self._validated(document, 2, "the text in force")
-        newer.publish()
-
-        with pytest.raises(ValidationError, match="v2 is already published"):
-            older.publish()
-
-        older.refresh_from_db()
-        newer.refresh_from_db()
-        document.refresh_from_db()
-        # Publishing v2 retired the older revision instead of leaving a validated
-        # one that can never be published.
-        assert older.status == DocumentRevision.Status.DEPRECATED
-        assert newer.status == DocumentRevision.Status.PUBLISHED
-        assert document.current_revision == newer
-
     @pytest.mark.parametrize(
         "older_status",
         [
+            DocumentRevision.Status.VALIDATED,
             DocumentRevision.Status.IN_REVIEW,
             DocumentRevision.Status.CHANGE_REQUESTED,
             DocumentRevision.Status.DRAFT,
@@ -723,48 +723,84 @@ class TestPublishingAnOlderRevision:
 
 
 @pytest.mark.django_db
-class TestPublishRefusalReachesTheEditor:
-    """The editor shows `error`, not the serializer's `non_field_errors`, so the
-    refusal has to come back in that shape or the user sees "Error: 400".
-    """
+class TestOneRevisionInProgress:
+    @pytest.fixture
+    def client(self):
+        client = APIClient()
+        client.force_authenticate(User.objects.create_superuser("editor@tests.com"))
+        return client
 
-    def _stale_document(self):
+    @pytest.fixture
+    def revision(self):
         folder = Folder.objects.create(
-            name="stale-endpoint", parent_folder=Folder.get_root_folder()
+            name="in-progress", parent_folder=Folder.get_root_folder()
         )
         serializer = ManagedDocumentWriteSerializer(
             data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
             context={},
         )
         serializer.is_valid(raise_exception=True)
-        document = serializer.save()
-        older = document.revisions.first()
-        older.status = DocumentRevision.Status.VALIDATED
-        older.save()
-        newer = DocumentRevision.objects.create(
-            document=document,
-            version_number=2,
-            status=DocumentRevision.Status.VALIDATED,
-            content="the text in force",
-        )
-        newer.publish()
-        return older
+        return serializer.save().revisions.first()
 
-    def test_publishing_a_stale_revision_returns_a_constant_message(self):
-        older = self._stale_document()
-        # Publishing the newer revision retires this one, so put it back the way
-        # documents created before that change look: validated under a newer text.
-        DocumentRevision.objects.filter(pk=older.pk).update(
-            status=DocumentRevision.Status.VALIDATED
-        )
-        client = APIClient()
-        client.force_authenticate(User.objects.create_superuser("publisher@tests.com"))
+    def _set(self, revision, status):
+        DocumentRevision.objects.filter(pk=revision.pk).update(status=status)
 
-        response = client.post(f"/api/document-revisions/{older.id}/publish/")
-
-        assert response.status_code == 400, response.content
-        assert response.json()["error"] == (
-            "An older revision cannot be published once a newer one is in force."
+    def _post(self, client, revision, action, **data):
+        return client.post(
+            f"/api/document-revisions/{revision.id}/{action}/", data, format="json"
         )
-        # The exception's own text stays in the log.
-        assert "v2 is already published" not in response.json()["error"]
+
+    def _link(self, client, revision):
+        return client.post(
+            f"/api/managed-documents/{revision.document_id}/link-revision/",
+            {"url": "https://example.com/v2"},
+            format="json",
+        )
+
+    @pytest.mark.parametrize(
+        "live", ["draft", "change_requested", "in_review", "validated"]
+    )
+    def test_no_new_draft_next_to_a_live_revision(self, client, revision, live):
+        self._set(revision, live)
+        response = client.post(
+            f"/api/managed-documents/{revision.document_id}/create-new-draft/"
+        )
+        assert response.status_code == 400
+        assert revision.document.revisions.count() == 1
+
+    @pytest.mark.parametrize("live", ["in_review", "validated"])
+    def test_no_new_file_or_link_next_to_a_submitted_revision(
+        self, client, revision, live
+    ):
+        self._set(revision, live)
+        assert self._link(client, revision).status_code == 400
+        upload = client.post(
+            f"/api/managed-documents/{revision.document_id}/upload-revision/",
+            {"file": SimpleUploadedFile("v2.pdf", b"%PDF-1.4")},
+            format="multipart",
+        )
+        assert upload.status_code == 400
+        assert revision.document.revisions.count() == 1
+
+    def test_replacing_a_returned_link_keeps_the_reviewed_version(
+        self, client, revision
+    ):
+        self._set(revision, "change_requested")
+        assert self._link(client, revision).status_code == 201
+        assert revision.document.revisions.count() == 2
+
+    def test_an_approved_revision_can_be_sent_back(self, client, revision):
+        self._set(revision, "validated")
+        response = self._post(
+            client, revision, "request-changes", reviewer_comments="Typo"
+        )
+        assert response.status_code == 200, response.content
+        revision.refresh_from_db()
+        assert revision.status == DocumentRevision.Status.CHANGE_REQUESTED
+        assert revision.reviewer_comments == "Typo"
+        assert self._post(client, revision, "publish").status_code == 400
+
+    def test_a_published_revision_cannot_be_sent_back(self, client, revision):
+        self._set(revision, "validated")
+        assert self._post(client, revision, "publish").status_code == 200
+        assert self._post(client, revision, "request-changes").status_code == 400

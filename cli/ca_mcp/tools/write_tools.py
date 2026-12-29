@@ -2755,7 +2755,7 @@ async def approve_document(document_id: str) -> str:
 
 
 async def request_document_changes(document_id: str, comments: str = None) -> str:
-    """Send a document's in-review revision back to the author for changes
+    """Send a document's in-review or approved, unpublished revision back for changes
 
     Args:
         document_id: Document ID or name
@@ -2814,7 +2814,7 @@ async def create_document_draft(document_id: str) -> str:
     """Create a new draft revision for a document, cloned from its latest content
 
     Needed to edit a document again once it has been published (a published
-    revision is locked). Fails if a draft already exists for the document.
+    revision is locked). Fails if the document already has a revision in progress.
 
     Args:
         document_id: Document ID or name

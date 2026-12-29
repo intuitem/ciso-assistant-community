@@ -1,9 +1,7 @@
 from django.db import migrations
 
-# A document whose newer revision is published can still hold older revisions in
-# an active status: validated (with a Publish button that can no longer work) or
-# in review (approvable, and then stuck the same way). Publishing now retires
-# them; this does the same for documents already in that state.
+# Publishing a revision now retires the older ones still in progress. Do the same
+# for documents already holding some under a published revision.
 ACTIVE_STATUSES = ("draft", "change_requested", "in_review", "validated")
 
 

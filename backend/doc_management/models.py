@@ -273,6 +273,17 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             )
             if existing.exists():
                 raise ValidationError("Only one draft revision allowed per document.")
+            # CHANGE_REQUESTED is let through: replacing a returned file or link
+            # opens a new version, which keeps the reviewed one in the history.
+            if (
+                self._state.adding
+                and self.document.revisions.filter(
+                    status__in=(self.Status.IN_REVIEW, self.Status.VALIDATED)
+                ).exists()
+            ):
+                raise ValidationError(
+                    "This document has a revision in review or awaiting publication."
+                )
         content_changed = getattr(self, "_loaded_content", None) != self.content
         super().save(*args, **kwargs)
         self._loaded_content = self.content
@@ -288,39 +299,22 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             self.reviewer = reviewer
         self.save()
 
+    @property
+    def is_approved(self):
+        # Publishing a newer revision also deprecates unapproved ones.
+        if self.status == self.Status.DEPRECATED:
+            return self.published_at is not None
+        return self.status in self.APPROVED_STATUSES
+
     def publish(self):
         """Publish this revision: set PUBLISHED, deprecate old, set as current."""
         with transaction.atomic():
-            # Two publishes of one document must not both pass the check below and
-            # then write, so the document row is locked for the whole transition.
-            # FOR NO KEY UPDATE, not FOR UPDATE: a concurrent draft insert checks
-            # this row through its foreign key (KEY SHARE), which must not wait.
-            ManagedDocument.objects.select_for_update(no_key=True).filter(
-                pk=self.document_id
-            ).first()
-            # A revision approved but never published stays VALIDATED, so it keeps
-            # its Publish button after a newer revision took over. Publishing it
-            # would deprecate the newer text and put the older one in force.
-            newer = (
-                self.document.revisions.filter(
-                    status=self.Status.PUBLISHED,
-                    version_number__gt=self.version_number,
-                )
-                .order_by("-version_number")
-                .first()
-            )
-            if newer:
-                raise ValidationError(
-                    f"v{newer.version_number} is already published: an older revision cannot replace it."
-                )
             self.status = self.Status.PUBLISHED
             self.published_at = timezone.now()
             self.save()
 
-            # Retire every older revision that is still live. A validated one keeps a
-            # Publish button that can no longer work, and one still in review could be
-            # approved afterwards and reach the same dead end: the document's text is
-            # this revision's now.
+            # Older revisions still in progress are retired too: publishing one
+            # later would put its older text back in force.
             self.document.revisions.filter(
                 version_number__lt=self.version_number,
                 status__in=[*self.ACTIVE_STATUSES, self.Status.PUBLISHED],

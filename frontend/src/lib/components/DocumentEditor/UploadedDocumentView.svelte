@@ -2,10 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { refreshAll, goto } from '$app/navigation';
 	import { LOCALE_MAP } from '#lib/utils/locales.js';
-	import {
-		APPROVED_REVISION_STATUSES,
-		pickInForceRevisionToShow
-	} from '#lib/utils/documentRevisions.js';
+	import { isApprovedRevision, pickInForceRevisionToShow } from '#lib/utils/documentRevisions.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { page } from '$app/state';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
@@ -332,7 +329,7 @@
 		{/if}
 
 		<!-- Reviewer comments (shown while under review) -->
-		{#if isInReview}
+		{#if isInReview || isValidated}
 			<div
 				class="flex items-start gap-3 rounded-lg border border-primary-500/30 bg-primary-500/5 px-4 py-3"
 			>
@@ -397,6 +394,14 @@
 				>
 					{m.publish()}
 				</button>
+				<button
+					class="btn btn-sm preset-tonal-error"
+					disabled={busy || !canTransition}
+					title={canTransition ? undefined : m.permissionDenied()}
+					onclick={requestChanges}
+				>
+					{m.requestChanges()}
+				</button>
 			{:else if isPublished}
 				<button
 					class="btn btn-sm preset-filled-primary-500"
@@ -431,7 +436,7 @@
 					<li class="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
 						<span class="min-w-0">
 							v{rev.version_number} · {rev.status_display ?? rev.status}
-							{#if rev.reviewer && APPROVED_REVISION_STATUSES.includes(rev.status)}
+							{#if rev.reviewer && isApprovedRevision(rev)}
 								<span class="block truncate text-xs text-surface-500">
 									<i class="fa-solid fa-circle-check text-[9px] opacity-70"></i>
 									{m.approvedBy()}: {rev.reviewer.str || rev.reviewer.email || ''}

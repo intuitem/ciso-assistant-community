@@ -834,9 +834,11 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
             revisions_qs = DocumentRevision.objects.select_for_update().filter(
                 document=document
             )
-            if revisions_qs.filter(status=DocumentRevision.Status.DRAFT).exists():
+            if revisions_qs.filter(
+                status__in=DocumentRevision.ACTIVE_STATUSES
+            ).exists():
                 return Response(
-                    {"error": "A draft revision already exists for this document."},
+                    {"error": "This document already has a revision in progress."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             max_version = (
@@ -1304,19 +1306,7 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
                 {"error": "Only validated revisions can be published."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        try:
-            revision.publish()
-        except DjangoValidationError as exc:
-            # The editor reads `error`, not the serializer's non_field_errors, so a
-            # refusal would otherwise reach the user as a bare "Error: 400". The
-            # exception's own text is logged, not returned.
-            logger.info("Publish refused for revision %s: %s", revision.pk, exc)
-            return Response(
-                {
-                    "error": "An older revision cannot be published once a newer one is in force."
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        revision.publish()
         _queue_review_notification(request, revision)
 
         # Uploaded revisions ARE the artifact (a file) — no markdown to snapshot.
@@ -1330,11 +1320,16 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="request-changes")
     def request_changes(self, request, pk=None):
-        """Request changes on an in-review revision."""
+        """Send back a revision that is in review, or approved but not published."""
         revision = self.get_object()
-        if revision.status != DocumentRevision.Status.IN_REVIEW:
+        if revision.status not in (
+            DocumentRevision.Status.IN_REVIEW,
+            DocumentRevision.Status.VALIDATED,
+        ):
             return Response(
-                {"error": "Only in-review revisions can have changes requested."},
+                {
+                    "error": "Only in-review or validated revisions can have changes requested."
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if not revision.document.container.may_review(request.user):
@@ -1493,9 +1488,7 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
         author_name = str(revision.author) if with_names and revision.author else ""
         reviewer_name = (
             str(revision.reviewer)
-            if with_names
-            and revision.reviewer
-            and revision.status in DocumentRevision.APPROVED_STATUSES
+            if with_names and revision.reviewer and revision.is_approved
             else ""
         )
         doc = revision.document
