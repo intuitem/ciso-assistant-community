@@ -101,6 +101,44 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		expect(hydration[0].searchParams.get('include_inactive')).toBe('true');
 	});
 
+	it.each([false, true])(
+		'keeps a stored approver who can no longer be picked (lazy: %s)',
+		async (lazy) => {
+			const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+				const url = new URL(String(input), 'http://localhost');
+				const ids = url.searchParams.get('id')?.split(',');
+				const narrowed = ['is_approver', 'exclude_current'].some((p) => url.searchParams.has(p));
+				const rows = narrowed ? [ALICE] : [ALICE, BOB];
+				const results = ids ? rows.filter((r) => ids.includes(r.id)) : rows;
+				// Past the lazy threshold, so the lazy picker stays lazy.
+				const count = ids ? results.length : 1000;
+				return {
+					ok: true,
+					json: async () => ({ count: lazy ? count : results.length, next: null, results })
+				} as Response;
+			});
+			vi.stubGlobal('fetch', fetchMock);
+			field.initial = [ALICE.id, BOB.id];
+
+			const { container } = render(AutocompleteSelect, {
+				form,
+				field: 'approvers',
+				multiple: true,
+				lazy,
+				optionsEndpoint: 'users?is_approver=true&exclude_current=true',
+				optionsLabelField: 'str'
+			});
+
+			await waitFor(() => expect(container.textContent).toContain(BOB.str));
+			expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
+			const lookup = fetchMock.mock.calls
+				.map(([u]) => new URL(String(u), 'http://localhost'))
+				.find((u) => u.searchParams.has('id'));
+			expect(lookup?.searchParams.has('is_approver')).toBe(false);
+			expect(lookup?.searchParams.has('exclude_current')).toBe(false);
+		}
+	);
+
 	it('names a deactivated owner and still counts an invisible one as hidden', async () => {
 		stubActorsEndpoint();
 		const invisible = 'c3';

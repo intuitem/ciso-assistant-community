@@ -14,7 +14,15 @@ from django.db.models.query import QuerySet
 from rest_framework import serializers
 from hashlib import sha256
 
-from .utils import app_dot_model, import_export_serializer_class
+from core.models import Actor, Commitment, CommitmentMixin
+from iam.models import RoleAssignment, User
+
+from .utils import (
+    actor_fields,
+    actor_ref,
+    app_dot_model,
+    import_export_serializer_class,
+)
 
 
 class LoadBackupSerializer(serializers.Serializer):
@@ -82,7 +90,7 @@ class ExportSerializer(serializers.Serializer):
     objects = ObjectSerializer(many=True)
 
     @staticmethod
-    def dump_data(scope: list[QuerySet]) -> dict:
+    def dump_data(scope: list[QuerySet], user: User) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
 
@@ -99,7 +107,7 @@ class ExportSerializer(serializers.Serializer):
 
         Example:
             >>> querysets = [User.objects.all(), UserGroup.objects.all()]
-            >>> data = ExportSerializer.dump_data(querysets)
+            >>> data = ExportSerializer.dump_data(querysets, request.user)
             >>> {
             ...     'meta': {
             ...         'media_version': '1.0',
@@ -123,17 +131,111 @@ class ExportSerializer(serializers.Serializer):
         }
 
         objects = []
+        # An actor's visibility is its own, not that of the object it is on: mask the
+        # ones `user` may not see, as the API does (BaseModelViewSet._filter_related_fields).
+        visible = {
+            model: set(RoleAssignment.get_viewable_object_ids(user, model))
+            for model in (Actor, User)
+        }
+        visible[User].add(user.pk)
+        visible[Actor].update(
+            Actor.objects.filter(user=user).values_list("pk", flat=True)
+        )
+        hidden = 0
+
+        def ref(target):
+            nonlocal hidden
+            if target.pk in visible[type(target)]:
+                return actor_ref(target)
+            hidden += 1
+            # The API's placeholder: the import skips it, yet still sees the slot was
+            # filled (restore_commitments reads that to reopen an orphaned promise).
+            return {}
 
         for queryset in scope:
+            model = queryset.model
+            serializer_class = import_export_serializer_class(model)
+            # Added here rather than per serializer so every exported model gets them.
+            fields_to_actors = actor_fields(model)
+            has_commitments = issubclass(model, CommitmentMixin)
+            queryset = queryset.prefetch_related(
+                *_actor_prefetches(fields_to_actors, has_commitments)
+            )
             for obj in queryset:
+                fields = serializer_class(obj).data
+                for field in fields_to_actors:
+                    if field.many_to_many:
+                        fields[field.name] = [
+                            ref(target) for target in getattr(obj, field.name).all()
+                        ]
+                    else:
+                        target = getattr(obj, field.name)
+                        fields[field.name] = ref(target) if target else None
+                if has_commitments:
+                    fields["commitments"] = [
+                        _commitment_data(entry, ref) for entry in obj.commitment_entries
+                    ]
                 objects.append(
                     {
-                        "model": app_dot_model(queryset.model),
+                        "model": app_dot_model(model),
                         "id": sha256(str(obj.id).encode()).hexdigest()[:12],
-                        "fields": import_export_serializer_class(queryset.model)(
-                            obj
-                        ).data,
+                        "fields": fields,
                     }
                 )
 
+        # Not in the dump, so the import cannot report them: said here instead.
+        meta["hidden_actors"] = hidden
         return {"meta": meta, "objects": objects}
+
+
+def _actor_prefetches(fields_to_actors: list, has_commitments: bool) -> list[str]:
+    """What actor_ref reads, so the export runs a query per field, not per row."""
+    actor_paths = [f.name for f in fields_to_actors if f.related_model is Actor]
+    if has_commitments:
+        actor_paths.append("commitments__committed_by")
+    user_paths = [f.name for f in fields_to_actors if f.related_model is not Actor]
+    return user_paths + [
+        f"{path}__{link}" for path in actor_paths for link in ("user", "team", "entity")
+    ]
+
+
+class CommitmentImportSerializer(serializers.ModelSerializer):
+    """One exported cycle (`_commitment_data`), checked before restore_commitments
+    stores it with bulk_create, which validates nothing."""
+
+    committed_by = serializers.DictField(allow_null=True, required=False)
+    created_at = serializers.DateTimeField(allow_null=True, required=False)
+    updated_at = serializers.DateTimeField(allow_null=True, required=False)
+
+    class Meta:
+        model = Commitment
+        fields = [
+            "state",
+            "committed_eta",
+            "committed_by",
+            "committed_at",
+            "notes",
+            "is_current",
+            "created_at",
+            "updated_at",
+        ]
+        extra_kwargs = {"state": {"required": True}}
+
+
+def _isoformat(value):
+    return value.isoformat() if value else None
+
+
+def _commitment_data(entry: Commitment, ref) -> dict:
+    return {
+        "state": entry.state,
+        "committed_eta": _isoformat(entry.committed_eta),
+        "committed_by": ref(entry.committed_by) if entry.committed_by else None,
+        "committed_at": _isoformat(entry.committed_at),
+        "notes": entry.notes,
+        "is_current": entry.is_current,
+        # The history shows them as opened_at / closed_at, and cycles are ordered
+        # by created_at, so both travel even while other objects' dates do not.
+        "created_at": _isoformat(entry.created_at),
+        "updated_at": _isoformat(entry.updated_at),
+    }
