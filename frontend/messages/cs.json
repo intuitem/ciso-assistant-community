@@ -1051,8 +1051,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["count", "countPlural"],
 			"match": {
-				"countPlural=one": "{count} Hodina",
-				"countPlural=other": "{count} Hodiny"
+				"countPlural=one": "{count} hodina",
+				"countPlural=few": "{count} hodiny",
+				"countPlural=other": "{count} hodin"
 			}
 		}
 	],
@@ -1061,8 +1062,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} Minuta",
-				"countPlural=other": "{count} Minuty"
+				"countPlural=one": "{count} minuta",
+				"countPlural=few": "{count} minuty",
+				"countPlural=other": "{count} minut"
 			}
 		}
 	],
@@ -1071,8 +1073,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} Den",
-				"countPlural=other": "{count} Dny"
+				"countPlural=one": "{count} den",
+				"countPlural=few": "{count} dny",
+				"countPlural=other": "{count} dní"
 			}
 		}
 	],
@@ -1081,8 +1084,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} objekt není viditelný.",
-				"countPlural=other": "{count} objekty nejsou viditelné."
+				"countPlural=one": "{count} objekt je skrytý.",
+				"countPlural=few": "{count} objekty jsou skryté.",
+				"countPlural=other": "{count} objektů je skrytých."
 			}
 		}
 	],
@@ -1173,8 +1177,9 @@
 			"selectors": ["count", "countPlural"],
 			"match": {
 				"count=0": "Žádné další objekty nebudou ovlivněny.",
-				"countPlural=one": "{count} související objekt nebude smazán, ale ztratí jedno nebo více vztahů.",
-				"countPlural=other": "{count} souvisejících objektů nebude smazáno, ale ztratí jedno nebo více vztahů."
+				"countPlural=one": "{count} související objekt nebude smazán, ale přijde o jednu nebo více vazeb.",
+				"countPlural=few": "{count} související objekty nebudou smazány, ale přijdou o jednu nebo více vazeb.",
+				"countPlural=other": "{count} souvisejících objektů nebude smazáno, ale přijde o jednu nebo více vazeb."
 			}
 		}
 	],
@@ -1333,8 +1338,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} pravidel výsledků",
-				"countPlural=other": "{count} pravidel výsledků"
+				"countPlural=one": "{count} pravidlo výsledku",
+				"countPlural=few": "{count} pravidla výsledku",
+				"countPlural=other": "{count} pravidel výsledku"
 			}
 		}
 	],
@@ -1343,7 +1349,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} skupin",
+				"countPlural=one": "{count} skupina",
+				"countPlural=few": "{count} skupiny",
 				"countPlural=other": "{count} skupin"
 			}
 		}
@@ -1357,7 +1364,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} úrovní",
+				"countPlural=one": "{count} úroveň",
+				"countPlural=few": "{count} úrovně",
 				"countPlural=other": "{count} úrovní"
 			}
 		}
@@ -1428,8 +1436,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Hodnotitelný · {count} potomek",
-				"countPlural=other": "Hodnotitelný · {count} potomků"
+				"countPlural=one": "Hodnotitelné · {count} podřízený prvek",
+				"countPlural=few": "Hodnotitelné · {count} podřízené prvky",
+				"countPlural=other": "Hodnotitelné · {count} podřízených prvků"
 			}
 		}
 	],
@@ -1438,8 +1447,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Skupina · {count} potomek",
-				"countPlural=other": "Skupina · {count} potomků"
+				"countPlural=one": "Skupina · {count} podřízený prvek",
+				"countPlural=few": "Skupina · {count} podřízené prvky",
+				"countPlural=other": "Skupina · {count} podřízených prvků"
 			}
 		}
 	],
@@ -1466,8 +1476,9 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} potomek skryt",
-				"countPlural=other": "{count} potomků skryto"
+				"countPlural=one": "{count} podřízený prvek skryt",
+				"countPlural=few": "{count} podřízené prvky skryty",
+				"countPlural=other": "{count} podřízených prvků skryto"
 			}
 		}
 	],
@@ -1494,7 +1505,8 @@
 			"declarations": ["input count", "input ref", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Zobrazeno, když {ref} = {count} odpovědí",
+				"countPlural=one": "Zobrazeno, když {ref} = {count} odpověď",
+				"countPlural=few": "Zobrazeno, když {ref} = {count} odpovědi",
 				"countPlural=other": "Zobrazeno, když {ref} = {count} odpovědí"
 			}
 		}
@@ -7800,5 +7812,119 @@
 	"piaFormMismatch": "Tento formulář DPIA neodpovídá dotazníku CNIL, proto do něj PIA nelze importovat",
 	"dpiaDraftExists": "Pro toto zpracování je již rozpracován návrh DPIA",
 	"unmatchedMeasures": "opatření uvedená u rizika, která chybí v seznamu opatření",
-	"evaluationComments": "poznámky k hodnocení"
+	"evaluationComments": "poznámky k hodnocení",
+	"defaultCollectionFrequency": "Výchozí frekvence sběru",
+	"jsonArray": "Pole JSON",
+	"staticHeaders": "Statické hlavičky",
+	"oauth2ClientCredentials": "Přihlašovací údaje klienta OAuth 2.0",
+	"every15Minutes": "Každých 15 minut",
+	"refreshing": "Obnovování…",
+	"lastComputedAt": "Naposledy vypočteno",
+	"roleAssignment": "Přiřazení role",
+	"outcomeMet": "splněno",
+	"outcomeNotMet": "nesplněno",
+	"verdictsMet": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "výsledek splněn",
+				"countPlural=few": "výsledky splněny",
+				"countPlural=other": "výsledků splněno"
+			}
+		}
+	],
+	"targetObjectiveCategory": "Kategorie cílového cíle",
+	"maximum": "Maximum",
+	"tierAssessment": "Hodnocení",
+	"noTierFormPublished": "Zatím žádný formulář nehodnotí úrovně.",
+	"setOneUp": "Nastavit",
+	"alwaysReview": "Vždy vyžadovat kontrolu",
+	"alwaysReviewHelpText": "I když by odesílající osoba mohla změnu provést sama, kontrolující ji přijme dříve, než se cokoli zapíše.",
+	"quickFormEnabledHelpText": "Je-li vypnuto, nikdo nemůže s tímto formulářem zahájit nový požadavek, a to ani prostřednictvím jeho publikací a dlaždic portálu. Stávající požadavky zůstávají zachovány.",
+	"standard": "Standardní",
+	"piaLabelResponsibilities": "Odpovědnosti:",
+	"piaLabelDataProcessed": "Zpracovávané údaje:",
+	"piaLabelLegalBasis": "Právní základ:",
+	"piaOpinionFavourable": "kladné",
+	"piaOpinionUnfavourable": "záporné",
+	"newComputedMetric": "Nová vypočtená metrika",
+	"computeFromSelection": "Vypočítat z výběru",
+	"composeMaxSelection": "Vyberte nejvýše {n} metrik ke sloučení",
+	"usage": "Použití",
+	"unused": "Nepoužité",
+	"usedOnceOrTwice": "Použité jednou nebo dvakrát",
+	"lookAlikes": "Podobné",
+	"mergeLabels": "Sloučit štítky",
+	"viewComplianceAssessmentFull": "Zobrazit všechny požadavky (pohled auditora)",
+	"viewUserFull": "Zobrazit úplný záznam uživatele",
+	"viewPublishedDocumentcontainer": "Zobrazit pouze publikovanou verzi",
+	"presetJourney": "Cesta přednastavení",
+	"responsibilityMatrixActivity": "Činnost matice odpovědnosti",
+	"responsibilityMatrixActor": "Aktér matice odpovědnosti",
+	"staircaseNotDetermined": "Neurčeno",
+	"scenarioSelectionCount": "Scénáře: {count} z {total}",
+	"outsideSelectionHidden": "Skryté scénáře mimo výběr: {count}",
+	"selectionError": "Tento výběr se nepodařilo použít.",
+	"rootCause": "Kořenová příčina",
+	"nis2Significant": "Významný incident (NIS2)",
+	"nis2MaliciousIntent": "Podezření na zlý úmysl",
+	"nis2CrossBorderImpact": "Přeshraniční dopad",
+	"nis2EarlyWarningAt": "Včasné varování odesláno",
+	"nis2NotificationAt": "Oznámení incidentu odesláno",
+	"nis2FinalReportAt": "Závěrečná zpráva odeslána",
+	"nis2Reference": "Referenční číslo oznámení",
+	"finalReport": "Závěrečná zpráva (1 měsíc)",
+	"uncertain": "Nejisté",
+	"breachNotificationWorksheet": "Pracovní list ohlášení (čl. 33)",
+	"lifecycleStage": "Životní cyklus",
+	"assetLifecycleStage": "Životní cyklus aktiva",
+	"changeLifecycleStage": "Změnit životní cyklus",
+	"briefingAllClearHint": "Všechny termíny jsou dodrženy a všechny fronty prázdné. Dobrá práce.",
+	"briefingNis2Overdue": "Zmeškané lhůty NIS2",
+	"briefingNis2OverdueHint": "Významné incidenty po lhůtě hlášení podle NIS2",
+	"briefingOverdueVulnerabilities": "Zranitelnosti po SLA",
+	"briefingOverdueVulnerabilitiesHint": "Nevyřešené do termínu SLA",
+	"briefingRightRequestsDue": "Žádosti o práva před termínem",
+	"briefingRightRequestsDueHint": "Termín do 7 dnů nebo již zmeškaný",
+	"briefingExpiredAcceptances": "Propadlé akceptace rizik",
+	"briefingExpiredAcceptancesHint": "Akceptované, ale po datu platnosti",
+	"briefingExpiredExceptions": "Propadlé bezpečnostní výjimky",
+	"briefingExpiredExceptionsHint": "Stále schválené po datu platnosti",
+	"briefingOverdueAudits": "Audity po termínu",
+	"briefingOverdueRiskAssessments": "Posouzení rizik po termínu",
+	"briefingOverdueEntityAssessments": "Hodnocení třetích stran po termínu",
+	"briefingPastDueHint": "Po termínu, dosud nedokončené",
+	"briefingExpiringEvidences": "Brzy končící důkazy",
+	"briefingExpiringEvidencesHint": "Platnost končí do 30 dnů",
+	"briefingEndingContracts": "Brzy končící smlouvy",
+	"briefingEndingContractsHint": "Aktivní, končí do 30 dnů",
+	"briefingEvidencesToReview": "Důkazy ke kontrole",
+	"briefingEvidencesToReviewHint": "Nová verze čeká na kontrolu",
+	"briefingMore": "Ještě +{count}",
+	"briefingShowLess": "Zobrazit méně",
+	"inactiveAssessment": "Návrh nebo zastaralé hodnocení",
+	"targetTreatmentDate": "Cílové datum zvládání",
+	"showLateControls": "Zobrazit tato opatření",
+	"showAllControls": "Zobrazit všechna opatření",
+	"etaAfterTargetTreatmentDate": "ETA po cílovém datu zvládání",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} opatření nesplňuje cílové datum zvládání",
+				"countPlural=few": "{count} opatření nesplňují cílové datum zvládání",
+				"countPlural=other": "{count} opatření nesplňuje cílové datum zvládání"
+			}
+		}
+	],
+	"submittedOnDate": "Odesláno {date}",
+	"loginToOpenQuestionnaire": "Pro otevření dotazníku se přihlaste.",
+	"onRequest": "Na vyžádání",
+	"teamUserGroups": "Uživatelské skupiny týmu",
+	"teamsAdded": "Týmy přidány",
+	"teamsRemoved": "Týmy odebrány",
+	"moreFields": "Více polí ({count})",
+	"fewerFields": "Méně polí"
 }

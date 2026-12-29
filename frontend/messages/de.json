@@ -7930,7 +7930,10 @@
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
-			"match": { "countPlural=one": "{count} Audit", "countPlural=other": "{count} Audits" }
+			"match": {
+				"countPlural=one": "{count} Audit",
+				"countPlural=other": "{count} Audits"
+			}
 		}
 	],
 	"prereadByNumber": "· über die Nummer zugeordnet",
@@ -8431,14 +8434,20 @@
 	"dataImportSheetCount": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
-			"match": { "countPlural=one": "{count} Blatt", "countPlural=other": "{count} Blätter" },
+			"match": {
+				"countPlural=one": "{count} Blatt",
+				"countPlural=other": "{count} Blätter"
+			},
 			"selectors": ["countPlural"]
 		}
 	],
 	"dataImportRowCount": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
-			"match": { "countPlural=one": "{count} Zeile", "countPlural=other": "{count} Zeilen" },
+			"match": {
+				"countPlural=one": "{count} Zeile",
+				"countPlural=other": "{count} Zeilen"
+			},
 			"selectors": ["countPlural"]
 		}
 	],
@@ -8634,5 +8643,54 @@
 	"teamUserGroups": "Benutzergruppen des Teams",
 	"missingPermissionOnTeam": "Ihnen fehlt die erforderliche Berechtigung für eines dieser Teams.",
 	"teamsAdded": "Teams hinzugefügt",
-	"teamsRemoved": "Teams entfernt"
+	"teamsRemoved": "Teams entfernt",
+	"iamGroupsCleanUnused": "Ungenutzte Gruppen bereinigen",
+	"iamGroupsCleanUnusedHelp": "Entfernt die IAM-Gruppen der Bereiche, in denen keine davon verwendet wird, und deaktiviert dort die IAM-Gruppen.",
+	"iamGroupsCleanUnusedNothing": "Es gibt keine ungenutzte Gruppe zu entfernen.",
+	"iamGroupsCleanUnusedDone": "{groups} Gruppen aus {domains} Bereichen entfernt.",
+	"iamGroupsCleanUnusedFailed": "Die ungenutzten Gruppen konnten nicht entfernt werden.",
+	"cascadeBlockedHidden": "{count} davon können Ihnen nicht angezeigt werden.",
+	"questionnaireLastSent": "Zuletzt gesendet: {date}",
+	"importedFolderWithUnresolvedActors": "Bereich importiert, aber diese Zuständigen konnten auf dieser Instanz nicht zugeordnet werden und wurden ausgelassen: {actors}",
+	"importedFolderWithHiddenActors": "{count} Zuständige wurden in der Exportdatei ausgelassen: Das Konto, das den Bereich exportiert hat, konnte sie nicht sehen.",
+	"notApplicableCountsAsScore": "Nicht anwendbar: zählt als {score}",
+	"toggleSidebar": "Seitenleiste ein-/ausblenden",
+	"quickFormEnabledHelpText": "Wenn deaktiviert, kann niemand mit diesem Formular eine neue Anfrage starten, auch nicht über seine Veröffentlichungen und Portalkacheln. Bestehende Anfragen bleiben erhalten.",
+	"targetTreatmentDate": "Zieltermin der Behandlung",
+	"effectiveTreatmentDate": "Effektives Datum: {date}",
+	"effectiveTreatmentDateHelpText": "Späteste ETA der zusätzlichen Maßnahmen oder der bestehenden Maßnahmen, wenn keine zusätzliche Maßnahme eine hat",
+	"etaAfterTargetTreatmentDate": "ETA nach dem Zieltermin der Behandlung",
+	"approvers": "Genehmiger",
+	"submittedOnDate": "Eingereicht am {date}",
+	"loginToOpenQuestionnaire": "Melden Sie sich an, um Ihren Fragebogen zu öffnen.",
+	"onRequest": "Auf Anfrage",
+	"trackAcrossDomains": "Bereichsübergreifend verfolgen",
+	"collectionLatePill": "{count} überfällig",
+	"collectionDueOn": "Fällig am {date}",
+	"collectionStandingLate": "{period} überfällig",
+	"collectionStandingRecordedLate": "{period} verspätet erfasst",
+	"collectionStandingRecorded": "{period} erfasst",
+	"collectionStandingDue": "{period} fällig am {date}",
+	"collectionSummaryOnTime": "{count}/{total} fristgerecht",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Metrik",
+				"countPlural=other": "{count} Metriken"
+			}
+		}
+	],
+	"securityTier": "Sicherheitsstufe",
+	"assetSecurityTier": "Sicherheitsstufe des Assets",
+	"isInternetFacing": "Aus dem Internet erreichbar",
+	"isCrownJewel": "Kronjuwel",
+	"mainAsset": "Haupt-Asset",
+	"securityPath": "Sicherheitsschritte",
+	"assetTierChange": "Änderung der Sicherheitsstufe",
+	"assetTierChanges": "Verlauf der Sicherheitsstufe",
+	"tierNoteRequiredHelpText": "Erforderlich. Wird im Stufenverlauf gespeichert.",
+	"moreFields": "Weitere Felder ({count})",
+	"fewerFields": "Weniger Felder"
 }
