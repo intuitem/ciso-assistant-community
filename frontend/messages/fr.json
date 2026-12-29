@@ -9336,5 +9336,7 @@
 	"mainAssetLocked": "Les étapes de sécurité ont déjà commencé : l'actif principal ne peut plus changer. Pour un autre actif, créez un nouveau projet",
 	"projectPermissionRequired": "Vous devez pouvoir modifier le projet et démarrer son parcours",
 	"noProject": "Aucun projet indiqué : aucun parcours ne démarre",
-	"subjectNotCreated": "L'application n'a pas pu être créée"
+	"subjectNotCreated": "L'application n'a pas pu être créée",
+	"moreFields": "Plus de champs ({count})",
+	"fewerFields": "Moins de champs"
 }
