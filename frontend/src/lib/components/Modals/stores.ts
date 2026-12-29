@@ -91,12 +91,14 @@ export const provideModalStore = (modalStore: ModalStore) =>
 export type ModalStore = ReturnType<typeof modalService>;
 export function modalService() {
 	const { subscribe, set, update } = writable<ModalSettings[]>([]);
-	const trigger = (modal: ModalSettings) =>
+	let lastRequest = 0;
+	const trigger = (modal: ModalSettings) => {
+		lastRequest++;
 		update((mStore) => {
 			mStore.push(modal);
 			return mStore;
 		});
-	let lastRequest = 0;
+	};
 	return {
 		subscribe,
 		set,

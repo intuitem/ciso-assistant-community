@@ -107,4 +107,11 @@ it('opens a dialog after a wait only if it is still wanted', () => {
 	openLate(late);
 	expect(get(store)).toEqual([second]);
 	expect(late.response).toHaveBeenCalledExactlyOnceWith(undefined);
+
+	const overtaken = dialog();
+	const openOvertaken = store.triggerLater();
+	store.trigger(first);
+	openOvertaken(overtaken);
+	expect(get(store)).toEqual([second, first]);
+	expect(overtaken.response).toHaveBeenCalledExactlyOnceWith(undefined);
 });
