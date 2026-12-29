@@ -10,6 +10,7 @@
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { refreshAll } from '$app/navigation';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import JourneyRequest from '#lib/components/ValidationFlows/JourneyRequest.svelte';
 	import ValidationStagesProgress from '#lib/components/ValidationFlows/ValidationStagesProgress.svelte';
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 	import { deserialize } from '$app/forms';
@@ -239,6 +240,10 @@
 				{/if}
 			</div>
 		</div>
+
+		{#if validation_flow.journey_request}
+			<JourneyRequest request={validation_flow.journey_request} />
+		{/if}
 
 		{#if workflowRequest}
 			<div

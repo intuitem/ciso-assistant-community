@@ -3,6 +3,8 @@
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import ApplyPresetModal from '#lib/components/Modals/ApplyPresetModal.svelte';
+	import DefaultApproversModal from '#lib/components/Modals/DefaultApproversModal.svelte';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
 	import { canPerformAction } from '#lib/utils/access-control.js';
@@ -20,6 +22,23 @@
 	);
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
+
+	async function editDefaultApprovers(preset: any) {
+		const endpoint = `/presets/${preset.id}/default-approvers`;
+		const response = await fetch(endpoint);
+		if (!response.ok) {
+			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+			return;
+		}
+		modalStore.trigger({
+			type: 'component',
+			component: {
+				ref: DefaultApproversModal,
+				props: { endpoint, presetName: preset.name, gates: (await response.json()).steps }
+			}
+		});
+	}
 
 	// --- Filter state ---
 	let activeFilter: string = $state('all');
@@ -442,6 +461,18 @@
 										{/each}
 									</div>
 								</div>
+							{/if}
+
+							{#if preset.has_gates && page.data.user?.is_admin}
+								<button
+									type="button"
+									class="mx-4 mb-3 self-start text-sm font-medium hover:text-primary-700"
+									data-testid="preset-default-approvers-{preset.id}"
+									onclick={() => editDefaultApprovers(preset)}
+								>
+									<i class="fa-solid fa-user-check text-xs mr-1"></i>
+									{m.defaultApprovers()}
+								</button>
 							{/if}
 
 							<!-- Apply button -->

@@ -3277,6 +3277,31 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     ordering = ["folder__name", "name"]
     autocomplete_fields = ["type"]
 
+    @action(detail=True, methods=["get"], url_path="sign-offs")
+    def sign_offs(self, request, pk=None):
+        """The project gates whose approval request covers this asset."""
+        flows = ValidationFlow.containing(self.get_object()).filter(
+            pk__in=RoleAssignment.get_viewable_object_ids(request.user, ValidationFlow)
+        )
+        steps = PresetJourneyStep.objects.filter(
+            validation_flow__in=flows,
+            pk__in=RoleAssignment.get_viewable_object_ids(
+                request.user, PresetJourneyStep
+            ),
+        )
+        return Response(
+            self._mask_related_objects(
+                GateSignOffReadSerializer(
+                    steps.select_related(
+                        "journey__project__folder", "validation_flow__requester"
+                    ).order_by("-journey__applied_at", "order"),
+                    many=True,
+                    context=self.get_serializer_context(),
+                ),
+                model=PresetJourneyStep,
+            )
+        )
+
     def get_queryset(self) -> models.query.QuerySet:
         qs = (
             super()
@@ -3312,10 +3337,13 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
             return AssetListSerializer
         return super().get_serializer_class(**kwargs)
 
-    def _get_fieldsrelated_map(self, serializer):
+    def _get_fieldsrelated_map(self, serializer, *, model=None):
         """`children_assets` names every asset below this one, including ones the
         user cannot see: it is masked like the direct links."""
-        return {**super()._get_fieldsrelated_map(serializer), "children_assets": Asset}
+        return {
+            **super()._get_fieldsrelated_map(serializer, model=model),
+            "children_assets": Asset,
+        }
 
     def retrieve(self, request, *args, **kwargs):
         """Populate `optimized_data` for the single retrieved asset so the
@@ -10022,7 +10050,8 @@ class ValidationFlowViewSet(BaseModelViewSet):
     @action(detail=False, methods=["post"], url_path="check-approvers")
     def check_approvers(self, request):
         """Which of these users and teams could not approve these objects, because they
-        cannot view them all. Only says so about objects the caller can view."""
+        cannot view them all. Only says so about objects the caller can view. `step`: a
+        journey gate, to check its default approvers too."""
         if not isinstance(request.data, dict):
             raise DRFValidationError({"error": "invalidRequest"})
         uuids = serializers.ListField(child=serializers.UUIDField(), max_length=1000)
@@ -10030,6 +10059,18 @@ class ValidationFlowViewSet(BaseModelViewSet):
             kind: uuids.run_validation(request.data.get(kind) or [])
             for kind in ("users", "teams")
         }
+        fixed = {"user": set(), "team": set()}
+        if step_id := request.data.get("step"):
+            from core import gates
+
+            step = PresetJourneyStep.objects.filter(
+                Q(pk=serializers.UUIDField().run_validation(step_id)),
+                pk__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, PresetJourneyStep
+                ),
+            ).first()
+            if step:
+                fixed = gates.approver_ids(gates.default_approvers(step, request.user))
         linked = {}
         for name in ValidationFlow.ITEM_TYPES:
             wanted = uuids.run_validation(request.data.get(name) or [])
@@ -10060,8 +10101,10 @@ class ValidationFlowViewSet(BaseModelViewSet):
 
         def visible(model, pks):
             return model.objects.filter(
-                pk__in=RoleAssignment.get_viewable_object_ids(request.user, model)
-            ).filter(pk__in=pks)
+                Q(pk__in=RoleAssignment.get_viewable_object_ids(request.user, model))
+                & Q(pk__in=pks)
+                | Q(pk__in=fixed[model._meta.model_name])
+            )
 
         return Response(
             {
@@ -15130,6 +15173,23 @@ class PresetViewSet(BaseModelViewSet):
             return preset, Response(status=status.HTTP_403_FORBIDDEN)
         return preset, None
 
+    @action(detail=True, methods=["get", "put"], url_path="default-approvers")
+    def default_approvers(self, request, pk=None):
+        """Who approves each gate of the journeys started from this preset. PUT sets
+        them for one gate, exceptions per domain included."""
+        preset = self.get_object()
+        if not request.user.is_admin():
+            raise PermissionDenied()
+        context = self.get_serializer_context()
+        if request.method == "GET":
+            return Response(DefaultApproversSerializer(preset, context=context).data)
+        serializer = DefaultApproversSerializer(
+            preset, data=request.data, context=context
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
     @action(
         detail=True,
         methods=["post"],
@@ -15204,6 +15264,13 @@ class JourneyViewSet(BaseModelViewSet):
     filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
 
+    def perform_destroy(self, instance):
+        from core import gates
+
+        with transaction.atomic():
+            gates.release(instance.steps.all(), instance.folder, self.request.user)
+            super().perform_destroy(instance)
+
     @action(detail=True, methods=["get"])
     def dashboard(self, request, pk=None):
         journey = self.get_object()
@@ -15213,7 +15280,9 @@ class JourneyViewSet(BaseModelViewSet):
         )
 
         steps = PresetJourneyStepReadSerializer(
-            journey.steps.prefetch_related("produced_links__content_type"),
+            journey.steps.select_related("validation_flow__requester").prefetch_related(
+                "produced_links__content_type"
+            ),
             many=True,
             context={"request": request},
         ).data
@@ -15344,6 +15413,98 @@ class JourneyStepViewSet(BaseModelViewSet):
     model = PresetJourneyStep
     filterset_fields = ["journey", "status"]
     search_fields = ["title", "description"]
+    # Asking for an approval does not change the journey: seeing the step and being
+    # allowed to add a validation request, checked by its serializer, are enough.
+    permission_overrides = {"request_approval": "view_presetjourneystep"}
+
+    def perform_destroy(self, instance):
+        from core import gates
+
+        with transaction.atomic():
+            gates.release(
+                PresetJourneyStep.objects.filter(pk=instance.pk),
+                instance.journey.folder,
+                self.request.user,
+            )
+            super().perform_destroy(instance)
+
+    @action(detail=True, methods=["get", "put"], url_path="request-approval")
+    def request_approval(self, request, pk=None):
+        """GET: what to show before asking. PUT: ask, with the fields of a validation
+        request: `approver` or `stages`, `request_notes`, `validation_deadline` and
+        the linked objects. Without any, all the linked work the caller may view."""
+        from core import gates
+
+        step = self.get_object()
+        context = self.get_serializer_context()
+        serializer = ValidationFlowWriteSerializer(context=context)
+        work, hidden = gates.split_visible(
+            gates.linked_work(step.journey), serializer._viewable_ids
+        )
+        fixed = gates.default_approvers(step, request.user)
+        if request.method == "GET":
+            return Response(
+                {
+                    "default_approvers": gates.name_approvers(fixed),
+                    "suggested_approver": None
+                    if fixed
+                    else gates.suggested_approver(step, request.user),
+                    "open_steps": gates.open_earlier_steps(step),
+                    "linked_work": gates.describe(work),
+                    "hidden_work": hidden,
+                    **gates.not_covered(step.journey, request.user),
+                }
+            )
+
+        if not isinstance(request.data, dict):
+            raise DRFValidationError({"error": "invalidRequest"})
+        fields = ("approver", "stages", "request_notes", "validation_deadline")
+        data = {
+            name: request.data[name]
+            for name in (*fields, *ValidationFlow.ITEM_TYPES)
+            if name in request.data
+        }
+        if fixed:
+            if data.get("approver") or data.get("stages"):
+                raise DRFValidationError({"stages": "journeyGateApproversFixed"})
+            data.pop("approver", None)
+            data["stages"] = fixed
+            context["approvers_fixed"] = True
+        elif not data.get("approver") and not data.get("stages"):
+            raise DRFValidationError({"stages": "validationStageRequired"})
+        if not data.keys() & ValidationFlow.ITEM_TYPES.keys():
+            data |= {name: [obj.pk for obj in objs] for name, objs in work.items()}
+        with transaction.atomic():
+            # Two people may ask at once.
+            step = PresetJourneyStep.objects.select_for_update().get(pk=step.pk)
+            if (
+                step.kind != PresetJourneyStep.Kind.GATE
+                or step.status not in gates.OPEN_STATUSES
+                or (step.validation_flow and step.validation_flow.is_open)
+            ):
+                raise DRFValidationError({"error": "journeyGateCannotRequestApproval"})
+            serializer = ValidationFlowWriteSerializer(
+                data=data | {"folder": step.journey.folder_id}, context=context
+            )
+            if fixed and not serializer.is_valid() and "stages" in serializer.errors:
+                # The requester can do nothing about them.
+                raise DRFValidationError(
+                    {"error": "journeyGateDefaultApproversUnavailable"}
+                )
+            serializer.is_valid(raise_exception=True)
+            step.validation_flow = serializer.save(lock_on_accept=False)
+            step.approvers_fixed = bool(fixed)
+            step.status = PresetJourneyStep.Status.IN_PROGRESS
+            step.save(
+                update_fields=[
+                    "validation_flow",
+                    "approvers_fixed",
+                    "status",
+                    "updated_at",
+                ]
+            )
+            step.journey.save(update_fields=["updated_at"])
+        return Response(PresetJourneyStepReadSerializer(step, context=context).data)
 
     # PUT/PATCH/DELETE map to the step's change permission, POST would ask for `add`.
     @action(detail=True, methods=["put"], name="Link or unlink a deliverable")

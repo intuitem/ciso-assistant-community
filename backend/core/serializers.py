@@ -7676,6 +7676,7 @@ class CommitmentReadSerializer(BaseModelSerializer):
 
 class PresetReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
+    has_gates = serializers.SerializerMethodField()
     is_user_authored = serializers.SerializerMethodField()
     scaffolded_objects = serializers.SerializerMethodField()
 
@@ -7696,12 +7697,16 @@ class PresetReadSerializer(BaseModelSerializer):
             "folder",
             "is_user_authored",
             "scaffolded_objects",
+            "has_gates",
             "created_at",
             "updated_at",
         ]
 
     def get_is_user_authored(self, obj) -> bool:
         return obj.urn is None
+
+    def get_has_gates(self, obj) -> bool:
+        return bool(obj.gates)
 
     def get_scaffolded_objects(self, obj):
         items = obj.scaffolded_objects or []
@@ -7731,6 +7736,31 @@ class PresetWriteSerializer(BaseModelSerializer):
 
 class PresetJourneyStepReadSerializer(BaseModelSerializer):
     deliverables = serializers.SerializerMethodField()
+    approval = serializers.SerializerMethodField()
+
+    def get_approval(self, obj) -> dict | None:
+        """The last approval asked for a gate. Its status only, for who may not view
+        the request."""
+        flow = obj.validation_flow
+        if flow is None:
+            return None
+        if flow.pk not in self._viewable_ids(ValidationFlow):
+            return {"status": flow.status}
+        # Who brought it to this status: a revocation is not the approval's decision.
+        event = None
+        if flow.status != ValidationFlow.Status.SUBMITTED:
+            event = flow.events.filter(event_type=flow.status).first()
+        actor = event and event.event_actor
+        return {
+            "status": flow.status,
+            "id": str(flow.pk),
+            "ref_id": flow.ref_id,
+            "requester": str(flow.requester) if flow.requester else None,
+            "validation_deadline": flow.validation_deadline,
+            "current_approvers": flow.current_approvers,
+            "decided_by": str(actor) if actor else None,
+            "decided_at": event.created_at if event else None,
+        }
 
     def get_deliverables(self, obj) -> list[dict]:
         """Objects linked to the step, the ones the caller may view."""
@@ -7755,7 +7785,25 @@ class PresetJourneyStepReadSerializer(BaseModelSerializer):
 
     class Meta:
         model = PresetJourneyStep
-        exclude = ["translations"]
+        exclude = ["translations", "validation_flow", "approvers_fixed"]
+
+
+class GateSignOffReadSerializer(PresetJourneyStepReadSerializer):
+    """A gate as the page of an asset it signs off shows it."""
+
+    project = FieldsRelatedField(source="journey.project")
+
+    class Meta:
+        model = PresetJourneyStep
+        fields = [
+            "id",
+            "title",
+            "phase",
+            "status",
+            "completed_at",
+            "approval",
+            "project",
+        ]
 
 
 class PresetJourneyStepWriteSerializer(BaseModelSerializer):
@@ -7769,7 +7817,78 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError("Set by the asset's security tier.")
         return value
 
+    def _lock_gate(self, instance):
+        """The step and its request, locked in the order a decision locks them."""
+        flow = (
+            ValidationFlow.objects.select_for_update()
+            .filter(pk=instance.validation_flow_id)
+            .first()
+        )
+        step = PresetJourneyStep.objects.select_for_update().get(pk=instance.pk)
+        if step.validation_flow_id != (flow and flow.pk):
+            # Another request was sent in between.
+            raise serializers.ValidationError({"status": "journeyGateAwaitingApproval"})
+        return step, flow
+
+    def _manages_domain(self, step) -> bool:
+        """What sets domain managers apart from analysts, who can edit steps too."""
+        return RoleAssignment.is_access_allowed(
+            user=self.context["request"].user,
+            perm=Permission.objects.get(codename="change_folder"),
+            folder=step.journey.folder,
+        )
+
+    def _check_gate(self, step, flow, validated_data):
+        """Only an approval completes a gate; only administrators skip it, and domain
+        managers may undo that."""
+        Status = PresetJourneyStep.Status
+        if validated_data.get("status") == step.status:
+            # Forms send it back: who completed the step, and when, must not change.
+            del validated_data["status"]
+        new_status = validated_data.get("status")
+        is_admin = self.context["request"].user.is_admin()
+        if step.status == Status.SKIPPED and not is_admin:
+            if validated_data.get("notes", step.notes) != step.notes:
+                raise PermissionDenied({"notes": "journeyGateSkipAdminOnly"})
+            if new_status and not self._manages_domain(step):
+                raise PermissionDenied({"status": "journeyGateUndoSkipNotAllowed"})
+        if not new_status:
+            return
+        if (
+            step.status == Status.DONE
+            and flow
+            and flow.status == ValidationFlow.Status.ACCEPTED
+        ):
+            raise serializers.ValidationError({"status": "journeyGateApproved"})
+        if new_status == Status.DONE:
+            raise serializers.ValidationError({"status": "journeyGateNeedsApproval"})
+        if new_status == Status.SKIPPED:
+            if not is_admin:
+                raise PermissionDenied({"status": "journeyGateSkipAdminOnly"})
+            if not validated_data.get("notes", "").strip():
+                raise serializers.ValidationError(
+                    {"notes": "journeyGateSkipReasonRequired"}
+                )
+        elif flow and flow.is_open:
+            raise serializers.ValidationError({"status": "journeyGateAwaitingApproval"})
+
     def update(self, instance, validated_data):
+        if instance.kind != PresetJourneyStep.Kind.GATE:
+            return self._update(instance, validated_data)
+        with transaction.atomic():
+            step, flow = self._lock_gate(instance)
+            self._check_gate(step, flow, validated_data)
+            step = self._update(step, validated_data)
+            if (
+                step.status == PresetJourneyStep.Status.SKIPPED
+                and flow
+                and flow.is_open
+            ):
+                # Nobody has to answer any more.
+                flow.close_unanswered(ValidationFlow.Status.DROPPED)
+        return step
+
+    def _update(self, instance, validated_data):
         if "status" in validated_data:
             new_status = validated_data["status"]
             if new_status in (
@@ -8734,7 +8853,11 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             kept = self._current_approver_ids()
             for model, chosen in ((User, users), (Team, teams)):
                 new = {obj.pk for obj in chosen} - kept - {self._user.pk}
-                if new and new - set(self._viewable_ids(model)):
+                if (
+                    new
+                    and not self.context.get("approvers_fixed")
+                    and new - set(self._viewable_ids(model))
+                ):
                     raise PermissionDenied({"stages": "validationApproverNotVisible"})
             members = [
                 {user.pk for user in team.get_users() if user.is_active}
@@ -8891,6 +9014,9 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             ),
         }.get(new_status)
         if transition is None or new_status == current_status:
+            return
+        if flow.journey_steps.exists():
+            # A gate's decision is about the project; exceptions have their own.
             return
         from_statuses, to_status = transition
         exceptions = flow.get_items("security_exceptions").filter(
@@ -9156,14 +9282,25 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         """Approvers can change until one of them has decided."""
         if self._same_stages(flow, stages):
             return
+        self._refuse_fixed_approvers(flow)
         if self._is_settled(flow):
             raise serializers.ValidationError({"stages": "validationStagesLocked"})
         flow.set_stages(stages)
+
+    def _refuse_fixed_approvers(self, flow):
+        """An administrator chose who approves this journey gate: neither the
+        requester nor the approver can name someone else."""
+        if (
+            flow.journey_steps.filter(approvers_fixed=True).exists()
+            and not self._user.is_admin()
+        ):
+            raise PermissionDenied({"stages": "journeyGateApproversFixed"})
 
     def _change_approver(self, flow, approver):
         """`approver` alone: a flow with one user approver, as before stages."""
         if approver == flow.approver:
             return
+        self._refuse_fixed_approvers(flow)
         rows = StageApprover.objects.filter(stage__validation_flow=flow)
         if (
             flow.stages.count() > 1
@@ -9272,6 +9409,137 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         read_only_fields = ["requester"]
 
 
+class _DefaultStagesSerializer(ValidationFlowWriteSerializer):
+    """The rules on stages, for an administrator who is not the requester."""
+
+    def _barred_requester(self) -> set:
+        return set()
+
+
+class DomainApproversSerializer(serializers.Serializer):
+    folder = serializers.PrimaryKeyRelatedField(
+        queryset=Folder.objects.filter(content_type=Folder.ContentType.DOMAIN)
+    )
+    stages = StageInputSerializer(many=True)
+
+
+class DefaultApproversSerializer(serializers.Serializer):
+    """Who approves a preset's gate. Without stages, the requester chooses."""
+
+    step = serializers.CharField()
+    stages = StageInputSerializer(many=True)
+    domains = DomainApproversSerializer(many=True, default=list)
+
+    def _check(self, stages):
+        return _DefaultStagesSerializer(context=self.context).validate_stages(stages)
+
+    def validate_step(self, value):
+        if value not in {step["key"] for step in self.instance.gates}:
+            raise serializers.ValidationError("invalidRequest")
+        return value
+
+    def validate_stages(self, stages):
+        return self._check(stages) if stages else stages
+
+    def validate_domains(self, domains):
+        if len({domain["folder"].pk for domain in domains}) < len(domains):
+            raise serializers.ValidationError("defaultApproversDuplicateDomain")
+        for domain in domains:
+            self._check(domain["stages"])
+        return domains
+
+    @staticmethod
+    def _plain(stages) -> list[dict]:
+        return [
+            {
+                "name": stage.get("name") or "",
+                "mode": stage["mode"],
+                "approvers": [
+                    {kind: str(approver[kind].pk)}
+                    for approver in stage["approvers"]
+                    for kind in ("user", "team")
+                    if approver.get(kind)
+                ],
+            }
+            for stage in stages
+        ]
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            preset = Preset.objects.select_for_update().get(pk=instance.pk)
+            preset.default_approvers[validated_data["step"]] = {
+                "stages": self._plain(validated_data["stages"]),
+                "domains": {
+                    str(domain["folder"].pk): self._plain(domain["stages"])
+                    for domain in validated_data["domains"]
+                },
+            }
+            preset.save(update_fields=["default_approvers", "updated_at"])
+        return preset
+
+    def to_representation(self, instance):
+        from core import gates
+
+        rules = instance.default_approvers
+        every = [
+            stage
+            for rule in rules.values()
+            for stages in (rule["stages"], *rule["domains"].values())
+            for stage in stages
+        ]
+        ids = gates.approver_ids(every)
+        # Deleted since: left out, for the administrator to replace.
+        known = {
+            str(pk)
+            for model, kind in ((User, "user"), (Team, "team"))
+            for pk in model.objects.filter(pk__in=ids[kind]).values_list(
+                "pk", flat=True
+            )
+        }
+        folders = {
+            str(folder.pk): folder
+            for folder in Folder.objects.filter(
+                pk__in={pk for rule in rules.values() for pk in rule["domains"]}
+            )
+        }
+
+        def editable(stages):
+            return [
+                stage
+                | {
+                    "approvers": [
+                        {"user": None, "team": None} | approver
+                        for approver in stage["approvers"]
+                        if known & set(approver.values())
+                    ]
+                }
+                for stage in stages
+            ]
+
+        steps = []
+        for gate in instance.gates:
+            rule = rules.get(gate["key"], {"stages": [], "domains": {}})
+            step = PresetJourneyStep(
+                title=gate.get("title", ""), translations=gate.get("translations")
+            )
+            steps.append(
+                {
+                    "key": gate["key"],
+                    "title": step.get_title_translated,
+                    "stages": editable(rule["stages"]),
+                    "domains": [
+                        {
+                            "folder": {"id": pk, "str": str(folders[pk])},
+                            "stages": editable(stages),
+                        }
+                        for pk, stages in rule["domains"].items()
+                        if pk in folders
+                    ],
+                }
+            )
+        return {"steps": steps}
+
+
 class FlowEventSerializer(BaseModelSerializer):
     event_actor = FieldsRelatedField(["id", "email", "first_name", "last_name"])
 
@@ -9311,6 +9579,55 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
     can_revoke = serializers.SerializerMethodField()
     approval_blocked_reason = serializers.SerializerMethodField()
     workflow_request = serializers.SerializerMethodField()
+    journey_request = serializers.SerializerMethodField()
+
+    def get_journey_request(self, flow) -> dict | None:
+        """The gate this request is for, and while it is open what to know before
+        deciding. Approvers get it even without access to the journey. Detail page
+        only."""
+        from core import gates
+
+        if getattr(self.context.get("view"), "action", None) != "retrieve":
+            return None
+        step = flow.journey_steps.select_related(
+            "journey__project__main_asset", "journey__project__folder"
+        ).first()
+        if step is None:
+            return None
+        journey, project = step.journey, step.journey.project
+
+        def viewable(obj) -> bool:
+            return obj is not None and obj.pk in self._viewable_ids(type(obj))
+
+        asked = any(self._seats(stage) for stage in flow.stages.all())
+        if not asked and not viewable(journey):
+            return None
+
+        def named(obj) -> dict | None:
+            if obj is None or not (asked or viewable(obj)):
+                return None
+            return {"id": str(obj.pk) if viewable(obj) else None, "name": obj.name}
+
+        data = {
+            "step": step.get_title_translated,
+            "journey": named(journey),
+            "project": named(project),
+        }
+        if not flow.is_open:
+            return data
+        visible, hidden = gates.split_visible(
+            gates.left_out(flow, journey), self._viewable_ids
+        )
+        asset = project and project.main_asset
+        return data | {
+            "open_steps": gates.open_earlier_steps(step),
+            "tier_changes": gates.tier_changes(journey)
+            if asked or viewable(asset)
+            else [],
+            "left_out": gates.describe(visible),
+            "left_out_hidden": hidden,
+            **gates.not_covered(journey, self.context["request"].user),
+        }
 
     def get_workflow_request(self, flow) -> dict | None:
         """Which run asks, and what each answer leads to. Detail page only."""

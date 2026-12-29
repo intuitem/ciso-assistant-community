@@ -249,6 +249,7 @@ A **journey preset** is a reusable template for a journey — the bundle of audi
 
 1. Click **Add step**, or hover the gap between two steps and click **Insert step** to splice one in.
 2. Per step set a **title** (a verb phrase users see in the journey progress — _"Define the perimeter"_, _"Run the audit"_), an optional **description**, and an **ID** (auto-generated `step_1`…; edit to something meaningful like `perimeter_setup`).
+3. Tick **Needs approval** if the step must be signed off: nobody can mark it as done, it is completed when an approver approves it. Approvers are not part of the library: an administrator can set them on the installed template (see [Security in projects](../../guides/security-in-projects.md#optional-set-who-approves)).
 
 Keep one milestone per step — the instantiation UI uses step boundaries as natural pause points.
 
