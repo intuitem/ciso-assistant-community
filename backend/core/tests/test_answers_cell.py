@@ -163,6 +163,7 @@ class TestTypedAnswers:
             ("number", "many"),
             ("number", "nan"),
             ("number", "1_000"),
+            ("number", "9" * 4301),  # more digits than int() converts
             ("boolean", "maybe"),
         ],
     )

@@ -1852,12 +1852,12 @@ def _parse_answer_body(qdef, body, label):
 
     # The import stores the value as is, so it must come out with its own type.
     if q_type == "number":
-        # Not through float(): it would round the integers above 2**53.
-        if re.fullmatch(r"[+-]?[0-9]+", answer):
-            return int(answer), None
         try:
+            # Not through float(): it would round the integers above 2**53.
+            if re.fullmatch(r"[+-]?[0-9]+", answer):
+                return int(answer), None
             number = float(answer)
-        except ValueError:
+        except ValueError:  # not a number, or too many digits for int()
             number = math.nan
         if "_" in answer or not math.isfinite(number):
             return _SKIP, f"Invalid number '{answer}' for {label}"

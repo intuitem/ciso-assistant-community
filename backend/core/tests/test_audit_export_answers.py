@@ -8,8 +8,10 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from openpyxl import load_workbook
 
+from core.generators import answer_rows
 from core.models import (
     Answer,
+    AnswerAttachment,
     ComplianceAssessment,
     Framework,
     Perimeter,
@@ -165,6 +167,20 @@ def sheet_rows(sheet):
     return [dict(zip(header, row)) for row in rows]
 
 
+def attach_files(audit, ref_id, *filenames):
+    """Turn the requirement's text question into a file one answered by `filenames`."""
+    answer = Answer.objects.get(
+        requirement_assessment__compliance_assessment=audit,
+        requirement_assessment__requirement__ref_id=ref_id,
+        question__ref_id__startswith="QT-",
+    )
+    Question.objects.filter(id=answer.question_id).update(type=Question.Type.FILE)
+    for filename in filenames:
+        AnswerAttachment.objects.create(
+            answer=answer, file=f"answer_attachments/{filename}", filename=filename
+        )
+
+
 @pytest.mark.django_db
 class TestExportQuestionsSheet:
     def test_one_row_per_question_with_its_answer(self, admin_client):  # noqa: F811
@@ -271,3 +287,51 @@ class TestExportQuestionsSheet:
         restored = dict(answers.values_list("id", "value"))
         assert restored == expected
         assert {type(v) for v in restored.values()} == {int, bool}
+
+    @pytest.mark.parametrize(
+        "question_type, value, shown",
+        [
+            (Question.Type.TEXT, "urn:example:asset:123", "urn:example:asset:123"),
+            (Question.Type.TEXT, "-5", "'-5"),
+            (Question.Type.NUMBER, -5, "-5"),
+            (Question.Type.NUMBER, -1e-7, "-1e-07"),
+            (Question.Type.NUMBER, "-1+1", "'-1+1"),
+            (Question.Type.NUMBER, "=1+1", "'=1+1"),
+        ],
+    )
+    def test_answer_as_shown(self, admin_client, question_type, value, shown):  # noqa: F811
+        audit = build_audit("shown", 1)
+        answer = Answer.objects.get(question__type=Question.Type.TEXT)
+        Question.objects.filter(id=answer.question_id).update(type=question_type)
+        Answer.objects.filter(id=answer.id).update(value=value)
+
+        rows = sheet_rows(export_workbook(admin_client, audit)["Questions"])
+
+        assert rows[0]["answer"] == shown
+
+    def test_file_question_lists_its_files(self, admin_client):  # noqa: F811
+        audit = build_audit("files", 2)
+        attach_files(audit, "REQ-0", "policy.pdf", "proof.png")
+
+        rows = sheet_rows(export_workbook(admin_client, audit)["Questions"])
+
+        assert [
+            r["answer"] for r in rows if r["question"] == "Describe the control"
+        ] == ["policy.pdf, proof.png", None]
+        # Shared with the PDF report, which marks a missing answer with a dash.
+        first, second = audit.requirement_assessments.order_by("requirement__order_id")
+        assert answer_rows(first)[0]["answer"] == "policy.pdf, proof.png"
+        assert answer_rows(second)[0]["answer"] == "-"
+
+    def test_files_do_not_add_a_query_per_question(self, admin_client):  # noqa: F811
+        counts = []
+        for name, size in (("fewfiles", 1), ("manyfiles", 5)):
+            audit = build_audit(name, size)
+            for index in range(size):
+                attach_files(audit, f"REQ-{index}", "policy.pdf")
+            export_workbook(admin_client, audit)  # warm the caches
+            with CaptureQueriesContext(connection) as queries:
+                export_workbook(admin_client, audit)
+            counts.append(len(queries))
+
+        assert counts[0] == counts[1]

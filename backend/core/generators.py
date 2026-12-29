@@ -19,7 +19,7 @@ import jinja2.filters
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
@@ -377,12 +377,19 @@ def answer_rows(ra, missing="-"):
     """Questions and the respondent's answers, resolved the way the zip index does.
     An unanswered question gets `missing`.
 
-    Mirrors `get_answers` in core_extras so the PDF and `audit_report.html` agree:
-    a `urn:` value is a choice reference and renders as the choice's label.
+    A choice renders as its label, and a file question as the names of its files:
+    prefetch `answers__attachments` when calling this on several assessments.
     """
+    from core.models import Question
     from core.utils import build_answers_dict, visible_questions
 
-    answers = build_answers_dict(ra.answers.all())
+    given = ra.answers.all()
+    answers = build_answers_dict(given)
+    for answer in given:
+        if answer.question.type == Question.Type.FILE:
+            answers[answer.question.urn] = [
+                attachment.filename for attachment in answer.attachments.all()
+            ]
     # `visible_questions` drops questions hidden by an unsatisfied `depends_on`,
     # so a conditional question that does not apply is not listed as unanswered.
     questions = visible_questions(ra.requirement.get_questions_translated, answers)
@@ -395,7 +402,12 @@ def answer_rows(ra, missing="-"):
         if isinstance(value, list):
             resolved = [resolve(question, item) for item in value]
             return ", ".join(item for item in resolved if item) or None
-        if not str(value).startswith("urn:"):
+        # Only a choice question refers to its choices: elsewhere, a text that
+        # starts with "urn:" is the answer itself.
+        if question.get("type") not in (
+            Question.Type.UNIQUE_CHOICE,
+            Question.Type.MULTIPLE_CHOICE,
+        ) or not str(value).startswith("urn:"):
             return str(value)
         for choice in question.get("choices", []):
             if choice["urn"] == value:
@@ -406,6 +418,7 @@ def answer_rows(ra, missing="-"):
     for urn, question in questions.items():
         rows.append(
             {
+                "type": question.get("type"),
                 "question": question.get("text", "-"),
                 "answer": resolve(question, answers.get(urn)) or missing,
             }
@@ -1513,6 +1526,10 @@ def gen_audit_context(
         if assessments is None
         else assessments
     )
+    # `answer_rows` lists the files of the file questions.
+    prefetch_related_objects(
+        list(requirement_assessments_objects), "answers__attachments"
+    )
 
     def row_layers(ra):
         """The requirement's score layers when the report shows more than the
@@ -1580,7 +1597,11 @@ def gen_audit_context(
                 else None,
                 **row_layers(ra),
                 "observation": ra.observation or "-",
-                "answers": answer_rows(ra),
+                # These keys are what custom templates read.
+                "answers": [
+                    {"question": row["question"], "answer": row["answer"]}
+                    for row in answer_rows(ra)
+                ],
                 "evidences": [e.name for e in seen(ra.evidences.all())],
                 "task_templates": [t.name for t in seen(ra.task_templates.all())],
                 "applied_controls": ", ".join(

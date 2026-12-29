@@ -46,6 +46,7 @@ from django.db.models import (
     ProtectedError,
     QuerySet,
     Prefetch,
+    prefetch_related_objects,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
@@ -16327,6 +16328,8 @@ class ComplianceAssessmentViewSet(
         requirement_assessments, _hidden = scoped_requirement_assessments(
             audit, request.user
         )
+        # `answer_rows` lists the files of the file questions.
+        prefetch_related_objects(requirement_assessments, "answers__attachments")
         shown = field_reader(audit, request.user)
         req_node_ids = [req.requirement.id for req in requirement_assessments]
         req_nodes = {
@@ -16407,6 +16410,13 @@ class ComplianceAssessmentViewSet(
                 )
                 if shown("answers", True):
                     for row in answer_rows(req, missing=""):
+                        answer = row["answer"]
+                        # A negative number is no formula. Checked on the value too:
+                        # the API accepts any text for a number question.
+                        if row["type"] != "number" or not re.fullmatch(
+                            r"-[0-9.]+(e[+-]?[0-9]+)?", answer
+                        ):
+                            answer = escape_excel_formula(answer)
                         question_entries.append(
                             {
                                 "urn": entry["urn"],
@@ -16414,7 +16424,7 @@ class ComplianceAssessmentViewSet(
                                 "name": entry["name"],
                                 "description": entry["description"],
                                 "question": escape_excel_formula(row["question"]),
-                                "answer": escape_excel_formula(row["answer"]),
+                                "answer": answer,
                                 "compliance_result": entry["compliance_result"],
                             }
                         )
