@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 import json
 from rich import print as rprint
 from rich.markup import escape
+from rich.text import Text
 from typing import Optional, Dict
 import uuid
 
@@ -871,7 +872,7 @@ def upload_attachment(file, name):
     with open(file, "rb") as f:
         res = requests.post(url, headers=headers, data=f, verify=VERIFY_CERTIFICATE)
     rprint(res)
-    rprint(res.text)
+    rprint(Text(res.text))
 
 
 @cli.command(name="backup-full")
@@ -920,7 +921,7 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold red]Error exporting database: {res.status_code}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     backup_file = dest_path / "backup.json.gz"
@@ -967,7 +968,7 @@ def backup_full(dest_dir, batch_size, resume):
                 f"[bold red]Error fetching metadata: {res.status_code}[/bold red]",
                 file=sys.stderr,
             )
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
             sys.exit(1)
 
         data = res.json()
@@ -1048,7 +1049,7 @@ def backup_full(dest_dir, batch_size, resume):
                     f"[bold red]Error downloading batch: {res.status_code}[/bold red]",
                     file=sys.stderr,
                 )
-                rprint(res.text, file=sys.stderr)
+                rprint(Text(res.text), file=sys.stderr)
                 continue
 
             # Parse streaming response
@@ -1405,9 +1406,9 @@ def restore_full(src_dir, verify_hashes):
         )
         try:
             error_data = res.json()
-            rprint(f"[red]{error_data}[/red]", file=sys.stderr)
+            rprint(Text(str(error_data), style="red"), file=sys.stderr)
         except:
-            rprint(res.text, file=sys.stderr)
+            rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     result = res.json()
@@ -1575,7 +1576,7 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
             f"[bold red]Error importing domain: {res.status_code} {res.reason}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
     rprint(f"[green]✓ Domain '{domain_name}' imported successfully[/green]")
