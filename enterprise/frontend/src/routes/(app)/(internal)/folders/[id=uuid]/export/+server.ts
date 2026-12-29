@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ fetch, params, url }) => {
 
 	const res = await fetch(endpoint);
 	if (!res.ok) {
-		error(400, 'Error fetching the dump file');
+		error(res.status, 'Error fetching the dump file');
 	}
 
 	const fileName = `ciso-assistant-domain-export-${new Date().toISOString()}.bak`;

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { parseContentDispositionFilename } from '#lib/utils/contentDisposition.js';
 	import { m } from '#paraglide/messages.js';
 
 	interface Props {
@@ -7,12 +9,43 @@
 	}
 
 	let { parent, action }: Props = $props();
+
+	const toastStore = getToastStore();
+	let exporting = $state(false);
+
+	async function handleSubmit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+		event.preventDefault();
+		if (exporting) return;
+		const includeAssignments = new FormData(event.currentTarget).has('include_assignments');
+		exporting = true;
+		try {
+			const res = await fetch(`${action}${includeAssignments ? '?include_assignments=true' : ''}`);
+			if (!res.ok) {
+				toastStore.trigger({
+					message: res.status === 403 ? m.permissionDenied() : m.exportFailed(),
+					background: 'preset-filled-error-500'
+				});
+				return;
+			}
+			const url = URL.createObjectURL(await res.blob());
+			const link = document.createElement('a');
+			link.href = url;
+			link.download =
+				parseContentDispositionFilename(res.headers.get('Content-Disposition') ?? '') ??
+				'ciso-assistant-domain-export.bak';
+			link.click();
+			URL.revokeObjectURL(url);
+		} catch (err) {
+			console.error('Domain export failed', err);
+			toastStore.trigger({ message: m.exportFailed(), background: 'preset-filled-error-500' });
+		} finally {
+			exporting = false;
+		}
+	}
 </script>
 
-<!-- A plain GET form: the browser downloads the file and the modal stays open -->
 <form
-	{action}
-	data-sveltekit-reload
+	onsubmit={handleSubmit}
 	class="card bg-surface-50-950 p-6 w-modal max-w-2xl shadow-xl space-y-4"
 	data-testid="domain-export-modal"
 >
@@ -35,8 +68,13 @@
 
 	<footer class="flex justify-end gap-2 pt-2">
 		<button type="button" class="btn preset-tonal" onclick={parent.onClose}>{m.close()}</button>
-		<button class="btn preset-filled-primary-500" data-testid="domain-export-submit">
-			<i class="fa-solid fa-download mr-2" aria-hidden="true"></i>{m.exportButton()}
+		<button
+			class="btn preset-filled-primary-500"
+			disabled={exporting}
+			data-testid="domain-export-submit"
+		>
+			<i class="fa-solid {exporting ? 'fa-spinner fa-spin' : 'fa-download'} mr-2" aria-hidden="true"
+			></i>{m.exportButton()}
 		</button>
 	</footer>
 </form>
