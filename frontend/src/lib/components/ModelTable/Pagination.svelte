@@ -80,7 +80,7 @@
 			</button>
 		{/each}
 	{/if}
-	<span class="page-total" aria-hidden="true">/ {$pageCount || 1}</span>
+	<span class="page-total">/ {$pageCount || 1}</span>
 	<button type="button" class:disabled={$pageNumber === $pageCount} onclick={() => setPage('next')}>
 		{m.next()}
 	</button>

@@ -77,6 +77,20 @@ test.describe('cards', () => {
 		await expect(page).toHaveURL(/\/applied-controls$/); // the row link did not fire
 	});
 
+	test('the choices of the last filter show in the popover', async ({ page }) => {
+		await page.goto('/folders'); // few filters: the popover is shorter than a choice list
+		await page.locator('body[data-hydrated="true"]').waitFor();
+		await page.locator('button:has(.fa-filter)').first().click();
+		const popover = page.locator('[data-scope="popover"][data-part="content"][data-state="open"]');
+		await popover.locator('div.multiselect').last().click();
+		const option = popover.locator('ul.options:not(.hidden) > li').first();
+		await expect(option).toBeInViewport({ ratio: 0.99 }); // clipped by the popover counts as out
+		await option.click();
+		await expect(popover.locator('div.multiselect').last().locator('ul.selected > li')).toHaveCount(
+			1
+		);
+	});
+
 	test('the row menu opens from its button', async ({ page }) => {
 		await openList(page);
 		await page.getByTestId('tablerow-menu-button').first().click();

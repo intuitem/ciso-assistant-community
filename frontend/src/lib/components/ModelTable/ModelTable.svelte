@@ -1184,6 +1184,8 @@
 
 	// Below lg a card shows the first fields only; the rest open per card.
 	const CARD_FIELD_COUNT = 4;
+	// First fields that read as the title of a card without their label.
+	const CARD_TITLE_FIELDS = ['ref_id', 'name', 'str', 'label', 'email', 'title', 'display_title'];
 	let expandedCards: Set<string | number> = $state(new Set());
 
 	function toggleCard(cardKey: string | number) {
@@ -1270,6 +1272,17 @@
 			!disableDelete ||
 			(!!URLModel && Object.hasOwn(contextMenuActions, URLModel))
 	);
+	/** Below lg the filters scroll in their popover, which clips an open choice list: bring its field to the top. */
+	async function revealFilterOptions(e: MouseEvent) {
+		if (!$isBelowLg) return;
+		const popover = e.currentTarget as HTMLElement;
+		await tick();
+		const field = popover.querySelector('ul.options:not(.hidden)')?.parentElement;
+		if (!field) return;
+		// Leaves room for the label above the field.
+		popover.scrollTop +=
+			field.getBoundingClientRect().top - popover.getBoundingClientRect().top - 36;
+	}
 	function openRowMenu(e: MouseEvent, row: any) {
 		e.stopPropagation();
 		contextMenuOpenRow = row;
@@ -1323,7 +1336,8 @@
 					</Popover.Trigger>
 					<Popover.Positioner class="z-50!">
 						<Popover.Content
-							class="card p-2 bg-surface-50-950 max-w-lg shadow-lg space-y-2 border border-surface-200-800 compact:max-w-[calc(100vw-1rem)] compact:max-h-[70dvh] compact:overflow-y-auto"
+							class="card p-2 bg-surface-50-950 max-w-lg shadow-lg space-y-2 border border-surface-200-800 compact:max-w-[calc(100vw-1rem)] compact:max-h-[70dvh] compact:overflow-y-auto compact:has-[ul.options:not(.hidden)]:h-[70dvh]"
+							onclick={revealFilterOptions}
 						>
 							{#if filtersMounted}
 								<SuperForm {_form} validators={zod(z.object({}))}>
@@ -1549,7 +1563,11 @@
 											{@const value = row[key]}
 											{@const component = fieldComponentMap[key]}
 											<td
-												data-label={colIdx === 0 ? undefined : safeTranslate(tableSource.head[key])}
+												data-label={colIdx === 0 &&
+												CARD_TITLE_FIELDS.includes(key) &&
+												!isEmptyCell(value)
+													? undefined
+													: safeTranslate(tableSource.head[key])}
 												class="compact:flex compact:flex-col compact:items-start compact:gap-0 compact:border-0 compact:px-0 compact:py-1 compact:data-[label]:before:shrink-0 compact:data-[label]:before:text-xs compact:data-[label]:before:text-surface-600-400 compact:data-[label]:before:content-[attr(data-label)] {colIdx ===
 												0
 													? 'compact:font-semibold'
@@ -1817,7 +1835,7 @@
 											</td>
 										{/each}
 										{#if $isBelowLg && renderColumnKeys.length > CARD_FIELD_COUNT}
-											<td class="block border-0 px-0 py-0">
+											<td class="block border-0 px-0 py-0 print:hidden">
 												<button
 													type="button"
 													class="unstyled inline-flex min-h-11 items-center gap-2 text-sm text-primary-600-400"
@@ -1886,7 +1904,7 @@
 														{/snippet}
 													</TableRowActions>
 												{/if}
-												{#if hasContextMenu}
+												{#if hasContextMenu && row.meta[identifierField]}
 													<button
 														type="button"
 														class="unstyled lg:hidden print:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-xl text-surface-700-300 hover:text-primary-500"

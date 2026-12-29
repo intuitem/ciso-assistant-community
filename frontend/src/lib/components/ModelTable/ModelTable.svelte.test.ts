@@ -77,6 +77,31 @@ describe('a table below lg', () => {
 		expect(hidden('effort 1')).toBe(true);
 	});
 
+	it('labels the first field unless it reads as a title', () => {
+		width = 390;
+		const head = { ref_id: 'ref_id', status: 'status' };
+		const body = [
+			{ ref_id: 'R.1', status: 'open', meta: { id: '1' } },
+			{ ref_id: '', status: 'open', meta: { id: '2' } }
+		];
+		const firstLabels = () =>
+			[...document.querySelectorAll('tbody tr')].map(
+				(card) => card.querySelector<HTMLElement>('td:has([data-testid])')!.dataset.label
+			);
+		const { unmount } = show({ source: { head, body, meta: body.map((r) => r.meta) } });
+		expect(firstLabels()).toEqual([undefined, 'ref_id']);
+		unmount();
+		show({ source: { ...source, head: { status: 'status', name: 'name' } } });
+		expect(firstLabels()).toEqual(['status', 'status']);
+	});
+
+	it('has no menu button on a row without an identifier', () => {
+		width = 390;
+		const body = [row('1'), { ...row('2'), meta: {} }];
+		show({ source: { ...source, body, meta: body.map((r) => r.meta) } });
+		expect(screen.getAllByTestId('tablerow-menu-button')).toHaveLength(1);
+	});
+
 	it('has no button for more fields when all of them are on the card', () => {
 		width = 390;
 		show({ fields: fields.slice(0, 4) });
