@@ -143,7 +143,11 @@ export const loadDetail = async ({ event, model, id }) => {
 		]);
 		// The (app) layout redirect runs concurrently with this load, so it cannot be
 		// relied on to have happened before the folder-permission filter reads `user`.
-		if (!user) throw redirect(302, `/login?next=${event.url.pathname}`);
+		if (!user)
+			throw redirect(
+				302,
+				`/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`
+			);
 		await Promise.all(
 			model.reverseForeignKeyFields
 				// Flag from the reverse FK when it declares one, else from the model.

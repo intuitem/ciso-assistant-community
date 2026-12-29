@@ -102,18 +102,22 @@
 							data-testid="profile-button"
 							><i class="fa-solid fa-address-card mr-2"></i>{m.myProfile()}</a
 						>
-						<select
-							{value}
-							onchange={handleLocaleChange}
-							class="border-y-transparent border-x-surface-100-900 focus:border-y-transparent focus:border-x-surface-100-900 w-full px-4 py-2.5 cursor-pointer block text-sm text-surface-950-50 bg-surface-50-950 focus:ring-0"
-							data-testid="language-select"
-						>
-							{#each locales as lang}
-								<option value={lang} selected={lang === getLocale()}>
-									{defaultLangLabels[lang]} ({language[LOCALE_MAP[lang].name]})
-								</option>
-							{/each}
-						</select>
+						<div class="flex items-center pl-4 hover:bg-surface-200-800">
+							<i class="fa-solid fa-language" aria-hidden="true"></i>
+							<select
+								{value}
+								onchange={handleLocaleChange}
+								class="w-full cursor-pointer border-0 bg-transparent px-4 py-2.5 text-sm text-surface-950-50 focus:ring-0 focus-visible:outline-2 focus-visible:outline-primary-500"
+								aria-label={m.language()}
+								data-testid="language-select"
+							>
+								{#each locales as lang}
+									<option value={lang} selected={lang === getLocale()}>
+										{defaultLangLabels[lang]} ({language[LOCALE_MAP[lang].name]})
+									</option>
+								{/each}
+							</select>
+						</div>
 						{#if page.data?.settings?.show_get_started !== false}
 							<button
 								onclick={() => {

@@ -96,6 +96,7 @@ export const URL_MODEL = [
 	'custom-fields',
 	'entity-scores',
 	'tiers',
+	'asset-tier-changes',
 	'entity-tier-changes',
 	'solution-tier-changes',
 	'representatives',

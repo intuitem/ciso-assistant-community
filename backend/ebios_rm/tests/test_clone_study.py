@@ -27,7 +27,7 @@ from ebios_rm.models import (
     StrategicScenario,
     get_initial_meta,
 )
-from iam.models import Folder, User, UserGroup, UserGroupCodename
+from iam.models import Folder, Permission, Role, User, UserGroup, UserGroupCodename
 from pmbok.models import ResponsibilityMatrix
 from tprm.models import Entity
 
@@ -506,8 +506,11 @@ class TestCloneStudyAcrossDomains:
         url = f"/api/ebios-rm/studies/{source.id}/duplicate/"
         payload = {"name": "test study (copy)", "folder": str(domain_b.id)}
 
-        # analysts may not add entities, and the stakeholder's entity is only
-        # visible in domain A: copying it into domain B is refused, all rolled back
+        Role.objects.get(name="BI-RL-ANA").permissions.remove(
+            Permission.objects.get(codename="add_entity")
+        )
+        # the stakeholder's entity is only visible in domain A: copying it into
+        # domain B is refused, all rolled back
         response = client.post(url, payload, format="json")
         assert response.status_code == 403, response.content
         assert not EbiosRMStudy.objects.filter(name="test study (copy)").exists()
