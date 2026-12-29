@@ -461,8 +461,8 @@ def test_get_matrices_fails_when_the_server_has_no_global_folder():
     result = _run_ids_command("get-matrices", {"Other": {"Matrix A": "id-1"}})
 
     assert result.exit_code == 1, result.output
-    assert "null" not in result.output
-    assert "Global" in (result.output + result.stderr)
+    assert result.stdout == ""
+    assert "Global" in result.stderr
 
 
 def test_get_folders_returns_what_the_server_sends():
