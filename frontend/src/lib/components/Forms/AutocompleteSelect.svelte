@@ -424,6 +424,35 @@
 		}
 	});
 
+	// Resolve `ids` into `options` by fetching them by id. `unfiltered` ignores the
+	// dependent filters (optionsDetailedUrlParameters), so a link outside the browse
+	// list still resolves. Chunked and paged by fetchAllByIds; a lookup by id also
+	// asks for deactivated actors, which browsing hides.
+	async function hydrateIds(ids: string[], { unfiltered = false } = {}): Promise<void> {
+		if (ids.length === 0) return;
+		// These narrow who can be picked, not who already is: a stored approver who
+		// lost the role, or is the current user, stays until someone removes them.
+		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
+		const lookupParams = query
+			.split('&')
+			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
+		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
+		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
+		const data = await fetchAllByIds(
+			cachedFetch,
+			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lookupBase, !unfiltered),
+			ids
+		);
+		if (data.length > 0) {
+			const hydrated = processOptions(data);
+			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
+			// Keep what is already known: the selection in lazy mode, the full
+			// list in eager mode.
+			const kept = effectiveLazy ? selected : options;
+			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+		}
+	}
+
 	async function fetchSelectedItems() {
 		// Hydrate the current form value, not the mount-time one: a re-fetch
 		// (e.g. after a dependent form update) must not resurrect the initial
@@ -436,47 +465,16 @@
 			.map(String)
 			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
-
-		// These narrow who can be picked, not who already is: a stored approver who
-		// lost the role, or is the current user, stays until someone removes them.
-		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
-		const lookupParams = query
-			.split('&')
-			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
-		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
-		// Chunked and paged: the id list can exceed both the URL length budget
-		// and the server page size, and a truncated hydration would sync a
-		// truncated selection back into the form value (silent data loss).
-		// Actors hide deactivated users from browsing: a lookup by id asks for
-		// them, so a value an object already holds still resolves.
-		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
-		// Opt-in: resolve the selection ignoring the browse filters, so a link
-		// outside them isn't dropped on save.
-		let data: Awaited<ReturnType<typeof fetchAllByIds>>;
 		try {
-			data = await fetchAllByIds(
-				cachedFetch,
-				buildEndpoint(
-					isActors ? { include_inactive: 'true' } : undefined,
-					lookupBase,
-					!hydrateSelectionUnfiltered
-				),
-				ids
-			);
+			// Opt-in: resolve ignoring the browse filters, so a link outside them
+			// isn't dropped on save.
+			await hydrateIds(ids, { unfiltered: hydrateSelectionUnfiltered });
 		} catch (error) {
 			// Keep these ids on failure so the save doesn't silently unlink them.
 			unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...ids])];
 			throw error;
 		}
 		unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !ids.includes(id));
-		if (data.length > 0) {
-			const hydrated = processOptions(data);
-			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
-			// Keep what is already known: the selection in lazy mode, the full
-			// list in eager mode.
-			const kept = effectiveLazy ? selected : options;
-			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
-		}
 	}
 
 	// svelte-multiselect `loadOptions` callback: an empty search browses the
@@ -658,8 +656,27 @@
 		// Claim the restore once per session, never from a torn-down instance whose
 		// async mount is still resolving: a stale claim robs the live picker's restore.
 		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied && !isDestroyed) {
-			cacheLock.applied = true;
-			selected = cacheResult.map((value: string | number) => optionHashmap[value]).filter(Boolean);
+			// A {#key} remount can narrow the options through a dependent filter;
+			// resolve the cached ids that filter leaves out before restoring, or the
+			// draft loses them on save. Read `options` directly, not the reactively
+			// derived `optionHashmap`, so this does not depend on effect ordering.
+			const present = new Set(options.map((o) => String(o.value)));
+			const missing = cacheResult.map(String).filter((id) => !present.has(id));
+			if (missing.length > 0) {
+				try {
+					await hydrateIds(missing, { unfiltered: true });
+				} catch {
+					// The lookup failed: keep the ids in the value rather than drop them.
+					unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...missing])];
+				}
+			}
+			if (!cacheLock.applied && !isDestroyed) {
+				cacheLock.applied = true;
+				const byValue = new Map(options.map((o) => [String(o.value), o]));
+				selected = cacheResult
+					.map((value: string | number) => byValue.get(String(value)))
+					.filter((o): o is Option => Boolean(o));
+			}
 		}
 	});
 

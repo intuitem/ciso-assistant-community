@@ -364,6 +364,55 @@ describe('AutocompleteSelect cache restore', () => {
 		});
 		await waitFor(() => expect(cacheLock.applied).toBe(true));
 	});
+
+	it('restores a cached draft id the dependent filter leaves out', async () => {
+		// Create draft: the picker remounts filtered (processing=X) so the browse list
+		// holds only ALICE, but the cached draft also holds BOB from outside the filter.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const idParam = url.searchParams.get('id');
+			const filtered = url.searchParams.has('processing');
+			if (idParam) {
+				const ids = idParam.split(',');
+				const pool = filtered ? [ALICE] : [ALICE, BOB];
+				const rows = pool.filter((r) => ids.includes(r.id));
+				return {
+					ok: true,
+					json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+				} as Response;
+			}
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']],
+				cacheLock
+			}
+		});
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		releaseCache([ALICE.id, BOB.id]);
+
+		// Both the in-filter (ALICE) and the out-of-filter (BOB) cached ids survive.
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id, BOB.id]));
+	});
 });
 
 describe('AutocompleteSelect advanced lookup button', () => {
