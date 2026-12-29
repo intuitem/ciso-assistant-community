@@ -6849,7 +6849,17 @@
 	"tooManyAttempts": "Příliš mnoho pokusů. Zkuste to prosím znovu za minutu.",
 	"auditTrailLoadMore": "Načíst další",
 	"loadMoreOptions": "Načíst další",
-	"lazyResultsCount": "{count} výsledků · posouvejte nebo pište pro zúžení",
+	"lazyResultsCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} výsledek · posouvejte nebo pište pro zúžení",
+				"countPlural=few": "{count} výsledky · posouvejte nebo pište pro zúžení",
+				"countPlural=other": "{count} výsledků · posouvejte nebo pište pro zúžení"
+			}
+		}
+	],
 	"moveToGroup": "Přesunout do skupiny",
 	"addActor": "Přidat aktéra",
 	"allButDeprecated": "Vše kromě vyřazených",
@@ -6899,7 +6909,17 @@
 	"iamGroupsCleanUnusedHelp": "Odebere skupiny IAM u subjektů, kde se žádná z nich nepoužívá, a vypne u nich skupiny IAM.",
 	"iamGroupsCleanUnusedPreview": "Bude odebráno {groups} skupin ze {domains} subjektů a u těchto subjektů budou skupiny IAM vypnuty.",
 	"iamGroupsCleanUnusedKept": "Subjekt si ponechá všechny své skupiny, dokud alespoň jedna z nich má členy nebo je používána skupinou IdP, týmem, portálem, rychlým formulářem, pracovním postupem nebo nastavením SSO.",
-	"iamGroupsCleanUnusedGroupCount": "{count} skupin",
+	"iamGroupsCleanUnusedGroupCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} skupina",
+				"countPlural=few": "{count} skupiny",
+				"countPlural=other": "{count} skupin"
+			}
+		}
+	],
 	"iamGroupsCleanUnusedConfirm": "Odebrat tyto skupiny",
 	"iamGroupsCleanUnusedNothing": "Nejsou žádné nepoužívané skupiny k odebrání.",
 	"iamGroupsCleanUnusedDone": "Odebráno {groups} skupin ze {domains} subjektů.",
@@ -7116,8 +7136,28 @@
 	"reviewReasonIncomplete": "Neúplné",
 	"reviewReasonIllegible": "Nečitelné",
 	"reviewReasonWrongDocument": "Nejedná se o očekávaný dokument",
-	"reviewExpiredDaysAgo": "Vypršelo před {days} dny",
-	"reviewExpiresInDays": "Vyprší za {days} dní",
+	"reviewExpiredDaysAgo": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Vypršelo před {days} dnem",
+				"daysPlural=few": "Vypršelo před {days} dny",
+				"daysPlural=other": "Vypršelo před {days} dny"
+			}
+		}
+	],
+	"reviewExpiresInDays": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Vyprší za {days} den",
+				"daysPlural=few": "Vyprší za {days} dny",
+				"daysPlural=other": "Vyprší za {days} dní"
+			}
+		}
+	],
 	"reviewRequirementsCount": "Požadavky ({count})",
 	"reviewNotLinked": "Není navázáno na žádný požadavek.",
 	"reviewOpenRequirement": "Otevřít požadavek",
@@ -7171,7 +7211,7 @@
 	"requestApproval": "Vyžádat schválení",
 	"workflowPeople": "Osoby",
 	"approvalChangesRequested": "Vyžádány úpravy",
-	"approvalStageCount": "{count} fází",
+	"approvalStageCount": "Počet fází: {count}",
 	"approvalMessage": "Zpráva pro schvalovatele",
 	"approvalMessagePlaceholder": "O čem je třeba rozhodnout a proč",
 	"approvalFromRun": "Oslovit také osobu určenou během postupu",
