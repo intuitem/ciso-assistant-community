@@ -3,8 +3,10 @@ import { BASE_API_URL } from '#lib/utils/constants.js';
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ fetch, params }) => {
-	const endpoint = `${BASE_API_URL}/folders/${params.id}/export/`;
+export const GET: RequestHandler = async ({ fetch, params, url }) => {
+	// Off unless ticked: the emails of the accounts are personal data.
+	const query = url.searchParams.get('include_users') === 'true' ? '?include_users=true' : '';
+	const endpoint = `${BASE_API_URL}/folders/${params.id}/export/${query}`;
 
 	const res = await fetch(endpoint);
 	if (!res.ok) {

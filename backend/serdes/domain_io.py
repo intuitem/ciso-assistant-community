@@ -56,6 +56,7 @@ from core.models import (
     QuestionChoice,
     ReferenceControl,
     RequirementAssessment,
+    RequirementAssignment,
     RequirementNode,
     RiskAcceptance,
     RiskAssessment,
@@ -113,14 +114,23 @@ BATCH_SIZE = 100  # Batch size for domain import validation / creation
 
 
 def export_domain(
-    instance: Folder, user: User, include_attachments: bool = True
+    instance: Folder,
+    user: User,
+    include_attachments: bool = True,
+    *,
+    include_users: bool = False,
 ) -> HttpResponse:
-    """Build the domain export zip (JSON dump + evidence attachments)."""
+    """Build the domain export zip (JSON dump + evidence attachments).
+
+    The dump names the user accounts objects are linked to only on `include_users`:
+    their emails are personal data, so disclosing them is a choice.
+    """
     logger.info(
         "Starting domain export",
         domain_id=instance.id,
         domain_name=instance.name,
         include_attachments=include_attachments,
+        include_users=include_users,
         user=user.username,
     )
 
@@ -182,7 +192,9 @@ def export_domain(
         dumpfile_name = (
             f"ciso-assistant-{slugify(instance.name)}-domain-{timezone.now()}"
         )
-        dump_data = ExportSerializer.dump_data(scope=[*objects.values()], user=user)
+        dump_data = ExportSerializer.dump_data(
+            scope=[*objects.values()], user=user, include_users=include_users
+        )
 
         logger.debug(
             "Adding JSON dump to zip",
@@ -629,6 +641,8 @@ def import_objects(
                 hidden_actors := parsed_data.get("meta", {}).get("hidden_actors"), int
             )
             else 0,
+            # The exporter chose not to name the accounts (include_users).
+            "users_omitted": parsed_data.get("meta", {}).get("users_omitted") is True,
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path
@@ -1960,6 +1974,10 @@ def restore_entity_assessment_enclaves(
         Answer.objects.filter(
             requirement_assessment__compliance_assessment=audit
         ).update(folder=enclave)
+        # Left in the domain, a respondent could not see it, nor submit their answers.
+        RequirementAssignment.objects.filter(compliance_assessment=audit).update(
+            folder=enclave
+        )
 
 
 class ActorResolver:

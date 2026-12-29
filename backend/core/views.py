@@ -12062,10 +12062,18 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=True, methods=["get"])
     def export(self, request, pk):
-        """Export the domain as a zip file containing a JSON dump of all objects and their relationships"""
+        """Export the domain as a zip file containing a JSON dump of all objects and their relationships
+
+        `?include_users=true` also names the user accounts objects are linked to, by email.
+        """
         from serdes import domain_io
 
-        return domain_io.export_domain(self.get_object(), request.user)
+        return domain_io.export_domain(
+            self.get_object(),
+            request.user,
+            include_users=request.query_params.get("include_users", "").lower()
+            == "true",
+        )
 
     @action(
         detail=False,

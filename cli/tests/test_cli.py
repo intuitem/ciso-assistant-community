@@ -248,15 +248,17 @@ def _zip_body():
 ZIP_BODY = _zip_body()
 
 
-def _export(target, chunks):
+def _export(target, chunks, *options, get=None):
     res = MagicMock(status_code=200)
     res.__enter__.return_value = res
     res.__exit__.return_value = False
     res.iter_content.return_value = chunks
+    get = get or MagicMock()
+    get.return_value = res
     with (
         patch("clica.API_URL", "https://example.test/api"),
         patch("clica.TOKEN", "test-token"),
-        patch("clica.requests.get", return_value=res),
+        patch("clica.requests.get", get),
     ):
         return CliRunner().invoke(
             cli,
@@ -266,6 +268,7 @@ def _export(target, chunks):
                 "11111111-1111-1111-1111-111111111111",
                 "--output",
                 str(target),
+                *options,
             ],
         )
 
@@ -273,6 +276,20 @@ def _export(target, chunks):
 def _dropped_connection():
     yield ZIP_BODY[:20]
     raise requests.exceptions.ChunkedEncodingError("connection lost")
+
+
+@pytest.mark.parametrize(
+    "options, params",
+    [([], {}), (["--include-users"], {"include_users": "true"})],
+    ids=["default", "opted-in"],
+)
+def test_export_domain_names_users_only_on_request(tmp_path, options, params):
+    get = MagicMock()
+
+    result = _export(tmp_path / "domain.zip", [ZIP_BODY], *options, get=get)
+
+    assert result.exit_code == 0, result.output
+    assert get.call_args.kwargs["params"] == params
 
 
 def test_export_domain_writes_into_the_existing_file(tmp_path):

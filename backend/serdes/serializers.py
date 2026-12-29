@@ -90,7 +90,9 @@ class ExportSerializer(serializers.Serializer):
     objects = ObjectSerializer(many=True)
 
     @staticmethod
-    def dump_data(scope: list[QuerySet], user: User) -> dict:
+    def dump_data(
+        scope: list[QuerySet], user: User, *, include_users: bool = False
+    ) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
 
@@ -99,6 +101,9 @@ class ExportSerializer(serializers.Serializer):
 
         Args:
             scope (list[QuerySet]): List of querysets to be included in the backup.
+            user (User): Who exports: actors they may not see are masked.
+            include_users (bool): Name the user accounts objects are linked to. Off,
+                every account is masked; teams and entities are still named.
 
         Returns:
             dict: A dictionary containing:
@@ -142,14 +147,18 @@ class ExportSerializer(serializers.Serializer):
             Actor.objects.filter(user=user).values_list("pk", flat=True)
         )
         hidden = 0
+        users_omitted = False
 
+        # {} is the API's placeholder: the import skips it, yet still sees the slot was
+        # filled (restore_commitments reads that to reopen an orphaned promise).
         def ref(target):
-            nonlocal hidden
+            nonlocal hidden, users_omitted
+            if not include_users and (isinstance(target, User) or target.user_id):
+                users_omitted = True
+                return {}
             if target.pk in visible[type(target)]:
                 return actor_ref(target)
             hidden += 1
-            # The API's placeholder: the import skips it, yet still sees the slot was
-            # filled (restore_commitments reads that to reopen an orphaned promise).
             return {}
 
         for queryset in scope:
@@ -185,6 +194,7 @@ class ExportSerializer(serializers.Serializer):
 
         # Not in the dump, so the import cannot report them: said here instead.
         meta["hidden_actors"] = hidden
+        meta["users_omitted"] = users_omitted
         return {"meta": meta, "objects": objects}
 
 
