@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
 import Modal from './Modal.svelte';
-import { modalService, type ModalSettings } from './stores';
+import { modalService, type ModalComponent, type ModalSettings } from './stores';
 import ValidationFlowActionModal from './ValidationFlowActionModal.svelte';
 
 // jsdom has neither; the first is read when Modal is imported.
@@ -30,6 +30,33 @@ const dialog = (props = {}, response = vi.fn()): ModalSettings => ({
 	}
 });
 const notes = () => screen.findByRole<HTMLTextAreaElement>('textbox');
+
+it('shows a dialog opened while the page mounts, as the first login does', async () => {
+	const store = modalService();
+	let opened = false;
+	// Opened by an effect of the same mount, before Modal has caught up with the store.
+	const stop = $effect.root(() => {
+		$effect(() => {
+			if (opened) return;
+			opened = true;
+			store.trigger(dialog({ initialNotes: 'welcome' }));
+		});
+		render(Modal, { props: { transitions: false }, context: new Map([['modalStore', store]]) });
+	});
+	expect((await notes()).value).toBe('welcome');
+	stop();
+});
+
+it('finds a dialog registered by name', async () => {
+	const store = modalService();
+	const { component, ...settings } = dialog({ initialNotes: 'by name' });
+	render(Modal, {
+		props: { transitions: false, components: { known: component as ModalComponent } },
+		context: new Map([['modalStore', store]])
+	});
+	store.trigger({ ...settings, component: 'known' });
+	expect((await notes()).value).toBe('by name');
+});
 
 it('starts each dialog afresh, even two of the same kind', async () => {
 	const store = setup();

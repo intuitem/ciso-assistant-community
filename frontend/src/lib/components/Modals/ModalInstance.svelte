@@ -4,17 +4,19 @@
 	import { getModalStore, provideModalStore, type ModalComponent } from './stores';
 
 	interface Props {
-		component: ModalComponent | undefined;
+		components: Record<string, ModalComponent>;
 		parent: Record<string, unknown>;
 	}
 
-	let { component, parent }: Props = $props();
+	let { components, parent }: Props = $props();
 
 	// One per dialog. The dialog may still be waiting for the server when the user
 	// closes it: what it calls and closes afterwards is its own, never the next one's.
-	const content = untrack(() => component);
 	const queue = getModalStore();
 	const own = get(queue)[0];
+	const content = untrack(() =>
+		typeof own.component === 'string' ? components[own.component] : own.component
+	);
 	const isShown = () => get(queue)[0] === own;
 
 	const answer = (value: boolean) => () => {
