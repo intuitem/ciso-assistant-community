@@ -118,26 +118,31 @@ def export_domain(
     user: User,
     include_attachments: bool = True,
     *,
-    include_users: bool = False,
+    include_assignments: bool = False,
 ) -> HttpResponse:
     """Build the domain export zip (JSON dump + evidence attachments).
 
-    The dump names the user accounts objects are linked to only on `include_users`:
-    their emails are personal data, so disclosing them is a choice.
+    The dump holds the objects alone. Who they are assigned to, their commitments
+    and the requirement assignments travel only on `include_assignments`: they name
+    users by email address, so disclosing them is a choice.
     """
     logger.info(
         "Starting domain export",
         domain_id=instance.id,
         domain_name=instance.name,
         include_attachments=include_attachments,
-        include_users=include_users,
+        include_assignments=include_assignments,
         user=user.username,
     )
 
     objects = get_domain_export_objects(instance)
+    if not include_assignments:
+        del objects["requirementassignment"]
     # Commitments travel inside their target's row, so their right is checked apart.
     needed = [*objects.keys()]
-    if any(issubclass(qs.model, CommitmentMixin) for qs in objects.values()):
+    if include_assignments and any(
+        issubclass(qs.model, CommitmentMixin) for qs in objects.values()
+    ):
         needed.append("commitment")
 
     for model in needed:
@@ -193,7 +198,9 @@ def export_domain(
             f"ciso-assistant-{slugify(instance.name)}-domain-{timezone.now()}"
         )
         dump_data = ExportSerializer.dump_data(
-            scope=[*objects.values()], user=user, include_users=include_users
+            scope=[*objects.values()],
+            user=user,
+            include_assignments=include_assignments,
         )
 
         logger.debug(
@@ -641,8 +648,6 @@ def import_objects(
                 hidden_actors := parsed_data.get("meta", {}).get("hidden_actors"), int
             )
             else 0,
-            # The exporter chose not to name the accounts (include_users).
-            "users_omitted": parsed_data.get("meta", {}).get("users_omitted") is True,
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path

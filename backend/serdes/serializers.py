@@ -91,7 +91,7 @@ class ExportSerializer(serializers.Serializer):
 
     @staticmethod
     def dump_data(
-        scope: list[QuerySet], user: User, *, include_users: bool = False
+        scope: list[QuerySet], user: User, *, include_assignments: bool = False
     ) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
@@ -102,8 +102,8 @@ class ExportSerializer(serializers.Serializer):
         Args:
             scope (list[QuerySet]): List of querysets to be included in the backup.
             user (User): Who exports: actors they may not see are masked.
-            include_users (bool): Name the user accounts objects are linked to. Off,
-                every account is masked; teams and entities are still named.
+            include_assignments (bool): Also export who objects are assigned to and
+                their commitments. Off, a row is what its serializer exports.
 
         Returns:
             dict: A dictionary containing:
@@ -147,26 +147,22 @@ class ExportSerializer(serializers.Serializer):
             Actor.objects.filter(user=user).values_list("pk", flat=True)
         )
         hidden = 0
-        users_omitted = False
 
-        # {} is the API's placeholder: the import skips it, yet still sees the slot was
-        # filled (restore_commitments reads that to reopen an orphaned promise).
         def ref(target):
-            nonlocal hidden, users_omitted
-            if not include_users and (isinstance(target, User) or target.user_id):
-                users_omitted = True
-                return {}
+            nonlocal hidden
             if target.pk in visible[type(target)]:
                 return actor_ref(target)
             hidden += 1
+            # The API's placeholder: the import skips it, yet still sees the slot was
+            # filled (restore_commitments reads that to reopen an orphaned promise).
             return {}
 
         for queryset in scope:
             model = queryset.model
             serializer_class = import_export_serializer_class(model)
             # Added here rather than per serializer so every exported model gets them.
-            fields_to_actors = actor_fields(model)
-            has_commitments = issubclass(model, CommitmentMixin)
+            fields_to_actors = actor_fields(model) if include_assignments else []
+            has_commitments = include_assignments and issubclass(model, CommitmentMixin)
             queryset = queryset.prefetch_related(
                 *_actor_prefetches(fields_to_actors, has_commitments)
             )
@@ -194,7 +190,6 @@ class ExportSerializer(serializers.Serializer):
 
         # Not in the dump, so the import cannot report them: said here instead.
         meta["hidden_actors"] = hidden
-        meta["users_omitted"] = users_omitted
         return {"meta": meta, "objects": objects}
 
 

@@ -280,10 +280,10 @@ def _dropped_connection():
 
 @pytest.mark.parametrize(
     "options, params",
-    [([], {}), (["--include-users"], {"include_users": "true"})],
+    [([], {}), (["--include-assignments"], {"include_assignments": "true"})],
     ids=["default", "opted-in"],
 )
-def test_export_domain_names_users_only_on_request(tmp_path, options, params):
+def test_export_domain_sends_assignments_only_on_request(tmp_path, options, params):
     get = MagicMock()
 
     result = _export(tmp_path / "domain.zip", [ZIP_BODY], *options, get=get)

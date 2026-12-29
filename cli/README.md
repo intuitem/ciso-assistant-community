@@ -289,7 +289,7 @@ uv run clica.py export-domain --folder "My Domain" --output ./my-domain.zip
 
 - `--folder`: Domain name or UUID to export (required)
 - `--output`: Output zip path (default: `./<folder>-domain-export.zip`)
-- `--include-users`: Name the users objects are assigned to, by email address, so an import can assign them again (default: off)
+- `--include-assignments`: Also export who objects are assigned to (users by email address, teams by name), their commitments and the audit assignments, so an import can restore them (default: off, the archive holds the objects only)
 
 **Notes:**
 

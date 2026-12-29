@@ -1469,12 +1469,13 @@ def restore_full(src_dir, verify_hashes):
     help="Output zip path (default: ./<folder>-domain-export.zip).",
 )
 @click.option(
-    "--include-users",
+    "--include-assignments",
     is_flag=True,
     default=False,
-    help="Name the users objects are assigned to, by email address.",
+    help="Also export who objects are assigned to (users by email address), "
+    "their commitments and the audit assignments.",
 )
-def export_domain(folder, output, include_users):
+def export_domain(folder, output, include_assignments):
     """Export a domain (folder) as a zip archive."""
     if not TOKEN:
         print(
@@ -1486,7 +1487,7 @@ def export_domain(folder, output, include_users):
     folder_id = resolve_folder_id(folder, required=True)
     headers = {"Authorization": f"Token {TOKEN}"}
     url = f"{API_URL}/folders/{folder_id}/export/"
-    params = {"include_users": "true"} if include_users else {}
+    params = {"include_assignments": "true"} if include_assignments else {}
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
 
     try:

@@ -22,15 +22,15 @@
 		<input
 			type="checkbox"
 			class="checkbox mt-1"
-			name="include_users"
+			name="include_assignments"
 			value="true"
-			aria-describedby="domain-export-include-users-help"
-			data-testid="domain-export-include-users"
+			aria-describedby="domain-export-include-assignments-help"
+			data-testid="domain-export-include-assignments"
 		/>
-		<span class="font-semibold">{m.domainExportIncludeUsers()}</span>
+		<span class="font-semibold">{m.domainExportIncludeAssignments()}</span>
 	</label>
-	<p id="domain-export-include-users-help" class="text-sm text-surface-600-400">
-		{m.domainExportIncludeUsersHelp()}
+	<p id="domain-export-include-assignments-help" class="text-sm text-surface-600-400">
+		{m.domainExportIncludeAssignmentsHelp()}
 	</p>
 
 	<footer class="flex justify-end gap-2 pt-2">

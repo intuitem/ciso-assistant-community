@@ -148,9 +148,7 @@ export const actions: Actions = {
 		const hiddenActors: number = res.hidden_actors ?? 0;
 		const warnings = [
 			unresolved.length ? m.importedFolderWithUnresolvedActors({ actors }) : '',
-			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : '',
-			// Left out of the file because the exporter did not include the users.
-			res.users_omitted ? m.importedFolderWithoutUsers() : ''
+			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : ''
 		].filter(Boolean);
 		setFlash(
 			warnings.length
