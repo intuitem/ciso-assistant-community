@@ -304,7 +304,7 @@ def upload_data_wizard_file(
         pretty_body = response.text
 
     rprint(Text(f"{response.status_code} {response.reason} {response.url}"))
-    rprint(escape(pretty_body))
+    rprint(Text(pretty_body))
     # A server error does not always come back as JSON: a proxy page or an
     # empty body would otherwise leave the import looking like it worked.
     if response.status_code >= 400:
@@ -1632,7 +1632,7 @@ def export_domain(folder, output, include_assignments):
                     f"[bold red]Error exporting domain: {res.status_code} {escape(str(res.reason))}[/bold red]",
                     file=sys.stderr,
                 )
-                rprint(escape(res.text), file=sys.stderr)
+                rprint(Text(res.text), file=sys.stderr)
                 sys.exit(1)
 
             for chunk in res.iter_content(chunk_size=1024 * 1024):
