@@ -182,9 +182,10 @@
 	});
 
 	const toastStore = getToastStore();
+	const saveUrl = `/compliance-assessments/${data.compliance_assessment.id}/flash-mode?/updateRequirementAssessment`;
 
 	async function post(body: string): Promise<string> {
-		const response = await fetch('?/updateRequirementAssessment', { method: 'POST', body });
+		const response = await fetch(saveUrl, { method: 'POST', body });
 		return response.text();
 	}
 

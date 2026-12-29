@@ -268,6 +268,19 @@ describe('flash mode', () => {
 		expect(field.value).toBe('Seen on site');
 	});
 
+	it('saves an observation typed just before leaving the page', async () => {
+		const fetchMock = stubSave(200);
+		const { unmount } = renderPage();
+		const field = screen.getByPlaceholderText('observation...');
+		await fireEvent.input(field, { target: { value: 'Seen on site' } });
+		unmount();
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce(), { timeout: 2000 });
+		expect(fetchMock.mock.calls[0][0]).toBe(
+			'/compliance-assessments/ca/flash-mode?/updateRequirementAssessment'
+		);
+		expect(sent()).toEqual([{ id: 'ra', observation: 'Seen on site' }]);
+	});
+
 	it('shows the result that the server computed from an answer', async () => {
 		stubSave(200, { result: 'partially_compliant' });
 		const { container } = renderPage();
