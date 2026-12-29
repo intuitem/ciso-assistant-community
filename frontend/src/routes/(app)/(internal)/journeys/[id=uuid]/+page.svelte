@@ -113,17 +113,13 @@
 		});
 	}
 
-	// A second click would queue a second dialog.
-	let isOpeningRequest = $state(false);
-
 	async function requestApproval(step: any) {
 		const endpoint = `/journeys/${page.params.id}/step/${step.id}/request-approval`;
-		isOpeningRequest = true;
+		const openDialog = modalStore.triggerLater();
 		const response = await fetch(endpoint).catch(() => null);
 		const preview = response?.ok ? await response.json().catch(() => null) : null;
-		isOpeningRequest = false;
 		if (!preview) return notifyError();
-		modalStore.trigger({
+		openDialog({
 			type: 'component',
 			component: {
 				ref: RequestApprovalModal,
@@ -764,7 +760,6 @@
 												class="btn btn-sm preset-filled-primary-500"
 												data-testid="journey-step-{i}-request-approval"
 												onclick={() => requestApproval(step)}
-												disabled={isOpeningRequest}
 											>
 												<i class="fa-solid fa-paper-plane mr-1"></i>
 												{m.requestApproval()}

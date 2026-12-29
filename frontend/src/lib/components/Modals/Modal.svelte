@@ -29,6 +29,7 @@
 
 	// Types
 	import type { SvelteEvent } from '#lib/utils/types.js';
+	import ModalInstance from './ModalInstance.svelte';
 	import { getModalStore, type ModalComponent, type ModalSettings } from './stores';
 
 	interface Props {
@@ -369,15 +370,9 @@
 						aria-modal="true"
 						aria-label={$modalStore[0].title ?? 'Modal'}
 					>
-						{#if currentComponent?.slot}
-							{@const SvelteComponent = currentComponent?.ref}
-							<SvelteComponent {...currentComponent?.props} {parent}>
-								{currentComponent?.slot}
-							</SvelteComponent>
-						{:else}
-							{@const SvelteComponent_1 = currentComponent?.ref}
-							<SvelteComponent_1 {...currentComponent?.props} {parent} />
-						{/if}
+						{#key $modalStore[0]}
+							<ModalInstance component={currentComponent} {parent} />
+						{/key}
 					</div>
 				{/if}
 			</div>
