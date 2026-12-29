@@ -132,8 +132,8 @@
 		background: inherit;
 		cursor: default;
 	}
-	/* Below lg: compact pager (previous, current / total, next) with 44px targets. */
-	@media screen and (width < 64rem) {
+	/* Below md: compact pager (previous, current / total, next) with 44px targets. */
+	@media screen and (width < 48rem) {
 		section {
 			width: 100%;
 			max-width: 100%;

@@ -44,6 +44,7 @@
 	// Types
 	import { browser } from '$app/env';
 	import LecChartPreview from '#lib/components/ModelTable/field/LecChartPreview.svelte';
+	import MarkdownDescription from '#lib/components/ModelTable/field/MarkdownDescription.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import SuperForm from '#lib/components/Forms/Form.svelte';
 	import type { TableSource } from '#lib/components/ModelTable/types.js';
@@ -59,7 +60,7 @@
 	import type { CustomFieldDef } from '#lib/utils/customFields.js';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import { m } from '#paraglide/messages.js';
-	import { isBelowLg } from '#lib/utils/viewport.js';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import type { SvelteEvent } from '#lib/utils/types.js';
 	import { DataHandler, type State } from '@vincjo/datatables/remote';
@@ -365,7 +366,7 @@
 	let dragWidths: ColumnWidthState | undefined | null = $state(null);
 	const columnWidths = $derived(
 		// Cards have no columns: the widths are for the table layout only.
-		$isBelowLg
+		$isBelowMd
 			? undefined
 			: dragWidths !== null
 				? dragWidths
@@ -1182,11 +1183,28 @@
 	// Batch selection state
 	let selectedIds: Set<string> = $state(new Set());
 
-	// Below lg a card shows the first fields only; the rest open per card.
+	// Below md a card shows the first fields only; the rest open per card.
 	const CARD_FIELD_COUNT = 4;
-	// First fields that read as the title of a card without their label.
-	const CARD_TITLE_FIELDS = ['ref_id', 'name', 'str', 'label', 'email', 'title', 'display_title'];
+	// Fields that read as the title of a card without their label, best first.
+	const CARD_TITLE_FIELDS = ['name', 'str', 'title', 'display_title', 'label', 'email', 'ref_id'];
 	let expandedCards: Set<string | number> = $state(new Set());
+
+	/** Title of a card, the ref_id shown beside it, and the fields shown while it is closed. */
+	function cardLayout(row: Record<string, any>) {
+		// A cell with its own component can show something for an empty value, except Markdown.
+		const filled = renderColumnKeys.filter(
+			(key: string) =>
+				(fieldComponentMap[key] && fieldComponentMap[key] !== MarkdownDescription) ||
+				key === 'last_assessment_status' ||
+				!isEmptyCell(row[key])
+		);
+		const title = CARD_TITLE_FIELDS.find((key) => filled.includes(key) && !isEmptyCell(row[key]));
+		const ref = title !== 'ref_id' && filled.includes('ref_id') ? 'ref_id' : undefined;
+		const shown = [...new Set([title, ref, ...filled])]
+			.filter((key) => key !== undefined)
+			.slice(0, CARD_FIELD_COUNT);
+		return { title, ref, shown };
+	}
 
 	function toggleCard(cardKey: string | number) {
 		const next = new Set(expandedCards);
@@ -1264,7 +1282,7 @@
 
 	let tableWrapEl: HTMLElement | undefined = $state();
 
-	// iOS has no contextmenu event: a kebab button (below lg) opens the same row menu by
+	// iOS has no contextmenu event: a kebab button (below md) opens the same row menu by
 	// replaying a contextmenu event at the button, so the existing menu handler is reused.
 	let hasContextMenu = $derived(
 		!disableView ||
@@ -1272,9 +1290,9 @@
 			!disableDelete ||
 			(!!URLModel && Object.hasOwn(contextMenuActions, URLModel))
 	);
-	/** Below lg the filters scroll in their popover, which clips an open choice list: bring its field to the top. */
+	/** Below md the filters scroll in their popover, which clips an open choice list: bring its field to the top. */
 	async function revealFilterOptions(e: MouseEvent) {
-		if (!$isBelowLg) return;
+		if (!$isBelowMd) return;
 		const popover = e.currentTarget as HTMLElement;
 		await tick();
 		const field = popover.querySelector('ul.options:not(.hidden)')?.parentElement;
@@ -1481,7 +1499,7 @@
 							>
 								{safeTranslate(tableSource.head[key])}
 								{#snippet resizer()}
-									{#if !$isBelowLg}
+									{#if !$isBelowMd}
 										<ColumnResizer
 											column={key}
 											label={safeTranslate(tableSource.head[key])}
@@ -1525,10 +1543,11 @@
 									{@const meta = row?.meta ?? row}
 									{@const cardKey = meta?.id ?? rowIndex}
 									{@const cardExpanded = expandedCards.has(cardKey)}
+									{@const card = cardLayout(row)}
 									<tr
 										onclick={(e) => onRowClick(e, rowIndex)}
 										oncontextmenu={() => (contextMenuOpenRow = row)}
-										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer compact:relative compact:block compact:px-3 compact:py-2 compact:border-b compact:border-surface-200-800 {hasBatchActions
+										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer compact:relative compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-2 compact:px-3 compact:py-2 compact:border-b compact:border-surface-200-800 {hasBatchActions
 											? 'compact:pl-12'
 											: ''} {rowEmphasisClass(row)}"
 									>
@@ -1559,19 +1578,19 @@
 												</span>
 											</td>
 										{/if}
-										{#each renderColumnKeys as key, colIdx (key)}
+										{#each renderColumnKeys as key (key)}
 											{@const value = row[key]}
 											{@const component = fieldComponentMap[key]}
 											<td
-												data-label={colIdx === 0 &&
-												CARD_TITLE_FIELDS.includes(key) &&
-												!isEmptyCell(value)
+												data-label={key === card.title || key === card.ref
 													? undefined
 													: safeTranslate(tableSource.head[key])}
-												class="compact:flex compact:flex-col compact:items-start compact:gap-0 compact:border-0 compact:px-0 compact:py-1 compact:data-[label]:before:shrink-0 compact:data-[label]:before:text-xs compact:data-[label]:before:text-surface-600-400 compact:data-[label]:before:content-[attr(data-label)] {colIdx ===
-												0
-													? 'compact:font-semibold'
-													: ''} {colIdx >= CARD_FIELD_COUNT && !cardExpanded
+												class="compact:flex compact:flex-col compact:items-start compact:gap-0 compact:border-0 compact:px-0 compact:py-1 compact:data-[label]:before:shrink-0 compact:data-[label]:before:text-xs compact:data-[label]:before:text-surface-600-400 compact:data-[label]:before:content-[attr(data-label)] {key ===
+												card.title
+													? 'compact:-order-2 compact:font-semibold'
+													: key === card.ref
+														? 'compact:-order-1 compact:text-surface-600-400'
+														: 'compact:w-full'} {!card.shown.includes(key) && !cardExpanded
 													? 'compact:hidden'
 													: ''}"
 											>
@@ -1834,8 +1853,8 @@
 												</div>
 											</td>
 										{/each}
-										{#if $isBelowLg && renderColumnKeys.length > CARD_FIELD_COUNT}
-											<td class="block border-0 px-0 py-0 print:hidden">
+										{#if $isBelowMd && renderColumnKeys.length > card.shown.length}
+											<td class="block w-full border-0 px-0 py-0 print:hidden">
 												<button
 													type="button"
 													class="unstyled inline-flex min-h-11 items-center gap-2 text-sm text-primary-600-400"
@@ -1850,13 +1869,13 @@
 													></i>
 													{cardExpanded
 														? m.fewerFields()
-														: m.moreFields({ count: renderColumnKeys.length - CARD_FIELD_COUNT })}
+														: m.moreFields({ count: renderColumnKeys.length - card.shown.length })}
 												</button>
 											</td>
 										{/if}
 										{#if displayActions}
 											<td
-												class="text-end {regionCell} compact:flex compact:items-center compact:justify-end compact:max-h-none compact:max-w-none compact:overflow-visible! compact:border-0 compact:px-0 compact:py-1"
+												class="text-end {regionCell} compact:flex compact:w-full compact:items-center compact:justify-end compact:max-h-none compact:max-w-none compact:overflow-visible! compact:border-0 compact:px-0 compact:py-1"
 											>
 												{#if actions}{@render actions({
 														meta: row.meta

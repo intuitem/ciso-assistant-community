@@ -1,6 +1,6 @@
 # Small-screen checks
 
-Playwright checks of the layout below `lg` (1024px). They run against an instance
+Playwright checks of the layout below `md` (768px). They run against an instance
 that is already up, with an administrator account and some data in it. They are separate from
 the functional tests and are not part of CI.
 

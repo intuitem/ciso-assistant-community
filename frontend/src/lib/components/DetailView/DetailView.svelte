@@ -1213,7 +1213,7 @@
 			class="w-full max-lg:flex-col"
 		>
 			<Tabs.List
-				class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto compact:*:whitespace-nowrap"
+				class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto max-lg:*:whitespace-nowrap"
 			>
 				{#each relatedModels as [urlmodel, model]}
 					<Tabs.Trigger

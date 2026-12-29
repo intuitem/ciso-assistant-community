@@ -1,8 +1,8 @@
 /*
-  Dialogs and choice lists on small screens, below lg (64rem) like the `compact` variant in app.css.
+  Dialogs and choice lists on small screens, below md (48rem) like the `compact` variant in app.css.
   Wider windows and printed pages do not change.
 */
-@media screen and (width < 64rem) {
+@media screen and (width < 48rem) {
 	/*
 	  Modals become a full-width bottom sheet.
 	  `w-modal` / `w-modal-wide` are not defined anywhere, so modal width was

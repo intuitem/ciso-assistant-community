@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('a table below lg', () => {
+describe('a table below md', () => {
 	it('opens and closes the fields after the fourth, card by card', async () => {
 		width = 390;
 		show();
@@ -77,22 +77,40 @@ describe('a table below lg', () => {
 		expect(hidden('effort 1')).toBe(true);
 	});
 
-	it('labels the first field unless it reads as a title', () => {
+	it('puts the name first, the ref_id beside it, and leaves empty fields closed', () => {
 		width = 390;
-		const head = { ref_id: 'ref_id', status: 'status' };
+		const keys = ['ref_id', 'status', 'name', 'description', 'owner', 'effort'];
+		const head = Object.fromEntries(keys.map((key) => [key, key]));
+		const full = Object.fromEntries(keys.map((key) => [key, `${key} 1`]));
 		const body = [
-			{ ref_id: 'R.1', status: 'open', meta: { id: '1' } },
-			{ ref_id: '', status: 'open', meta: { id: '2' } }
+			{ ...full, meta: { id: '1' } },
+			{ ...full, ref_id: '', status: '--', description: null, meta: { id: '2' } },
+			{ ...full, name: '', meta: { id: '3' } }
 		];
-		const firstLabels = () =>
-			[...document.querySelectorAll('tbody tr')].map(
-				(card) => card.querySelector<HTMLElement>('td:has([data-testid])')!.dataset.label
-			);
-		const { unmount } = show({ source: { head, body, meta: body.map((r) => r.meta) } });
-		expect(firstLabels()).toEqual([undefined, 'ref_id']);
-		unmount();
-		show({ source: { ...source, head: { status: 'status', name: 'name' } } });
-		expect(firstLabels()).toEqual(['status', 'status']);
+		show({ source: { head, body, meta: body.map((r) => r.meta) } });
+		const cards = [...document.querySelectorAll('tbody tr')].map((card) => {
+			const cells = [...card.querySelectorAll<HTMLElement>('td[class*="compact:"]')];
+			const keysOf = (test: (cell: HTMLElement) => boolean) =>
+				keys.filter((_, i) => test(cells[i]));
+			return {
+				title: keysOf((cell) => cell.classList.contains('compact:font-semibold')),
+				unlabelled: keysOf((cell) => cell.dataset.label === undefined),
+				shown: keysOf((cell) => !cell.classList.contains('compact:hidden'))
+			};
+		});
+		expect(cards).toEqual([
+			{
+				title: ['name'],
+				unlabelled: ['ref_id', 'name'],
+				shown: ['ref_id', 'status', 'name', 'description']
+			},
+			{ title: ['name'], unlabelled: ['name'], shown: ['name', 'owner', 'effort'] },
+			{
+				title: ['ref_id'],
+				unlabelled: ['ref_id'],
+				shown: ['ref_id', 'status', 'description', 'owner']
+			}
+		]);
 	});
 
 	it('has no menu button on a row without an identifier', () => {
@@ -120,8 +138,8 @@ describe('a table below lg', () => {
 	});
 });
 
-it('keeps the rows of a table from lg upwards', () => {
-	width = 1024;
+it('keeps the rows of a table from md upwards', () => {
+	width = 768;
 	show();
 	expect(screen.getByText('cost 1')).toBeTruthy();
 	expect(screen.queryByTestId('card-fields-toggle')).toBeNull();

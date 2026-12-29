@@ -15,9 +15,9 @@
 
 @custom-variant dark (&:is(.dark, .dark *));
 
-/* Compact layout, below lg. Unlike max-lg it is for screens only: a printed page is narrower
-   than lg too, and has to keep its layout. */
-@custom-variant compact (@media screen and (width < 64rem));
+/* Compact layout, below md. Unlike max-md it is for screens only: a printed page is narrower
+   than md too, and has to keep its layout. */
+@custom-variant compact (@media screen and (width < 48rem));
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
@@ -275,10 +275,10 @@ div.multiselect > ul.selected > li > button.remove {
 	}
 }
 
-/* Below lg: same cue for wide content that scrolls sideways. End edge only, so sticky first
+/* Below md: same cue for wide content that scrolls sideways. End edge only, so sticky first
    columns stay opaque. */
 @supports (animation-timeline: scroll()) {
-	@media screen and (width < 64rem) {
+	@media screen and (width < 48rem) {
 		.mobile-scroll-fade {
 			mask-image: linear-gradient(to right, #000 calc(100% - var(--tabs-fade-end)), transparent);
 			animation: tabs-edge-fade linear both;

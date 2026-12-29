@@ -7,11 +7,11 @@ async function openList(page: Page) {
 	await page.getByTestId('tablerow-detail-button').first().waitFor();
 }
 
-test('rows are cards with their own menu button below lg only', async ({ page }) => {
+test('rows are cards with their own menu button below md only', async ({ page }) => {
 	const { width } = page.viewportSize()!;
 	await openList(page);
 	const row = page.locator('tbody tr').first();
-	const small = width < 1024;
+	const small = width < 768;
 	await expect(row).toHaveCSS('display', small ? 'block' : 'table-row');
 	await expect(row.getByTestId('card-fields-toggle')).toBeVisible({ visible: small });
 	await expect(row.getByTestId('tablerow-menu-button')).toBeVisible({ visible: small });
@@ -50,12 +50,12 @@ test('an option of a choice list is one text, large enough for a finger', async 
 	await owner.locator('input[autocomplete]').click();
 	const option = page.locator('ul.options > li').filter({ visible: true }).first();
 	await expect(option).toHaveCSS('display', 'list-item'); // the kind and the name are one text
-	if (page.viewportSize()!.width < 1024)
+	if (page.viewportSize()!.width < 768)
 		expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
 test.describe('cards', () => {
-	test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024, 'below lg only');
+	test.skip(({ viewport }) => (viewport?.width ?? 0) >= 768, 'below md only');
 
 	test('a card opens and closes its remaining fields', async ({ page }) => {
 		await openList(page);
