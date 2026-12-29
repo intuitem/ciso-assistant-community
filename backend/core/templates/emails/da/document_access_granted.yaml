@@ -1,0 +1,11 @@
+subject: "${portal_name}: din adgang til dokumenter"
+body: |
+  Hej,
+
+  Her er de dokumenter, du har anmodet om på ${portal_name}:
+
+  ${document_links}
+
+  Disse links er personlige og virker indtil ${expiry_date}.
+
+  Hvis du ikke har sendt denne anmodning, kan du ignorere denne e-mail.

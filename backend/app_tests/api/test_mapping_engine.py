@@ -1002,15 +1002,23 @@ class TestBestMappingInferences:
             {"urn:req:A1": {"result": "compliant", "name": "A1", "id": "ra-a1-id"}}
         )
 
-        inferences, best_path = self._build_engine_with_rms(
-            rms_list
-        ).best_mapping_inferences(source, "urn:fw:A", "urn:fw:C")
+        engine = self._build_engine_with_rms(rms_list)
+
+        inferences, best_path = engine.best_mapping_inferences(
+            source, "urn:fw:A", "urn:fw:C"
+        )
 
         assert best_path == ["urn:fw:A", "urn:fw:P2", "urn:fw:C"]
         assert set(inferences["requirement_assessments"]) == {
             "urn:req:C1",
             "urn:req:C2",
         }
+
+        # Both routes reach C1. When only C1 counts, the first one wins.
+        _, best_path = engine.best_mapping_inferences(
+            source, "urn:fw:A", "urn:fw:C", target_urns={"urn:req:C1"}
+        )
+        assert best_path == ["urn:fw:A", f"urn:fw:{pivots[0]}", "urn:fw:C"]
 
     def test_multi_hop_coverage_is_weakest_link(self):
         """Coverage along a path is weakest-link: an origin requirement is only

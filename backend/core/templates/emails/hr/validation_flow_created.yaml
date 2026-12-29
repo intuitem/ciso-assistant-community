@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Novi zahtjev za validaciju zahtijeva vaše odobrenje"
+body: |
+  Pozdrav,
+
+  Dodijeljen vam je novi zahtjev za validaciju na odobrenje:
+
+  - Referenca: ${validation_ref_id}
+  - Podnositelj zahtjeva: ${requester_name}
+  - Rok validacije: ${validation_deadline}
+  - Domena: ${folder_name}
+
+  Pregledajte i poduzmite potrebne radnje za ovaj zahtjev za validaciju: [Pogledaj tijek validacije](${validation_url})
+
+  Hvala.

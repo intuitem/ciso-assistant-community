@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Il modulo rapido '${response_name}' è stato riaperto"
+body: |
+  Salve,
+
+  La seguente risposta al modulo rapido ti è stata rinviata per modifiche:
+
+  - Risposta: ${response_name}
+  - Modulo: ${quick_form_name}
+  - Nota del revisore: ${observation}
+
+  Accedi a CISO Assistant per aggiornare le tue risposte: [Apri il modulo](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Grazie.

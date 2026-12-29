@@ -1,0 +1,21 @@
+subject: "欢迎使用 CISO Assistant！"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## 欢迎使用 CISO Assistant！
+
+  **您的一体化 GRC 管理平台**
+
+  您已获得 CISO Assistant 的访问权限。请使用下方链接连接，并通过 SSO 登录开始使用：
+
+  [连接到 CISO Assistant](${ciso_assistant_url})
+
+  如果链接无法使用，请将以下网址复制并粘贴到浏览器中：
+  ${ciso_assistant_url}
+
+  如果此请求并非由您或您的组织发出，请直接忽略此邮件。
+
+  了解更多关于 CISO Assistant 的信息，请点击[这里](https://intuitem.com/)。
+
+  此致
+  CISO Assistant 团队

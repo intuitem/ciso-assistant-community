@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Anda telah ditugaskan ke '${exception_name}'"
+body: |
+  Halo,
+
+  Anda telah ditugaskan ke Pengecualian Keamanan berikut:
+
+  - Nama: ${exception_name}
+  - ID Referensi: ${exception_ref_id}
+  - Tingkat keparahan: ${exception_severity}
+  - Status: ${exception_status}
+  - Tanggal kedaluwarsa: ${expiration_date}
+  - Domain: ${folder_name}
+
+  Deskripsi:
+
+  ${exception_description}
+
+  Observasi:
+
+  ${exception_observation}
+
+  Masuk ke portal CISO Assistant Anda untuk melihat dan mengelola pengecualian keamanan ini: [Lihat pengecualian keamanan ini](${exception_url})
+
+  Terima kasih.

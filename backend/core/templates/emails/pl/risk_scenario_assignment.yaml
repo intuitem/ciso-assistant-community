@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Przypisano Cię do '${scenario_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię do następującego scenariusza ryzyka:
+
+  - Nazwa: ${scenario_name}
+  - Opis: ${scenario_description}
+  - ID referencyjne: ${scenario_ref_id}
+  - Ocena ryzyka: ${risk_assessment_name}
+  - Postępowanie: ${scenario_treatment}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby wyświetlić ten scenariusz ryzyka i nim zarządzać: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

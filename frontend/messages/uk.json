@@ -51,7 +51,7 @@
 	"iamGroups": "Групи IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Групи IAM використовуються для призначення ролей користувачам",
 	"globalFolderMustKeepIamGroupsEnabled": "Глобальна папка має залишати групи IAM увімкненими.",
-	"cannotDisableIamGroupsAssignedUsers": "Неможливо вимкнути групи IAM, поки вони призначені користувачам.",
+	"cannotDisableIamGroupsAssignedUsers": "Неможливо вимкнути групи IAM, поки хоча б одна з них використовується.",
 	"defaultRoleMustContainOnlyViewPermissions": "Роль за замовчуванням може містити лише дозволи на перегляд.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ця роль використовується як роль за замовчуванням і може містити лише дозволи на перегляд.",
 	"addPerimeter": "Додати периметр",
@@ -7287,5 +7287,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Включити піддомени"
+	"domainDetailIncludeSubdomains": "Включити піддомени",
+	"advancedLookup": "Розширений пошук",
+	"advancedLookupSelection": "Вибір",
+	"advancedLookupEmptySelection": "Ще нічого не вибрано."
 }

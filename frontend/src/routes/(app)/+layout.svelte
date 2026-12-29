@@ -190,8 +190,10 @@
 				<button
 					id="sidebar-menu-btn"
 					aria-label={m.toggleSidebar()}
+					aria-expanded={sidebarOpen}
+					aria-controls="app-sidebar"
 					onclick={() => (sidebarOpen = !sidebarOpen)}
-					class="md:hidden mr-1 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
+					class="md:hidden mr-1 mt-1 p-1.5 compact:min-h-11 compact:min-w-11 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
 				>
 					<i class="fa-solid fa-bars text-lg"></i>
 				</button>

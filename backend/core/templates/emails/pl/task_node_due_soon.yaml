@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Zadanie z terminem za ${days_remaining} d."
+body: |
+  Dzień dobry,
+
+  Liczba zadań z terminem za ${days_remaining} d.: ${task_count}
+
+  ${task_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i ukończyć te zadania: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

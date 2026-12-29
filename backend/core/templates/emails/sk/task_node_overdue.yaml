@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet úloh po termíne: ${task_count}"
+body: |
+  Dobrý deň,
+
+  Nasledujúce úlohy sú po termíne a stále čakajú na vybavenie:
+
+  ${task_list}
+
+  Prihláste sa do portálu CISO Assistant a tieto úlohy dokončite alebo aktualizujte: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

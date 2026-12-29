@@ -44,7 +44,7 @@
 	"iamGroups": "Grupy IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Grupy IAM służą do przypisywania ról użytkownikom",
 	"globalFolderMustKeepIamGroupsEnabled": "Domena globalna musi mieć włączone grupy IAM.",
-	"cannotDisableIamGroupsAssignedUsers": "Nie można wyłączyć grup IAM, gdy są przypisane do użytkowników.",
+	"cannotDisableIamGroupsAssignedUsers": "Nie można wyłączyć grup IAM, gdy co najmniej jedna z nich jest używana.",
 	"defaultRoleMustContainOnlyViewPermissions": "Rola domyślna może zawierać wyłącznie uprawnienia do wyświetlania.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ta rola jest używana jako rola domyślna i może zawierać wyłącznie uprawnienia do wyświetlania.",
 	"addPerimeter": "Dodaj zakres",
@@ -420,7 +420,7 @@
 	"submitted": "Przesłano",
 	"rejected": "Odrzucono",
 	"revoked": "Cofnięto",
-	"change_requested": "Zażądano zmian",
+	"change_requested": "Poproszono o zmianę",
 	"locale": "Ustawienia regionalne",
 	"defaultLocale": "Domyślne ustawienia regionalne",
 	"defaultLanguage": "Domyślny język",
@@ -7065,5 +7065,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny"
+	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny",
+	"advancedLookup": "Wyszukiwanie zaawansowane",
+	"advancedLookupSelection": "Zaznaczenie",
+	"advancedLookupEmptySelection": "Nic jeszcze nie zaznaczono."
 }

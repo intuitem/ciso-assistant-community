@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Riskacceptansen '${acceptance_name}' väntar på ditt beslut"
+body: |
+  Hej,
+
+  ${actor_name} har skickat in följande riskacceptans för ditt godkännande:
+
+  - Namn: ${acceptance_name}
+  - Riskscenarier: ${risk_scenarios}
+  - Utgångsdatum: ${expiry_date}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att godkänna eller avslå den: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

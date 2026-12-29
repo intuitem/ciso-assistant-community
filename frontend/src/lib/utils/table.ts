@@ -27,6 +27,7 @@ import ProcessingScreenDpia from '#lib/components/ContextMenu/processings/Screen
 import ProcessingChangeDpiaRequired from '#lib/components/ContextMenu/processings/ChangeDpiaRequired.svelte';
 import ChangeChoiceField from '#lib/components/ContextMenu/ChangeChoiceField.svelte';
 import ToggleBooleanField from '#lib/components/ContextMenu/ToggleBooleanField.svelte';
+import FolderToggleIamGroups from '#lib/components/ContextMenu/folders/ToggleIamGroups.svelte';
 import ToggleRecoveryFlags from '#lib/components/ContextMenu/asset-assessments/ToggleRecoveryFlags.svelte';
 import MetricInstanceEditValue from '#lib/components/ContextMenu/metric-instances/EditValue.svelte';
 
@@ -273,6 +274,19 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 // departed owner is how their leftover items get found and reassigned.
 const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
 
+export const ACTOR_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'user', value: 'user' },
+			{ label: 'team', value: 'team' },
+			{ label: 'entity', value: 'entity' }
+		],
+		multiple: true
+	}
+};
+
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -334,6 +348,7 @@ export const DOCUMENT_SOURCE_FILTER: ListViewFilterConfig = {
 export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		optionsEndpoint: 'filtering-labels',
 		label: 'filtering_labels',
 		optionsLabelField: 'label',
@@ -877,6 +892,7 @@ export const STATE_FILTER: ListViewFilterConfig = {
 export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'approver',
 		optionsEndpoint: 'users?is_approver=true',
 		optionsLabelField: 'email',
@@ -887,6 +903,7 @@ export const APPROVER_FILTER: ListViewFilterConfig = {
 export const REQUESTER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'requester',
 		optionsEndpoint: 'users',
 		optionsLabelField: 'email',
@@ -985,6 +1002,7 @@ export const THREAT_FILTER: ListViewFilterConfig = {
 export const LIBRARY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'library',
 		optionsEndpoint: 'loaded-libraries',
 		multiple: true
@@ -2181,7 +2199,7 @@ export const listViewFields = {
 			'createdAt',
 			'requester',
 			'validationDeadline',
-			'approver',
+			'approvers',
 			'linkedModels',
 			'labels',
 			'domain'
@@ -2192,7 +2210,7 @@ export const listViewFields = {
 			'created_at',
 			'requester',
 			'validation_deadline',
-			'approver',
+			'current_approvers',
 			'linked_models',
 			'filtering_labels',
 			'folder'
@@ -2490,9 +2508,13 @@ export const listViewFields = {
 		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
-		head: ['name'],
-		body: ['name'],
-		meta: ['id', 'builtin']
+		head: ['domain', 'name', 'users', 'teams', 'idpGroups'],
+		body: ['folder', 'name', 'user_count', 'team_count', 'idp_group_count'],
+		meta: ['id', 'builtin'],
+		// The role is part of the name, which the search box matches.
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	'idp-groups': {
 		head: ['name', 'userGroups'],
@@ -4285,7 +4307,10 @@ export const listViewFields = {
 	},
 	actors: {
 		head: ['name', 'type'],
-		body: ['specific', 'type']
+		body: ['specific', 'type'],
+		filters: {
+			type: ACTOR_TYPE_FILTER
+		}
 	},
 	extra: {
 		filters: {
@@ -4340,6 +4365,7 @@ export const contextMenuActions = {
 		{ component: ReplaceWith, props: {} }
 	],
 	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	folders: [{ component: FolderToggleIamGroups, props: {} }],
 	workflows: [{ component: WorkflowToggleActive, props: {} }],
 	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],

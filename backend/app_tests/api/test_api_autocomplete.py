@@ -6,6 +6,7 @@ from rest_framework import status
 
 from core.models import (
     AppliedControl,
+    FilteringLabel,
     ReferenceControl,
     RiskAssessment,
     RiskMatrix,
@@ -173,6 +174,16 @@ class TestLightweightAutocompletePayloads:
 
         row = next(r for r in _rows(response) if r["name"] == "Acme SaaS")
         assert str(row["folder"]["id"]) == str(domain.id)
+
+    def test_filtering_label_payload_carries_label(self, authenticated_client):
+        FilteringLabel.objects.create(label="pci", folder=Folder.get_root_folder())
+
+        response = authenticated_client.get(
+            reverse("filtering-labels-autocomplete"), {"search": "pci"}
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [r["label"] for r in _rows(response)] == ["pci"]
 
     def test_actor_payload_carries_type(self, authenticated_client):
         response = authenticated_client.get(reverse("actors-autocomplete"))

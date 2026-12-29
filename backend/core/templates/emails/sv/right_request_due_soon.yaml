@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${request_count} begäran(den) från registrerade förfaller om ${days_remaining} dag/dagar"
+body: |
+  Hej,
+
+  Följande begäranden från registrerade förfaller om ${days_remaining} dag/dagar:
+
+  ${request_list}
+
+  Enligt artikel 12.3 i GDPR ska svar lämnas inom en månad från mottagandet. [Öppna CISO Assistant](${ciso_assistant_url})
+
+  Tack.

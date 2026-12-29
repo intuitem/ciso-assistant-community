@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Byl vám přidělen '${control_name}'"
+body: |
+  Dobrý den,
+
+  Bylo vám přiděleno následující opatření:
+
+  - Název: ${control_name}
+  - Popis: ${control_description}
+  - Referenční ID: ${control_ref_id}
+  - Stav: ${control_status}
+  - Priorita: ${control_priority}
+  - ETA: ${control_eta}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde můžete toto opatření zobrazit a spravovat: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

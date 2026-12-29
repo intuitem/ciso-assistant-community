@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Število zamujenih nalog: ${task_count}"
+body: |
+  Pozdravljeni,
+
+  Naslednje naloge so zamujene in še niso opravljene:
+
+  ${task_list}
+
+  Prijavite se v svoj portal CISO Assistant, da te naloge dokončate ali posodobite: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.
