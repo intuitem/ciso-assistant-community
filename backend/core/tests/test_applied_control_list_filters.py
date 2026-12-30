@@ -147,6 +147,7 @@ def test_linked_risk_assessments_matches_both_link_types_once(
     s2.applied_controls.remove(existing)
     assert _names(client, f"risk_assessments={first_ra.id}") == {"additional"}
     assert listed(first_ra) == ["additional", "existing"]
+    assert listed(_risk_assessment(domain, "no scenario")) == []
 
 
 def test_business_impact_analysis_lists_the_controls_of_its_assessments(client, domain):

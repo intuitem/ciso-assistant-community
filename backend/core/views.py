@@ -6805,9 +6805,10 @@ class AppliedControlFilterSet(GenericFilterSet):
         if not value:
             return queryset
         # A scenario has the folder of its assessment, already checked as viewable.
-        return self.filter_linked_risk_scenarios(
-            queryset, name, RiskScenario.objects.filter(risk_assessment__in=value)
-        )
+        scenarios = RiskScenario.objects.filter(risk_assessment__in=value)
+        if not scenarios.exists():
+            return queryset.none()
+        return self.filter_linked_risk_scenarios(queryset, name, scenarios)
 
     def filter_business_impact_analyses(self, queryset, name, value):
         if not value:

@@ -284,14 +284,18 @@
 	}
 
 	// Falls back to English on the backend
+	let templatesRequest = 0;
 	async function loadTemplates(lang: string) {
+		const request = ++templatesRequest;
+		// Never offer the templates of another language while loading, or after a failure
+		templates = [];
 		try {
 			const res = await proxyGet({ _action: 'templates', lang, document_type: documentType });
-			if (res.ok) {
-				templates = await res.json();
-			}
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			const loaded = await res.json();
+			if (request === templatesRequest) templates = loaded;
 		} catch {
-			// Keep existing templates as fallback
+			if (request === templatesRequest) notifyError(m.anErrorOccurred());
 		}
 	}
 
