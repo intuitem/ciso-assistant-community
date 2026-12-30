@@ -6,6 +6,9 @@ description: SOC 2 Type II readiness journey for US companies. Covers trust serv
 version: 2
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
+- US
 translations:
   fr:
     name: "Entreprise am\xE9ricaine - SOC 2"

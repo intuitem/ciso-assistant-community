@@ -25,6 +25,10 @@ version: 7
 publication_date: 2026-12-29
 provider: DoD
 packager: intuitem
+labels:
+- CLASSIFIED-INFO
+- DEFENCE
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cmmc-2.0

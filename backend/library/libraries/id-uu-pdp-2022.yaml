@@ -23,6 +23,9 @@ version: 1
 publication_date: '2026-12-27'
 provider: Republik Indonesia
 packager: intuitem
+labels:
+- PRIVACY
+- INDONESIA
 translations:
   en:
     name: Indonesia Personal Data Protection Law (Law No. 27 of 2022)

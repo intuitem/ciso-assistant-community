@@ -23,6 +23,10 @@ version: 2
 publication_date: 2026-12-08
 provider: ANSSI
 packager: intuitem
+labels:
+- CLASSIFIED-INFO
+- GOVERNMENT
+- FRANCE
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:ii-901_integral

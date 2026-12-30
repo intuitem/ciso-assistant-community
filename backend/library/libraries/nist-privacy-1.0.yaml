@@ -10,6 +10,9 @@ version: 1
 publication_date: 2024-04-14
 provider: NIST
 packager: intuitem
+labels:
+- PRIVACY
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:nist-privacy-1.0

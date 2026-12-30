@@ -907,6 +907,7 @@ class PerimeterImportExportSerializer(BaseModelSerializer):
             "description",
             "folder",
             "lc_status",
+            "reference_link",
             "created_at",
             "updated_at",
         ]

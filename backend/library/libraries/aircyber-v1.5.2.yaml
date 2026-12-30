@@ -25,6 +25,9 @@ version: 4
 publication_date: 2026-08-28
 provider: Boost Aerospace
 packager: intuitem
+labels:
+- DEFENCE
+- AVIATION
 objects:
   framework:
     urn: urn:intuitem:risk:framework:aircyber-v1.5.2

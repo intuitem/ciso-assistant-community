@@ -1151,7 +1151,9 @@ CREATABLE_MODELS = {
         # EntryType.get_manual_entry_types: a run reports what it observed,
         # it does not narrate a lifecycle move someone else made.
         "allowed_values": {
-            "entry_type": frozenset({"detection", "mitigation", "observation"})
+            "entry_type": frozenset(
+                {"detection", "mitigation", "observation", "decision"}
+            )
         },
     },
     "task_template": {

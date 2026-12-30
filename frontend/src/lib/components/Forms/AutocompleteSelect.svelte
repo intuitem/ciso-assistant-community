@@ -49,6 +49,9 @@
 		options?: Option[];
 		optionsEndpoint?: string;
 		optionsDetailedUrlParameters?: [string, string][];
+		/** Resolve selected values ignoring `optionsDetailedUrlParameters`, so a link
+		 * outside the dependent filter isn't dropped on save. */
+		hydrateSelectionUnfiltered?: boolean;
 		optionsLabelField?: string;
 		optionsValueField?: string;
 		browserCache?: RequestCache;
@@ -111,6 +114,7 @@
 		options = [],
 		optionsEndpoint = '',
 		optionsDetailedUrlParameters = [],
+		hydrateSelectionUnfiltered = false,
 		optionsLabelField = 'name',
 		optionsValueField = 'id',
 		browserCache = 'default',
@@ -199,6 +203,8 @@
 	// Ids of the initial value the user cannot see: no option carries them, so they
 	// stay in the value apart from `selected` until the user removes them.
 	let hiddenIds: string[] = $state([]);
+	// Ids whose hydration GET failed: kept in the value until a remount re-resolves them.
+	let unresolvedSelectionIds: string[] = $state([]);
 	let isInternalUpdate = false;
 	let optionsLoaded = $state(Boolean(options.length));
 	const default_value = nullable ? null : '';
@@ -262,14 +268,19 @@
 		}
 	}
 
-	function buildEndpoint(extra?: Record<string, string>, baseOverride?: string) {
+	function buildEndpoint(
+		extra?: Record<string, string>,
+		baseOverride?: string,
+		includeDetailedParams = true
+	) {
 		let endpoint = `/${baseOverride ?? optionsEndpoint}`;
 		const urlParams = new URLSearchParams();
 
-		if (Array.isArray(optionsDetailedUrlParameters)) {
+		if (includeDetailedParams && Array.isArray(optionsDetailedUrlParameters)) {
 			for (const [param, value] of optionsDetailedUrlParameters) {
+				// URLSearchParams already encodes; pre-encoding would double-encode.
 				if (param && value) {
-					urlParams.append(encodeURIComponent(param), encodeURIComponent(value));
+					urlParams.append(param, value);
 				}
 			}
 		}
@@ -413,6 +424,39 @@
 		}
 	});
 
+	// Resolve `ids` into `options` by fetching them by id. `unfiltered` ignores the
+	// dependent filters (optionsDetailedUrlParameters), so a link outside the browse
+	// list still resolves. Chunked and paged by fetchAllByIds; a lookup by id also
+	// asks for deactivated actors, which browsing hides.
+	async function hydrateIds(
+		ids: string[],
+		{ unfiltered = false, keepOptions = false } = {}
+	): Promise<void> {
+		if (ids.length === 0) return;
+		// These narrow who can be picked, not who already is: a stored approver who
+		// lost the role, or is the current user, stays until someone removes them.
+		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
+		const lookupParams = query
+			.split('&')
+			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
+		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
+		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
+		const data = await fetchAllByIds(
+			cachedFetch,
+			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lookupBase, !unfiltered),
+			ids
+		);
+		if (data.length > 0) {
+			const hydrated = processOptions(data);
+			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
+			// Keep what is already known: the selection in lazy mode, the full list
+			// in eager mode. keepOptions forces the full list even in lazy mode, so a
+			// one-shot restore does not drop an already-loaded page.
+			const kept = effectiveLazy && !keepOptions ? selected : options;
+			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+		}
+	}
+
 	async function fetchSelectedItems() {
 		// Hydrate the current form value, not the mount-time one: a re-fetch
 		// (e.g. after a dependent form update) must not resurrect the initial
@@ -425,33 +469,16 @@
 			.map(String)
 			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
-
-		// These narrow who can be picked, not who already is: a stored approver who
-		// lost the role, or is the current user, stays until someone removes them.
-		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
-		const lookupParams = query
-			.split('&')
-			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
-		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
-		// Chunked and paged: the id list can exceed both the URL length budget
-		// and the server page size, and a truncated hydration would sync a
-		// truncated selection back into the form value (silent data loss).
-		// Actors hide deactivated users from browsing: a lookup by id asks for
-		// them, so a value an object already holds still resolves.
-		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
-		const data = await fetchAllByIds(
-			cachedFetch,
-			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lookupBase),
-			ids
-		);
-		if (data.length > 0) {
-			const hydrated = processOptions(data);
-			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
-			// Keep what is already known: the selection in lazy mode, the full
-			// list in eager mode.
-			const kept = effectiveLazy ? selected : options;
-			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+		try {
+			// Opt-in: resolve ignoring the browse filters, so a link outside them
+			// isn't dropped on save.
+			await hydrateIds(ids, { unfiltered: hydrateSelectionUnfiltered });
+		} catch (error) {
+			// Keep these ids on failure so the save doesn't silently unlink them.
+			unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...ids])];
+			throw error;
 		}
+		unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !ids.includes(id));
 	}
 
 	// svelte-multiselect `loadOptions` callback: an empty search browses the
@@ -624,12 +651,37 @@
 		return path.split('.').reduce((o, p) => (o || {})[p], obj);
 	}
 
+	let isDestroyed = false;
+
 	onMount(async () => {
 		await fetchOptions();
 		mount($value);
 		const cacheResult = await cacheLock.promise;
-		if (cacheResult && cacheResult.length > 0) {
-			selected = cacheResult.map((value: string | number) => optionHashmap[value]).filter(Boolean);
+		// Restore once per session, never from a torn-down instance.
+		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied && !isDestroyed) {
+			// Resolve cached ids the dependent filter leaves out, or the draft loses
+			// them on save (id-based endpoints only).
+			const present = new Set(options.map((o) => String(o.value)));
+			const canHydrate = Boolean(optionsEndpoint) && optionsValueField === 'id';
+			const missing = canHydrate ? cacheResult.map(String).filter((id) => !present.has(id)) : [];
+			const beforeHydrate = selected;
+			if (missing.length > 0) {
+				try {
+					await hydrateIds(missing, { unfiltered: true, keepOptions: true });
+				} catch {
+					unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...missing])];
+				}
+			}
+			if (!cacheLock.applied && !isDestroyed) {
+				cacheLock.applied = true;
+				// A value the user picked during the async hydration wins over the draft.
+				if (selected === beforeHydrate) {
+					const byValue = new Map(options.map((o) => [String(o.value), o]));
+					selected = cacheResult
+						.map((value: string | number) => byValue.get(String(value)))
+						.filter((o): o is Option => Boolean(o));
+				}
+			}
 		}
 	});
 
@@ -642,9 +694,15 @@
 						: [$value]
 					: []
 			).map(String);
-			// An external change (reset, dependent field) decides the hidden ids too.
+			// An external change (reset, dependent field) decides the hidden and the
+			// unresolved ids too.
 			const keptHidden = untrack(() => hiddenIds).filter((id) => valueArray.includes(id));
 			if (keptHidden.length !== untrack(() => hiddenIds).length) hiddenIds = keptHidden;
+			const keptUnresolved = untrack(() => unresolvedSelectionIds).filter((id) =>
+				valueArray.includes(id)
+			);
+			if (keptUnresolved.length !== untrack(() => unresolvedSelectionIds).length)
+				unresolvedSelectionIds = keptUnresolved;
 			if (valueArray.length === 0) {
 				selected = [];
 			} else {
@@ -721,9 +779,11 @@
 	});
 
 	run(() => {
-		// A single-value field links one object: picking one replaces the hidden one.
-		if (!multiple && selectedValues.length > 0 && untrack(() => hiddenIds.length > 0)) {
-			hiddenIds = [];
+		// A single-value field links one object: picking one replaces the hidden or
+		// unresolved one.
+		if (!multiple && selectedValues.length > 0) {
+			if (untrack(() => hiddenIds.length > 0)) hiddenIds = [];
+			if (untrack(() => unresolvedSelectionIds.length > 0)) unresolvedSelectionIds = [];
 		}
 	});
 
@@ -731,7 +791,17 @@
 		// Only update value after options are loaded.
 		// Read $value with untrack so this run() only fires on selected changes (user actions),
 		// not on external form resets — preventing fight-back against programmatic value clears.
-		const nextValues = [...selectedValues, ...hiddenIds];
+		const selectedIds = new Set(selectedValues.map(String));
+		// An id resolved into the selection is no longer unresolved: drop it, or
+		// removing its chip would let the sync below re-add the link.
+		if (unresolvedSelectionIds.some((id) => selectedIds.has(id))) {
+			unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !selectedIds.has(id));
+		}
+		const nextValues = [
+			...selectedValues,
+			...hiddenIds,
+			...unresolvedSelectionIds.filter((id) => !hiddenIds.includes(id))
+		];
 		if (
 			!isInternalUpdate &&
 			optionsLoaded &&
@@ -755,6 +825,7 @@
 	});
 
 	onDestroy(() => {
+		isDestroyed = true;
 		if (updateMissingConstraint) {
 			updateMissingConstraint(field, false);
 		}
@@ -1056,19 +1127,25 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
-		{#if hiddenIds.length > 0}
+		<!-- Hidden + unresolved links: kept in the value with no normal chip. Gated on
+		optionsLoaded so an in-flight load can't be cleared before it settles. -->
+		{#if optionsLoaded && (hiddenIds.length > 0 || unresolvedSelectionIds.length > 0)}
+			{@const invisibleLinkCount = new Set([...hiddenIds, ...unresolvedSelectionIds]).size}
 			<span
 				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
 				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-hidden-links"
 			>
 				<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
-				{m.hiddenLinksCount({ count: hiddenIds.length })}
+				{m.hiddenLinksCount({ count: invisibleLinkCount })}
 				{#if !_disabled}
 					<button
 						type="button"
 						aria-label={m.removeHiddenLinks()}
 						title={m.removeHiddenLinks()}
-						onclick={() => (hiddenIds = [])}
+						onclick={() => {
+							hiddenIds = [];
+							unresolvedSelectionIds = [];
+						}}
 					>
 						<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 					</button>
