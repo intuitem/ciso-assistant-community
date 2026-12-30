@@ -1,0 +1,1438 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:pe-sbs-504-2021
+locale: es
+ref_id: pe-sbs-504-2021
+name: "Per\xFA \xB7 SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad"
+description: "Resoluci\xF3n SBS N.\xB0 504-2021, Reglamento para la Gesti\xF3n de\
+  \ la Seguridad de la Informaci\xF3n y la Ciberseguridad, seg\xFAn el texto actualizado\
+  \ de la SBS versi\xF3n 5.0, que incorpora las modificatorias 1515-2021, 3240-2023,\
+  \ 3797-2023, 2286-2024 y 2840-2026 (publicada en El Peruano como 02840-2026). Grupos:\
+  \ r\xE9gimen general, simplificado y reforzado.\nLas descripciones reproducen el\
+  \ texto oficial; los t\xEDtulos breves, las anotaciones, la evidencia t\xEDpica\
+  \ y los grupos son editoriales, igual que la introducci\xF3n de cada norma. Las\
+  \ tablas se presentan como listas y se omiten notas al pie, figuras y encabezados\
+  \ de p\xE1gina. \nPuntos abiertos al 30-12-2026: no se encontr\xF3 publicada la\
+  \ norma de car\xE1cter general del art\xEDculo 15.3 sobre contenido, formato y protocolos\
+  \ del reporte de incidentes; el art\xEDculo 15 no fija un plazo en horas. La revisi\xF3\
+  n de modificatorias se limit\xF3 a las cinco que muestra El Peruano.\nFuente: https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+  \ No constituye asesor\xEDa jur\xEDdica."
+copyright: 'Texto oficial de la Superintendencia de Banca, Seguros y AFP. Estructura
+  de la biblioteca: Athanor Tech.'
+version: 4
+publication_date: 2026-12-30
+provider: Superintendencia de Banca, Seguros y AFP
+packager: Athanor Tech
+labels:
+- PERU
+- SBS
+- CIBERSEGURIDAD
+translations:
+  en:
+    name: "Peru \xB7 SBS 504-2021: Information security and cybersecurity"
+    description: "Resolution SBS No. 504-2021, Regulation for the Management of Information\
+      \ Security and Cybersecurity, following the SBS consolidated text version 5.0,\
+      \ which includes amendments 1515-2021, 3240-2023, 3797-2023, 2286-2024 and 2840-2026\
+      \ (published in El Peruano as 02840-2026). Groups: general, simplified and reinforced\
+      \ regimes.\nThe Spanish descriptions reproduce the official text; short titles,\
+      \ annotations, typical evidence and groups are editorial, as is the introduction\
+      \ of each instrument. Tables are shown as lists, and footnotes, figures and\
+      \ page headers are left out. Only titles and group texts are translated, and\
+      \ the English is unofficial. \nOpen points as of 30 December 2026: the general\
+      \ rule announced in Article 15.3 on the content, format and protocols of incident\
+      \ reports was not found published; Article 15 sets no deadline in hours. The\
+      \ review of amendments was limited to the five shown by El Peruano.\nNot legal\
+      \ advice."
+objects:
+  frameworks:
+  - urn: urn:athanor:risk:framework:pe-sbs-504-2021
+    ref_id: pe-sbs-504-2021
+    name: "Per\xFA \xB7 SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad"
+    description: "Seleccione r\xE9gimen general, simplificado o reforzado seg\xFA\
+      n el art\xEDculo 4. El reforzado incluye el general."
+    translations:
+      en:
+        name: "Peru \xB7 SBS 504-2021: Information security and cybersecurity"
+        description: Select the general, simplified or reinforced regime according
+          to Article 4. The reinforced regime includes the general one.
+    implementation_groups_definition:
+    - ref_id: general
+      name: "R\xE9gimen general"
+      description: "Empresas del p\xE1rrafo 4.2 y aseguradoras del p\xE1rrafo 4.4.\
+        \ Subcap\xEDtulos I a IV del Cap\xEDtulo II, m\xE1s el Cap\xEDtulo I."
+      default_selected: true
+      translations:
+        en:
+          name: General regime
+          description: Companies of paragraph 4.2 and insurers of paragraph 4.4. Subchapters
+            I to IV of Chapter II, plus Chapter I.
+    - ref_id: simplificado
+      name: "R\xE9gimen simplificado"
+      description: "Empresas del p\xE1rrafo 4.3. Cap\xEDtulo I y art\xEDculo 26, con\
+        \ las remisiones de los p\xE1rrafos 26.2 a 26.4."
+      translations:
+        en:
+          name: Simplified regime
+          description: Companies of paragraph 4.3. Chapter I and Article 26, with
+            the references of paragraphs 26.2 to 26.4.
+    - ref_id: reforzado
+      name: "R\xE9gimen reforzado"
+      description: "Empresas del p\xE1rrafo 4.7. Incluye el r\xE9gimen general y el\
+        \ art\xEDculo 27."
+      translations:
+        en:
+          name: Reinforced regime
+          description: Companies of paragraph 4.7. Includes the general regime and
+            Article 27.
+    requirement_nodes:
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      assessable: false
+      depth: 1
+      ref_id: cap-i
+      name: "Cap\xEDtulo I: Disposiciones generales"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Chapter I: General provisions'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-1
+      name: "Art\xEDculo 1: Alcance"
+      description: "Art\xEDculo 1. Alcance\n1.1. El presente Reglamento es de aplicaci\xF3\
+        n a las empresas se\xF1aladas en los art\xEDculos 16 y 17 de la Ley General,\
+        \ as\xED como a las Administradoras Privadas de Fondos de Pensiones (AFP),\
+        \ en adelante empresas, al igual que las referidas en los p\xE1rrafos 1.2\
+        \ y 1.3.\n1.2. Tambi\xE9n es de aplicaci\xF3n al Banco de la Naci\xF3n, al\
+        \ Banco Agropecuario, a la Corporaci\xF3n Financiera de Desarrollo (COFIDE),\
+        \ al Fondo MIVIVIENDA S.A., y a las Derramas y Cajas de Beneficios bajo control\
+        \ de la Superintendencia, en tanto no se contrapongan con las normativas espec\xED\
+        ficas que regulen el accionar de dichas instituciones.\n1.3. Es de aplicaci\xF3\
+        n a las empresas corredoras de seguros de acuerdo con lo dispuesto en la Cuarta\
+        \ Disposici\xF3n Complementaria Final del presente Reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Article 1: Scope'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-2
+      name: "Art\xEDculo 2: Definiciones"
+      description: "Art\xEDculo 2. Definiciones Para efectos de la aplicaci\xF3n del\
+        \ presente Reglamento deben considerarse las siguientes definiciones:\na)\
+        \ Activo de informaci\xF3n: Informaci\xF3n o soporte en que ella reside, que\
+        \ es gestionado de acuerdo con las necesidades de negocios y los requerimientos\
+        \ legales, de manera que puede ser entendida, compartida y usada. Es de valor\
+        \ para la empresa y tiene un ciclo de vida.\nb) Amenaza: Evento que puede\
+        \ afectar adversamente la operaci\xF3n de las empresas y sus activos de informaci\xF3\
+        n, mediante el aprovechamiento de una vulnerabilidad.\nc) Autenticaci\xF3\
+        n: Para fines de esta norma, es el proceso que permite verificar que una entidad\
+        \ es quien dice ser, para lo cual hace uso de las credenciales que se le asignan.\
+        \ La autenticaci\xF3n puede usar uno, dos o m\xE1s factores de autenticaci\xF3\
+        n independientes, de modo que el uso sin autorizaci\xF3n de uno de ellos no\
+        \ compromete la fiabilidad o el acceso a los otros factores.\nd) Canal digital:\
+        \ Medio empleado por las empresas para proveer servicios cuyo almacenamiento,\
+        \ procesamiento y transmisi\xF3n se realiza mediante la representaci\xF3n\
+        \ de datos en bits.\ne) Ciberseguridad: Protecci\xF3n de los activos de informaci\xF3\
+        n mediante la prevenci\xF3n, detecci\xF3n, respuesta y recuperaci\xF3n ante\
+        \ incidentes que afecten su disponibilidad, confidencialidad o integridad\
+        \ en el ciberespacio; el que consiste a su vez en un sistema complejo que\
+        \ no tiene existencia f\xEDsica, en el que interact\xFAan personas, dispositivos\
+        \ y sistemas inform\xE1ticos.\nf) Credencial: Conjunto de datos que es generado\
+        \ y asignado a una entidad o un usuario para fines de autenticaci\xF3n.\n\
+        g) Directorio: Directorio u \xF3rgano equivalente.\nh) Entidad: Usuario, dispositivo\
+        \ o sistema inform\xE1tico que tiene una identidad en un sistema, lo cual\
+        \ la hace separada y distinta de cualquier otra en dicho sistema.\ni) Evento:\
+        \ Un suceso o serie de sucesos que puede ser interno o externo a la empresa,\
+        \ originado por la misma causa, que ocurre durante el mismo periodo de tiempo,\
+        \ seg\xFAn lo definido en el Reglamento de Gobierno Corporativo y Gesti\xF3\
+        n Integral de Riesgos.\nj) Factores de autenticaci\xF3n de usuario: Aquellos\
+        \ factores empleados para verificar la identidad de un usuario, que pueden\
+        \ corresponder a las siguientes categor\xEDas: - Algo que solo el usuario\
+        \ conoce. - Algo que solo el usuario posee. - Algo que el usuario es, que\
+        \ incluye las caracter\xEDsticas biom\xE9tricas.\nk) Identidad: Una colecci\xF3\
+        n de atributos que definen de forma exclusiva a una entidad.\nl) Incidente:\
+        \ Evento que se ha determinado que tiene un impacto adverso sobre la organizaci\xF3\
+        n y que requiere de acciones de respuesta y recuperaci\xF3n.\nm) Informaci\xF3\
+        n: Datos que pueden ser procesados, distribuidos, almacenados y representados\
+        \ en cualquier medio electr\xF3nico, digital, \xF3ptico, magn\xE9tico, impreso\
+        \ u otros, que son el elemento fundamental de los activos de informaci\xF3\
+        n.\nn) Interfaz de programaci\xF3n de aplicaciones: Colecci\xF3n de m\xE9\
+        todos de invocaci\xF3n y par\xE1metros asociados que puede utilizar un software\
+        \ para solicitar acciones de otro software, lo que define los t\xE9rminos\
+        \ en que estos intercambian datos. Tambi\xE9n conocido como API, por sus siglas\
+        \ en ingl\xE9s.\no) Servicios en nube: Servicio de procesamiento de datos\
+        \ provisto mediante una infraestructura tecnol\xF3gica que permite el acceso\
+        \ de red a conveniencia y bajo demanda, a un conjunto compartido de recursos\
+        \ inform\xE1ticos configurables que se pueden habilitar y suministrar r\xE1\
+        pidamente, con m\xEDnimo esfuerzo de gesti\xF3n o interacci\xF3n con los proveedores\
+        \ de servicios.\np) Reglamento: Reglamento para la Gesti\xF3n de la Seguridad\
+        \ de la Informaci\xF3n y la Ciberseguridad.\nq) Reglamento de Gobierno Corporativo\
+        \ y de la Gesti\xF3n Integral de Riesgos: Reglamento de Gobierno Corporativo\
+        \ y de la Gesti\xF3n Integral de Riesgos, aprobado por la Resoluci\xF3n SBS\
+        \ N\xBA 272-2017 y sus normas modificatorias.\nr) Reglamento para la Gesti\xF3\
+        n de Riesgo Operacional: Reglamento para la Gesti\xF3n de Riesgo Operacional,\
+        \ aprobado por la Resoluci\xF3n SBS N\xBA 2116-2009 y sus normas modificatorias.\n\
+        s) Superintendencia: Superintendencia de Banca, Seguros y Administradoras\
+        \ Privadas de Fondos de Pensiones.\nt) Procesamiento de datos: El conjunto\
+        \ de procesos que consiste en la recolecci\xF3n, registro, organizaci\xF3\
+        n, estructuraci\xF3n, almacenamiento, adaptaci\xF3n, recuperaci\xF3n, consulta,\
+        \ uso, transferencia, difusi\xF3n, borrado o destrucci\xF3n de datos.\nu)\
+        \ Usuario: persona natural o jur\xEDdica que utiliza o puede utilizar los\
+        \ productos ofrecidos por las empresas.\nv) Vulnerabilidad: Debilidad que\
+        \ expone a los activos de informaci\xF3n ante amenazas que pueden originar\
+        \ incidentes con afectaci\xF3n a los mismos activos de informaci\xF3n, y a\
+        \ otros de los que forma parte o con los que interact\xFAa. Logotipo de Superintendencia\
+        \ de Banca, Seguros y AFP, con un emblema geom\xE9trico y el texto \u201C\
+        Rep\xFAblica del Per\xFA\u201D.\nw) Autoridad Competente: Consid\xE9rese al\
+        \ Banco Central de Reserva del Per\xFA (BCRP) como la autoridad competente\
+        \ en el marco del Sistema de Pagos Interoperables conforme a la Ley de los\
+        \ Sistemas de Pagos y de Liquidaci\xF3n de Valores, Ley N\xB0 29440."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Article 2: Definitions'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-3
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-3
+      name: "Art\xEDculo 3: Sistema de gesti\xF3n de seguridad de la informaci\xF3\
+        n y ciberseguridad"
+      description: "Art\xEDculo 3. Sistema de gesti\xF3n de seguridad de la informaci\xF3\
+        n y Ciberseguridad (SGSI-C)\n3.1. El sistema de gesti\xF3n de seguridad de\
+        \ la informaci\xF3n y ciberseguridad (SGSI-C) es el conjunto de pol\xEDticas,\
+        \ procesos, procedimientos, roles y responsabilidades, dise\xF1ados para identificar\
+        \ y proteger los activos de informaci\xF3n, detectar eventos de seguridad,\
+        \ as\xED como prever la respuesta y recuperaci\xF3n ante incidentes de ciberseguridad.\n\
+        3.2. El sistema de gesti\xF3n de seguridad de la informaci\xF3n y ciberseguridad\
+        \ (SGSI-C) implica, cuando menos, los siguientes objetivos:\na) Confidencialidad:\
+        \ La informaci\xF3n s\xF3lo es disponible para entidades o procesos autorizados,\
+        \ incluyendo las medidas para proteger la informaci\xF3n personal y la informaci\xF3\
+        n propietaria;\nb) Disponibilidad: Asegurar acceso y uso oportuno a la informaci\xF3\
+        n; e,\nc) Integridad: Asegurar el no repudio de la informaci\xF3n y su autenticidad,\
+        \ y evitar su modificaci\xF3n o destrucci\xF3n indebida."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 3: Information security and cybersecurity management system'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-4
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-4
+      name: "Art\xEDculo 4: Proporcionalidad del SGSI-C"
+      description: "Art\xEDculo 4. Proporcionalidad del sistema de gesti\xF3n de seguridad\
+        \ de la informaci\xF3n y ciberseguridad (SGSI-C)\n4.1. El sistema de gesti\xF3\
+        n de seguridad de la informaci\xF3n y ciberseguridad (SGSI-C) de la empresa\
+        \ debe ser proporcional al tama\xF1o, la naturaleza y la complejidad de sus\
+        \ operaciones.\n4.2. Las disposiciones descritas en el Cap\xEDtulo II, Subcap\xED\
+        tulos I, II, III y IV del presente Reglamento son de aplicaci\xF3n obligatoria\
+        \ a las siguientes empresas (R\xE9gimen General):\na) Empresa Bancaria;\n\
+        b) Empresa Financiera;\nc) Caja Municipal de Ahorro y Cr\xE9dito - CMAC;\n\
+        d) Caja Municipal de Cr\xE9dito Popular - CMCP;\ne) Caja Rural de Ahorro y\
+        \ Cr\xE9dito - CRAC;\nf) Empresa de Seguros y/o Reaseguros, conforme a lo\
+        \ dispuesto en el p\xE1rrafo 4.4;\ng) Empresa de Transporte, Custodia y Administraci\xF3\
+        n de Numerario;\nh) Administradora Privada de Fondos de Pensiones;\ni) Empresa\
+        \ Emisora de Tarjetas de Cr\xE9dito y/o de D\xE9bito;\nj) Empresa Emisora\
+        \ de Dinero Electr\xF3nico; y\nk) El Banco de la Naci\xF3n.\n4.3. Las disposiciones\
+        \ descritas en el Cap\xEDtulo II, Subcap\xEDtulo V del presente Reglamento\
+        \ son de aplicaci\xF3n obligatoria a las siguientes empresas (R\xE9gimen Simplificado):\n\
+        a) Banco de Inversi\xF3n;\nb) Empresa de Seguros y/o Reaseguros, no contempladas\
+        \ en el p\xE1rrafo 4.4;\nc) Entidad de Desarrollo a la Peque\xF1a y Micro\
+        \ Empresa - EDPYME;\nd) Empresa de Transferencia de Fondos;\ne) Derrama y\
+        \ Caja de Beneficios bajo control de la Superintendencia;\nf) La Corporaci\xF3\
+        n Financiera de Desarrollo -COFIDE;\ng) El Fondo MIVIVIENDA S.A.;\nh) Empresas\
+        \ afianzadoras y de garant\xEDas; y\ni) El Banco Agropecuario.\n4.4. Las empresas\
+        \ de Seguros y/o Reaseguros cuyo volumen promedio de activos de los \xFAltimos\
+        \ tres (3) a\xF1os sea mayor o igual a 450 millones de soles est\xE1n comprendidas\
+        \ en el R\xE9gimen General del presente Reglamento.\n4.5. Las empresas se\xF1\
+        aladas en el Art\xEDculo 1, no listadas en los p\xE1rrafos 4.2 o 4.3 anteriores\
+        \ del presente Reglamento, podr\xE1n establecer un sistema de gesti\xF3n de\
+        \ seguridad de la informaci\xF3n y ciberseguridad (SGSI-C) conforme a las\
+        \ disposiciones de este Reglamento.\n4.6. En caso las empresas del Sistema\
+        \ Financiero y las empresas emisoras de dinero electr\xF3nico listadas en\
+        \ el p\xE1rrafo 4.2 encuentren limitaciones materiales para cumplir con el\
+        \ R\xE9gimen General pueden solicitar autorizaci\xF3n para la aplicaci\xF3\
+        n del R\xE9gimen Simplificado del presente Reglamento, para lo cual deben\
+        \ presentar un informe que sustente la razonabilidad de la solicitud, en t\xE9\
+        rminos del tama\xF1o, la naturaleza y la complejidad de sus operaciones, la\
+        \ cual ser\xE1 respondida por la Superintendencia en el plazo de sesenta (60)\
+        \ d\xEDas h\xE1biles.\n4.7. Las disposiciones descritas en el Cap\xEDtulo\
+        \ II, Subcap\xEDtulo VI (R\xE9gimen Reforzado) del presente Reglamento son\
+        \ de aplicaci\xF3n obligatoria a las empresas sujetas a un requerimiento de\
+        \ patrimonio efectivo por riesgo de concentraci\xF3n de mercado, de acuerdo\
+        \ con lo se\xF1alado en el Reglamento para el requerimiento de patrimonio\
+        \ efectivo adicional, aprobado por la Resoluci\xF3n SBS N\xBA 8425-2011 y\
+        \ sus normas modificatorias."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El p\xE1rrafo 4.2\
+        \ lista el r\xE9gimen general y el 4.3 el r\xE9gimen simplificado. El 4.6\
+        \ permite pedir el r\xE9gimen simplificado. El 4.7 remite al r\xE9gimen reforzado."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 4: Proportionality of the SGSI-C'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-5
+      name: "Art\xEDculo 5: Responsabilidades del directorio"
+      description: "Art\xEDculo 5. Responsabilidades del directorio El directorio\
+        \ es responsable de aprobar y facilitar las acciones requeridas para contar\
+        \ con un SGSI-C apropiado a las necesidades de la empresa y su perfil de riesgo,\
+        \ entre ellas:\na) Aprobar pol\xEDticas y lineamientos para la implementaci\xF3\
+        n del SGSI-C y su mejora continua.\nb) Asignar los recursos t\xE9cnicos, de\
+        \ personal, financieros requeridos para su implementaci\xF3n y adecuado funcionamiento.\n\
+        c) Aprobar la organizaci\xF3n, roles y responsabilidades para el SGSI-C, incluyendo\
+        \ los lineamientos de difusi\xF3n y capacitaci\xF3n que contribuyan a un mejor\
+        \ conocimiento de los riesgos involucrados."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 5: Responsibilities of the board of directors'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-6
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-6
+      name: "Art\xEDculo 6: Responsabilidades de la gerencia"
+      description: "Art\xEDculo 6. Responsabilidades de la gerencia\n6.1 La gerencia\
+        \ general es responsable de tomar las medidas necesarias para implementar\
+        \ el SGSI-C de acuerdo a las disposiciones del directorio y lo dispuesto en\
+        \ este Reglamento.\n6.2 Los gerentes de las unidades de negocios y de apoyo\
+        \ son responsables de apoyar el buen funcionamiento del SGSI-C y gestionar\
+        \ los riesgos asociados a la seguridad de la informaci\xF3n y Ciberseguridad\
+        \ en el marco de sus funciones."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 6: Responsibilities of management'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-7
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-7
+      name: "Art\xEDculo 7: Funciones del comit\xE9 de riesgos"
+      description: "Art\xEDculo 7. Funciones del comit\xE9 de riesgos\n7.1 Adicionalmente\
+        \ a las funciones que se han dispuesto que el Comit\xE9 de Riesgos de las\
+        \ empresas asuman por parte de la normativa de la Superintendencia, se encuentran\
+        \ las siguientes vinculadas a la seguridad de la informaci\xF3n y ciberseguridad:\n\
+        a) Aprobar el plan estrat\xE9gico del SGSI-C y recomendar acciones a seguir.\n\
+        b) Aprobar el plan de capacitaci\xF3n a fin de garantizar que el personal,\
+        \ la plana gerencial y el directorio cuenten con competencias necesarias en\
+        \ seguridad de la informaci\xF3n y Ciberseguridad.\nc) Fomentar la cultura\
+        \ de riesgo y conciencia de la necesidad de medidas apropiadas para su prevenci\xF3\
+        n.\n7.2. Para el cumplimiento de las funciones indicadas en el p\xE1rrafo\
+        \ 7.1, la empresa puede constituir un Comit\xE9 Especializado en Seguridad\
+        \ de la Informaci\xF3n y Ciberseguridad (CSIC). Para las empresas comprendidas\
+        \ en el r\xE9gimen simplificado, que no cuenten con un Comit\xE9 de Riesgos\
+        \ o un CSIC, las funciones antes indicadas son asignadas a la Gerencia General."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 7: Functions of the risk committee'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-8
+      name: "Art\xEDculo 8: Funci\xF3n de seguridad de la informaci\xF3n y ciberseguridad"
+      description: "Art\xEDculo 8. Funci\xF3n de Seguridad de Informaci\xF3n y Ciberseguridad\n\
+        8.1. Son responsabilidades de la funci\xF3n de seguridad de la informaci\xF3\
+        n y ciberseguridad:\na) Proponer el Plan estrat\xE9gico del SGSI-C y desarrollar\
+        \ los planes operativos.\nb) Implementar y manejar las operaciones diarias\
+        \ necesarias para el funcionamiento efectivo del SGSI-C.\nc) Implementar procesos\
+        \ de autenticaci\xF3n para controlar el acceso a la informaci\xF3n y sistema\
+        \ que utilice la empresa, y a los servicios que provea.\nd) Informar al Comit\xE9\
+        \ de Riesgos peri\xF3dicamente sobre los riesgos que enfrenta la empresa en\
+        \ materia de seguridad de informaci\xF3n y ciberseguridad.\ne) Informar sobre\
+        \ los incidentes de seguridad de la informaci\xF3n al Comit\xE9 de Riesgos\
+        \ o CSIC, seg\xFAn los lineamientos que este establezca, y a las entidades\
+        \ gubernamentales que lo requieran de acuerdo con la normativa vigente.\n\
+        f) Evaluar las amenazas de seguridad en las estrategias de continuidad del\
+        \ negocio que la empresa defina y proponer medidas de mitigaci\xF3n de riesgos,\
+        \ as\xED como informar al Comit\xE9 de Riesgos o CSIC.\ng) En general realizar\
+        \ lo necesario para dar debido cumplimiento a lo dispuesto en el presente\
+        \ Reglamento.\n8.2. Las empresas deben implementar la funci\xF3n de seguridad\
+        \ de la informaci\xF3n y ciberseguridad. Adem\xE1s deben contar con un equipo\
+        \ de trabajo multidisciplinario de manejo de incidentes de ciberseguridad,\
+        \ el cual debe estar capacitado para implementar el plan y los procedimientos\
+        \ para gestionarlos, conformado por representantes de las \xE1reas que permitan\
+        \ prever en ellos los aspectos legales, t\xE9cnicos y organizacionales, de\
+        \ forma consistente con los requerimientos del programa de ciberseguridad\
+        \ establecidos en este Reglamento.\n8.3. Las empresas comprendidas en el r\xE9\
+        gimen simplificado, deben contar con una funci\xF3n de seguridad de la informaci\xF3\
+        n y ciberseguridad, que cumpla por lo menos con los literales a), e),\nf)\
+        \ y g) del p\xE1rrafo 8.1 del presente art\xEDculo."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El p\xE1rrafo 8.3\
+        \ limita, para el r\xE9gimen simplificado, la funci\xF3n a los literales a),\
+        \ e), f) y g) del p\xE1rrafo 8.1."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 8: Information security and cybersecurity function'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-9
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
+      ref_id: art-9
+      name: "Art\xEDculo 9: Informaci\xF3n a la Superintendencia"
+      description: "Art\xEDculo 9. Informaci\xF3n a la Superintendencia Como parte\
+        \ de los informes peri\xF3dicos sobre gesti\xF3n del riesgo operacional requeridos\
+        \ por el Reglamento para la Gesti\xF3n del Riesgo Operacional, las empresas\
+        \ deben incluir informaci\xF3n sobre la gesti\xF3n de la seguridad de la informaci\xF3\
+        n y ciberseguridad."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 9: Information to the Superintendency'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      assessable: false
+      depth: 1
+      ref_id: cap-ii
+      name: "Cap\xEDtulo II: Sistema de gesti\xF3n de seguridad de la informaci\xF3\
+        n y ciberseguridad"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Chapter II: Information security and cybersecurity management system'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-i
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-i
+      name: "Subcap\xEDtulo I: R\xE9gimen general"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter I: General regime'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-10
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-i
+      ref_id: art-10
+      name: "Art\xEDculo 10: Objetivos y requerimientos del SGSI-C"
+      description: "Art\xEDculo 10. Objetivos y requerimientos del SGSI-C Son objetivos\
+        \ del SGSI-C los siguientes: 1. Identificar los activos de informaci\xF3n,\
+        \ analizar las amenazas y vulnerabilidades asociadas a estos, y formular programas\
+        \ y medidas que busquen reducir la posibilidad de incidentes en los siguientes\
+        \ aspectos:\na) El dise\xF1o e implementaci\xF3n de nuevos productos y procesos,\
+        \ proyectos y cambios operativos.\nb) Las obligaciones de seguridad de la\
+        \ informaci\xF3n que se derivan de disposiciones normativas, normas internas\
+        \ y de acuerdos contractuales.\nc) Las relaciones con terceros, en el sentido\
+        \ m\xE1s amplio, incluyendo proveedores de servicios y empresas con las que\
+        \ se tiene relaciones de subcontrataci\xF3n.\nd) Cualquier otra actividad\
+        \ que, a criterio de la empresa, exponga sus activos de informaci\xF3n por\
+        \ causa interna o externa. 2. Revisar peri\xF3dicamente el alcance y la efectividad\
+        \ de los controles m\xEDnimos indicados en el art\xEDculo 12 de este Reglamento\
+        \ y contar con capacidades de detecci\xF3n, respuesta y recuperaci\xF3n ante\
+        \ incidentes de seguridad de la informaci\xF3n. 3. Establecer la relaci\xF3\
+        n existente con los planes de emergencia, crisis y de continuidad establecidos\
+        \ seg\xFAn lo previsto en la normativa correspondiente."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      translations:
+        en:
+          name: 'Article 10: Objectives and requirements of the SGSI-C'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-11
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-i
+      ref_id: art-11
+      name: "Art\xEDculo 11: Alcance del SGSI-C"
+      description: "Art\xEDculo 11. Alcance del SGSI-C El alcance del SGSI-C debe\
+        \ incluir las funciones y unidades organizacionales, las ubicaciones f\xED\
+        sicas existentes, la infraestructura tecnol\xF3gica y de comunicaciones, as\xED\
+        \ como el per\xEDmetro de control asociado a las relaciones con terceros,\
+        \ que est\xE9n bajo responsabilidad de la empresa, conforme a las disposiciones\
+        \ establecidas sobre subcontrataci\xF3n en el Reglamento de Gobierno Corporativo\
+        \ y Gesti\xF3n Integral de Riesgos."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      translations:
+        en:
+          name: 'Article 11: Scope of the SGSI-C'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-i
+      ref_id: art-12
+      name: "Art\xEDculo 12: Medidas m\xEDnimas de seguridad de la informaci\xF3n"
+      description: "Art\xEDculo 12. Medidas m\xEDnimas de seguridad de la informaci\xF3\
+        n a adoptar por las empresas Las empresas deben adoptar las siguientes medidas\
+        \ m\xEDnimas de seguridad de informaci\xF3n: 1. Seguridad de los recursos\
+        \ humanos:\na) Implementar protocolos de seguridad de la informaci\xF3n aplicables\
+        \ en el reclutamiento e incorporaci\xF3n del personal, ante cambio de puesto\
+        \ y terminaci\xF3n del v\xEDnculo laboral.\nb) Procesos disciplinarios en\
+        \ caso de incumplimiento de las pol\xEDticas de seguridad de la informaci\xF3\
+        n. 2. Controles de acceso f\xEDsico y l\xF3gico:\na) Prevenir el acceso no\
+        \ autorizado a la informaci\xF3n, as\xED como a los sistemas, equipos e instalaciones\
+        \ mediante los cuales es procesada, transmitida o almacenada, sea de manera\
+        \ presencial o remota.\nb) Implementar procedimientos de administraci\xF3\
+        n de accesos, lo que debe incluir a las cuentas de accesos con privilegios\
+        \ administrativos; asegurando una segregaci\xF3n de funciones para reducir\
+        \ el riesgo de error o fraude, siguiendo los principios de m\xEDnimo privilegio\
+        \ y necesidad de conocer.\nc) Implementar procesos de autenticaci\xF3n para\
+        \ controlar el acceso a los activos de informaci\xF3n; en particular, para\
+        \ el acceso a los servicios provistos a usuarios por canales digitales, los\
+        \ procesos de autenticaci\xF3n deben cumplir los requisitos establecidos en\
+        \ el Subcap\xEDtulo III del Cap\xEDtulo II del presente Reglamento. 3. Seguridad\
+        \ en las operaciones:\na) Asegurar y prever el funcionamiento continuo de\
+        \ las instalaciones de procesamiento, almacenamiento y transmisi\xF3n de informaci\xF3\
+        n.\nb) Mantener la operaci\xF3n de los sistemas inform\xE1ticos acorde a procedimientos\
+        \ previamente establecidos.\nc) Controlar los cambios en el ambiente operativo\
+        \ de sistemas, y mantener segregados los ambientes de desarrollo, pruebas\
+        \ y producci\xF3n.\nd) Implementar controles que aseguren la integridad de\
+        \ las transacciones que son ejecutadas en los servicios y sistemas inform\xE1\
+        ticos.\ne) Restringir la instalaci\xF3n de software en los sistemas operativos\
+        \ y prevenir la explotaci\xF3n de las vulnerabilidades de seguridad de la\
+        \ informaci\xF3n.\nf) Contar con protocolos de respuesta y recuperaci\xF3\
+        n ante incidentes de malware; generar y probar copias de respaldo de informaci\xF3\
+        n, software y elementos que faciliten su restablecimiento.\ng) Definir, implementar\
+        \ y mantener l\xEDneas base de configuraci\xF3n segura para el uso de dispositivos\
+        \ e implementaci\xF3n de sistemas inform\xE1ticos.\nh) Contar con una estrategia\
+        \ de copias de respaldo y procedimientos de restauraci\xF3n de informaci\xF3\
+        n ante posibles incidentes, de origen interno o externo, que comprometa la\
+        \ disponibilidad de la informaci\xF3n para las operaciones y del ambiente\
+        \ productivo del centro de procesamiento de datos. 4. Seguridad en las comunicaciones:\n\
+        a) Implementar y mantener la seguridad de redes de comunicaciones acorde a\
+        \ la informaci\xF3n que por ella se trasmite y las amenazas a las que se encuentra\
+        \ expuesta.\nb) Asegurar que las redes de comunicaciones y servicios de red\
+        \ son gestionados y controlados para proteger la informaci\xF3n.\nc) Segregar\
+        \ los servicios de informaci\xF3n disponibles, usuarios y sistemas en las\
+        \ redes de la empresa.\nd) Implementar protocolos seguros y controles de seguridad\
+        \ para la transferencia de informaci\xF3n, dentro de la organizaci\xF3n y\
+        \ con partes externas.\ne) Asegurar que el acceso remoto, el uso de equipos\
+        \ personales en la red de la empresa, dispositivos m\xF3viles y la interconexi\xF3\
+        n entre redes propias y de terceros cuente con controles acorde a las amenazas\
+        \ de seguridad existentes. 5. Adquisici\xF3n, desarrollo y mantenimiento de\
+        \ sistemas:\na) Implementar y mantener la seguridad en los servicios y sistemas\
+        \ inform\xE1ticos acorde a la informaci\xF3n que se procese y amenazas a las\
+        \ que se encuentren expuestos.\nb) Asegurar que se incluyan pr\xE1cticas de\
+        \ seguridad de la informaci\xF3n en la planificaci\xF3n, desarrollo, implementaci\xF3\
+        n, operaci\xF3n, soporte y desactivaci\xF3n en las aplicaciones y sistemas\
+        \ inform\xE1ticos.\nc) Limitar el acceso a la modificaci\xF3n de librer\xED\
+        as de programas fuente y mantener un estricto control de cambios.\nd) Cuando\
+        \ la plataforma operativa sea cambiada, las aplicaciones cr\xEDticas deben\
+        \ ser revisadas y probadas para evitar efectos adversos en la seguridad de\
+        \ estas.\ne) Asegurar que se efect\xFAen pruebas t\xE9cnicas, funcionales\
+        \ y de seguridad de la informaci\xF3n en los sistemas inform\xE1ticos antes\
+        \ del pase a producci\xF3n.\nf) Implementar y verificar el cumplimiento de\
+        \ procedimientos que incluyan pr\xE1cticas de desarrollo seguro de servicios\
+        \ y sistemas inform\xE1ticos. 6. Gesti\xF3n de incidentes de ciberseguridad:\n\
+        a) Implementar procedimientos para la gesti\xF3n de incidentes de ciberseguridad,\
+        \ de acuerdo a lo se\xF1alado en el p\xE1rrafo 8.2 del art\xEDculo 8 del presente\
+        \ Reglamento; as\xED tambi\xE9n, intercambiar informaci\xF3n cuando corresponda,\
+        \ conforme al art\xEDculo 16 del presente Reglamento.\nb) Implementar una\
+        \ metodolog\xEDa para clasificar los incidentes de ciberseguridad y prever\
+        \ protocolos de respuesta y recuperaci\xF3n.\nc) Contar con un servicio de\
+        \ operaciones de seguridad de la informaci\xF3n, que incluya capacidades para\
+        \ la detecci\xF3n y respuesta, el monitoreo de comunicaciones en la red interna\
+        \ y el grado de funcionamiento de la infraestructura tecnol\xF3gica.\nd) Contar\
+        \ con acceso a la informaci\xF3n de inteligencia de amenazas, vulnerabilidades\
+        \ e incidentes, as\xED como tambi\xE9n a bases de conocimiento de t\xE9cnicas\
+        \ y t\xE1cticas utilizadas por los agentes de amenazas.\ne) Implementar mecanismos\
+        \ de reporte interno de incidentes de ciberseguridad, de acuerdo con lo se\xF1\
+        alado en el art\xEDculo 8 del presente Reglamento, y a la Superintendencia\
+        \ conforme al art\xEDculo 15 del presente Reglamento.\nf) Identificar las\
+        \ posibles mejoras para su incorporaci\xF3n a la gesti\xF3n de incidentes\
+        \ de ciberseguridad, luego de la ocurrencia de estos.\ng) Preservar las evidencias\
+        \ que faciliten las investigaciones forenses luego de la ocurrencia de incidentes\
+        \ de seguridad de la informaci\xF3n. 7. Seguridad f\xEDsica y ambiental a)\
+        \ Implementar controles para evitar el acceso f\xEDsico no autorizado, da\xF1\
+        os o interferencias a la informaci\xF3n o instalaciones de procesamiento de\
+        \ la empresa.\nb) Adoptar medidas para evitar p\xE9rdida, da\xF1o, robo o\
+        \ compromiso de los activos de informaci\xF3n y la interrupci\xF3n de las\
+        \ operaciones, mediante la protecci\xF3n del equipamiento y dispositivos tomando\
+        \ en cuenta el entorno donde son utilizados. 8. Criptograf\xEDa a) Utilizar\
+        \ criptograf\xEDa para asegurar la confidencialidad, autenticidad e integridad\
+        \ de la informaci\xF3n, tanto cuando los datos asociados est\xE1n en almacenamiento\
+        \ y en transmisi\xF3n.\nb) Implementar los procedimientos necesarios para\
+        \ administrar el ciclo de vida de las llaves criptogr\xE1ficas a utilizar.\
+        \ 9. Gesti\xF3n de activos de informaci\xF3n a) Identificar los activos de\
+        \ informaci\xF3n mediante un inventario, asignar su custodia, establecer lineamientos\
+        \ de uso aceptable de ellos y la devoluci\xF3n al t\xE9rmino del acuerdo por\
+        \ el que se proporcion\xF3.\nb) Asegurar que el nivel de protecci\xF3n y tratamiento\
+        \ de la informaci\xF3n se realice acorde a su clasificaci\xF3n en t\xE9rminos\
+        \ de los requisitos legales, valor, criticidad y sensibilidad a la divulgaci\xF3\
+        n o modificaci\xF3n no autorizada.\nc) Establecer medidas para evitar la divulgaci\xF3\
+        n, modificaci\xF3n, eliminaci\xF3n o destrucci\xF3n no autorizadas de informaci\xF3\
+        n, en el uso de dispositivos removibles. 10.Monitoreo de transacciones y notificaci\xF3\
+        n de operaciones:4 a) La empresa debe contar con herramientas y procedimientos\
+        \ para implementar el monitoreo de transacciones que permita tomar medidas\
+        \ de reducci\xF3n de la posibilidad de operaciones fraudulentas, que incorpore\
+        \ los escenarios de fraude ya conocidos, y el robo o compromiso de los elementos\
+        \ utilizados para la autenticaci\xF3n.\nb) Al registrarse de forma exitosa\
+        \ una operaci\xF3n, la empresa notificar\xE1 de inmediato los datos de la\
+        \ transacci\xF3n al usuario."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El punto 10 fue\
+        \ incorporado por la Resoluci\xF3n SBS N.\xB0 2840-2026, vigente desde el\
+        \ 01-12-2026 seg\xFAn la nota del texto SBS. El Peruano publica esa resoluci\xF3\
+        n como SBS N.\xB0 02840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      translations:
+        en:
+          name: 'Article 12: Minimum information security measures'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-13
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-i
+      ref_id: art-13
+      name: "Art\xEDculo 13: Actividades planificadas"
+      description: "Art\xEDculo 13. Actividades planificadas En el marco del Plan\
+        \ estrat\xE9gico del SGSI-C, la empresa debe mantener planes operativos, por\
+        \ lo menos para los siguientes fines:\na) Identificar los activos de informaci\xF3\
+        n, clasificarlos, analizar las amenazas y vulnerabilidades asociadas a estos,\
+        \ y tomar medidas de tratamiento correspondientes.\nb) Someter el SGSI-C a\
+        \ evaluaciones, revisiones y pruebas peri\xF3dicas para determinar su efectividad,\
+        \ mediante servicios internos y externos, y en funci\xF3n al nivel de complejidad\
+        \ y amenazas sobre los activos de informaci\xF3n asociados. En funci\xF3n\
+        \ a los resultados que obtenga, debe incorporar las mejoras o adoptar los\
+        \ correctivos.\nc) Atender las necesidades de capacitaci\xF3n y difusi\xF3\
+        n, seg\xFAn corresponda a los roles y funciones en la organizaci\xF3n, en\
+        \ materia de seguridad de la informaci\xF3n y ciberseguridad para asegurar\
+        \ la efectividad del SGSI-C.\nd) Desarrollar el programa de ciberseguridad,\
+        \ conforme al Subcap\xEDtulo II del Cap\xEDtulo II del presente Reglamento.\n\
+        e) Revisar peri\xF3dicamente, y actualizar cuando corresponda, las pol\xED\
+        ticas de seguridad de la informaci\xF3n que se establezcan para implementar\
+        \ los requerimientos establecidos en el art\xEDculo 12 del presente Reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      translations:
+        en:
+          name: 'Article 13: Planned activities'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-ii
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-ii
+      name: "Subcap\xEDtulo II: Ciberseguridad"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter II: Cybersecurity'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-14
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-ii
+      ref_id: art-14
+      name: "Art\xEDculo 14: Programa de ciberseguridad"
+      description: "Art\xEDculo 14. Programa de ciberseguridad\n14.1 Toda empresa\
+        \ que cuente con presencia en el ciberespacio debe mantener, con car\xE1cter\
+        \ permanente, un programa de ciberseguridad (PG-C) aplicable a las operaciones,\
+        \ procesos y otros activos de informaci\xF3n asociados.\n14.2 El PG-C debe\
+        \ prever un diagn\xF3stico y un plan de mejora sobre sus capacidades de ciberseguridad,\
+        \ para lo cual debe seleccionar un marco de referencia internacional sobre\
+        \ la materia, que le permita cuando menos lo siguiente:\na) Identificaci\xF3\
+        n de los activos de informaci\xF3n.\nb) Protecci\xF3n frente a las amenazas\
+        \ a los activos de informaci\xF3n.\nc) Detecci\xF3n de incidentes de ciberseguridad.\n\
+        d) Respuesta con medidas que reduzcan el impacto de los incidentes.\ne) Recuperaci\xF3\
+        n de las capacidades o servicios tecnol\xF3gicos que pudieran ser afectados."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 14: Cybersecurity programme'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-ii
+      ref_id: art-15
+      name: "Art\xEDculo 15: Reporte de incidentes de ciberseguridad significativos"
+      description: "Art\xEDculo 15. Reporte de incidentes de ciberseguridad significativos\n\
+        15.1 La empresa debe reportar a la Superintendencia, en cuanto advierta la\
+        \ ocurrencia de un incidente de ciberseguridad que presente un impacto adverso\
+        \ significativo verificado o presumible de:\na) P\xE9rdida o hurto de informaci\xF3\
+        n de la empresa o de clientes.\nb) Fraude interno o externo.\nc) Impacto negativo\
+        \ en la imagen y reputaci\xF3n de la empresa.\nd) Interrupci\xF3n de operaciones.\n\
+        15.2 La empresa debe efectuar un an\xE1lisis forense para determinar las causas\
+        \ del incidente y tomar las medidas para su gesti\xF3n. El informe resultante\
+        \ de dicho an\xE1lisis debe estar a disposici\xF3n de la Superintendencia,\
+        \ el que debe tener un contenido ejecutivo y tambi\xE9n con el detalle t\xE9\
+        cnico correspondiente.\n15.3 La Superintendencia, mediante norma de car\xE1\
+        cter general, establece el contenido m\xEDnimo, formato y protocolos adicionales\
+        \ a utilizar en dicho reporte."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El art\xEDculo 15.1\
+        \ ordena reportar en cuanto se advierta el incidente. No fija un plazo en\
+        \ horas. El art\xEDculo 15.3 remite a una norma de car\xE1cter general sobre\
+        \ contenido, formato y protocolos. Al 30-12-2026 no se encontr\xF3 publicada."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 15: Reporting of significant cybersecurity incidents'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-16
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-ii
+      ref_id: art-16
+      name: "Art\xEDculo 16: Intercambio de informaci\xF3n de ciberseguridad"
+      description: "Art\xEDculo 16. Intercambio de informaci\xF3n de ciberseguridad\n\
+        16.1 La empresa debe hacer los arreglos necesarios para contar con informaci\xF3\
+        n que le permita tomar acci\xF3n oportuna frente a las amenazas de ciberseguridad\
+        \ y para el tratamiento de las vulnerabilidades.\n16.2 Al intercambiar informaci\xF3\
+        n relativa a ciberseguridad, la empresa puede suscribir acuerdos con otras\
+        \ empresas del sector o con terceros que resulten relevantes, de forma bipartita,\
+        \ colectiva o gremial, para lo cual definir\xE1n los criterios pertinentes.\n\
+        16.3 Mediante norma de car\xE1cter general, la Superintendencia puede establecer\
+        \ requerimientos espec\xEDficos para que se incorporen en el intercambio de\
+        \ informaci\xF3n de ciberseguridad."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 16: Exchange of cybersecurity information'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-iii
+      name: "Subcap\xEDtulo III: Autenticaci\xF3n"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter III: Authentication'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-17
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      ref_id: art-17
+      name: "Art\xEDculo 17: Implementaci\xF3n de los procesos de autenticaci\xF3n"
+      description: "Art\xEDculo 17. Implementaci\xF3n de los procesos autenticaci\xF3\
+        n\n17.1 La empresa debe implementar procesos de autenticaci\xF3n, conforme\
+        \ a la definici\xF3n establecida en este Reglamento, para controlar el acceso\
+        \ a los servicios que provea a sus usuarios por canales digitales, previo\
+        \ a lo cual debe evaluar formalmente y tomar medidas sobre:\na) El o los factores\
+        \ de autenticaci\xF3n que ser\xE1n requeridos.\nb) Est\xE1ndares criptogr\xE1\
+        ficos vigentes, basados en software o en hardware, y sus prestaciones de confidencialidad\
+        \ o integridad esperadas.\nc) Plazos y condiciones en las que ser\xE1 obligatorio\
+        \ requerir al usuario volver a autenticarse, lo que incluye y no se limita\
+        \ a casos por periodo de inactividad o sesiones de uso prolongado de sistemas.\n\
+        d) L\xEDnea base de controles de seguridad de la informaci\xF3n requerida\
+        \ para prevenir las amenazas a que est\xE9 expuesto el proceso de autenticaci\xF3\
+        n, lo que incluye, y no se restringe, al n\xFAmero l\xEDmite de intentos fallidos\
+        \ de autenticaci\xF3n, la prevenci\xF3n de ataques de interceptaci\xF3n y\
+        \ manipulaci\xF3n de mensajes.\ne) Lineamientos para la retenci\xF3n de registros\
+        \ de auditor\xEDa para la detecci\xF3n de amenazas conocidas y eventos de\
+        \ seguridad de la informaci\xF3n.\n17.2 Los procesos de autenticaci\xF3n deben\
+        \ ser reevaluados siempre que la tecnolog\xEDa utilizada para su implementaci\xF3\
+        n deje de contar con el soporte del fabricante, o tras el descubrimiento de\
+        \ nuevas vulnerabilidades que pueden exponerlos.\n17.3 La empresa debe mantener\
+        \ y proteger los registros detallados de lo actuado en cada enrolamiento de\
+        \ usuario, intento de autenticaci\xF3n y cada operaci\xF3n que requiera de\
+        \ autenticaci\xF3n previa.\n17.4 [P\xE1rrafo eliminado.]"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El p\xE1rrafo 17.4\
+        \ fue eliminado por la Resoluci\xF3n SBS N.\xB0 2840-2026. El texto actualizado\
+        \ de la SBS deja el encabezado 17.4 sin contenido."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 17: Implementation of authentication processes'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-18
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      ref_id: art-18
+      name: "Art\xEDculo 18: Enrolamiento del usuario en servicios por canal digital"
+      description: "Art\xEDculo 18. Enrolamiento del usuario en servicios provistos\
+        \ por canal digital\n18.1 El enrolamiento de un usuario en un canal digital\
+        \ requiere por lo menos:\na) Verificar la identidad del usuario y tomar las\
+        \ medidas necesarias para reducir la posibilidad de suplantaci\xF3n de identidad,\
+        \ lo que incluye el uso de dos factores biom\xE9tricos o el uso de dos factores\
+        \ de categor\xEDas diferentes e independientes, seg\xFAn el literal j) del\
+        \ art\xEDculo 2 de este Reglamento, salvo se traten de productos de seguros\
+        \ incluidos en el r\xE9gimen simplificado de debida diligencia de conocimiento\
+        \ del cliente, conforme a lo establecido en el art\xEDculo 31 del Reglamento\
+        \ de Gesti\xF3n de Riesgos de Lavado de Activos y del Financiamiento del Terrorismo,\
+        \ aprobado por Resoluci\xF3n SBS N\xB0 2660-2015 y sus normas modificatorias,\
+        \ en cuyo caso se puede hacer uso de un \xFAnico factor biom\xE9trico.\nb)\
+        \ Generar las credenciales y asignarlas al usuario.\n18.2 La empresa debe\
+        \ gestionar el ciclo de vida de las credenciales que genere y asigne a sus\
+        \ usuarios, para lo cual debe prever los procedimientos para su activaci\xF3\
+        n, suspensi\xF3n, reemplazo, renovaci\xF3n y revocaci\xF3n; as\xED tambi\xE9\
+        n, cuando corresponda, asegurar su confidencialidad e integridad."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 18: Enrolment of users in digital channel services'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-19
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      ref_id: art-19
+      name: "Art\xEDculo 19: Autenticaci\xF3n reforzada para operaciones por canal\
+        \ digital"
+      description: "Art\xEDculo 19. Autenticaci\xF3n reforzada para operaciones por\
+        \ canal digital Se requiere de autenticaci\xF3n reforzada para aquellas acciones\
+        \ que puedan originar operaciones fraudulentas u otro abuso del servicio en\
+        \ perjuicio del cliente, como las operaciones a trav\xE9s de un canal digital\
+        \ que impliquen pagos o transferencia de fondos a terceros, registro de un\
+        \ beneficiario de confianza, modificaci\xF3n en los productos de seguro ahorro/inversi\xF3\
+        n contratados, la contrataci\xF3n de un producto o servicio, modificaci\xF3\
+        n de l\xEDmites y condiciones, para lo cual se requiere:\na) Utilizar una\
+        \ combinaci\xF3n de factores de autenticaci\xF3n, seg\xFAn el literal j) del\
+        \ art\xEDculo 2 del presente Reglamento que, por lo menos, correspondan a\
+        \ dos categor\xEDas distintas y que sean independientes uno del otro.\nb)\
+        \ Contar con un control ante ataques de hombre en el medio, que puede incluir\
+        \ un c\xF3digo \xFAnico generado mediante m\xE9todos criptogr\xE1ficos, a\
+        \ partir de los datos espec\xEDficos de cada operaci\xF3n, el cual debe utilizarse\
+        \ por \xFAnica vez.\nc) [Literal eliminado.]\nEn las operaciones de pago o\
+        \ transferencia de fondos a terceros realizadas mediante esquemas, infraestructuras\
+        \ o plataformas interoperables desplegados por la Autoridad Competente y sujetas\
+        \ a sus reglas, la combinaci\xF3n de los factores de autenticaci\xF3n a que\
+        \ se refiere el presente art\xEDculo podr\xE1 verificarse de manera distribuida\
+        \ entre los participantes del esquema. Lo dispuesto en el p\xE1rrafo precedente\
+        \ no afecta la exigencia de conservaci\xF3n de registros prevista en el p\xE1\
+        rrafo 17.3 del presente reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El literal c) fue\
+        \ eliminado por la Resoluci\xF3n SBS N.\xB0 2840-2026. El texto actualizado\
+        \ conserva la marca c) vac\xEDa y agrega el p\xE1rrafo de autenticaci\xF3\
+        n distribuida en pagos interoperables."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 19: Strong authentication for digital channel operations'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-20
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      ref_id: art-20
+      name: "Art\xEDculo 20: Exenciones de autenticaci\xF3n reforzada"
+      description: "Art\xEDculo 20. Exenciones de autenticaci\xF3n reforzada para\
+        \ operaciones por canal digital\n20.1 Est\xE1n exentas del requisito de autenticaci\xF3\
+        n reforzada indicado en el art\xEDculo 19 del presente Reglamento, a excepci\xF3\
+        n del indicado en el literal c), las siguientes operaciones realizadas por\
+        \ canal digital:\na) Las operaciones de pago, pagos peri\xF3dicos o transferencia\
+        \ hacia un beneficiario registrado previamente por el usuario como beneficiario\
+        \ de confianza, como destinatario usual de dichas operaciones.\nb) Las operaciones\
+        \ de pago, pagos peri\xF3dicos o transferencias a cuentas en las que el cliente\
+        \ y el beneficiario sean la misma persona, sea natural o jur\xEDdica, y siempre\
+        \ que dichas cuentas se mantengan en la misma empresa.\n20.2 Las operaciones\
+        \ de pago y transferencia que presenten un nivel de riesgo de fraude bajo,\
+        \ como resultado de un an\xE1lisis del riesgo en l\xEDnea por operaci\xF3\
+        n, est\xE1n exentas de la autenticaci\xF3n reforzada, siempre que la empresa\
+        \ cumpla con: i. Implementar alguno de los est\xE1ndares de la industria de\
+        \ pagos, EMV 3DS y tokenizaci\xF3n de pagos EMV, en sus versiones m\xE1s recientes.\
+        \ ii. Definir el monto de umbral por operaci\xF3n por debajo del cual aplicar\xE1\
+        \ la exenci\xF3n por el citado an\xE1lisis de riesgos. iii. Medir peri\xF3\
+        dicamente el ratio de fraude de las operaciones de pago por canal y tipo de\
+        \ operaci\xF3n. iv. Actualizar peri\xF3dicamente las reglas aplicables en\
+        \ el an\xE1lisis de riesgo en funci\xF3n al indicador de riesgo de fraude.\
+        \ v. Utilizar los datos que est\xE9n disponibles por cada tipo de operaci\xF3\
+        n, que incluye, pero no se limita a, los asociados al comportamiento del usuario,\
+        \ al medio utilizado y los que de este se pueda obtener para fines del an\xE1\
+        lisis de riesgo.\n20.3 La empresa es responsable de las p\xE9rdidas, salvo\
+        \ que acredite la responsabilidad del usuario, por las operaciones no reconocidas\
+        \ por los clientes que hayan sido efectuadas por canal digital sin cumplir\
+        \ con el requisito de autenticaci\xF3n reforzada, o en aplicaci\xF3n de la\
+        \ exenci\xF3n se\xF1alada en el p\xE1rrafo 20.2 del presente art\xEDculo,\
+        \ o que fueron realizadas luego de que el usuario reportara el robo o p\xE9\
+        rdida de sus credenciales."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El p\xE1rrafo 20.1\
+        \ del texto actualizado todav\xEDa dice \xABa excepci\xF3n del indicado en\
+        \ el literal c)\xBB, aunque el literal c) del art\xEDculo 19 fue eliminado.\
+        \ No se reescribe. Nota de verificaci\xF3n."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 20: Exemptions from strong authentication'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-21
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iii
+      ref_id: art-21
+      name: "Art\xEDculo 21: Uso de API para la provisi\xF3n de servicios en l\xED\
+        nea"
+      description: "Art\xEDculo 21. Uso de API para la provisi\xF3n de servicios en\
+        \ l\xEDnea\n21.1 El uso de interfaces de programaci\xF3n de aplicaciones,\
+        \ para proveer servicios para realizar operaciones, a trav\xE9s de servicios\
+        \ de terceros, requiere que se implementen las siguientes medidas:\na) An\xE1\
+        lisis de riesgos asociados e implementar las medidas de mitigaci\xF3n.\nb)\
+        \ La autenticaci\xF3n mutua de los sistemas y la de los usuarios.\nc) La autorizaci\xF3\
+        n de las operaciones por parte de los usuarios.\nd) El cifrado de datos en\
+        \ almacenamiento o transmisi\xF3n.\ne) Pr\xE1cticas de desarrollo seguro de\
+        \ API y revisi\xF3n de pr\xE1cticas de codificaci\xF3n segura.\nf) An\xE1\
+        lisis de vulnerabilidades y pruebas de penetraci\xF3n.\ng) La seguridad de\
+        \ la infraestructura tecnol\xF3gica que lo soporta.\nh) Los mecanismos de\
+        \ tolerancia ante fallos y de contingencia.\ni) Control de accesos en el entorno\
+        \ de datos, sistemas e infraestructura.\nj) Monitoreo de eventos de seguridad\
+        \ de la informaci\xF3n y gesti\xF3n de estos cuando se constituyan en incidentes.\n\
+        21.2 La empresa debe tomar como referencia est\xE1ndares y marcos de referencia\
+        \ internacionales, y cuando sea factible adoptarlos en el marco de acuerdos\
+        \ gremiales o sectoriales, para la implementaci\xF3n del intercambio y encriptaci\xF3\
+        n de datos, as\xED como la autenticaci\xF3n y la autorizaci\xF3n de operaciones,\
+        \ sin que ello sea una lista restrictiva.\n21.3 Las especificaciones t\xE9\
+        cnicas de las API utilizadas deben encontrarse documentadas de forma que facilite\
+        \ su auditor\xEDa y la implementaci\xF3n necesaria para su uso.\n21.4 Las\
+        \ empresas deben implementar las medidas necesarias para garantizar que el\
+        \ tercero autorizado por el usuario, acceda \xFAnicamente a la informaci\xF3\
+        n indicada por este \xFAltimo."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 21: Use of APIs for the provision of online services'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iv
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-iv
+      name: "Subcap\xEDtulo IV: Provisi\xF3n de servicios por terceros"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter IV: Services provided by third parties'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iv
+      ref_id: art-22
+      name: "Art\xEDculo 22: Servicios provistos por terceros"
+      description: "Art\xEDculo 22. Servicios provistos por terceros En el caso de\
+        \ servicios provistos por terceros en aspectos referidos a gesti\xF3n de tecnolog\xED\
+        a de la informaci\xF3n, a gesti\xF3n de seguridad de la informaci\xF3n o a\
+        \ procesamiento de datos, la empresa, adem\xE1s de cumplir con los requerimientos\
+        \ establecidos en el Reglamento de Gobierno Corporativo y Gesti\xF3n Integral\
+        \ de Riesgos y el Reglamento para la Gesti\xF3n de Riesgo Operacional debe:\n\
+        a) Evaluar las amenazas y vulnerabilidades de seguridad de la informaci\xF3\
+        n en la provisi\xF3n de bienes y servicios e implementar medidas de tratamiento.\n\
+        b) Asegurar que el arreglo contractual con el proveedor y su implementaci\xF3\
+        n le permiten cumplir con las obligaciones establecidas en el presente Reglamento.\n\
+        c) Establecer los roles y responsabilidades que el proveedor asume contractualmente\
+        \ sobre la seguridad de la informaci\xF3n y asegurar que la empresa efect\xFA\
+        e las implementaciones complementarias correspondientes para la atenci\xF3\
+        n de los requerimientos del presente Reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 22: Services provided by third parties'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-23
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iv
+      ref_id: art-23
+      name: "Art\xEDculo 23: Uso de servicios en nube"
+      description: "Art\xEDculo 23. Uso de servicios en nube Para hacer uso de los\
+        \ servicios en nube, la empresa debe implementar pol\xEDticas y procedimientos\
+        \ de seguridad de la informaci\xF3n que sean de aplicaci\xF3n espec\xEDfica,\
+        \ que tome en cuenta un marco de buenas pr\xE1cticas internacionales para\
+        \ el uso de estos servicios, y que adem\xE1s de los requerimientos del art\xED\
+        culo 22 del Reglamento, incluya los siguientes aspectos:\na) Requerimientos\
+        \ de seguridad de la informaci\xF3n que los servicios de nube deben cumplir\
+        \ y procedimientos para asegurar la implementaci\xF3n antes de su uso.\nb)\
+        \ Lineamientos para segregaci\xF3n de redes que permita el aislamiento de\
+        \ la informaci\xF3n de la empresa respecto a la de terceros en el entorno\
+        \ compartido del servicio en nube.\nc) Evaluaci\xF3n de la disponibilidad\
+        \ de registro de eventos (log) que el proveedor de servicio en nube ofrece\
+        \ y atenci\xF3n de la necesidad de registros adicionales para el monitoreo\
+        \ de seguridad de la informaci\xF3n.\nd) Previsi\xF3n de plan de capacitaci\xF3\
+        n para los niveles gerenciales, administradores de estos servicios, personal\
+        \ a cargo de su implementaci\xF3n y quienes hacen uso de ellos, sobre aquello\
+        \ necesario para el manejo de la seguridad de la informaci\xF3n en estos."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 23: Use of cloud services'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-24
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iv
+      ref_id: art-24
+      name: "Art\xEDculo 24: Servicios significativos de procesamiento de datos"
+      description: "Art\xEDculo 24. Servicios significativos de procesamiento de datos\n\
+        24.1 La contrataci\xF3n de un servicio significativo provisto por terceros\
+        \ para el procesamiento de datos, incluido los servicios en nube, debe ser\
+        \ considerado como un cambio importante en el ambiente inform\xE1tico, siendo\
+        \ aplicable la definici\xF3n de servicio significativo establecida en el Reglamento\
+        \ de Gobierno Corporativo y Gesti\xF3n Integral de Riesgos y la normativa\
+        \ vigente asociada a nuevos productos y cambios importantes.\n24.2 La empresa\
+        \ debe cumplir los siguientes aspectos referidos a la contrataci\xF3n de un\
+        \ servicio significativo provisto por terceros para el procesamiento de datos,\
+        \ que incluye servicios en nube, de manera complementaria a lo establecido\
+        \ en los art\xEDculos 22 y 23 del presente Reglamento, seg\xFAn corresponda:\n\
+        a) Asegurar el acceso adecuado a la informaci\xF3n, en tiempos razonables\
+        \ y a solo requerimiento, por parte de la Superintendencia, Auditor\xEDa Interna\
+        \ y la Sociedad de Auditor\xEDa Externa, en condiciones normales de operaci\xF3\
+        n y en reg\xEDmenes especiales.\nb) Gestionar los incidentes de seguridad\
+        \ de la informaci\xF3n, conforme al numeral 6 del art\xEDculo 12 y de desarrollar\
+        \ las actividades planificadas previstas en el art\xEDculo 13 del presente\
+        \ Reglamento, en lo aplicable al servicio significativo de procesamiento de\
+        \ datos del que se trate.\nc) Contar con una estrategia de salida de los servicios\
+        \ a cargo del proveedor que permita retomar operaciones por cuenta propia\
+        \ o mediante otro proveedor. Dicha estrategia debe prever, entre otros aspectos,\
+        \ las acciones necesarias para la migraci\xF3n de la informaci\xF3n a los\
+        \ recursos de la empresa o de otro proveedor.\nd) Mantener un inventario de\
+        \ los servicios que el proveedor, a su vez, contrata con terceros (contrataci\xF3\
+        n en cadena) y que se encuentren relacionados a los servicios contratados\
+        \ por la empresa.\ne) Asegurar que la informaci\xF3n de car\xE1cter confidencial\
+        \ en custodia del proveedor sea eliminada definitivamente ante la resoluci\xF3\
+        n del acuerdo contractual.\nf) Verificar anualmente que el proveedor de servicios\
+        \ de procesamiento de datos cuenta con controles de seguridad de la informaci\xF3\
+        n, conforme a la normativa vigente sobre seguridad de la informaci\xF3n, en\
+        \ lo aplicable al servicio provisto. Ello puede ser sustentado mediante informes\
+        \ independientes y reportes de auditor\xEDa que incluyen en su alcance la\
+        \ verificaci\xF3n de dichos controles.\ng) Cuando se trate de servicios en\
+        \ nube, para cumplir con lo requerido en el literal previo, la empresa debe\
+        \ evidenciar anualmente que el proveedor mantiene vigente las certificaciones\
+        \ ISO/IEC 27001, ISO/IEC 27017 e ISO/IEC 27018, y que cuenta con un reporte\
+        \ SOC 2 tipo 2 u otros equivalentes, relevantes al servicio provisto y a la\
+        \ zona o regi\xF3n desde donde se provee el servicio.\n24.3 La empresa debe\
+        \ informar a esta Superintendencia sobre el servicio contratado, el proveedor\
+        \ involucrado, los niveles de servicio acordados, infraestructura tecnol\xF3\
+        gica utilizada, as\xED como los procedimientos y responsables para dar cumplimiento\
+        \ a los literales del a) al f), y seg\xFAn corresponda g) del p\xE1rrafo anterior;\
+        \ como m\xE1ximo treinta (30) d\xEDas calendario despu\xE9s de iniciar la\
+        \ provisi\xF3n del procesamiento de datos."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El p\xE1rrafo 24.3\
+        \ fija 30 d\xEDas calendario despu\xE9s de iniciar la provisi\xF3n para informar\
+        \ a la SBS."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 24: Significant data processing services'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-25
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-iv
+      ref_id: art-25
+      name: "Art\xEDculo 25: Autorizaci\xF3n para servicio significativo desde el\
+        \ exterior"
+      description: "Art\xEDculo 25. Autorizaci\xF3n para la contrataci\xF3n de servicio\
+        \ significativo de procesamiento de datos provisto por terceros desde el exterior\n\
+        25.1 La empresa debe solicitar autorizaci\xF3n de la Superintendencia, previo\
+        \ a la contrataci\xF3n de un servicio significativo de procesamiento de datos\
+        \ provisto por terceros desde el exterior, en caso dicho servicio presente\
+        \ limitaciones para cumplir con los requerimientos establecidos en el p\xE1\
+        rrafo 24.2 del art\xEDculo 24 del presente Reglamento, la cual ser\xE1 respondida\
+        \ por la Superintendencia en el plazo de sesenta (60) d\xEDas h\xE1biles.\
+        \ Para solicitar dicha autorizaci\xF3n las empresas deben presentar junto\
+        \ con su solicitud, un informe con los sustentos legales de las limitaciones\
+        \ identificadas y una propuesta de plan de implementaci\xF3n de las medidas\
+        \ compensatorias.\n25.2 La autorizaci\xF3n que conceda esta Superintendencia\
+        \ es espec\xEDfica al proveedor del servicio y, al pa\xEDs y ciudad desde\
+        \ el que se recibe, as\xED como a las condiciones generales que fueron objeto\
+        \ de la autorizaci\xF3n, por lo que de existir modificaciones en ellas y,\
+        \ de mantenerse la limitaci\xF3n citada en el p\xE1rrafo previo, se requiere\
+        \ de un nuevo procedimiento de autorizaci\xF3n ante la Superintendencia."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. La SBS responde\
+        \ la solicitud de autorizaci\xF3n en 60 d\xEDas h\xE1biles."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: 'Article 25: Authorisation for significant services provided from
+            abroad'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-v
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-v
+      name: "Subcap\xEDtulo V: R\xE9gimen simplificado"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter V: Simplified regime'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-v
+      ref_id: art-26
+      name: "Art\xEDculo 26: Sistema simplificado de gesti\xF3n de seguridad de la\
+        \ informaci\xF3n"
+      description: "Art\xEDculo 26. Sistema simplificado de gesti\xF3n de seguridad\
+        \ de la informaci\xF3n\n26.1 El r\xE9gimen simplificado de gesti\xF3n de seguridad\
+        \ de la informaci\xF3n requiere la planificaci\xF3n y ejecuci\xF3n de las\
+        \ siguientes actividades m\xEDnimas, cuya periodicidad por lo menos debe ser\
+        \ anual:\na) Identificar con las unidades de negocio y de apoyo, cu\xE1l es\
+        \ la informaci\xF3n de mayor importancia, por las obligaciones normativas\
+        \ o contractuales existentes, y por la necesidad de operar.\nb) Identificar\
+        \ los dispositivos que se conectan a la red interna y todo software que se\
+        \ encuentre instalado en la infraestructura tecnol\xF3gica, y asegurar que\
+        \ se encuentren acorde a una configuraci\xF3n segura previamente establecida.\n\
+        c) Identificar las cuentas de usuario con permisos de acceso habilitados y\
+        \ en particular las que poseen privilegios administrativos con posibilidad\
+        \ de adicionar software a la infraestructura, y mantener el principio de m\xED\
+        nimos privilegios otorgados.\nd) Implementar y mantener una l\xEDnea base\
+        \ de seguridad en sistemas operativos y aplicaciones utilizadas, incluidos\
+        \ los correspondientes a dispositivos m\xF3viles, estaciones de trabajo, servidores\
+        \ y dispositivos de comunicaciones. Identificar y evaluar la habilitaci\xF3\
+        n de las funciones de seguridad integradas en los sistemas operativos.\ne)\
+        \ Priorizar y gestionar las vulnerabilidades de seguridad identificadas, para\
+        \ cuya identificaci\xF3n oportuna debe contar con los servicios de informaci\xF3\
+        n necesarios.\nf) Desarrollar una campa\xF1a de orientaci\xF3n para la adopci\xF3\
+        n de pr\xE1cticas seguras dirigida a los empleados, plana gerencial y de direcci\xF3\
+        n.\n26.2 En caso la empresa provea alguna de las operaciones indicadas en\
+        \ el art\xEDculo 19 del presente Reglamento por canal digital, en lo que corresponda\
+        \ a su implementaci\xF3n, debe cumplir con las disposiciones establecidas\
+        \ en el Subcap\xEDtulo III del Cap\xEDtulo II del presente Reglamento.\n26.3\
+        \ En caso utilice servicios significativos provistos por terceros, en lo que\
+        \ corresponda a su implementaci\xF3n, la empresa debe cumplir con las disposiciones\
+        \ establecidas en el Subcap\xEDtulo IV del Cap\xEDtulo II del presente Reglamento.\n\
+        26.4 La empresa debe mantener un programa de ciberseguridad, conforme al Subcap\xED\
+        tulo II del Cap\xEDtulo II del presente Reglamento, con un alcance que por\
+        \ lo menos incluya los servicios indicados en los p\xE1rrafos 26.2 y 26.3\
+        \ del art\xEDculo 26 del presente Reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. Aplica al r\xE9\
+        gimen simplificado. Los p\xE1rrafos 26.2 a 26.4 remiten a autenticaci\xF3\
+        n, terceros y programa de ciberseguridad cuando correspondan."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - simplificado
+      translations:
+        en:
+          name: 'Article 26: Simplified information security management system'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-vi
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-ii
+      ref_id: sub-vi
+      name: "Subcap\xEDtulo VI: R\xE9gimen reforzado"
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: 'Subchapter VI: Reinforced regime'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-27
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:sub-vi
+      ref_id: art-27
+      name: "Art\xEDculo 27: Requerimientos adicionales por concentraci\xF3n de mercado"
+      description: "Art\xEDculo 27. Requerimientos adicionales para empresa con concentraci\xF3\
+        n de mercado\n27.1 El directorio debe designar a un director como responsable\
+        \ de velar por la efectividad del sistema de gesti\xF3n de seguridad de la\
+        \ informaci\xF3n, lo que incluye el desarrollo del plan estrat\xE9gico del\
+        \ SGSI-C.\n27.2 La empresa debe someter peri\xF3dicamente a una evaluaci\xF3\
+        n independiente del alcance y la efectividad del SGSI-C; dicha evaluaci\xF3\
+        n podr\xE1 ser realizada por la unidad de auditor\xEDa interna u otro equipo\
+        \ que cumpla el requisito de independencia, siempre que posea experiencia\
+        \ previa y certificaciones internacionales que demuestren la preparaci\xF3\
+        n t\xE9cnica necesaria."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - reforzado
+      translations:
+        en:
+          name: 'Article 27: Additional requirements due to market concentration'
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
+      assessable: false
+      depth: 1
+      ref_id: dcf
+      name: Disposiciones complementarias finales
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: Final complementary provisions
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-primera
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
+      ref_id: dcf-primera
+      name: "Primera disposici\xF3n complementaria final"
+      description: "Primera.- La empresa puede contar con un marco para la gesti\xF3\
+        n de los riesgos asociados a la seguridad de la informaci\xF3n, que debe ser\
+        \ integrado en lo que corresponda en la gesti\xF3n del riesgo operacional,\
+        \ conforme a los lineamientos establecidos en el art\xEDculo 22\xB0 del Reglamento\
+        \ de Gobierno Corporativo y de la Gesti\xF3n Integral de Riesgos."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. El texto dice que\
+        \ la empresa puede contar con un marco de riesgos. No se marca como deber\
+        \ evaluable."
+      translations:
+        en:
+          name: First final complementary provision
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-segunda
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
+      ref_id: dcf-segunda
+      name: "Segunda disposici\xF3n complementaria final"
+      description: "Segunda.- Los informes a los que se refieren los literales g)\
+        \ y h) del art\xEDculo 12\xB0, y el art\xEDculo 27\xB0 del Reglamento de Gobierno\
+        \ Corporativo y de la Gesti\xF3n Integral de Riesgos deben incluir la evaluaci\xF3\
+        n de los riesgos asociados a la seguridad de la informaci\xF3n."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: Second final complementary provision
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-tercera
+      assessable: true
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
+      ref_id: dcf-tercera
+      name: "Tercera disposici\xF3n complementaria final"
+      description: "Tercera.- En caso de eventos que afecten la continuidad operativa\
+        \ y que tengan como causa probable un incidente de seguridad de la informaci\xF3\
+        n, es aplicable lo se\xF1alado en el art\xEDculo 15 del Reglamento para la\
+        \ Gesti\xF3n de la Continuidad del Negocio, aprobado por la Resoluci\xF3n\
+        \ SBS N\xBA 877-2020, sobre reporte de eventos de interrupci\xF3n significativa."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026. Remite al art\xED\
+        culo 15 del Reglamento de Continuidad del Negocio, Resoluci\xF3n SBS N.\xB0\
+        \ 877-2020. Ese reglamento no se incorpor\xF3 en esta biblioteca."
+      typical_evidence: "Documento, registro o constancia que muestre el cumplimiento\
+        \ del art\xEDculo, seg\xFAn el texto actualizado de la SBS."
+      implementation_groups:
+      - general
+      - reforzado
+      - simplificado
+      translations:
+        en:
+          name: Third final complementary provision
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-cuarta
+      assessable: false
+      depth: 2
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
+      ref_id: dcf-cuarta
+      name: "Cuarta disposici\xF3n complementaria final"
+      description: "Cuarta.- La aplicaci\xF3n del presente Reglamento se extiende\
+        \ a las empresas corredoras de seguros del segmento 1, seg\xFAn segmentaci\xF3\
+        n establecida en el art\xEDculo 36 del Reglamento para la Supervisi\xF3n y\
+        \ Control de los Corredores y Auxiliares de Seguros aprobado por la Resoluci\xF3\
+        n SBS N\xB0 809-2019, a dichas empresas les es exigible el p\xE1rrafo 26.1\
+        \ del art\xEDculo 26, Subcap\xEDtulo V, Cap\xEDtulo II, del presente Reglamento."
+      annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
+        \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      translations:
+        en:
+          name: Fourth final complementary provision

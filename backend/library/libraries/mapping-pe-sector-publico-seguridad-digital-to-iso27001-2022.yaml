@@ -1,0 +1,346 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022
+locale: es
+ref_id: mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022
+name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> ISO/IEC 27001:2022"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Sector\
+  \ p\xFAblico: seguridad digital y confianza digital y ISO/IEC 27001:2022. Todas\
+  \ las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia y no\
+  \ prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una autoridad\
+  \ ni de un organismo de normalizaci\xF3n. No incluye texto de la norma de destino.\
+  \ No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- PERU
+- SECTOR-PUBLICO
+- CIBERSEGURIDAD
+translations:
+  en:
+    name: "Peru \xB7 Public sector, digital security -> ISO/IEC 27001:2022"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Public sector: digital security and digital trust and ISO/IEC 27001:2022.\
+      \ All relationships are 'intersect': they guide the reuse of evidence and do\
+      \ not prove compliance. Analysis by Athanor Tech, not validated by any authority\
+      \ or standards body. No text of the target standard is included. Not legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-sector-publico-seguridad-digital
+- urn:intuitem:risk:library:iso27001-2022
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022
+    ref_id: mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022
+    name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Sector p\xFAblico: seguridad digital y confianza digital y ISO/IEC 27001:2022.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-sector-publico-seguridad-digital
+    target_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:dl-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El literal d) pide establecer, mantener y documentar un SGSI. A.5.1\
+        \ es pol\xEDticas de seguridad, solo una parte."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-104
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo institucional de incidentes se cruza con la planificaci\xF3\
+        n de la gesti\xF3n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las obligaciones incluyen comunicar incidentes y gestionarlos.\
+        \ A.5.24 es planificaci\xF3n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "El literal g) pide exigir a proveedores de software est\xE1ndares\
+        \ de seguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-108
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n a la ANPD en 48 horas se cruza con la respuesta\
+        \ a incidentes. El destinatario no es el mismo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-109
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El SGSI se cruza de forma parcial con las pol\xEDticas de seguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-111
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de titular, comit\xE9 y oficial se cruzan con roles y\
+        \ responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-112
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "La capacitaci\xF3n del personal se cruza con concientizaci\xF3\
+        n y formaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso obligatorio de la NTP ISO/IEC 27001 se cruza con pol\xED\
+        ticas y con el sistema de gesti\xF3n. El cruce no copia la norma t\xE9cnica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plan SGSI se cruza de forma parcial con la definici\xF3n de\
+        \ pol\xEDticas y planificaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Titular, m\xE1xima autoridad, comit\xE9 y oficial se cruzan con\
+        \ roles y responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo t\xE9cnico liderado por el oficial se cruza con roles\
+        \ y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes al CNSD se cruza con la gesti\xF3\
+        n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "La verificaci\xF3n de identidad se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: El Oficial de Seguridad y Confianza Digital se cruza con roles y
+        responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los niveles de confianza en la autenticaci\xF3n se cruzan con autenticaci\xF3\
+        n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: Las obligaciones del proveedor incluyen notificar incidentes y gestionar
+        riesgos.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      relationship: intersect
+      rationale: semantic
+      annotation: El literal i) pide pruebas de vulnerabilidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plazo de 48 horas para incidentes cr\xEDticos se cruza con la\
+        \ respuesta a incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los canales de notificaci\xF3n se cruzan de forma parcial con el\
+        \ contacto con autoridades."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-dcf-novena
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes de recursos cr\xEDticos de internet\
+        \ se cruza con la gesti\xF3n de incidentes."
+      strength_of_relationship: 3
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022-revert
+    ref_id: mapping-pe-sector-publico-seguridad-digital-to-iso27001-2022-revert
+    name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Sector p\xFAblico: seguridad digital y confianza digital y ISO/IEC 27001:2022.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-sector-publico-seguridad-digital
+    source_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:dl-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "El literal d) pide establecer, mantener y documentar un SGSI. A.5.1\
+        \ es pol\xEDticas de seguridad, solo una parte."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-104
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo institucional de incidentes se cruza con la planificaci\xF3\
+        n de la gesti\xF3n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las obligaciones incluyen comunicar incidentes y gestionarlos.\
+        \ A.5.24 es planificaci\xF3n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      relationship: intersect
+      rationale: semantic
+      annotation: "El literal g) pide exigir a proveedores de software est\xE1ndares\
+        \ de seguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-108
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n a la ANPD en 48 horas se cruza con la respuesta\
+        \ a incidentes. El destinatario no es el mismo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-109
+      relationship: intersect
+      rationale: semantic
+      annotation: "El SGSI se cruza de forma parcial con las pol\xEDticas de seguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-111
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de titular, comit\xE9 y oficial se cruzan con roles y\
+        \ responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-112
+      relationship: intersect
+      rationale: semantic
+      annotation: "La capacitaci\xF3n del personal se cruza con concientizaci\xF3\
+        n y formaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso obligatorio de la NTP ISO/IEC 27001 se cruza con pol\xED\
+        ticas y con el sistema de gesti\xF3n. El cruce no copia la norma t\xE9cnica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-3
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plan SGSI se cruza de forma parcial con la definici\xF3n de\
+        \ pol\xEDticas y planificaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-4
+      relationship: intersect
+      rationale: semantic
+      annotation: "Titular, m\xE1xima autoridad, comit\xE9 y oficial se cruzan con\
+        \ roles y responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-5
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo t\xE9cnico liderado por el oficial se cruza con roles\
+        \ y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes al CNSD se cruza con la gesti\xF3\
+        n de incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La verificaci\xF3n de identidad se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-11
+      relationship: intersect
+      rationale: semantic
+      annotation: El Oficial de Seguridad y Confianza Digital se cruza con roles y
+        responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los niveles de confianza en la autenticaci\xF3n se cruzan con autenticaci\xF3\
+        n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-18
+      relationship: intersect
+      rationale: semantic
+      annotation: Las obligaciones del proveedor incluyen notificar incidentes y gestionar
+        riesgos.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-18
+      relationship: intersect
+      rationale: semantic
+      annotation: El literal i) pide pruebas de vulnerabilidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plazo de 48 horas para incidentes cr\xEDticos se cruza con la\
+        \ respuesta a incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los canales de notificaci\xF3n se cruzan de forma parcial con el\
+        \ contacto con autoridades."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-dcf-novena
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes de recursos cr\xEDticos de internet\
+        \ se cruza con la gesti\xF3n de incidentes."
+      strength_of_relationship: 3

@@ -1,0 +1,303 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0
+locale: es
+ref_id: mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0
+name: "Per\xFA \xB7 Ley 31814 -> NIST AI RMF 1.0"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Ley\
+  \ 31814 y D.S. 115-2025-PCM: inteligencia artificial y NIST AI RMF 1.0. Todas las\
+  \ relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia y no prueban\
+  \ cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una autoridad\
+  \ ni de un organismo de normalizaci\xF3n. No incluye texto de la norma de destino.\
+  \ No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- GOBERNANZA-IA
+- IA
+- PERU
+translations:
+  en:
+    name: "Peru \xB7 Law 31814 -> NIST AI RMF 1.0"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Law 31814 and Supreme Decree 115-2025-PCM: artificial intelligence and NIST\
+      \ AI RMF 1.0. All relationships are 'intersect': they guide the reuse of evidence\
+      \ and do not prove compliance. Analysis by Athanor Tech, not validated by any\
+      \ authority or standards body. No text of the target standard is included. Not\
+      \ legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-ley-31814-ia
+- urn:intuitem:risk:library:nist-ai-rmf-1.0
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0
+    ref_id: mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0
+    name: "Per\xFA \xB7 Ley 31814 -> NIST AI RMF 1.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 31814 y D.S. 115-2025-PCM: inteligencia artificial y NIST AI RMF 1.0.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-ley-31814-ia
+    target_framework_urn: urn:intuitem:risk:framework:nist-ai-rmf-1.0
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      relationship: intersect
+      rationale: semantic
+      annotation: Los roles de gobernanza se cruzan con roles y responsabilidades
+        documentados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-1.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "La clasificaci\xF3n de riesgos se cruza con el contexto y la finalidad\
+        \ del sistema. Las categor\xEDas peruanas no son las del AI RMF."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "Clasificar impacto se cruza con la identificaci\xF3n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-23
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:manage-1.3
+      relationship: intersect
+      rationale: semantic
+      annotation: Los usos indebidos prohibidos se cruzan con las respuestas a riesgos
+        de alta prioridad.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-24
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los usos de riesgo alto se cruzan con la identificaci\xF3n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-4.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transparencia hacia el usuario se cruza de forma parcial con\
+        \ la documentaci\xF3n de riesgos e impactos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-27
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-4.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las acciones \xE9ticas se cruzan de forma parcial con pol\xEDticas\
+        \ de riesgo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-1.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las obligaciones del sector p\xFAblico se cruzan con la comprensi\xF3\
+        n de requisitos legales de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-3.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana en riesgo alto se cruza con roles humanos\
+        \ definidos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:measure-2.11
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las auditor\xEDas del literal c) buscan corregir vulnerabilidades\
+        \ y sesgos del sistema. Se cruza de forma parcial con la evaluaci\xF3n de\
+        \ equidad y sesgo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:manage-4.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de incidentes de IA dentro del SGSI se cruza con\
+        \ el monitoreo posterior al despliegue."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-30
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto p\xFAblica se cruza con la identificaci\xF3\
+        n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-3.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana del privado en riesgo alto se cruza con\
+        \ roles humanos definidos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-1.6
+      relationship: intersect
+      rationale: semantic
+      annotation: El registro de sistemas de riesgo alto se cruza con el inventario
+        de sistemas de IA.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto voluntaria se cruza con la identificaci\xF3\
+        n de impactos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      relationship: intersect
+      rationale: semantic
+      annotation: Las funciones del OIA se cruzan con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA coordina la evaluaci\xF3n de impacto."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "La designaci\xF3n del OIA se cruza de forma parcial con roles documentados."
+      strength_of_relationship: 3
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0-revert
+    ref_id: mapping-pe-ley-31814-ia-to-nist-ai-rmf-1.0-revert
+    name: "Per\xFA \xB7 Ley 31814 -> NIST AI RMF 1.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 31814 y D.S. 115-2025-PCM: inteligencia artificial y NIST AI RMF 1.0.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-ley-31814-ia
+    source_framework_urn: urn:intuitem:risk:framework:nist-ai-rmf-1.0
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: Los roles de gobernanza se cruzan con roles y responsabilidades
+        documentados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-1.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: "La clasificaci\xF3n de riesgos se cruza con el contexto y la finalidad\
+        \ del sistema. Las categor\xEDas peruanas no son las del AI RMF."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: "Clasificar impacto se cruza con la identificaci\xF3n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:manage-1.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-23
+      relationship: intersect
+      rationale: semantic
+      annotation: Los usos indebidos prohibidos se cruzan con las respuestas a riesgos
+        de alta prioridad.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-24
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los usos de riesgo alto se cruzan con la identificaci\xF3n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-4.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transparencia hacia el usuario se cruza de forma parcial con\
+        \ la documentaci\xF3n de riesgos e impactos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-4.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-27
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las acciones \xE9ticas se cruzan de forma parcial con pol\xEDticas\
+        \ de riesgo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-1.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las obligaciones del sector p\xFAblico se cruzan con la comprensi\xF3\
+        n de requisitos legales de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-3.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana en riesgo alto se cruza con roles humanos\
+        \ definidos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:measure-2.11
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las auditor\xEDas del literal c) buscan corregir vulnerabilidades\
+        \ y sesgos del sistema. Se cruza de forma parcial con la evaluaci\xF3n de\
+        \ equidad y sesgo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:manage-4.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de incidentes de IA dentro del SGSI se cruza con\
+        \ el monitoreo posterior al despliegue."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-30
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto p\xFAblica se cruza con la identificaci\xF3\
+        n de impactos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-3.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana del privado en riesgo alto se cruza con\
+        \ roles humanos definidos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-1.6
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: El registro de sistemas de riesgo alto se cruza con el inventario
+        de sistemas de IA.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto voluntaria se cruza con la identificaci\xF3\
+        n de impactos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: Las funciones del OIA se cruzan con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:map-5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA coordina la evaluaci\xF3n de impacto."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-ai-rmf-1.0:govern-2.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La designaci\xF3n del OIA se cruza de forma parcial con roles documentados."
+      strength_of_relationship: 3

@@ -1,0 +1,232 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0
+locale: es
+ref_id: mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0
+name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> NIST CSF 2.0"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Sector\
+  \ p\xFAblico: seguridad digital y confianza digital y NIST CSF 2.0. Todas las relaciones\
+  \ son 'intersect': orientan la reutilizaci\xF3n de evidencia y no prueban cumplimiento.\
+  \ An\xE1lisis de Athanor Tech, sin validaci\xF3n de una autoridad ni de un organismo\
+  \ de normalizaci\xF3n. No incluye texto de la norma de destino. No constituye asesor\xED\
+  a jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- PERU
+- SECTOR-PUBLICO
+- CIBERSEGURIDAD
+translations:
+  en:
+    name: "Peru \xB7 Public sector, digital security -> NIST CSF 2.0"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Public sector: digital security and digital trust and NIST CSF 2.0. All relationships\
+      \ are 'intersect': they guide the reuse of evidence and do not prove compliance.\
+      \ Analysis by Athanor Tech, not validated by any authority or standards body.\
+      \ No text of the target standard is included. Not legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-sector-publico-seguridad-digital
+- urn:intuitem:risk:library:nist-csf-2.0
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0
+    ref_id: mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0
+    name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> NIST CSF 2.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Sector p\xFAblico: seguridad digital y confianza digital y NIST CSF 2.0. Todas\
+      \ las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-sector-publico-seguridad-digital
+    target_framework_urn: urn:intuitem:risk:framework:nist-csf-2.0
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-104
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo de incidentes se cruza con la ejecuci\xF3n del plan de\
+        \ respuesta."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      relationship: intersect
+      rationale: semantic
+      annotation: Las obligaciones de la entidad se cruzan con roles y responsabilidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-108
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n a la ANPD se cruza con la notificaci\xF3n a\
+        \ partes interesadas. Los destinatarios no son los mismos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-111
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de seguridad se cruzan con el liderazgo de la gesti\xF3\
+        n de riesgo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-1
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.po-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El SGSI basado en la NTP ISO/IEC 27001 se cruza con la pol\xED\
+        tica de ciberseguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-4
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      relationship: intersect
+      rationale: semantic
+      annotation: Los responsables institucionales se cruzan con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n al CNSD se cruza con la notificaci\xF3n a partes\
+        \ interesadas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos se cruza de forma parcial con la identificaci\xF3\
+        n de vulnerabilidades."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos de seguridad digital se cruza con la identificaci\xF3\
+        n de vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-11
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      relationship: intersect
+      rationale: semantic
+      annotation: El oficial se cruza con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los niveles de autenticaci\xF3n se cruzan con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n en 48 horas de incidentes cr\xEDticos se cruza\
+        \ con la notificaci\xF3n a partes interesadas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plazo de notificaci\xF3n se cruza con la ejecuci\xF3n de la\
+        \ respuesta."
+      strength_of_relationship: 4
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0-revert
+    ref_id: mapping-pe-sector-publico-seguridad-digital-to-nist-csf-2.0-revert
+    name: "Per\xFA \xB7 Sector p\xFAblico, seguridad digital -> NIST CSF 2.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Sector p\xFAblico: seguridad digital y confianza digital y NIST CSF 2.0. Todas\
+      \ las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-sector-publico-seguridad-digital
+    source_framework_urn: urn:intuitem:risk:framework:nist-csf-2.0
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-104
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo de incidentes se cruza con la ejecuci\xF3n del plan de\
+        \ respuesta."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-105
+      relationship: intersect
+      rationale: semantic
+      annotation: Las obligaciones de la entidad se cruzan con roles y responsabilidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-108
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n a la ANPD se cruza con la notificaci\xF3n a\
+        \ partes interesadas. Los destinatarios no son los mismos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-111
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de seguridad se cruzan con el liderazgo de la gesti\xF3\
+        n de riesgo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.po-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El SGSI basado en la NTP ISO/IEC 27001 se cruza con la pol\xED\
+        tica de ciberseguridad."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:rs003-art-4
+      relationship: intersect
+      rationale: semantic
+      annotation: Los responsables institucionales se cruzan con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n al CNSD se cruza con la notificaci\xF3n a partes\
+        \ interesadas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:du-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos se cruza de forma parcial con la identificaci\xF3\
+        n de vulnerabilidades."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos de seguridad digital se cruza con la identificaci\xF3\
+        n de vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-11
+      relationship: intersect
+      rationale: semantic
+      annotation: El oficial se cruza con roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los niveles de autenticaci\xF3n se cruzan con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n en 48 horas de incidentes cr\xEDticos se cruza\
+        \ con la notificaci\xF3n a partes interesadas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "El plazo de notificaci\xF3n se cruza con la ejecuci\xF3n de la\
+        \ respuesta."
+      strength_of_relationship: 4

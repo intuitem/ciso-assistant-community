@@ -1,0 +1,254 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-sbs-504-2021-to-nist-csf-2.0
+locale: es
+ref_id: mapping-pe-sbs-504-2021-to-nist-csf-2.0
+name: "Per\xFA \xB7 SBS 504-2021 -> NIST CSF 2.0"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 SBS\
+  \ 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y NIST CSF 2.0. Todas\
+  \ las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia y no\
+  \ prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una autoridad\
+  \ ni de un organismo de normalizaci\xF3n. No incluye texto de la norma de destino.\
+  \ No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- SBS
+- PERU
+- CIBERSEGURIDAD
+translations:
+  en:
+    name: "Peru \xB7 SBS 504-2021 -> NIST CSF 2.0"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ SBS 504-2021: Information security and cybersecurity and NIST CSF 2.0. All\
+      \ relationships are 'intersect': they guide the reuse of evidence and do not\
+      \ prove compliance. Analysis by Athanor Tech, not validated by any authority\
+      \ or standards body. No text of the target standard is included. Not legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-sbs-504-2021
+- urn:intuitem:risk:library:nist-csf-2.0
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sbs-504-2021-to-nist-csf-2.0
+    ref_id: mapping-pe-sbs-504-2021-to-nist-csf-2.0
+    name: "Per\xFA \xB7 SBS 504-2021 -> NIST CSF 2.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y NIST CSF 2.0.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-sbs-504-2021
+    target_framework_urn: urn:intuitem:risk:framework:nist-csf-2.0
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba roles y recursos. GV.RR-01 trata el liderazgo\
+        \ de la gesti\xF3n de riesgo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      relationship: intersect
+      rationale: semantic
+      annotation: "La funci\xF3n de seguridad se cruza con roles y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.am-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "Identificar activos de informaci\xF3n se cruza con el inventario\
+        \ de hardware. El art\xEDculo pide activos de informaci\xF3n, no solo hardware."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-01
+      relationship: intersect
+      rationale: semantic
+      annotation: Los controles de acceso se cruzan con identidades y credenciales.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-05
+      relationship: intersect
+      rationale: semantic
+      annotation: "La administraci\xF3n de privilegios se cruza con permisos y autorizaciones."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.ds-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "La criptograf\xEDa del punto 8 se cruza de forma parcial con protecci\xF3\
+        n de datos en reposo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.ps-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las l\xEDneas base de configuraci\xF3n se cruzan con pr\xE1cticas\
+        \ de configuraci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:de.cm-01
+      relationship: intersect
+      rationale: semantic
+      annotation: El servicio de operaciones de seguridad se cruza con monitoreo de
+        redes.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte y la gesti\xF3n del incidente significativo se cruzan\
+        \ con la ejecuci\xF3n del plan de respuesta."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte a la SBS se cruza con la notificaci\xF3n a partes interesadas.\
+        \ Los destinatarios no son los mismos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n de usuarios se cruza con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-19
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n reforzada se cruza con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.sc-04
+      relationship: intersect
+      rationale: semantic
+      annotation: Los terceros se cruzan con proveedores conocidos y priorizados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-23
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.sc-06
+      relationship: intersect
+      rationale: semantic
+      annotation: "La nube se cruza de forma parcial con planificaci\xF3n y diligencia\
+        \ debida de proveedores."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      target_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide identificar y gestionar vulnerabilidades."
+      strength_of_relationship: 4
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sbs-504-2021-to-nist-csf-2.0-revert
+    ref_id: mapping-pe-sbs-504-2021-to-nist-csf-2.0-revert
+    name: "Per\xFA \xB7 SBS 504-2021 -> NIST CSF 2.0"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y NIST CSF 2.0.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-sbs-504-2021
+    source_framework_urn: urn:intuitem:risk:framework:nist-csf-2.0
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba roles y recursos. GV.RR-01 trata el liderazgo\
+        \ de la gesti\xF3n de riesgo."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.rr-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La funci\xF3n de seguridad se cruza con roles y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.am-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "Identificar activos de informaci\xF3n se cruza con el inventario\
+        \ de hardware. El art\xEDculo pide activos de informaci\xF3n, no solo hardware."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: Los controles de acceso se cruzan con identidades y credenciales.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-05
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "La administraci\xF3n de privilegios se cruza con permisos y autorizaciones."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.ds-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "La criptograf\xEDa del punto 8 se cruza de forma parcial con protecci\xF3\
+        n de datos en reposo."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.ps-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las l\xEDneas base de configuraci\xF3n se cruzan con pr\xE1cticas\
+        \ de configuraci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:de.cm-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: El servicio de operaciones de seguridad se cruza con monitoreo de
+        redes.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.ma-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte y la gesti\xF3n del incidente significativo se cruzan\
+        \ con la ejecuci\xF3n del plan de respuesta."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:rs.co-02
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte a la SBS se cruza con la notificaci\xF3n a partes interesadas.\
+        \ Los destinatarios no son los mismos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n de usuarios se cruza con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:pr.aa-03
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-19
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n reforzada se cruza con autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.sc-04
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: Los terceros se cruzan con proveedores conocidos y priorizados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:gv.sc-06
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-23
+      relationship: intersect
+      rationale: semantic
+      annotation: "La nube se cruza de forma parcial con planificaci\xF3n y diligencia\
+        \ debida de proveedores."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:nist-csf-2.0:id.ra-01
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide identificar y gestionar vulnerabilidades."
+      strength_of_relationship: 4

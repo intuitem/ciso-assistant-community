@@ -1,0 +1,543 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-ley-29733-to-iso27001-2022
+locale: es
+ref_id: mapping-pe-ley-29733-to-iso27001-2022
+name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27001:2022"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Ley\
+  \ 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC 27001:2022.\
+  \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+  \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una\
+  \ autoridad ni de un organismo de normalizaci\xF3n. No incluye texto de la norma\
+  \ de destino. No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- PERU
+- PRIVACIDAD
+- DATOS-PERSONALES
+translations:
+  en:
+    name: "Peru \xB7 Law 29733 -> ISO/IEC 27001:2022"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Law 29733 and Supreme Decree 016-2024-JUS: Personal data protection and ISO/IEC\
+      \ 27001:2022. All relationships are 'intersect': they guide the reuse of evidence\
+      \ and do not prove compliance. Analysis by Athanor Tech, not validated by any\
+      \ authority or standards body. No text of the target standard is included. Not\
+      \ legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-ley-29733
+- urn:intuitem:risk:library:iso27001-2022
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-29733-to-iso27001-2022
+    ref_id: mapping-pe-ley-29733-to-iso27001-2022
+    name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC\
+      \ 27001:2022. Todas las relaciones son 'intersect': orientan la reutilizaci\xF3\
+      n de evidencia y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3\
+      n de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-ley-29733
+    target_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El principio de seguridad pide medidas t\xE9cnicas, organizativas\
+        \ y legales. A.5.1 es una medida organizacional de pol\xEDticas. No agota\
+        \ el deber."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 16 exige medidas de seguridad del banco de datos.\
+        \ A.5.1 cubre la pol\xEDtica, no todas las medidas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 16 pide evitar alteraci\xF3n, p\xE9rdida y acceso\
+        \ no autorizado. El uso de criptograf\xEDa puede ser una de esas medidas.\
+        \ La ley no lo nombra."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.34
+      relationship: intersect
+      rationale: semantic
+      annotation: "La confidencialidad del art\xEDculo 17 se cruza con el control\
+        \ de privacidad y protecci\xF3n de datos personales. El control ISO no reemplaza\
+        \ el deber legal."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 exige control de acceso a los datos personales.\
+        \ A.5.15 es control de acceso."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 pide identificaci\xF3n y autenticaci\xF3n.\
+        \ A.5.16 es gesti\xF3n de identidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.17
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 nombra usuario y contrase\xF1a, certificados\
+        \ y tokens. A.5.17 es informaci\xF3n de autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 exige gesti\xF3n de privilegios y revisi\xF3\
+        n al menos semestral. A.5.18 es derechos de acceso."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La revisi\xF3n de privilegios se cruza con derechos de acceso privilegiado."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los mecanismos de autenticaci\xF3n del art\xEDculo 46 se cruzan\
+        \ con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.3 exige registros de trazabilidad conservados\
+        \ al menos dos a\xF1os. A.8.15 es registro de eventos. El plazo de dos a\xF1\
+        os es propio del reglamento."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.36
+      relationship: intersect
+      rationale: semantic
+      annotation: "El monitoreo peri\xF3dico de medidas de seguridad se cruza con\
+        \ el cumplimiento de pol\xEDticas y normas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.2 pide planes de capacitaci\xF3n seg\xFAn roles.\
+        \ A.6.3 es concientizaci\xF3n y capacitaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El documento de seguridad contiene pol\xEDticas internas. Se cruza\
+        \ con pol\xEDticas de seguridad de la informaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 47.3 exige un inventario de datos personales y de\
+        \ los sistemas. A.5.9 es inventario de informaci\xF3n y otros activos asociados."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El inventario debe indicar si hay datos sensibles. Eso se cruza\
+        \ de forma parcial con la clasificaci\xF3n de la informaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-49
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los per\xEDmetros de seguridad del art\xEDculo 49 se cruzan con\
+        \ per\xEDmetros de seguridad f\xEDsica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-49
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los controles de ingreso del art\xEDculo 49 se cruzan con la entrada\
+        \ f\xEDsica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La ubicaci\xF3n y protecci\xF3n de equipos se cruza con ubicaci\xF3\
+        n y protecci\xF3n de equipos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.11
+      relationship: intersect
+      rationale: semantic
+      annotation: "La protecci\xF3n contra fallas de electricidad se cruza con servicios\
+        \ de suministro."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.12
+      relationship: intersect
+      rationale: semantic
+      annotation: "La protecci\xF3n del cableado se cruza con seguridad del cableado."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.10
+      relationship: intersect
+      rationale: semantic
+      annotation: "La eliminaci\xF3n o sobrescritura de medios con datos sensibles\
+        \ se cruza con medios de almacenamiento."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.7
+      relationship: intersect
+      rationale: semantic
+      annotation: "La pol\xEDtica de escritorio y pantalla limpios se cruza con escritorio\
+        \ y pantalla limpios."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-51
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 51 exige respaldos al menos semanales y verificaci\xF3\
+        n de integridad. A.8.13 es respaldo de la informaci\xF3n. La frecuencia semanal\
+        \ es propia del reglamento."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transferencia fuera de las instalaciones con cifrado u otras\
+        \ medidas se cruza con transferencia de informaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 52 nombra el cifrado como una de las medidas posibles.\
+        \ No lo impone como \xFAnica medida."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes se cruza con la planificaci\xF3\
+        n y preparaci\xF3n de la gesti\xF3n de incidentes. El plazo de 48 horas es\
+        \ propio del reglamento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      relationship: intersect
+      rationale: semantic
+      annotation: La respuesta al incidente y las medidas de remedio se cruzan con
+        la respuesta a incidentes.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-35
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      relationship: intersect
+      rationale: semantic
+      annotation: "La documentaci\xF3n de incidentes se cruza con la recopilaci\xF3\
+        n de evidencias."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "El encargo y la conservaci\xF3n posterior se cruzan con la seguridad\
+        \ en la relaci\xF3n con proveedores."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "La subcontrataci\xF3n autorizada se cruza con la seguridad con\
+        \ proveedores."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      relationship: intersect
+      rationale: semantic
+      annotation: Los mecanismos del prestador se cruzan con el tratamiento de la
+        seguridad en acuerdos con proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-53
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "El cierre de \xE1reas con documentos no automatizados se cruza\
+        \ de forma parcial con la seguridad de oficinas."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-55
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El acceso a la documentaci\xF3n limitado al personal autorizado\
+        \ se cruza con control de acceso."
+      strength_of_relationship: 4
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-29733-to-iso27001-2022-revert
+    ref_id: mapping-pe-ley-29733-to-iso27001-2022-revert
+    name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC\
+      \ 27001:2022. Todas las relaciones son 'intersect': orientan la reutilizaci\xF3\
+      n de evidencia y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3\
+      n de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-ley-29733
+    source_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "El principio de seguridad pide medidas t\xE9cnicas, organizativas\
+        \ y legales. A.5.1 es una medida organizacional de pol\xEDticas. No agota\
+        \ el deber."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-16
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 16 exige medidas de seguridad del banco de datos.\
+        \ A.5.1 cubre la pol\xEDtica, no todas las medidas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-16
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 16 pide evitar alteraci\xF3n, p\xE9rdida y acceso\
+        \ no autorizado. El uso de criptograf\xEDa puede ser una de esas medidas.\
+        \ La ley no lo nombra."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.34
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: "La confidencialidad del art\xEDculo 17 se cruza con el control\
+        \ de privacidad y protecci\xF3n de datos personales. El control ISO no reemplaza\
+        \ el deber legal."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 exige control de acceso a los datos personales.\
+        \ A.5.15 es control de acceso."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 pide identificaci\xF3n y autenticaci\xF3n.\
+        \ A.5.16 es gesti\xF3n de identidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.17
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 nombra usuario y contrase\xF1a, certificados\
+        \ y tokens. A.5.17 es informaci\xF3n de autenticaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.1 exige gesti\xF3n de privilegios y revisi\xF3\
+        n al menos semestral. A.5.18 es derechos de acceso."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "La revisi\xF3n de privilegios se cruza con derechos de acceso privilegiado."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los mecanismos de autenticaci\xF3n del art\xEDculo 46 se cruzan\
+        \ con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.15
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.3 exige registros de trazabilidad conservados\
+        \ al menos dos a\xF1os. A.8.15 es registro de eventos. El plazo de dos a\xF1\
+        os es propio del reglamento."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.36
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El monitoreo peri\xF3dico de medidas de seguridad se cruza con\
+        \ el cumplimiento de pol\xEDticas y normas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 46.2 pide planes de capacitaci\xF3n seg\xFAn roles.\
+        \ A.6.3 es concientizaci\xF3n y capacitaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      relationship: intersect
+      rationale: semantic
+      annotation: "El documento de seguridad contiene pol\xEDticas internas. Se cruza\
+        \ con pol\xEDticas de seguridad de la informaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 47.3 exige un inventario de datos personales y de\
+        \ los sistemas. A.5.9 es inventario de informaci\xF3n y otros activos asociados."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      relationship: intersect
+      rationale: semantic
+      annotation: "El inventario debe indicar si hay datos sensibles. Eso se cruza\
+        \ de forma parcial con la clasificaci\xF3n de la informaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-49
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los per\xEDmetros de seguridad del art\xEDculo 49 se cruzan con\
+        \ per\xEDmetros de seguridad f\xEDsica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-49
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los controles de ingreso del art\xEDculo 49 se cruzan con la entrada\
+        \ f\xEDsica."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "La ubicaci\xF3n y protecci\xF3n de equipos se cruza con ubicaci\xF3\
+        n y protecci\xF3n de equipos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.11
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "La protecci\xF3n contra fallas de electricidad se cruza con servicios\
+        \ de suministro."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.12
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "La protecci\xF3n del cableado se cruza con seguridad del cableado."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.10
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "La eliminaci\xF3n o sobrescritura de medios con datos sensibles\
+        \ se cruza con medios de almacenamiento."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.7
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "La pol\xEDtica de escritorio y pantalla limpios se cruza con escritorio\
+        \ y pantalla limpios."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-51
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 51 exige respaldos al menos semanales y verificaci\xF3\
+        n de integridad. A.8.13 es respaldo de la informaci\xF3n. La frecuencia semanal\
+        \ es propia del reglamento."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transferencia fuera de las instalaciones con cifrado u otras\
+        \ medidas se cruza con transferencia de informaci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 52 nombra el cifrado como una de las medidas posibles.\
+        \ No lo impone como \xFAnica medida."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n de incidentes se cruza con la planificaci\xF3\
+        n y preparaci\xF3n de la gesti\xF3n de incidentes. El plazo de 48 horas es\
+        \ propio del reglamento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      relationship: intersect
+      rationale: semantic
+      annotation: La respuesta al incidente y las medidas de remedio se cruzan con
+        la respuesta a incidentes.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-35
+      relationship: intersect
+      rationale: semantic
+      annotation: "La documentaci\xF3n de incidentes se cruza con la recopilaci\xF3\
+        n de evidencias."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "El encargo y la conservaci\xF3n posterior se cruzan con la seguridad\
+        \ en la relaci\xF3n con proveedores."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "La subcontrataci\xF3n autorizada se cruza con la seguridad con\
+        \ proveedores."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-30
+      relationship: intersect
+      rationale: semantic
+      annotation: Los mecanismos del prestador se cruzan con el tratamiento de la
+        seguridad en acuerdos con proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-53
+      relationship: intersect
+      rationale: semantic
+      annotation: "El cierre de \xE1reas con documentos no automatizados se cruza\
+        \ de forma parcial con la seguridad de oficinas."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-55
+      relationship: intersect
+      rationale: semantic
+      annotation: "El acceso a la documentaci\xF3n limitado al personal autorizado\
+        \ se cruza con control de acceso."
+      strength_of_relationship: 4

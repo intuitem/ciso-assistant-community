@@ -1,0 +1,529 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-ley-29733-to-iso27701-2025
+locale: es
+ref_id: mapping-pe-ley-29733-to-iso27701-2025
+name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27701:2025"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Ley\
+  \ 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC 27701:2025.\
+  \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+  \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una\
+  \ autoridad ni de un organismo de normalizaci\xF3n. No incluye texto de la norma\
+  \ de destino. No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- PRIVACIDAD
+- DATOS-PERSONALES
+- PERU
+translations:
+  en:
+    name: "Peru \xB7 Law 29733 -> ISO/IEC 27701:2025"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Law 29733 and Supreme Decree 016-2024-JUS: Personal data protection and ISO/IEC\
+      \ 27701:2025. All relationships are 'intersect': they guide the reuse of evidence\
+      \ and do not prove compliance. Analysis by Athanor Tech, not validated by any\
+      \ authority or standards body. No text of the target standard is included. Not\
+      \ legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-ley-29733
+- urn:intuitem:risk:library:iso27701-2025
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-29733-to-iso27701-2025
+    ref_id: mapping-pe-ley-29733-to-iso27701-2025
+    name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27701:2025"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC\
+      \ 27701:2025. Todas las relaciones son 'intersect': orientan la reutilizaci\xF3\
+      n de evidencia y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3\
+      n de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-ley-29733
+    target_framework_urn: urn:intuitem:risk:framework:iso27701-2025
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.2
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de finalidad se cruza con identificar y documentar
+        la finalidad. No se copia texto de ISO.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "El consentimiento y las excepciones del art\xEDculo 14 se cruzan\
+        \ con identificar la fuente de licitud."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.5
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de consentimiento se cruza con obtener y registrar
+        el consentimiento.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de informaci\xF3n se cruza con la entrega de informaci\xF3\
+        n a los titulares."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "La revocaci\xF3n del consentimiento se cruza con el mecanismo para\
+        \ modificar o retirar el consentimiento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.6
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de oposici\xF3n se cruza con el mecanismo para oponerse\
+        \ al tratamiento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.7
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de acceso se cruza con acceso, rectificaci\xF3n o supresi\xF3\
+        n. Ese control ISO tambi\xE9n cubre otros derechos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.7
+      relationship: intersect
+      rationale: semantic
+      annotation: "La rectificaci\xF3n y supresi\xF3n peruanas se cruzan con el mismo\
+        \ control de acceso, rectificaci\xF3n o supresi\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 20 ordena comunicar la actualizaci\xF3n, rectificaci\xF3\
+        n o supresi\xF3n a quienes recibieron los datos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-76
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.9
+      relationship: intersect
+      rationale: semantic
+      annotation: La portabilidad se cruza de forma parcial con entregar una copia
+        de los datos tratados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-69
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.10
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los plazos de respuesta a los derechos se cruzan con la atenci\xF3\
+        n de solicitudes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.11
+      relationship: intersect
+      rationale: semantic
+      annotation: El tratamiento objetivo se cruza con decisiones automatizadas.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La proporcionalidad se cruza con limitar la recolecci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.3
+      relationship: intersect
+      rationale: semantic
+      annotation: La finalidad limita el tratamiento. Se cruza con limitar el tratamiento.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.4
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de calidad se cruza con exactitud y calidad.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La conservaci\xF3n solo por el tiempo necesario se cruza con conservaci\xF3\
+        n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.6
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supresi\xF3n cuando los datos dejan de ser necesarios se cruza\
+        \ con desidentificaci\xF3n y supresi\xF3n al t\xE9rmino."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: El flujo transfronterizo se cruza con identificar la base para transferir
+        datos entre jurisdicciones.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.5.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n del flujo transfronterizo para inscripci\xF3\
+        n se cruza de forma parcial con registros de transferencias."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-40
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.6
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto peruana es facultativa. Se cruza con\
+        \ la evaluaci\xF3n de impacto en la privacidad, sin volverla obligatoria."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.7
+      relationship: intersect
+      rationale: semantic
+      annotation: El encargo de tratamiento se cruza con contratos con encargados.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.2.2
+      relationship: intersect
+      rationale: semantic
+      annotation: El tratamiento por encargo se cruza con el acuerdo con el cliente
+        del encargado.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.2.3
+      relationship: intersect
+      rationale: semantic
+      annotation: El encargado no puede usar los datos para un fin distinto del contrato.
+        Se cruza con tratar solo para las finalidades del cliente.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.9
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de privilegios se cruza con derechos de acceso del\
+        \ anexo compartido."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La identificaci\xF3n de usuarios se cruza con gesti\xF3n de identidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.23
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.25
+      relationship: intersect
+      rationale: semantic
+      annotation: Los registros de trazabilidad se cruzan con registro de eventos.
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-51
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los respaldos se cruzan con respaldo de la informaci\xF3n."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "El documento de seguridad se cruza con pol\xEDticas de seguridad\
+        \ de la informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.12
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n y atenci\xF3n del incidente se cruzan con respuesta\
+        \ a incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.18
+      relationship: intersect
+      rationale: semantic
+      annotation: La confidencialidad se cruza con acuerdos de confidencialidad.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "Escritorio y pantalla limpios del art\xEDculo 50 se cruzan con\
+        \ el control del mismo nombre."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.7
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transferencia fuera de instalaciones se cruza con transferencia\
+        \ de informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.10
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las medidas de tr\xE1nsito de datos personales se cruzan con controles\
+        \ de transmisi\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.4.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supresi\xF3n o devoluci\xF3n al terminar el encargo se cruza\
+        \ con devoluci\xF3n, transferencia o eliminaci\xF3n al t\xE9rmino del tratamiento."
+      strength_of_relationship: 5
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-29733-to-iso27701-2025-revert
+    ref_id: mapping-pe-ley-29733-to-iso27701-2025-revert
+    name: "Per\xFA \xB7 Ley 29733 -> ISO/IEC 27701:2025"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 29733 y D.S. 016-2024-JUS: Protecci\xF3n de datos personales y ISO/IEC\
+      \ 27701:2025. Todas las relaciones son 'intersect': orientan la reutilizaci\xF3\
+      n de evidencia y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3\
+      n de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-ley-29733
+    source_framework_urn: urn:intuitem:risk:framework:iso27701-2025
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-6
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de finalidad se cruza con identificar y documentar
+        la finalidad. No se copia texto de ISO.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-13
+      relationship: intersect
+      rationale: semantic
+      annotation: "El consentimiento y las excepciones del art\xEDculo 14 se cruzan\
+        \ con identificar la fuente de licitud."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-5
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de consentimiento se cruza con obtener y registrar
+        el consentimiento.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-18
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de informaci\xF3n se cruza con la entrega de informaci\xF3\
+        n a los titulares."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "La revocaci\xF3n del consentimiento se cruza con el mecanismo para\
+        \ modificar o retirar el consentimiento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.6
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de oposici\xF3n se cruza con el mecanismo para oponerse\
+        \ al tratamiento."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.7
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-19
+      relationship: intersect
+      rationale: semantic
+      annotation: "El derecho de acceso se cruza con acceso, rectificaci\xF3n o supresi\xF3\
+        n. Ese control ISO tambi\xE9n cubre otros derechos."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.7
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-20
+      relationship: intersect
+      rationale: semantic
+      annotation: "La rectificaci\xF3n y supresi\xF3n peruanas se cruzan con el mismo\
+        \ control de acceso, rectificaci\xF3n o supresi\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-20
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 20 ordena comunicar la actualizaci\xF3n, rectificaci\xF3\
+        n o supresi\xF3n a quienes recibieron los datos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-76
+      relationship: intersect
+      rationale: semantic
+      annotation: La portabilidad se cruza de forma parcial con entregar una copia
+        de los datos tratados.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.10
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-69
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los plazos de respuesta a los derechos se cruzan con la atenci\xF3\
+        n de solicitudes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.3.11
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-23
+      relationship: intersect
+      rationale: semantic
+      annotation: El tratamiento objetivo se cruza con decisiones automatizadas.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-7
+      relationship: intersect
+      rationale: semantic
+      annotation: "La proporcionalidad se cruza con limitar la recolecci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-6
+      relationship: intersect
+      rationale: semantic
+      annotation: La finalidad limita el tratamiento. Se cruza con limitar el tratamiento.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: El principio de calidad se cruza con exactitud y calidad.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La conservaci\xF3n solo por el tiempo necesario se cruza con conservaci\xF3\
+        n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.6
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supresi\xF3n cuando los datos dejan de ser necesarios se cruza\
+        \ con desidentificaci\xF3n y supresi\xF3n al t\xE9rmino."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-15
+      relationship: intersect
+      rationale: semantic
+      annotation: El flujo transfronterizo se cruza con identificar la base para transferir
+        datos entre jurisdicciones.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.5.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-21
+      relationship: intersect
+      rationale: semantic
+      annotation: "La comunicaci\xF3n del flujo transfronterizo para inscripci\xF3\
+        n se cruza de forma parcial con registros de transferencias."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.6
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-40
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto peruana es facultativa. Se cruza con\
+        \ la evaluaci\xF3n de impacto en la privacidad, sin volverla obligatoria."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.2.7
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-30
+      relationship: intersect
+      rationale: semantic
+      annotation: El encargo de tratamiento se cruza con contratos con encargados.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.2.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: El tratamiento por encargo se cruza con el acuerdo con el cliente
+        del encargado.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.2.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-30
+      relationship: intersect
+      rationale: semantic
+      annotation: El encargado no puede usar los datos para un fin distinto del contrato.
+        Se cruza con tratar solo para las finalidades del cliente.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de privilegios se cruza con derechos de acceso del\
+        \ anexo compartido."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "La identificaci\xF3n de usuarios se cruza con gesti\xF3n de identidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.23
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.25
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-46
+      relationship: intersect
+      rationale: semantic
+      annotation: Los registros de trazabilidad se cruzan con registro de eventos.
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-51
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los respaldos se cruzan con respaldo de la informaci\xF3n."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-47
+      relationship: intersect
+      rationale: semantic
+      annotation: "El documento de seguridad se cruza con pol\xEDticas de seguridad\
+        \ de la informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.12
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-34
+      relationship: intersect
+      rationale: semantic
+      annotation: "La notificaci\xF3n y atenci\xF3n del incidente se cruzan con respuesta\
+        \ a incidentes."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.18
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:ley-art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: La confidencialidad se cruza con acuerdos de confidencialidad.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-50
+      relationship: intersect
+      rationale: semantic
+      annotation: "Escritorio y pantalla limpios del art\xEDculo 50 se cruzan con\
+        \ el control del mismo nombre."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.3.7
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transferencia fuera de instalaciones se cruza con transferencia\
+        \ de informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.1.4.10
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-52
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las medidas de tr\xE1nsito de datos personales se cruzan con controles\
+        \ de transmisi\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27701-2025:a.2.4.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supresi\xF3n o devoluci\xF3n al terminar el encargo se cruza\
+        \ con devoluci\xF3n, transferencia o eliminaci\xF3n al t\xE9rmino del tratamiento."
+      strength_of_relationship: 5

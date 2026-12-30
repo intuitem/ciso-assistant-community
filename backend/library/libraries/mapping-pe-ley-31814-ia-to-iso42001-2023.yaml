@@ -1,0 +1,379 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-ley-31814-ia-to-iso42001-2023
+locale: es
+ref_id: mapping-pe-ley-31814-ia-to-iso42001-2023
+name: "Per\xFA \xB7 Ley 31814 -> ISO/IEC 42001:2023"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 Ley\
+  \ 31814 y D.S. 115-2025-PCM: inteligencia artificial y ISO/IEC 42001:2023. Todas\
+  \ las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia y no\
+  \ prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una autoridad\
+  \ ni de un organismo de normalizaci\xF3n. No incluye texto de la norma de destino.\
+  \ No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- GOBERNANZA-IA
+- IA
+- PERU
+translations:
+  en:
+    name: "Peru \xB7 Law 31814 -> ISO/IEC 42001:2023"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ Law 31814 and Supreme Decree 115-2025-PCM: artificial intelligence and ISO/IEC\
+      \ 42001:2023. All relationships are 'intersect': they guide the reuse of evidence\
+      \ and do not prove compliance. Analysis by Athanor Tech, not validated by any\
+      \ authority or standards body. No text of the target standard is included. Not\
+      \ legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-ley-31814-ia
+- urn:intuitem:risk:library:iso42001-2023
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-31814-ia-to-iso42001-2023
+    ref_id: mapping-pe-ley-31814-ia-to-iso42001-2023
+    name: "Per\xFA \xB7 Ley 31814 -> ISO/IEC 42001:2023"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 31814 y D.S. 115-2025-PCM: inteligencia artificial y ISO/IEC 42001:2023.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-ley-31814-ia
+    target_framework_urn: urn:intuitem:risk:framework:iso42001-2023
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de gobernanza del art\xEDculo 9 se cruzan con roles,\
+        \ responsabilidades y autoridades. El privado solo los toma como referencia."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La clasificaci\xF3n de riesgos del reglamento se cruza con la evaluaci\xF3\
+        n de riesgos de IA. Las categor\xEDas no son las mismas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:6.1
+      relationship: intersect
+      rationale: semantic
+      annotation: Clasificar el riesgo se cruza con las acciones para abordar riesgos
+        y oportunidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los usos de riesgo alto se cruzan con la evaluaci\xF3n de riesgos\
+        \ de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.8.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transparencia algor\xEDtmica se cruza con la documentaci\xF3\
+        n del sistema e informaci\xF3n para usuarios."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "Informar al usuario se cruza con la informaci\xF3n para las partes\
+        \ interesadas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.7.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La privacidad en el ciclo de vida se cruza de forma parcial con\
+        \ los datos para desarrollo y mejora. El art\xEDculo remite a la Ley 29733."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.9.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las acciones \xE9ticas se cruzan con los procesos para el uso responsable\
+        \ de sistemas de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La pol\xEDtica institucional de IA del sector p\xFAblico se cruza\
+        \ con la pol\xEDtica de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:4.4
+      relationship: intersect
+      rationale: semantic
+      annotation: El numeral 28.2 pide usar la NTP-ISO/IEC 42001:2025 para desarrollar
+        sistemas de IA. El cruce no afirma equivalencia con ISO/IEC 42001:2023.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:7.2
+      relationship: intersect
+      rationale: semantic
+      annotation: El refuerzo de capacidades del personal se cruza con competencia.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos de IA del sector p\xFAblico se cruza con\
+        \ el tratamiento de riesgos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.6.2.6
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las auditor\xEDas de seguridad se cruzan de forma parcial con la\
+        \ operaci\xF3n y el monitoreo del sistema. El art\xEDculo pide auditor\xED\
+        as antes de implementar y durante la operaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto de riesgo alto del sector p\xFAblico\
+        \ se cruza con la evaluaci\xF3n de impacto del sistema de IA."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:7.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El registro de sistemas de riesgo alto se cruza con la informaci\xF3\
+        n documentada."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las pol\xEDticas de seguridad, privacidad y transparencia del privado\
+        \ se cruzan con la pol\xEDtica de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.9.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana en riesgo alto se cruza con el uso responsable."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto voluntaria del privado se cruza con\
+        \ la evaluaci\xF3n de impacto del sistema de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-dcf-sexta
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:6.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso obligatorio de NTP-ISO 31000 se cruza de forma parcial con\
+        \ las acciones para abordar riesgos. La disposici\xF3n nombra normas peruanas,\
+        \ no ISO 42001."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.3
+      relationship: intersect
+      rationale: semantic
+      annotation: Las funciones del Oficial de Inteligencia Artificial se cruzan con
+        roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA formula la pol\xEDtica institucional de uso de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA coordina la evaluaci\xF3n de impacto de los sistemas de\
+        \ IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:res-art-2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.10.3
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las salvaguardas en servicios de terceros se cruzan con la gesti\xF3\
+        n de proveedores."
+      strength_of_relationship: 4
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-ley-31814-ia-to-iso42001-2023-revert
+    ref_id: mapping-pe-ley-31814-ia-to-iso42001-2023-revert
+    name: "Per\xFA \xB7 Ley 31814 -> ISO/IEC 42001:2023"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ Ley 31814 y D.S. 115-2025-PCM: inteligencia artificial y ISO/IEC 42001:2023.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-ley-31814-ia
+    source_framework_urn: urn:intuitem:risk:framework:iso42001-2023
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-9
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los roles de gobernanza del art\xEDculo 9 se cruzan con roles,\
+        \ responsabilidades y autoridades. El privado solo los toma como referencia."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: "La clasificaci\xF3n de riesgos del reglamento se cruza con la evaluaci\xF3\
+        n de riesgos de IA. Las categor\xEDas no son las mismas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:6.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: Clasificar el riesgo se cruza con las acciones para abordar riesgos
+        y oportunidades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-24
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los usos de riesgo alto se cruzan con la evaluaci\xF3n de riesgos\
+        \ de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.8.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      relationship: intersect
+      rationale: semantic
+      annotation: "La transparencia algor\xEDtmica se cruza con la documentaci\xF3\
+        n del sistema e informaci\xF3n para usuarios."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-25
+      relationship: intersect
+      rationale: semantic
+      annotation: "Informar al usuario se cruza con la informaci\xF3n para las partes\
+        \ interesadas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.7.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-26
+      relationship: intersect
+      rationale: semantic
+      annotation: "La privacidad en el ciclo de vida se cruza de forma parcial con\
+        \ los datos para desarrollo y mejora. El art\xEDculo remite a la Ley 29733."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.9.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-27
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las acciones \xE9ticas se cruzan con los procesos para el uso responsable\
+        \ de sistemas de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: "La pol\xEDtica institucional de IA del sector p\xFAblico se cruza\
+        \ con la pol\xEDtica de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:4.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: El numeral 28.2 pide usar la NTP-ISO/IEC 42001:2025 para desarrollar
+        sistemas de IA. El cruce no afirma equivalencia con ISO/IEC 42001:2023.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:7.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-28
+      relationship: intersect
+      rationale: semantic
+      annotation: El refuerzo de capacidades del personal se cruza con competencia.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gesti\xF3n de riesgos de IA del sector p\xFAblico se cruza con\
+        \ el tratamiento de riesgos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.6.2.6
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-29
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las auditor\xEDas de seguridad se cruzan de forma parcial con la\
+        \ operaci\xF3n y el monitoreo del sistema. El art\xEDculo pide auditor\xED\
+        as antes de implementar y durante la operaci\xF3n."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-30
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto de riesgo alto del sector p\xFAblico\
+        \ se cruza con la evaluaci\xF3n de impacto del sistema de IA."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:7.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "El registro de sistemas de riesgo alto se cruza con la informaci\xF3\
+        n documentada."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las pol\xEDticas de seguridad, privacidad y transparencia del privado\
+        \ se cruzan con la pol\xEDtica de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.9.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-31
+      relationship: intersect
+      rationale: semantic
+      annotation: "La supervisi\xF3n humana en riesgo alto se cruza con el uso responsable."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-32
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n de impacto voluntaria del privado se cruza con\
+        \ la evaluaci\xF3n de impacto del sistema de IA."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:6.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-dcf-sexta
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso obligatorio de NTP-ISO 31000 se cruza de forma parcial con\
+        \ las acciones para abordar riesgos. La disposici\xF3n nombra normas peruanas,\
+        \ no ISO 42001."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: Las funciones del Oficial de Inteligencia Artificial se cruzan con
+        roles y responsabilidades.
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA formula la pol\xEDtica institucional de uso de IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:8.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:dir-art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "El OIA coordina la evaluaci\xF3n de impacto de los sistemas de\
+        \ IA."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso42001-2023:a.10.3
+      target_requirement_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:res-art-2
+      relationship: intersect
+      rationale: semantic
+      annotation: "Las salvaguardas en servicios de terceros se cruzan con la gesti\xF3\
+        n de proveedores."
+      strength_of_relationship: 4

@@ -1,0 +1,494 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:athanor:risk:library:mapping-pe-sbs-504-2021-to-iso27001-2022
+locale: es
+ref_id: mapping-pe-sbs-504-2021-to-iso27001-2022
+name: "Per\xFA \xB7 SBS 504-2021 -> ISO/IEC 27001:2022"
+description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7 SBS\
+  \ 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y ISO/IEC 27001:2022.\
+  \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+  \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n de una\
+  \ autoridad ni de un organismo de normalizaci\xF3n. No incluye texto de la norma\
+  \ de destino. No constituye asesor\xEDa jur\xEDdica."
+copyright: "\xA9 Athanor Tech"
+version: 2
+publication_date: 2026-12-30
+provider: Athanor Tech
+packager: Athanor Tech
+labels:
+- SBS
+- PERU
+- CIBERSEGURIDAD
+translations:
+  en:
+    name: "Peru \xB7 SBS 504-2021 -> ISO/IEC 27001:2022"
+    description: "Correspondences between the assessable requirements of Peru \xB7\
+      \ SBS 504-2021: Information security and cybersecurity and ISO/IEC 27001:2022.\
+      \ All relationships are 'intersect': they guide the reuse of evidence and do\
+      \ not prove compliance. Analysis by Athanor Tech, not validated by any authority\
+      \ or standards body. No text of the target standard is included. Not legal advice."
+dependencies:
+- urn:athanor:risk:library:pe-sbs-504-2021
+- urn:intuitem:risk:library:iso27001-2022
+objects:
+  requirement_mapping_sets:
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sbs-504-2021-to-iso27001-2022
+    ref_id: mapping-pe-sbs-504-2021-to-iso27001-2022
+    name: "Per\xFA \xB7 SBS 504-2021 -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y ISO/IEC 27001:2022.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    source_framework_urn: urn:athanor:risk:framework:pe-sbs-504-2021
+    target_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba pol\xEDticas del SGSI-C. A.5.1 es pol\xED\
+        ticas de seguridad. No agota el art\xEDculo 5."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba organizaci\xF3n, roles y responsabilidades.\
+        \ A.5.2 es roles y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.4
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gerencia implementa el SGSI-C. A.5.4 es responsabilidades de\
+        \ la direcci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: semantic
+      annotation: "La funci\xF3n de seguridad de la informaci\xF3n se cruza con roles\
+        \ y responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo de incidentes del p\xE1rrafo 8.2 se cruza con la planificaci\xF3\
+        n de la gesti\xF3n de incidentes."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 10 pide identificar activos de informaci\xF3n. A.5.9\
+        \ es inventario de activos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "El alcance incluye el per\xEDmetro de terceros. A.5.19 es seguridad\
+        \ en la relaci\xF3n con proveedores."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 2 del art\xEDculo 12 exige controles de acceso f\xEDsico\
+        \ y l\xF3gico."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 2 pide administraci\xF3n de accesos y privilegios."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide prevenir la explotaci\xF3n de vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide copias de respaldo y restauraci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.9
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide l\xEDneas base de configuraci\xF3n segura."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.20
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 4 del art\xEDculo 12 pide seguridad de las redes de comunicaciones."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.25
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 5 del art\xEDculo 12 pide seguridad en el ciclo de desarrollo\
+        \ de sistemas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 6 pide gesti\xF3n de incidentes de ciberseguridad."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 6 pide preservar evidencias para investigaci\xF3n forense."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 7 pide controles de seguridad f\xEDsica."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 8 pide criptograf\xEDa y ciclo de vida de llaves."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 9 pide clasificaci\xF3n de la informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.16
+      relationship: intersect
+      rationale: semantic
+      annotation: El punto 10 pide monitoreo de transacciones. A.8.16 es monitoreo
+        de actividades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte de incidentes significativos se cruza con la respuesta\
+        \ a incidentes. El art\xEDculo 15 no fija horas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      relationship: intersect
+      rationale: semantic
+      annotation: "El an\xE1lisis forense del p\xE1rrafo 15.2 se cruza con recopilaci\xF3\
+        n de evidencias."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los procesos de autenticaci\xF3n se cruzan con autenticaci\xF3\
+        n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      relationship: intersect
+      rationale: semantic
+      annotation: "El enrolamiento y el ciclo de vida de credenciales se cruzan con\
+        \ gesti\xF3n de identidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n reforzada se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.26
+      relationship: intersect
+      rationale: semantic
+      annotation: Las medidas de API se cruzan con requisitos de seguridad de las
+        aplicaciones.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los servicios de terceros se cruzan con seguridad en la relaci\xF3\
+        n con proveedores."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      relationship: intersect
+      rationale: semantic
+      annotation: El arreglo contractual se cruza con la seguridad en acuerdos con
+        proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.23
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso de nube se cruza con seguridad de la informaci\xF3n en servicios\
+        \ en la nube."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.22
+      relationship: intersect
+      rationale: semantic
+      annotation: El seguimiento del servicio significativo se cruza con seguimiento
+        de servicios de proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide gestionar vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide identificar dispositivos y software."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.35
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n independiente del r\xE9gimen reforzado se cruza\
+        \ con la revisi\xF3n independiente de la seguridad."
+      strength_of_relationship: 4
+  - urn: urn:athanor:risk:req_mapping_set:mapping-pe-sbs-504-2021-to-iso27001-2022-revert
+    ref_id: mapping-pe-sbs-504-2021-to-iso27001-2022-revert
+    name: "Per\xFA \xB7 SBS 504-2021 -> ISO/IEC 27001:2022"
+    description: "Correspondencias entre los requisitos evaluables de Per\xFA \xB7\
+      \ SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad y ISO/IEC 27001:2022.\
+      \ Todas las relaciones son 'intersect': orientan la reutilizaci\xF3n de evidencia\
+      \ y no prueban cumplimiento. An\xE1lisis de Athanor Tech, sin validaci\xF3n\
+      \ de una autoridad ni de un organismo de normalizaci\xF3n. No incluye texto\
+      \ de la norma de destino. No constituye asesor\xEDa jur\xEDdica."
+    target_framework_urn: urn:athanor:risk:framework:pe-sbs-504-2021
+    source_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba pol\xEDticas del SGSI-C. A.5.1 es pol\xED\
+        ticas de seguridad. No agota el art\xEDculo 5."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-5
+      relationship: intersect
+      rationale: semantic
+      annotation: "El directorio aprueba organizaci\xF3n, roles y responsabilidades.\
+        \ A.5.2 es roles y responsabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.4
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-6
+      relationship: intersect
+      rationale: semantic
+      annotation: "La gerencia implementa el SGSI-C. A.5.4 es responsabilidades de\
+        \ la direcci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: "La funci\xF3n de seguridad de la informaci\xF3n se cruza con roles\
+        \ y responsabilidades."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-8
+      relationship: intersect
+      rationale: semantic
+      annotation: "El equipo de incidentes del p\xE1rrafo 8.2 se cruza con la planificaci\xF3\
+        n de la gesti\xF3n de incidentes."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-10
+      relationship: intersect
+      rationale: semantic
+      annotation: "El art\xEDculo 10 pide identificar activos de informaci\xF3n. A.5.9\
+        \ es inventario de activos."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-11
+      relationship: intersect
+      rationale: semantic
+      annotation: "El alcance incluye el per\xEDmetro de terceros. A.5.19 es seguridad\
+        \ en la relaci\xF3n con proveedores."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 2 del art\xEDculo 12 exige controles de acceso f\xEDsico\
+        \ y l\xF3gico."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 2 pide administraci\xF3n de accesos y privilegios."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide prevenir la explotaci\xF3n de vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide copias de respaldo y restauraci\xF3n."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 3 pide l\xEDneas base de configuraci\xF3n segura."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.20
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 4 del art\xEDculo 12 pide seguridad de las redes de comunicaciones."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.25
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 5 del art\xEDculo 12 pide seguridad en el ciclo de desarrollo\
+        \ de sistemas."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 6 pide gesti\xF3n de incidentes de ciberseguridad."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 6 pide preservar evidencias para investigaci\xF3n forense."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 7 pide controles de seguridad f\xEDsica."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 8 pide criptograf\xEDa y ciclo de vida de llaves."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: "El punto 9 pide clasificaci\xF3n de la informaci\xF3n."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.16
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-12
+      relationship: intersect
+      rationale: semantic
+      annotation: El punto 10 pide monitoreo de transacciones. A.8.16 es monitoreo
+        de actividades.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El reporte de incidentes significativos se cruza con la respuesta\
+        \ a incidentes. El art\xEDculo 15 no fija horas."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-15
+      relationship: intersect
+      rationale: semantic
+      annotation: "El an\xE1lisis forense del p\xE1rrafo 15.2 se cruza con recopilaci\xF3\
+        n de evidencias."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-17
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los procesos de autenticaci\xF3n se cruzan con autenticaci\xF3\
+        n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-18
+      relationship: intersect
+      rationale: semantic
+      annotation: "El enrolamiento y el ciclo de vida de credenciales se cruzan con\
+        \ gesti\xF3n de identidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-19
+      relationship: intersect
+      rationale: semantic
+      annotation: "La autenticaci\xF3n reforzada se cruza con autenticaci\xF3n segura."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.26
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-21
+      relationship: intersect
+      rationale: semantic
+      annotation: Las medidas de API se cruzan con requisitos de seguridad de las
+        aplicaciones.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: "Los servicios de terceros se cruzan con seguridad en la relaci\xF3\
+        n con proveedores."
+      strength_of_relationship: 5
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-22
+      relationship: intersect
+      rationale: semantic
+      annotation: El arreglo contractual se cruza con la seguridad en acuerdos con
+        proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.23
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-23
+      relationship: intersect
+      rationale: semantic
+      annotation: "El uso de nube se cruza con seguridad de la informaci\xF3n en servicios\
+        \ en la nube."
+      strength_of_relationship: 6
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.22
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-24
+      relationship: intersect
+      rationale: semantic
+      annotation: El seguimiento del servicio significativo se cruza con seguimiento
+        de servicios de proveedores.
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide gestionar vulnerabilidades."
+      strength_of_relationship: 4
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-26
+      relationship: intersect
+      rationale: semantic
+      annotation: "El r\xE9gimen simplificado pide identificar dispositivos y software."
+      strength_of_relationship: 3
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.35
+      target_requirement_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:art-27
+      relationship: intersect
+      rationale: semantic
+      annotation: "La evaluaci\xF3n independiente del r\xE9gimen reforzado se cruza\
+        \ con la revisi\xF3n independiente de la seguridad."
+      strength_of_relationship: 4
