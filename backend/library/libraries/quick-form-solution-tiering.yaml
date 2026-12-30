@@ -5,8 +5,8 @@ name: Solution tiering
 description: |
   A short starter form to tier a solution, the service a vendor provides, by its inherent risk: three questions on business and operations impact, three on data, privacy and security. Start it from a solution with "Assess tier"; an accepted response writes the tier onto the solution.
 copyright: © intuitem
-version: 3
-publication_date: 2026-10-19
+version: 4
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -28,6 +28,7 @@ objects:
       so it moves in steps of a third: 3.3 is reached by 4-4-2 or 3-3-4, 2.6 by 3-3-2. The tiers are named
       by key, so a renamed or reordered scale keeps working; a scale without these keys sends responses
       to review.'
+    use_when: 'A vendor provides several solutions and you need a tier for one of them.'
     ref_id_prefix: ST
     subject_question_urn: urn:intuitem:risk:qf_page:solution-tiering:context:question:solution
     on_accept:
@@ -550,6 +551,7 @@ objects:
           name: Adatok, adatvédelem és biztonság
     translations:
       fr:
+        use_when: 'Un fournisseur propose plusieurs solutions et vous devez attribuer un niveau à l''une d''elles.'
         name: Criticité des solutions
         description: |-
           Classe une solution selon son risque intrinsèque, avant toute revue de sa posture de sécurité. Un fournisseur qui fournit plusieurs solutions reçoit un niveau par solution.

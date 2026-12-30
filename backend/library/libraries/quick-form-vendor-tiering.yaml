@@ -5,8 +5,8 @@ name: Vendor tiering
 description: |
   A short starter form to tier a vendor by its inherent risk: three questions on business and operations impact, three on data, privacy and security. Start it from a vendor with "Assess tier"; an accepted response writes the tier onto the vendor.
 copyright: © intuitem
-version: 4
-publication_date: 2026-10-04
+version: 5
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -28,6 +28,7 @@ objects:
       so it moves in steps of a third: 3.3 is reached by 4-4-2 or 3-3-4, 2.6 by 3-3-2. The tiers are named
       by key, so a renamed or reordered scale keeps working; a scale without these keys sends responses
       to review.'
+    use_when: 'You need to know how much a vendor matters, before reviewing its security.'
     ref_id_prefix: VT
     subject_question_urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:vendor
     on_accept:
@@ -724,6 +725,7 @@ objects:
           name: Adatok, adatvédelem és biztonság
     translations:
       fr:
+        use_when: 'Vous devez savoir à quel point un fournisseur est important, avant d''évaluer sa sécurité.'
         name: Criticité des fournisseurs
         description: |-
           Classe un fournisseur selon son risque intrinsèque, avant toute revue de sa posture de sécurité.

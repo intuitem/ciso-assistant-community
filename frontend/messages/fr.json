@@ -9373,5 +9373,128 @@
 	"lbPresetNeedsApprovalHint": "L'étape est terminée lorsqu'un approbateur l'approuve",
 	"journeyGateDeleteNotAllowed": "Seul un administrateur ou un gestionnaire de domaine peut supprimer un parcours comportant une étape d'approbation",
 	"moreFields": "Plus de champs ({count})",
-	"fewerFields": "Moins de champs"
+	"fewerFields": "Moins de champs",
+	"projectSecurity": "Sécurité des projets",
+	"securityStatus": "Statut de sécurité",
+	"openProjects": "Projets en cours",
+	"projectsNotQualified": "Non qualifiés",
+	"securityStepsNotStarted": "Étapes de sécurité non commencées",
+	"securityStepsInProgress": "Étapes de sécurité en cours",
+	"approvalPending": "En attente d'approbation",
+	"allStepsDone": "Toutes les étapes terminées",
+	"liveWithoutSignOff": "En production sans validation",
+	"tierNotVisible": "Niveau non visible",
+	"securityTiersByDomain": "Niveaux de sécurité par domaine",
+	"securityStepsByTier": "Étapes de sécurité par niveau",
+	"qualifiedProjects": "Projets qualifiés",
+	"situation": "Situation",
+	"signOff": "Validation",
+	"signOffNotRequested": "Non demandée",
+	"signOffSkipped": "Passée par un administrateur",
+	"noQualifiedProject": "Aucun projet qualifié pour le moment.",
+	"daysWaiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour",
+				"countPlural=other": "{count} jours"
+			}
+		}
+	],
+	"projectActNow": "Agir maintenant",
+	"projectActNowHint": "En production sans validation, ou avec des problèmes graves",
+	"projectToDecide": "À décider",
+	"projectToDecideHint": "Non qualifiés, ou en attente d'approbation",
+	"projectAtRiskHint": "Échéance dans les 30 jours ou dépassée, avec des étapes restantes",
+	"projectOnTrackHint": "Rien d'urgent",
+	"liveWithSeriousIssues": "En production avec des problèmes graves",
+	"projectDueIn": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Échéance dans {count} jour",
+				"countPlural=other": "Échéance dans {count} jours"
+			}
+		}
+	],
+	"projectDueToday": "Échéance aujourd'hui",
+	"projectLateBy": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour de retard",
+				"countPlural=other": "{count} jours de retard"
+			}
+		}
+	],
+	"securityStepsLeft": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} étape restante",
+				"countPlural=other": "{count} étapes restantes"
+			}
+		}
+	],
+	"projectNotCoveredByAccess": "Vos droits ne couvrent pas cette information",
+	"projectOpenIssues": "Problèmes ouverts",
+	"seriousFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} constat grave",
+				"countPlural=other": "{count} constats graves"
+			}
+		}
+	],
+	"risksAboveTolerance": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} risque au-dessus de la tolérance",
+				"countPlural=other": "{count} risques au-dessus de la tolérance"
+			}
+		}
+	],
+	"riskToleranceNotSet": "Tolérance au risque non définie",
+	"noAuditLinked": "Aucun audit",
+	"nextAction": "Prochaine action",
+	"approvalExpectedFrom": "Approbation attendue de {approvers}",
+	"basedOnWorkYouCanView": "D'après les éléments que vous pouvez consulter",
+	"projectOnTrack": "En bonne voie",
+	"auditsCounted": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} audit",
+				"countPlural=other": "{count} audits"
+			}
+		}
+	],
+	"resolveSeriousIssues": "Résoudre les problèmes graves",
+	"mostUrgentFirst": "Les plus urgents en premier",
+	"useItWhen": "À utiliser quand",
+	"formEffects": "Une fois accepté, il met à jour",
+	"formEffectsNone": "Rien, simple demande",
+	"whatTheFormDoes": "Ce que fait ce formulaire",
+	"whatTheFormDoesOnceAccepted": "Ce que fait ce formulaire, une fois accepté",
+	"effectRequestOnly": "Transmet votre demande à un relecteur. Ne modifie rien d'autre de lui-même",
+	"similarForms": "Formulaires similaires",
+	"effectAssetSecurityTier": "Définit le niveau de sécurité de l'application",
+	"effectAssetCreated": "Ajoute l'application aux actifs si elle n'y figure pas encore",
+	"effectAssetInternetFacing": "Indique si l'application est exposée à Internet",
+	"effectAssetProject": "Rattache le projet que vous indiquez, ou le crée, et démarre ses étapes de sécurité",
+	"effectEntityTier": "Définit le niveau du fournisseur",
+	"effectSolutionTier": "Définit le niveau de la solution",
+	"effectDpiaRequired": "Indique si le traitement nécessite une AIPD",
+	"effectProcessingDpia": "Enregistre vos réponses comme AIPD du traitement",
+	"effectProcessingControls": "Ajoute au traitement les mesures que vous choisissez",
+	"builderFormUseWhenPlaceholder": "À utiliser quand… la situation visée par ce formulaire, en une phrase"
 }

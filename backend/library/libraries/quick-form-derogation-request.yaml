@@ -9,8 +9,8 @@ description: >
   workflow, which is offered on a request whose answers said no compensating control is
   in place.
 copyright: © intuitem
-version: 4
-publication_date: 2026-09-12
+version: 5
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -21,6 +21,7 @@ objects:
     description: >
       Mirrors the security exception record, so an accepted request carries everything
       the exception needs.
+    use_when: 'You cannot meet a control or policy for a while and need an agreed exemption.'
     ref_id_prefix: DRG
     # The request names itself from this answer instead of "Derogation request (3)".
     title_question_urn: urn:intuitem:risk:qf_page:derogation-request:request:question:subject
@@ -258,6 +259,8 @@ objects:
             A kompenzáció nélküli eltérés valójában csak körülményesebb kockázatelfogadás.
             Ha még semmi nincs bevezetve, jelezze – a felülvizsgáló létrehozhatja Ön helyett a kontrollt.
     translations:
+      fr:
+        use_when: 'Vous ne pouvez pas respecter une mesure ou une politique pendant un temps et avez besoin d''une dérogation validée.'
       de:
         name: Ausnahmeantrag
         description: |-

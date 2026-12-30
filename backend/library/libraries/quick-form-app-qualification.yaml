@@ -6,8 +6,8 @@ description: 'Seven yes/no questions that give an application its security tier:
   An accepted response writes the tier on the application''s asset. If a project is given, it is linked to that
   asset and its security journey starts.'
 copyright: © intuitem
-version: 1
-publication_date: '2026-12-23'
+version: 2
+publication_date: '2026-12-30'
 provider: intuitem
 packager: intuitem
 translations:
@@ -29,11 +29,13 @@ objects:
       makes the application at least Important.'
     translations:
       fr:
+        use_when: 'Vous créez ou modifiez une application et devez savoir quelles étapes de sécurité s''appliquent.'
         name: Qualification de sécurité d'une application
         description: Indiquez l'application concernée, puis répondez à sept questions oui/non pour savoir quelles étapes
           de sécurité s'appliquent.
         annotation: 'Le total va jusqu''à 16 points : Standard dès 0, Important dès 5, Critique dès 10. Des données
           sensibles rendent l''application au moins Importante.'
+    use_when: 'You are starting or changing an application and need to know which security steps apply.'
     ref_id_prefix: AQ
     subject_question_urn: urn:intuitem:risk:qf_page:app-qualification:application:question:asset
     on_accept:

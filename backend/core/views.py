@@ -316,7 +316,7 @@ from core import mailer
 
 import structlog
 
-from core.quick_form_apply import always_reviewed, project, targets_of
+from core.quick_form_apply import always_reviewed, form_guide, project, targets_of
 from core.quick_form_facts import facts_for, freeze_facts
 from core.quick_form_targets import get_target
 
@@ -25604,7 +25604,7 @@ class QuickFormViewSet(BaseModelViewSet):
     # 405s the preview. Creating a quick form stays closed, below.
     http_method_names = ["get", "head", "options", "post"]
     filterset_fields = ["folder", "library"]
-    search_fields = ["name", "description", "ref_id"]
+    search_fields = ["name", "description", "use_when", "ref_id"]
 
     permission_overrides = {
         "always_review": "change_quickform",
@@ -26044,6 +26044,7 @@ def quick_form_response_content(response, user=None):
                 "id": str(response.quick_form_id),
                 "name": response.quick_form.get_name_translated,
                 "description": response.quick_form.get_description_translated,
+                "guide": form_guide(response.quick_form, user),
                 "outcomes_definition": response.quick_form.outcomes_definition,
                 "scores_definition": response.quick_form.scores_definition,
                 "subject_question_urn": response.quick_form.subject_question_urn,

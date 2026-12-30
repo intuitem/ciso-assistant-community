@@ -6,8 +6,8 @@ description: 'A starter form to tier a vendor with the four EBIOS Risk Manager s
   it from a vendor with "Assess tier"; an accepted response writes the tier onto the vendor. It is an
   alternative to the "Vendor tiering" form: use one tiering method per organisation.'
 copyright: © intuitem. Criteria and rating scales after the EBIOS Risk Manager method, ANSSI.
-version: 4
-publication_date: '2026-10-08'
+version: 5
+publication_date: '2026-12-30'
 provider: intuitem
 packager: intuitem
 objects:
@@ -27,6 +27,7 @@ objects:
       from 0.9 (control zone), Standard from 0.2 (watch zone), Low impact below. EBIOS RM leaves these
       thresholds to each organisation: adjust them in the form''s settings to match your own. The tiers
       are named by key, so a renamed or reordered scale keeps working.'
+    use_when: 'You need to tier a vendor and your organisation follows the EBIOS RM method.'
     ref_id_prefix: VTE
     subject_question_urn: urn:intuitem:risk:qf_page:vendor-tiering-ebios-rm:context:question:vendor
     on_accept:
@@ -567,6 +568,7 @@ objects:
             magasabb szintek csökkentik a fenyegetést.
     translations:
       fr:
+        use_when: 'Vous devez attribuer un niveau à un fournisseur et votre organisation suit la méthode EBIOS RM.'
         name: Criticité des fournisseurs (EBIOS RM)
         description: 'Classe un fournisseur selon les critères d''évaluation des parties prenantes de
           la méthode EBIOS Risk Manager (ANSSI, atelier 3) : l''exposition (dépendance, pénétration) et

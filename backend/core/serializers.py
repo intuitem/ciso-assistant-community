@@ -9816,13 +9816,22 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 # ---------------------------------------------------------------------------
 
 
-class QuickFormReadSerializer(BaseModelSerializer):
+class QuickFormReadSerializer(ReferentialSerializer):
     folder = FieldsRelatedField()
+    use_when = serializers.CharField(source="get_use_when_translated")
+    guide = serializers.SerializerMethodField()
     library = FieldsRelatedField(["id", "urn", "name"])
     pages_count = serializers.SerializerMethodField()
     responses_count = serializers.SerializerMethodField()
     is_deletable = serializers.SerializerMethodField()
     on_accept_health = serializers.SerializerMethodField()
+
+    def get_guide(self, obj) -> dict:
+        from core.quick_form_apply import form_guide
+
+        # Similar forms are for the form's own page, not looked up per listed form.
+        alone = self.context.get("action") == "retrieve"
+        return form_guide(obj, self.context["request"].user if alone else None)
 
     def get_pages_count(self, obj):
         return obj.pages.count()

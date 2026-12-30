@@ -2530,6 +2530,7 @@ class LibraryUpdater:
                     "name": new_quick_form.get("name"),
                     "description": new_quick_form.get("description"),
                     "annotation": new_quick_form.get("annotation"),
+                    "use_when": new_quick_form.get("use_when") or "",
                     "translations": new_quick_form.get("translations", {}),
                     "outcomes_definition": new_quick_form.get("outcomes_definition")
                     or [],
@@ -4762,6 +4763,12 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         default="custom",
         verbose_name=_("URN namespace"),
     )
+    use_when = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Use it when"),
+        help_text=_("The situation this form is for, in one sentence."),
+    )
     outcomes_definition = models.JSONField(
         default=list, blank=True, verbose_name=_("Outcomes definition")
     )
@@ -4835,6 +4842,11 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
 
     def is_deletable(self) -> bool:
         return not self.responses.exists()
+
+    @property
+    def get_use_when_translated(self) -> str:
+        translations = (self.translations or {}).get(get_language(), {})
+        return translations.get("use_when") or self.use_when
 
     @property
     def resolved_ref_id_prefix(self) -> str:

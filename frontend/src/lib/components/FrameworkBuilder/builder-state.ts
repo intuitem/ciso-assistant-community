@@ -184,6 +184,8 @@ export interface Framework {
 	outcomes_definition: OutcomeRule[] | null;
 	/** Quick forms: the object-reference question naming what a response is about. */
 	subject_question_urn?: string | null;
+	/** Quick forms: the situation the form is for. */
+	use_when?: string | null;
 	/** Quick forms: what an accepted response writes, e.g. the vendor's tier. */
 	on_accept?: Record<string, unknown>[];
 	field_visibility: VisibilityMap;
@@ -886,6 +888,7 @@ export function serializeDraft(fw: Framework, rootNodes: BuilderNode[]): DraftJS
 			outcomes_definition: fw.outcomes_definition as Record<string, unknown>[] | null,
 			subject_question_urn: fw.subject_question_urn ?? null,
 			on_accept: fw.on_accept ?? [],
+			use_when: fw.use_when ?? null,
 			scales_definition: (fw.scales_definition ?? []) as unknown as Record<string, unknown>[],
 			field_visibility: fw.field_visibility,
 			score_calculation_method: fw.score_calculation_method,
@@ -927,6 +930,7 @@ export function hydrateDraft(
 		outcomes_definition: meta.outcomes_definition as OutcomeRule[] | null,
 		subject_question_urn: (meta.subject_question_urn ?? null) as string | null,
 		on_accept: (meta.on_accept ?? []) as Record<string, unknown>[],
+		use_when: meta.use_when ?? null,
 		scales_definition: (meta.scales_definition ?? []) as unknown as Scale[],
 		field_visibility: meta.field_visibility ?? {},
 		score_calculation_method: meta.score_calculation_method,
@@ -1946,6 +1950,7 @@ export function createBuilderState(
 		if (fw.name) demoted.name = fw.name;
 		if (fw.description) demoted.description = fw.description;
 		if (fw.annotation) demoted.annotation = fw.annotation;
+		if (fw.use_when) demoted.use_when = fw.use_when;
 		fwTrans[oldLocale] = demoted;
 		// Promote translations[newLocale] to base fields
 		const promoted = fwTrans[newLocale] ?? {};
@@ -2007,6 +2012,7 @@ export function createBuilderState(
 			name: promoted.name || f.name,
 			description: promoted.description || f.description,
 			annotation: promoted.annotation || f.annotation,
+			use_when: promoted.use_when || f.use_when,
 			translations: fwTrans,
 			scores_definition: swappedScores,
 			implementation_groups_definition: swappedIgs,

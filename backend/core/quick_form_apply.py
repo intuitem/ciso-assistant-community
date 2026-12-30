@@ -18,6 +18,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 
 from core.quick_form_targets import Proposal, get_target
+from iam.models import RoleAssignment
 
 logger = structlog.get_logger(__name__)
 
@@ -45,6 +46,43 @@ def form_targets(quick_form) -> list[tuple[dict, object]]:
 
 def targets_of(quick_form) -> list[str]:
     return [target.key for _, target in form_targets(quick_form)]
+
+
+def form_guide(quick_form, user=None) -> dict:
+    """What a form is for and what it does. With `user`, also the forms doing the same
+    thing, when they may view this one and those."""
+    from core.models import QuickForm
+
+    pairs = form_targets(quick_form)
+    guide = {
+        "use_when": quick_form.get_use_when_translated,
+        "effects": [
+            effect
+            for entry, target in pairs
+            for effect in target.effects(entry.get("config") or {})
+        ],
+    }
+    if user is None:
+        return guide
+    keys = {target.key for _, target in pairs}
+    viewable = set(RoleAssignment.get_viewable_object_ids(user, QuickForm))
+    guide["similar"] = (
+        [
+            {
+                "id": str(form.id),
+                "name": form.get_name_translated,
+                "use_when": form.get_use_when_translated,
+            }
+            for form in QuickForm.objects.filter(id__in=viewable, enabled=True)
+            .exclude(id=quick_form.id)
+            .exclude(on_accept=[])
+            .order_by("name")
+            if keys.intersection(targets_of(form))
+        ]
+        if keys and quick_form.id in viewable
+        else []
+    )
+    return guide
 
 
 def forms_with_target(key: str) -> list:

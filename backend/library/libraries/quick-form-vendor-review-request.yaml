@@ -7,8 +7,8 @@ description: >
   the review rather than perform it: who the vendor is, how the service is delivered,
   what they would hold or reach, and how much the business would depend on them.
 copyright: © intuitem
-version: 3
-publication_date: 2026-09-12
+version: 4
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -19,6 +19,7 @@ objects:
     description: >
       Feeds a third-party assessment. Criticality, dependency and trust stay the
       assessor's judgement — this only gathers what is needed to scope and prioritise.
+    use_when: 'You want to work with a new company and need security to review it first.'
     ref_id_prefix: VDR
     title_question_urn: urn:intuitem:risk:qf_page:vendor-review-request:vendor:question:vendor_name
     # Bounds clamp the *displayed* score only. Outcome rules read `response.score_sum`,
@@ -416,6 +417,8 @@ objects:
           description: |
             Mi történik, ha leállnak, és milyen gyorsan tudnánk helyettesíteni őket.
     translations:
+      fr:
+        use_when: 'Vous voulez travailler avec une nouvelle entreprise et la sécurité doit d''abord l''évaluer.'
       de:
         name: Antrag auf Anbieterprüfung
         description: |-

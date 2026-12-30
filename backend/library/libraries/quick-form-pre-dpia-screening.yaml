@@ -7,8 +7,8 @@ description: >
   WP29/EDPB criteria as CNIL applies them. Two or more criteria met means a
   DPIA is required.
 copyright: © intuitem
-version: 8
-publication_date: 2026-10-29
+version: 9
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -18,6 +18,7 @@ objects:
       name: Pre-DPIA screening
       translations:
         fr:
+          use_when: 'Vous préparez un traitement de données personnelles et ne savez pas s''il nécessite une AIPD.'
           name: Pré-analyse AIPD
           description: Une analyse d'impact relative à la protection des données est-elle requise pour ce traitement
             ?
@@ -36,6 +37,7 @@ objects:
           name: DPIA-előszűrés
           description: Szükséges-e adatvédelmi hatásvizsgálat ehhez az adatkezeléshez?
       description: Is a data protection impact assessment required for this processing?
+      use_when: 'You are planning a processing of personal data and do not know whether it needs a DPIA.'
       ref_id_prefix: PDS
       subject_question_urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:processing
       on_accept:

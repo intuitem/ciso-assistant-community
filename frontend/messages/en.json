@@ -9355,5 +9355,128 @@
 	"lbPresetNeedsApprovalHint": "The step is completed when an approver approves it",
 	"journeyGateDeleteNotAllowed": "Only an administrator or a domain manager can delete a journey with an approval step",
 	"moreFields": "More fields ({count})",
-	"fewerFields": "Fewer fields"
+	"fewerFields": "Fewer fields",
+	"projectSecurity": "Project security",
+	"securityStatus": "Security status",
+	"openProjects": "Open projects",
+	"projectsNotQualified": "Not qualified",
+	"securityStepsNotStarted": "Security steps not started",
+	"securityStepsInProgress": "Security steps in progress",
+	"approvalPending": "Waiting for approval",
+	"allStepsDone": "All steps done",
+	"liveWithoutSignOff": "Live without sign-off",
+	"tierNotVisible": "Tier not visible",
+	"securityTiersByDomain": "Security tiers by domain",
+	"securityStepsByTier": "Security steps by tier",
+	"qualifiedProjects": "Qualified projects",
+	"situation": "Situation",
+	"signOff": "Sign-off",
+	"signOffNotRequested": "Not requested",
+	"signOffSkipped": "Skipped by an administrator",
+	"noQualifiedProject": "No qualified project yet.",
+	"daysWaiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=other": "{count} days"
+			}
+		}
+	],
+	"projectActNow": "Act now",
+	"projectActNowHint": "Live without sign-off, or with serious issues",
+	"projectToDecide": "To decide",
+	"projectToDecideHint": "Not qualified, or waiting for approval",
+	"projectAtRiskHint": "Due within 30 days or late, with steps left",
+	"projectOnTrackHint": "Nothing urgent",
+	"liveWithSeriousIssues": "Live with serious issues",
+	"projectDueIn": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Due in {count} day",
+				"countPlural=other": "Due in {count} days"
+			}
+		}
+	],
+	"projectDueToday": "Due today",
+	"projectLateBy": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day late",
+				"countPlural=other": "{count} days late"
+			}
+		}
+	],
+	"securityStepsLeft": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} step left",
+				"countPlural=other": "{count} steps left"
+			}
+		}
+	],
+	"projectNotCoveredByAccess": "Your access does not cover this",
+	"projectOpenIssues": "Open issues",
+	"seriousFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} serious finding",
+				"countPlural=other": "{count} serious findings"
+			}
+		}
+	],
+	"risksAboveTolerance": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} risk above tolerance",
+				"countPlural=other": "{count} risks above tolerance"
+			}
+		}
+	],
+	"riskToleranceNotSet": "Risk tolerance not set",
+	"noAuditLinked": "No audit",
+	"nextAction": "Next",
+	"approvalExpectedFrom": "{approvers} to approve",
+	"basedOnWorkYouCanView": "Based on the work you can view",
+	"projectOnTrack": "On track",
+	"auditsCounted": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} audit",
+				"countPlural=other": "{count} audits"
+			}
+		}
+	],
+	"resolveSeriousIssues": "Resolve the serious issues",
+	"mostUrgentFirst": "Most urgent first",
+	"useItWhen": "Use it when",
+	"formEffects": "Once accepted, it updates",
+	"formEffectsNone": "Nothing, request only",
+	"whatTheFormDoes": "What it does",
+	"whatTheFormDoesOnceAccepted": "What it does, once accepted",
+	"effectRequestOnly": "Records your request for a reviewer. Changes nothing else by itself",
+	"similarForms": "Similar forms",
+	"effectAssetSecurityTier": "Sets the security tier of the application",
+	"effectAssetCreated": "Adds the application to the assets if it is not there yet",
+	"effectAssetInternetFacing": "Records whether the application is internet-facing",
+	"effectAssetProject": "Links the project you name, or creates it, and starts its security steps",
+	"effectEntityTier": "Sets the tier of the vendor",
+	"effectSolutionTier": "Sets the tier of the solution",
+	"effectDpiaRequired": "Records whether the processing needs a DPIA",
+	"effectProcessingDpia": "Records your answers as the DPIA of the processing",
+	"effectProcessingControls": "Adds the measures you pick to the processing",
+	"builderFormUseWhenPlaceholder": "Use it when… the situation this form is for, in one sentence"
 }

@@ -439,6 +439,7 @@ library = {
                 "ref_id": "dpia",
                 "name": "DPIA",
                 "description": "Data protection impact assessment of a processing.",
+                "use_when": "You know the processing needs a DPIA and are ready to carry it out.",
                 "ref_id_prefix": "DPIA",
                 "subject_question_urn": f"{P}:overview:question:processing",
                 "on_accept": [
@@ -719,6 +720,9 @@ def translate_library(lib: dict) -> dict:
     _translate(lib, {"name": "name", "description": "description"})
     form = lib["objects"]["quick_forms"][0]
     _translate(form, {"name": "name", "description": "description"})
+    form["translations"]["fr"]["use_when"] = (
+        "Vous savez que le traitement nécessite une AIPD et tout est prêt pour la réaliser."
+    )
     for outcome in form["outcomes_definition"]:
         _translate(outcome, {"label": "label", "description": "description"})
     for p in form["pages"]:
