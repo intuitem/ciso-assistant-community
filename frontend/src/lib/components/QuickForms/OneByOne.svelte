@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page as route } from '$app/state';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { m } from '#paraglide/messages.js';
@@ -11,7 +12,8 @@
 		references?: Record<string, any[]>;
 		/** Resolves to whether the answer was stored. */
 		save: (urn: string, value: unknown) => Promise<boolean>;
-		pageIntro: Snippet<[any]>;
+		/** The flag is true on the first question of a page. */
+		pageIntro: Snippet<[any, boolean]>;
 		input: Snippet<[Record<string, any>, (urn: string, value: unknown) => void]>;
 		aside?: Snippet<[boolean]>;
 		reviewEnd?: Snippet;
@@ -46,8 +48,12 @@
 			step.question.config?.widget !== 'slider'
 	);
 
+	const choiceCount = $derived(
+		step?.question?.type === 'boolean' ? 2 : Math.min(step?.question?.choices?.length ?? 0, 10)
+	);
+
 	const keyHints = $derived([
-		...(choiceKeys ? [m.quickFormKeysChoose()] : []),
+		...(choiceKeys ? [m.quickFormKeysChoose({ last: choiceCount % 10 })] : []),
 		m.quickFormKeysContinue(),
 		...(step?.question?.type === 'text' ? [m.quickFormKeysNewLine()] : [])
 	]);
@@ -149,8 +155,10 @@
 
 <svelte:window {onkeydown} />
 
-<div class="space-y-4" data-testid="one-by-one">
-	<ol class="flex gap-3 overflow-x-auto">
+<div class="flex flex-1 flex-col" data-testid="one-by-one">
+	<ol
+		class="dark flex gap-3 overflow-x-auto bg-indigo-950 px-5 pt-2 pb-3 text-white scheme-dark sm:gap-5 sm:px-8"
+	>
 		{#each pages as page (page.urn)}
 			{@const own = steps.filter((s) => s.page.urn === page.urn && s.question)}
 			{@const active = step?.page.urn === page.urn}
@@ -162,19 +170,28 @@
 					onclick={() => openPage(page)}
 				>
 					<span class="flex gap-0.5">
-						{#if !own.length}<span class="h-1"></span>{/if}
+						{#if !own.length}
+							{@const reached = !step || index >= steps.findIndex((s) => s.page.urn === page.urn)}
+							<span
+								class="h-1.5 flex-1 rounded-full {active
+									? 'bg-pink-400'
+									: reached
+										? 'bg-violet-400'
+										: 'bg-white/20'}"
+							></span>
+						{/if}
 						{#each own as s (s.urn)}
 							<span
-								class="h-1 flex-1 rounded-full {isAnswered(s, data)
-									? 'bg-primary-500'
-									: 'bg-surface-300-700'}"
+								class="h-1.5 flex-1 rounded-full {s === step
+									? 'bg-pink-400'
+									: isAnswered(s, data)
+										? 'bg-violet-400'
+										: 'bg-white/20'}"
 							></span>
 						{/each}
 					</span>
 					<span
-						class="mt-1.5 flex justify-between gap-2 {active
-							? 'font-semibold'
-							: 'text-surface-600-400'}"
+						class="mt-1.5 flex justify-between gap-2 {active ? 'font-semibold' : 'text-indigo-200'}"
 					>
 						<span class="truncate">{page.name || page.ref_id}</span>
 						{#if own.length}
@@ -188,19 +205,21 @@
 		{/each}
 	</ol>
 
-	<div class="grid items-start gap-4 {aside ? 'lg:grid-cols-[minmax(0,1fr)_18rem]' : ''}">
-		<div class="card bg-surface-50-950 shadow-sm">
+	<div class="flex flex-1 flex-col lg:flex-row">
+		<div class="flex min-w-0 flex-1 px-5 py-8 sm:px-10">
 			<div
-				class="scroll-mt-44 space-y-5 p-5 outline-none sm:p-8"
+				class="m-auto w-full scroll-mt-44 space-y-5 outline-none **:scroll-mb-24 {step
+					? 'max-w-[680px]'
+					: 'max-w-[860px]'}"
 				bind:this={root}
 				tabindex="-1"
 				role="group"
 				aria-label={step ? step.question?.text || step.page.name : m.quickFormCheckAnswers()}
 			>
 				{#if step}
-					{@render pageIntro(step.page)}
+					{@render pageIntro(step.page, steps[index - 1]?.page.urn !== step.page.urn)}
 					{#if step.question}
-						<p class="text-sm text-surface-600-400">
+						<p class="mb-2 text-sm font-semibold text-primary-700-300">
 							{m.quickFormQuestionProgress({
 								current: questions.indexOf(step) + 1,
 								total: questions.length
@@ -209,9 +228,6 @@
 						{#key current}
 							{@render input({ [step.urn]: step.question }, answer)}
 						{/key}
-						{#if step.question.type === 'multiple_choice'}
-							<p class="text-sm text-surface-600-400">{m.quickFormSelectAll()}</p>
-						{/if}
 					{/if}
 				{:else}
 					<h2 class="text-2xl font-semibold">{m.quickFormCheckAnswers()}</h2>
@@ -235,7 +251,7 @@
 										{:else if s.question.required === false}
 											<span class="text-surface-600-400">{m.skipped()}</span>
 										{:else}
-											<span class="font-medium text-error-600-400">{m.notAnswered()}</span>
+											<span class="font-medium text-error-700-300">{m.notAnswered()}</span>
 										{/if}
 										<i class="fa-solid fa-pen hidden text-primary-500 sm:block" aria-hidden="true"
 										></i>
@@ -247,45 +263,62 @@
 					{@render reviewEnd?.()}
 				{/if}
 			</div>
-
-			<div
-				class="flex flex-wrap items-center justify-between gap-3 border-t border-surface-200-800 px-5 py-4 sm:px-8"
-			>
-				<button
-					type="button"
-					class="btn preset-outlined-surface-500 enabled:hover:bg-surface-200-800"
-					disabled={index === 0 || moving}
-					onclick={previous}
-				>
-					<i class="fa-solid fa-chevron-left mr-1"></i>{m.previous()}
-				</button>
-				{#if step}
-					<p class="hidden text-xs text-surface-600-400 md:block">
-						{keyHints.join(' · ')}
-					</p>
-					<button
-						type="button"
-						class="btn preset-filled-primary-500"
-						disabled={moving}
-						onclick={next}
-						data-testid="one-by-one-next"
-					>
-						{#if editing}
-							{m.quickFormBackToAnswers()}
-						{:else if step.question?.required === false && !isAnswered(step, data)}
-							{m.skip()}
-						{:else}
-							{m.next()}
-						{/if}
-						<i class="fa-solid fa-chevron-right ml-1"></i>
-					</button>
-				{:else}
-					{@render submit?.()}
-				{/if}
-			</div>
 		</div>
 		{#if aside}
-			<aside class="space-y-4 lg:sticky lg:top-44">{@render aside(!step)}</aside>
+			<aside
+				class="shrink-0 border-t border-surface-200-800 p-5 lg:w-80 lg:border-t-0 lg:border-l lg:p-6"
+			>
+				{@render aside(!step)}
+			</aside>
+		{/if}
+	</div>
+	<div
+		class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-surface-200-800 bg-white px-5 py-3.5 sm:px-8 dark:bg-surface-900 {route
+			.data.featureflags?.chat_mode
+			? 'pr-24 sm:pr-24'
+			: ''}"
+	>
+		<button
+			type="button"
+			class="btn border border-surface-300-700 font-semibold enabled:hover:bg-surface-100-900"
+			disabled={index === 0 || moving}
+			onclick={previous}
+		>
+			<i class="fa-solid fa-chevron-left mr-1"></i>{m.previous()}
+		</button>
+		{#if step}
+			<p
+				class="hidden min-w-0 flex-1 flex-wrap justify-center gap-x-5 gap-y-1 text-[13px] text-surface-600-400 md:flex"
+			>
+				{#each keyHints as hint (hint)}
+					<span>
+						{#each hint.split(/\[(.+?)\]/) as part, i (i)}
+							{#if i % 2}<kbd
+									class="rounded border border-surface-300-700 bg-surface-50-950 px-1.5 py-0.5 font-sans font-semibold"
+									>{part}</kbd
+								>{:else}{part}{/if}
+						{/each}
+					</span>
+				{/each}
+			</p>
+			<button
+				type="button"
+				class="btn preset-filled-primary-500 font-semibold"
+				disabled={moving}
+				onclick={next}
+				data-testid="one-by-one-next"
+			>
+				{#if editing}
+					{m.quickFormBackToAnswers()}
+				{:else if step.question?.required === false && !isAnswered(step, data)}
+					{m.skip()}
+				{:else}
+					{m.next()}
+				{/if}
+				<i class="fa-solid fa-chevron-right ml-1"></i>
+			</button>
+		{:else}
+			{@render submit?.()}
 		{/if}
 	</div>
 </div>

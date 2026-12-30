@@ -369,25 +369,43 @@
 	</button>
 {/snippet}
 
-{#snippet pageIntro(formPage: any)}
-	<div>
-		<h2 class="text-lg font-semibold">{formPage.name}</h2>
-		{#each pageLevels(formPage.urn) as row (row.label)}
-			<p class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-testid="page-rating-level">
-				<span class="text-surface-600-400">{row.label}:</span>
-				{#each row.levels as level, i (i)}
-					{#if i > 0}<span class="text-surface-500">→</span>{/if}
-					<span
-						class="badge {level?.color ? 'text-surface-950' : ''}"
-						style="background-color: {level?.color || 'transparent'}">{level?.label ?? '—'}</span
-					>
-				{/each}
-			</p>
-		{/each}
-		{#if formPage.description}
-			<MarkdownRenderer content={formPage.description} class="text-sm mt-1" />
+{#snippet about()}
+	{#if content.quick_form?.description}
+		<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
+	{/if}
+	{#if content.quick_form?.guide && response.status !== 'closed'}
+		{#if modern}
+			<details>
+				<summary class="w-fit cursor-pointer anchor text-sm">{m.aboutThisForm()}</summary>
+				<div class="mt-3"><FormGuide guide={content.quick_form.guide} /></div>
+			</details>
+		{:else}
+			<FormGuide guide={content.quick_form.guide} />
 		{/if}
-	</div>
+	{/if}
+{/snippet}
+
+{#snippet pageIntro(formPage: any, first = true)}
+	{@const levels = pageLevels(formPage.urn)}
+	{#if modern && first && formPage.urn === visiblePages[0]?.urn}{@render about()}{/if}
+	{#if first || levels.length}<div>
+			{#if first}<h2 class="text-lg font-semibold">{formPage.name}</h2>{/if}
+			{#each levels as row (row.label)}
+				<p class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-testid="page-rating-level">
+					<span class="text-surface-600-400">{row.label}:</span>
+					{#each row.levels as level, i (i)}
+						{#if i > 0}<span class="text-surface-500">→</span>{/if}
+						<span
+							class="badge {level?.color ? 'text-surface-950' : ''}"
+							style="background-color: {level?.color || 'transparent'}">{level?.label ?? '—'}</span
+						>
+					{/each}
+				</p>
+			{/each}
+			{#if first && formPage.description}
+				<MarkdownRenderer content={formPage.description} class="text-sm mt-1" />
+			{/if}
+		</div>{/if}
 	<SubjectFacts
 		facts={content.facts ?? {}}
 		keys={formPage.facts ?? []}
@@ -422,13 +440,24 @@
 	/>
 {/snippet}
 
-<div class="{modern ? 'max-w-6xl' : 'max-w-4xl'} mx-auto space-y-4 p-4">
-	<div class="card bg-surface-50-950 shadow-sm p-4 space-y-3">
+<div
+	class={modern
+		? 'card flex min-h-[calc(100dvh-11.5rem)] flex-col overflow-clip border border-surface-200-800 bg-surface-100 shadow-sm dark:bg-surface-900'
+		: 'mx-auto max-w-4xl space-y-4 p-4'}
+>
+	<div
+		class={modern
+			? 'dark space-y-2 bg-indigo-950 px-5 pt-5 pb-2 text-white scheme-dark sm:px-8'
+			: 'card bg-surface-50-950 shadow-sm p-4 space-y-3'}
+	>
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="min-w-0">
 				<h1 class="text-xl font-semibold truncate">{response.name}</h1>
-				<p class="text-sm text-surface-500">
-					<a class="anchor" href="/quick-forms/{response.quick_form?.id}">
+				<p class="text-sm {modern ? 'text-indigo-200' : 'text-surface-500'}">
+					<a
+						class={modern ? 'underline underline-offset-2 hover:text-white' : 'anchor'}
+						href="/quick-forms/{response.quick_form?.id}"
+					>
 						{content.quick_form?.name ?? response.quick_form?.str}
 					</a>
 					· {response.folder?.str}
@@ -439,7 +468,9 @@
 				     report action, so the export would 404 for them: hide it. -->
 				{#if !data.viewerIsRequester}
 					<a
-						class="btn btn-sm preset-tonal-primary"
+						class="btn btn-sm {modern
+							? 'border border-white/40 bg-white/10 text-white hover:bg-white/20'
+							: 'preset-tonal-primary'}"
 						href="{page.url.pathname}/report"
 						data-sveltekit-preload-data="off"
 						title={m.exportWord()}
@@ -454,30 +485,29 @@
 			</div>
 		</div>
 
-		{#if content.quick_form?.description}
-			<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
-		{/if}
-		{#if content.quick_form?.guide && response.status !== 'closed'}
-			<FormGuide guide={content.quick_form.guide} />
-		{/if}
+		{#if !modern}{@render about()}{/if}
 
-		<div class="flex flex-wrap items-center gap-4 text-sm">
-			{#if response.ref_id}
-				<span class="font-mono text-surface-500">{response.ref_id}</span>
-			{/if}
-			<span>
-				<i class="fa-solid fa-list-check mr-1 text-surface-500"></i>
-				{m.quickFormAnsweredProgress({
-					answered: content.progress?.answered_count ?? 0,
-					total: content.progress?.total_count ?? 0
-				})}
-			</span>
-			{#if content.hidden_pages?.length}
-				<span class="text-surface-500"
-					><i class="fa-solid fa-eye-slash mr-1"></i>{m.quickFormHiddenPagesHint()}</span
-				>
-			{/if}
-		</div>
+		{#if !modern || content.hidden_pages?.length}<div
+				class="flex flex-wrap items-center gap-4 text-sm"
+			>
+				{#if !modern}
+					{#if response.ref_id}
+						<span class="font-mono text-surface-500">{response.ref_id}</span>
+					{/if}
+					<span>
+						<i class="fa-solid fa-list-check mr-1 text-surface-500"></i>
+						{m.quickFormAnsweredProgress({
+							answered: content.progress?.answered_count ?? 0,
+							total: content.progress?.total_count ?? 0
+						})}
+					</span>
+				{/if}
+				{#if content.hidden_pages?.length}
+					<span class="text-surface-500"
+						><i class="fa-solid fa-eye-slash mr-1"></i>{m.quickFormHiddenPagesHint()}</span
+					>
+				{/if}
+			</div>{/if}
 
 		{#if canEditAnswers && !modern && missingRequired.length}
 			<!-- Collapsed by default: the list shrinks with every answer, and an open
@@ -516,7 +546,7 @@
 		{/if}
 
 		{#if canEditAnswers}
-			<p class="text-xs text-surface-500">
+			<p class="text-xs {modern ? 'text-indigo-200' : 'text-surface-500'}">
 				<i class="fa-solid fa-cloud-arrow-up mr-1"></i>
 				{response.ref_id
 					? m.quickFormDraftSavedWithRef({ ref: response.ref_id })
@@ -616,10 +646,10 @@
 		{/if}
 
 		<!-- The asking side. `can_edit_answers` is already requester-gated server-side. -->
-		{#if viewerIsRequester || content.can_edit_answers}
+		{#if !modern && (viewerIsRequester || content.can_edit_answers)}
 			<!-- The person who filed this. Submitting is theirs; deciding is not. -->
 			<div class="flex flex-wrap items-center gap-2 pt-1">
-				{#if response.status === 'draft' && !modern}
+				{#if response.status === 'draft'}
 					<button
 						type="button"
 						class="btn btn-sm preset-filled-success-500"
@@ -852,7 +882,7 @@
 			input={questionInput}
 		>
 			{#snippet aside(reviewing: boolean)}
-				<div class="card bg-surface-50-950 shadow-sm space-y-3 p-4">
+				<div class="space-y-3">
 					{@render outcomes()}
 					{#if !Object.keys(content.computed_outcome ?? {}).length && !numberValues.length && !content.projection?.length}
 						<p class="text-sm text-surface-600-400">

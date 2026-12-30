@@ -100,13 +100,13 @@
 	const label = (rule: any) => ruleLabel(rule, rule.ref_id);
 </script>
 
-{#snippet pageIntro(formPage: any)}
-	<div>
-		<h2 class="text-lg font-semibold">{formPage.name}</h2>
-		{#if formPage.description}
-			<MarkdownRenderer content={formPage.description} class="mt-1 text-sm" />
-		{/if}
-	</div>
+{#snippet pageIntro(formPage: any, first = true)}
+	{#if first}<div>
+			<h2 class="text-lg font-semibold">{formPage.name}</h2>
+			{#if formPage.description}
+				<MarkdownRenderer content={formPage.description} class="mt-1 text-sm" />
+			{/if}
+		</div>{/if}
 {/snippet}
 
 {#snippet questionInput(
@@ -156,13 +156,17 @@
 				</div>
 			{:else if view.answering_mode === 'modern'}
 				{#key run}
-					<OneByOne
-						pages={visiblePages}
-						{answers}
-						save={onQuestionChange}
-						{pageIntro}
-						input={questionInput}
-					/>
+					<div
+						class="card flex min-h-[32rem] flex-col overflow-clip border border-surface-200-800 bg-surface-100 shadow-sm dark:bg-surface-900"
+					>
+						<OneByOne
+							pages={visiblePages}
+							{answers}
+							save={onQuestionChange}
+							{pageIntro}
+							input={questionInput}
+						/>
+					</div>
 				{/key}
 			{:else}
 				<ol class="flex flex-wrap items-center gap-2 text-sm">
