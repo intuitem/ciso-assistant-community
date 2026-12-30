@@ -2530,6 +2530,7 @@ class LibraryUpdater:
                     "name": new_quick_form.get("name"),
                     "description": new_quick_form.get("description"),
                     "annotation": new_quick_form.get("annotation"),
+                    "use_when": new_quick_form.get("use_when") or "",
                     "translations": new_quick_form.get("translations", {}),
                     "outcomes_definition": new_quick_form.get("outcomes_definition")
                     or [],
@@ -4762,6 +4763,12 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         default="custom",
         verbose_name=_("URN namespace"),
     )
+    use_when = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Use it when"),
+        help_text=_("The situation this form is for, in one sentence."),
+    )
     outcomes_definition = models.JSONField(
         default=list, blank=True, verbose_name=_("Outcomes definition")
     )
@@ -4835,6 +4842,15 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
 
     def is_deletable(self) -> bool:
         return not self.responses.exists()
+
+    @property
+    def get_use_when_translated(self) -> str:
+        """Empty when the reader's language has a description but not this sentence:
+        what is shown instead is then the description they can read."""
+        translation = (self.translations or {}).get(get_language()) or {}
+        return translation.get("use_when") or (
+            "" if translation.get("description") else self.use_when
+        )
 
     @property
     def resolved_ref_id_prefix(self) -> str:
@@ -15354,6 +15370,14 @@ class Preset(NameDescriptionMixin, FolderMixin):
             for step in self.steps or []
             if step.get("kind") == PresetJourneyStep.Kind.GATE
         ]
+
+    @property
+    def for_projects(self) -> bool:
+        """Its steps depend on a security tier, which only a project gives them.
+        Projects start library presets only."""
+        return self.urn is not None and any(
+            step.get("tiers") for step in self.steps or []
+        )
 
     def __str__(self):
         return self.name

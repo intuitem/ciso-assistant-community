@@ -2238,6 +2238,11 @@ def seed_feature_flag_defaults():
         row.save(update_fields=["value"])
         clear_feature_flags_cache()
         logger.info("Seeded feature flag defaults", flags=sorted(missing))
+        # A new install only: on an existing one, its administrators have chosen.
+        if not stored:
+            from library.starters import load_starters
+
+            load_starters({}, value)
     except Exception:
         logger.error("Could not seed feature flag defaults", exc_info=True)
 
