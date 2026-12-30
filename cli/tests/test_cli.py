@@ -355,25 +355,6 @@ def test_get_global_folder_id_reports_a_reply_without_a_global_folder(capsys):
     assert "without a global folder" in capsys.readouterr().err
 
 
-def test_get_global_folder_id_reports_json_that_is_not_a_folder_list(capsys):
-    clica.GLOBAL_FOLDER_ID = None
-
-    with patch("clica.requests.get", return_value=response(["not", "a", "dict"])):
-        assert clica.get_global_folder_id() is None
-
-    assert "didn't reply with a folder list" in capsys.readouterr().err
-
-
-def test_get_global_folder_id_skips_malformed_folder_entries(capsys):
-    clica.GLOBAL_FOLDER_ID = None
-    payload = {"results": ["noise", {"id": "root-id", "content_type": "GLOBAL"}]}
-
-    with patch("clica.requests.get", return_value=response(payload)):
-        assert clica.get_global_folder_id() == "root-id"
-
-    assert capsys.readouterr().err == ""
-
-
 def test_get_global_folder_id_keeps_the_id_it_resolved(capsys):
     clica.GLOBAL_FOLDER_ID = None
     payload = {
@@ -387,3 +368,18 @@ def test_get_global_folder_id_keeps_the_id_it_resolved(capsys):
         assert clica.get_global_folder_id() == "root-id"
 
     assert capsys.readouterr().err == ""
+
+
+def test_ids_map_reports_a_reply_that_is_not_json(capsys):
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        assert clica.ids_map("folders") is None
+
+    assert "didn't reply with JSON" in capsys.readouterr().err

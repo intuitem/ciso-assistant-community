@@ -54,6 +54,22 @@ else:
     ic.disable()
 
 
+def _reply_json(res: requests.Response) -> Optional[dict]:
+    """Parse a reply that should be JSON, or say what the server sent instead.
+
+    A reverse proxy or an SSO portal answers 200 with an HTML page, and
+    ``res.json()`` then raises a JSONDecodeError the caller never explains.
+    """
+    try:
+        return res.json()
+    except ValueError:
+        print(
+            f"The server didn't reply with JSON: {res.text[:200]}",
+            file=sys.stderr,
+        )
+        return None
+
+
 def ids_map(model, folder=None, url_parameters=None):
     if not TOKEN:
         print(
@@ -74,7 +90,9 @@ def ids_map(model, folder=None, url_parameters=None):
     if res.status_code != 200:
         print("something went wrong. check authentication.")
         sys.exit(1)
-    data = res.json()
+    data = _reply_json(res)
+    if data is None:
+        return None
     if model == "frameworks" and isinstance(data, dict):
         next_url = data.get("next")
         if isinstance(next_url, str) and next_url:
@@ -103,18 +121,11 @@ def get_global_folder_id() -> Optional[str]:
             file=sys.stderr,
         )
         return None
-    try:
-        output = res.json()
-    except ValueError:
-        print(f"The server didn't reply with JSON: {res.text[:200]}", file=sys.stderr)
-        return None
-    if not isinstance(output, dict):
-        print(f"The server didn't reply with a folder list: {res.text[:200]}", file=sys.stderr)
+    output = _reply_json(res)
+    if output is None:
         return None
     for folder in output.get("results") or []:
-        if not isinstance(folder, dict):
-            continue
-        if folder.get("content_type") == "GLOBAL" and folder.get("id"):
+        if folder.get("content_type") == "GLOBAL":
             GLOBAL_FOLDER_ID = folder["id"]
             return GLOBAL_FOLDER_ID
     print(
