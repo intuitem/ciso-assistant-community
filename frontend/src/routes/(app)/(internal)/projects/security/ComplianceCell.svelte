@@ -12,8 +12,13 @@
 	let { cell, meta }: Props = $props();
 </script>
 
-{#if cell}
-	{#if cell.percent === null}
+{#if cell?.audits.length === 0}
+	<!-- There may be one that the reader may not open. -->
+	<span class="text-surface-600-400">--</span>
+{:else if cell}
+	{#if cell.applicable === 0}
+		<div>{m.nothingToCount()}</div>
+	{:else if cell.percent === null}
 		<div>{m.notAssessed()}</div>
 	{:else}
 		<Bar percent={cell.percent} label="{cell.percent}%" />

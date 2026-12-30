@@ -103,7 +103,7 @@ The table lists the most urgent projects first:
 - **Open issues**: open findings of **High** or **Critical** severity, and risk scenarios above the risk tolerance that are not accepted, in the work linked to the steps. Set a risk tolerance on the risk assessment, or its risks cannot be compared.
 - **Next**: the next step, or who has to approve and since when.
 
-**No audit** and **Not assessed** are gaps to fill, not good results.
+**No audit** and **Not assessed** are gaps to fill, not good results. **Nothing to count** means there is an audit, but none of its requirements applies, or you can't view them. **--** means you can't be told, for instance because you only answer audits.
 
 Below, two charts show the **Security tiers by domain** and the **Security steps by tier**. The figures and the charts always cover all the open projects you can view. Click one to filter the table. You can also search the table, and filter it by domain, security tier, security status and labels.
 

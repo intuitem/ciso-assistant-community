@@ -678,10 +678,33 @@ def test_only_library_templates_start_from_a_project(w):
     def told():
         return w.admin_c.get(f"/api/presets/{w.preset.id}/").json()["for_projects"]
 
+    def apply():
+        return w.admin_c.post(
+            f"/api/presets/{w.preset.id}/apply/",
+            {"folder_id": str(w.d.id)},
+            format="json",
+        )
+
     # Its steps have tiers, but projects cannot start it: Journeys must.
     assert told() is False
-    Preset.objects.filter(pk=w.preset.pk).update(urn="urn:test:risk:preset:p")
+    started = apply()
+    assert started.status_code == 201, started.content
+
+    Preset.objects.filter(pk=w.preset.pk).update(
+        urn="urn:test:risk:preset:p", version=2
+    )
     assert told() is True
+    journeys = PresetJourney.objects.count()
+    assert apply().status_code == 400
+    assert PresetJourney.objects.count() == journeys
+    # Those already started without a project go on.
+    old = PresetJourney.objects.get(pk=started.json()["journey_id"])
+    PresetJourney.objects.filter(pk=old.pk).update(applied_version=1)
+    upgraded = w.admin_c.post(f"/api/journeys/{old.pk}/upgrade/")
+    assert upgraded.status_code == 200, upgraded.content
+    old.refresh_from_db()
+    assert old.applied_version == 2
+    assert patch(w.ana_c, old.steps.get(key="check"), status="done").status_code == 200
 
 
 # ---------- two people at once ----------

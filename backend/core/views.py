@@ -15395,6 +15395,13 @@ class PresetViewSet(BaseModelViewSet):
         # prevents UUID-guessing applies of presets the user can't view.
         preset = self.get_object()
 
+        if preset.for_projects:
+            # Without a project it has no tier: no step would ever fit.
+            return Response(
+                {"error": "Start it from the Security tab of a project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         from library.preset_executor import PresetExecutor
 
         folder_name = request.data.get("folder_name")

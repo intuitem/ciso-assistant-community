@@ -9500,5 +9500,7 @@
 	"moreFormsToAdd": "Autres formulaires à ajouter",
 	"startsFromAProject": "Se lance depuis un projet",
 	"noOpenProjectToView": "Aucun projet ouvert que vous pouvez consulter",
-	"projectSecurityStart": "Créez un projet, puis évaluez ses besoins de sécurité depuis son onglet Sécurité : il apparaît ici avec la prochaine action à mener."
+	"projectSecurityStart": "Créez un projet, puis évaluez ses besoins de sécurité depuis son onglet Sécurité : il apparaît ici avec la prochaine action à mener.",
+	"nothingToCount": "Rien à comptabiliser",
+	"turnOnFeatureToUse": "Activez {feature} dans les fonctionnalités pour l'utiliser"
 }

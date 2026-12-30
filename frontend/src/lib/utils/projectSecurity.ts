@@ -27,8 +27,9 @@ export interface ProjectRow {
 	situation: keyof typeof SITUATIONS | null;
 	reasons: Reason[];
 	progress: { done: number; total: number } | null;
-	/** Without a percentage when nobody has looked at any requirement yet. */
-	compliance: { percent: number | null; audits: string[] } | null;
+	/** Without a percentage when nobody has looked at any requirement yet, or when none
+	 * counts. Null without an audit; no `audits` when that cannot be told. */
+	compliance: { applicable: number; percent: number | null; audits: string[] } | null;
 	issues: { findings: number; risks: number; assessed: boolean; no_tolerance: boolean };
 	next: {
 		kind: 'qualify' | 'start' | 'step' | 'approval' | 'issues';

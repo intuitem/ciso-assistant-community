@@ -435,6 +435,38 @@ def audit(w, name, results, folder=None):
     return created
 
 
+def test_an_audit_with_nothing_to_count_is_not_a_missing_one(w):
+    project = Project.objects.get(name="approved")
+    codenames = [*VIEWS, *(f"view_{model}" for model in WORK)]
+    full = "view_compliance_assessment_full"
+    _, client = limited("full", w.d, *codenames, full)
+    fewer = [name for name in codenames if name != "view_requirementassessment"]
+    _, partial = limited("partial", w.d, *fewer, full)
+    respondent = limited("respondent", w.d, *codenames)[1]
+    # The same, whether or not there is one they may not open.
+    unknown = {"applicable": 0, "percent": None, "audits": []}
+    assert row_of(respondent, "approved")["compliance"] == unknown
+
+    for name, reader, results, groups in (
+        ("not applicable", client, ["not_applicable"], None),
+        ("other group", client, ["compliant"], ["elsewhere"]),
+        ("empty", client, [], None),
+        ("out of sight", partial, ["compliant"], None),
+    ):
+        about = audit(w, name, results)
+        about.selected_implementation_groups = groups
+        about.save()
+        about.assets.add(project.main_asset)
+        assert row_of(reader, "approved")["compliance"] == {
+            "applicable": 0,
+            "percent": None,
+            "audits": [str(about.pk)],
+        }
+        assert row_of(respondent, "approved")["compliance"] == unknown
+        about.delete()
+    assert row_of(client, "approved")["compliance"] is None
+
+
 def test_compliance(w):
     project = Project.objects.get(name="approved")
     codenames = [*VIEWS, *(f"view_{model}" for model in WORK)]
@@ -445,6 +477,7 @@ def test_compliance(w):
     fresh = audit(w, "fresh", ["not_assessed"])
     link(project, fresh)
     assert row_of(client, "approved")["compliance"] == {
+        "applicable": 1,
         "percent": None,
         "audits": [str(fresh.pk)],
     }
@@ -471,7 +504,11 @@ def test_compliance(w):
     assignment.requirement_assessments.set(about.requirement_assessments.all())
     seen = respondent_c.get("/api/compliance-assessments/").json()["results"]
     assert [row["id"] for row in seen] == [str(about.pk)]
-    assert row_of(respondent_c, "approved")["compliance"] is None
+    assert row_of(respondent_c, "approved")["compliance"] == {
+        "applicable": 0,
+        "percent": None,
+        "audits": [],
+    }
 
 
 def test_a_domain_the_reader_may_not_view_is_not_named(w):

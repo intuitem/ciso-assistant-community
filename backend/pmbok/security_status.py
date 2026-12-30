@@ -391,7 +391,8 @@ def _judge(project, issues, left, today) -> tuple[str | None, list[dict]]:
 
 def _compliance(rows, user) -> dict:
     """{project: compliance} over the audits linked to its steps and those about its
-    main asset: compliant requirements among the applicable ones."""
+    main asset: compliant requirements among the applicable ones. A project without an
+    audit is left out; one with no audit listed may have some, out of sight."""
     audits = {row["id"]: set(row["audits"]) for row in rows}
     by_asset = defaultdict(list)
     for row in rows:
@@ -412,9 +413,10 @@ def _compliance(rows, user) -> dict:
             audits[project].add(audit)
 
     # A respondent may not be shown the results of the audits they answer.
+    respondent_folders = get_respondent_scoped_folder_ids(user)
     full = set(
         ComplianceAssessment.objects.filter(pk__in=set().union(*audits.values()))
-        .exclude(folder__in=get_respondent_scoped_folder_ids(user))
+        .exclude(folder__in=respondent_folders)
         .values_list("pk", flat=True)
     )
     audits = {project: linked & full for project, linked in audits.items()}
@@ -443,16 +445,19 @@ def _compliance(rows, user) -> dict:
         compliant[audit] += result == Result.COMPLIANT
     found = {}
     for project, linked in audits.items():
+        # Told to respondents whether or not one is hidden, or it would give it away.
+        if not linked and not respondent_folders:
+            continue
         total = sum(applicable[audit] for audit in linked)
-        if total:
-            done = sum(compliant[audit] for audit in linked)
-            found[project] = {
-                # Not 0%: nobody has looked yet.
-                "percent": int(done / total * 100)
-                if any(assessed[audit] for audit in linked)
-                else None,
-                "audits": [str(audit) for audit in linked],
-            }
+        done = sum(compliant[audit] for audit in linked)
+        found[project] = {
+            "applicable": total,
+            # Not 0%: nobody has looked yet.
+            "percent": int(done / total * 100)
+            if any(assessed[audit] for audit in linked)
+            else None,
+            "audits": [str(audit) for audit in linked],
+        }
     return found
 
 

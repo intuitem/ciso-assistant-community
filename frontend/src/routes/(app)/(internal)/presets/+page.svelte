@@ -7,7 +7,7 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
-	import { canPerformAction } from '#lib/utils/access-control.js';
+	import { canPerformAction, hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { page } from '$app/state';
 
 	let { data }: { data: PageData } = $props();
@@ -19,6 +19,15 @@
 			model: 'loadedlibrary',
 			domain: page.data.user?.root_folder_id
 		})
+	);
+
+	// The feature that hides projects, if any.
+	const projectsOff = $derived(
+		!page.data.featureflags?.project_management
+			? m.projectManagement()
+			: !page.data.featureflags?.projects
+				? m.projects()
+				: null
 	);
 
 	const modalStore = getModalStore();
@@ -479,14 +488,22 @@
 
 							<!-- Apply button -->
 							{#if preset.for_projects}
-								<div class="px-4 pb-4 mt-auto">
-									<Anchor
-										href="/projects"
-										label={m.projects()}
-										class="btn w-full preset-outlined-primary-500 text-sm"
-										data-testid="preset-projects-{preset.id}">{m.startsFromAProject()}</Anchor
-									>
-								</div>
+								{#if hasPermissionAnywhere(page.data.user, 'view_project')}
+									<div class="px-4 pb-4 mt-auto" data-testid="preset-projects-{preset.id}">
+										{#if projectsOff}
+											<p class="text-sm text-surface-600-400">
+												{m.turnOnFeatureToUse({ feature: projectsOff })}
+											</p>
+										{:else}
+											<Anchor
+												href="/projects"
+												label={m.projects()}
+												class="btn w-full preset-outlined-primary-500 text-sm"
+												>{m.startsFromAProject()}</Anchor
+											>
+										{/if}
+									</div>
+								{/if}
 							{:else if canApplyPreset}
 								<div class="px-4 pb-4 mt-auto">
 									<button

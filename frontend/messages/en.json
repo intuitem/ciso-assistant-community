@@ -9482,5 +9482,7 @@
 	"moreFormsToAdd": "More forms you can add",
 	"startsFromAProject": "Starts from a project",
 	"noOpenProjectToView": "No open project you can view",
-	"projectSecurityStart": "Create a project, then assess its security needs from its Security tab: it appears here with what to do next."
+	"projectSecurityStart": "Create a project, then assess its security needs from its Security tab: it appears here with what to do next.",
+	"nothingToCount": "Nothing to count",
+	"turnOnFeatureToUse": "Turn on {feature} in the feature flags to use it"
 }
