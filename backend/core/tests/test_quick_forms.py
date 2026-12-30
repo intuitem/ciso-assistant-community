@@ -5,6 +5,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError, transaction
 from knox.models import AuthToken
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 import core.tasks as core_tasks
@@ -21,6 +22,8 @@ from core.models import (
     RequirementNode,
     StoredLibrary,
 )
+from global_settings.models import GlobalSettings
+from global_settings.serializers import GeneralSettingsSerializer
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from tprm.models import Entity
 
@@ -313,6 +316,78 @@ class TestQuickFormImport:
         _load(LIBRARY_V1.replace("version: 1", "version: 2"))
         form.refresh_from_db()
         assert form.enabled is False
+
+    def test_answering_mode_is_instance_owned_and_reaches_the_fill_view(
+        self, app_config
+    ):
+        form = _load(LIBRARY_V1)
+        assert form.answering_mode == ""
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        for refused in ("other", None, ["modern"]):
+            res = client.post(url, {"answering_mode": refused}, format="json")
+            assert res.status_code == 400
+        res = client.post(url, {"answering_mode": "modern"}, format="json")
+        assert res.json() == {"answering_mode": "modern"}
+
+        _load(LIBRARY_V1.replace("version: 1", "version: 2"))
+        form.refresh_from_db()
+        assert form.answering_mode == "modern"
+
+        response = QuickFormResponse.objects.create(
+            name="r", quick_form=form, folder=Folder.get_root_folder()
+        )
+        content = client.get(f"/api/quick-form-responses/{response.id}/content/")
+        assert content.json()["quick_form"]["answering_mode"] == "modern"
+        preview = client.post(
+            f"/api/quick-forms/{form.id}/preview/", {"answers": {}}, format="json"
+        )
+        assert preview.json()["answering_mode"] == "modern"
+
+    def test_answering_mode_follows_the_instance_default(self, app_config):
+        form = _load(LIBRARY_V1)
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {}
+        settings.save()
+        assert form.effective_answering_mode == "classic"
+
+        with pytest.raises(ValidationError):
+            GeneralSettingsSerializer().update(
+                settings, {"value": {"quick_form_answering_mode": "other"}}
+            )
+        GeneralSettingsSerializer().update(
+            settings, {"value": {"quick_form_answering_mode": "modern"}}
+        )
+        assert form.effective_answering_mode == "modern"
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        for chosen, effective in (("classic", "classic"), ("", "modern")):
+            client.post(url, {"answering_mode": chosen}, format="json")
+            preview = client.post(
+                f"/api/quick-forms/{form.id}/preview/", {"answers": {}}, format="json"
+            )
+            assert preview.json()["answering_mode"] == effective
+
+    def test_answering_mode_needs_the_change_right(self, app_config):
+        form = _load(LIBRARY_V1)
+        user = User.objects.create_user(email="qf-reader@test.local", is_published=True)
+        role = Role.objects.create(name="QuickFormReader", folder=form.folder)
+        role.permissions.set(Permission.objects.filter(codename="view_quickform"))
+        group = UserGroup.objects.create(name="QuickFormReaders", folder=form.folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=form.folder, is_recursive=True
+        )
+        assignment.perimeter_folders.add(form.folder)
+        client = APIClient()
+        client.force_authenticate(user=user)
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        res = client.post(url, {"answering_mode": "modern"}, format="json")
+        assert res.status_code == 403
+        form.refresh_from_db()
+        assert form.answering_mode == ""
 
     def test_enabled_needs_only_the_change_right(self, app_config):
         form = _load(LIBRARY_V1)

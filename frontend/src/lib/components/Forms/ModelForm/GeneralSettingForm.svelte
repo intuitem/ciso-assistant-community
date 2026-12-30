@@ -438,6 +438,16 @@
 					label={m.settingsUseRiskCategoryLabel()}
 					helpText={m.settingsUseRiskCategoryLabelHelpText()}
 				/>
+				<Select
+					{form}
+					field="quick_form_answering_mode"
+					options={[
+						{ label: m.answeringModeClassic(), value: 'classic' },
+						{ label: m.answeringModeModern(), value: 'modern' }
+					]}
+					label={m.quickFormAnsweringMode()}
+					helpText={m.quickFormAnsweringModeHelpText()}
+				/>
 				<Checkbox
 					{form}
 					field="auto_ref_id"

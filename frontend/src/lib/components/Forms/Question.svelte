@@ -32,6 +32,8 @@
 		lockedUrns?: string[];
 		/** Respondent wording: "Required" in words, no question type, saves on blur only. */
 		plain?: boolean;
+		/** Alone on screen: larger text, and the number key that picks each choice. */
+		single?: boolean;
 		/** Shown under each question, given its URN. */
 		note?: Snippet<[string]>;
 	}
@@ -55,6 +57,7 @@
 		onSearchReferences,
 		lockedUrns = [],
 		plain = false,
+		single = false,
 		note
 	}: Props = $props();
 
@@ -182,6 +185,15 @@
 	}
 </script>
 
+{#snippet choiceKey(n: number)}
+	{#if single && n < 10}
+		<kbd
+			class="mr-3 inline-block w-6 rounded border border-current text-center text-xs leading-5 opacity-70"
+			aria-hidden="true">{(n + 1) % 10}</kbd
+		>
+	{/if}
+{/snippet}
+
 <div>
 	{#if label}
 		<label class="text-sm font-semibold" for={field}>{label}</label>
@@ -202,10 +214,12 @@
 			<!-- Only render if visible according to depends_on -->
 			{#if isQuestionVisible(question, internalAnswers, questions)}
 				<li
-					class="flex flex-col justify-between gap-2 rounded-xl border border-surface-200-800 bg-surface-50-950 px-4 py-3"
+					class="flex flex-col justify-between {single
+						? 'gap-4'
+						: 'gap-2 rounded-xl border border-surface-200-800 bg-surface-50-950 px-4 py-3'}"
 					data-question-urn={urn}
 				>
-					<p class="flex flex-wrap items-baseline gap-x-2 font-semibold">
+					<p class="flex flex-wrap items-baseline gap-x-2 font-semibold {single ? 'text-2xl' : ''}">
 						<span>{question.text}</span>
 						{#if question.required === false}
 							<span class="text-xs font-normal text-surface-400">{m.optional()}</span>
@@ -217,7 +231,7 @@
 						{:else}
 							<span class="text-sm font-bold text-error-500" title={m.required()}>*</span>
 						{/if}
-						{#if !plain}
+						{#if !plain && !single}
 							<span class="text-[11px] font-normal uppercase tracking-wide text-surface-400"
 								>{safeTranslate(question.type)}</span
 							>
@@ -266,11 +280,12 @@
 							/>
 						{:else}
 							<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-								{#each question.choices as option}
+								{#each question.choices as option, n}
 									{@const selected = internalAnswers[urn] === option.urn}
 									<button
 										type="button"
 										name="question"
+										aria-pressed={selected}
 										{disabled}
 										class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
 											{selected
@@ -290,7 +305,7 @@
 											}
 										}}
 									>
-										{option.value}
+										{@render choiceKey(n)}{option.value}
 										{#if option.description}
 											<Tooltip positioning={{ placement: 'top' }} openDelay={50}>
 												<Tooltip.Trigger>
@@ -314,12 +329,13 @@
 						{/if}
 					{:else if question.type === 'multiple_choice'}
 						<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-							{#each question.choices as option}
+							{#each question.choices as option, n}
 								{@const selected =
 									Array.isArray(internalAnswers[urn]) && internalAnswers[urn].includes(option.urn)}
 								<button
 									type="button"
 									name="question"
+									aria-pressed={selected}
 									{disabled}
 									class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
 										{selected
@@ -331,7 +347,7 @@
 										: ''}
 									onclick={() => toggleSelection(urn, option.urn)}
 								>
-									{option.value}
+									{@render choiceKey(n)}{option.value}
 									{#if option.description}
 										<Tooltip positioning={{ placement: 'top' }} openDelay={50}>
 											<Tooltip.Trigger>
@@ -363,11 +379,12 @@
 						/>
 					{:else if question.type === 'boolean'}
 						<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-							{#each [{ value: true, label: m.yes() }, { value: false, label: m.no() }] as option}
+							{#each [{ value: true, label: m.yes() }, { value: false, label: m.no() }] as option, n}
 								{@const selected = internalAnswers[urn] === option.value}
 								<button
 									type="button"
 									name="question"
+									aria-pressed={selected}
 									{disabled}
 									class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
 										{selected
@@ -380,7 +397,7 @@
 										onChange(urn, internalAnswers[urn]);
 									}}
 								>
-									{option.label}
+									{@render choiceKey(n)}{option.label}
 								</button>
 							{/each}
 						</div>
