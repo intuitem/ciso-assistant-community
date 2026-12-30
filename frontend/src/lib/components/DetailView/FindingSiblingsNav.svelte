@@ -2,12 +2,15 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
+	import { getModalStore } from '#lib/components/Modals/stores.js';
 
 	interface Props {
 		findingId: string;
 	}
 
 	let { findingId }: Props = $props();
+
+	const modalStore = getModalStore();
 
 	type Siblings = { previous: string | null; next: string | null };
 	let siblings = $state<Siblings>({ previous: null, next: null });
@@ -44,7 +47,8 @@
 	}
 
 	function onKeydown(event: KeyboardEvent): void {
-		// Let modified arrows through: Alt+Arrow is browser back/forward.
+		// Not ours: a consumed event, an open modal, or a modified arrow (browser nav).
+		if (event.defaultPrevented || $modalStore.length) return;
 		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		const target = event.target as HTMLElement | null;
 		const tag = target?.tagName ?? '';

@@ -443,9 +443,7 @@
 		const newTab = event.metaKey || event.ctrlKey;
 		if (followRowNavigation(rowMetaData, newTab)) return;
 
-		const query =
-			URLModel === 'findings' && listContextQuery ? `?${listContextQuery}` : detailQueryParameter;
-		const detailURL = `/${URLModel}/${rowMetaData[identifierField]}${query}`;
+		const detailURL = `/${URLModel}/${rowMetaData[identifierField]}${findingDetailSuffix}`;
 		if (newTab) {
 			window.open(detailURL, '_blank', 'noopener');
 			return;
@@ -468,6 +466,12 @@
 	}
 
 	detailQueryParameter = detailQueryParameter ? `?${detailQueryParameter}` : '';
+
+	// One suffix for every open path (row click, View action, context menu), so a
+	// finding's prev/next follows the list it was opened from.
+	const findingDetailSuffix = $derived(
+		URLModel === 'findings' && listContextQuery ? `?${listContextQuery}` : detailQueryParameter
+	);
 
 	const user = page.data.user;
 
@@ -569,7 +573,10 @@
 			query.delete('offset');
 			query.delete('limit');
 			onQueryChange(query.toString());
-			listContextQuery = query.toString();
+			// Carry the endpoint's fixed params (e.g. my-assignments' owner filter)
+			// plus the handler's ordering/filters, so a neighbour follows the same list.
+			const fixed = withExtraParams(baseEndpoint, extraParams).split('?').slice(1).join('?');
+			listContextQuery = [fixed, query.toString()].filter(Boolean).join('&');
 			inFlight += 1;
 			const request = ++latestLoad;
 			// Per request, so a failure cannot mask a success that overlapped it.
@@ -1892,7 +1899,7 @@
 														deleteForm={disableDelete ? null : deleteForm}
 														{model}
 														URLModel={actionsURLModel}
-														detailURL={`/${actionsURLModel}/${row.meta[identifierField]}${detailQueryParameter}`}
+														detailURL={`/${actionsURLModel}/${row.meta[identifierField]}${findingDetailSuffix}`}
 														editURL={!(row.meta.builtin || row.meta.urn) ||
 														BUILTIN_EDITABLE_URL_MODELS.includes(URLModel)
 															? `/${actionsURLModel}/${row.meta[identifierField]}/edit?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
@@ -2003,7 +2010,7 @@
 									class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
 									onclick={() => {
 										goto(
-											`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}${detailQueryParameter}`,
+											`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}${findingDetailSuffix}`,
 											{
 												breadcrumbAction: 'push'
 											}

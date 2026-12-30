@@ -154,14 +154,13 @@ def test_rbac_a_hidden_finding_is_not_a_neighbour(binder) -> None:
     startup(sender=None)
     a = _finding(binder, "F.01")
     b = _finding(binder, "F.02")
-    # A third finding in a folder the reader cannot see must never be a neighbour.
+    # Same binder, a folder the reader can't see: only RBAC can keep it out.
     hidden_folder = Folder.objects.create(
         parent_folder=Folder.get_root_folder(), name="Hidden"
     )
-    hidden_binder = FindingsAssessment.objects.create(
-        name="Hidden binder", folder=hidden_folder
+    hidden = Finding.objects.create(
+        findings_assessment=binder, folder=hidden_folder, name="hidden", ref_id="F.03"
     )
-    _finding(hidden_binder, "F.03")
 
     reader = User.objects.create_user(email="reader@finding-siblings.com")
     role = Role.objects.create(name="SiblingsReader", folder=binder.folder)
@@ -177,5 +176,9 @@ def test_rbac_a_hidden_finding_is_not_a_neighbour(binder) -> None:
     client = APIClient()
     client.force_authenticate(user=reader)
 
-    # Within the reader's own binder, navigation works.
+    # The hidden finding is in the binder and sorts after b, but the walk stops at
+    # b: never a neighbour, and 404 as a pivot.
     assert _siblings(client, a) == {"previous": None, "next": str(b.id)}
+    assert _siblings(client, b) == {"previous": str(a.id), "next": None}
+    url = reverse("findings-siblings", kwargs={"pk": str(hidden.id)})
+    assert client.get(url).status_code == 404

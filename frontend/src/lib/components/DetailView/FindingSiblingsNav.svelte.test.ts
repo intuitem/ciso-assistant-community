@@ -8,6 +8,14 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('#paraglide/messages.js', () => ({
 	m: { next: () => 'Next', previous: () => 'Previous' }
 }));
+vi.mock('#lib/components/Modals/stores.js', () => ({
+	getModalStore: () => ({
+		subscribe: (run: (value: unknown[]) => void) => {
+			run([]);
+			return () => {};
+		}
+	})
+}));
 
 function stubSiblings(body: { previous: string | null; next: string | null }) {
 	const fetchMock = vi.fn(
@@ -28,7 +36,6 @@ describe('FindingSiblingsNav', () => {
 		const { getByRole } = render(FindingSiblingsNav, { props: { findingId: 'current' } });
 
 		await waitFor(() => expect(getByRole('button', { name: 'Next' })).toBeTruthy());
-		// The ordering the list carried is reused verbatim for the lookup.
 		expect(fetchMock).toHaveBeenCalledWith('/findings/current/siblings/?ordering=severity');
 
 		await fireEvent.click(getByRole('button', { name: 'Next' }));
