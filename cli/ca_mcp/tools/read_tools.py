@@ -2369,7 +2369,8 @@ async def get_documents(
 
     Args:
         folder: Folder ID/name
-        document_type: policy | procedure | charter | record | meeting_minutes | other
+        document_type: Document type name (policy, procedure, charter, record,
+            meeting_minutes, other, or a custom type)
         locale: Locale code, e.g. "en", "fr"
         policy: Policy ID/name this document is linked to
         search: Search term (matches document name or description)

@@ -23,6 +23,8 @@ from doc_management.models import (
     DocumentRevision,
     DocumentTemplate,
     ManagedDocument,
+    create_default_document_types,
+    resolve_document_type,
 )
 
 DRAFT = DocumentRevision.Status.DRAFT
@@ -1435,6 +1437,7 @@ class DocumentsBuilder(DemoBuilder):
         ]
 
     def build(self, ctx):
+        create_default_document_types()
         self.build_templates(ctx)
         for spec in DOCUMENTS:
             self.build_document(ctx, *spec)
@@ -1449,7 +1452,7 @@ class DocumentsBuilder(DemoBuilder):
                 defaults={
                     "name": name,
                     "folder": ctx.domain,
-                    "document_type": document_type,
+                    "document_type": resolve_document_type(document_type),
                     "description": description,
                     "provider": COMPANY,
                     "content": content,
@@ -1473,7 +1476,7 @@ class DocumentsBuilder(DemoBuilder):
             folder=folder,
             defaults={
                 "ref_id": ref_id,
-                "document_type": document_type,
+                "document_type": resolve_document_type(document_type),
                 "description": description,
             },
         )
@@ -1551,7 +1554,7 @@ class DocumentsBuilder(DemoBuilder):
             folder=ctx.domain,
             defaults={
                 "ref_id": ref_id,
-                "document_type": document_type,
+                "document_type": resolve_document_type(document_type),
                 "description": description,
             },
         )

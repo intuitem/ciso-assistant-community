@@ -1332,3 +1332,81 @@ class TestAggregateMode:
         assert {"count", "avg", "median", "percentile"} <= names
         assert entries["compliance_assessment"]["kinds"]["framework"] == "relation"
         assert "progress" in entries["compliance_assessment"]["computed"]
+
+
+@pytest.mark.django_db
+class TestTermFields:
+    def test_document_type_filters_and_reads_by_name(self):
+        from doc_management.models import (
+            DocumentContainer,
+            create_default_document_types,
+            resolve_document_type,
+        )
+
+        create_default_document_types()
+        domain = make_domain("Domain doc types")
+        for name, type_name in [("P", "policy"), ("C", "charter"), ("R", "record")]:
+            DocumentContainer.objects.create(
+                name=name, folder=domain, document_type=resolve_document_type(type_name)
+            )
+
+        def read(op, value):
+            version = read_flow(
+                domain,
+                {
+                    "model": "document_container",
+                    "mode": "list",
+                    "filters": {
+                        "operator": "and",
+                        "conditions": [
+                            {"field": "document_type", "op": op, "value": value}
+                        ],
+                    },
+                },
+            )
+            instance = start_instance(version)
+            assert instance.status == WorkflowInstance.Status.COMPLETED
+            return {
+                r["name"]: r["document_type"] for r in read_output(instance)["results"]
+            }
+
+        assert read("eq", "policy") == {"P": "policy"}
+        assert read("in", "policy,charter") == {"P": "policy", "C": "charter"}
+        assert read("neq", "policy") == {"C": "charter", "R": "record"}
+
+    def test_document_type_groups_by_name(self):
+        from doc_management.models import (
+            DocumentContainer,
+            create_default_document_types,
+            resolve_document_type,
+        )
+
+        create_default_document_types()
+        domain = make_domain("Domain doc type groups")
+        for name, type_name in [
+            ("P1", "policy"),
+            ("P2", "policy"),
+            ("Pr", "procedure"),
+        ]:
+            DocumentContainer.objects.create(
+                name=name, folder=domain, document_type=resolve_document_type(type_name)
+            )
+        version = read_flow(
+            domain,
+            {
+                "model": "document_container",
+                "mode": "aggregate",
+                "aggregates": [{"fn": "count", "group_by": "document_type"}],
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        # Every type is a key, zeroes included, as for a choice column.
+        assert read_output(instance)["by_document_type"] == {
+            "policy": 2,
+            "procedure": 1,
+            "charter": 0,
+            "record": 0,
+            "meeting_minutes": 0,
+            "other": 0,
+        }

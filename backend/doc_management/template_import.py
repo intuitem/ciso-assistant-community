@@ -11,9 +11,11 @@ import yaml
 
 from core.utils import yaml_safe_load
 
-from doc_management.models import DocumentContainer, DocumentTemplate
-
-VALID_DOCUMENT_TYPES = {c[0] for c in DocumentContainer.DocumentType.choices}
+from doc_management.models import (
+    DocumentTemplate,
+    default_document_type,
+    resolve_document_type,
+)
 
 # Bound the import so a permissioned user can't exhaust memory with a zip bomb.
 MAX_TEMPLATE_FILES = 1000
@@ -25,13 +27,14 @@ def parse_template_markdown(raw: str, stem: str) -> dict:
     """Parse a template markdown file into DocumentTemplate fields.
 
     Reads an optional YAML frontmatter block for ``title``, ``description``,
-    ``document_type`` (validated, defaults to ``policy``) and ``locale``; the
+    ``document_type`` (a document type term name; unknown or missing falls
+    back to ``policy``) and ``locale``; the
     remainder is the content. ``ref_id`` is derived from the filename stem.
     ``locale`` is None when absent (the caller resolves it, e.g. from the path).
     """
     title = stem.replace("_", " ").title()
     description = ""
-    document_type = DocumentContainer.DocumentType.POLICY
+    document_type = None
     locale = None
     provider = ""
     content = raw
@@ -44,8 +47,8 @@ def parse_template_markdown(raw: str, stem: str) -> dict:
                     title = fm.get("title", title)
                     description = fm.get("description", "")
                     dt = fm.get("document_type")
-                    if dt in VALID_DOCUMENT_TYPES:
-                        document_type = dt
+                    if isinstance(dt, str):
+                        document_type = resolve_document_type(dt)
                     loc = fm.get("locale")
                     if isinstance(loc, str) and loc.strip():
                         locale = loc.strip().lower()
@@ -60,7 +63,7 @@ def parse_template_markdown(raw: str, stem: str) -> dict:
         "ref_id": stem,
         "name": title,
         "description": description,
-        "document_type": document_type,
+        "document_type": document_type or default_document_type(),
         "locale": locale,
         "provider": provider,
         "content": content,

@@ -3206,6 +3206,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         ENTITY_SCORE_PROVIDER = "entity_score.provider", "entityScoreProvider"
         ASSET_LIFECYCLE_STAGE = "asset.lifecycle_stage", "assetLifecycleStage"
         ASSET_SECURITY_TIER = "asset.security_tier", "assetSecurityTier"
+        DOCUMENT_TYPE = "document.type", "documentType"
 
     DEFAULT_ROTO_RISK_ORIGINS = [
         {

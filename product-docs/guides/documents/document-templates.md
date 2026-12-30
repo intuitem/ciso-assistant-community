@@ -54,7 +54,7 @@ Every frontmatter key is optional:
 
 - **title** — defaults to the title-cased filename.
 - **description** — free text.
-- **document_type** — validated against the built-in types; defaults to `policy`.
+- **document_type** — the name of a document type (`policy`, `procedure`, `charter`, `record`, `meeting_minutes`, `other`, or a custom type added under **Terminologies** with the *Document type* field path); unknown or missing values default to `policy`.
 - **locale** — the language fallback when the file isn't inside a language folder (handy for a flat, single-file bundle). A `<locale>/` folder always wins over this.
 - **provider** — free-text attribution (e.g. `CIS`, `NIST`), shown and filterable on the templates page.
 
