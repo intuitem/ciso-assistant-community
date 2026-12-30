@@ -2,6 +2,7 @@
 the form's `subject_question_urn` (a single-object reference question)."""
 
 import copy
+import uuid
 
 import pytest
 from knox.models import AuthToken
@@ -461,12 +462,16 @@ class TestStartWithSubject:
         )
         assert not resumed and other.pk != first.pk
 
-    def test_unreachable_subject_is_refused(self, setup):
-        user, _client = _admin()
+    def test_a_subject_elsewhere_needs_view_rights(self, setup):
+        publication = self._publication(setup)
+        hidden = str(setup["hidden"].id)
+        outsider = User.objects.create_user(email="outsider@test.local")
         with pytest.raises(ReferenceError_):
-            start_quick_form_response(
-                user, self._publication(setup), subject_id=str(setup["hidden"].id)
-            )
+            start_quick_form_response(outsider, publication, subject_id=hidden)
+        user, _client = _admin()
+        response, _ = start_quick_form_response(user, publication, subject_id=hidden)
+        response.refresh_from_db()
+        assert response.subject == setup["hidden"]
 
     def test_form_without_subject_question_is_refused(self, setup):
         user, _client = _admin()
@@ -527,7 +532,7 @@ class TestStartWithSubject:
         assert ok.status_code == 200, ok.json()
         refused = client.post(
             f"/api/quick-form-publications/{publication.id}/start/",
-            {"subject": str(setup["hidden"].id)},
+            {"subject": str(uuid.uuid4())},
             format="json",
         )
         assert refused.status_code == 400

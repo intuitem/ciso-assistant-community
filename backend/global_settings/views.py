@@ -86,10 +86,14 @@ class FeatureFlagsViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     def update(self, request, *args, **kwargs):
+        from library.starters import load_starters_as
+
         instance = self.get_object()
+        before = dict(instance.value or {})
         serializer = self.get_serializer_class()(instance, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        load_starters_as(request.user, before, instance.value)
         return Response(serializer.data)
 
     def get_object(self):
@@ -557,6 +561,7 @@ def get_sso_info(request):
     return Response(
         {
             "is_enabled": sso_settings.is_enabled,
+            "auto_login": bool(sso_settings.is_enabled and sso_settings.auto_login),
             "sp_entity_id": sp_entity_id,
             "callback_url": callback_url,
         }

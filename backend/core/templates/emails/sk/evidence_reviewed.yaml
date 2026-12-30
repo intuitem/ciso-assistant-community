@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dôkaz '${evidence_name}': ${decision}"
+body: |
+  Dobrý deň,
+
+  Dôkaz, ktorého ste vlastníkom, bol posúdený:
+
+  - Názov: ${evidence_name}
+  - Stav: ${decision}
+  - Posúdil(a): ${actor_name}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si ho: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

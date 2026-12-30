@@ -1,4 +1,4 @@
-name: Warm Playwright cache
+name: Warm Playwright and pnpm caches
 
 # Pre-populates the GitHub Actions cache with Playwright browser binaries on
 # the default branch's scope, so PRs targeting it restore the cache on cold
@@ -9,6 +9,9 @@ name: Warm Playwright cache
 # look up:
 #   Linux-playwright-<version>-chromium   (functional-tests, chromium-only)
 #   Linux-playwright-<version>            (startup-tests, full default set)
+#
+# Also writes Linux-pnpm-<hash(frontend/pnpm-lock.yaml)> for functional-tests.yml,
+# once per node_modules path (community, enterprise build).
 
 permissions:
   contents: read
@@ -30,6 +33,8 @@ concurrency:
 
 env:
   frontend-directory: ./frontend
+  enterprise-frontend-directory: ./enterprise/frontend
+  enterprise-frontend-build-directory: ./enterprise/frontend/.build/frontend
 
 jobs:
   warm_chromium:
@@ -47,6 +52,12 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.15.0
+
+      - name: Cache pnpm modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.frontend-directory }}/node_modules
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
 
       - name: Install frontend dependencies
         working-directory: ${{ env.frontend-directory }}
@@ -129,3 +140,31 @@ jobs:
             sleep 15
           done
           exit 1
+
+  warm_enterprise_pnpm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.15.0
+
+      - name: Cache pnpm modules
+        id: pnpm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.enterprise-frontend-build-directory }}/node_modules
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+
+      - name: Install enterprise frontend dependencies
+        if: steps.pnpm-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.enterprise-frontend-directory }}
+        run: make pre-build

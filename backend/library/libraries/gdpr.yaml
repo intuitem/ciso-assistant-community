@@ -13,7 +13,7 @@ description: 'REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COU
 
   https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679'
 copyright: European Union law
-version: 3
+version: 4
 publication_date: 2025-09-24
 provider: EU
 packager: intuitem
@@ -14063,7 +14063,7 @@ objects:
           name: 21. cikk
           description: "A tiltakoz\xE1shoz val\xF3 jog"
     - urn: urn:intuitem:risk:req_node:gdpr:21.1
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.1'
@@ -14100,7 +14100,7 @@ objects:
             \ amelyek jogi ig\xE9nyek el\u0151terjeszt\xE9s\xE9hez, \xE9rv\xE9nyes\xED\
             t\xE9s\xE9hez vagy v\xE9delm\xE9hez kapcsol\xF3dnak."
     - urn: urn:intuitem:risk:req_node:gdpr:21.2
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.2'
@@ -14123,7 +14123,7 @@ objects:
             st is, amennyiben az a k\xF6zvetlen \xFCzletszerz\xE9shez kapcsol\xF3\
             dik."
     - urn: urn:intuitem:risk:req_node:gdpr:21.3
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.3'
@@ -14140,7 +14140,7 @@ objects:
             \ akkor a szem\xE9lyes adatok a tov\xE1bbiakban e c\xE9lb\xF3l nem kezelhet\u0151\
             k."
     - urn: urn:intuitem:risk:req_node:gdpr:21.4
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.4'
@@ -14161,7 +14161,7 @@ objects:
             \ t\xE1j\xE9koztat\xE1st egy\xE9rtelm\u0171en \xE9s minden m\xE1s inform\xE1\
             ci\xF3t\xF3l elk\xFCl\xF6n\xEDtve kell megjelen\xEDteni."
     - urn: urn:intuitem:risk:req_node:gdpr:21.5
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.5'
@@ -14181,7 +14181,7 @@ objects:
             shoz val\xF3 jogot m\u0171szaki el\u0151\xEDr\xE1sokon alapul\xF3 automatiz\xE1\
             lt eszk\xF6z\xF6kkel is gyakorolhatja."
     - urn: urn:intuitem:risk:req_node:gdpr:21.6
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:gdpr:article-21
       ref_id: '21.6'

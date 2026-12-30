@@ -46,6 +46,7 @@ from django.db.models import (
     ProtectedError,
     QuerySet,
     Prefetch,
+    prefetch_related_objects,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
@@ -77,6 +78,7 @@ from webhooks.service import dispatch_webhook_event
 from .generators import (
     REPORT_PROFILES,
     action_plan_context,
+    answer_rows,
     findings_assessment_context,
     incident_context,
     nis2_notification_context,
@@ -94,7 +96,7 @@ from .generators import (
 )
 from .framework_report import visible_layers
 from .typst_render import localized_template, render_pdf
-from .serializer_fields import FieldsRelatedField, PathField
+from .serializer_fields import FieldsRelatedField, PathField, ValidationFlowsField
 
 from django.utils import timezone, translation
 from django.utils.text import slugify
@@ -155,6 +157,7 @@ from core.domain_quality_checks import (
 )
 from rest_framework import filters, generics, permissions, serializers, status, viewsets
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from core.search_filters import LabelSearchFilter
 from django.utils.translation import gettext_lazy as _, get_language
 from rest_framework.decorators import (
     action,
@@ -204,6 +207,7 @@ from core.models import (
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
+    StoredLibrary,
     AssetClass,
     Terminology,
     Team,
@@ -215,6 +219,9 @@ from core.serializers import (
     ComplianceAssessmentReadSerializer,
     attestation_ready,
     full_user_view_folder_ids,
+    holds_group_only_through,
+    makes_domain_manager,
+    team_user_groups_by_user,
 )
 from core.utils import (
     DEFAULT_VISIBILITY,
@@ -231,9 +238,9 @@ from core.utils import (
     is_applicability_readable,
     is_field_visible_to,
     render_answers_cell,
+    respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
-    visible_questions,
     _generate_occurrences,
     _create_task_dict,
     UserGroupCodename,
@@ -250,7 +257,11 @@ from ebios_rm.models import (
 
 from tprm.models import Entity, Representative, SolutionSubcontractor
 from privacy.models import Processing, DataBreach
-from resilience.models import AssetAssessment, DoraIncidentReport
+from resilience.models import (
+    AssetAssessment,
+    BusinessImpactAnalysis,
+    DoraIncidentReport,
+)
 
 from .models import *
 from .serializers import *
@@ -297,6 +308,7 @@ from global_settings.utils import (
     ff_is_enabled,
     general_setting_is_enabled,
     get_user_hideable_feature_flags,
+    idp_group_role_inheritance_enabled,
 )
 
 from core import commitment
@@ -304,7 +316,13 @@ from core import mailer
 
 import structlog
 
-from core.quick_form_apply import always_reviewed, project, targets_of
+from core.quick_form_apply import (
+    always_reviewed,
+    form_guide,
+    library_forms,
+    project,
+    targets_of,
+)
 from core.quick_form_facts import facts_for, freeze_facts
 from core.quick_form_targets import get_target
 
@@ -589,6 +607,20 @@ def export_shows_documentation_score(user, audit):
     )
 
 
+# Second sheet of the audit Excel export. The import wizard recognises it by
+# these headers, so as not to read it as another audit.
+AUDIT_QUESTIONS_SHEET = "Questions"
+AUDIT_QUESTIONS_COLUMNS = [
+    "urn",
+    "ref_id",
+    "name",
+    "description",
+    "question",
+    "answer",
+    "compliance_result",
+]
+
+
 def export_documentation_and_maturity(audit, ra):
     """The documentation score as recorded and the maturity score as the audit
     counts it (Framework Insights' requirement figures), for an audit export.
@@ -609,7 +641,7 @@ def export_documentation_and_maturity(audit, ra):
     ]
 
 
-def create_xlsx_response(entries, filename, wrap_columns=None):
+def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None):
     """
     DRY helper to create XLSX response with consistent formatting.
 
@@ -617,6 +649,7 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
         entries: List of dictionaries with data
         filename: Output filename
         wrap_columns: List of column names to wrap text (default: ["name", "description"])
+        extra_sheets: Optional {sheet title: entries} appended after the main sheet
 
     Returns:
         HttpResponse with XLSX file
@@ -624,32 +657,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
     if wrap_columns is None:
         wrap_columns = ["name", "description"]
 
-    entries = [
-        {k: sanitize_xlsx_value(v) for k, v in entry.items()} for entry in entries
-    ]
-    df = pd.DataFrame(entries)
     buffer = io.BytesIO()
 
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        df.to_excel(writer, index=False)
-        worksheet = writer.sheets["Sheet1"]
+        for sheet_name, sheet_entries in {
+            "Sheet1": entries,
+            **(extra_sheets or {}),
+        }.items():
+            df = pd.DataFrame(
+                [
+                    {k: sanitize_xlsx_value(v) for k, v in entry.items()}
+                    for entry in sheet_entries
+                ]
+            )
+            df.to_excel(writer, index=False, sheet_name=sheet_name)
+            worksheet = writer.sheets[sheet_name]
 
-        wrap_indices = [
-            df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-        ]
+            wrap_indices = [
+                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
+            ]
 
-        for col_idx in wrap_indices:
-            for row_idx in range(2, len(df) + 2):
-                cell = worksheet.cell(row=row_idx, column=col_idx)
-                cell.alignment = Alignment(wrap_text=True)
+            for col_idx in wrap_indices:
+                for row_idx in range(2, len(df) + 2):
+                    cell = worksheet.cell(row=row_idx, column=col_idx)
+                    cell.alignment = Alignment(wrap_text=True)
 
-        for idx, col in enumerate(df.columns):
-            column_width = 20
-            if col in wrap_columns:
-                column_width = 40
-            worksheet.column_dimensions[
-                worksheet.cell(row=1, column=idx + 1).column_letter
-            ].width = column_width
+            for idx, col in enumerate(df.columns):
+                column_width = 20
+                if col in wrap_columns:
+                    column_width = 40
+                worksheet.column_dimensions[
+                    worksheet.cell(row=1, column=idx + 1).column_letter
+                ].width = column_width
 
     buffer.seek(0)
     response = HttpResponse(
@@ -658,6 +697,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+
+def render_soa_pdf(document, organization, client_settings=None) -> bytes:
+    """PDF of a `soa_document`, with the client logo (PRO) when there is a usable one."""
+    labels = document["labels"]
+    version = dict(document["details"]).get(labels["version"])
+    payload = {
+        **document,
+        "organization": organization,
+        "logo": None,
+        "footer": ", ".join(
+            filter(
+                None,
+                [
+                    organization,
+                    labels["title"],
+                    labels["extract"].lower() if document["extract"] else "",
+                    f"{labels['version'].lower()} {version}" if version else "",
+                ],
+            )
+        ),
+    }
+    if client_settings and client_settings.logo:
+        try:
+            with client_settings.logo.open("rb") as f:
+                logo = f.read()
+            return render_pdf(
+                "soa.typ", {**payload, "logo": "logo"}, images={"logo": logo}
+            )
+        except Exception as e:
+            logger.warning("SoA rendered without the client logo", error=e)
+    return render_pdf("soa.typ", payload)
 
 
 class _ViewableObjects(list):
@@ -926,6 +997,17 @@ class GenericFilterSet(df.FilterSet):
 
     id = UUIDInFilter(field_name="id", lookup_expr="in")
     genericcollection = UUIDInFilter(method="filter_genericcollection")
+    # What lives in the domains asked for or anywhere below them. Its own parameter,
+    # so it combines with the `folder` filter, which keeps matching one domain exactly.
+    # Only domains the requester can view: a hidden one is rejected like an unknown
+    # one, so the filter never confirms what sits below it. A lambda because the
+    # helper is defined further down this module.
+    folder_subtree = df.ModelMultipleChoiceFilter(
+        queryset=lambda request: request_viewable_folders(request),
+        method="filter_folder_subtree",
+    )
+    # The filter whose field says where a row lives.
+    SUBTREE_FILTER = "folder"
 
     # Range lookups every date column gets, so listing a date in filterset_fields is
     # enough to make it filterable from the table UI. On a DateTimeField the `date`
@@ -965,6 +1047,25 @@ class GenericFilterSet(df.FilterSet):
                 continue
             fields[name] = list(dict.fromkeys([*fields.get(name, []), *extra]))
         return fields
+
+    @classmethod
+    def get_filters(cls):
+        filters = super().get_filters()
+        # A list without a domain filter has no subtree to offer.
+        if cls.SUBTREE_FILTER not in filters:
+            filters.pop("folder_subtree", None)
+        return filters
+
+    def filter_folder_subtree(self, queryset, name, value):
+        folder_ids = [folder.pk for folder in value]
+        if not folder_ids:
+            return queryset
+        field_name = self.filters[self.SUBTREE_FILTER].field_name
+        # One subquery on the folder closure table, whatever the size of the tree.
+        subtree = Folder.objects.filter(
+            Q(id__in=folder_ids) | Q(ancestors__in=folder_ids)
+        ).values("id")
+        return queryset.filter(**{f"{field_name}__in": subtree})
 
     def filter_genericcollection(self, queryset, name, value):
         allowed = next(
@@ -1255,6 +1356,13 @@ def viewable_actor_ids(user) -> set[str]:
     return {str(pk) for pk in RoleAssignment.get_viewable_object_ids(user, Actor)}
 
 
+def viewable_library_ids(user) -> set[str]:
+    """Ids of the stored libraries *user* may see, as strings."""
+    return {
+        str(pk) for pk in RoleAssignment.get_viewable_object_ids(user, StoredLibrary)
+    }
+
+
 def actor_bucket_identity(actor, allowed_ids: set[str]) -> tuple[str, str | None]:
     """Bucket key and label for *actor*, anonymised when it may not be seen.
 
@@ -1309,6 +1417,22 @@ def task_node_read_queryset(queryset):
             "task_template__findings_assessment", queryset=scoped(FindingsAssessment)
         ),
     )
+
+
+def _render_report_pdf_with_logo_fallback(template, payload, images, source=None):
+    """Render a Typst report, retrying once without the Branding logo if one was
+    set and the first attempt fails; unrelated failures propagate."""
+    try:
+        return render_pdf(template, payload, images=images, source=source)
+    except Exception as e:
+        # Don't retry a timeout: it would just double a slow template's compile time.
+        if isinstance(e, subprocess.TimeoutExpired) or not payload.get("logo"):
+            raise
+        images = {
+            name: data for name, data in images.items() if name != payload["logo"]
+        }
+        payload = {**payload, "logo": ""}
+        return render_pdf(template, payload, images=images, source=source)
 
 
 def check_folder_add_permission(user, folder, *models):
@@ -1387,6 +1511,11 @@ def get_optimized_object_data(queryset):
 
     return {
         "paths": path_results,
+        "enclave_ids": {
+            f.id
+            for f in folders.values()
+            if f.content_type == Folder.ContentType.ENCLAVE
+        },
     }
 
 
@@ -1452,7 +1581,9 @@ class AutocompleteMixin:
         # nested folder must not leak where the user lacks view access.
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -1510,7 +1641,7 @@ class SparseFieldsMixin:
 class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewSet):
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        LabelSearchFilter,
         SmartOrderingFilter,
     ]
     ordering = ["created_at"]
@@ -1558,6 +1689,37 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             raise PermissionDenied("This feature is not enabled.")
 
         return Response(build(self.get_object(), request.user))
+
+    # What this model's page lists in tabs: each related model, as "app.Model",
+    # with the field that names this object on it. A count here must be the one
+    # the tab's list would report, so only a relation to a list that adds no rule
+    # of its own belongs here: the objects the user may view, filtered on that
+    # field. A list that widens, narrows or drops filters (requirement
+    # assessments, audits, documents, threats), or that asks for more than the
+    # usual permissions (DORA incident reports, closed when the feature is off),
+    # keeps answering for its own tab.
+    usage_relations: tuple[tuple[str, str], ...] = ()
+
+    @action(detail=True, methods=["get"], url_path="usage")
+    def usage(self, request, pk=None):
+        """How many objects of each kind this one is linked to, among those the
+        user may view: the tab counts of its page in one request, where asking
+        each tab's list for its count costs one request per tab."""
+        if not self.usage_relations:
+            raise NotFound()
+        obj = self.get_object()
+        counts = {}
+        for label, field in self.usage_relations:
+            model = apps.get_model(label)
+            linked = model.objects.filter(**{field: obj})
+            # Nothing linked, nothing to count: what the user may view of this
+            # model is only worked out for a tab that has something in it.
+            if not linked.exists():
+                counts[model._meta.model_name] = 0
+                continue
+            viewable = RoleAssignment.get_viewable_object_ids(request.user, model)
+            counts[model._meta.model_name] = linked.filter(id__in=viewable).count()
+        return Response(counts)
 
     def get_queryset(self) -> models.query.QuerySet:
         if not self.model:
@@ -1730,7 +1892,15 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             try:
                 field = model._meta.get_field(part)
             except FieldDoesNotExist:
-                return None
+                # A reverse accessor ("validationflow_set") is not a field name.
+                field = next(
+                    (
+                        relation
+                        for relation in model._meta.related_objects
+                        if relation.get_accessor_name() == part
+                    ),
+                    None,
+                )
             model = getattr(field, "related_model", None)
         return model
 
@@ -1743,6 +1913,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             return {}
         field_models = {}
         for name, field in serializer.fields.items():
+            if isinstance(field, ValidationFlowsField):
+                field_models[name] = ValidationFlow
+                continue
             is_fields_related = isinstance(field, FieldsRelatedField)
             if not is_fields_related and hasattr(field, "child_relation"):
                 is_fields_related = isinstance(field.child_relation, FieldsRelatedField)
@@ -1761,7 +1934,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer, model=model)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return data
 
@@ -1816,8 +1991,23 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             role__permissions__codename=perm_codename,
             is_recursive=True,
         )
-        can_user_view_all = view_all_role_assignments.exists()
-        return can_user_view_all
+        return (
+            view_all_role_assignments.exists()
+            and respondent_hidden_rows(user, model) is None
+        )
+
+    @staticmethod
+    def _related_models_in(data, field_models) -> set:
+        """The related models that `data` names at least once. A field left
+        empty on every row has nothing to mask, so what the user may view of its
+        model is not worked out: that work is paid per related model, and for
+        some users it grows with the size of the instance."""
+        rows = data if isinstance(data, list) else [data]
+        return {
+            model
+            for name, model in field_models.items()
+            if any(isinstance(row, dict) and row.get(name) for row in rows)
+        }
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.
@@ -1932,7 +2122,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
             field_models = self._get_fieldsrelated_map(serializer)
             if field_models:
-                allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+                allowed_ids = self._get_accessible_ids_map(
+                    self._related_models_in(data, field_models)
+                )
                 data = self._filter_related_fields(data, field_models, allowed_ids)
 
             return self.get_paginated_response(data)
@@ -1942,7 +2134,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
 
         return Response(data)
@@ -1954,7 +2148,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return Response(data)
 
@@ -1983,11 +2179,23 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         preview reports them as deleted instead of "kept, loses a link"."""
         return []
 
+    def cascade_blockers(self, instance):
+        """Objects that forbid deleting `instance` although no PROTECT reference
+        says so. Listed here rather than in a perform_destroy override so the
+        cascade_info preview shows them as blocking and the delete is refused
+        for the same ones, as for a PROTECT reference."""
+        return []
+
     def perform_destroy(self, instance):
         # resolve for "destroy" explicitly so batch_action can call this too
         serializer_class = self.get_serializer_class(action="destroy")
         serializer = serializer_class(instance, context=self.get_serializer_context())
         with transaction.atomic():
+            if blockers := self.cascade_blockers(instance):
+                raise ProtectedError(
+                    f"Cannot delete '{instance}': other objects depend on it.",
+                    set(blockers),
+                )
             for queryset in self.cascade_preclear(instance):
                 queryset.delete()
             serializer.delete(instance)
@@ -2349,7 +2557,13 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             for fid in RoleAssignment.get_viewable_object_ids(request.user, Folder)
         }
 
+        viewable = ViewableFilter(request.user)
+
         def is_visible(obj):
+            # Sharing the folder is not enough: the role may not read this model.
+            # Deleting a whole domain still names all it destroys.
+            if not isinstance(instance, Folder) and not viewable.allows(obj):
+                return False
             folder = Folder.get_folder(obj)
             if folder is None:
                 return True
@@ -2451,6 +2665,12 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         affected_bucket = {"by_model": {}, "_seen": set()}
         blocked_bucket = {"by_model": {}, "_seen": set()}
 
+        def add_affected(obj):
+            # What outlives the delete is named only to who may read it, even
+            # when a whole domain goes.
+            if viewable.allows(obj):
+                add_grouped(affected_bucket, obj)
+
         # Cleared before the cascade (see cascade_preclear), so gone by the
         # time the PROTECT would be evaluated.
         precleared_index = set()
@@ -2462,11 +2682,29 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     precleared_index.add((model.__name__, str(getattr(o, "pk", ""))))
 
         # 0) PROTECT/RESTRICT references: NestedObjects.collect() swallows the
-        # ProtectedError and parks the blockers here.
-        for obj in getattr(collector, "protected", ()):
-            if is_hidden_model(type(obj)) or not is_visible(obj):
+        # ProtectedError and parks the blockers here. The view set's own
+        # blockers refuse the delete the same way.
+        # A blocker the caller may not see is not named, but still counted:
+        # the delete would be refused all the same.
+        hidden_blockers = 0
+        seen_blockers = set()
+        for obj in [
+            *getattr(collector, "protected", ()),
+            *self.cascade_blockers(instance),
+        ]:
+            key = (type(obj).__name__, str(getattr(obj, "pk", "")))
+            # Once each: an object can block through both.
+            if key in precleared_index or key in seen_blockers:
                 continue
-            if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
+            seen_blockers.add(key)
+            # A blocker outlives the delete, so even for a domain the caller
+            # must be allowed to read it.
+            if (
+                is_hidden_model(type(obj))
+                or not is_visible(obj)
+                or not viewable.allows(obj)
+            ):
+                hidden_blockers += 1
                 continue
             add_grouped(blocked_bucket, obj)
 
@@ -2515,7 +2753,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     if (key, pk) in deleted_index:
                         add_grouped(deleted_bucket, ep)
                     else:
-                        add_grouped(affected_bucket, ep)
+                        add_affected(ep)
 
         # 2b) Incoming updates (SET_NULL/DEFAULT) from Django's plan
         updates = getattr(collector, "field_updates", {})
@@ -2540,7 +2778,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
                             # If you want only SET_NULL cases: if value is None: ...
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             # Shape B: model -> [(field, value, objs) ...]
             elif isinstance(ops, (list, tuple)) and ops and isinstance(ops[0], tuple):
                 for item in ops:
@@ -2555,7 +2793,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         model = field.model
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             else:
                 # Unknown shape; ignore safely
                 pass
@@ -2575,7 +2813,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     key = rel_obj.__class__.__name__
                     pk = str(getattr(rel_obj, "pk", "")) or ""
                     if (key, pk) not in deleted_index:
-                        add_grouped(affected_bucket, rel_obj)
+                        add_affected(rel_obj)
 
             # Local M2M targets: will remain; join rows are removed.
             elif isinstance(f, ManyToManyField):
@@ -2585,7 +2823,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         key = rel_obj.__class__.__name__
                         pk = str(getattr(rel_obj, "pk", "")) or ""
                         if (key, pk) not in deleted_index:
-                            add_grouped(affected_bucket, rel_obj)
+                            add_affected(rel_obj)
                 except Exception:
                     pass
 
@@ -2621,7 +2859,8 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                 "level": "info",
             },
             "blocked": {
-                "count": blocked_count,
+                "count": blocked_count + hidden_blockers,
+                "hidden_count": hidden_blockers,
                 "grouped_objects": blocked_groups,
                 "related_objects": flatten(blocked_groups),
                 "message": "Deletion is blocked while these objects still reference this one.",
@@ -2698,6 +2937,14 @@ class PerimeterViewSet(BaseModelViewSet):
     """
 
     model = Perimeter
+    usage_relations = (
+        ("core.RiskAssessment", "perimeter"),
+        ("core.FindingsAssessment", "perimeter"),
+        ("resilience.BusinessImpactAnalysis", "perimeter"),
+        ("tprm.EntityAssessment", "perimeter"),
+        ("core.Campaign", "perimeters"),
+        ("privacy.Processing", "perimeters"),
+    )
     filterset_class = PerimeterFilter
     search_fields = ["name", "ref_id", "description"]
     filterset_fields = ["name", "folder", "campaigns"]
@@ -2821,7 +3068,12 @@ class ThreatViewSet(BaseModelViewSet):
         "filtering_labels",
         "urn",
     ]
-    search_fields = ["ref_id", "name", "provider", "description"]
+    search_fields = [
+        "ref_id",
+        "name",
+        "provider",
+        "description",
+    ]
 
     def get_queryset(self):
         queryset = (
@@ -2883,6 +3135,11 @@ class AssetFilter(GenericFilterSet):
     lifecycle_stage = df.ModelMultipleChoiceFilter(
         queryset=Terminology.objects.filter(
             field_path=Terminology.FieldPath.ASSET_LIFECYCLE_STAGE
+        )
+    )
+    security_tier = df.ModelMultipleChoiceFilter(
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.ASSET_SECURITY_TIER
         )
     )
     # BIA report: only assets assessed in the given BIA.
@@ -2950,12 +3207,37 @@ class AssetFilter(GenericFilterSet):
             "filtering_labels",
             "personal_data",
             "is_business_function",
+            "is_internet_facing",
+            "is_crown_jewel",
             "dora_licenced_activity",
             "dora_criticality_assessment",
             "dora_discontinuing_impact",
             "organisation_objectives",
             "lifecycle_stage",
+            "security_tier",
         ]
+
+
+class AssetTierChangeViewSet(BaseModelViewSet):
+    """History of an asset's security tier. Adding a row overrides the tier."""
+
+    model = AssetTierChange
+    http_method_names = ["get", "post", "head", "options"]
+    filterset_fields = ["asset", "tier", "source", "changed_by"]
+    ordering = ["-created_at"]
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .select_related(
+                "asset__folder", "tier", "previous_tier", "changed_by", "response"
+            )
+        )
+
+    @action(detail=False, name="Get source choices")
+    def source(self, request):
+        return Response(dict(AssetTierChange.Source.choices))
 
 
 class AssetCapabilityViewSet(BaseModelViewSet):
@@ -3064,20 +3346,62 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     """
 
     model = Asset
+    usage_relations = (
+        ("core.Finding", "asset"),
+        ("resilience.AssetAssessment", "asset"),
+        ("core.Vulnerability", "assets"),
+        ("ebios_rm.EbiosRMStudy", "assets"),
+        ("core.RiskScenario", "assets"),
+        ("crq.QuantitativeRiskScenario", "assets"),
+        ("tprm.Solution", "assets"),
+        ("privacy.PersonalData", "assets"),
+        ("core.Incident", "assets"),
+        ("core.AppliedControl", "assets"),
+    )
     filterset_class = AssetFilter
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    search_fields = ["name", "description", "ref_id", "folder__name"]
+    search_fields = [
+        "name",
+        "description",
+        "ref_id",
+        "folder__name",
+    ]
     ordering = ["folder__name", "name"]
     autocomplete_fields = ["type"]
+
+    @action(detail=True, methods=["get"], url_path="sign-offs")
+    def sign_offs(self, request, pk=None):
+        """The project gates whose approval request covers this asset."""
+        flows = ValidationFlow.containing(self.get_object()).filter(
+            pk__in=RoleAssignment.get_viewable_object_ids(request.user, ValidationFlow)
+        )
+        steps = PresetJourneyStep.objects.filter(
+            validation_flow__in=flows,
+            pk__in=RoleAssignment.get_viewable_object_ids(
+                request.user, PresetJourneyStep
+            ),
+        )
+        return Response(
+            self._mask_related_objects(
+                GateSignOffReadSerializer(
+                    steps.select_related(
+                        "journey__project__folder", "validation_flow__requester"
+                    ).order_by("-journey__applied_at", "order"),
+                    many=True,
+                    context=self.get_serializer_context(),
+                ),
+                model=PresetJourneyStep,
+            )
+        )
 
     def get_queryset(self) -> models.query.QuerySet:
         qs = (
             super()
             .get_queryset()
-            .select_related("asset_class", "folder", "lifecycle_stage")
+            .select_related("asset_class", "folder", "lifecycle_stage", "security_tier")
         )
         if self.action == "autocomplete":
             return qs
@@ -3108,10 +3432,13 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
             return AssetListSerializer
         return super().get_serializer_class(**kwargs)
 
-    def _get_fieldsrelated_map(self, serializer):
+    def _get_fieldsrelated_map(self, serializer, *, model=None):
         """`children_assets` names every asset below this one, including ones the
         user cannot see: it is masked like the direct links."""
-        return {**super()._get_fieldsrelated_map(serializer), "children_assets": Asset}
+        return {
+            **super()._get_fieldsrelated_map(serializer, model=model),
+            "children_assets": Asset,
+        }
 
     def retrieve(self, request, *args, **kwargs):
         """Populate `optimized_data` for the single retrieved asset so the
@@ -3127,7 +3454,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return Response(data)
 
@@ -3303,7 +3632,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -3332,7 +3663,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -3710,6 +4043,11 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
                 "label": "lifecycle_stage",
                 "format": lambda t: t.name if t else "",
             },
+            "security_tier": {
+                "source": "security_tier",
+                "label": "security_tier",
+                "format": lambda t: t.name if t else "",
+            },
             "security_objectives": {
                 "source": "get_security_objectives_display",
                 "label": "security_objectives",
@@ -3776,10 +4114,23 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
                 "source": "is_business_function",
                 "label": "Is a business function ?",
             },
+            "is_internet_facing": {
+                "source": "is_internet_facing",
+                "label": "is_internet_facing",
+            },
+            "is_crown_jewel": {
+                "source": "is_crown_jewel",
+                "label": "is_crown_jewel",
+            },
         },
         "wrap_columns": ["name", "description", "observation"],
         "filename": "assets_export",
-        "select_related": ["folder", "asset_class", "lifecycle_stage"],
+        "select_related": [
+            "folder",
+            "asset_class",
+            "lifecycle_stage",
+            "security_tier",
+        ],
         "prefetch_related": [
             "owner",
             "parent_assets",
@@ -4360,6 +4711,17 @@ class VulnerabilityViewSet(BaseModelViewSet):
     """
 
     model = Vulnerability
+    usage_relations = (
+        ("core.Asset", "vulnerabilities"),
+        ("core.AppliedControl", "vulnerabilities"),
+        ("core.SecurityException", "vulnerabilities"),
+        ("core.Evidence", "vulnerabilities"),
+        ("core.TaskTemplate", "vulnerabilities"),
+        ("core.Incident", "vulnerabilities"),
+        ("core.RiskScenario", "vulnerabilities"),
+        ("crq.QuantitativeRiskScenario", "vulnerabilities"),
+        ("core.Finding", "vulnerabilities"),
+    )
     filterset_class = VulnerabilityFilterSet
     search_fields = ["name", "description", "ref_id"]
     # The SLA column sorts by urgency: the state's rank, then the due date (most
@@ -4692,6 +5054,7 @@ class FilteringLabelViewSet(ExportMixin, BaseModelViewSet):
     model = FilteringLabel
     filterset_class = FilteringLabelFilterSet
     search_fields = ["label"]
+    autocomplete_fields = ["label"]
     ordering = ["label"]
 
     export_config = {
@@ -5051,6 +5414,11 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
 
         risk_assessment = self.get_object()
 
+        if risk_assessment.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
+
         if not risk_assessment.ebios_rm_study:
             return Response(
                 {"error": "Risk assessment is not linked to an EBIOS RM study"},
@@ -5134,6 +5502,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         serializer = RiskAssessmentActionPlanSerializer(
             queryset, many=True, context=context
         )
+        # The workbook omits assets, so avoid fetching them for each control.
+        serializer.child.fields.pop("assets", None)
 
         wb = Workbook()
         ws = wb.active
@@ -5243,6 +5613,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 "ref_id",
                 "assets",
                 "threats",
+                "qualifications",
                 "name",
                 "description",
                 "existing_applied_controls",
@@ -5282,11 +5653,15 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     [t.ref_id or t.name for t in viewable(scenario.threats.all())]
                 )
                 assets = ",".join([t.name for t in viewable(scenario.assets.all())])
+                qualifications = ",".join(
+                    [str(q) for q in viewable(scenario.qualifications.all())]
+                )
 
                 row = [
                     scenario.ref_id,
                     assets,
                     threats,
+                    qualifications,
                     scenario.name,
                     scenario.description,
                     existing_controls,
@@ -5341,6 +5716,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "ref_id",
             "assets",
             "threats",
+            "qualifications",
             "name",
             "description",
             "existing_applied_controls",
@@ -5368,6 +5744,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "existing_applied_controls",
             "threats",
             "assets",
+            "qualifications",
         ).order_by("ref_id")
 
         for scenario in viewable(scenarios):
@@ -5386,11 +5763,16 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             assets = ", ".join(
                 escape_excel_formula(t.name) for t in viewable(scenario.assets.all())
             )
+            qualifications = ", ".join(
+                escape_excel_formula(str(q))
+                for q in viewable(scenario.qualifications.all())
+            )
 
             entry = {
                 "ref_id": escape_excel_formula(scenario.ref_id),
                 "assets": assets,
                 "threats": threats,
+                "qualifications": qualifications,
                 "name": escape_excel_formula(scenario.name),
                 "description": escape_excel_formula(scenario.description),
                 "existing_applied_controls": existing_controls,
@@ -5685,6 +6067,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             target_models = [RiskAssessment]
             if risk_assessment.risk_scenarios.exists():
                 target_models.append(RiskScenario)
+                check_folder_view_permission(
+                    request.user, risk_assessment.folder, RiskScenario
+                )
             check_folder_add_permission(request.user, folder, *target_models)
 
             duplicate_risk_assessment = RiskAssessment.objects.create(
@@ -5734,6 +6119,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                         duplicate_scenario,
                         duplicate_risk_assessment.folder,
                         field,
+                        request.user,
                     )
 
                 if duplicate_risk_assessment.folder in [risk_assessment.folder] + [
@@ -5746,9 +6132,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             duplicate_risk_assessment.save()
             return Response(
                 {
-                    "results": RiskAssessmentReadSerializer(
-                        duplicate_risk_assessment
-                    ).data
+                    "results": self._mask_related_objects(
+                        RiskAssessmentReadSerializer(duplicate_risk_assessment)
+                    )
                 }
             )
 
@@ -5770,6 +6156,11 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             folder=Folder.get_folder(risk_assessment),
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+
+        if not dry_run and risk_assessment.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
 
         changes = risk_assessment.sync_to_applied_controls(
             reset_residual=reset_residual, dry_run=dry_run
@@ -6269,6 +6660,23 @@ def request_viewable_folders(request):
     )
 
 
+def request_viewable_choices(model):
+    """
+    Filter choices limited to the objects of `model` the requester can view.
+    A hidden object is rejected like an unknown one, so filtering by it never
+    reveals what it is linked to. Without a request nothing is a valid choice.
+    """
+
+    def queryset(request):
+        if request is None:
+            return model.objects.none()
+        return model.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, model)
+        )
+
+    return queryset
+
+
 class AppliedControlFilterSet(GenericFilterSet):
     folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
     reference_control = df.ModelMultipleChoiceFilter(
@@ -6289,6 +6697,36 @@ class AppliedControlFilterSet(GenericFilterSet):
         method="filter_findings_assessments",
         queryset=FindingsAssessment.objects.all(),
     )
+    risk_scenarios = df.ModelMultipleChoiceFilter(queryset=RiskScenario.objects.all())
+    risk_scenarios_e = df.ModelMultipleChoiceFilter(queryset=RiskScenario.objects.all())
+    # A control linked to a scenario as an existing or an additional measure.
+    linked_risk_scenarios = df.ModelMultipleChoiceFilter(
+        method="filter_linked_risk_scenarios",
+        queryset=RiskScenario.objects.all(),
+        label="Linked risk scenarios",
+    )
+    asset_assessments = df.ModelMultipleChoiceFilter(
+        field_name="assetassessment",
+        queryset=AssetAssessment.objects.all(),
+        label="Asset assessments",
+    )
+    business_impact_analyses = df.ModelMultipleChoiceFilter(
+        method="filter_business_impact_analyses",
+        queryset=BusinessImpactAnalysis.objects.all(),
+        label="Business impact analyses",
+    )
+    # These filters only take objects the requester can view. Working that out
+    # costs queries, so only the filters present in the request are scoped.
+    VIEWABLE_CHOICES = {
+        "compliance_assessments": ComplianceAssessment,
+        "risk_assessments": RiskAssessment,
+        "findings_assessments": FindingsAssessment,
+        "risk_scenarios": RiskScenario,
+        "risk_scenarios_e": RiskScenario,
+        "linked_risk_scenarios": RiskScenario,
+        "asset_assessments": AssetAssessment,
+        "business_impact_analyses": BusinessImpactAnalysis,
+    }
     status = df.MultipleChoiceFilter(
         choices=AppliedControl.Status.choices, lookup_expr="icontains"
     )
@@ -6325,6 +6763,14 @@ class AppliedControlFilterSet(GenericFilterSet):
     effort = NullableChoiceFilter(choices=AppliedControl.EFFORT)
     control_impact = NullableChoiceFilter(choices=AppliedControl.IMPACT)
 
+    def __init__(self, data=None, *args, **kwargs):
+        super().__init__(data, *args, **kwargs)
+        if data is None:
+            return
+        for name, model in self.VIEWABLE_CHOICES.items():
+            if name in data:
+                self.filters[name].queryset = request_viewable_choices(model)
+
     def filter_findings_assessments(self, queryset, name, value):
         if value:
             findings_assessments = FindingsAssessment.objects.filter(
@@ -6337,6 +6783,26 @@ class AppliedControlFilterSet(GenericFilterSet):
             )
             return queryset.filter(findings__in=findings).distinct()
         return queryset
+
+    def filter_linked_risk_scenarios(self, queryset, name, value):
+        if not value:
+            return queryset
+        additional = RiskScenario.applied_controls.through.objects.filter(
+            riskscenario__in=value
+        ).values("appliedcontrol_id")
+        existing = RiskScenario.existing_applied_controls.through.objects.filter(
+            riskscenario__in=value
+        ).values("appliedcontrol_id")
+        return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
+
+    def filter_business_impact_analyses(self, queryset, name, value):
+        if not value:
+            return queryset
+        # An assessment has a folder of its own: it can be hidden in a visible analysis.
+        assessments = request_viewable_choices(AssetAssessment)(self.request)
+        return queryset.filter(
+            assetassessment__in=assessments.filter(bia__in=value)
+        ).distinct()
 
     def filter_risk_assessments(self, queryset, name, value):
         if value:
@@ -6495,8 +6961,6 @@ class AppliedControlFilterSet(GenericFilterSet):
             "control_impact": ["exact"],
             # category, csf_function, priority, effort, control_impact use NullableChoiceFilter (defined above)
             "filtering_labels": ["exact"],
-            "risk_scenarios": ["exact"],
-            "risk_scenarios_e": ["exact"],
             "requirement_assessments": ["exact"],
             "evidences": ["exact"],
             "objectives": ["exact"],
@@ -6669,9 +7133,18 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     """
 
     model = AppliedControl
+    usage_relations = (
+        ("core.Evidence", "applied_controls"),
+        ("core.TaskTemplate", "applied_controls"),
+        ("metrology.MetricInstance", "applied_controls"),
+        ("core.Finding", "applied_controls"),
+        ("core.Asset", "applied_controls"),
+        ("core.Vulnerability", "applied_controls"),
+        ("core.Incident", "applied_controls"),
+    )
     filterset_class = AppliedControlFilterSet
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     search_fields = ["name", "description", "ref_id"]
@@ -6890,7 +7363,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -6917,7 +7392,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -7600,8 +8077,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                     }
                 )
         color_cycle = cycle(COLORS_PALETTE)
-        for domain in Folder.objects.all():
-            colorMap[domain.name] = next(color_cycle)
+        # Only the domains of the controls shown.
+        for domain in sorted({entry["domain"] for entry in entries}):
+            colorMap[domain] = next(color_cycle)
         return Response({"entries": entries, "colorMap": colorMap})
 
     @action(
@@ -7656,12 +8134,20 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         )
         if data["duplicate_evidences"]:
             duplicate_related_objects(
-                applied_control, duplicate_applied_control, new_folder, "evidences"
+                applied_control,
+                duplicate_applied_control,
+                new_folder,
+                "evidences",
+                request.user,
             )
             duplicate_applied_control.save()
 
         return Response(
-            {"results": AppliedControlReadSerializer(duplicate_applied_control).data}
+            {
+                "results": self._mask_related_objects(
+                    AppliedControlReadSerializer(duplicate_applied_control)
+                )
+            }
         )
 
     @action(detail=False, methods=["get"])
@@ -7683,6 +8169,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
             request.user, AppliedControl
         )
+        viewable = ViewableFilter(request.user)
         csf_functions_map = dict()
         categories = [{"name": "--"}]
         for i, option in enumerate(ReferenceControl.CSF_FUNCTION, 1):
@@ -7709,7 +8196,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             indexes[ac_key] = idx_cnt
             idx_cnt += 1
             # attached requirement_assessments
-            for req in RequirementAssessment.objects.filter(applied_controls__id=ac.id):
+            for req in viewable(
+                RequirementAssessment.objects.filter(applied_controls__id=ac.id)
+            ):
+                if not viewable.allows(req.compliance_assessment):
+                    continue
                 req_key = f"req-{req.id}"
                 if req_key not in indexes:
                     # Add RequirementAssessment node only if it doesn't exist
@@ -7742,7 +8233,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 links.append({"source": indexes[audit_key], "target": indexes[req_key]})
                 links.append({"source": indexes[ac_key], "target": indexes[req_key]})
 
-            for sc in RiskScenario.objects.filter(applied_controls__id=ac.id):
+            for sc in viewable(RiskScenario.objects.filter(applied_controls__id=ac.id)):
+                if not viewable.allows(sc.risk_assessment):
+                    continue
                 sc_key = f"sc-{sc.id}"
                 if sc_key not in indexes:
                     nodes.append(
@@ -8580,7 +9073,7 @@ class RiskAssessmentActionPlanList(ActionPlanList):
         self.link_type = resolve_link_type(self.request)
         return action_plan_controls(
             self.request.user, self.selection.scenarios, self.link_type
-        )
+        ).prefetch_related("assets")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -8640,12 +9133,17 @@ class RiskAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, RiskAssessmentActionPlanList
 ):
     def get(self, request, *args, **kwargs):
-        qs = self.filter_queryset(self.get_queryset())
+        # The unpaginated budget overview does not need the table's assets.
+        qs = self.filter_queryset(self.get_queryset().prefetch_related(None))
         return Response(self.compute_budget_overview(qs, request.user))
 
 
 class PolicyViewSet(AppliedControlViewSet):
     model = Policy
+    usage_relations = (
+        ("core.Evidence", "applied_controls"),
+        ("core.Finding", "applied_controls"),
+    )
     filterset_fields = [
         "folder",
         "csf_function",
@@ -9102,6 +9600,11 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
 
+        if not dry_run and risk_scenario.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
+
         changes = risk_scenario.sync_to_applied_controls(
             reset_residual=reset_residual, dry_run=dry_run
         )
@@ -9200,20 +9703,6 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
             )
         return justification, None
 
-    def update(self, request, *args, **kwargs):
-        initial_data = self.get_object()
-        updated_data = request.data
-        if (
-            updated_data.get("justification") != initial_data.justification
-            and request.user != initial_data.approver
-        ):
-            _data = {
-                "non_field_errors": "The justification can only be edited by the approver"
-            }
-            return Response(data=_data, status=status.HTTP_400_BAD_REQUEST)
-        else:
-            return super().update(request, *args, **kwargs)
-
     @action(detail=False, name="Get acceptances to review")
     def to_review(self, request):
         acceptances = self._mask_related_objects(
@@ -9258,22 +9747,43 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
                 error=e,
             )
 
+    @staticmethod
+    def _lock_in_state(risk_acceptance, *allowed_states, approver=None):
+        """Re-read under lock: concurrent requests must not both validate the same
+        starting state. Call it in the transaction that changes the state."""
+        locked = RiskAcceptance.objects.select_for_update().get(pk=risk_acceptance.pk)
+        if approver is not None and locked.approver_id != approver.pk:
+            raise PermissionDenied(
+                {"error": "Only the approver can decide on the risk acceptance"}
+            )
+        if locked.state not in allowed_states:
+            raise PermissionDenied({"error": "riskAcceptanceStateDoesntAllowEdit"})
+        return locked
+
     @action(detail=True, methods=["post"], name="Submit risk acceptance")
     def submit(self, request, pk):
-        if self.get_object().approver:
-            risk_acceptance = self.get_object()
-            risk_acceptance.set_state("submitted")
-            self._notify_state(request, risk_acceptance, "submitted")
-            return Response({"results": "state updated to submitted"})
-        else:
-            return Response(
-                {"error": "Missing 'approver' field"}, status=status.HTTP_403_FORBIDDEN
+        risk_acceptance = self.get_object()
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "created", "submitted"
             )
+            if not risk_acceptance.approver:
+                return Response(
+                    {"error": "Missing 'approver' field"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            risk_acceptance.set_state("submitted")
+        self._notify_state(request, risk_acceptance, "submitted")
+        return Response({"results": "state updated to submitted"})
 
     # This set back risk acceptance to "Created"
     @action(detail=True, methods=["post"], name="Draft risk acceptance")
     def draft(self, request, pk):
-        self.get_object().set_state("created")
+        risk_acceptance = self.get_object()
+        with transaction.atomic():
+            self._lock_in_state(risk_acceptance, "created", "submitted").set_state(
+                "created"
+            )
         return Response({"results": "state updated back to created"})
 
     @action(detail=True, methods=["post"], name="Accept risk acceptance")
@@ -9292,8 +9802,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("accepted")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("accepted")
         self._notify_state(request, risk_acceptance, "accepted")
         return Response({"results": "state updated to accepted"})
 
@@ -9313,8 +9827,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("rejected")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("rejected")
         self._notify_state(request, risk_acceptance, "rejected")
         return Response({"results": "state updated to rejected"})
 
@@ -9333,8 +9851,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("revoked")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "accepted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("revoked")
         self._notify_state(request, risk_acceptance, "revoked")
         return Response({"results": "state updated to revoked"})
 
@@ -9482,16 +10004,31 @@ class UserFilter(GenericFilterSet):
         ]
 
 
-VALIDATION_FLOW_OPEN_STATUSES = [
-    ValidationFlow.Status.SUBMITTED,
-    ValidationFlow.Status.CHANGE_REQUESTED,
-]
+def validation_flow_queue(user, scope: str) -> Q:
+    """Personal queues: what awaits me, what I sent, what is closed for me."""
+    if scope == "sent":
+        return Q(requester=user) & ValidationFlow.open_filter()
+    seats = StageApprover.objects.filter(StageApprover.seats_of(user))
+    if scope == "received":
+        waiting = seats.filter(
+            decision=StageApprover.Decision.PENDING,
+            stage__status=ValidationStage.Status.ACTIVE,
+        ).exclude(stage__approvers__decided_by=user)
+        return Q(
+            status=ValidationFlow.Status.SUBMITTED,
+            pk__in=waiting.values("stage__validation_flow"),
+        )
+    return (
+        Q(requester=user) | Q(pk__in=seats.values("stage__validation_flow"))
+    ) & ~ValidationFlow.open_filter()
 
 
 class ValidationFlowFilterSet(GenericFilterSet):
     folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
     requester = df.ModelMultipleChoiceFilter(queryset=User.objects.all())
-    approver = df.ModelMultipleChoiceFilter(queryset=User.objects.all())
+    approver = df.ModelMultipleChoiceFilter(
+        queryset=User.objects.all(), method="filter_flow_approver"
+    )
 
     linked_models = df.CharFilter(method="filter_linked_models", label="Linked models")
 
@@ -9505,23 +10042,24 @@ class ValidationFlowFilterSet(GenericFilterSet):
         ],
     )
 
+    def filter_flow_approver(self, queryset, name, value):
+        """Asked to decide any stage, by name or through a team."""
+        if not value:
+            return queryset
+        seats = Q()
+        for user in value:
+            seats |= StageApprover.seats_of(user)
+        return queryset.filter(
+            pk__in=StageApprover.objects.filter(seats).values("stage__validation_flow")
+        )
+
     def filter_scope(self, queryset, name, value):
         """Personal queues: what awaits me, what I sent, what is closed for me."""
         user = getattr(self.request, "user", None)
         if user is None or not user.is_authenticated:
             return queryset.none()
-        if value == "received":
-            return queryset.filter(
-                approver=user, status=ValidationFlow.Status.SUBMITTED
-            )
-        if value == "sent":
-            return queryset.filter(
-                requester=user, status__in=VALIDATION_FLOW_OPEN_STATUSES
-            )
-        if value == "history":
-            return queryset.filter(Q(requester=user) | Q(approver=user)).exclude(
-                status__in=VALIDATION_FLOW_OPEN_STATUSES
-            )
+        if value in ("received", "sent", "history"):
+            return queryset.filter(validation_flow_queue(user, value))
         return queryset
 
     def filter_linked_models(self, queryset, name, value):
@@ -9532,34 +10070,48 @@ class ValidationFlowFilterSet(GenericFilterSet):
         if not value:
             return queryset
 
-        model_types = [m.strip() for m in value.split(",")]
-        filtered_qs = queryset
+        for name in value.split(","):
+            if (name := name.strip()) not in ValidationFlow.ITEM_TYPES:
+                return queryset.none()
+            queryset = self._linked_to(
+                queryset, name, ValidationFlow.item_queryset(name)
+            )
+        return queryset
 
-        for model_type in model_types:
-            # Use the field name with __isnull=False to check if objects are linked
-            filter_kwargs = {f"{model_type}__isnull": False}
-            filtered_qs = filtered_qs.filter(**filter_kwargs).distinct()
+    @staticmethod
+    def _linked_to(queryset, name, objects):
+        content_type = ContentType.objects.get_for_model(
+            ValidationFlow.item_model(name)
+        )
+        return queryset.filter(
+            pk__in=ValidationFlowItem.objects.filter(
+                content_type=content_type, object_id__in=objects.values("pk")
+            ).values("validation_flow_id")
+        )
 
-        return filtered_qs
+    def filter_linked_object(self, queryset, name, value):
+        if not value:
+            return queryset
+        return self._linked_to(
+            queryset,
+            name,
+            ValidationFlow.item_queryset(name).filter(pk__in=[obj.pk for obj in value]),
+        )
+
+    @classmethod
+    def get_filters(cls):
+        filters = super().get_filters()
+        for name in ValidationFlow.ITEM_TYPES:
+            filters[name] = df.ModelMultipleChoiceFilter(
+                field_name=name,
+                method="filter_linked_object",
+                queryset=ValidationFlow.item_queryset(name),
+            )
+        return filters
 
     class Meta:
         model = ValidationFlow
-        fields = [
-            "status",
-            "filtering_labels",
-            "compliance_assessments",
-            "risk_assessments",
-            "crq_studies",
-            "ebios_studies",
-            "entity_assessments",
-            "findings_assessments",
-            "evidences",
-            "security_exceptions",
-            "policies",
-            "requirement_assessments",
-            "risk_scenarios",
-            "validation_deadline",
-        ]
+        fields = ["status", "filtering_labels", "validation_deadline"]
 
 
 class ValidationFlowViewSet(BaseModelViewSet):
@@ -9575,101 +10127,23 @@ class ValidationFlowViewSet(BaseModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        def related_model(field_name):
-            return ValidationFlow._meta.get_field(field_name).remote_field.model
-
         events_qs = FlowEvent.objects.select_related("event_actor").order_by(
             "-created_at"
         )
-        compliance_qs = ComplianceAssessment.objects.select_related("perimeter__folder")
-        risk_qs = RiskAssessment.objects.select_related("perimeter__folder")
-        bia_model = related_model("business_impact_analysis")
-        bia_qs = bia_model.objects.select_related("perimeter__folder")
-        crq_model = related_model("crq_studies")
-        ebios_model = related_model("ebios_studies")
-        entity_assessment_model = related_model("entity_assessments")
-        entity_assessment_qs = entity_assessment_model.objects.select_related(
-            "perimeter__folder"
-        )
-        findings_assessment_model = related_model("findings_assessments")
-        findings_assessment_qs = findings_assessment_model.objects.select_related(
-            "perimeter__folder"
-        )
-        evidence_model = related_model("evidences")
-        security_exception_model = related_model("security_exceptions")
-        policy_model = related_model("policies")
-        processing_model = related_model("processings")
-        accreditation_model = related_model("accreditations")
-        contract_model = related_model("contracts")
-
-        queryset = queryset.select_related("requester", "approver").prefetch_related(
+        return queryset.select_related("requester", "approver").prefetch_related(
             Prefetch("events", queryset=events_qs),
-            Prefetch("compliance_assessments", queryset=compliance_qs),
-            Prefetch("risk_assessments", queryset=risk_qs),
-            Prefetch("business_impact_analysis", queryset=bia_qs),
-            Prefetch("crq_studies", queryset=crq_model.objects.all()),
-            Prefetch("ebios_studies", queryset=ebios_model.objects.all()),
-            Prefetch("entity_assessments", queryset=entity_assessment_qs),
-            Prefetch("findings_assessments", queryset=findings_assessment_qs),
-            Prefetch(
-                "evidences",
-                queryset=evidence_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "security_exceptions",
-                queryset=security_exception_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "policies",
-                queryset=policy_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "processings",
-                queryset=processing_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "accreditations",
-                queryset=accreditation_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "contracts",
-                queryset=contract_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "requirement_assessments",
-                queryset=RequirementAssessment.objects.select_related(
-                    "folder", "requirement"
-                ),
-            ),
-            Prefetch(
-                "risk_scenarios",
-                queryset=RiskScenario.objects.select_related("folder"),
-            ),
+            "stages__approvers__user",
+            "stages__approvers__team",
+            "stages__approvers__decided_by",
+            ValidationFlow.items_prefetch(),
         )
 
-        m2m_through_fields = {
-            "has_compliance_assessments": ValidationFlow.compliance_assessments.through,
-            "has_risk_assessments": ValidationFlow.risk_assessments.through,
-            "has_business_impact_analysis": ValidationFlow.business_impact_analysis.through,
-            "has_crq_studies": ValidationFlow.crq_studies.through,
-            "has_ebios_studies": ValidationFlow.ebios_studies.through,
-            "has_entity_assessments": ValidationFlow.entity_assessments.through,
-            "has_findings_assessments": ValidationFlow.findings_assessments.through,
-            "has_evidences": ValidationFlow.evidences.through,
-            "has_security_exceptions": ValidationFlow.security_exceptions.through,
-            "has_policies": ValidationFlow.policies.through,
-            "has_processings": ValidationFlow.processings.through,
-            "has_accreditations": ValidationFlow.accreditations.through,
-            "has_contracts": ValidationFlow.contracts.through,
-            "has_requirement_assessments": ValidationFlow.requirement_assessments.through,
-            "has_risk_scenarios": ValidationFlow.risk_scenarios.through,
-        }
-        annotations = {
-            alias: Exists(through.objects.filter(validationflow_id=OuterRef("pk")))
-            for alias, through in m2m_through_fields.items()
-        }
-
-        return queryset.annotate(**annotations)
+    def _resolve_related_model(self, source: str, *, model=None):
+        """Linked objects are no model field, and must be masked all the same."""
+        prefix, _, name = source.partition(".")
+        if prefix == "linked_objects" and name in ValidationFlow.ITEM_TYPES:
+            return ValidationFlow.item_model(name)
+        return super()._resolve_related_model(source, model=model)
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get status choices")
@@ -9696,8 +10170,86 @@ class ValidationFlowViewSet(BaseModelViewSet):
             "contracts": "Contracts",
             "requirement_assessments": "Requirement Assessments",
             "risk_scenarios": "Risk Scenarios",
+            "applied_controls": "Applied Controls",
+            "assets": "Assets",
+            "findings": "Findings",
+            "vulnerabilities": "Vulnerabilities",
         }
         return Response(model_types)
+
+    @action(detail=False, methods=["post"], url_path="check-approvers")
+    def check_approvers(self, request):
+        """Which of these users and teams could not approve these objects, because they
+        cannot view them all. Only says so about objects the caller can view. `step`: a
+        journey gate, to check its default approvers too."""
+        if not isinstance(request.data, dict):
+            raise DRFValidationError({"error": "invalidRequest"})
+        uuids = serializers.ListField(child=serializers.UUIDField(), max_length=1000)
+        ids = {
+            kind: uuids.run_validation(request.data.get(kind) or [])
+            for kind in ("users", "teams")
+        }
+        fixed = {"user": set(), "team": set()}
+        if step_id := request.data.get("step"):
+            from core import gates
+
+            step = PresetJourneyStep.objects.filter(
+                Q(pk=serializers.UUIDField().run_validation(step_id)),
+                pk__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, PresetJourneyStep
+                ),
+            ).first()
+            if step:
+                fixed = gates.approver_ids(gates.default_approvers(step, request.user))
+        linked = {}
+        for name in ValidationFlow.ITEM_TYPES:
+            wanted = uuids.run_validation(request.data.get(name) or [])
+            if wanted:
+                model = ValidationFlow.item_model(name)
+                linked[model] = set(
+                    model.objects.filter(
+                        pk__in=RoleAssignment.get_viewable_object_ids(
+                            request.user, model
+                        )
+                    )
+                    .filter(pk__in=wanted)
+                    .values_list("pk", flat=True)
+                ) | linked.get(model, set())
+
+        def can_view_all(user):
+            return all(
+                not pks
+                - set(
+                    model.objects.filter(
+                        pk__in=RoleAssignment.get_viewable_object_ids(user, model)
+                    )
+                    .filter(pk__in=pks)
+                    .values_list("pk", flat=True)
+                )
+                for model, pks in linked.items()
+            )
+
+        def visible(model, pks):
+            return model.objects.filter(
+                Q(pk__in=RoleAssignment.get_viewable_object_ids(request.user, model))
+                & Q(pk__in=pks)
+                | Q(pk__in=fixed[model._meta.model_name])
+            )
+
+        return Response(
+            {
+                "without_access": [
+                    str(user)
+                    for user in visible(User, ids["users"])
+                    if not can_view_all(user)
+                ]
+                + [
+                    str(team)
+                    for team in visible(Team, ids["teams"])
+                    if not any(can_view_all(user) for user in team.get_users())
+                ]
+            }
+        )
 
     @action(detail=False, methods=["get"], name="Get inbox counts")
     def inbox_counts(self, request):
@@ -9706,15 +10258,8 @@ class ValidationFlowViewSet(BaseModelViewSet):
         queryset = self.get_queryset()
         return Response(
             {
-                "received": queryset.filter(
-                    approver=user, status=ValidationFlow.Status.SUBMITTED
-                ).count(),
-                "sent": queryset.filter(
-                    requester=user, status__in=VALIDATION_FLOW_OPEN_STATUSES
-                ).count(),
-                "history": queryset.filter(Q(requester=user) | Q(approver=user))
-                .exclude(status__in=VALIDATION_FLOW_OPEN_STATUSES)
-                .count(),
+                scope: queryset.filter(validation_flow_queue(user, scope)).count()
+                for scope in ("received", "sent", "history")
             }
         )
 
@@ -9733,18 +10278,38 @@ class ValidationFlowViewSet(BaseModelViewSet):
             )
 
 
+class ActorFilter(GenericFilterSet):
+    type = df.MultipleChoiceFilter(
+        choices=[(kind, kind) for kind in ("user", "team", "entity")],
+        method="filter_type",
+    )
+
+    def filter_type(self, queryset, name, value):
+        # An actor's type is which of its three links is set, not a column.
+        query = Q()
+        for kind in value:
+            query |= Q(**{f"{kind}__isnull": False})
+        return queryset.filter(query)
+
+    class Meta:
+        model = Actor
+        fields = []
+
+
 class ActorViewSet(BaseModelViewSet):
     """
     Users, teams and entities that can own or be assigned to objects.
 
     Lists hide third-party users and deactivated users by default; pass
     `include_third_parties=true` or `include_inactive=true` to include them.
-    A deactivated user's actor can still be retrieved by id.
+    A deactivated user's actor can still be retrieved by id. `type` keeps
+    users, teams or entities only, and can be repeated.
     """
 
     http_method_names = ["get", "head", "options"]
 
     model = Actor
+    filterset_class = ActorFilter
     autocomplete_fields = ["type"]
     # An actor is searched through whichever of user/team/entity it wraps: with no
     # search fields the lazy pickers returned an unfiltered, page-capped list.
@@ -9760,6 +10325,8 @@ class ActorViewSet(BaseModelViewSet):
         "display_name",
         "id",
     ]
+    # The two list columns are computed: they sort through their annotations.
+    ordering_remap = {"specific": "name_label", "type": "type_rank"}
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -9778,6 +10345,7 @@ class ActorViewSet(BaseModelViewSet):
             display_name=Coalesce(
                 "user__email", "team__name", "entity__name", output_field=CharField()
             ),
+            name_label=ACTOR_ORDERING_LABEL,
         )
 
         allow_entities = (
@@ -9842,17 +10410,76 @@ class ActorViewSet(BaseModelViewSet):
         return queryset.order_by("type_rank", "display_name")
 
 
+class TeamFilter(GenericFilterSet):
+    user_groups = df.ModelMultipleChoiceFilter(
+        queryset=UserGroup.objects.all(), method="filter_readable_groups"
+    )
+    filter_readable_groups = UserFilter.filter_readable_groups
+    exclude_user_groups = df.UUIDFilter(method="filter_exclude_user_groups")
+    editable = df.BooleanFilter(method="filter_editable")
+
+    def filter_exclude_user_groups(self, queryset, name, value):
+        # Honoured for a group the caller can read only, as on users: otherwise
+        # it would tell which teams a hidden group is assigned to.
+        if (
+            value
+            and self.request
+            and RoleAssignment.is_object_readable(self.request.user, UserGroup, value)
+        ):
+            queryset = queryset.exclude(user_groups__id=value)
+        return queryset
+
+    def filter_editable(self, queryset, name, value):
+        if not value or self.request is None:
+            return queryset
+        return queryset.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(self.request.user, Team)
+        )
+
+    class Meta:
+        model = Team
+        fields = ["name", "folder", "user_groups"]
+
+
 class TeamViewSet(BaseModelViewSet):
     model = Team
-    filterset_fields = ["name", "folder"]
+    filterset_class = TeamFilter
 
     def get_queryset(self):
+        viewable_user_group_ids = RoleAssignment.get_viewable_object_ids(
+            self.request.user, UserGroup
+        )
         return (
             super()
             .get_queryset()
             .select_related("folder", "leader")
-            .prefetch_related("members", "deputies")
+            .prefetch_related(
+                "members",
+                "deputies",
+                Prefetch(
+                    "user_groups",
+                    queryset=UserGroup.objects.filter(
+                        id__in=viewable_user_group_ids
+                    ).select_related("folder"),
+                ),
+            )
         )
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            # Save the row as it is under the lock, not as the request loaded
+            # it: that copy would write back a leader replaced since.
+            team = (
+                Team.objects.select_for_update()
+                .filter(pk=serializer.instance.pk)
+                .first()
+            )
+            if team is None:
+                raise NotFound()
+            serializer.instance = team
+            serializer.refuse_outsiders(serializer.validated_data)
+            serializer.enforce_group_rights(serializer.validated_data)
+            return super().perform_update(serializer)
 
 
 class UserViewSet(BaseModelViewSet):
@@ -9992,6 +10619,16 @@ class UserViewSet(BaseModelViewSet):
             | Q(folder_id__in=full_user_view_folder_ids(self.request))
         )
 
+    @classmethod
+    def listed_for(cls, request) -> models.QuerySet:
+        """The users this endpoint lists for the request, as a bare queryset: what
+        a count of users shown elsewhere must be limited to, so that it never
+        tells more than the list does."""
+        view = cls()
+        view.request = request
+        view.action = "autocomplete"
+        return view.get_queryset()
+
     def get_queryset(self):
         # Use base IAM filtering
         # but ensure current user is always included
@@ -10027,6 +10664,14 @@ class UserViewSet(BaseModelViewSet):
             "idp_groups",
             "authenticator_set",
         )
+
+    def _get_optimized_object_data(self, queryset):
+        optimized_data = super()._get_optimized_object_data(queryset)
+        # UserReadSerializer.team_user_groups, for the page rather than per row.
+        optimized_data["team_user_groups"] = team_user_groups_by_user(
+            self.request, queryset
+        )
+        return optimized_data
 
     # Fields whose change on a direct administrator could end in a zero-admin
     # lockout: group membership (stripping BI-UG-ADM) and the lifecycle fields
@@ -10259,6 +10904,11 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
         path = tuple(f.name.casefold() for f in obj.get_folder_full_path())
         return path + (str(obj).casefold(),)
 
+    def domain_sort_key(self, obj):
+        """By the domain's name as the list shows it, then by group name. Not by
+        its path: a column sorts on what it displays."""
+        return (str(obj.folder).casefold(), str(obj).casefold(), str(obj.pk))
+
     def filter_queryset(self, request, queryset, view):
         # autocomplete serves the same rows to lazy pickers and must get the
         # same in-memory search and stable ordering as list.
@@ -10275,11 +10925,21 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
 
         # In-memory ordering
         ordering = self._requested_ordering(request, queryset, view)
-        if (
-            len(ordering) == 1
-            and ordering[0].lstrip("-") == self.translated_ordering_field
-        ):
-            desc = ordering[0].startswith("-")
+        field = ordering[0].lstrip("-") if len(ordering) == 1 else None
+        desc = field is not None and ordering[0].startswith("-")
+        if field == "folder__name":
+            # The Domain column: `folder` as SmartOrderingFilter resolves it.
+            data.sort(key=self.domain_sort_key, reverse=desc)
+        elif field in ("user_count", "team_count", "idp_group_count"):
+            # A count the requester is not given sorts as zero.
+            data.sort(
+                key=lambda obj: (
+                    getattr(obj, field, None) or 0,
+                    self._stable_sort_key(obj),
+                ),
+                reverse=desc,
+            )
+        elif field == self.translated_ordering_field:
             data.sort(key=self._stable_sort_key, reverse=desc)
         else:
             # Default: sort by translated name (naturally groups by folder)
@@ -10294,7 +10954,7 @@ class UserGroupViewSet(BaseModelViewSet):
     """
 
     model = UserGroup
-    ordering_fields = ["name"]
+    ordering_fields = ["name", "folder", "user_count", "team_count", "idp_group_count"]
     filterset_fields = ["folder"]
     filter_backends = [
         DjangoFilterBackend,
@@ -10319,32 +10979,131 @@ class UserGroupViewSet(BaseModelViewSet):
         # request. Other actions read the path of one group at most.
         if self.action in ("list", "autocomplete"):
             queryset = queryset.prefetch_related("folder__ancestors")
+        if self.action in ("list", "retrieve"):
+            queryset = queryset.annotate(**self._member_counts())
         return queryset
+
+    def _member_counts(self) -> dict:
+        """How many users, teams and IdP groups a group has, among those the
+        requester may see: what its Users and Teams tabs and the IdP groups
+        screen list. One subquery each: joined together, the three relations
+        would multiply each other's rows. IdP groups are left out for a requester
+        who may view none, and while the feature is off, so that the answer is
+        "unknown" and not zero."""
+        user = self.request.user
+
+        def count(related_model, member, visible):
+            rows = related_model.user_groups.through.objects.filter(
+                usergroup_id=OuterRef("pk"), **{f"{member}_id__in": visible}
+            )
+            per_group = rows.order_by().values("usergroup_id")
+            return Coalesce(Subquery(per_group.annotate(n=Count("pk")).values("n")), 0)
+
+        counts = {
+            "user_count": count(
+                User, "user", UserViewSet.listed_for(self.request).values("pk")
+            ),
+            "team_count": count(
+                Team, "team", RoleAssignment.get_viewable_object_ids(user, Team)
+            ),
+        }
+        # As the IdP groups screen: only while the feature is on.
+        if (
+            idp_group_role_inheritance_enabled()
+            and RoleAssignment.has_permission_anywhere(user, "view_idpgroup")
+        ):
+            counts["idp_group_count"] = count(
+                IdPGroup,
+                "idpgroup",
+                RoleAssignment.get_viewable_object_ids(user, IdPGroup),
+            )
+        return counts
 
     # Deletion of built-in groups is blocked generically by the permission layer.
 
     MEMBER_BATCH_LIMIT = BATCH_SIZE_LIMIT
 
-    def _member_ids(self, request) -> list[str]:
-        ids = request.data.get("users")
+    def _ids(self, request, field: str) -> list[str]:
+        ids = request.data.get(field)
         if isinstance(ids, str):
             ids = [i for i in ids.split(",") if i]
         ids = [i for i in (ids or []) if i]
-        if not ids:
-            raise DRFValidationError({"users": ["This field is required."]})
         if len(ids) > self.MEMBER_BATCH_LIMIT:
             raise DRFValidationError(
-                {"users": [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
+                {field: [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
             )
         return ids
 
+    def _member_ids(self, request) -> tuple[list[str], list[str]]:
+        """The users and the teams the request names: at least one of either."""
+        user_ids, team_ids = self._ids(request, "users"), self._ids(request, "teams")
+        if not user_ids and not team_ids:
+            raise DRFValidationError({"users": ["This field is required."]})
+        return user_ids, team_ids
+
+    @staticmethod
+    def _teams(request, team_ids: list[str], reachable) -> list[Team]:
+        """The teams the request names, every one of which the requester must
+        reach (`reachable`: the IAM lookup giving the team ids they may). Locked
+        for the caller's transaction: see TeamViewSet.perform_update."""
+        if not team_ids:
+            return []
+        teams = list(
+            Team.objects.select_for_update().filter(
+                pk__in=team_ids, id__in=reachable(request.user, Team)
+            )
+        )
+        if {str(team.pk) for team in teams} != {str(i).lower() for i in team_ids}:
+            raise PermissionDenied({"error": "missingPermissionOnTeam"})
+        return teams
+
+    def _assign_to_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Assign the group to the teams, through the team's own write
+        serializer rather than its M2M: the team form's rules apply as they are
+        (the administrator group, PRO license seats), and so does its right. A
+        team's groups decide who may change its people, so assigning one is an
+        edit of the team, not just of the group."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_changeable_object_ids)
+        if not teams:
+            return teams
+        serializer_class = SerializerFactory(
+            self.serializers_module, MODULE_PATHS.get("serializers", [])
+        ).get_serializer(Team.__name__, "update")
+        for team in teams:
+            if not team.user_groups.filter(pk=group.pk).exists():
+                serializer_class(
+                    team, context=self.get_serializer_context()
+                ).assign_user_group(group)
+        return teams
+
+    def _take_off_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Take the group off the teams. Only needs to see them: this is the
+        group's manager withdrawing what the group gives, as for a user. The
+        team form asks nothing more of a removal than change_usergroup on the
+        group, which this action already requires."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_viewable_object_ids)
+        for team in teams:
+            team.user_groups.remove(group)
+        return teams
+
+    @staticmethod
+    def _error_response(exc) -> Response:
+        """A refusal of the teams part, which may come from the team serializer,
+        in this endpoint's own `{"error": key}` shape: the one its callers show."""
+        detail = exc.detail
+        while isinstance(detail, (dict, list)) and detail:
+            detail = next(iter(detail.values() if isinstance(detail, dict) else detail))
+        return Response({"error": str(detail)}, status=exc.status_code)
+
     @action(detail=True, methods=["post"], url_path="add-members")
     def add_members(self, request, pk=None):
-        """Add users to this group. Only the M2M through-rows are written — no User
-        attribute is touched — so membership management is granted without leaking
-        change_user. Authorized on the group's folder (see permission_overrides)."""
+        """Add users to this group, and assign it to teams. For users only the
+        M2M through-rows are written — no User attribute is touched — so
+        membership management is granted without leaking change_user.
+        Authorized on the group's folder (see permission_overrides)."""
         group = self.get_object()
-        users = User.objects.filter(pk__in=self._member_ids(request))
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
         # Same rule as UserWriteSerializer._enforce_third_party_rules: a third
         # party holds rights through respondent groups only.
         if (
@@ -10355,79 +11114,87 @@ class UserGroupViewSet(BaseModelViewSet):
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        group.user_set.add(*users)
+        # A service account holds its configured role only.
+        if users.filter(service_account__isnull=False).exists():
+            return Response(
+                {"error": "serviceAccountCannotJoinUserGroup"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        try:
+            with transaction.atomic():
+                teams = self._assign_to_teams(request, group, team_ids)
+                group.user_set.add(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
         logger.info(
             "users added to user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
-    def _blocks_domain_admin_self_removal(self, actor, group, ids) -> bool:
+    def _blocks_domain_admin_self_removal(self, actor, group, ids, team_ids=()) -> bool:
         """A user may not strip their own domain-admin entitlement by removing
-        themselves from a group that grants Domain Manager (BI-RL-DMA) — that would
-        be a self-lockout. Exempt when the actor still administers the domain from a
+        themselves from a group that grants Domain Manager (BI-RL-DMA), or by
+        taking it off every team they hold it through — that would be a
+        self-lockout. Exempt when the actor still administers the domain from a
         higher level (a global admin, or a parent-domain manager); removal by anyone
         else is unaffected."""
-        if str(actor.pk) not in {str(i) for i in ids}:
-            return False  # not removing self
-        grants_domain_admin = RoleAssignment.objects.filter(
-            user_group=group, role__name="BI-RL-DMA"
-        ).exists()
-        if not grants_domain_admin:
-            return False
-        # is_access_allowed walks up from the PARENT folder, so a match means the
-        # actor holds group-management rights at a strictly higher level (global or
-        # parent domain) — never via this group's own scope.
-        parent = group.folder.parent_folder
-        if parent is not None and RoleAssignment.is_access_allowed(
-            actor,
-            Permission.objects.get(codename="change_usergroup"),
-            parent,
-        ):
-            return False
-        return True
+        removes_self = str(actor.pk) in {str(i) for i in ids} or (
+            bool(team_ids) and holds_group_only_through(actor, group, team_ids)
+        )
+        return removes_self and makes_domain_manager(actor, group)
 
     @action(detail=True, methods=["post"], url_path="remove-members")
     def remove_members(self, request, pk=None):
-        """Remove users from this group (batch). Same authorization as add_members.
-        Protects the last direct BI-UG-ADM administrator, mirroring UserViewSet, so
-        membership management can never strip the lockout-proof admin anchor."""
+        """Remove users from this group, and take it off teams (batch). Same
+        authorization as add_members. Protects the last direct BI-UG-ADM
+        administrator, mirroring UserViewSet, so membership management can never
+        strip the lockout-proof admin anchor."""
         group = self.get_object()
-        ids = self._member_ids(request)
-        users = User.objects.filter(pk__in=ids)
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
 
-        if group.name == "BI-UG-ADM":
+        try:
+            # One transaction, and both refusals below come before any write:
+            # users and teams are removed together or not at all.
             with transaction.atomic():
-                # Lock the admin group row so concurrent removals serialize; without
-                # it the last-admin check is a TOCTOU that can strip every admin.
-                UserGroup.objects.select_for_update().get(pk=group.pk)
-                direct_admin_count = User.objects.filter(
-                    user_groups__name="BI-UG-ADM"
-                ).count()
-                removing = group.user_set.filter(pk__in=ids).count()
-                if direct_admin_count - removing < 1:
+                if group.name == "BI-UG-ADM" and user_ids:
+                    # Lock the admin group row so concurrent removals serialize;
+                    # without it the last-admin check is a TOCTOU that can strip
+                    # every admin.
+                    UserGroup.objects.select_for_update().get(pk=group.pk)
+                    direct_admin_count = User.objects.filter(
+                        user_groups__name="BI-UG-ADM"
+                    ).count()
+                    removing = group.user_set.filter(pk__in=user_ids).count()
+                    if direct_admin_count - removing < 1:
+                        return Response(
+                            {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+                elif self._blocks_domain_admin_self_removal(
+                    request.user, group, user_ids, team_ids
+                ):
                     return Response(
-                        {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                        {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
                         status=status.HTTP_403_FORBIDDEN,
                     )
+                teams = self._take_off_teams(request, group, team_ids)
                 group.user_set.remove(*users)
-        elif self._blocks_domain_admin_self_removal(request.user, group, ids):
-            return Response(
-                {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        else:
-            group.user_set.remove(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
 
         logger.info(
             "users removed from user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
 
 class IdPGroupViewSet(BaseModelViewSet):
@@ -10459,6 +11226,8 @@ class RoleAssignmentViewSet(BaseModelViewSet):
 
 class FolderFilter(GenericFilterSet):
     parent_folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
+    # folder_subtree: every domain below the ones asked for, not only their children.
+    SUBTREE_FILTER = "parent_folder"
     # ref_id is unique across folders: an exact lookup returns one folder at most.
     # Not stripped here: filter_by_ref_id trims exactly as the unique index does.
     ref_id = df.CharFilter(method="filter_ref_id", strip=False)
@@ -10497,9 +11266,21 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = Folder
+    usage_relations = (
+        ("iam.Folder", "parent_folder"),
+        ("core.Perimeter", "folder"),
+        ("core.RiskAssessment", "folder"),
+        ("core.FindingsAssessment", "folder"),
+        ("pmbok.Accreditation", "folder"),
+        ("tprm.Entity", "folder"),
+        ("core.Asset", "folder"),
+        ("core.AppliedControl", "folder"),
+        ("core.Evidence", "folder"),
+        ("core.TaskTemplate", "folder"),
+        ("privacy.Processing", "folder"),
+    )
     filterset_class = FolderFilter
     search_fields = ["name", "ref_id"]
-
     # Columns mirror the domains import template, so an export can be re-imported.
     export_config = {
         "fields": {
@@ -10734,6 +11515,94 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         folder = serializer.save()
         Folder.create_default_ug_and_ra(folder)
 
+    def _iam_group_cleanup_domains(self, user) -> models.QuerySet:
+        """The domains whose IAM groups `user` may clean. Changing the domain is
+        required as well as deleting its groups: the cleanup switches its
+        `create_iam_groups` flag off."""
+        return Folder.objects.filter(
+            content_type=Folder.ContentType.DOMAIN,
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("change", Folder)),
+        ).filter(
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("delete", UserGroup))
+        )
+
+    @action(detail=False, methods=["get", "post"], url_path="clean-unused-iam-groups")
+    def clean_unused_iam_groups(self, request):
+        """Remove the IAM groups of the domains where none of them is in use,
+        among the domains the caller manages, and switch `create_iam_groups` off
+        there. A domain's groups go together or not at all: one of them in use
+        (see `UserGroup.uses`) keeps them all.
+
+        GET returns what a POST would do, POST does it. Both answer `groups`,
+        the number of groups removed, and `domains`, the domains that lose
+        theirs: `id`, `str`, `path` and `groups`, by path. A POST may carry
+        `folders`, the ids of the domains to clean among those: the others are
+        left as they are. 403 when the caller manages no domain.
+        """
+        managed = self._iam_group_cleanup_domains(request.user)
+        if not managed.exists():
+            raise PermissionDenied()
+
+        # Only a POST removes anything: a HEAD is routed here as a GET.
+        if request.method != "POST":
+            removed = Counter(
+                Folder.cleanable_iam_groups(managed).values_list("folder_id", flat=True)
+            )
+        else:
+            selected = request.data.get("folders")
+            if selected is not None:
+                try:
+                    selected = {UUID(str(folder_id)) for folder_id in selected}
+                except TypeError, ValueError:
+                    return Response(
+                        {"folders": "invalidParameters"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            with transaction.atomic():
+                # The tree first, as a domain deletion takes it: one order
+                # rules out a deadlock.
+                Folder._lock_folder_tree()
+                if selected is None:
+                    removed = Counter(Folder.clean_unused_iam_groups(managed))
+                else:
+                    # In batches: a selection can hold more ids than a query
+                    # takes as parameters.
+                    removed = Counter()
+                    chosen = sorted(selected)
+                    for start in range(0, len(chosen), 500):
+                        removed.update(
+                            Folder.clean_unused_iam_groups(
+                                managed.filter(pk__in=chosen[start : start + 500])
+                            )
+                        )
+
+        # Matched here and not in a query: on a large instance the ids are more
+        # than a query takes as parameters.
+        domains = sorted(
+            (
+                {
+                    "id": str(folder.id),
+                    "str": str(folder),
+                    "path": [
+                        ancestor.name for ancestor in folder.get_folder_full_path()
+                    ],
+                    "groups": removed[folder.id],
+                }
+                for folder in managed.prefetch_related("ancestors")
+                if folder.id in removed
+            ),
+            key=lambda domain: [name.casefold() for name in domain["path"]],
+        )
+        groups = sum(removed.values())
+        if request.method == "POST":
+            logger.info(
+                "unused IAM groups cleaned",
+                groups=groups,
+                domains=[domain["id"] for domain in domains],
+                actor=request.user,
+            )
+        return Response({"groups": groups, "domains": domains})
+
     @action(detail=False, methods=["post"])
     def reorganize(self, request):
         """Apply a set of folder moves and deletions as one transaction.
@@ -10800,8 +11669,18 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             if folder is None:
                 conflicts.append({"folder": folder_id, "reason": "folderGone"})
                 continue
+            if folder.content_type == Folder.ContentType.ROOT:
+                conflicts.append({"folder": folder_id, "reason": "cannotMoveRoot"})
+                continue
             if target is None:
                 conflicts.append({"folder": folder_id, "reason": "targetGone"})
+                continue
+            # Enclaves are third-party spaces: no domain goes under one.
+            if folder.content_type != Folder.ContentType.DOMAIN or (
+                target.content_type
+                not in (Folder.ContentType.DOMAIN, Folder.ContentType.ROOT)
+            ):
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
                 continue
 
             expected = move.get("from_parent")
@@ -10835,6 +11714,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 continue
             if folder.content_type == Folder.ContentType.ROOT:
                 conflicts.append({"folder": folder_id, "reason": "cannotDeleteRoot"})
+                continue
+            if folder.content_type != Folder.ContentType.DOMAIN:
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
                 continue
             if folder_id in seen:
                 conflicts.append({"folder": folder_id, "reason": "movedAndDeleted"})
@@ -10891,6 +11773,34 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             )
         ]
 
+    def cascade_blockers(self, instance):
+        """What outlives the folder while configured with a group that goes
+        with it: a portal or a quick form whose audience names the group (without
+        it, it could be open to everyone), the SSO settings that list it as a
+        default group (a first sign-in would fail on it)."""
+        deleted_folders = set(
+            instance.get_sub_folders(include_self=True).values_list("pk", flat=True)
+        )
+        return [
+            kept
+            for kept in UserGroup.configured_with(
+                UserGroup.objects.filter(folder__in=deleted_folders)
+            )
+            if getattr(Folder.get_folder(kept), "pk", None) not in deleted_folders
+        ]
+
+    def perform_destroy(self, instance):
+        # The tree, then the groups that go with the folder, held until the
+        # commit and taken before cascade_blockers tests them.
+        with transaction.atomic():
+            Folder._lock_folder_tree()
+            UserGroup.lock_before_removal(
+                UserGroup.objects.filter(
+                    folder__in=instance.get_sub_folders(include_self=True)
+                )
+            )
+            super().perform_destroy(instance)
+
     @staticmethod
     def _folder_emptiness_blocker(folder, content_models) -> "str | None":
         """Why this folder may not be deleted, or None."""
@@ -10899,10 +11809,60 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
+        # Its groups go with the folder. People in them are no reason to keep it,
+        # but a group something is configured with is: left without its audience
+        # group, a portal or a quick form would be open to everyone, and a first
+        # SSO sign-in fails on a default group that is gone.
+        if UserGroup.objects.filter(
+            UserGroup.uses(beyond_members=True), folder=folder
+        ).exists():
+            return "groupRestrictsAccess"
         return None
+
+    def _authorize_reorganisation(self, planned, planned_deletes):
+        """Check every right on the tree as it stands, before anything moves.
+
+        Rights are inherited through the tree, so checking a folder once part of the
+        plan is applied would answer for a position the user was never granted.
+        """
+        serializer = self.get_serializer_class(action="partial_update")(
+            context=self.get_serializer_context()
+        )
+        for folder, target, _ in planned:
+            serializer._check_object_perm(folder, "change")
+            # The target was visible before the lock; it may not be any more.
+            serializer._check_object_perm(folder, "view", folder=target)
+            serializer._check_object_perm(folder, "add", folder=target)
+        for folder in planned_deletes:
+            serializer._check_object_perm(folder, "delete")
+
+    @staticmethod
+    def _parents_first(planned):
+        """Order the moves by depth in the final tree.
+
+        Each folder then lands under a chain already in its final place, so a valid
+        arrangement (swapping a parent and its child) never goes through a cycle.
+        """
+        parents = dict(Folder.objects.values_list("id", "parent_folder_id"))
+        parents.update({folder.id: target.id for folder, target, _ in planned})
+
+        def depth(folder_id):
+            hops = 0
+            while (folder_id := parents.get(folder_id)) is not None:
+                hops += 1
+                if hops > len(parents):
+                    raise DRFValidationError(
+                        {"parent_folder": ["errorFolderGraphMustNotContainCycles"]}
+                    )
+            return hops
+
+        return sorted(planned, key=lambda move: depth(move[0].id))
 
     def _apply_reorganisation(self, planned, planned_deletes):
         with transaction.atomic():
+            # First, as in Folder.save(): the shape checked below must be the one the
+            # moves are applied to, and the same lock order rules out a deadlock.
+            Folder._lock_folder_tree()
             # The plan was built outside this transaction, so re-read every row it
             # touches under lock: a concurrent move or delete may have invalidated it,
             # and the stale instances would write back their whole pre-read state.
@@ -10949,26 +11909,29 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             planned = [(fresh[f.id], fresh[t.id], e) for f, t, e in planned]
             planned_deletes = [fresh[f.id] for f in planned_deletes]
 
-            # Park every mover at the root first: a valid final arrangement can pass
-            # through an intermediate cycle (swapping two subtrees). Bare save, since
-            # going via the serializer would demand add permission on the root.
-            root = Folder.get_root_folder()
-            for folder, _, _ in planned:
-                folder.parent_folder = root
-                folder.save()
+            self._authorize_reorganisation(planned, planned_deletes)
 
-            for folder, target, _ in planned:
+            # Without the request the serializer skips its permission checks, done
+            # above; it still applies the edition's nesting policy.
+            context = self.get_serializer_context()
+            context.pop("request")
+            for folder, target, _ in self._parents_first(planned):
                 serializer = self.get_serializer_class(action="partial_update")(
                     folder,
                     data={"parent_folder": str(target.id)},
                     partial=True,
-                    context=self.get_serializer_context(),
+                    context=context,
                 )
                 serializer.is_valid(raise_exception=True)
                 serializer.save()
 
             # Last, so a folder emptied by the moves above qualifies. The model scan
-            # is resolved once for the whole batch, not per folder.
+            # is resolved once for the whole batch, not per folder. The groups that
+            # go with the folders are locked before they are tested.
+            if planned_deletes:
+                UserGroup.lock_before_removal(
+                    UserGroup.objects.filter(folder__in=planned_deletes)
+                )
             blocked = []
             content_models = self._folder_content_models() if planned_deletes else []
             for folder in planned_deletes:
@@ -11017,6 +11980,14 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         children_by_parent, parent_of, perimeters_by_folder = build_folder_indexes(
             include_perimeters=include_perimeters
         )
+        if include_perimeters:
+            viewable_perimeters = set(
+                RoleAssignment.get_viewable_object_ids(request.user, Perimeter)
+            )
+            perimeters_by_folder = {
+                folder_id: [p for p in perimeters if p["id"] in viewable_perimeters]
+                for folder_id, perimeters in perimeters_by_folder.items()
+            }
 
         # Opt-in: one grouped query per curated content model.
         with_counts = request.query_params.get("with_counts", "").lower() in [
@@ -11024,16 +11995,23 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             "1",
             "yes",
         ]
-        content_counts = folder_direct_content_counts() if with_counts else None
+        content_counts = (
+            folder_direct_content_counts(request.user) if with_counts else None
+        )
 
-        # Ancestors, so viewable folders aren't orphaned. In memory: against the DB
-        # this cost one query per folder per level.
-        needed_folders = set(viewable_objects)
-        for folder_id in viewable_objects:
-            current = parent_of.get(folder_id)
-            while current is not None and current not in needed_folders:
-                needed_folders.add(current)
-                current = parent_of.get(current)
+        # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
+        # In memory: against the DB this cost one query per folder per level.
+        root_folder = Folder.get_root_folder()
+        enclave_ids = {
+            f["id"]
+            for children in children_by_parent.values()
+            for f in children
+            if f["content_type"] == Folder.ContentType.ENCLAVE
+        }
+        needed_folders = folders_shown_in_tree(viewable_objects, parent_of, enclave_ids)
+        children_by_parent = children_by_shown_parent(
+            children_by_parent, parent_of, needed_folders, root_folder.id
+        )
 
         # Optional per-node writable annotation
         write_perm_codename = request.query_params.get("write_perm")
@@ -11047,8 +12025,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 )
             else:
                 writable_ids = set()
-
-        root_folder = Folder.get_root_folder()
 
         folders_list = []
         for folder in children_by_parent.get(root_folder.id, ()):
@@ -11295,10 +12271,21 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=True, methods=["get"])
     def export(self, request, pk):
-        """Export the domain as a zip file containing a JSON dump of all objects and their relationships"""
+        """Export the domain as a zip file containing a JSON dump of all objects and their relationships
+
+        `?include_assignments=true` adds who the objects are assigned to (users by
+        email address), their commitments and the requirement assignments.
+        """
         from serdes import domain_io
 
-        return domain_io.export_domain(self.get_object(), request.user)
+        return domain_io.export_domain(
+            self.get_object(),
+            request.user,
+            include_assignments=request.query_params.get(
+                "include_assignments", ""
+            ).lower()
+            == "true",
+        )
 
     @action(
         detail=False,
@@ -12485,6 +13472,22 @@ class FrameworkViewSet(BaseModelViewSet):
             RoleAssignment.get_viewable_object_ids(request.user, Actor)
         )
 
+        # Audit-wide progress is withheld from respondents, who only see their assignments.
+        progress_cas = [ca for ca in cas if ca_viewer_roles[ca.id] != "respondent"]
+        total_map, assessed_map = (
+            ComplianceAssessmentViewSet.get_requirement_counts(
+                [ca.id for ca in progress_cas]
+            )
+            if progress_cas
+            else ({}, {})
+        )
+
+        def progress_of(ca) -> int | None:
+            total = total_map.get(ca.id)
+            if total is None:
+                return None
+            return int(assessed_map[ca.id] / total * 100) if total else 0
+
         # Per-CA summary used by the frontend "detected assessments" drawer.
         # Includes every visible CA, counted or not, so users can see what
         # the live-status filter excluded. Only counted CAs carry scores.
@@ -12499,6 +13502,7 @@ class FrameworkViewSet(BaseModelViewSet):
                 "folder_path_ids": [str(f.id) for f in folder_chain_for(ca.folder)],
                 "eta": ca.eta,
                 "due_date": ca.due_date,
+                "progress": progress_of(ca),
                 "labels": [
                     {"id": str(label.id), "name": label.label}
                     for label in ca.filtering_labels.all()
@@ -13277,6 +14281,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    # The summary's "expired evidences": also those the nightly job has not marked yet.
+    expired = df.BooleanFilter(method="filter_expired")
+
+    def filter_expired(self, queryset, name, value):
+        if value is None:
+            return queryset
+        expired = expired_evidences(queryset)
+        return expired if value else queryset.exclude(pk__in=expired.values("pk"))
+
     compliance_assessment = df.UUIDFilter(method="filter_compliance_assessment")
 
     def filter_compliance_assessment(self, queryset, name, value):
@@ -13337,6 +14350,16 @@ class EvidenceViewSet(BaseModelViewSet):
     search_fields = ["name", "description", "ref_id"]
 
     model = Evidence
+    usage_relations = (
+        ("core.EvidenceRevision", "evidence"),
+        ("core.AppliedControl", "evidences"),
+        ("core.FindingsAssessment", "evidences"),
+        ("core.Finding", "evidences"),
+        ("core.TaskTemplate", "evidences"),
+        ("privacy.DataBreach", "evidences"),
+        ("core.SecurityException", "evidences"),
+        ("core.Vulnerability", "evidences"),
+    )
     filterset_class = EvidenceFilterSet
 
     def get_queryset(self):
@@ -13394,7 +14417,9 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(methods=["post"], detail=True, url_path="upload-url")
     def upload_url(self, request, pk=None):
         """Issue a single-use upload URL (15 min) for this evidence, bound to the
-        caller and to `filename`: POST the raw file bytes to it, no credential."""
+        caller and to `filename`: POST the raw file bytes to it, no credential.
+        With `new_revision`, the file is added as a new revision instead of
+        replacing the one on the latest revision."""
         evidence = self.get_object()
         if not RoleAssignment.is_object_accessible(
             request.user, "change", Evidence, evidence.id
@@ -13422,13 +14447,38 @@ class EvidenceViewSet(BaseModelViewSet):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        # A value that is not a boolean is refused, not read as "replace".
+        try:
+            new_revision = serializers.BooleanField().to_internal_value(
+                data.get("new_revision", False)
+            )
+        except serializers.ValidationError:
+            return Response(
+                {"new_revision": "Must be a boolean."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # A revision always exists once a token is issued (see evidence_upload_state).
         # Locked, so parallel requests do not each create a first revision and
         # invalidate each other's URL.
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
-            latest_or_new_revision(evidence)
-            issued = issue_evidence_upload_url(request.user, evidence, filename)
+            revision = latest_or_new_revision(evidence)
+            if (
+                new_revision
+                and revision_in_use(revision)
+                and not RoleAssignment.is_access_allowed(
+                    user=request.user,
+                    perm=Permission.objects.get(codename="add_evidencerevision"),
+                    folder=evidence.folder,
+                )
+            ):
+                return Response(
+                    {"detail": "You do not have permission to add a revision."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            issued = issue_evidence_upload_url(
+                request.user, evidence, filename, new_revision
+            )
         return Response(issued)
 
     # --- Bulk / directory upload (experimental) -----------------------------
@@ -13536,6 +14586,8 @@ class EvidenceViewSet(BaseModelViewSet):
             "errors": 0,
         }
         results = []
+        # An evidence the user cannot see is neither named nor written to.
+        viewable_ids = RoleAssignment.get_viewable_object_ids(request.user, Evidence)
 
         for entry in manifest:
             field = entry.get("field")
@@ -13582,6 +14634,7 @@ class EvidenceViewSet(BaseModelViewSet):
             existing_dup = (
                 EvidenceRevision.objects.filter(
                     evidence__folder=folder,
+                    evidence__in=viewable_ids,
                     attachment_hash=file_hash,
                 )
                 .select_related("evidence")
@@ -13598,6 +14651,16 @@ class EvidenceViewSet(BaseModelViewSet):
 
             # Name-based conflict
             existing = Evidence.objects.filter(folder=folder, name=name).first()
+            if (
+                existing is not None
+                and strategy != self.BatchConflictStrategy.RENAME
+                and not viewable_ids.filter(id=existing.id).exists()
+            ):
+                result["outcome"] = "error"
+                result["error"] = "This name is already used in this folder"
+                summary["errors"] += 1
+                results.append(result)
+                continue
 
             if existing is None:
                 self._batch_create_evidence(
@@ -13954,6 +15017,14 @@ def latest_or_new_revision(evidence):
     ).first() or EvidenceRevision.objects.create(evidence=evidence)
 
 
+def revision_in_use(revision) -> bool:
+    return bool(
+        revision.attachment
+        or revision.link
+        or revision.review_status != EvidenceRevision.ReviewStatus.PENDING
+    )
+
+
 class UploadAttachmentView(APIView):
     parser_classes = (FileUploadParser,)
     serializer_class = AttachmentUploadSerializer
@@ -14004,17 +15075,19 @@ EVIDENCE_UPLOAD_MAX_AGE = 15 * 60
 
 def evidence_upload_state(evidence) -> str:
     """Fingerprint of the evidence's revisions, carried by the upload token, which
-    is accepted only while the fingerprint still matches. Built from every
-    revision's id and `updated_at`.
+    is accepted only while the fingerprint still matches. Built from the
+    evidence's `updated_at` and every revision's id and `updated_at`.
 
-    Single use: an upload saves an existing revision (the issuer makes sure one
-    exists), moving its `updated_at` forward. Nothing brings that revision back
-    to its earlier `updated_at`, and deleting it removes its id, so a used token
-    never matches again. A change that is undone before any upload (a revision
-    created then deleted) can bring the fingerprint back, which only lets the
-    still-unused token be used once, as issued."""
+    Single use: an upload either saves an existing revision (the issuer makes
+    sure one exists), moving its `updated_at` forward, or adds a revision, which
+    saves the evidence and moves its `updated_at` forward. Nothing brings either
+    back to its earlier value, and deleting a revision removes its id, so a used
+    token never matches again. Editing the evidence also voids an unused token.
+    A revision created then deleted before any upload can bring the fingerprint
+    back, which only lets the still-unused token be used once, as issued."""
     rows = evidence.revisions.order_by("id").values_list("id", "updated_at")
-    raw = ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
+    raw = evidence.updated_at.isoformat() + "|"
+    raw += ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -14028,7 +15101,7 @@ def clean_upload_filename(filename) -> str | None:
     return name
 
 
-def issue_evidence_upload_url(user, evidence, filename) -> dict:
+def issue_evidence_upload_url(user, evidence, filename, new_revision=False) -> dict:
     from django.core import signing
 
     token = signing.dumps(
@@ -14037,6 +15110,7 @@ def issue_evidence_upload_url(user, evidence, filename) -> dict:
             "e": str(evidence.id),
             "f": filename,
             "h": evidence_upload_state(evidence),
+            "n": new_revision,
         },
         salt=EVIDENCE_UPLOAD_SALT,
     )
@@ -14189,10 +15263,24 @@ class EvidenceTokenUploadView(APIView):
                 if evidence_upload_state(evidence) != claims["h"]:
                     return gone
                 revision = latest_or_new_revision(evidence)
-                refused = attach_file_to_revision(revision, upload, user)
-                if refused is not None:
-                    transaction.set_rollback(True)
-                    return refused
+                if claims.get("n") and revision_in_use(revision):
+                    serializer = EvidenceRevisionWriteSerializer(
+                        data={
+                            "evidence": str(evidence.id),
+                            "attachment": upload,
+                            "original_filename": claims["f"],
+                        },
+                        context={"request": request},
+                    )
+                    serializer.is_valid(raise_exception=True)
+                    # Saves the evidence too, which keeps the token used even
+                    # if the new revision is deleted.
+                    serializer.save()
+                else:
+                    refused = attach_file_to_revision(revision, upload, user)
+                    if refused is not None:
+                        transaction.set_rollback(True)
+                        return refused
         finally:
             # Deletes the temporary file; storage holds its own copy by now.
             upload.close()
@@ -14272,6 +15360,23 @@ class PresetViewSet(BaseModelViewSet):
             return preset, Response(status=status.HTTP_403_FORBIDDEN)
         return preset, None
 
+    @action(detail=True, methods=["get", "put"], url_path="default-approvers")
+    def default_approvers(self, request, pk=None):
+        """Who approves each gate of the journeys started from this preset. PUT sets
+        them for one gate, exceptions per domain included."""
+        preset = self.get_object()
+        if not request.user.is_admin():
+            raise PermissionDenied()
+        context = self.get_serializer_context()
+        if request.method == "GET":
+            return Response(DefaultApproversSerializer(preset, context=context).data)
+        serializer = DefaultApproversSerializer(
+            preset, data=request.data, context=context
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
     @action(
         detail=True,
         methods=["post"],
@@ -14289,6 +15394,13 @@ class PresetViewSet(BaseModelViewSet):
         # Use get_object() so the queryset filters by view_preset RBAC —
         # prevents UUID-guessing applies of presets the user can't view.
         preset = self.get_object()
+
+        if preset.for_projects:
+            # Without a project it has no tier: no step would ever fit.
+            return Response(
+                {"error": "Start it from the Security tab of a project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         from library.preset_executor import PresetExecutor
 
@@ -14343,8 +15455,21 @@ class PresetViewSet(BaseModelViewSet):
 
 class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
-    filterset_fields = ["folder", "preset"]
+    filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
+    PAGE_PERMISSIONS = (
+        "add_validationflow",
+        "change_presetjourneystep",
+        "change_folder",
+        "delete_presetjourney",
+    )
+
+    def perform_destroy(self, instance):
+        from core import gates
+
+        with transaction.atomic():
+            gates.release(instance.steps.all(), instance.folder, self.request.user)
+            super().perform_destroy(instance)
 
     @action(detail=True, methods=["get"])
     def dashboard(self, request, pk=None):
@@ -14354,14 +15479,33 @@ class JourneyViewSet(BaseModelViewSet):
             PresetJourneyStepReadSerializer,
         )
 
-        steps = PresetJourneyStepReadSerializer(journey.steps.all(), many=True).data
+        steps = PresetJourneyStepReadSerializer(
+            journey.steps.select_related("validation_flow__requester").prefetch_related(
+                "produced_links__content_type"
+            ),
+            many=True,
+            context={"request": request},
+        ).data
         stats = self._compute_stats(journey)
-        journey_data = PresetJourneyReadSerializer(journey).data
+        journey_data = self._mask_related_objects(
+            PresetJourneyReadSerializer(journey, context={"request": request})
+        )
         return Response(
             {
                 "journey": journey_data,
                 "steps": steps,
                 "stats": stats,
+                # Told here: the page may not know the journey's folder, when it was
+                # just created or is out of the reader's sight.
+                "permissions": [
+                    codename
+                    for codename in self.PAGE_PERMISSIONS
+                    if RoleAssignment.is_access_allowed(
+                        user=request.user,
+                        perm=Permission.objects.get(codename=codename),
+                        folder=journey.folder,
+                    )
+                ],
             }
         )
 
@@ -14377,7 +15521,11 @@ class JourneyViewSet(BaseModelViewSet):
         journey.save(update_fields=["name"])
         from core.serializers import PresetJourneyReadSerializer
 
-        return Response(PresetJourneyReadSerializer(journey).data)
+        return Response(
+            self._mask_related_objects(
+                PresetJourneyReadSerializer(journey, context={"request": request})
+            )
+        )
 
     @action(detail=True, methods=["post"])
     def upgrade(self, request, pk=None):
@@ -14424,11 +15572,15 @@ class JourneyViewSet(BaseModelViewSet):
         executor.upgrade_journey(journey, apply_feature_flags=apply_feature_flags)
         from core.serializers import PresetJourneyReadSerializer
 
-        return Response(PresetJourneyReadSerializer(journey).data)
+        return Response(
+            self._mask_related_objects(
+                PresetJourneyReadSerializer(journey, context={"request": request})
+            )
+        )
 
     def _compute_stats(self, journey):
         folder = journey.folder
-        steps = journey.steps.all()
+        steps = journey.steps.exclude(status=PresetJourneyStep.Status.NOT_APPLICABLE)
         total_steps = steps.count()
         completed_steps = steps.filter(
             status__in=[PresetJourneyStep.Status.DONE, PresetJourneyStep.Status.SKIPPED]
@@ -14472,10 +15624,148 @@ class JourneyStepViewSet(BaseModelViewSet):
     model = PresetJourneyStep
     filterset_fields = ["journey", "status"]
     search_fields = ["title", "description"]
+    # Asking for an approval does not change the journey: seeing the step and being
+    # allowed to add a validation request, checked by its serializer, are enough.
+    permission_overrides = {"request_approval": "view_presetjourneystep"}
+
+    def perform_destroy(self, instance):
+        from core import gates
+
+        with transaction.atomic():
+            gates.release(
+                PresetJourneyStep.objects.filter(pk=instance.pk),
+                instance.journey.folder,
+                self.request.user,
+            )
+            super().perform_destroy(instance)
+
+    @action(detail=True, methods=["get", "put"], url_path="request-approval")
+    def request_approval(self, request, pk=None):
+        """GET: what to show before asking. PUT: ask, with the fields of a validation
+        request: `approver` or `stages`, `request_notes`, `validation_deadline` and
+        the linked objects. Without any, all the linked work the caller may view."""
+        from core import gates
+
+        step = self.get_object()
+        context = self.get_serializer_context()
+        serializer = ValidationFlowWriteSerializer(context=context)
+        work, hidden = gates.split_visible(
+            gates.linked_work(step.journey), serializer._viewable_ids
+        )
+        fixed = gates.default_approvers(step, request.user)
+        if request.method == "GET":
+            return Response(
+                {
+                    "default_approvers": gates.name_approvers(fixed),
+                    "suggested_approver": None
+                    if fixed
+                    else gates.suggested_approver(step, request.user),
+                    "open_steps": gates.open_earlier_steps(step),
+                    "linked_work": gates.describe(work),
+                    "hidden_work": hidden,
+                    **gates.not_covered(step.journey, request.user),
+                }
+            )
+
+        if not isinstance(request.data, dict):
+            raise DRFValidationError({"error": "invalidRequest"})
+        fields = ("approver", "stages", "request_notes", "validation_deadline")
+        data = {
+            name: request.data[name]
+            for name in (*fields, *ValidationFlow.ITEM_TYPES)
+            if name in request.data
+        }
+        if fixed:
+            if data.get("approver") or data.get("stages"):
+                raise DRFValidationError({"stages": "journeyGateApproversFixed"})
+            data.pop("approver", None)
+            data["stages"] = fixed
+            context["approvers_fixed"] = True
+        elif not data.get("approver") and not data.get("stages"):
+            raise DRFValidationError({"stages": "validationStageRequired"})
+        if not data.keys() & ValidationFlow.ITEM_TYPES.keys():
+            data |= {name: [obj.pk for obj in objs] for name, objs in work.items()}
+        with transaction.atomic():
+            # Two people may ask at once.
+            step = get_object_or_404(
+                PresetJourneyStep.objects.select_for_update(), pk=step.pk
+            )
+            if (
+                step.kind != PresetJourneyStep.Kind.GATE
+                or step.status not in gates.OPEN_STATUSES
+                or (step.validation_flow and step.validation_flow.is_open)
+            ):
+                raise DRFValidationError({"error": "journeyGateCannotRequestApproval"})
+            serializer = ValidationFlowWriteSerializer(
+                data=data | {"folder": step.journey.folder_id}, context=context
+            )
+            if fixed and not serializer.is_valid() and "stages" in serializer.errors:
+                # The requester can do nothing about them.
+                raise DRFValidationError(
+                    {"error": "journeyGateDefaultApproversUnavailable"}
+                )
+            serializer.is_valid(raise_exception=True)
+            step.validation_flow = serializer.save(lock_on_accept=False)
+            step.approvers_fixed = bool(fixed)
+            step.status = PresetJourneyStep.Status.IN_PROGRESS
+            step.save(
+                update_fields=[
+                    "validation_flow",
+                    "approvers_fixed",
+                    "status",
+                    "updated_at",
+                ]
+            )
+            step.journey.save(update_fields=["updated_at"])
+        return Response(PresetJourneyStepReadSerializer(step, context=context).data)
+
+    # PUT/PATCH/DELETE map to the step's change permission, POST would ask for `add`.
+    @action(detail=True, methods=["put"], name="Link or unlink a deliverable")
+    def deliverables(self, request, pk=None):
+        """`{model: <url model>, id, linked: bool}`"""
+        from core.urls import router
+
+        step = self.get_object()
+        model = next(
+            (
+                getattr(viewset, "model", None)
+                for prefix, viewset, _ in router.registry
+                if prefix == request.data.get("model")
+            ),
+            None,
+        )
+        try:
+            readable = model is not None and RoleAssignment.is_object_readable(
+                request.user, model, uuid.UUID(str(request.data.get("id")))
+            )
+        except ValueError, NotImplementedError:
+            readable = False
+        if not readable:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        target = model.objects.get(pk=request.data["id"])
+        if request.data.get("linked", True):
+            ProducedObjectLink.record(step, target)
+            if step.status == PresetJourneyStep.Status.NOT_STARTED:
+                step.status = PresetJourneyStep.Status.IN_PROGRESS
+                step.save(update_fields=["status", "updated_at"])
+        else:
+            ProducedObjectLink.produced_from(step).filter(
+                content_type=ContentType.objects.get_for_model(target),
+                object_id=target.pk,
+            ).delete()
+        return Response(
+            PresetJourneyStepReadSerializer(step, context={"request": request}).data
+        )
 
 
 class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
     model = OrganisationObjective
+    usage_relations = (
+        ("core.AppliedControl", "objectives"),
+        ("core.TaskTemplate", "objectives"),
+        ("core.Asset", "organisation_objectives"),
+        ("metrology.MetricInstance", "organisation_objectives"),
+    )
     export_config = {
         "filename": "objectives_export",
         "fields": {
@@ -14585,7 +15875,11 @@ class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
         duplicate_objective.metrics.set(objective.metrics.all())
 
         return Response(
-            {"results": OrganisationObjectiveReadSerializer(duplicate_objective).data}
+            {
+                "results": self._mask_related_objects(
+                    OrganisationObjectiveReadSerializer(duplicate_objective)
+                )
+            }
         )
 
 
@@ -14688,9 +15982,12 @@ class CampaignViewSet(BaseModelViewSet):
                 drafts = audit.requirement_assignments.filter(
                     status=RequirementAssignment.Status.DRAFT
                 )
-                if not audit.requirement_assignments.exists():
-                    # Still nobody to answer: no perimeter default assignee, or a third
-                    # party with no representative. Reported, never silently skipped.
+                if not audit.requirement_assignments.filter(
+                    actor__isnull=False
+                ).exists():
+                    # Still nobody to answer: no perimeter default assignee, a third
+                    # party with no representative, or an assignment everybody was
+                    # taken off. Reported, never silently skipped.
                     unassigned.append(audit.name)
                 for assignment in drafts:
                     assignment.status = RequirementAssignment.Status.IN_PROGRESS
@@ -14822,11 +16119,12 @@ class CampaignViewSet(BaseModelViewSet):
             compliance_assessment_id__in=audit_ids,
             review_state=RequirementAssessment.ReviewState.CHANGES_REQUESTED,
         ).count()
-        # Audits nobody holds. Surfaced so the page can keep offering "start" as the
-        # way to wire them once the missing representative or assignee is added.
+        # Audits nobody holds: no assignment, or none with anybody on it. Surfaced
+        # so the page can keep offering "start" as the way to wire them once the
+        # missing representative or assignee is added.
         unassigned = (
             ComplianceAssessment.objects.filter(id__in=audit_ids)
-            .filter(requirement_assignments__isnull=True)
+            .exclude(requirement_assignments__actor__isnull=False)
             .count()
         )
         return {"per_status": per_status, "flagged": flagged, "unassigned": unassigned}
@@ -15136,6 +16434,7 @@ class ComplianceAssessmentViewSet(
             "object",
             "posture_pdf",
             "requirements_list",
+            "submission_archive",
             "threats_metrics",
             "tree",
             "word_report",
@@ -15441,12 +16740,6 @@ class ComplianceAssessmentViewSet(
                         "requirement"
                     ),
                 ),
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related(
-                        "approver"
-                    ).prefetch_related("events"),
-                ),
                 "entityassessment_set",
                 "requirement_assignments",
             )
@@ -15485,39 +16778,43 @@ class ComplianceAssessmentViewSet(
 
         audit_from_results = engine.load_audit_fields(audit)
         max_depth = get_mapping_max_depth()
+        readable_libraries = viewable_library_ids(request.user)
         data = []
         for dest_urn in sorted(
-            [
+            {
                 p[-1]
                 for p in engine.all_paths_from(
                     source_urn=audit.framework.urn, max_depth=max_depth
                 )
-            ]
+            }
         ):
-            best_results, _ = engine.best_mapping_inferences(
+            framework = Framework.objects.filter(urn=dest_urn).first()
+            if framework is None:
+                continue
+            assessable_urns = engine.assessable_urns(framework)
+            best_results, best_path = engine.best_mapping_inferences(
                 audit_from_results,
                 audit.framework.urn,
                 dest_urn,
                 max_depth=max_depth,
+                target_urns=assessable_urns,
             )
             if best_results:
-                framework = Framework.objects.filter(urn=dest_urn).first()
-                if framework and str(framework) not in str(data):
-                    assessable_urns = set(
-                        framework.requirement_nodes.filter(assessable=True).values_list(
-                            "urn", flat=True
-                        )
-                    )
-                    data.append(
-                        {
-                            "id": framework.id,
-                            "str": str(framework),
-                            "results": engine.summary_results(
-                                best_results, filter_urns=assessable_urns
-                            ),
-                            "assessable_requirements_count": len(assessable_urns),
-                        }
-                    )
+                data.append(
+                    {
+                        "id": framework.id,
+                        "str": str(framework),
+                        "results": engine.summary_results(
+                            best_results, filter_urns=assessable_urns
+                        ),
+                        "assessable_requirements_count": len(assessable_urns),
+                        "used_mapping_sets": [
+                            mapping_set
+                            for mapping_set in engine.used_mapping_sets(best_path)
+                            if mapping_set["id"] in readable_libraries
+                        ],
+                    }
+                )
         return Response(data, status=status.HTTP_200_OK)
 
     @action(detail=True, name="Get compliance assessment (audit) CSV")
@@ -15572,7 +16869,7 @@ class ComplianceAssessmentViewSet(
                     req_node.get_name_translated,
                     req_node.get_description_translated,
                     req_node.get_typical_evidence_translated,
-                    req_node.get_annotation_translated,
+                    shown("annotation", req_node.get_annotation_translated),
                 ]
                 if req_node.assessable:
                     row += [
@@ -15625,10 +16922,13 @@ class ComplianceAssessmentViewSet(
             )
         audit = ComplianceAssessment.objects.get(id=pk)
         entries = []
+        question_entries = []
         show_documentation_score = export_shows_documentation_score(request.user, audit)
         requirement_assessments, _hidden = scoped_requirement_assessments(
             audit, request.user
         )
+        # `answer_rows` lists the files of the file questions.
+        prefetch_related_objects(requirement_assessments, "answers__attachments")
         shown = field_reader(audit, request.user)
         req_node_ids = [req.requirement.id for req in requirement_assessments]
         req_nodes = {
@@ -15664,7 +16964,10 @@ class ComplianceAssessmentViewSet(
                 "typical_evidence": escape_excel_formula(
                     req_node.get_typical_evidence_translated
                 ),
-                "annotation": escape_excel_formula(req_node.get_annotation_translated),
+                "annotation": shown(
+                    "annotation",
+                    escape_excel_formula(req_node.get_annotation_translated),
+                ),
                 "compliance_result": shown("result", req.result),
                 "extended_result": shown("extended_result", req.extended_result),
                 "requirement_progress": shown("status", req.status),
@@ -15704,6 +17007,26 @@ class ComplianceAssessmentViewSet(
                         answers_by_req.get(req.id, {}),
                     ),
                 )
+                if shown("answers", True):
+                    for row in answer_rows(req, missing=""):
+                        answer = row["answer"]
+                        # A negative number is no formula. Checked on the value too:
+                        # the API accepts any text for a number question.
+                        if row["type"] != "number" or not re.fullmatch(
+                            r"-[0-9.]+(e[+-]?[0-9]+)?", answer
+                        ):
+                            answer = escape_excel_formula(answer)
+                        question_entries.append(
+                            {
+                                "urn": entry["urn"],
+                                "ref_id": entry["ref_id"],
+                                "name": entry["name"],
+                                "description": entry["description"],
+                                "question": escape_excel_formula(row["question"]),
+                                "answer": answer,
+                                "compliance_result": entry["compliance_result"],
+                            }
+                        )
 
             if show_documentation_score:
                 # Last, and read by no import: it is computed from the two
@@ -15714,37 +17037,45 @@ class ComplianceAssessmentViewSet(
 
             entries.append(entry)
 
-        df = pd.DataFrame(entries)
+        # The import wizard leaves the questions sheet out: it is for reading, answers
+        # are edited in the "answers" column.
+        sheets = {"Sheet1": entries}
+        if question_entries:
+            sheets[AUDIT_QUESTIONS_SHEET] = question_entries
+
+        wrap_columns = [
+            "name",
+            "description",
+            "typical_evidence",
+            "annotation",
+            "observations",
+            "answers",
+            "question",
+            "answer",
+        ]
         buffer = io.BytesIO()
 
         with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False)
-            worksheet = writer.sheets["Sheet1"]
+            for sheet_name, sheet_entries in sheets.items():
+                df = pd.DataFrame(
+                    [
+                        {k: sanitize_xlsx_value(v) for k, v in row.items()}
+                        for row in sheet_entries
+                    ]
+                )
+                df.to_excel(writer, index=False, sheet_name=sheet_name)
+                worksheet = writer.sheets[sheet_name]
 
-            wrap_columns = [
-                "name",
-                "description",
-                "typical_evidence",
-                "annotation",
-                "observations",
-                "answers",
-            ]
-            wrap_indices = [
-                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-            ]
-
-            for col_idx in wrap_indices:
-                for row_idx in range(2, len(df) + 2):
-                    cell = worksheet.cell(row=row_idx, column=col_idx)
-                    cell.alignment = Alignment(wrap_text=True)
-
-            for idx, col in enumerate(df.columns):
-                column_width = 40
-                if col in wrap_columns:
-                    column_width = 60
-                worksheet.column_dimensions[
-                    worksheet.cell(row=1, column=idx + 1).column_letter
-                ].width = column_width
+                for idx, col in enumerate(df.columns, start=1):
+                    wrapped = col in wrap_columns
+                    worksheet.column_dimensions[get_column_letter(idx)].width = (
+                        60 if wrapped else 40
+                    )
+                    if wrapped:
+                        for row_idx in range(2, len(df) + 2):
+                            worksheet.cell(
+                                row=row_idx, column=idx
+                            ).alignment = Alignment(wrap_text=True)
 
         buffer.seek(0)
         response = HttpResponse(
@@ -15892,6 +17223,11 @@ class ComplianceAssessmentViewSet(
     @action(detail=True, name="Get audit posture PDF", url_path="posture-pdf")
     def posture_pdf(self, request, pk):
         """Audit posture as a PDF, redacted for the caller's viewer role."""
+        return self._posture_pdf(
+            request, pk, request.query_params.get("profile", "full")
+        )
+
+    def _posture_pdf(self, request, pk, profile):
         object_ids_view = RoleAssignment.get_viewable_object_ids(
             request.user, ComplianceAssessment
         )
@@ -15905,7 +17241,6 @@ class ComplianceAssessmentViewSet(
 
         assessments, tree = scoped_requirement_tree(audit, request.user)
 
-        profile = request.query_params.get("profile", "full")
         if profile not in REPORT_PROFILES:
             return Response(
                 {"error": "unknownProfile"}, status=status.HTTP_400_BAD_REQUEST
@@ -15960,7 +17295,10 @@ class ComplianceAssessmentViewSet(
         if custom:
             try:
                 with custom.file.open("rb") as f:
-                    pdf = render_pdf(template, payload, images=images, source=f.read())
+                    source = f.read()
+                pdf = _render_report_pdf_with_logo_fallback(
+                    template, payload, images, source=source
+                )
             except Exception as e:
                 logger.warning(
                     "Custom Typst template failed",
@@ -15976,7 +17314,7 @@ class ComplianceAssessmentViewSet(
                 )
                 return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
         else:
-            pdf = render_pdf(template, payload, images=images)
+            pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
         safe_name = slugify(audit.name) or "audit"
@@ -15984,6 +17322,82 @@ class ComplianceAssessmentViewSet(
             f'attachment; filename="{safe_name}_{profile}.pdf"'
         )
         return response
+
+    @action(detail=True, url_path="submission-archive")
+    def submission_archive(self, request, pk):
+        """The attestation PDF and the evidence it lists, as a ZIP."""
+        pdf = self._posture_pdf(request, pk, "attestation")
+        if pdf.status_code != status.HTTP_200_OK:
+            return pdf
+
+        audit = self.get_object()
+        evidences = []
+        role = report_reader_role(audit_reader_role(request.user, audit), "attestation")
+        if is_field_visible_to(audit, "evidences", role):
+            assessments, _ = scoped_requirement_assessments(audit, request.user)
+            Status = RequirementAssignment.Status
+            linked = "requirement_assessments"
+            assignments = audit.requirement_assignments
+            if audit_reader_role(request.user, audit) == "respondent":
+                assignments = assignments.filter(
+                    actor__in=Actor.get_all_for_user(request.user)
+                )
+            unsent = set(
+                assignments.filter(status=Status.DRAFT).values_list(linked, flat=True)
+            ) - set(
+                assignments.filter(
+                    status__in=[Status.SUBMITTED, Status.CLOSED]
+                ).values_list(linked, flat=True)
+            )
+            evidences = ViewableFilter(request.user)(
+                Evidence.objects.filter(
+                    requirement_assessments__in=[
+                        ra for ra in assessments if ra.id not in unsent
+                    ]
+                )
+                .distinct()
+                .prefetch_related("revisions")
+                .order_by("name")
+            )
+        names = build_evidence_archive_names(evidences)
+        index = []
+        for evidence in evidences:
+            link = evidence.last_revision and evidence.last_revision.link
+            sources = [source for source in (names.get(evidence.id), link) if source]
+            index.append(f"{evidence.name}: {', '.join(sources) or '-'}")
+
+        temp_file = tempfile.NamedTemporaryFile(suffix=".zip")
+        try:
+            with zipfile.ZipFile(temp_file, "w") as zipf:
+                zipf.writestr("attestation.pdf", pdf.content)
+                if index:
+                    zipf.writestr("evidences.txt", "\n".join(index))
+                for evidence in evidences:
+                    if evidence.id not in names:
+                        continue
+                    with (
+                        default_storage.open(
+                            evidence.last_revision.attachment.name
+                        ) as attachment,
+                        zipf.open(
+                            f"evidences/{names[evidence.id]}", "w", force_zip64=True
+                        ) as target,
+                    ):
+                        shutil.copyfileobj(attachment, target)
+        except Exception as e:
+            # The archive serves as proof: an incomplete one is worse than none.
+            temp_file.close()
+            logger.error("Submission archive failed", audit_id=str(audit.id), error=e)
+            return Response(
+                {"error": "submissionArchiveFailed"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        temp_file.seek(0)
+        return FileResponse(
+            temp_file,
+            as_attachment=True,
+            filename=f"{slugify(audit.name) or 'audit'}_submission.zip",
+        )
 
     @action(detail=True, name="Get action plan CSV")
     def action_plan_csv(self, request, pk):
@@ -16301,7 +17715,7 @@ class ComplianceAssessmentViewSet(
         # wires an existing audit. The helper only ever fills a gap.
         ensure_audit_assignment(instance)
 
-        if not instance.requirement_assignments.exists():
+        if not instance.requirement_assignments.filter(actor__isnull=False).exists():
             return Response(
                 {"started": 0, "warning": ["noAssigneeToNotify"]},
                 status=status.HTTP_200_OK,
@@ -16347,6 +17761,8 @@ class ComplianceAssessmentViewSet(
         )
         if compliance_assessment.id not in changeable_objects:
             return Response(status=status.HTTP_403_FORBIDDEN)
+        if compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         try:
             urn = request.data.get("urn")
             result = request.data.get("result")
@@ -16552,6 +17968,8 @@ class ComplianceAssessmentViewSet(
         with optimized database operations for different scenarios.
         """
         baseline = serializer.validated_data.pop("baseline", None)
+        if baseline and audit_reader_role(self.request.user, baseline) == "respondent":
+            raise PermissionDenied
         create_applied_controls = serializer.validated_data.pop(
             "create_applied_controls_from_suggestions", False
         )
@@ -16559,7 +17977,9 @@ class ComplianceAssessmentViewSet(
 
         with transaction.atomic():
             instance: ComplianceAssessment = serializer.save()
-            instance.create_requirement_assessments(baseline, reset_status=reset_status)
+            instance.create_requirement_assessments(
+                baseline, reset_status=reset_status, user=self.request.user
+            )
 
             if baseline and baseline.framework != instance.framework:
                 # Built here rather than above: it reads the whole mapping
@@ -16569,7 +17989,9 @@ class ComplianceAssessmentViewSet(
                 engine = MappingEngine()
 
                 source_urn = baseline.framework.urn
-                audit_from_results = engine.load_audit_fields(baseline)
+                audit_from_results = engine.load_audit_fields(
+                    baseline, self.request.user
+                )
                 dest_urn = serializer.validated_data["framework"].urn
                 max_depth = get_mapping_max_depth()
 
@@ -16579,6 +18001,7 @@ class ComplianceAssessmentViewSet(
                     dest_urn,
                     max_depth,
                     target_range=(instance.min_score, instance.max_score),
+                    target_urns=engine.assessable_urns(instance.framework),
                 )
                 # Empty when no mapping path exists between the two
                 # frameworks, which is a legitimate outcome: the audit is
@@ -17240,7 +18663,11 @@ class ComplianceAssessmentViewSet(
                 if uid in {str(i) for i in viewable_ra_ids}
             ]
 
-        risk_assessment_names = []
+        risk_assessment_names = list(
+            RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
+                "name", flat=True
+            )
+        )
         if risk_assessment_ids and ac_ids:
             risk_scenarios = (
                 RiskScenario.objects.filter(
@@ -17278,12 +18705,6 @@ class ComplianceAssessmentViewSet(
                 for ac in rs.existing_applied_controls.all():
                     if ac.id in ac_ids:
                         ac_to_risk_scenarios[str(ac.id)].append(rs_data)
-
-            risk_assessment_names = list(
-                RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
-                    "name", flat=True
-                )
-            )
 
         tree = enrich_tree_for_soa(tree, ra_lookup, ac_to_risk_scenarios)
 
@@ -17367,13 +18788,144 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
-        if request.query_params.get("export") == "xlsx":
-            lang = request.user.preferences.get("lang") or "en"
-            rows = soa_rows(tree, lang)
+        client_settings = None
+        if apps.is_installed("enterprise_core"):
+            client_settings = apps.get_model(
+                "enterprise_core", "ClientSettings"
+            ).objects.first()
+        organization = client_settings.name if client_settings else ""
+
+        export_format = request.query_params.get("export")
+        lang = request.user.preferences.get("lang") or "en"
+        include_controls = request.query_params.get("include_controls") != "false"
+        include_metadata = request.query_params.get("include_metadata") != "false"
+        extract = request.query_params.get("extract") == "true"
+        if export_format and (
+            request.query_params.get("include_descriptions") == "false"
+        ):
+            drop_soa_descriptions(tree, additional_controls)
+        # The audit's name is metadata too: without it, keep it out of the filename.
+        filename = "soa"
+        if extract:
+            filename = "soa_public_extract"
+        elif include_metadata:
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+        if extract and export_format not in ("pdf", "xlsx"):
+            return Response(
+                {"error": "The public extract is exported as PDF or XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if export_format == "pdf" or (extract and export_format == "xlsx"):
+            standard = get_referential_translation(_framework, "name", lang)
+            if extract:
+                # Published as is: only what the user typed, no audit metadata.
+                typed = {
+                    k: request.query_params.get(k, "").strip()[:500]
+                    for k in (
+                        "organization",
+                        "standard",
+                        "scope",
+                        "version",
+                        "certificate",
+                        "contact",
+                    )
+                }
+                # A cleared field stays out of the header; the intro still names the standard.
+                standard = typed["standard"] or standard
+                details = typed
+                # The logo is the configured client's: keep it only on that client's extract.
+                if typed["organization"] != organization:
+                    client_settings = None
+                organization = typed["organization"]
+            else:
+                details = {"organization": organization, "standard": standard}
+                if include_metadata:
+                    details |= {
+                        "audit": compliance_assessment.name,
+                        "perimeter": str(compliance_assessment.perimeter or ""),
+                        "version": compliance_assessment.version,
+                        "groups": ", ".join(sorted(effective_groups or [])),
+                        "risk_assessments": ", ".join(risk_assessment_names),
+                        "date": timezone.now()
+                        .astimezone(get_report_timezone())
+                        .strftime("%Y-%m-%d"),
+                    }
+            document = soa_document(
+                tree,
+                standard,
+                lang,
+                extract=extract,
+                include_controls=include_controls,
+                details=details,
+                additional_controls=additional_controls,
+            )
+            if export_format == "xlsx":
+                response = HttpResponse(
+                    soa_extract_xlsx(document),
+                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            else:
+                response = HttpResponse(
+                    render_soa_pdf(document, organization, client_settings),
+                    content_type="application/pdf",
+                )
+            response["Content-Disposition"] = (
+                f'attachment; filename="{filename}.{export_format}"'
+            )
+            return response
+
+        if export_format in ("xlsx", "csv", "md"):
+            rows = soa_rows(tree, lang, include_controls)
+            # Same second table as the page. CSV holds one table, so it has rows only.
+            sections = {}
+            if include_controls and additional_controls:
+                sections[soa_labels(lang)["additional"]] = soa_additional_rows(
+                    additional_controls, lang
+                )
+            if export_format == "md":
+                title = "Statement of Applicability"
+                metadata = {"Framework": _framework.name}
+                if include_metadata:
+                    title += f": {compliance_assessment.name}"
+                    metadata |= {
+                        "Implementation groups": ", ".join(
+                            sorted(effective_groups or [])
+                        ),
+                        "Risk assessments": ", ".join(risk_assessment_names),
+                    }
+                response = HttpResponse(
+                    soa_markdown(rows, title, metadata, sections),
+                    content_type="text/markdown; charset=utf-8",
+                )
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.md"'
+                )
+                return response
+
+            # user-editable text: a leading = + - @ must not become a formula
+            def escaped(table):
+                return [
+                    {k: escape_excel_formula(v) for k, v in r.items()} for r in table
+                ]
+
+            rows = escaped(rows)
+            if export_format == "csv":
+                response = HttpResponse(content_type="text/csv; charset=utf-8")
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.csv"'
+                )
+                response.write("\ufeff")  # BOM: Excel needs it to detect UTF-8
+                writer = csv.DictWriter(
+                    response, fieldnames=soa_columns(lang, include_controls)
+                )
+                writer.writeheader()
+                writer.writerows(rows)
+                return response
             return create_xlsx_response(
                 rows,
-                f"soa_{slugify(compliance_assessment.name) or 'audit'}.xlsx",
+                f"{filename}.xlsx",
                 wrap_columns=list(rows[0])[1:] if rows else [],
+                extra_sheets={k: escaped(v) for k, v in sections.items()},
             )
 
         return Response(
@@ -17381,9 +18933,11 @@ class ComplianceAssessmentViewSet(
                 "tree": tree,
                 "additional_controls": additional_controls,
                 "metadata": {
+                    "organization": organization,
                     "compliance_assessment": {
                         "id": str(compliance_assessment.id),
                         "name": compliance_assessment.name,
+                        "version": compliance_assessment.version,
                         "status": compliance_assessment.status,
                         "perimeter": str(compliance_assessment.perimeter)
                         if compliance_assessment.perimeter
@@ -17473,17 +19027,33 @@ class ComplianceAssessmentViewSet(
             respondent_folders and compliance_assessment.folder_id in respondent_folders
         )
         viewer_role = "respondent" if is_respondent else "auditor"
+        # Respondents can no longer change these.
+        submitted_ids = (
+            list(
+                compliance_assessment.requirement_assessments.filter(
+                    id__in=[ra.id for ra in requirement_assessments_objects],
+                    assignments__status__in=["submitted", "closed"],
+                )
+                .values_list("id", flat=True)
+                .distinct()
+            )
+            if is_respondent
+            else []
+        )
 
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
         requirements_list = {
             "requirements": requirements,
             "requirement_assessments": requirement_assessments,
             "viewer_role": viewer_role,
+            "submitted_ids": submitted_ids,
         }
         return Response(requirements_list, status=status.HTTP_200_OK)
 
@@ -17658,6 +19228,7 @@ class ComplianceAssessmentViewSet(
             .prefetch_related(
                 Prefetch("requirement_assessments", queryset=assessable_ras),
                 "actor",
+                "events",
             )
             .distinct()
         )
@@ -17700,7 +19271,10 @@ class ComplianceAssessmentViewSet(
             total_q, answered_q, done = respondent_progress_counts(ca, ras)
             progress_percent = int(answered_q / total_q * 100) if total_q else 0
 
+            has_questions = any(ra.requirement.questions.all() for ra in ras)
+
             actor_names = ", ".join(str(a) for a in assignment.actor.all())
+            last_submission = assignment.last_submission
 
             dashboard_data.append(
                 {
@@ -17714,7 +19288,11 @@ class ComplianceAssessmentViewSet(
                     "actor": actor_names,
                     "total_requirements": total,
                     "assessed_requirements": done,
+                    "total_questions": total_q if has_questions else None,
+                    "answered_questions": answered_q if has_questions else None,
                     "progress_percent": progress_percent,
+                    "due_date": ca.due_date,
+                    "submitted_at": last_submission and last_submission.created_at,
                 }
             )
 
@@ -18093,6 +19671,8 @@ class ComplianceAssessmentViewSet(
                 {"error": "Source audit not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        if denied := respondent_forbidden(request.user, source_audit):
+            return None, denied
 
         return (target_audit, source_audit), None
 
@@ -18113,7 +19693,8 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             target_data,
-        ) = compute_map_from_merge(target_audit, source_audit)
+            used_mapping_sets,
+        ) = compute_map_from_merge(target_audit, source_audit, request.user)
 
         if mapped_results is None:
             return Response(
@@ -18193,6 +19774,7 @@ class ComplianceAssessmentViewSet(
             differences.append(diff_entry)
 
         updated_count = sum(1 for d in merge_details if d["meaningful"])
+        readable_libraries = viewable_library_ids(request.user)
 
         return Response(
             {
@@ -18206,6 +19788,11 @@ class ComplianceAssessmentViewSet(
                     "name": target_audit.name,
                     "framework": str(target_audit.framework),
                 },
+                "used_mapping_sets": [
+                    mapping_set
+                    for mapping_set in used_mapping_sets
+                    if mapping_set["id"] in readable_libraries
+                ],
                 "updated_count": updated_count,
                 "current_results": current_results,
                 "projected_results": projected_results,
@@ -18232,7 +19819,8 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             _target_data,
-        ) = compute_map_from_merge(target_audit, source_audit)
+            _used_mapping_sets,
+        ) = compute_map_from_merge(target_audit, source_audit, request.user)
 
         if mapped_results is None:
             return Response(
@@ -18342,7 +19930,15 @@ class ComplianceAssessmentViewSet(
     @api_view(["GET", "POST"])
     @renderer_classes([JSONRenderer])
     def create_suggested_applied_controls(request, pk):
-        compliance_assessment = ComplianceAssessment.objects.get(id=pk)
+        compliance_assessment = get_object_or_404(
+            ComplianceAssessment,
+            id=pk,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, ComplianceAssessment
+            ),
+        )
+        if denied := respondent_forbidden(request.user, compliance_assessment):
+            return denied
         dry_run = str(request.query_params.get("dry_run", "false")).lower() in {
             "true",
             "1",
@@ -18379,6 +19975,8 @@ class ComplianceAssessmentViewSet(
                 _serialize_suggestion_preview(preview),
                 status=status.HTTP_200_OK,
             )
+        if compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         requirement_assessments = compliance_assessment.requirement_assessments.all()
         controls = []
         for requirement_assessment in requirement_assessments:
@@ -18389,7 +19987,10 @@ class ComplianceAssessmentViewSet(
                 )
             )
         return Response(
-            AppliedControlReadSerializer(chain.from_iterable(controls), many=True).data,
+            BaseModelViewSet(request=request)._mask_related_objects(
+                AppliedControlReadSerializer(chain.from_iterable(controls), many=True),
+                model=AppliedControl,
+            ),
             status=status.HTTP_200_OK,
         )
 
@@ -18410,6 +20011,9 @@ class ComplianceAssessmentViewSet(
             folder=compliance_assessment.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+
+        if not dry_run and compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
 
         changes = compliance_assessment.sync_to_applied_controls(dry_run=dry_run)
         return Response({"changes": changes})
@@ -19216,7 +20820,7 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 }
                 for audit in audits.only("id", "field_visibility")
                 if not is_field_visible_to(audit, field, "respondent")
-            }
+            } | {"mapping_inference"}
             params = self.request._request.GET.copy()
             for key in list(params):
                 if key.split("__")[0] in hidden:
@@ -19348,18 +20952,39 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
     @api_view(["GET", "POST"])
     @renderer_classes([JSONRenderer])
     def create_suggested_applied_controls(request, pk):
-        requirement_assessment = RequirementAssessment.objects.get(id=pk)
+        requirement_assessment = get_object_or_404(
+            RequirementAssessment,
+            id=pk,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, RequirementAssessment
+            ),
+        )
         dry_run = str(request.query_params.get("dry_run", "false")).lower() in {
             "true",
             "1",
             "yes",
         }
+        if request.method == "GET":
+            dry_run = True
         if not RoleAssignment.is_access_allowed(
             user=request.user,
             perm=Permission.objects.get(codename="add_appliedcontrol"),
             folder=requirement_assessment.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+        if (
+            not dry_run
+            and audit_reader_role(
+                request.user, requirement_assessment.compliance_assessment
+            )
+            == "respondent"
+            and requirement_assessment.assignments.filter(
+                status__in=["submitted", "closed"]
+            ).exists()
+        ):
+            raise PermissionDenied(
+                "Cannot modify: this requirement's assignment has been submitted or closed."
+            )
         selected_reference_control_ids = None
         if request.method == "POST" and request.data:
             raw = request.data.get("selected_reference_control_ids")
@@ -19382,12 +21007,16 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 _serialize_suggestion_preview(preview),
                 status=status.HTTP_200_OK,
             )
+        if requirement_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         controls = requirement_assessment.create_applied_controls_from_suggestions(
             dry_run=dry_run,
             selected_reference_control_ids=selected_reference_control_ids,
         )
         return Response(
-            AppliedControlReadSerializer(controls, many=True).data,
+            BaseModelViewSet(request=request)._mask_related_objects(
+                AppliedControlReadSerializer(controls, many=True), model=AppliedControl
+            ),
             status=status.HTTP_200_OK,
         )
 
@@ -19953,27 +21582,12 @@ def generate_html(
     assessments_prefetched = assessments.select_related("requirement").prefetch_related(
         "answers__question",
         "answers__selected_choices",
+        "answers__attachments",
+        "requirement__questions__choices",
         "evidences",
         "applied_controls__evidences",
     )
     assessment_by_urn = {a.requirement.urn: a for a in assessments_prefetched}
-
-    # Pre-build answers and questions dicts keyed by requirement URN
-    answers_dict_by_urn = {}
-    for a in assessments_prefetched:
-        answers_dict_by_urn[a.requirement.urn] = build_answers_dict(a.answers.all())
-
-    questions_dict_by_urn = {}
-    # requirement_nodes is already evaluated (node_per_urn) with questions__choices
-    # prefetched; calling prefetch_related() again would clone and re-run it.
-    for node in requirement_nodes:
-        # A question hidden by an unsatisfied depends_on does not apply here, so
-        # the report must not list it as unanswered.
-        qd = visible_questions(
-            node.get_questions_translated, answers_dict_by_urn.get(node.urn, {})
-        )
-        if qd:
-            questions_dict_by_urn[node.urn] = qd
 
     def sorted_by_name[T: NameDescriptionMixin](objects: Iterable[T]) -> list[T]:
         """Return `objects` sorted by name, so two exports of the same audit match.
@@ -20021,12 +21635,7 @@ def generate_html(
             if assessment:
                 toc_entry["assessment"] = assessment
                 node_data["assessments"] = assessment
-                node_data["answers_dict"] = answers_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
-                node_data["questions_dict"] = questions_dict_by_urn.get(
-                    requirement_node.urn, {}
-                )
+                node_data["answers"] = answer_rows(assessment, missing="")
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
                 direct_evidences = sorted_by_name(assessment.evidences.all())
@@ -20146,6 +21755,13 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = SecurityException
+    usage_relations = (
+        ("core.Evidence", "security_exceptions"),
+        ("core.AppliedControl", "security_exceptions"),
+        ("core.Asset", "security_exceptions"),
+        ("core.Vulnerability", "security_exceptions"),
+        ("core.RiskScenario", "security_exceptions"),
+    )
     filterset_fields = {
         "name": ["exact"],
         "requirement_assessments": ["exact"],
@@ -20163,7 +21779,7 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
     }
     search_fields = ["name", "description", "ref_id"]
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
 
@@ -20229,12 +21845,6 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
                 "evidences",
                 "owners",
                 "custom_field_values__definition",
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related(
-                        "approver"
-                    ).prefetch_related("events"),
-                ),
             )
         )
 
@@ -20846,6 +22456,13 @@ class FindingFilterSet(GenericFilterSet):
 
 class FindingViewSet(ExportMixin, BaseModelViewSet):
     model = Finding
+    usage_relations = (
+        ("core.Vulnerability", "findings"),
+        ("core.AppliedControl", "findings"),
+        ("core.Evidence", "findings"),
+        ("core.ReferenceControl", "findings"),
+        ("core.TaskTemplate", "findings"),
+    )
     filterset_class = FindingFilterSet
     ordering = ["ref_id"]
     search_fields = [
@@ -21094,6 +22711,14 @@ class IncidentFilterSet(GenericFilterSet):
 
 class IncidentViewSet(ExportMixin, BaseModelViewSet):
     model = Incident
+    usage_relations = (
+        ("core.TimelineEntry", "incident"),
+        ("privacy.DataBreach", "incident"),
+        ("core.AppliedControl", "incidents"),
+        ("core.TaskTemplate", "incidents"),
+        ("core.RiskScenario", "incidents"),
+        ("core.Vulnerability", "incidents"),
+    )
     search_fields = ["name", "description", "ref_id"]
     filterset_class = IncidentFilterSet
 
@@ -21914,6 +23539,12 @@ READ_HEAVY_ACTIONS = frozenset({"list", "retrieve", "yearly_review"})
 
 class TaskTemplateViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSet):
     model = TaskTemplate
+    usage_relations = (
+        ("core.Evidence", "task_templates"),
+        ("core.Incident", "task_templates"),
+        ("core.Finding", "task_templates"),
+        ("core.Vulnerability", "task_templates"),
+    )
 
     filterset_fields = [
         "assigned_to",
@@ -23643,19 +25274,19 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Apply transition
-        assignment.status = target
-        assignment.save(update_fields=["status"])
-        self._advance_review_states(assignment, key)
-
-        # Create event for traceability
-        RequirementAssignmentEvent.objects.create(
-            assignment=assignment,
-            event_type=target,
-            event_actor=request.user,
-            event_notes=observation if obs_rule in ("required", "optional") else None,
-            folder=assignment.folder,
-        )
+        with transaction.atomic():
+            assignment.status = target
+            assignment.save(update_fields=["status"])
+            self._advance_review_states(assignment, key)
+            RequirementAssignmentEvent.objects.create(
+                assignment=assignment,
+                event_type=target,
+                event_actor=request.user,
+                event_notes=observation
+                if obs_rule in ("required", "optional")
+                else None,
+                folder=assignment.folder,
+            )
 
         # Send notification
         try:
@@ -23750,9 +25381,11 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
 
         # Compute per-RA question counts for question-based progress
         question_counts = {}
@@ -24001,9 +25634,12 @@ class QuickFormViewSet(BaseModelViewSet):
     # 405s the preview. Creating a quick form stays closed, below.
     http_method_names = ["get", "head", "options", "post"]
     filterset_fields = ["folder", "library"]
-    search_fields = ["name", "description", "ref_id"]
+    search_fields = ["name", "description", "use_when", "ref_id"]
 
-    permission_overrides = {"always_review": "change_quickform"}
+    permission_overrides = {
+        "always_review": "change_quickform",
+        "enabled": "change_quickform",
+    }
 
     def get_queryset(self):
         return super().get_queryset().select_related("folder", "library")
@@ -24054,6 +25690,48 @@ class QuickFormViewSet(BaseModelViewSet):
         )
         return target, subject, may_start
 
+    @action(detail=True, methods=["post"], url_path="enabled")
+    def enabled(self, request, pk=None):
+        """The instance switch that hides a library form from assess menus."""
+        quick_form = self.get_object()
+        value = request.data.get("enabled")
+        if not isinstance(value, bool):
+            return Response(
+                {"error": "enabledMustBeBoolean"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        quick_form.enabled = value
+        quick_form.save(update_fields=["enabled", "updated_at"])
+        return Response({"enabled": value})
+
+    @action(detail=False, name="Forms of the libraries not loaded yet")
+    def available(self, request):
+        """For who may load them; `library` is the stored library to load."""
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_loadedlibrary"),
+            folder=Folder.get_root_folder(),
+        ):
+            return Response([])
+        # The latest version of each, whatever the others say.
+        latest = {
+            stored.urn: stored
+            for stored in StoredLibrary.objects.filter(
+                content__quick_forms__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, StoredLibrary
+                ),
+            )
+            .exclude(urn__in=LoadedLibrary.objects.values("urn"))
+            .order_by("version")
+        }
+        forms = [
+            {"library": str(stored.id), **form}
+            for stored in latest.values()
+            for form in library_forms(stored.content)
+        ]
+        return Response(sorted(forms, key=lambda form: str(form["name"]).lower()))
+
     @action(detail=False, url_path="assess-options", name="Forms that assess an object")
     def assess_options(self, request):
         """What the caller can start to assess an object through `target`:
@@ -24069,7 +25747,7 @@ class QuickFormViewSet(BaseModelViewSet):
         target, _, may_start = found
         options, seen = [], set()
         if may_start:
-            for quick_form in self.get_queryset().order_by("name"):
+            for quick_form in self.get_queryset().filter(enabled=True).order_by("name"):
                 if target.key in targets_of(quick_form):
                     seen.add(quick_form.id)
                     options.append(
@@ -24103,7 +25781,7 @@ class QuickFormViewSet(BaseModelViewSet):
         # form's folder (library content, in Global), which analysts — the
         # people assessing — do not hold. Reading the form is enough; the right
         # that matters is filing a response in the subject's domain (may_start).
-        quick_form = self.get_queryset().filter(pk=pk).first()
+        quick_form = self.get_queryset().filter(pk=pk, enabled=True).first()
         if quick_form is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         subject_id = request.data.get("subject")
@@ -24250,7 +25928,11 @@ def _reference_labels(response, user=None):
             continue
         try:
             out[answer.question.urn] = labels_for(
-                answer.question, response.folder, answer.value or [], user=user
+                answer.question,
+                response.folder,
+                answer.value or [],
+                user=user,
+                subject=response.subject,
             )
         except ReferenceError_:
             out[answer.question.urn] = []
@@ -24284,7 +25966,7 @@ def _close_on_submit(response, user, evaluation=None) -> list[dict] | None:
     All or nothing: if a target fails to write, nothing is kept and the
     response goes to review."""
     from core.cel_service import evaluate_quick_form
-    from core.quick_form_apply import apply_on_accept
+    from core.quick_form_apply import apply_on_accept, idle
 
     if not response.quick_form.on_accept or always_reviewed(response):
         return None
@@ -24302,7 +25984,9 @@ def _close_on_submit(response, user, evaluation=None) -> list[dict] | None:
                 update_fields=["status", "resolution", "decided_by", "updated_at"]
             )
             applied = apply_on_accept(response, user)
-            if not all(row["applied"] for row in applied):
+            if not all(
+                row["applied"] or idle(row["target"], row["reason"]) for row in applied
+            ):
                 raise _NotAllApplied
     except _NotAllApplied:
         response.refresh_from_db()
@@ -24402,6 +26086,13 @@ def quick_form_response_content(response, user=None):
     )
     attachments = attachments_for(response.answers.all())
     references = _reference_labels(response, user)
+
+    def _shown(application, value, text):
+        if not subject_readable:
+            return None
+        target = get_target(application.target)
+        return target.display(value, text, user) if target else text
+
     return Response(
         {
             "id": str(response.id),
@@ -24411,6 +26102,7 @@ def quick_form_response_content(response, user=None):
                 "id": str(response.quick_form_id),
                 "name": response.quick_form.get_name_translated,
                 "description": response.quick_form.get_description_translated,
+                "guide": form_guide(response.quick_form, user),
                 "outcomes_definition": response.quick_form.outcomes_definition,
                 "scores_definition": response.quick_form.scores_definition,
                 "subject_question_urn": response.quick_form.subject_question_urn,
@@ -24440,6 +26132,8 @@ def quick_form_response_content(response, user=None):
                 evaluation["computed_outcome"],
                 ready=evaluation["context"]["response"]["scored_complete"],
                 score=evaluation["score"],
+                response=response,
+                user=user,
             )
             if response.quick_form.on_accept
             and (response.publication is None or response.publication.show_projection)
@@ -24452,10 +26146,13 @@ def quick_form_response_content(response, user=None):
                     "target": a.target,
                     "label": getattr(get_target(a.target), "label", a.target),
                     # Values and note only for a caller who may view the subject.
-                    "previous": a.previous_display if subject_readable else None,
-                    "new": a.new_display if subject_readable else None,
+                    "previous": _shown(a, a.previous_value, a.previous_display),
+                    "new": _shown(a, a.new_value, a.new_display),
                     "overridden": a.overridden,
                     "note": a.note if subject_readable else None,
+                    "link": target.link(a, user)
+                    if subject_readable and (target := get_target(a.target))
+                    else None,
                     # No `applied_by`: this payload also reaches requesters, and
                     # who decided is the reviewers' business (the log keeps it).
                     "applied_at": a.created_at,
@@ -24505,9 +26202,10 @@ def entitled_quick_form_publications(user):
     any role on the domain their response lands in.
     """
     return (
-        QuickFormPublication.objects.filter(enabled=True)
+        QuickFormPublication.objects.filter(enabled=True, quick_form__enabled=True)
         .filter(
             Q(audience_groups__in=user.user_groups.all())
+            | Q(audience_groups__in=Team.inherited_user_groups(user))
             | Q(audience_groups__isnull=True)
         )
         .select_related("quick_form", "folder", "submission_folder")
@@ -24517,7 +26215,13 @@ def entitled_quick_form_publications(user):
 
 
 def start_quick_form_response(
-    user, publication=None, subject_id=None, *, quick_form=None, folder=None
+    user,
+    publication=None,
+    subject_id=None,
+    *,
+    quick_form=None,
+    folder=None,
+    references: dict | None = None,
 ):
     """Create `user`'s response for `publication`, or hand back the draft they
     already have. Returns (response, resumed).
@@ -24530,6 +26234,9 @@ def start_quick_form_response(
     like any answer the requester could give, and only a draft about that same
     subject is resumed. Raises ReferenceError_ when the form has no subject
     question or the requester could not have picked that object.
+
+    `references` pre-answers other object questions, {question: id}, with the same
+    check.
 
     Built through the ORM rather than the write serializer: that serializer checks
     `add_quickformresponse` on the target folder, the permission a requester is
@@ -24555,6 +26262,9 @@ def start_quick_form_response(
             user=user,
         )
 
+    for question, object_id in (references or {}).items():
+        validate_ids(question, folder, [str(object_id)], user=user)
+
     with transaction.atomic():
         multiple = publication is not None and publication.allow_multiple_drafts
         if requester is not None and not multiple:
@@ -24572,6 +26282,10 @@ def start_quick_form_response(
             if subject_id is not None:
                 # A draft about another vendor is not the one being asked for.
                 drafts = drafts.filter(subject_object_id=subject_id)
+            for question, object_id in (references or {}).items():
+                drafts = drafts.filter(
+                    answers__question=question, answers__value=[str(object_id)]
+                )
             draft = drafts.order_by("-created_at").first()
             if draft is not None:
                 return draft, True
@@ -24602,6 +26316,11 @@ def start_quick_form_response(
             Answer.objects.filter(response=response, question=subject_question).update(
                 value=[str(subject_id)]
             )
+        for question, object_id in (references or {}).items():
+            Answer.objects.filter(response=response, question=question).update(
+                value=[str(object_id)]
+            )
+        if subject_question is not None or references:
             response.recompute()
     return response, False
 
@@ -25117,22 +26836,20 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             qs = qs.filter(quick_form__in=forms_with_target(target))
         return qs
 
-    def destroy(self, request, *args, **kwargs):
+    def perform_destroy(self, instance):
         """Deletion is narrow by design. A draft may be deleted; past that, only an
         administrator may delete (e.g. test answers). Others drop the request, which
         leaves a record."""
-        response = self.get_object()
-        if not response.is_deletable(request.user):
-            return Response(
+        if not instance.is_deletable(self.request.user):
+            raise DRFValidationError(
                 {
                     "error": "closedRequestsAreAdminOnly"
-                    if response.status == QuickFormResponse.Status.CLOSED
+                    if instance.status == QuickFormResponse.Status.CLOSED
                     else "onlyDraftsCanBeDeleted",
-                    "status": response.status,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+                    "status": instance.status,
+                }
             )
-        return super().destroy(request, *args, **kwargs)
+        return super().perform_destroy(instance)
 
     @action(
         detail=True,
@@ -25395,6 +27112,62 @@ class QuickFormResponseViewSet(BaseModelViewSet):
     def content(self, request, pk):
         return quick_form_response_content(self.get_object(), request.user)
 
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="report",
+        name="Quick form response report",
+    )
+    def report(self, request, pk):
+        """Word (.docx) export of one response: questions, resolved answers and the
+        review decision. Mirrors the audit report path (docxtpl + render_docx_report)."""
+        import io
+        import re
+        from pathlib import Path
+        from django.http import HttpResponse
+        from django.utils import translation
+        from docxtpl import DocxTemplate
+        from core.generators import render_docx_report
+        from core.quick_form_report import quick_form_response_context
+
+        obj = self.get_object()
+
+        core_templates = (
+            Path(__file__).resolve().parent / "templates" / "core"
+        ).resolve()
+        # `lang` is user-controlled (a profile preference): keep it a bare locale
+        # code, then confirm the resolved path stays inside the templates directory
+        # so it can never load an arbitrary file (path traversal defence-in-depth).
+        user_lang = request.user.preferences.get("lang") or "en"
+        if not re.fullmatch(r"[a-z]{2,8}", user_lang):
+            user_lang = "en"
+        template_path = (
+            core_templates / f"quick_form_report_template_{user_lang}.docx"
+        ).resolve()
+        if core_templates not in template_path.parents or not template_path.exists():
+            template_path = core_templates / "quick_form_report_template_en.docx"
+
+        # Build and render under the report language so translated labels
+        # (Yes/No, object names) come out in it, not the request locale.
+        with translation.override(user_lang):
+            context = quick_form_response_context(obj, request.user)
+            doc = DocxTemplate(template_path)
+            render_docx_report(doc, context)
+            buf = io.BytesIO()
+            doc.save(buf)
+        # ref_id is system-generated, but sanitise before it reaches a response
+        # header anyway (no CR/LF or quote injection into Content-Disposition).
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", obj.ref_id or "derogation")
+        resp = HttpResponse(
+            buf.getvalue(),
+            content_type=(
+                "application/vnd.openxmlformats-officedocument."
+                "wordprocessingml.document"
+            ),
+        )
+        resp["Content-Disposition"] = f'attachment; filename="{safe}.docx"'
+        return resp
+
     @action(detail=True, methods=["post"], name="Start quick form response")
     def start(self, request, pk):
         """Mark the response as started and notify the respondents. Idempotent
@@ -25542,8 +27315,12 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            if resolution == QuickFormResponse.Resolution.ACCEPTED and overrides:
-                from core.quick_form_apply import plan
+            if resolution == QuickFormResponse.Resolution.ACCEPTED:
+                from core.quick_form_apply import (
+                    blocking_reason,
+                    plan,
+                    subject_not_created,
+                )
 
                 if not isinstance(overrides, dict):
                     return Response(
@@ -25551,6 +27328,16 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 planned = plan(response, request.user, overrides)
+                reason = subject_not_created(planned)
+                if reason:
+                    return Response(
+                        {"error": "subjectNotCreated", "reason": reason},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if reason := blocking_reason(planned):
+                    return Response(
+                        {"error": reason}, status=status.HTTP_400_BAD_REQUEST
+                    )
                 for item in planned:
                     proposal = item["proposal"]
                     if (
@@ -25624,16 +27411,27 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             # Sent back: the pages read the subject live again until resubmitted.
             response.facts_snapshot = None
             update_fields.append("facts_snapshot")
-        response.save(update_fields=update_fields)
-
         on_accept = None
-        if (
-            new_status == QuickFormResponse.Status.CLOSED
-            and response.resolution == QuickFormResponse.Resolution.ACCEPTED
-        ):
-            from core.quick_form_apply import apply_on_accept
+        with transaction.atomic():
+            response.save(update_fields=update_fields)
+            if (
+                new_status == QuickFormResponse.Status.CLOSED
+                and response.resolution == QuickFormResponse.Resolution.ACCEPTED
+            ):
+                from core.quick_form_apply import apply_on_accept
 
-            on_accept = apply_on_accept(response, request.user, overrides, planned)
+                on_accept = apply_on_accept(response, request.user, overrides, planned)
+                if reason := subject_not_created(planned):
+                    transaction.set_rollback(True)
+                    return Response(
+                        {"error": "subjectNotCreated", "reason": reason},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if reason := blocking_reason(planned):
+                    transaction.set_rollback(True)
+                    return Response(
+                        {"error": reason}, status=status.HTTP_400_BAD_REQUEST
+                    )
 
         if is_real_submission:
             emit_quick_form_submitted(response)
@@ -25667,4 +27465,4 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         from core.quick_form_apply import plan, serialize_plan
 
         response = self.get_object()
-        return Response(serialize_plan(plan(response, request.user)))
+        return Response(serialize_plan(plan(response, request.user), request.user))

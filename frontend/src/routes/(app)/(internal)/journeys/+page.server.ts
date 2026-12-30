@@ -33,5 +33,12 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		fetchCollection(`${BASE_API_URL}/folders?content_type=DO&content_type=GL`)
 	]);
 
-	return { table, deleteForm, presets, domains, URLModel: 'journeys' };
+	return {
+		table,
+		deleteForm,
+		// Those for projects start from a project.
+		presets: presets.filter((preset: { for_projects?: boolean }) => !preset.for_projects),
+		domains,
+		URLModel: 'journeys'
+	};
 };

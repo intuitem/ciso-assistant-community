@@ -1,0 +1,11 @@
+subject: "${portal_name} : votre accès aux documents"
+body: |
+  Bonjour,
+
+  Voici les documents que vous avez demandés sur ${portal_name} :
+
+  ${document_links}
+
+  Ces liens sont personnels et fonctionnent jusqu'au ${expiry_date}.
+
+  Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.

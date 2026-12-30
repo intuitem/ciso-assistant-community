@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${exception_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί η ακόλουθη εξαίρεση ασφαλείας:
+
+  - Όνομα: ${exception_name}
+  - Αναγνωριστικό αναφοράς: ${exception_ref_id}
+  - Σοβαρότητα: ${exception_severity}
+  - Κατάσταση: ${exception_status}
+  - Ημερομηνία λήξης: ${expiration_date}
+  - Τομέας: ${folder_name}
+
+  Περιγραφή:
+
+  ${exception_description}
+
+  Παρατήρηση:
+
+  ${exception_observation}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτή την εξαίρεση ασφαλείας: [Προβολή αυτής της εξαίρεσης ασφαλείας](${exception_url})
+
+  Ευχαριστούμε.

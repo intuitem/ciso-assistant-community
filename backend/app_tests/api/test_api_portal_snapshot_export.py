@@ -30,6 +30,7 @@ def snapshot(db):
     set_custom_portals(True)
     snap = FrameworkSnapshot.objects.create(
         name="ISO snapshot",
+        show_requirements=True,
         framework_ref_id="ISO27001",
         content=[
             {

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Jūsų užduotis '${assessment_name}' vėl atidaryta redagavimui"
+body: |
+  Sveiki,
+
+  Jūsų užduotis šiame audite buvo pristabdyta:
+
+  - Auditas: ${assessment_name}
+  ${reviewer_observation}
+
+  Dėl išsamesnės informacijos kreipkitės į atsakingą komandą.
+
+  Ačiū.

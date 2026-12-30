@@ -2,10 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { refreshAll, goto } from '$app/navigation';
 	import { LOCALE_MAP } from '#lib/utils/locales.js';
-	import {
-		APPROVED_REVISION_STATUSES,
-		pickInForceRevisionToShow
-	} from '#lib/utils/documentRevisions.js';
+	import { isApprovedRevision, pickInForceRevisionToShow } from '#lib/utils/documentRevisions.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { page } from '$app/state';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
@@ -357,8 +354,28 @@
 			{/if}
 		{/if}
 
+		{#if status === 'change_requested' && currentRevision.reviewer_comments}
+			<div
+				class="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-500/30 dark:bg-red-500/15"
+			>
+				<i class="fa-solid fa-comment-dots mt-0.5 text-red-400"></i>
+				<div class="min-w-0 flex-1">
+					<p class="mb-1 text-sm font-medium text-red-700 dark:text-red-300">
+						{m.reviewerComments()}
+						{#if currentRevision.reviewer}
+							— {currentRevision.reviewer.first_name || ''}
+							{currentRevision.reviewer.last_name || currentRevision.reviewer.email || ''}
+						{/if}
+					</p>
+					<p class="whitespace-pre-line text-sm text-red-600 dark:text-red-300">
+						{currentRevision.reviewer_comments}
+					</p>
+				</div>
+			</div>
+		{/if}
+
 		<!-- Reviewer comments (shown while under review) -->
-		{#if isInReview}
+		{#if isInReview || isValidated}
 			<div
 				class="flex items-start gap-3 rounded-lg border border-primary-500/30 bg-primary-500/5 px-4 py-3"
 			>
@@ -414,6 +431,14 @@
 				>
 					{m.publish()}
 				</button>
+				<button
+					class="btn btn-sm preset-tonal-error"
+					disabled={busy || !canTransition}
+					title={canTransition ? undefined : m.permissionDenied()}
+					onclick={requestChanges}
+				>
+					{m.requestChanges()}
+				</button>
 			{:else if isPublished && !editing}
 				<!-- link-revision opens a new draft version on top of the published one -->
 				<button
@@ -449,7 +474,7 @@
 					<li class="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
 						<span class="min-w-0">
 							v{rev.version_number} · {rev.status_display ?? rev.status}
-							{#if rev.reviewer && APPROVED_REVISION_STATUSES.includes(rev.status)}
+							{#if rev.reviewer && isApprovedRevision(rev)}
 								<span class="block truncate text-xs text-surface-500">
 									<i class="fa-solid fa-circle-check text-[9px] opacity-70"></i>
 									{m.approvedBy()}: {rev.reviewer.str || rev.reviewer.email || ''}

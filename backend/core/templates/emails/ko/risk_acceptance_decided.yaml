@@ -1,0 +1,16 @@
+subject: "CISO Assistant: 위험 수용 '${acceptance_name}': ${decision}"
+body: |
+  안녕하세요,
+
+  소유하신 위험 시나리오를 포함하는 위험 수용의 상태가 변경되었습니다:
+
+  - 이름: ${acceptance_name}
+  - 상태: ${decision}
+  - 결정자: ${actor_name}
+  - 근거: ${justification}
+  - 위험 시나리오: ${risk_scenarios}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 확인하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

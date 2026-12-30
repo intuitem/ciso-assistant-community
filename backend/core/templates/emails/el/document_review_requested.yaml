@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Το έγγραφο '${document_name}' αναμένει την αξιολόγησή σας"
+body: |
+  Γεια σας,
+
+  Ο/Η ${actor_name} υπέβαλε μια αναθεώρηση του ακόλουθου εγγράφου για αξιολόγηση:
+
+  - Έγγραφο: ${document_name}
+  - Έκδοση: ${version_number}
+  - Σύνοψη αλλαγών: ${change_summary}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να την εγκρίνετε ή να ζητήσετε αλλαγές: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

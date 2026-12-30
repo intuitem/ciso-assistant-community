@@ -10,13 +10,25 @@ import operator
 from datetime import date, datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from functools import reduce
+from itertools import chain, islice
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
-from typing import Self, Union, List, Optional, Literal, Tuple, Final, Iterable
+from typing import (
+    ClassVar,
+    Self,
+    Union,
+    List,
+    Optional,
+    Literal,
+    Tuple,
+    Final,
+    Iterable,
+)
 import statistics
 
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.prefetch import GenericPrefetch
 from django.utils import timezone
 from icecream import ic
 from auditlog.registry import auditlog
@@ -47,7 +59,7 @@ from django.utils.translation import gettext_lazy as _
 from structlog import get_logger
 from django.utils.timezone import now
 
-from iam.models import Folder, FolderMixin, User
+from iam.models import Folder, FolderMixin, User, UserGroup
 from custom_fields.host import CustomFieldsMixin
 
 from library.helpers import (
@@ -57,7 +69,7 @@ from library.helpers import (
     update_translations_in_object,
 )
 
-from core.utils import duration_day_unit
+from core.utils import UserGroupCodename, duration_day_unit
 from core.utils import format_currency as _fmt_currency
 from core.utils import get_global_currency
 from core.quick_form_scoring import (
@@ -2518,6 +2530,7 @@ class LibraryUpdater:
                     "name": new_quick_form.get("name"),
                     "description": new_quick_form.get("description"),
                     "annotation": new_quick_form.get("annotation"),
+                    "use_when": new_quick_form.get("use_when") or "",
                     "translations": new_quick_form.get("translations", {}),
                     "outcomes_definition": new_quick_form.get("outcomes_definition")
                     or [],
@@ -3193,6 +3206,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         PERSONAL_DATA_CATEGORY = "personal_data.category", "personalDataCategory"
         ENTITY_SCORE_PROVIDER = "entity_score.provider", "entityScoreProvider"
         ASSET_LIFECYCLE_STAGE = "asset.lifecycle_stage", "assetLifecycleStage"
+        ASSET_SECURITY_TIER = "asset.security_tier", "assetSecurityTier"
 
     DEFAULT_ROTO_RISK_ORIGINS = [
         {
@@ -3637,6 +3651,28 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         },
     ]
 
+    # Most critical first: `order` ranks the tiers.
+    DEFAULT_ASSET_SECURITY_TIERS = [
+        {
+            "name": "critical",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "important",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+        {
+            "name": "standard",
+            "builtin": True,
+            "field_path": FieldPath.ASSET_SECURITY_TIER,
+            "is_visible": True,
+        },
+    ]
+
     DEFAULT_ENTITY_SCORE_PROVIDERS = [
         {
             "name": "SecurityScorecard",
@@ -3813,6 +3849,11 @@ class Terminology(NameDescriptionMixin, FolderMixin):
             "accreditation_restricted": "#fca5a5",
             "other": "#e5e7eb",
         },
+        FieldPath.ASSET_SECURITY_TIER: {
+            "critical": "#fca5a5",
+            "important": "#fcd34d",
+            "standard": "#86efac",
+        },
     }
     # Owned by the organisation once seeded: set on insert, never on update.
     USER_OWNED_FIELDS = {"is_visible", "hexcolor", "order"}
@@ -3861,7 +3902,16 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def create_default_qualifications(cls):
-        cls._seed_defaults(cls.DEFAULT_QUALIFICATIONS)
+        # Same labels as frontend/messages, minus those two terms share in a language.
+        translations = json.loads(
+            (Path(__file__).parent / "qualification_translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls._seed_defaults(
+            {**item, "translations": translations[item["name"]]}
+            for item in cls.DEFAULT_QUALIFICATIONS
+        )
 
     @classmethod
     def create_default_accreditations_status(cls):
@@ -3890,6 +3940,10 @@ class Terminology(NameDescriptionMixin, FolderMixin):
     @classmethod
     def create_default_asset_lifecycle_stages(cls):
         cls._seed_defaults(cls.DEFAULT_ASSET_LIFECYCLE_STAGES)
+
+    @classmethod
+    def create_default_asset_security_tiers(cls):
+        cls._seed_defaults(cls.DEFAULT_ASSET_SECURITY_TIERS)
 
     @classmethod
     def create_default_metric_units(cls):
@@ -4709,6 +4763,12 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         default="custom",
         verbose_name=_("URN namespace"),
     )
+    use_when = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Use it when"),
+        help_text=_("The situation this form is for, in one sentence."),
+    )
     outcomes_definition = models.JSONField(
         default=list, blank=True, verbose_name=_("Outcomes definition")
     )
@@ -4756,6 +4816,13 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
             "an accepted review is needed before anything is written."
         ),
     )
+    # Instance-owned: disabling a form removes it from the assessment menus
+    # without unloading the library that carries it.
+    enabled = models.BooleanField(
+        default=True,
+        verbose_name=_("Enabled"),
+        help_text=_("Offer this form when assessing an object or publishing it."),
+    )
     ref_id_prefix = models.CharField(
         max_length=8,
         blank=True,
@@ -4775,6 +4842,15 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
 
     def is_deletable(self) -> bool:
         return not self.responses.exists()
+
+    @property
+    def get_use_when_translated(self) -> str:
+        """Empty when the reader's language has a description but not this sentence:
+        what is shown instead is then the description they can read."""
+        translation = (self.translations or {}).get(get_language()) or {}
+        return translation.get("use_when") or (
+            "" if translation.get("description") else self.use_when
+        )
 
     @property
     def resolved_ref_id_prefix(self) -> str:
@@ -5537,9 +5613,21 @@ class Asset(
         limit_choices_to={"field_path": Terminology.FieldPath.ASSET_LIFECYCLE_STAGE},
         verbose_name=_("Lifecycle stage"),
     )
+    # Written only by core.asset_tiers.set_asset_tier, which keeps the history.
+    security_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="assets_security_tier",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
     observation = models.TextField(null=True, blank=True, verbose_name=_("Observation"))
 
     is_business_function = models.BooleanField("is_business_function", default=False)
+    is_internet_facing = models.BooleanField(_("Internet-facing"), default=False)
+    is_crown_jewel = models.BooleanField(_("Crown jewel"), default=False)
     dora_licenced_activity = models.CharField(
         max_length=50,
         choices=dora.DORA_LICENSED_ACTIVITY_CHOICES,
@@ -6337,6 +6425,68 @@ class Asset(
             item["reality"] = display_capabilities.get(key)
 
         return result
+
+
+class AssetTierChange(AbstractBaseModel):
+    """One change of an asset's security tier. Append-only."""
+
+    class Source(models.TextChoices):
+        ASSESSMENT = "assessment", "assessment"
+        OVERRIDE = "override", "override"
+        MANUAL = "manual", "manual"
+
+    IAM_SCOPE_FIELD = "asset"
+
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.CASCADE,
+        related_name="tier_changes",
+        verbose_name=_("Asset"),
+    )
+    tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        related_name="+",
+        limit_choices_to={"field_path": Terminology.FieldPath.ASSET_SECURITY_TIER},
+        verbose_name=_("Security tier"),
+    )
+    previous_tier = models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Previous tier"),
+    )
+    source = models.CharField(
+        max_length=20, choices=Source.choices, verbose_name=_("Source")
+    )
+    value = models.FloatField(null=True, blank=True, verbose_name=_("Value"))
+    response = models.ForeignKey(
+        "core.QuickFormResponse",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Assessment"),
+    )
+    changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="asset_tier_changes",
+        verbose_name=_("Changed by"),
+    )
+    note = models.TextField(blank=True, default="", verbose_name=_("Note"))
+
+    class Meta:
+        verbose_name = _("Asset tier change")
+        verbose_name_plural = _("Asset tier changes")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.asset}: {self.previous_tier} → {self.tier}"
 
 
 class AssetClass(NameDescriptionMixin, FolderMixin):
@@ -7557,7 +7707,8 @@ class Comment(AbstractBaseModel, FolderMixin):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.created_at}"
+        # No author: readers who cannot view them still get this string.
+        return f"Comment on {self.created_at}"
 
 
 class Commitment(AbstractBaseModel, FolderMixin):
@@ -7576,6 +7727,8 @@ class Commitment(AbstractBaseModel, FolderMixin):
 
     # A cycle is over once it reaches one of these: reopening starts a new row.
     CLOSING_STATES = (State.COMMITTED, State.DECLINED, State.FULFILLED)
+    # Stored as a note, but a message key: the front end and the reports translate it.
+    REOPENED_ON_IMPORT = "reopenedOnImport"
 
     content_type = models.ForeignKey(
         "contenttypes.ContentType", on_delete=models.CASCADE
@@ -10136,8 +10289,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None, reset_status: bool = False
+        self, baseline: Self | None = None, reset_status: bool = False, user=None
     ) -> list["RequirementAssessment"]:
+        """When `user` is given, the baseline's evidences and controls they cannot
+        view are left out."""
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
             framework=self.framework
@@ -10264,6 +10419,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         baseline_assessment.is_score_overridden
                     )
                     assessment.observation = baseline_assessment.observation
+                    # What the respondent answered, which the result was drawn from.
+                    assessment.respondent_alignment = (
+                        baseline_assessment.respondent_alignment
+                    )
                     updates.append(assessment)
 
                     # Store M2M operations for later
@@ -10287,11 +10446,27 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         "is_scored",
                         "is_score_overridden",
                         "observation",
+                        "respondent_alignment",
                     ],
                     batch_size=1000,
                 )
 
             # Handle M2M relationships
+            if user:
+                from iam.models import RoleAssignment
+
+                viewable_evidences, viewable_controls = (
+                    set(RoleAssignment.get_viewable_object_ids(user, model))
+                    for model in (Evidence, AppliedControl)
+                )
+                m2m_operations = [
+                    (
+                        assessment,
+                        [e for e in evidences if e.id in viewable_evidences],
+                        [c for c in controls if c.id in viewable_controls],
+                    )
+                    for assessment, evidences, controls in m2m_operations
+                ]
             for assessment, evidences, controls in m2m_operations:
                 assessment.evidences.set(evidences)
                 assessment.applied_controls.set(controls)
@@ -12430,6 +12605,9 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
         default=Status.DRAFT,
         verbose_name=_("Status"),
     )
+    last_sent_at = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name=_("Last sent at")
+    )
 
     class Meta:
         permissions = [
@@ -12445,6 +12623,17 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
     def __str__(self) -> str:
         actors = ", ".join(str(a) for a in self.actor.all())
         return f"{self.compliance_assessment} - v{self.compliance_assessment.version}:{actors}"
+
+    @property
+    def last_submission(self):
+        """The respondent's latest hand-back, if any. Reopening a closed round also
+        records a "submitted" event, but that one is the reviewer's."""
+        events = list(self.events.all())
+        for event, previous in zip(events, [*events[1:], None]):
+            reopened = previous and previous.event_type == self.Status.CLOSED
+            if event.event_type == self.Status.SUBMITTED and not reopened:
+                return event
+        return None
 
     def get_visible_requirement_assessments(self, hidden_urns=None, lightweight=False):
         """Assigned requirement assessments in the audit scope and not hidden."""
@@ -13071,7 +13260,14 @@ class QuickFormResponse(
 
     def seed_answers(self) -> None:
         """One empty Answer per question still in the form, like audits do at
-        creation, so progress counting and the renderer see every question."""
+        creation, so progress counting and the renderer see every question.
+
+        Every way of starting a response ends here, inside its transaction, and a
+        domain import does not: the one place that refuses a disabled form."""
+        from rest_framework.exceptions import ValidationError as APIValidationError
+
+        if not self.quick_form.enabled:
+            raise APIValidationError({"error": "quickFormDisabled"})
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
@@ -13697,6 +13893,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ("rejected", "Rejected"),
         ("revoked", "Revoked"),
     ]
+    DECIDED_STATES = ("accepted", "rejected", "revoked")
 
     auto_ref_id_prefix = "RAC"
     auto_ref_id_parent = "folder"
@@ -13753,6 +13950,23 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         verbose_name = _("Risk acceptance")
         verbose_name_plural = _("Risk acceptances")
 
+    @staticmethod
+    def approver_can_decide(approver, folder, scenarios) -> bool:
+        """Whether `approver` holds approve_riskacceptance on `folder` and on the
+        folders of the risk assessments behind `scenarios`."""
+        from django.contrib.auth.models import Permission
+        from iam.models import RoleAssignment
+
+        folders = {folder} | set(
+            Folder.objects.filter(
+                id__in=RiskScenario.objects.filter(
+                    id__in=[s.id for s in scenarios]
+                ).values("risk_assessment__folder")
+            )
+        )
+        perm = Permission.objects.get(codename="approve_riskacceptance")
+        return all(RoleAssignment.is_access_allowed(approver, perm, f) for f in folders)
+
     def __str__(self):
         if self.name:
             return self.name
@@ -13771,6 +13985,15 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             self.name,
         )
 
+    def _lock_risk_scenarios(self):
+        """Lock the scenarios, always in the same order: acceptances that share one
+        must decide on its treatment in turn, each seeing the state the other saved."""
+        return (
+            RiskScenario.objects.select_for_update()
+            .filter(pk__in=self.risk_scenarios.values("pk"))
+            .order_by("pk")
+        )
+
     def set_state(self, state):
         # Scenario treatments and the acceptance state must move together, so all
         # writes are wrapped in a single transaction.
@@ -13779,7 +14002,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             if state == "accepted":
                 self.accepted_at = timezone.now()
                 # iterate over the risk scenarios to set their treatment to accepted
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     scenario.treatment = "accept"
                     scenario.save()
             if state == "rejected":
@@ -13789,7 +14012,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
                 # revert the treatment set on acceptance, leaving scenarios that have
                 # since moved to another treatment, or are still covered by another
                 # accepted acceptance, untouched
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     if scenario.treatment != "accept":
                         continue
                     still_accepted = (
@@ -14159,69 +14382,40 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         DROPPED = "dropped", "Dropped"
         CHANGE_REQUESTED = "change_requested", "Change requested"
 
-    compliance_assessments = models.ManyToManyField(
-        ComplianceAssessment,
-        blank=True,
-    )
-    risk_assessments = models.ManyToManyField(
-        RiskAssessment,
-        blank=True,
-    )
-    business_impact_analysis = models.ManyToManyField(
-        "resilience.BusinessImpactAnalysis",
-        blank=True,
-    )
-    crq_studies = models.ManyToManyField(
-        "crq.QuantitativeRiskStudy",
-        blank=True,
+    class Origin(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        WORKFLOW = "workflow", "Workflow"
+
+    # What a flow can ask approval for: API name -> model.
+    ITEM_TYPES = {
+        "compliance_assessments": "core.ComplianceAssessment",
+        "risk_assessments": "core.RiskAssessment",
+        "business_impact_analysis": "resilience.BusinessImpactAnalysis",
+        "crq_studies": "crq.QuantitativeRiskStudy",
+        "ebios_studies": "ebios_rm.EbiosRMStudy",
+        "entity_assessments": "tprm.EntityAssessment",
+        "findings_assessments": "core.FindingsAssessment",
+        "evidences": "core.Evidence",
+        "security_exceptions": "core.SecurityException",
+        "policies": "core.Policy",
+        "processings": "privacy.Processing",
+        "accreditations": "pmbok.Accreditation",
+        "contracts": "tprm.Contract",
+        "requirement_assessments": "core.RequirementAssessment",
+        "risk_scenarios": "core.RiskScenario",
+        "applied_controls": "core.AppliedControl",
+        "assets": "core.Asset",
+        "findings": "core.Finding",
+        "vulnerabilities": "core.Vulnerability",
+    }
+    # Types locked when the flow is accepted.
+    LOCKED_ON_ACCEPT = (
+        "compliance_assessments",
+        "risk_assessments",
+        "business_impact_analysis",
+        "findings_assessments",
     )
 
-    ebios_studies = models.ManyToManyField(
-        "ebios_rm.EbiosRMStudy",
-        blank=True,
-    )
-    entity_assessments = models.ManyToManyField(
-        "tprm.EntityAssessment",
-        blank=True,
-    )
-    findings_assessments = models.ManyToManyField(
-        FindingsAssessment,
-        blank=True,
-    )
-    evidences = models.ManyToManyField(
-        Evidence,
-        blank=True,
-    )
-    security_exceptions = models.ManyToManyField(
-        SecurityException,
-        blank=True,
-    )
-
-    policies = models.ManyToManyField(
-        Policy,
-        blank=True,
-    )
-    processings = models.ManyToManyField(
-        "privacy.Processing",
-        blank=True,
-    )
-    accreditations = models.ManyToManyField(
-        "pmbok.Accreditation",
-        blank=True,
-    )
-    contracts = models.ManyToManyField(
-        "tprm.Contract",
-        blank=True,
-    )
-    # per-requirement and per-risk sign-off, not only per assessment
-    requirement_assessments = models.ManyToManyField(
-        "core.RequirementAssessment",
-        blank=True,
-    )
-    risk_scenarios = models.ManyToManyField(
-        "core.RiskScenario",
-        blank=True,
-    )
     request_notes = models.TextField(null=True, blank=True)
     requester = models.ForeignKey(
         User,
@@ -14255,12 +14449,35 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         blank=True,
         verbose_name=_("Validation deadline"),
     )
+    # Off for flows that were already overdue when expiry was introduced.
+    expires_at_deadline = models.BooleanField(default=True, editable=False)
+    # Set by the workflow engine only: closing the flow resumes `workflow_token`.
+    origin = models.CharField(
+        choices=Origin.choices, default=Origin.MANUAL, max_length=20, editable=False
+    )
+    workflow_token = models.ForeignKey(
+        "automation.WorkflowToken",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="validation_flows",
+    )
+    lock_on_accept = models.BooleanField(default=True, editable=False)
 
     class Meta:
         verbose_name = "Validation flow"
         verbose_name_plural = "Validation flows"
 
     def save(self, *args, **kwargs):
+        """Every flow has at least one stage, made from `approver` by default."""
+        adding = self._state.adding
+        with transaction.atomic():
+            self._save_with_ref_id(*args, **kwargs)
+            if adding:
+                self.set_stages([{"approvers": [{"user": self.approver}]}])
+
+    def _save_with_ref_id(self, *args, **kwargs):
         from django.db import IntegrityError, transaction
 
         if not self.ref_id:
@@ -14291,31 +14508,91 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             suffix = 0
         return f"VAL.{suffix + 1:06d}"
 
+    @classmethod
+    def item_model(cls, name):
+        return apps.get_model(cls.ITEM_TYPES[name])
+
+    @classmethod
+    def item_queryset(cls, name):
+        queryset = cls.item_model(name).objects.all()
+        # Policies are applied controls too, and have a type of their own.
+        if name == "applied_controls":
+            queryset = queryset.exclude(category="policy")
+        return queryset
+
+    @classmethod
+    def items_prefetch(cls):
+        """The linked objects in one query per type present, for `linked_objects`."""
+        querysets = {}
+        for name in cls.ITEM_TYPES:
+            model = cls.item_model(name)._meta.concrete_model
+            relations = [
+                relation
+                for relation, field in (
+                    ("perimeter__folder", "perimeter"),
+                    ("folder", "folder"),
+                    ("requirement", "requirement"),
+                )
+                if field in {f.name for f in model._meta.fields}
+            ]
+            querysets[model] = model.objects.select_related(*relations)
+        return models.Prefetch(
+            "items",
+            queryset=ValidationFlowItem.objects.prefetch_related(
+                GenericPrefetch("item", list(querysets.values()))
+            ),
+        )
+
+    @property
+    def linked_objects(self) -> dict[str, list]:
+        """Linked objects by type, every type present. Reads the prefetch cache."""
+        names = {
+            self.item_model(name)._meta.label: name
+            for name in self.ITEM_TYPES
+            if name != "policies"
+        }
+        linked = {name: [] for name in self.ITEM_TYPES}
+        for link in self.items.all():
+            if (obj := link.item) is None:
+                continue
+            name = names[obj._meta.concrete_model._meta.label]
+            if name == "applied_controls" and obj.category == "policy":
+                name = "policies"
+            linked[name].append(obj)
+        return linked
+
     @property
     def linked_models(self) -> list[str]:
         """Return list of model types that have linked objects"""
-        linked = []
-        model_fields = [
-            "compliance_assessments",
-            "risk_assessments",
-            "business_impact_analysis",
-            "crq_studies",
-            "ebios_studies",
-            "entity_assessments",
-            "findings_assessments",
-            "evidences",
-            "security_exceptions",
-            "policies",
-            "processings",
-            "accreditations",
-            "contracts",
-            "requirement_assessments",
-            "risk_scenarios",
-        ]
-        for field in model_fields:
-            if getattr(self, field).exists():
-                linked.append(field)
-        return linked
+        return [name for name, objects in self.linked_objects.items() if objects]
+
+    def get_items(self, name):
+        queryset = self.item_queryset(name)
+        return queryset.filter(
+            pk__in=self.items.filter(
+                content_type=ContentType.objects.get_for_model(queryset.model)
+            ).values("object_id")
+        )
+
+    def set_items(self, name, objects):
+        content_type = ContentType.objects.get_for_model(self.item_model(name))
+        new = {obj.pk for obj in objects}
+        current = set(self.get_items(name).values_list("pk", flat=True))
+        for link in self.items.filter(
+            content_type=content_type, object_id__in=current - new
+        ):
+            link.delete()
+        for pk in new - current:
+            ValidationFlowItem.objects.get_or_create(
+                validation_flow=self, content_type=content_type, object_id=pk
+            )
+
+    @classmethod
+    def containing(cls, obj):
+        return cls.objects.filter(
+            items__content_type=ContentType.objects.get_for_model(obj),
+            items__object_id=obj.pk,
+        )
 
     @property
     def last_event(self):
@@ -14334,6 +14611,497 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         # rows may not have one.
         return self.ref_id or ""
 
+    # Stages
+
+    @property
+    def current_stage(self):
+        return self.stages.filter(status=ValidationStage.Status.ACTIVE).first()
+
+    @property
+    def latest_stage(self):
+        """The active stage, or the one that closed the flow. Later ones never opened."""
+        return self.stages.exclude(status=ValidationStage.Status.PENDING).last()
+
+    def set_stages(self, stages: list[dict]) -> None:
+        """Replace the stages: `[{"name", "mode", "approvers": [{"user"} | {"team"}]}]`."""
+        self.stages.all().delete()
+        for order, spec in enumerate(stages, start=1):
+            stage = ValidationStage.objects.create(
+                validation_flow=self,
+                order=order,
+                name=spec.get("name") or "",
+                mode=spec.get("mode") or ValidationStage.Mode.ANY,
+            )
+            for approver in spec["approvers"]:
+                if approver.get("user") or approver.get("team"):
+                    StageApprover.objects.create(
+                        stage=stage,
+                        user=approver.get("user"),
+                        team=approver.get("team"),
+                    )
+        self.restart_stages()
+
+    def restart_stages(self) -> None:
+        """Back to the first stage, with nothing decided. The events keep the history."""
+        StageApprover.objects.filter(stage__validation_flow=self).update(
+            decision=StageApprover.Decision.PENDING, decided_by=None, decided_at=None
+        )
+        self.stages.update(status=ValidationStage.Status.PENDING)
+        self._activate(self.stages.first())
+
+    def start_new_round(self) -> None:
+        """Restart a revised request on new stage rows, so that an answer given to the
+        previous version no longer matches. The events follow their stage."""
+        for old in list(self.stages.all()):
+            seats = list(old.approvers.all())
+            events = list(
+                FlowEvent.objects.filter(stage=old).values_list("pk", flat=True)
+            )
+            old.delete()
+            stage = ValidationStage.objects.create(
+                validation_flow=self, order=old.order, name=old.name, mode=old.mode
+            )
+            for seat in seats:
+                StageApprover.objects.create(
+                    stage=stage, user=seat.user, team=seat.team
+                )
+            FlowEvent.objects.filter(pk__in=events).update(stage=stage)
+        self.restart_stages()
+
+    def _activate(self, stage) -> None:
+        stage.status = ValidationStage.Status.ACTIVE
+        stage.save(update_fields=["status", "updated_at"])
+        # `approver` mirrors the active stage when one user decides it.
+        approvers = list(stage.approvers.all())
+        self.approver = approvers[0].user if len(approvers) == 1 else None
+        type(self).objects.filter(pk=self.pk).update(approver=self.approver)
+
+    def record_decision(self, stage, rows, user, decision) -> str:
+        """Record `user`'s answer on `stage`. Returns the resulting flow status."""
+        if (
+            stage.mode == ValidationStage.Mode.ALL
+            and decision == StageApprover.Decision.APPROVED
+        ):
+            rows = rows.filter(pk=stage.seat_for(user, rows).pk)
+        rows.update(decision=decision, decided_by=user, decided_at=timezone.now())
+        if decision == StageApprover.Decision.APPROVED:
+            if (
+                stage.mode == ValidationStage.Mode.ALL
+                and stage.approvers.exclude(decision=decision).exists()
+            ):
+                return self.Status.SUBMITTED
+            self.close_stage(ValidationStage.Status.ACCEPTED)
+            if following := self.stages.filter(order__gt=stage.order).first():
+                self._activate(following)
+                return self.Status.SUBMITTED
+            return self.Status.ACCEPTED
+        self.close_stage(decision)
+        return self.Status(decision)
+
+    def close_stage(self, status) -> None:
+        self.stages.filter(status=ValidationStage.Status.ACTIVE).update(status=status)
+
+    @classmethod
+    def open_filter(cls) -> Q:
+        """Flows someone can still act on. A run that gets `change_requested` moves
+        on, so nobody can resubmit that flow."""
+        return Q(status=cls.Status.SUBMITTED) | Q(
+            status=cls.Status.CHANGE_REQUESTED, origin=cls.Origin.MANUAL
+        )
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == self.Status.SUBMITTED or (
+            self.status == self.Status.CHANGE_REQUESTED
+            and self.origin == self.Origin.MANUAL
+        )
+
+    @property
+    def is_overdue(self) -> bool:
+        """Past its deadline, even if the nightly expiry has not closed it yet."""
+        return bool(
+            self.expires_at_deadline
+            and self.validation_deadline
+            and self.validation_deadline < date.today()
+        )
+
+    def close_unanswered(self, status) -> None:
+        """Close an open flow nobody decided: expired, or withdrawn by its run."""
+        from notifications.models import Notification
+
+        asked = self.awaiting_emails()
+        stage = self.current_stage
+        self.close_stage(ValidationStage.Status.SKIPPED)
+        self.status = status
+        self.save(update_fields=["status", "updated_at"])
+        FlowEvent.objects.create(
+            validation_flow=self, event_type=status, stage=stage, folder=self.folder
+        )
+        Notification.objects.filter(
+            recipient__email__in=asked,
+            type="validation_flow_created",
+            object_id=self.id,
+        ).delete()
+
+    def decider_emails(self) -> list[str]:
+        """Approvers of the stage that closed the flow: who it still concerns."""
+        stage = self.latest_stage
+        rows = stage.approvers.select_related("user", "team") if stage else []
+        return list(dict.fromkeys(email for row in rows for email in row.get_emails()))
+
+    @classmethod
+    def hidden_item_ids(cls, flows, viewable_ids) -> set:
+        """Objects linked to `flows` that are out of the user's sight.
+        `viewable_ids` gives the ids they can view for a model."""
+        linked = {}
+        for flow in flows:
+            for name, objects in flow.linked_objects.items():
+                linked.setdefault(name, set()).update(obj.pk for obj in objects)
+        hidden = set()
+        for name, pks in linked.items():
+            if pks:
+                model = cls.item_model(name)
+                hidden |= pks - set(
+                    model.objects.filter(pk__in=viewable_ids(model))
+                    .filter(pk__in=pks)
+                    .values_list("pk", flat=True)
+                )
+        return hidden
+
+    def approval_blocked_reason(self, user, stage, hidden_ids: set) -> str | None:
+        """Why `user`, an approver of `stage`, cannot approve. Rejecting and asking for
+        changes stay possible."""
+        if self.is_overdue:
+            return "validationDeadlinePassed"
+        if reason := self._barred_reason(user, stage, hidden_ids):
+            return reason
+        if self._needed_later(user, stage):
+            return "validationNeededAtLaterStage"
+        return None
+
+    def _needed_later(self, user, stage) -> bool:
+        """Would `user` approving `stage` leave a later stage without anyone?"""
+        from global_settings.utils import general_setting_is_enabled
+
+        # From the prefetch cache first: lists ask this for every row.
+        later = [
+            row
+            for each in self.stages.all()
+            if each.order > stage.order
+            for row in each.approvers.all()
+        ]
+        mine = StageApprover.objects.filter(StageApprover.seats_of(user))
+        if (
+            not any(row.user_id == user.pk for row in later)
+            and not (
+                any(row.team_id for row in later)
+                and mine.filter(pk__in=[row.pk for row in later]).exists()
+            )
+        ) or general_setting_is_enabled("allow_same_validation_approver"):
+            return False
+        left = self.signatures_left(stage)
+        signing = (
+            mine.filter(
+                stage=stage, decision=StageApprover.Decision.PENDING
+            ).values_list("pk", flat=True)
+            if stage.mode == ValidationStage.Mode.ALL
+            else [stage.pk]
+        )
+        # When nobody could complete the request anyway, there is nothing to protect.
+        return enough_people(list(left.values())) and not any(
+            enough_people_after(left, key, user) for key in signing
+        )
+
+    def signatures_left(self, stage) -> dict:
+        """Who can still sign: one group of user ids per signature missing from
+        `stage` and, unless one person may sign several, from the next stages."""
+        from global_settings.utils import general_setting_is_enabled
+
+        stages = [stage]
+        if not general_setting_is_enabled("allow_same_validation_approver"):
+            stages += self.stages.filter(order__gt=stage.order)
+        missing = {}
+        for each in stages:
+            rows = list(
+                each.approvers.filter(
+                    decision=StageApprover.Decision.PENDING
+                ).select_related("user", "team")
+            )
+            if each.mode == ValidationStage.Mode.ALL:
+                missing |= {row.pk: [row] for row in rows}
+            else:
+                missing[each.pk] = rows
+        answered = set(
+            stage.approvers.filter(decided_by__isnull=False).values_list(
+                "decided_by", flat=True
+            )
+        )
+        verdicts = {}
+
+        def able(person) -> bool:
+            if person.pk not in verdicts:
+                verdicts[person.pk] = person.pk not in answered and self.can_approve(
+                    person, stage
+                )
+            return verdicts[person.pk]
+
+        # As many people as there are signatures always leaves one free: no need to
+        # check every member of a large team.
+        return {
+            key: {
+                person.pk
+                for person in islice(
+                    filter(
+                        able,
+                        dict.fromkeys(
+                            chain.from_iterable(row.get_users() for row in rows)
+                        ),
+                    ),
+                    len(missing),
+                )
+            }
+            for key, rows in missing.items()
+        }
+
+    def _barred_reason(self, user, stage, hidden_ids: set) -> str | None:
+        from global_settings.utils import general_setting_is_enabled
+
+        if any(
+            obj.pk in hidden_ids
+            for objs in self.linked_objects.values()
+            for obj in objs
+        ):
+            return "validationApproverCannotViewObjects"
+
+        if self.requester_id == user.pk and not general_setting_is_enabled(
+            "allow_self_validation"
+        ):
+            return "validationSelfApprovalNotAllowed"
+
+        if any(
+            row.decided_by_id == user.pk
+            for earlier in self.stages.all()
+            if earlier.order < stage.order
+            for row in earlier.approvers.all()
+        ) and not general_setting_is_enabled("allow_same_validation_approver"):
+            return "validationAlreadyApprovedEarlierStage"
+        return None
+
+    def can_approve(self, user, stage) -> bool:
+        """Would `user`'s approval of `stage` be accepted?"""
+        from django.contrib.auth.models import Permission
+
+        from iam.models import RoleAssignment
+
+        if not user.is_active or not all(
+            RoleAssignment.is_access_allowed(user=user, perm=perm, folder=self.folder)
+            for perm in Permission.objects.filter(
+                codename__in=("view_validationflow", "change_validationflow")
+            )
+        ):
+            return False
+        hidden = self.hidden_item_ids(
+            [self], lambda model: RoleAssignment.get_viewable_object_ids(user, model)
+        )
+        return self._barred_reason(user, stage, hidden) is None
+
+    @property
+    def current_approvers(self) -> list[str]:
+        """Who decides the active stage, or decided last. Reads the prefetch cache."""
+        reached = [
+            s for s in self.stages.all() if s.status != ValidationStage.Status.PENDING
+        ]
+        return [str(row) for stage in reached[-1:] for row in stage.approvers.all()]
+
+    def awaiting_emails(self) -> list[str]:
+        """Who is asked to decide now."""
+        if self.status != self.Status.SUBMITTED or not (stage := self.current_stage):
+            return []
+        rows = stage.approvers.filter(decision=StageApprover.Decision.PENDING)
+        # One person never answers twice, even when a team of theirs is still pending.
+        answered = set(
+            stage.approvers.filter(decided_by__isnull=False).values_list(
+                "decided_by__email", flat=True
+            )
+        )
+        return list(
+            dict.fromkeys(
+                email
+                for row in rows.select_related("user", "team")
+                for email in row.get_emails()
+                if email not in answered
+            )
+        )
+
+
+class ValidationFlowItem(AbstractBaseModel):
+    validation_flow = models.ForeignKey(
+        ValidationFlow, on_delete=models.CASCADE, related_name="items"
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.UUIDField()
+    item = GenericForeignKey("content_type", "object_id")
+
+    IAM_SCOPE_FIELD = "validation_flow"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["validation_flow", "content_type", "object_id"],
+                name="unique_validation_flow_item",
+            )
+        ]
+        indexes = [models.Index(fields=["content_type", "object_id"])]
+
+
+def delete_validation_flow_items(sender, instance, **kwargs):
+    ValidationFlowItem.objects.filter(
+        content_type=ContentType.objects.get_for_model(sender),
+        object_id=instance.pk,
+    ).delete()
+
+
+def enough_people_after(groups: dict, key, user) -> bool:
+    """Is there still someone for each other group once `user` has signed `key`?"""
+    return enough_people(
+        [people - {user.pk} for other, people in groups.items() if other != key]
+    )
+
+
+def enough_people(groups) -> bool:
+    """Can each group of user ids be given a person of its own?"""
+    holder = {}
+
+    def place(index, tried) -> bool:
+        for person in groups[index] - tried:
+            tried.add(person)
+            if person not in holder or place(holder[person], tried):
+                holder[person] = index
+                return True
+        return False
+
+    return all(place(index, set()) for index in range(len(groups)))
+
+
+class ValidationStage(AbstractBaseModel):
+    """One step of a validation flow. Stages are decided in order."""
+
+    IAM_SCOPE_FIELD = "validation_flow"
+
+    class Mode(models.TextChoices):
+        ANY = "any", "Any approver"
+        ALL = "all", "All approvers"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACTIVE = "active", "Active"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+        CHANGE_REQUESTED = "change_requested", "Change requested"
+        SKIPPED = "skipped", "Skipped"
+
+    validation_flow = models.ForeignKey(
+        ValidationFlow, on_delete=models.CASCADE, related_name="stages"
+    )
+    order = models.PositiveSmallIntegerField(default=1)
+    name = models.CharField(max_length=200, blank=True, default="")
+    mode = models.CharField(choices=Mode.choices, default=Mode.ANY, max_length=10)
+    status = models.CharField(
+        choices=Status.choices, default=Status.PENDING, max_length=20
+    )
+
+    class Meta:
+        ordering = ["order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["validation_flow", "order"],
+                name="unique_validation_stage_order",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.name or str(self.order)
+
+    def seat_for(self, user, rows):
+        """The one row `user` approves when everyone must: their own, else a team that
+        leaves the others enough people who can approve."""
+        seats = sorted(rows, key=lambda row: row.user_id != user.pk)
+        if len(seats) == 1 or seats[0].user_id == user.pk:
+            return seats[0]
+        left = self.validation_flow.signatures_left(self)
+        own = set(self.approvers.values_list("pk", flat=True))
+        this_stage = {key: people for key, people in left.items() if key in own}
+        # This stage alone, when the next ones cannot be completed anyway.
+        return next(
+            (
+                seat
+                for groups in (left, this_stage)
+                for seat in seats
+                if enough_people_after(groups, seat.pk, user)
+            ),
+            seats[0],
+        )
+
+
+class StageApprover(AbstractBaseModel):
+    """A user or a team asked to decide a stage. Any member answers for a team."""
+
+    IAM_SCOPE_FIELD = "stage"
+
+    class Decision(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CHANGE_REQUESTED = "change_requested", "Change requested"
+
+    stage = models.ForeignKey(
+        ValidationStage, on_delete=models.CASCADE, related_name="approvers"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    team = models.ForeignKey(
+        "core.Team", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decision = models.CharField(
+        choices=Decision.choices, default=Decision.PENDING, max_length=20
+    )
+    decided_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            # Both are empty once the user or team is deleted.
+            models.CheckConstraint(
+                condition=Q(user__isnull=True) | Q(team__isnull=True),
+                name="stage_approver_user_or_team",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return str(self.user or self.team or "--")
+
+    @staticmethod
+    def seats_of(user) -> Q:
+        """Rows `user` can answer: their own, and those of their teams."""
+        teams = Team.objects.filter(
+            Q(leader=user) | Q(deputies=user) | Q(members=user)
+        ).values("pk")
+        return Q(user=user) | Q(team__in=teams)
+
+    def get_users(self):
+        if self.team:
+            return self.team.get_users()
+        return [self.user] if self.user else []
+
+    def get_emails(self) -> list[str]:
+        if self.team:
+            return self.team.get_emails()
+        return [self.user.email] if self.user and self.user.email else []
+
 
 class FlowEvent(AbstractBaseModel, FolderMixin):
     validation_flow = models.ForeignKey(
@@ -14341,6 +15109,9 @@ class FlowEvent(AbstractBaseModel, FolderMixin):
         on_delete=models.CASCADE,
         related_name="events",
         verbose_name=_("Validation flow"),
+    )
+    stage = models.ForeignKey(
+        ValidationStage, on_delete=models.SET_NULL, null=True, blank=True
     )
     event_type = models.CharField(
         max_length=50,
@@ -14399,6 +15170,74 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         help_text="The members of the team",
     )
     team_email = models.EmailField(verbose_name="Team Email", blank=True, null=True)
+    user_groups = models.ManyToManyField(
+        UserGroup,
+        related_name="teams",
+        blank=True,
+        verbose_name="User groups",
+        help_text="The leader, deputies and members of the team get the permissions "
+        "of these user groups.",
+    )
+
+    # Cannot be assigned to a team: administration stays an explicit, direct
+    # membership, which every admin-only check and last-admin guard reads.
+    UNASSIGNABLE_USER_GROUP: ClassVar[Final[str]] = (
+        UserGroupCodename.ADMINISTRATOR.value
+    )
+
+    @classmethod
+    def for_user(cls, user: User) -> QuerySet[Team]:
+        """The teams `user` leads, deputises or belongs to."""
+        return cls.objects.filter(
+            Q(leader=user)
+            | Q(id__in=cls.deputies.through.objects.filter(user=user).values("team"))
+            | Q(id__in=cls.members.through.objects.filter(user=user).values("team"))
+        )
+
+    @classmethod
+    def inherited_user_groups(cls, user: User) -> QuerySet[UserGroup]:
+        """The user groups `user` inherits from the teams they are in. A third
+        party inherits none, whatever the team: its rights come from respondent
+        groups only."""
+        if user.is_third_party:
+            return UserGroup.objects.none()
+        return UserGroup.objects.filter(cls.inheritable(), teams__in=cls.for_user(user))
+
+    @classmethod
+    def inheritable(cls, path: str = "") -> Q:
+        """Keeps the user groups a team passes on: all but the administrator
+        group. `path` is the lookup leading to the user group, when the
+        queryset is not on user groups itself."""
+        prefix = f"{path}__" if path else ""
+        return ~Q(
+            **{
+                f"{prefix}builtin": True,
+                f"{prefix}name": cls.UNASSIGNABLE_USER_GROUP,
+            }
+        )
+
+    @classmethod
+    def inherited_user_group_ids(
+        cls, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, set[uuid.UUID]]:
+        user_ids = list(user_ids)
+        assigned = cls.user_groups.through.objects.filter(cls.inheritable("usergroup"))
+        group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+        for person in ("leader", "deputies", "members"):
+            rows = assigned.filter(
+                **{
+                    f"team__{person}__in": user_ids,
+                    f"team__{person}__is_third_party": False,
+                }
+            ).values_list(f"team__{person}", "usergroup_id")
+            for user_id, group_id in rows:
+                group_ids[user_id].add(group_id)
+        return dict(group_ids)
+
+    def get_users(self):
+        return User.objects.filter(
+            Q(led_teams=self) | Q(deputy_teams=self) | Q(teams=self)
+        ).distinct()
 
     def get_emails(self) -> list[str]:
         emails = []
@@ -14495,12 +15334,7 @@ class Actor(AbstractBaseModel):
             actors.append(user.actor)
 
         group_actors = cls.objects.filter(
-            Q(
-                team__in=Team.objects.filter(
-                    Q(leader=user) | Q(deputies=user) | Q(members=user)
-                )
-            )
-            | Q(entity__representatives__user=user)
+            Q(team__in=Team.for_user(user)) | Q(entity__representatives__user=user)
         ).distinct()
 
         return actors + list(group_actors)
@@ -14522,9 +15356,28 @@ class Preset(NameDescriptionMixin, FolderMixin):
     scaffolded_objects = models.JSONField(default=list, blank=True)
     steps = models.JSONField(default=list, blank=True)
     dependencies = models.JSONField(default=list, blank=True)
+    # Who approves each gate, by step key: {"stages": [...], "domains": {folder id:
+    # stages}}. Not part of the library, so its updates leave it alone.
+    default_approvers = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         ordering = ["name"]
+
+    @property
+    def gates(self) -> list[dict]:
+        return [
+            step
+            for step in self.steps or []
+            if step.get("kind") == PresetJourneyStep.Kind.GATE
+        ]
+
+    @property
+    def for_projects(self) -> bool:
+        """Its steps depend on a security tier, which only a project gives them.
+        Projects start library presets only."""
+        return self.urn is not None and any(
+            step.get("tiers") for step in self.steps or []
+        )
 
     def __str__(self):
         return self.name
@@ -14542,6 +15395,14 @@ class PresetJourney(NameDescriptionMixin, FolderMixin):
     )
     applied_version = models.IntegerField(default=1)
     sequence = models.PositiveIntegerField(default=1)
+    project = models.ForeignKey(
+        "pmbok.Project",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="journeys",
+        verbose_name=_("Project"),
+    )
     object_refs = models.JSONField(default=dict)
     applied_at = models.DateTimeField(auto_now_add=True)
     applied_by = models.ForeignKey(
@@ -14563,6 +15424,11 @@ class PresetJourneyStep(AbstractBaseModel):
         IN_PROGRESS = "in_progress", _("In Progress")
         DONE = "done", _("Done")
         SKIPPED = "skipped", _("Skipped")
+        NOT_APPLICABLE = "not_applicable", _("Not applicable")
+
+    class Kind(models.TextChoices):
+        ACTIVITY = "activity", _("Activity")
+        GATE = "gate", _("Gate")
 
     journey = models.ForeignKey(
         PresetJourney, related_name="steps", on_delete=models.CASCADE
@@ -14576,6 +15442,19 @@ class PresetJourneyStep(AbstractBaseModel):
     target_ref = models.CharField(max_length=100, blank=True, null=True)
     target_url = models.CharField(max_length=255, blank=True, null=True)
     target_params = models.JSONField(null=True, blank=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.ACTIVITY)
+    phase = models.CharField(max_length=50, blank=True, default="")
+    tiers = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=_("Security tiers that need this step; empty means all"),
+    )
+    # GFKs do not cascade; this cleans up the step's links on delete.
+    produced_links = GenericRelation(
+        ProducedObjectLink,
+        content_type_field="source_content_type",
+        object_id_field="source_object_id",
+    )
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.NOT_STARTED
     )
@@ -14584,6 +15463,17 @@ class PresetJourneyStep(AbstractBaseModel):
         User, null=True, blank=True, on_delete=models.SET_NULL
     )
     notes = models.TextField(blank=True)
+    # The last approval asked for a gate; `core.gates` keeps the step in line with it.
+    validation_flow = models.ForeignKey(
+        ValidationFlow,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="journey_steps",
+    )
+    # Its approvers come from the preset: the requester cannot change them.
+    approvers_fixed = models.BooleanField(default=False, editable=False)
 
     IAM_SCOPE_FIELD = "journey"
 
@@ -14606,6 +15496,14 @@ class PresetJourneyStep(AbstractBaseModel):
         locale = locale.split("-")[0]
         locale_translations = translations.get(locale, {})
         return locale_translations.get("description", self.description)
+
+    @property
+    def get_phase_translated(self) -> str:
+        translations = self.translations if self.translations else {}
+        locale = get_language() or "en"
+        locale = locale.split("-")[0]
+        locale_translations = translations.get(locale, {})
+        return locale_translations.get("phase", self.phase)
 
     def __str__(self):
         return f"{self.journey.name} - {self.title}"
@@ -14882,28 +15780,13 @@ class DemoManifest(models.Model):
 
 auditlog.register(
     Team,
-    m2m_fields={"members", "deputies"},
+    m2m_fields={"members", "deputies", "user_groups"},
     exclude_fields=common_exclude,
 )
-auditlog.register(
-    ValidationFlow,
-    m2m_fields={
-        "compliance_assessments",
-        "risk_assessments",
-        "business_impact_analysis",
-        "crq_studies",
-        "ebios_studies",
-        "entity_assessments",
-        "findings_assessments",
-        "evidences",
-        "security_exceptions",
-        "policies",
-        "processings",
-        "requirement_assessments",
-        "risk_scenarios",
-    },
-    exclude_fields=common_exclude,
-)
+auditlog.register(ValidationFlow, exclude_fields=common_exclude)
+auditlog.register(ValidationFlowItem, exclude_fields=common_exclude)
+auditlog.register(ValidationStage, exclude_fields=common_exclude)
+auditlog.register(StageApprover, exclude_fields=common_exclude)
 auditlog.register(StoredLibrary, exclude_fields=common_exclude)
 auditlog.register(LoadedLibrary, exclude_fields=common_exclude)
 auditlog.register(RiskMatrix, exclude_fields=common_exclude)

@@ -170,6 +170,19 @@ def test_import_pia_rejects_bad_files(admin_client, processing, dpia_form):
 
 
 @pytest.mark.django_db
+def test_import_pia_refuses_a_disabled_form(admin_client, processing, dpia_form):
+    dpia_form.enabled = False
+    dpia_form.save(update_fields=["enabled"])
+    response = admin_client.post(
+        f"/api/privacy/processings/{processing.id}/import-pia/",
+        {"quick_form": str(dpia_form.id), "pia": {}},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert response.json() == {"error": "invalidRequest"}
+
+
+@pytest.mark.django_db
 def test_import_pia_reuses_a_control_whatever_its_case(
     admin_client, processing, dpia_form
 ):

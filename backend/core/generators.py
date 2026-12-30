@@ -19,7 +19,7 @@ import jinja2.filters
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
@@ -373,15 +373,27 @@ def calculate_depths(framework):
     return depth_map
 
 
-def _answer_rows(ra):
+def answer_rows(ra, missing="-"):
     """Questions and the respondent's answers, resolved the way the zip index does.
+    An unanswered question gets `missing`.
 
-    Mirrors `get_answers` in core_extras so the PDF and `audit_report.html` agree:
-    a `urn:` value is a choice reference and renders as the choice's label.
+    A choice renders as its label, and a file question as the names of its files:
+    prefetch `answers__attachments` when calling this on several assessments.
     """
+    from core.models import Question
     from core.utils import build_answers_dict, visible_questions
 
-    answers = build_answers_dict(ra.answers.all())
+    given = ra.answers.all()
+    answers = build_answers_dict(given)
+    # Apart from `answers`: visibility is decided on the stored values, as in the
+    # first sheet of the Excel export.
+    filenames = {
+        answer.question.urn: [
+            attachment.filename for attachment in answer.attachments.all()
+        ]
+        for answer in given
+        if answer.question.type == Question.Type.FILE
+    }
     # `visible_questions` drops questions hidden by an unsatisfied `depends_on`,
     # so a conditional question that does not apply is not listed as unanswered.
     questions = visible_questions(ra.requirement.get_questions_translated, answers)
@@ -394,7 +406,12 @@ def _answer_rows(ra):
         if isinstance(value, list):
             resolved = [resolve(question, item) for item in value]
             return ", ".join(item for item in resolved if item) or None
-        if not str(value).startswith("urn:"):
+        # Only a choice question refers to its choices: elsewhere, a text that
+        # starts with "urn:" is the answer itself.
+        if question.get("type") not in (
+            Question.Type.UNIQUE_CHOICE,
+            Question.Type.MULTIPLE_CHOICE,
+        ) or not str(value).startswith("urn:"):
             return str(value)
         for choice in question.get("choices", []):
             if choice["urn"] == value:
@@ -405,8 +422,10 @@ def _answer_rows(ra):
     for urn, question in questions.items():
         rows.append(
             {
+                "type": question.get("type"),
                 "question": question.get("text", "-"),
-                "answer": resolve(question, answers.get(urn)) or "-",
+                "answer": resolve(question, filenames.get(urn, answers.get(urn)))
+                or missing,
             }
         )
     return rows
@@ -1512,6 +1531,10 @@ def gen_audit_context(
         if assessments is None
         else assessments
     )
+    # `answer_rows` lists the files of the file questions.
+    prefetch_related_objects(
+        list(requirement_assessments_objects), "answers__attachments"
+    )
 
     def row_layers(ra):
         """The requirement's score layers when the report shows more than the
@@ -1579,7 +1602,11 @@ def gen_audit_context(
                 else None,
                 **row_layers(ra),
                 "observation": ra.observation or "-",
-                "answers": _answer_rows(ra),
+                # These keys are what custom templates read.
+                "answers": [
+                    {"question": row["question"], "answer": row["answer"]}
+                    for row in answer_rows(ra)
+                ],
                 "evidences": [e.name for e in seen(ra.evidences.all())],
                 "task_templates": [t.name for t in seen(ra.task_templates.all())],
                 "applied_controls": ", ".join(
@@ -1942,8 +1969,14 @@ def check_typst_override(override_key, source):
         if REPORT_PROFILES[profile]["override_key"] != override_key:
             continue
         sample = json.loads((TYPST_SAMPLE_DIR / f"{profile}_{role}.json").read_text())
-        images = dict.fromkeys(sample["images"], _BLANK_PNG)
-        render_pdf("", sample["payload"], images=images, source=source)
+        base_images = dict.fromkeys(sample["images"], _BLANK_PNG)
+        # Compile with and without a logo: the samples carry logo="", so a custom
+        # template's `image(d.logo)` branch is only exercised when one is set.
+        for logo in ("", "logo.png"):
+            images = {**base_images, logo: _BLANK_PNG} if logo else dict(base_images)
+            render_pdf(
+                "", {**sample["payload"], "logo": logo}, images=images, source=source
+            )
 
 
 # Template chrome, keyed the way `frontend/messages/*.json` keys it so this can be
@@ -1985,9 +2018,20 @@ _STATE_LABELS = {
     },
 }
 
+_REOPENED_ON_IMPORT = {
+    "en": "Reopened on import: the accountable actor was not found.",
+    "fr": "Rouvert à l'import : le responsable n'a pas été trouvé.",
+}
+
 
 def _date_str(value):
     return value.isoformat() if value else "-"
+
+
+def _note_text(notes, lang):
+    if notes == Commitment.REOPENED_ON_IMPORT:
+        return _REOPENED_ON_IMPORT.get(lang, _REOPENED_ON_IMPORT["en"])
+    return notes or ""
 
 
 def _commitment_row(obj, lang, kind):
@@ -2000,7 +2044,7 @@ def _commitment_row(obj, lang, kind):
         "committed_eta": _date_str(obj.committed_eta),
         "current_date": _date_str(obj.commitment_date),
         "has_slipped": obj.commitment_has_slipped,
-        "notes": obj.commitment_notes or "",
+        "notes": _note_text(obj.commitment_notes, lang),
     }
 
 
@@ -2121,6 +2165,116 @@ def _implementation_only(entry):
     return kept
 
 
+# A cover logo needs only a few hundred pixels; cap it so Typst never rasterises a
+# huge bitmap (a 4K logo can cost gigabytes of RAM).
+_LOGO_MAX_PX = 1024
+# Downscaling decodes the whole source, so drop a logo past this pixel cap first.
+_LOGO_MAX_SOURCE_PIXELS = 4_000_000
+
+
+def _header_dimensions(data: bytes) -> tuple[int, int] | None:
+    """``(width, height)`` without decoding pixels, or ``None``. WebP is sized from its
+    header (Pillow allocates its canvas on open); the rest via a lazy ``Image.open``."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        from PIL.WebPImagePlugin import _get_size
+
+        return _get_size(data[:30])
+    try:
+        with Image.open(BytesIO(data)) as img:
+            return img.size
+    except Exception:
+        return None
+
+
+def _oversized(dims: tuple[int, int] | None) -> bool:
+    return dims is not None and dims[0] * dims[1] > _LOGO_MAX_SOURCE_PIXELS
+
+
+def _fit_svg_for_typst(data: bytes) -> tuple[bytes, str] | None:
+    """Pass an SVG through, unless it embeds a raster past the cap that Typst would
+    draw at full size."""
+    import base64
+    import re
+
+    for match in re.finditer(rb"data:image/[\w.+-]+;base64,([A-Za-z0-9+/=]+)", data):
+        try:
+            raw = base64.b64decode(match.group(1), validate=False)
+        except Exception:
+            continue
+        if _oversized(_header_dimensions(raw)):
+            return None
+    return data, "svg"
+
+
+def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
+    """Downscale an oversized raster logo (to PNG) so Typst renders a bounded
+    bitmap; SVG and small images pass through, and ``None`` drops an unusable one."""
+    if ext == "svg":
+        return _fit_svg_for_typst(data)
+    # Over the cap, dropped from the header so a WebP never allocates its canvas.
+    if _oversized(_header_dimensions(data)):
+        return None
+    from io import BytesIO
+
+    from PIL import Image
+
+    try:
+        with Image.open(BytesIO(data)) as img:
+            width, height = img.size
+            if max(width, height) <= _LOGO_MAX_PX:
+                return data, ext
+            img = img.convert("RGBA")
+            img.thumbnail((_LOGO_MAX_PX, _LOGO_MAX_PX))
+            buffer = BytesIO()
+            img.save(buffer, format="PNG")
+            return buffer.getvalue(), "png"
+    except Exception:
+        return None
+
+
+def _branding_logo() -> tuple[str, bytes] | None:
+    """The Branding logo as ``(filename, bytes)`` for Typst's image inputs, or
+    ``None`` when no logo is configured or the branding app is absent (community
+    edition). The filename carries the extension of the sniffed content type so
+    Typst picks the right decoder even when the upload name disagrees with the bytes.
+    """
+    try:
+        from enterprise_core.models import ClientSettings
+    except Exception:
+        return None
+    cs = ClientSettings.objects.first()
+    if cs is None or not cs.logo:
+        return None
+    try:
+        with cs.logo.open("rb") as fh:
+            data = fh.read()
+    except Exception:
+        return None
+    if not data:
+        return None
+    # Typst infers the image format from the extension, and the Branding upload
+    # accepts a file whose name disagrees with its bytes (e.g. a PNG named .webp),
+    # so derive the extension from the sniffed content type, not the file name.
+    mime_ext = {
+        "image/png": "png",
+        "image/jpeg": "jpg",
+        "image/gif": "gif",
+        "image/webp": "webp",
+        "image/svg+xml": "svg",
+    }.get(cs.logo_mime_type or "")
+    name = cs.logo.name
+    ext = mime_ext or (name.rsplit(".", 1)[-1].lower() if "." in name else "png")
+    fitted = _fit_logo_for_typst(data, ext)
+    if fitted is None:
+        return None
+    data, ext = fitted
+    return f"logo.{ext}", data
+
+
 def audit_context_for_typst(
     context,
     audit,
@@ -2231,4 +2385,13 @@ def audit_context_for_typst(
     payload["profile"] = profile
     payload["sections"] = list(spec["sections"])
     payload["charts"] = sorted(images)
+    # Reuse the Branding logo (see Settings > Branding) so report templates can
+    # draw it without re-uploading it; empty string when none is configured.
+    logo = _branding_logo()
+    if logo is not None:
+        filename, logo_bytes = logo
+        images[filename] = logo_bytes
+        payload["logo"] = filename
+    else:
+        payload["logo"] = ""
     return payload, images

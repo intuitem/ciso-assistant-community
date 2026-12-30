@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Призначено вам: ${object_type} «${object_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на такий елемент:
+
+  - Тип: ${object_type}
+  - Назва: ${object_name}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути його: [Переглянути елемент](${object_url})
+
+  Дякуємо.

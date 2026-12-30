@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Revisjon forfaller om ${days_remaining} dag(er)"
+body: |
+  Hei,
+
+  Du har ${assessment_count} revisjon(er) som forfaller om ${days_remaining} dag(er):
+
+  ${assessment_list}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå og fullføre disse revisjonene: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

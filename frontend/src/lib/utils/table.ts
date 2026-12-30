@@ -27,6 +27,7 @@ import ProcessingScreenDpia from '#lib/components/ContextMenu/processings/Screen
 import ProcessingChangeDpiaRequired from '#lib/components/ContextMenu/processings/ChangeDpiaRequired.svelte';
 import ChangeChoiceField from '#lib/components/ContextMenu/ChangeChoiceField.svelte';
 import ToggleBooleanField from '#lib/components/ContextMenu/ToggleBooleanField.svelte';
+import FolderToggleIamGroups from '#lib/components/ContextMenu/folders/ToggleIamGroups.svelte';
 import ToggleRecoveryFlags from '#lib/components/ContextMenu/asset-assessments/ToggleRecoveryFlags.svelte';
 import MetricInstanceEditValue from '#lib/components/ContextMenu/metric-instances/EditValue.svelte';
 
@@ -70,7 +71,13 @@ interface ListViewFieldsConfig {
 		// Send a row click somewhere other than this model's own detail page.
 		// `modelField` holds the target's Django model name, `idField` its id, and the
 		// optional `markField` is a boolean PATCHed to true on open.
-		rowNavigation?: { modelField: string; idField: string; markField?: string };
+		rowNavigation?: {
+			modelField: string;
+			idField: string;
+			markField?: string;
+			/** Row `type` -> page to open when the target has no detail page. */
+			pathByType?: Record<string, string>;
+		};
 		filters?: {
 			[key: string]: ListViewFilterConfig | undefined;
 		};
@@ -218,6 +225,102 @@ export const ASSET_LIFECYCLE_STAGE_FILTER: ListViewFilterConfig = {
 	}
 };
 
+const ASSET_SECURITY_TIER_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'terminologies?field_path=asset.security_tier',
+		optionsLabelField: 'translated_name',
+		label: 'securityTier',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+
+// Set by the server for the current reader, on open projects only.
+export const PROJECT_SECURITY_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'securityStatus',
+		translateOptions: false,
+		// Labelled on purpose: the raw values translate as generic words, such as "Open".
+		options: [
+			{
+				get label() {
+					return m.projectActNow();
+				},
+				value: 'act_now'
+			},
+			{
+				get label() {
+					return m.projectToDecide();
+				},
+				value: 'to_decide'
+			},
+			{
+				get label() {
+					return m.atRisk();
+				},
+				value: 'at_risk'
+			},
+			{
+				get label() {
+					return m.projectOnTrack();
+				},
+				value: 'on_track'
+			},
+			{
+				get label() {
+					return m.openProjects();
+				},
+				value: 'open'
+			},
+			{
+				get label() {
+					return m.projectsNotQualified();
+				},
+				value: 'not_qualified'
+			},
+			{
+				get label() {
+					return m.securityStepsNotStarted();
+				},
+				value: 'not_started'
+			},
+			{
+				get label() {
+					return m.securityStepsInProgress();
+				},
+				value: 'in_progress'
+			},
+			{
+				get label() {
+					return m.approvalPending();
+				},
+				value: 'waiting'
+			},
+			{
+				get label() {
+					return m.allStepsDone();
+				},
+				value: 'done'
+			},
+			{
+				get label() {
+					return m.liveWithoutSignOff();
+				},
+				value: 'live_without_sign_off'
+			},
+			{
+				get label() {
+					return m.tierNotVisible();
+				},
+				value: 'tier_not_visible'
+			}
+		],
+		multiple: true
+	}
+};
+
 export const PROJECT_KIND_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -255,6 +358,19 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 // Pickers hide deactivated users; filters must not, since filtering on a
 // departed owner is how their leftover items get found and reassigned.
 const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
+
+export const ACTOR_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'user', value: 'user' },
+			{ label: 'team', value: 'team' },
+			{ label: 'entity', value: 'entity' }
+		],
+		multiple: true
+	}
+};
 
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
@@ -317,6 +433,7 @@ export const DOCUMENT_SOURCE_FILTER: ListViewFilterConfig = {
 export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		optionsEndpoint: 'filtering-labels',
 		label: 'filtering_labels',
 		optionsLabelField: 'label',
@@ -860,6 +977,7 @@ export const STATE_FILTER: ListViewFilterConfig = {
 export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'approver',
 		optionsEndpoint: 'users?is_approver=true',
 		optionsLabelField: 'email',
@@ -870,6 +988,7 @@ export const APPROVER_FILTER: ListViewFilterConfig = {
 export const REQUESTER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'requester',
 		optionsEndpoint: 'users',
 		optionsLabelField: 'email',
@@ -907,6 +1026,19 @@ export const RISK_ASSESSMENT_FILTER: ListViewFilterConfig = {
 		lazy: true,
 		label: 'riskAssessment',
 		optionsEndpoint: 'risk-assessments',
+		multiple: true
+	}
+};
+
+// Controls linked to a scenario as an existing or an additional measure.
+export const LINKED_RISK_SCENARIO_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		lazy: true,
+		label: 'riskScenario',
+		optionsEndpoint: 'risk-scenarios',
+		optionsLabelField: 'auto',
+		optionsExtraFields: [['risk_assessment', 'str']],
 		multiple: true
 	}
 };
@@ -955,6 +1087,7 @@ export const THREAT_FILTER: ListViewFilterConfig = {
 export const LIBRARY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'library',
 		optionsEndpoint: 'loaded-libraries',
 		multiple: true
@@ -1513,6 +1646,24 @@ const ASSET_IS_BUSINESS_FUNCTION_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		label: 'is_business_function',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+const ASSET_IS_INTERNET_FACING_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isInternetFacing',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+const ASSET_IS_CROWN_JEWEL_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isCrownJewel',
 		options: YES_NO_OPTIONS,
 		multiple: false
 	}
@@ -2088,8 +2239,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['assets', 'createdAt', 'updatedAt'],
-			body: ['assets', 'created_at', 'updated_at']
+			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
+			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2133,7 +2284,7 @@ export const listViewFields = {
 			'createdAt',
 			'requester',
 			'validationDeadline',
-			'approver',
+			'approvers',
 			'linkedModels',
 			'labels',
 			'domain'
@@ -2144,7 +2295,7 @@ export const listViewFields = {
 			'created_at',
 			'requester',
 			'validation_deadline',
-			'approver',
+			'current_approvers',
 			'linked_models',
 			'filtering_labels',
 			'folder'
@@ -2236,6 +2387,7 @@ export const listViewFields = {
 			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
 			filtering_labels: LABELS_FILTER,
 			reference_control: REFERENCE_CONTROL_FILTER,
+			linked_risk_scenarios: LINKED_RISK_SCENARIO_FILTER,
 			eta: dateFilter('eta'),
 			start_date: dateFilter('start_date'),
 			expiry_date: dateFilter('expiry_date'),
@@ -2348,8 +2500,26 @@ export const listViewFields = {
 			'filtering_labels'
 		],
 		optionalFields: {
-			head: ['assetClass', 'lifecycleStage', 'referenceLink', 'createdAt', 'updatedAt'],
-			body: ['asset_class', 'lifecycle_stage', 'reference_link', 'created_at', 'updated_at']
+			head: [
+				'assetClass',
+				'lifecycleStage',
+				'securityTier',
+				'isInternetFacing',
+				'isCrownJewel',
+				'referenceLink',
+				'createdAt',
+				'updatedAt'
+			],
+			body: [
+				'asset_class',
+				'lifecycle_stage',
+				'security_tier',
+				'is_internet_facing',
+				'is_crown_jewel',
+				'reference_link',
+				'created_at',
+				'updated_at'
+			]
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2357,6 +2527,9 @@ export const listViewFields = {
 			filtering_labels: LABELS_FILTER,
 			asset_class: ASSET_CLASS_FILTER,
 			lifecycle_stage: ASSET_LIFECYCLE_STAGE_FILTER,
+			security_tier: ASSET_SECURITY_TIER_FILTER,
+			is_internet_facing: ASSET_IS_INTERNET_FACING_FILTER,
+			is_crown_jewel: ASSET_IS_CROWN_JEWEL_FILTER,
 			is_business_function: ASSET_IS_BUSINESS_FUNCTION_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
@@ -2384,6 +2557,7 @@ export const listViewFields = {
 			'lastName',
 			'userGroups',
 			'idpGroups',
+			'teamUserGroups',
 			'isActive',
 			'expiryDate',
 			'keep_local_login',
@@ -2398,6 +2572,7 @@ export const listViewFields = {
 			'last_name',
 			'user_groups',
 			'idp_groups',
+			'team_user_groups',
 			'is_active',
 			'expiry_date',
 			'keep_local_login',
@@ -2414,13 +2589,17 @@ export const listViewFields = {
 		}
 	},
 	teams: {
-		head: ['name', 'description', 'teamEmail'],
-		body: ['name', 'description', 'team_email']
+		head: ['name', 'description', 'teamEmail', 'userGroups'],
+		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
-		head: ['name'],
-		body: ['name'],
-		meta: ['id', 'builtin']
+		head: ['domain', 'name', 'users', 'teams', 'idpGroups'],
+		body: ['folder', 'name', 'user_count', 'team_count', 'idp_group_count'],
+		meta: ['id', 'builtin'],
+		// The role is part of the name, which the search box matches.
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	'idp-groups': {
 		head: ['name', 'userGroups'],
@@ -2471,8 +2650,8 @@ export const listViewFields = {
 		}
 	},
 	'quick-forms': {
-		head: ['name', 'description', 'provider', 'pages', 'quickFormResponses', 'domain'],
-		body: ['name', 'description', 'provider', 'pages_count', 'responses_count', 'folder'],
+		head: ['name', 'useItWhen', 'formEffects', 'provider', 'pages', 'quickFormResponses', 'domain'],
+		body: ['name', 'use_when', 'guide', 'provider', 'pages_count', 'responses_count', 'folder'],
 		meta: ['id', 'urn'],
 		filters: {
 			folder: DOMAIN_FILTER
@@ -2569,6 +2748,10 @@ export const listViewFields = {
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
 			expiry_date: dateFilter('expiry_date'),
+			expired: {
+				component: AutocompleteSelect,
+				props: { label: 'expired', options: YES_NO_OPTIONS, multiple: false }
+			},
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -2848,6 +3031,14 @@ export const listViewFields = {
 		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'entity'],
 		filters: {
 			tier: TIER_FILTER,
+			source: TIER_SOURCE_FILTER
+		}
+	},
+	'asset-tier-changes': {
+		head: ['createdAt', 'tier', 'previousTier', 'source', 'changedBy', 'note', 'asset'],
+		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'asset'],
+		filters: {
+			tier: ASSET_SECURITY_TIER_FILTER,
 			source: TIER_SOURCE_FILTER
 		}
 	},
@@ -3412,7 +3603,12 @@ export const listViewFields = {
 		body: ['is_read', 'category', 'title', 'created_at'],
 		hasDescription: false,
 		rowEmphasis: { field: 'is_read', equals: false },
-		rowNavigation: { modelField: 'target_model', idField: 'object_id', markField: 'is_read' },
+		rowNavigation: {
+			modelField: 'target_model',
+			idField: 'object_id',
+			markField: 'is_read',
+			pathByType: { document_access_requested: '/portal-editor/requests' }
+		},
 		// `target_folder` is the target's domain, not this row's IAM scope: derived, so
 		// it filters but never sorts -- a GenericForeignKey cannot be joined.
 		optionalFields: {
@@ -3890,13 +4086,41 @@ export const listViewFields = {
 		}
 	},
 	projects: {
-		head: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
-		body: ['kind', 'ref_id', 'name', 'status', 'health', 'owner', 'progress', 'folder'],
+		head: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'securityTier',
+			'securityPath',
+			'owner',
+			'progress',
+			'folder'
+		],
+		body: [
+			'kind',
+			'ref_id',
+			'name',
+			'status',
+			'health',
+			'main_asset',
+			'security_path',
+			'owner',
+			'progress',
+			'folder'
+		],
+		optionalFields: {
+			head: ['signOff', 'mainAsset', 'lifecycleStage'],
+			body: ['sign_off', 'main_asset_name', 'main_asset_lifecycle']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			kind: PROJECT_KIND_FILTER,
 			status: PROJECT_STATUS_FILTER,
 			health: PROJECT_HEALTH_FILTER,
+			main_asset__security_tier: ASSET_SECURITY_TIER_FILTER,
+			security_status: PROJECT_SECURITY_STATUS_FILTER,
 			filtering_labels: LABELS_FILTER
 		}
 	},
@@ -3948,13 +4172,24 @@ export const listViewFields = {
 		}
 	},
 	'metric-definitions': {
-		head: ['ref_id', 'name', 'description', 'category', 'unit', 'provider', 'labels', 'folder'],
+		head: [
+			'ref_id',
+			'name',
+			'description',
+			'category',
+			'unit',
+			'tracking',
+			'provider',
+			'labels',
+			'folder'
+		],
 		body: [
 			'ref_id',
 			'name',
 			'description',
 			'category',
 			'unit',
+			'collection',
 			'provider',
 			'filtering_labels',
 			'folder'
@@ -3968,6 +4203,17 @@ export const listViewFields = {
 					optionsLabelField: 'label',
 					optionsValueField: 'value',
 					label: 'category',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			collection: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-instances/collection',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'tracking',
 					browserCache: 'force-cache',
 					multiple: true
 				}
@@ -3998,6 +4244,7 @@ export const listViewFields = {
 			'currentValue',
 			'target_value',
 			'status',
+			'tracking',
 			'lastRefresh',
 			'folder'
 		],
@@ -4008,6 +4255,7 @@ export const listViewFields = {
 			'current_value',
 			'target_value',
 			'status',
+			'collection',
 			'last_refresh',
 			'folder'
 		],
@@ -4032,6 +4280,17 @@ export const listViewFields = {
 					optionsLabelField: 'label',
 					optionsValueField: 'value',
 					label: 'status',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			collection: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-instances/collection',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'tracking',
 					browserCache: 'force-cache',
 					multiple: true
 				}
@@ -4139,7 +4398,10 @@ export const listViewFields = {
 	},
 	actors: {
 		head: ['name', 'type'],
-		body: ['specific', 'type']
+		body: ['specific', 'type'],
+		filters: {
+			type: ACTOR_TYPE_FILTER
+		}
 	},
 	extra: {
 		filters: {
@@ -4152,8 +4414,8 @@ export const listViewFields = {
 		body: ['users']
 	},
 	journeys: {
-		head: ['name', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
-		body: ['name', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
+		head: ['name', 'project', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
+		body: ['name', 'project', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
 		filters: {
 			folder: DOMAIN_FILTER
 		}
@@ -4194,6 +4456,7 @@ export const contextMenuActions = {
 		{ component: ReplaceWith, props: {} }
 	],
 	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	folders: [{ component: FolderToggleIamGroups, props: {} }],
 	workflows: [{ component: WorkflowToggleActive, props: {} }],
 	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],
@@ -4216,6 +4479,7 @@ export const contextMenuActions = {
 		{ component: AssessTier, props: {} },
 		{ component: ChangeTier, props: {} }
 	],
+	assets: [{ component: AssessTier, props: {} }],
 	processings: [
 		{ component: ProcessingScreenDpia, props: {} },
 		{ component: ProcessingChangeDpiaRequired, props: {} }

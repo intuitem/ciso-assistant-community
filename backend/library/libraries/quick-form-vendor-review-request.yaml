@@ -7,8 +7,8 @@ description: >
   the review rather than perform it: who the vendor is, how the service is delivered,
   what they would hold or reach, and how much the business would depend on them.
 copyright: © intuitem
-version: 3
-publication_date: 2026-09-12
+version: 4
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -19,6 +19,7 @@ objects:
     description: >
       Feeds a third-party assessment. Criticality, dependency and trust stay the
       assessor's judgement — this only gathers what is needed to scope and prioritise.
+    use_when: 'You want to start, renew or extend work with a company and need security to review it first.'
     ref_id_prefix: VDR
     title_question_urn: urn:intuitem:risk:qf_page:vendor-review-request:vendor:question:vendor_name
     # Bounds clamp the *displayed* score only. Outcome rules read `response.score_sum`,
@@ -416,11 +417,15 @@ objects:
           description: |
             Mi történik, ha leállnak, és milyen gyorsan tudnánk helyettesíteni őket.
     translations:
+      fr:
+        use_when: 'Vous voulez démarrer, renouveler ou étendre une collaboration avec une entreprise et la sécurité doit d''abord l''évaluer.'
       de:
+        use_when: 'Sie möchten die Zusammenarbeit mit einem Unternehmen beginnen, verlängern oder erweitern, das zuvor vom Sicherheitsteam geprüft werden muss.'
         name: Antrag auf Anbieterprüfung
         description: |-
           Liefert Angaben für eine Drittparteiprüfung. Kritikalität, Abhängigkeit und Vertrauen bleiben im Ermessen der bewertenden Person – hier werden nur die zur Abgrenzung und Priorisierung benötigten Angaben gesammelt.
       hu:
+        use_when: 'Együttműködést szeretne kezdeni, megújítani vagy bővíteni egy céggel, és előbb a biztonsági csapatnak kell felülvizsgálnia.'
         name: Beszállító-felülvizsgálati kérelem
         description: |
           Adatokat szolgáltat egy szervezetértékeléshez. A kritikusság, a függőség és a bizalom megítélése az értékelő feladata marad – ez az űrlap csak a hatókör meghatározásához és a rangsoroláshoz szükséges adatokat gyűjti össze.

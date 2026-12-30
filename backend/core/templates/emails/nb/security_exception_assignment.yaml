@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Du er tildelt «${exception_name}»"
+body: |
+  Hei,
+
+  Du er tildelt følgende sikkerhetsunntak:
+
+  - Navn: ${exception_name}
+  - Referanse-ID: ${exception_ref_id}
+  - Alvorlighetsgrad: ${exception_severity}
+  - Status: ${exception_status}
+  - Utløpsdato: ${expiration_date}
+  - Domene: ${folder_name}
+
+  Beskrivelse:
+
+  ${exception_description}
+
+  Observasjon:
+
+  ${exception_observation}
+
+  Logg inn på CISO Assistant-portalen din for å se og administrere dette sikkerhetsunntaket: [Se dette sikkerhetsunntaket](${exception_url})
+
+  Takk.

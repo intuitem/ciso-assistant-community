@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Aveți ${task_count} sarcină/sarcini întârziată/întârziate"
+body: |
+  Bună ziua,
+
+  Următoarele sarcini sunt întârziate și încă în așteptare:
+
+  ${task_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a finaliza sau actualiza aceste sarcini: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

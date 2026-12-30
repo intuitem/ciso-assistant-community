@@ -71,6 +71,7 @@
 		{#each $pages as page}
 			<button
 				type="button"
+				class:not-current={$pageNumber !== page}
 				class:active={$pageNumber === page}
 				class:ellipse={page === null}
 				onclick={() => setPage(page)}
@@ -79,12 +80,16 @@
 			</button>
 		{/each}
 	{/if}
+	<span class="page-total">/ {$pageCount || 1}</span>
 	<button type="button" class:disabled={$pageNumber === $pageCount} onclick={() => setPage('next')}>
 		{m.next()}
 	</button>
 </section>
 
 <style>
+	.page-total {
+		display: none;
+	}
 	button {
 		background: inherit;
 		height: 32px;
@@ -94,7 +99,7 @@
 		font-size: 13px;
 		margin: 0;
 		padding: 0;
-		transition: all, 0.2s;
+		transition: background-color 0.2s;
 		line-height: 32px;
 		border: 1px solid var(--color-surface-200-800);
 		border-right: none;
@@ -126,5 +131,43 @@
 	button.disabled:hover {
 		background: inherit;
 		cursor: default;
+	}
+	/* Below md: compact pager (previous, current / total, next) with 44px targets. */
+	@media screen and (width < 48rem) {
+		section {
+			width: 100%;
+			max-width: 100%;
+			justify-content: center;
+			overflow-x: auto;
+		}
+		.not-current {
+			display: none;
+		}
+		.page-total {
+			display: inline-block;
+			min-width: 44px;
+			height: 44px;
+			line-height: 44px;
+			padding: 0 8px 0 2px;
+			font-size: 13px;
+			text-align: left;
+			color: var(--color-surface-600-400);
+			border-top: 1px solid var(--color-surface-200-800);
+			border-bottom: 1px solid var(--color-surface-200-800);
+		}
+		button {
+			height: 44px;
+			min-width: 44px;
+			line-height: 44px;
+		}
+		button:first-child,
+		button:last-child {
+			min-width: 44px;
+			padding: 0 10px;
+		}
+		button.active {
+			border-right: none;
+			text-align: right;
+		}
 	}
 </style>

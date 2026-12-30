@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Snabbformuläret '${response_name}' har öppnats på nytt"
+body: |
+  Hej,
+
+  Följande svar på ett snabbformulär har skickats tillbaka till dig för ändringar:
+
+  - Svar: ${response_name}
+  - Formulär: ${quick_form_name}
+  - Granskarens anteckning: ${observation}
+
+  Logga in på CISO Assistant för att uppdatera dina svar: [Öppna formuläret](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Tack.

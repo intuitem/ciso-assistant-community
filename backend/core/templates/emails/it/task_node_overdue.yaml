@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Hai ${task_count} attività in ritardo"
+body: |
+  Salve,
+
+  Le seguenti attività sono in ritardo e ancora in sospeso:
+
+  ${task_list}
+
+  Accedi al tuo portale CISO Assistant per completare o aggiornare queste attività: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

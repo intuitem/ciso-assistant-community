@@ -136,6 +136,7 @@
 	let syncingToActionsIsLoading = $state(false);
 
 	async function modalConfirmSyncToActions(id: string, action: string): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const riskScenariosSync = await fetch(`/risk-assessments/${page.params.id}/sync-to-actions`, {
 			method: 'POST'
 		}).then((response) => {
@@ -180,7 +181,7 @@
 				syncingToActionsIsLoading = r;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	$effect(() => {
@@ -539,6 +540,8 @@
 				extraParams={selectionListFilters(selection?.filters).toString()}
 				folderId={data.risk_assessment.folder.id}
 				{fields}
+				columnSelector={true}
+				columnStateKey="risk-scenarios:risk-assessment"
 				disableCreate={risk_assessment.is_locked}
 				disableEdit={risk_assessment.is_locked}
 				disableDelete={risk_assessment.is_locked}

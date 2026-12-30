@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Ați fost desemnat(ă) pentru '${assessment_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) ca autor pentru următorul audit:
+
+  - Nume: ${assessment_name}
+  - Descriere: ${assessment_description}
+  - Cadru: ${framework_name}
+  - Stare: ${assessment_status}
+  - Data scadenței: ${assessment_due_date}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza și gestiona acest audit: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

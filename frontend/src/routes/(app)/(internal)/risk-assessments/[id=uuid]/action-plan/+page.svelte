@@ -47,6 +47,7 @@
 	const appliedControlsHead = {
 		ref_id: 'refId',
 		name: 'name',
+		assets: 'assets',
 		status: 'status',
 		progress_field: 'progress',
 		priority: 'priority',
@@ -191,11 +192,11 @@
 			baseEndpoint="/risk-assessments/{page.params.id}/action-plan"
 			extraParams={planQuery.toString()}
 			fieldComponents={{ risk_scenarios: ActionPlanScenariosCell }}
-			columnSelector={true}
 			columnStateKey="applied-controls:risk-action-plan"
 			fields={[
 				'ref_id',
 				'name',
+				'assets',
 				'status',
 				'progress_field',
 				'priority',

@@ -51,7 +51,7 @@ def test_outcome_updates_linked_exceptions(requester, start, decision, expected)
     flow = make_flow(requester)
     linked = make_exception("linked", start)
     resolved = make_exception("resolved", "resolved")
-    flow.security_exceptions.add(linked, resolved)
+    flow.set_items("security_exceptions", [linked, resolved])
 
     sync(flow, "submitted", decision)
 
@@ -65,7 +65,7 @@ def test_outcome_updates_linked_exceptions(requester, start, decision, expected)
 def test_requester_without_change_right_leaves_exception(requester):
     flow = make_flow(User.objects.create_user(email="viewer@test.local"))
     linked = make_exception("linked")
-    flow.security_exceptions.add(linked)
+    flow.set_items("security_exceptions", [linked])
 
     sync(flow, "submitted", "accepted")
 
@@ -77,8 +77,8 @@ def test_requester_without_change_right_leaves_exception(requester):
 def test_revoke_keeps_exception_approved_by_another_flow(requester):
     shared = make_exception("shared", "approved")
     revoked = make_flow(requester, "revoked")
-    make_flow(requester, "accepted").security_exceptions.add(shared)
-    revoked.security_exceptions.add(shared)
+    make_flow(requester, "accepted").set_items("security_exceptions", [shared])
+    revoked.set_items("security_exceptions", [shared])
 
     sync(revoked, "accepted", "revoked")
 
@@ -95,8 +95,9 @@ def test_changed_exceptions_notify_owners(requester, monkeypatch):
         lambda self, exception: notified.append(exception.name),
     )
     flow = make_flow(requester)
-    flow.security_exceptions.add(
-        make_exception("linked"), make_exception("resolved", "resolved")
+    flow.set_items(
+        "security_exceptions",
+        [make_exception("linked"), make_exception("resolved", "resolved")],
     )
 
     sync(flow, "submitted", "accepted")
