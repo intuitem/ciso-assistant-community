@@ -66,7 +66,7 @@
 		...(step?.question?.type === 'text' ? [m.quickFormKeysNewLine()] : [])
 	]);
 
-	let root: HTMLElement;
+	let root: HTMLElement | null = null;
 	let editing = $state(false);
 	let moving = $state(false);
 	let pending: Promise<boolean> | null = null;
@@ -107,10 +107,10 @@
 		await tick();
 		const input =
 			field &&
-			root.querySelector<HTMLElement>(
+			root?.querySelector<HTMLElement>(
 				'textarea, input[type="number"], input[type="date"], input[type="range"]'
 			);
-		(input || root).focus();
+		(input || root)?.focus();
 	}
 
 	function next() {
@@ -165,7 +165,7 @@
 		const target = e.target as HTMLElement;
 		if (!step || moving || e.defaultPrevented || e.isComposing || e.repeat) return;
 		if (e.metaKey || e.ctrlKey || e.altKey) return;
-		if (target !== document.body && !root.contains(target)) return;
+		if (target !== document.body && !root?.contains(target)) return;
 		const field = target.matches('input, textarea');
 		if (e.key === 'Enter') {
 			if (e.shiftKey || target.matches('input[type="text"], input[type="file"]')) return;
@@ -179,8 +179,8 @@
 			e.preventDefault();
 			previous();
 		} else if (choiceKeys && /^[0-9]$/.test(e.key)) {
-			const choices = root.querySelectorAll<HTMLElement>('button[name="question"]');
-			choices[(Number(e.key) + 9) % 10]?.click();
+			const choices = root?.querySelectorAll<HTMLElement>('button[name="question"]');
+			choices?.[(Number(e.key) + 9) % 10]?.click();
 		}
 	}
 </script>
