@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { onDestroy, tick } from 'svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
+	import { allQuestions } from '#lib/components/QuickForms/form-steps.js';
 	import OneByOne from '#lib/components/QuickForms/OneByOne.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
 	import SubjectFacts from '#lib/components/QuickForms/SubjectFacts.svelte';
@@ -40,6 +41,7 @@
 	const response = $derived(data.response);
 	const content = $derived(data.content);
 	const visiblePages = $derived((content.pages ?? []).filter((p: any) => !p.hidden));
+	const formQuestions = $derived(allQuestions(content.pages ?? []));
 
 	// Rating outcomes get a last "Results" step after the pages.
 	const ratings = $derived((content.ratings ?? []) as any[]);
@@ -234,7 +236,12 @@
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented || !$fullScreen) return;
 		// Escape first closes a dropdown or a dialog.
-		if ((e.target as HTMLElement).matches('input') || document.querySelector('[role="dialog"]'))
+		if (
+			(e.target as HTMLElement).matches(
+				'input:not([type="number"], [type="range"], [type="date"])'
+			) ||
+			document.querySelector('[role="dialog"]')
+		)
 			return;
 		$formFullScreen = false;
 	}
@@ -456,6 +463,7 @@
 		onUpload={canEditAnswers ? uploadAttachment : undefined}
 		onRemoveAttachment={canEditAnswers ? removeAttachment : undefined}
 		{questions}
+		allQuestions={formQuestions}
 		initialValue={content.answers ?? {}}
 		field="answers"
 		disabled={!canEditAnswers}
@@ -915,7 +923,7 @@
 		</div>
 	{:else if modern}
 		<OneByOne
-			pages={visiblePages}
+			pages={content.pages}
 			answers={content.answers ?? {}}
 			attachments={content.attachments ?? {}}
 			references={content.references ?? {}}

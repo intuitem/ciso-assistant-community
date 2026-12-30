@@ -14,6 +14,8 @@
 		form?: SuperForm<Record<string, any>>;
 		initialValue?: any;
 		questions?: any;
+		/** Every question of the form when `questions` is one page of it, for conditions across pages. */
+		allQuestions?: Record<string, any>;
 		field: string;
 		helpText?: string;
 		onChange?: (urn: string, newAnswer: any) => void;
@@ -44,6 +46,7 @@
 		shallow = false,
 		form,
 		questions = {},
+		allQuestions = questions,
 		initialValue = {},
 		field,
 		helpText,
@@ -255,7 +258,7 @@
 				</li>
 			{/if}
 			<!-- Only render if visible according to depends_on -->
-			{#if isQuestionVisible(question, internalAnswers, questions)}
+			{#if isQuestionVisible(question, internalAnswers, allQuestions)}
 				<li
 					class="flex flex-col justify-between {single
 						? 'gap-5'

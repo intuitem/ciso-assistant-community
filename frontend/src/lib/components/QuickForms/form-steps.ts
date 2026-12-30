@@ -8,11 +8,17 @@ export type Answered = {
 	references?: Record<string, any[]>;
 };
 
+/** The questions of every page, hidden ones included: a condition may point at any of them. */
+export function allQuestions(pages: any[]): Record<string, any> {
+	return Object.assign({}, ...pages.map((page) => page.questions));
+}
+
 /** Every question to show, in order. A page without any keeps a step for its text. */
 export function buildSteps(pages: any[], answers: Record<string, any>): Step[] {
+	const questions = allQuestions(pages);
 	return pages.flatMap((page) => {
-		const questions = page.questions ?? {};
-		const visible = Object.entries<any>(questions).filter(([, question]) =>
+		if (page.hidden) return [];
+		const visible = Object.entries<any>(page.questions ?? {}).filter(([, question]) =>
 			isQuestionVisible(question, answers, questions)
 		);
 		return visible.length
@@ -35,11 +41,10 @@ export function firstStep(steps: Step[], data: Answered): Step | undefined {
 	return started ? steps.find((s) => !isAnswered(s, data)) : steps[0];
 }
 
-/** The first step after `urn` in `before` that is still shown. */
-export function nextRemaining(before: Step[], urn: string, steps: Step[]): Step | undefined {
-	const shown = new Map(steps.map((s) => [s.urn, s]));
-	const after = before.slice(before.findIndex((s) => s.urn === urn) + 1);
-	return after.map((s) => shown.get(s.urn)).find(Boolean);
+/** The first step after `urn` in the form, wherever `urn` itself is now hidden. */
+export function nextRemaining(pages: any[], urn: string, steps: Step[]): Step | undefined {
+	const order = pages.flatMap((page) => [page.urn, ...Object.keys(page.questions ?? {})]);
+	return steps.find((s) => order.indexOf(s.urn) > order.indexOf(urn));
 }
 
 /** Whether this answer finishes the question, so the form can move on by itself. */

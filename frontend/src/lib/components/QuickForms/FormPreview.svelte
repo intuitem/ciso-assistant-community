@@ -4,6 +4,7 @@
 	import { deserialize } from '$app/forms';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
+	import { allQuestions } from '#lib/components/QuickForms/form-steps.js';
 	import OneByOne from '#lib/components/QuickForms/OneByOne.svelte';
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
@@ -46,6 +47,7 @@
 		'bg-surface-100 text-surface-700 ring-surface-300 dark:bg-surface-900 dark:text-surface-300 dark:ring-surface-700';
 
 	const visiblePages = $derived((view?.pages ?? []).filter((p: any) => !p.hidden));
+	const formQuestions = $derived(allQuestions(view?.pages ?? []));
 	// One page at a time, as the fill view presents it — pages exist to be walked
 	// through, and a preview that stacks them tests a form nobody will ever see.
 	let pageIndex = $state(0);
@@ -120,6 +122,7 @@
 )}
 	<Question
 		{questions}
+		allQuestions={formQuestions}
 		initialValue={answers}
 		field="answers"
 		{onChange}
@@ -165,7 +168,7 @@
 						class="card flex min-h-[32rem] flex-col overflow-clip border border-surface-200-800 shadow-sm"
 					>
 						<OneByOne
-							pages={visiblePages}
+							pages={view.pages}
 							{answers}
 							save={onQuestionChange}
 							{pageIntro}

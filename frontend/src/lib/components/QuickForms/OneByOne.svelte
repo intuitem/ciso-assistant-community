@@ -14,6 +14,7 @@
 	} from './form-steps';
 
 	interface Props {
+		/** Every page of the form, hidden ones included. */
 		pages: any[];
 		answers: Record<string, any>;
 		attachments?: Record<string, any[]>;
@@ -45,6 +46,7 @@
 	const toastStore = getToastStore();
 
 	const data = $derived({ answers, attachments, references });
+	const visiblePages = $derived(pages.filter((p) => !p.hidden));
 	const steps = $derived(buildSteps(pages, answers));
 	let current = $state(untrack(() => firstStep(steps, data)?.urn ?? REVIEW));
 	const index = $derived(steps.findIndex((s) => s.urn === current));
@@ -73,13 +75,11 @@
 	let unsaved: [string, unknown] | null = null;
 
 	// An answer can hide its own page: carry on with what comes after it.
-	let shown = untrack(() => steps);
 	$effect.pre(() => {
 		if (current !== REVIEW && index < 0) {
-			show(editing ? REVIEW : nextRemaining(shown, current, steps)?.urn);
+			show(editing ? REVIEW : nextRemaining(pages, current, steps)?.urn);
 			if (!moving) focusStep();
 		}
-		shown = steps;
 	});
 
 	async function goTo(target: () => string | undefined) {
@@ -194,7 +194,7 @@
 	<ol
 		class="dark flex gap-3 overflow-x-auto bg-indigo-950 px-5 pt-2 pb-3 text-white scheme-dark sm:gap-5 sm:px-8"
 	>
-		{#each pages as page (page.urn)}
+		{#each visiblePages as page (page.urn)}
 			{@const own = steps.filter((s) => s.page.urn === page.urn && s.question)}
 			{@const active = step?.page.urn === page.urn}
 			<li class="min-w-24 flex-1" title={page.name}>
@@ -268,7 +268,7 @@
 					{/if}
 				{:else}
 					<h2 class="text-2xl font-semibold">{m.quickFormCheckAnswers()}</h2>
-					{#each pages as page (page.urn)}
+					{#each visiblePages as page (page.urn)}
 						{@const own = steps.filter((s) => s.page.urn === page.urn && s.question)}
 						{#if own.length}
 							<section>

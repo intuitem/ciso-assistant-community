@@ -25,6 +25,18 @@ describe('buildSteps', () => {
 		expect(urns({})).toEqual(['q1', 'p2']);
 		expect(urns({ q1: false })).toEqual(['q1', 'q2', 'p2']);
 	});
+
+	it('hides a question whose parent is hidden on another page', () => {
+		const on = (question: string) => ({ question, answers: [true], condition: 'any' });
+		const form = [
+			{ urn: 'a', questions: { a1: { type: 'boolean' } } },
+			{ urn: 'b', hidden: true, questions: { b1: { type: 'boolean', depends_on: on('a1') } } },
+			{ urn: 'c', questions: { c1: { type: 'text', depends_on: on('b1') } } }
+		];
+		const shown = (a1: boolean) => buildSteps(form, { a1, b1: true }).map((s) => s.urn);
+		expect(shown(true)).toEqual(['a1', 'c1']);
+		expect(shown(false)).toEqual(['a1', 'c']);
+	});
 });
 
 describe('isAnswered', () => {
@@ -59,13 +71,26 @@ describe('firstStep', () => {
 });
 
 describe('nextRemaining', () => {
-	const steps = (...shown: string[]) => shown.map((urn) => ({ urn, page: {} }));
+	const form = [
+		{ urn: 'a', questions: { a1: {}, a2: {} } },
+		{ urn: 'b', questions: { b1: {} } },
+		{ urn: 'c' },
+		{ urn: 'd', questions: { d1: {} } }
+	];
+	const after = (urn: string, ...shown: string[]) =>
+		nextRemaining(
+			form,
+			urn,
+			shown.map((s) => ({ urn: s, page: {} }))
+		)?.urn;
 
-	it('carries on after a page that was just hidden', () => {
-		const before = steps('a', 'b', 'c', 'd');
-		expect(nextRemaining(before, 'b', steps('a', 'c', 'd'))?.urn).toBe('c');
-		expect(nextRemaining(before, 'b', steps('a', 'd'))?.urn).toBe('d');
-		expect(nextRemaining(before, 'd', steps('a'))).toBeUndefined();
+	it('goes to what follows a page that just disappeared', () => {
+		expect(after('b1', 'a1', 'a2', 'd1')).toBe('d1');
+		expect(after('d1', 'a1', 'a2')).toBeUndefined();
+	});
+
+	it('does not skip a page revealed by the same answer', () => {
+		expect(after('b1', 'a1', 'c', 'd1')).toBe('c');
 	});
 });
 

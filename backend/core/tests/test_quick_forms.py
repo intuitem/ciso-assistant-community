@@ -2762,3 +2762,55 @@ def test_report_exports_an_escaped_docx_and_is_logged(app_config):
         outsider.get(f"/api/quick-form-responses/{response.id}/report/").status_code
         == 404
     )
+
+
+@pytest.mark.django_db
+def test_the_word_export_hides_a_question_whose_parent_is_on_a_hidden_page(app_config):
+    from core.quick_form_report import quick_form_response_context
+
+    middle = "urn:test:risk:qf_page:dpia-screening:middle"
+    parent = f"{middle}:question:parent"
+
+    def on(question):
+        return f"{{question: '{question}', answers: [true], condition: any}}"
+
+    library = LIBRARY_V1.replace(
+        f"        - urn: {PAGE2}\n",
+        f"""        - urn: {middle}
+          ref_id: middle
+          name: Middle
+          visibility_expression: 'answers["profile:question:sensitive_data"].value == true'
+          questions:
+            {parent}:
+              type: boolean
+              text: Parent
+              depends_on: {on(Q_SENSITIVE)}
+        - urn: urn:test:risk:qf_page:dpia-screening:last
+          ref_id: last
+          name: Last
+          questions:
+            urn:test:risk:qf_page:dpia-screening:last:question:child:
+              type: text
+              text: Child
+              depends_on: {on(parent)}
+        - urn: {PAGE2}
+""",
+    )
+    response = QuickFormResponse.objects.create(
+        name="r", quick_form=_load(library), folder=Folder.get_root_folder()
+    )
+    _user, client = _admin_client()
+
+    def exported(sensitive):
+        res = client.patch(
+            f"/api/quick-form-responses/{response.id}/",
+            {"answers": {Q_SENSITIVE: sensitive, parent: True}},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        response.refresh_from_db()
+        pages = quick_form_response_context(response)["pages"]
+        return [row["question"] for page in pages for row in page["rows"]]
+
+    assert "Child" in exported(True)
+    assert "Child" not in exported(False)
