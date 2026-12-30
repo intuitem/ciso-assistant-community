@@ -23,6 +23,10 @@ version: 2
 publication_date: 2025-09-17
 provider: NOREA
 packager: intuitem
+labels:
+- DORA
+- FINANCE
+- EU
 translations:
   fr:
     name: "NOREA - Cadre de ma\xEEtrise DORA V3.0"

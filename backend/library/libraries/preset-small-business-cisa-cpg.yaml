@@ -6,6 +6,10 @@ description: "Lightweight cybersecurity baseline for small organisations. Uses t
 version: 2
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
+- SMB
+- US
 translations:
   fr:
     name: "Petite entreprise — CISA CPG 2.0"

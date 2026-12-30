@@ -36,6 +36,10 @@ version: 1
 publication_date: 2026-04-28
 provider: ANSSI
 packager: intuitem
+labels:
+- HARDENING
+- PHYSICAL-SECURITY
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:anssi_rec-secu-sys-ctrl-acces-phys-videoprot_v2.2

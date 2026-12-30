@@ -7,6 +7,11 @@ version: 1
 provider: intuitem
 packager: intuitem
 
+labels:
+- BASELINE
+- PRIVACY
+- NIS2
+- BELGIUM
 translations:
   fr:
     name: "Organisation belge - CyFun 2025"

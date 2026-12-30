@@ -146,6 +146,7 @@
 		detection: { class: 'preset-filled-error-500', icon: 'fa-solid fa-magnifying-glass' },
 		mitigation: { class: 'preset-filled-success-500', icon: 'fa-solid fa-shield-halved' },
 		observation: { class: 'preset-filled-secondary-500', icon: 'fa-solid fa-eye' },
+		decision: { class: 'preset-filled-primary-500', icon: 'fa-solid fa-gavel' },
 		severity_changed: {
 			class: 'preset-filled-warning-500',
 			icon: 'fa-solid fa-triangle-exclamation'

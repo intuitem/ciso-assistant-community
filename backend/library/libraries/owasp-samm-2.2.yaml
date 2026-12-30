@@ -13,6 +13,8 @@ version: 1
 publication_date: 2026-07-06
 provider: OWASP
 packager: intuitem
+labels:
+- APPSEC
 objects:
   framework:
     urn: urn:intuitem:risk:framework:owasp-samm-2.2

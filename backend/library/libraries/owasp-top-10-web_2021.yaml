@@ -24,6 +24,8 @@ version: 2
 publication_date: 2026-10-30
 provider: OWASP
 packager: intuitem
+labels:
+- APPSEC
 translations:
   ar:
     name: OWASP Top 10 Web - 2021

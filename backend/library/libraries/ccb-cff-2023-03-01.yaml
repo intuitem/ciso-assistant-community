@@ -15,6 +15,10 @@ version: 9
 publication_date: 2026-10-04
 provider: CCB
 packager: intuitem
+labels:
+- BASELINE
+- NIS2
+- BELGIUM
 translations:
   fr:
     name: CCB CyberFondamentaux - 2023-03-01
