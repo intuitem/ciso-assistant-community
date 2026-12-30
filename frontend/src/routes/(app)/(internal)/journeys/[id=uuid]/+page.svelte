@@ -18,7 +18,6 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { validationFlowErrorMessage } from '#lib/utils/validationFlows.js';
 	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
-	import { canPerformAction } from '#lib/utils/access-control.js';
 	import RequestApprovalModal from '#lib/components/Modals/RequestApprovalModal.svelte';
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 
@@ -94,15 +93,9 @@
 
 	// --- Gates: steps completed by an approval ---
 	const isAdmin = $derived(Boolean(page.data?.user?.is_admin));
-	const can = (action: 'add' | 'change', model: string) =>
-		canPerformAction({
-			user: page.data?.user,
-			action,
-			model,
-			domain: data.journey?.folder?.id ?? ''
-		});
-	const canAsk = $derived(can('add', 'validationflow'));
-	const canUndoSkip = $derived(isAdmin || can('change', 'folder'));
+	const canAsk = $derived(data.permissions.includes('add_validationflow'));
+	const canWork = $derived(data.permissions.includes('change_presetjourneystep'));
+	const canUndoSkip = $derived(isAdmin || data.permissions.includes('change_folder'));
 	const isWaiting = (step: any) =>
 		['submitted', 'change_requested'].includes(step.approval?.status ?? '');
 
@@ -506,15 +499,17 @@
 						</button>
 					{/if}
 					<div class="flex-1"></div>
-					<button
-						type="button"
-						class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"
-						data-testid="journey-delete-btn"
-						onclick={deleteJourney}
-					>
-						<i class="fa-solid fa-trash-can mr-1"></i>
-						{m.delete()}
-					</button>
+					{#if data.permissions.includes('delete_presetjourney')}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"
+							data-testid="journey-delete-btn"
+							onclick={deleteJourney}
+						>
+							<i class="fa-solid fa-trash-can mr-1"></i>
+							{m.delete()}
+						</button>
+					{/if}
 				</div>
 			</div>
 
@@ -677,7 +672,7 @@
 															label={item.str}
 															class="anchor">{item.str}</Anchor
 														>
-														{#if data.journey.project}
+														{#if canWork && data.journey.project}
 															<button
 																type="button"
 																class="text-surface-500 hover:text-error-500"
@@ -695,7 +690,7 @@
 											{/each}
 										</ul>
 									{/if}
-									{#if takesDeliverables(step)}
+									{#if canWork && takesDeliverables(step)}
 										<div class="mt-2 flex flex-wrap items-center gap-2">
 											<button
 												type="button"
@@ -778,6 +773,8 @@
 										{/if}
 									{:else if step.kind === 'gate' && (step.status === 'done' ? step.approval?.status === 'accepted' : !canUndoSkip)}
 										<!-- Undone by revoking the approval, or by who manages the domain. -->
+									{:else if !canWork}
+										<!-- Read only. -->
 									{:else if step.status === 'not_started'}
 										<button
 											type="button"

@@ -112,6 +112,8 @@ In **Workshop 3 → Ecosystem**, add **Stakeholders**. A stakeholder wraps an **
    - **Penetration** — how much access the stakeholder has into your perimeter.
    - **Maturity** — the stakeholder's cybersecurity maturity (1–4).
    - **Trust** — your trust in the stakeholder (1–4).
+
+   The meaning of the selected level, from the EBIOS RM method, appears under each scale.
 5. The **current criticality** is computed as `(dependency × penetration) / (maturity × trust)`. Higher = more dangerous.
 
 An entity can carry a default profile for these four criteria. On the stakeholder page, the **Criticality assessment** card sets the entity's values beside the current and residual ones, and flags each value that **Differs from the entity default profile**, so a deliberate deviation for this study is easy to spot.

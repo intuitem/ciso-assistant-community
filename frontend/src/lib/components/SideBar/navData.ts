@@ -530,6 +530,12 @@ export const navData = {
 					permissions: ['view_accreditation']
 				},
 				{
+					name: 'projectSecurity',
+					fa_icon: 'fa-solid fa-shield-halved',
+					href: '/projects/security',
+					permissions: ['view_project']
+				},
+				{
 					name: 'projects',
 					fa_icon: 'fa-solid fa-diagram-project',
 					href: '/projects',

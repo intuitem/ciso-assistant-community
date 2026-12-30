@@ -17,6 +17,9 @@ version: 4
 publication_date: 2025-09-24
 provider: EU
 packager: intuitem
+labels:
+- PRIVACY
+- EU
 translations:
   sv:
     name: "allm\xE4n dataskyddsf\xF6rordning"

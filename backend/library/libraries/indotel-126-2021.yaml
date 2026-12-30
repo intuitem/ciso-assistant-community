@@ -8,6 +8,9 @@ version: 1
 publication_date: 2026-12-08
 provider: Instituto Dominicano de las Telecomunicaciones (INDOTEL)
 packager: soluciones-ge
+labels:
+- TELECOM
+- DOMINICAN-REPUBLIC
 objects:
   framework:
     urn: urn:soluciones-ge:risk:framework:indotel-126-2021

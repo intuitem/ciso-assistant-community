@@ -423,13 +423,14 @@ def _construct_entity_assessment(kwargs, params, instance):
     assessment = EntityAssessment.objects.create(**kwargs)
     framework = params.get("framework")
     if framework is not None:
-        from tprm.services import create_enclave_audit
+        from tprm.services import create_enclave_audit, grant_respondent_access
 
         create_enclave_audit(
             assessment,
             framework,
             _implementation_groups(params.get("implementation_groups"), framework),
         )
+        grant_respondent_access(assessment)
     return assessment
 
 
@@ -1150,7 +1151,9 @@ CREATABLE_MODELS = {
         # EntryType.get_manual_entry_types: a run reports what it observed,
         # it does not narrate a lifecycle move someone else made.
         "allowed_values": {
-            "entry_type": frozenset({"detection", "mitigation", "observation"})
+            "entry_type": frozenset(
+                {"detection", "mitigation", "observation", "decision"}
+            )
         },
     },
     "task_template": {

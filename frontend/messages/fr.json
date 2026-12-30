@@ -9324,7 +9324,7 @@
 	"qualifyAgain": "Réévaluer les besoins de sécurité",
 	"startSecurityPath": "Démarrer les étapes de sécurité",
 	"qualificationUnderWay": "Une évaluation des besoins de sécurité est déjà en cours.",
-	"noSecurityForm": "Aucun formulaire de qualification n'est disponible. Chargez la bibliothèque « Qualification de sécurité d'une application », ou activez son formulaire.",
+	"noSecurityForm": "Aucun formulaire de qualification n'est disponible. Demandez à un administrateur d'ouvrir cet onglet et de cliquer sur « Évaluer les besoins de sécurité », ou d'activer le formulaire s'il a été désactivé.",
 	"presetNotFound": "La bibliothèque du parcours de sécurité est introuvable",
 	"presetNotInstalled": "Le parcours de sécurité n'est pas encore installé : demandez à un administrateur de charger sa bibliothèque",
 	"presetRequired": "Choisissez le parcours à démarrer",
@@ -9381,5 +9381,154 @@
 	"isCurrent": "Actuel",
 	"isDerived": "Calculée",
 	"inputs": "Entrées",
-	"assetRefId": "ID de l'actif"
+	"assetRefId": "ID de l'actif",
+	"projectSecurity": "Sécurité des projets",
+	"securityStatus": "Statut de sécurité",
+	"openProjects": "Projets en cours",
+	"projectsNotQualified": "Non qualifiés",
+	"securityStepsNotStarted": "Étapes de sécurité non commencées",
+	"securityStepsInProgress": "Étapes de sécurité en cours",
+	"approvalPending": "En attente d'approbation",
+	"allStepsDone": "Toutes les étapes terminées",
+	"liveWithoutSignOff": "En production sans validation",
+	"tierNotVisible": "Niveau non visible",
+	"securityTiersByDomain": "Niveaux de sécurité par domaine",
+	"securityStepsByTier": "Étapes de sécurité par niveau",
+	"qualifiedProjects": "Projets qualifiés",
+	"situation": "Situation",
+	"signOff": "Validation",
+	"signOffNotRequested": "Non demandée",
+	"signOffSkipped": "Passée par un administrateur",
+	"noQualifiedProject": "Aucun projet qualifié pour le moment.",
+	"daysWaiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour",
+				"countPlural=other": "{count} jours"
+			}
+		}
+	],
+	"projectActNow": "Agir maintenant",
+	"projectActNowHint": "En production sans validation, ou avec des problèmes graves",
+	"projectToDecide": "À décider",
+	"projectToDecideHint": "Non qualifiés, ou en attente d'approbation",
+	"projectAtRiskHint": "Échéance dans les 30 jours ou dépassée, avec des étapes restantes",
+	"projectOnTrackHint": "Rien d'urgent",
+	"liveWithSeriousIssues": "En production avec des problèmes graves",
+	"projectDueIn": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Échéance dans {count} jour",
+				"countPlural=other": "Échéance dans {count} jours"
+			}
+		}
+	],
+	"projectDueToday": "Échéance aujourd'hui",
+	"projectLateBy": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} jour de retard",
+				"countPlural=other": "{count} jours de retard"
+			}
+		}
+	],
+	"securityStepsLeft": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} étape restante",
+				"countPlural=other": "{count} étapes restantes"
+			}
+		}
+	],
+	"projectNotCoveredByAccess": "Vos droits ne couvrent pas cette information",
+	"projectOpenIssues": "Problèmes ouverts",
+	"seriousFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} constat grave",
+				"countPlural=other": "{count} constats graves"
+			}
+		}
+	],
+	"risksAboveTolerance": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} risque au-dessus de la tolérance",
+				"countPlural=other": "{count} risques au-dessus de la tolérance"
+			}
+		}
+	],
+	"riskToleranceNotSet": "Tolérance au risque non définie",
+	"noAuditLinked": "Aucun audit",
+	"nextAction": "Prochaine action",
+	"approvalExpectedFrom": "Approbation attendue de {approvers}",
+	"basedOnWorkYouCanView": "D'après les éléments que vous pouvez consulter",
+	"projectOnTrack": "En bonne voie",
+	"auditsCounted": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} audit",
+				"countPlural=other": "{count} audits"
+			}
+		}
+	],
+	"resolveSeriousIssues": "Résoudre les problèmes graves",
+	"mostUrgentFirst": "Les plus urgents en premier",
+	"useItWhen": "À utiliser quand",
+	"formEffects": "Une fois accepté, il met à jour",
+	"formEffectsNone": "Rien, simple demande",
+	"whatTheFormDoes": "Ce que fait ce formulaire",
+	"whatTheFormDoesOnceAccepted": "Ce que fait ce formulaire, une fois accepté",
+	"effectRequestOnly": "Transmet votre demande à un relecteur. Ne modifie rien d'autre de lui-même",
+	"similarForms": "Formulaires similaires",
+	"effectAssetSecurityTier": "Définit le niveau de sécurité de l'application",
+	"effectAssetCreated": "Ajoute l'application aux actifs si elle n'y figure pas encore",
+	"effectAssetInternetFacing": "Indique si l'application est exposée à Internet",
+	"effectAssetProject": "Rattache le projet que vous indiquez, ou le crée, et démarre ses étapes de sécurité",
+	"effectEntityTier": "Définit le niveau du fournisseur",
+	"effectSolutionTier": "Définit le niveau de la solution",
+	"effectDpiaRequired": "Indique si le traitement nécessite une AIPD",
+	"effectProcessingDpia": "Enregistre vos réponses comme AIPD du traitement",
+	"effectProcessingControls": "Ajoute au traitement les mesures que vous choisissez",
+	"builderFormUseWhenPlaceholder": "À utiliser quand… la situation visée par ce formulaire, en une phrase",
+	"moreFormsToAdd": "Autres formulaires à ajouter",
+	"startsFromAProject": "Se lance depuis un projet",
+	"noOpenProjectToView": "Aucun projet ouvert que vous pouvez consulter",
+	"projectSecurityStart": "Créez un projet, puis évaluez ses besoins de sécurité depuis son onglet Sécurité : il apparaît ici avec la prochaine action à mener.",
+	"nothingToCount": "Rien à comptabiliser",
+	"turnOnFeatureToUse": "Activez {feature} dans les fonctionnalités pour l'utiliser",
+	"manualDocument": "Manuel",
+	"isMain": "Finalité principale",
+	"isMainHelpText": "Une seule par traitement : si vous marquez cette finalité comme principale, la précédente ne l'est plus.",
+	"perimeterLinkHelpText": "URL externe décrivant le périmètre (ex. fiche CMDB)",
+	"dependencyLevel1": "Pas de lien avec le SI de la partie prenante pour réaliser la mission.",
+	"dependencyLevel2": "Lien avec le SI de la partie prenante utile à la réalisation de la mission.",
+	"dependencyLevel3": "Lien avec le SI de la partie prenante indispensable mais non exclusif (possible substitution).",
+	"dependencyLevel4": "Lien avec le SI de la partie prenante indispensable et unique (pas de substitution possible).",
+	"penetrationLevel1": "Pas d'accès ou accès avec des privilèges de type utilisateur à des terminaux utilisateurs (poste de travail, ordiphone, etc.).",
+	"penetrationLevel2": "Accès avec privilèges de type administrateur à des terminaux utilisateurs (parc informatique, flotte de terminaux mobiles, etc.) ou accès physique aux bureaux de l'organisme.",
+	"penetrationLevel3": "Accès avec privilèges de type administrateur à des serveurs « métier » (serveur de fichiers, bases de données, serveur web, serveur d'application, etc.).",
+	"penetrationLevel4": "Accès avec privilèges de type administrateur à des équipements d'infrastructure (annuaires d'entreprise, DNS, DHCP, switchs, pare-feu, hyperviseurs, baies de stockage, etc.) ou accès physique aux salles serveurs de l'organisme.",
+	"maturityLevel1": "Des règles d'hygiène sont appliquées ponctuellement et non formalisées. La capacité de réaction sur incident est incertaine.",
+	"maturityLevel2": "Les règles d'hygiène et la réglementation sont prises en compte, sans intégration dans une politique globale. La sécurité numérique est assurée selon un mode réactif.",
+	"maturityLevel3": "Une politique globale est appliquée en matière de sécurité numérique. Celle-ci est assurée selon un mode réactif, avec une recherche de centralisation et d'anticipation sur certains risques.",
+	"maturityLevel4": "La partie prenante met en œuvre une politique de management du risque. La politique est intégrée et prend pleinement en compte une dimension proactive.",
+	"trustLevel1": "Les intentions de la partie prenante ne sont pas connues.",
+	"trustLevel2": "Les intentions de la partie prenante sont considérées comme neutres.",
+	"trustLevel3": "Les intentions de la partie prenante sont connues et probablement positives.",
+	"trustLevel4": "Les intentions de la partie prenante sont parfaitement connues et pleinement compatibles avec celles de l'organisation étudiée."
 }

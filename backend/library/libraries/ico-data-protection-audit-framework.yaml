@@ -25,6 +25,9 @@ version: 1
 publication_date: '2026-12-27'
 provider: ICO
 packager: intuitem
+labels:
+- PRIVACY
+- UK
 objects:
   framework:
     urn: urn:intuitem:risk:framework:ico-data-protection-audit-framework
