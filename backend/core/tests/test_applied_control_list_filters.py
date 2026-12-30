@@ -116,6 +116,39 @@ def test_linked_risk_scenarios_lists_a_control_once(client, domain, scenarios):
     assert response.json()["count"] == 1
 
 
+def test_linked_risk_assessments_matches_both_link_types_once(
+    client, domain, scenarios
+):
+    s1, s2 = scenarios
+    other_ra = _risk_assessment(domain, "other ra")
+    other_scenario = RiskScenario.objects.create(risk_assessment=other_ra, name="S3")
+    existing = _control(domain, "existing")
+    additional = _control(domain, "additional")
+    other = _control(domain, "other assessment")
+    _control(domain, "unlinked")
+    s1.existing_applied_controls.add(existing)
+    s2.applied_controls.add(additional, existing)
+    other_scenario.applied_controls.add(other, additional)
+
+    def listed(*assessments):
+        query = "&".join(f"linked_risk_assessments={ra.id}" for ra in assessments)
+        response = client.get(f"/api/applied-controls/?{query}")
+        assert response.status_code == 200, response.content
+        return sorted(row["name"] for row in response.json()["results"])
+
+    first_ra = s1.risk_assessment
+    assert listed(first_ra) == ["additional", "existing"]
+    assert listed(first_ra, other_ra) == ["additional", "existing", "other assessment"]
+    # The older filter keeps matching additional measures only.
+    assert _names(client, f"risk_assessments={first_ra.id}") == {
+        "additional",
+        "existing",
+    }
+    s2.applied_controls.remove(existing)
+    assert _names(client, f"risk_assessments={first_ra.id}") == {"additional"}
+    assert listed(first_ra) == ["additional", "existing"]
+
+
 def test_business_impact_analysis_lists_the_controls_of_its_assessments(client, domain):
     backup, failover, elsewhere = (
         _control(domain, name) for name in ("backup", "failover", "elsewhere")
@@ -217,6 +250,7 @@ def hidden_link(domain):
             "risk_scenarios": scenario.id,
             "risk_scenarios_e": scenario.id,
             "risk_assessments": scenario.risk_assessment_id,
+            "linked_risk_assessments": scenario.risk_assessment_id,
             "compliance_assessments": audit.id,
             "findings_assessments": findings.id,
             "asset_assessments": asset_assessment.id,
@@ -238,6 +272,7 @@ def hidden_link(domain):
         "risk_scenarios",
         "risk_scenarios_e",
         "risk_assessments",
+        "linked_risk_assessments",
         "compliance_assessments",
         "findings_assessments",
         "asset_assessments",

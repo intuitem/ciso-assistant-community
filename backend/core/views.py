@@ -6705,6 +6705,11 @@ class AppliedControlFilterSet(GenericFilterSet):
         queryset=RiskScenario.objects.all(),
         label="Linked risk scenarios",
     )
+    linked_risk_assessments = df.ModelMultipleChoiceFilter(
+        method="filter_linked_risk_assessments",
+        queryset=RiskAssessment.objects.all(),
+        label="Linked risk assessments",
+    )
     asset_assessments = df.ModelMultipleChoiceFilter(
         field_name="assetassessment",
         queryset=AssetAssessment.objects.all(),
@@ -6724,6 +6729,7 @@ class AppliedControlFilterSet(GenericFilterSet):
         "risk_scenarios": RiskScenario,
         "risk_scenarios_e": RiskScenario,
         "linked_risk_scenarios": RiskScenario,
+        "linked_risk_assessments": RiskAssessment,
         "asset_assessments": AssetAssessment,
         "business_impact_analyses": BusinessImpactAnalysis,
     }
@@ -6794,6 +6800,14 @@ class AppliedControlFilterSet(GenericFilterSet):
             riskscenario__in=value
         ).values("appliedcontrol_id")
         return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
+
+    def filter_linked_risk_assessments(self, queryset, name, value):
+        if not value:
+            return queryset
+        # A scenario has the folder of its assessment, already checked as viewable.
+        return self.filter_linked_risk_scenarios(
+            queryset, name, RiskScenario.objects.filter(risk_assessment__in=value)
+        )
 
     def filter_business_impact_analyses(self, queryset, name, value):
         if not value:
@@ -17317,9 +17331,9 @@ class ComplianceAssessmentViewSet(
             pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
-        safe_name = slugify(audit.name) or "audit"
-        response["Content-Disposition"] = (
-            f'attachment; filename="{safe_name}_{profile}.pdf"'
+        today = timezone.now().astimezone(tz).date().isoformat()
+        response["Content-Disposition"] = safe_filename_header(
+            "attachment", f"{audit.name}-{profile}-{today}.pdf"
         )
         return response
 

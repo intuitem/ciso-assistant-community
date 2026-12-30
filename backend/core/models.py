@@ -5293,6 +5293,13 @@ class Perimeter(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         verbose_name="Default assignee",
         blank=True,
     )
+    reference_link = models.URLField(
+        null=True,
+        blank=True,
+        max_length=2048,
+        help_text=_("External url describing the perimeter (eg. CMDB entry)"),
+        verbose_name=_("Link"),
+    )
     fields_to_check = ["ref_id", "name"]
 
     class Meta:
@@ -7530,13 +7537,16 @@ class TimelineEntry(AbstractBaseModel, FolderMixin):
         DETECTION = "detection", "Detection"
         MITIGATION = "mitigation", "Mitigation"
         OBSERVATION = "observation", "Observation"
+        DECISION = "decision", "Decision"
         SEVERITY_CHANGED = "severity_changed", "Severity changed"
         STATUS_CHANGED = "status_changed", "Status changed"
 
         @classmethod
         def get_manual_entry_types(cls):
             return filter(
-                lambda x: x[0] in ["detection", "mitigation", "observation"],
+                lambda x: (
+                    x[0] in ["detection", "mitigation", "observation", "decision"]
+                ),
                 cls.choices,
             )
 
