@@ -11,8 +11,11 @@ from rest_framework import status
 from rest_framework.test import APIClient
 from core.serializers import UserReadSerializer, UserWriteSerializer
 from core.startup import ensure_user_creator_group
-from core.models import Actor
+from core.models import Actor, Team
 from core.views import UserFilter, UserViewSet
+from global_settings import utils as ff_utils
+from global_settings.models import GlobalSettings
+from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, IdPGroup, Role, RoleAssignment, User, UserGroup
 
 
@@ -403,6 +406,19 @@ def _make_user_manager(email: str, permissions: list[str]) -> User:
     return user
 
 
+def _set_idp_groups_flag(monkeypatch, enabled: bool) -> None:
+    """Turn IdP-group role inheritance on or off. The flag is enterprise-only,
+    hence unsupported on CE: declared supported for the test."""
+    supported = ff_utils.get_supported_feature_flags() | {"idp_groups"}
+    monkeypatch.setattr(ff_utils, "get_supported_feature_flags", lambda: supported)
+    flags, _ = GlobalSettings.objects.get_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS
+    )
+    flags.value = {**(flags.value or {}), "idp_groups": enabled}
+    flags.save()
+    clear_feature_flags_cache()
+
+
 def _make_scim_user(email: str) -> User:
     user = User.objects.create_user(email, is_published=True)
     # create_user() does not pass the flag through; set it the way the SCIM
@@ -717,6 +733,102 @@ class TestUserPrivilegeEscalationGuards:
         )
         target.refresh_from_db()
         assert target.email == "reader@tests.com"
+
+    @pytest.mark.parametrize("position", ["leader", "deputies", "members"])
+    def test_user_manager_cannot_change_email_of_user_grouped_through_a_team(
+        self, escalation_env, position
+    ):
+        """A group held through a team gives the same roles as a direct one, so
+        the account holding it is guarded against re-binding the same way."""
+        env = escalation_env
+        target = User.objects.create_user("team.reader@tests.com", is_published=True)
+        team = Team.objects.create(name="readers", folder=Folder.get_root_folder())
+        team.user_groups.add(env.reader_group)
+        if position == "leader":
+            team.leader = target
+            team.save()
+        else:
+            getattr(team, position).add(target)
+
+        response = env.manager_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {"email": "hijacked@tests.com"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert (
+            "emailChangeRequiresUserGroupManagementRights" in response.json()["email"]
+        )
+        target.refresh_from_db()
+        assert target.email == "team.reader@tests.com"
+
+    @pytest.mark.parametrize("inherited", [True, False])
+    @pytest.mark.parametrize("group", ["reader_group", "admin_group"])
+    def test_user_manager_cannot_change_email_of_user_grouped_through_an_idp_group(
+        self, escalation_env, monkeypatch, group, inherited
+    ):
+        """A group held through an IdP group gives the same roles as a direct
+        one, the administrator group included. Guarded even while IdP groups
+        give no role: turning that on later must not hand the roles to an
+        account re-bound in the meantime."""
+        env = escalation_env
+        _set_idp_groups_flag(monkeypatch, inherited)
+        target = User.objects.create_user("idp.holder@tests.com", is_published=True)
+        idp_group = IdPGroup.objects.create(name="sg-mapped")
+        idp_group.user_groups.add(getattr(env, group))
+        target.idp_groups.add(idp_group)
+        assert target.is_admin() is (inherited and group == "admin_group")
+
+        response = env.manager_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {"email": "hijacked@tests.com"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert (
+            "emailChangeRequiresUserGroupManagementRights" in response.json()["email"]
+        )
+        target.refresh_from_db()
+        assert target.email == "idp.holder@tests.com"
+
+    def test_user_manager_can_change_email_of_user_in_an_unmapped_idp_group(
+        self, escalation_env
+    ):
+        """An IdP group mapped to no user group gives nothing to protect."""
+        target = User.objects.create_user("idp.plain@tests.com", is_published=True)
+        target.idp_groups.add(IdPGroup.objects.create(name="sg-unmapped"))
+
+        response = escalation_env.manager_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {"email": "renamed.plain@tests.com"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        target.refresh_from_db()
+        assert target.email == "renamed.plain@tests.com"
+
+    def test_admin_can_change_email_of_user_grouped_through_an_idp_group(
+        self, escalation_env, monkeypatch
+    ):
+        env = escalation_env
+        _set_idp_groups_flag(monkeypatch, True)
+        target = User.objects.create_user("idp.holder2@tests.com", is_published=True)
+        idp_group = IdPGroup.objects.create(name="sg-mapped")
+        idp_group.user_groups.add(env.reader_group)
+        target.idp_groups.add(idp_group)
+
+        response = env.admin_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {"email": "renamed.holder@tests.com"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        target.refresh_from_db()
+        assert target.email == "renamed.holder@tests.com"
 
     def test_admin_can_change_email_of_grouped_user(self, escalation_env):
         env = escalation_env

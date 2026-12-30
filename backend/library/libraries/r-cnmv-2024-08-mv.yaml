@@ -9,6 +9,9 @@ version: 2
 publication_date: 2026-10-03
 provider: Superintendencia del Mercado de Valores de la República Dominicana (SIMV)
 packager: soluciones-ge
+labels:
+- FINANCE
+- DOMINICAN-REPUBLIC
 objects:
   framework:
     urn: urn:soluciones-ge:risk:framework:r-cnmv-2024-08-mv

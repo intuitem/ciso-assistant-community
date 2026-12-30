@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Zahteve posameznikov, na katere se nanašajo podatki, ki zapadejo čez ${days_remaining} d. (${request_count})"
+body: |
+  Pozdravljeni,
+
+  Naslednje zahteve posameznikov, na katere se nanašajo podatki, zapadejo čez ${days_remaining} d.:
+
+  ${request_list}
+
+  Člen 12(3) GDPR zahteva odgovor v enem mesecu od prejema. [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

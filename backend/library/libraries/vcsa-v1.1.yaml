@@ -16,6 +16,9 @@ version: 1
 publication_date: 2025-05-30
 provider: ENX
 packager: intuitem
+labels:
+- PRODUCT-SECURITY
+- AUTOMOTIVE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:vcsa-v1.1

@@ -16,6 +16,10 @@ version: 2
 publication_date: 2026-04-28
 provider: IEC
 packager: intuitem
+labels:
+- APPSEC
+- OT
+- PRODUCT-SECURITY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:iec-62443-4-1-2018

@@ -1,5 +1,5 @@
 import pytest
-from core.models import StoredLibrary
+from core.models import LibraryFilteringLabel, LoadedLibrary, StoredLibrary
 
 SAMPLE_YAML_LIB_WITH_MAPPINGS = """
 urn: urn:intuitem:test:library:map-nist-csf-1.1-nist-csf-2.0
@@ -168,3 +168,70 @@ class TestStoreLibraryContent:
         assert not StoredLibrary.objects.filter(
             urn="urn:intuitem:test:library:nist-csf-1.1"
         ).exists()
+
+
+def with_labels(*labels, version=5):
+    text = SAMPLE_YAML_LIB_NO_MAPPINGS.decode().replace(
+        "version: 5\n", f"version: {version}\n"
+    )
+    block = "labels:\n" + "".join(f"- {label}\n" for label in labels)
+    return text.replace("translations:\n", block + "translations:\n", 1).encode()
+
+
+def names(library):
+    return set(library.filtering_labels.values_list("label", flat=True))
+
+
+@pytest.mark.django_db
+class TestRefreshLabels:
+    """A shipped library's labels follow its file, without a version bump."""
+
+    def test_same_version_refreshes_builtin_labels(self):
+        library, _ = StoredLibrary.store_library_content(
+            with_labels("T-OLD", "T-KEPT"), builtin=True
+        )
+        assert library.load() is None
+        content = library.content
+
+        StoredLibrary.store_library_content(
+            with_labels("T-KEPT", "T-NEW"), builtin=True
+        )
+
+        library = StoredLibrary.objects.get(pk=library.pk)
+        assert names(library) == {"T-KEPT", "T-NEW"}
+        assert not LibraryFilteringLabel.objects.filter(label="T-OLD").exists()
+        assert library.content == content
+        assert library.is_loaded and not library.is_update
+        assert LoadedLibrary.objects.get(urn=library.urn).version == 5
+
+    def test_labels_removed_from_the_file_are_removed(self):
+        library, _ = StoredLibrary.store_library_content(
+            with_labels("T-OLD"), builtin=True
+        )
+        StoredLibrary.store_library_content(SAMPLE_YAML_LIB_NO_MAPPINGS, builtin=True)
+        assert names(library) == set()
+
+    @pytest.mark.parametrize("stored, incoming", [(False, True), (True, False)])
+    def test_only_shipped_over_shipped_refreshes(self, stored, incoming):
+        library, _ = StoredLibrary.store_library_content(
+            with_labels("T-MINE"), builtin=stored
+        )
+        StoredLibrary.store_library_content(with_labels("T-OTHER"), builtin=incoming)
+        assert names(library) == {"T-MINE"}
+        assert not LibraryFilteringLabel.objects.filter(label="T-OTHER").exists()
+
+    def test_a_dropped_label_survives_on_another_library(self):
+        other, _ = StoredLibrary.store_library_content(
+            with_labels("T-SHARED").replace(b"library:nist", b"library:custom-nist")
+        )
+        StoredLibrary.store_library_content(with_labels("T-SHARED"), builtin=True)
+        StoredLibrary.store_library_content(with_labels("T-NEW"), builtin=True)
+        assert names(other) == {"T-SHARED"}
+
+    def test_a_new_version_still_replaces_the_labels(self):
+        StoredLibrary.store_library_content(with_labels("T-OLD"), builtin=True)
+        library, _ = StoredLibrary.store_library_content(
+            with_labels("T-NEW", version=6), builtin=True
+        )
+        assert names(library) == {"T-NEW"}
+        assert not LibraryFilteringLabel.objects.filter(label="T-OLD").exists()

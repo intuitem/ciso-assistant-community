@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { isQuestionVisible } from '#lib/utils/helpers.js';
@@ -29,6 +30,10 @@
 		onSearchReferences?: (urn: string, search: string) => Promise<any[]>;
 		/** Object-reference questions shown but not editable (e.g. a fixed subject). */
 		lockedUrns?: string[];
+		/** Respondent wording: "Required" in words, no question type, saves on blur only. */
+		plain?: boolean;
+		/** Shown under each question, given its URN. */
+		note?: Snippet<[string]>;
 	}
 
 	let {
@@ -48,7 +53,9 @@
 		attachmentHref,
 		references = {},
 		onSearchReferences,
-		lockedUrns = []
+		lockedUrns = [],
+		plain = false,
+		note
 	}: Props = $props();
 
 	const questionEntries = $derived(Object.entries(questions ?? {}));
@@ -117,6 +124,12 @@
 
 	let internalAnswers = $state(value ? $value : $state.snapshot(initialValue));
 	let questionBuffers = $state<Record<string, string>>({});
+
+	export function setAnswer(urn: string, answer: any) {
+		// Text still being typed stays.
+		if (questionBuffers[urn] === (internalAnswers[urn] || '')) questionBuffers[urn] = answer || '';
+		internalAnswers[urn] = answer;
+	}
 
 	// Initialize buffers for text questions
 	$effect(() => {
@@ -196,12 +209,19 @@
 						<span>{question.text}</span>
 						{#if question.required === false}
 							<span class="text-xs font-normal text-surface-400">{m.optional()}</span>
+						{:else if plain}
+							<span
+								class="text-xs font-semibold text-error-600-400 first-letter:uppercase inline-block"
+								>{m.required()}</span
+							>
 						{:else}
 							<span class="text-sm font-bold text-error-500" title={m.required()}>*</span>
 						{/if}
-						<span class="text-[11px] font-normal uppercase tracking-wide text-surface-400"
-							>{safeTranslate(question.type)}</span
-						>
+						{#if !plain}
+							<span class="text-[11px] font-normal uppercase tracking-wide text-surface-400"
+								>{safeTranslate(question.type)}</span
+							>
+						{/if}
 					</p>
 					{#if question.annotation && !shallow}
 						<p class="text-xs text-surface-600-400 whitespace-pre-line">{question.annotation}</p>
@@ -423,7 +443,7 @@
 									bind:value={questionBuffers[urn]}
 									onblur={(e) => commitOnBlur(urn, e)}
 								></textarea>
-								{#if !disabled && questionBuffers[urn] !== (internalAnswers[urn] || '')}
+								{#if !plain && !disabled && questionBuffers[urn] !== (internalAnswers[urn] || '')}
 									<button
 										class="rounded-md w-8 h-8 border shadow-lg hover:bg-green-300 hover:text-green-500 duration-300"
 										onclick={() => saveTextAnswer(urn)}
@@ -610,6 +630,7 @@
 							{/if}
 						</div>
 					{/if}
+					{@render note?.(urn)}
 				</li>
 			{/if}
 		{/each}

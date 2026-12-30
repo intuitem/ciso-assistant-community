@@ -5,6 +5,7 @@ from decimal import Decimal
 from enum import Enum
 
 import json
+import math
 import re
 from re import sub
 from typing import Literal
@@ -318,9 +319,14 @@ class UserGroupCodename(Enum):
 
 def is_third_party_respondent_group(group) -> bool:
     """The only kind of user group a third-party user may join. Builtin too: the
-    name alone can be given to a custom group."""
+    name alone can be given to a custom group. And in a third-party workspace: its
+    role is recursive, so anywhere else it would open a domain."""
+    from iam.models import Folder
+
     return (
-        group.builtin and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        group.builtin
+        and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        and group.folder.content_type == Folder.ContentType.ENCLAVE
     )
 
 
@@ -732,6 +738,7 @@ def compare_schema_versions(
     version_b: str = settings.VERSION.split("-")[0],
     schema_ver_b: int = settings.SCHEMA_VERSION,
     level: Literal["major", "minor", "patch"] = "patch",
+    oldest_schema_ver: int | None = None,
 ):
     """
     Compares the schema version in a backup with the current schema version,
@@ -747,6 +754,8 @@ def compare_schema_versions(
         level (str, optional): Granularity to compare for the semantic version check:
                                'major' (first component), 'minor' (first two components),
                                or 'patch' (all three components). Defaults to 'patch'.
+        oldest_schema_ver (int, optional): The oldest schema version still accepted.
+                                           Defaults to `schema_ver_b`: an exact match.
 
     Raises:
         ValidationError: If the backup's schema version is greater than the current schema version,
@@ -783,7 +792,7 @@ def compare_schema_versions(
                 ciso_assistant_schema_version=schema_ver_b,
             )
             raise ValidationError({"error": "backupGreaterVersionError"})
-        elif schema_ver_a < schema_ver_b:
+        elif schema_ver_a < (oldest_schema_ver or schema_ver_b):
             logger.info(
                 "Backup schema version less than current schema version",
                 backup_schema_version=schema_ver_a,
@@ -1257,6 +1266,16 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
             return True
         visited = visited | {q_urn}
 
+    target_answer = answers_by_urn.get(dep_ref)
+    condition = depends_on.get("condition", "any")
+    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
+    unanswered = target_answer in (None, "") or (
+        isinstance(target_answer, list) and not target_answer
+    )
+    # Whether or not the target is itself shown: a question may depend on its own answer.
+    if condition in ("answered", "unanswered"):
+        return unanswered == (condition == "unanswered")
+
     # Check parent question visibility first (recursive chain)
     if questions_by_urn:
         parent_question = questions_by_urn.get(dep_ref)
@@ -1265,12 +1284,9 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
         ):
             return False
 
-    target_answer = answers_by_urn.get(dep_ref)
-    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
-    if target_answer is None or (isinstance(target_answer, list) and not target_answer):
+    if unanswered:
         return False
 
-    condition = depends_on.get("condition", "any")
     dep_answers = depends_on.get("answers", [])
 
     if condition == "any":
@@ -1356,9 +1372,15 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                 if isinstance(answer_value, list)
                 else ([answer_value] if answer_value else [])
             )
+            if owner_field == "response":
+                owner.refresh_subject_from_answers()
             try:
                 answer.value = validate_ids(
-                    question, owner.folder, [str(i) for i in ids], user=user
+                    question,
+                    owner.folder,
+                    [str(i) for i in ids],
+                    user=user,
+                    subject=getattr(owner, "subject", None),
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)
@@ -1749,11 +1771,15 @@ def render_answers_cell(questions_dict, answers_dict):
         answer_value = answers_dict.get(q_urn)
 
         readable = ""
-        if answer_value:
+        # 0 and False are answers, not missing ones.
+        if answer_value or answer_value == 0:
             if q_type in ("text", "date"):
                 readable = str(answer_value)
             elif q_type == "multiple_choice" and isinstance(answer_value, list):
                 readable = " | ".join(choices_map.get(a, a) for a in answer_value)
+            elif isinstance(answer_value, list):
+                # Object ids: not editable here, so bracketed for the import to skip.
+                readable = f"[{', '.join(str(a) for a in answer_value)}]"
             else:
                 readable = choices_map.get(answer_value, str(answer_value))
 
@@ -1765,6 +1791,10 @@ def render_answers_cell(questions_dict, answers_dict):
             )
         elif q_type in ("text", "date"):
             lines.append(f"[{q_urn}] {q_text} >> [free text]")
+        elif q_type == "number":
+            lines.append(f"[{q_urn}] {q_text} >> [number]")
+        elif q_type == "boolean":
+            lines.append(f"[{q_urn}] {q_text} >> [True / False]")
         else:
             lines.append(f"[{q_urn}] {q_text} >> [{' / '.join(choices_map.values())}]")
 
@@ -1803,7 +1833,8 @@ def _parse_answer_body(qdef, body, label):
     """Parse one "... >> answer" block into (value, warning).
 
     `value` is `_SKIP` to leave the stored answer untouched, None to clear it,
-    otherwise a choice URN, a list of choice URNs, or a raw string.
+    otherwise a choice URN, a list of choice URNs, a number, a boolean or a raw
+    string.
     """
     if ">>" not in body:
         return _SKIP, f"No '>>' separator for {label}, line skipped"
@@ -1821,6 +1852,24 @@ def _parse_answer_body(qdef, body, label):
     q_type = qdef.get("type")
     if q_type in ("text", "date"):
         return answer, None
+
+    # The import stores the value as is, so it must come out with its own type.
+    if q_type == "number":
+        try:
+            # Not through float(): it would round the integers above 2**53.
+            if re.fullmatch(r"[+-]?[0-9]+", answer):
+                return int(answer), None
+            number = float(answer)
+        except ValueError:  # not a number, or too many digits for int()
+            number = math.nan
+        if "_" in answer or not math.isfinite(number):
+            return _SKIP, f"Invalid number '{answer}' for {label}"
+        return number, None
+    if q_type == "boolean":
+        value = {"true": True, "false": False}.get(answer.lower())
+        if value is None:
+            return _SKIP, f"Expected True or False, got '{answer}' for {label}"
+        return value, None
 
     value_to_urn = {}
     for choice in qdef.get("choices", []):
@@ -1943,6 +1992,7 @@ def get_respondent_scoped_folder_ids(user) -> set[UUID]:
 
 # Audit-row models the IAM narrows for respondents, with the field that governs them.
 _RESPONDENT_ROW_FIELDS = {
+    "ComplianceAssessment": None,
     "RequirementAssessment": None,
     "Answer": "answers",
     "Comment": "comments",
@@ -1950,6 +2000,58 @@ _RESPONDENT_ROW_FIELDS = {
     "EvidenceRevision": "evidences",
     "TaskTemplate": "task_templates",
 }
+
+
+def _linked_only_to_unreadable(user, model):
+    """Q of evidences or tasks linked to other objects, none of which `user` can
+    read, except the ones that are theirs. An unlinked item is never matched."""
+    from django.db.models import Q
+
+    from core.models import (
+        Actor,
+        Evidence,
+        FilteringLabel,
+        TaskNode,
+        TaskTemplate,
+        ValidationFlow,
+    )
+    from iam.models import RoleAssignment
+
+    granted = set().union(
+        *RoleAssignment.get_permissions_per_folder(user, is_recursive=True).values()
+    )
+    actors = Actor.get_all_for_user(user)
+    if model is Evidence:
+        # Third parties only act in their own enclave: any of their uploads counts.
+        kept = [Q(owner__in=actors), Q(revisions__uploaded_by__is_third_party=True)]
+    else:
+        kept = [Q(assigned_to__in=actors)]
+    # Every link counts, so that a new relation is covered without an edit here.
+    # People, labels, reviews and a task's own evidences are not parents.
+    parents = [
+        (field.name, field.related_model)
+        for field in model._meta.get_fields()
+        if field.many_to_many
+        and field.related_model not in (Actor, FilteringLabel, ValidationFlow, Evidence)
+    ]
+    if model is Evidence:
+        # A file handed in for an occurrence is linked through its revision.
+        parents.append(("revisions__task_node", TaskNode))
+    linked = Q()
+    for lookup, parent in parents:
+        linked |= Q(
+            id__in=model.objects.filter(**{f"{lookup}__isnull": False}).values("id")
+        )
+        if parent is TaskNode:
+            # An occurrence is read through its task.
+            parent, lookup = TaskTemplate, f"{lookup}__task_template"
+        if f"view_{parent._meta.model_name}" in granted:
+            # Evaluated here: nested as a subquery, older SQLite fails to parse it.
+            viewable = list(RoleAssignment.get_viewable_object_ids(user, parent))
+            kept.append(Q(**{f"{lookup}__in": viewable}))
+    for condition in kept:
+        linked &= ~Q(id__in=model.objects.filter(condition).values("id"))
+    return linked
 
 
 def respondent_hidden_rows(user, model):
@@ -1966,14 +2068,24 @@ def respondent_hidden_rows(user, model):
 
     from core.models import (
         Actor,
+        AppliedControl,
         ComplianceAssessment,
         Evidence,
         RequirementAssessment,
+        RiskScenario,
         TaskTemplate,
     )
+    from iam.models import RoleAssignment
 
+    actors = Actor.get_all_for_user(user)
+    if model is ComplianceAssessment:
+        return Q(folder_id__in=folders) & ~Q(
+            id__in=ComplianceAssessment.objects.filter(
+                requirement_assignments__actor__in=actors
+            ).values("id")
+        )
     assigned = RequirementAssessment.objects.filter(
-        assignments__actor__in=Actor.get_all_for_user(user)
+        assignments__actor__in=actors
     ).values("id")
     if model is RequirementAssessment:
         return Q(folder_id__in=folders) & ~Q(id__in=assigned)
@@ -2000,6 +2112,8 @@ def respondent_hidden_rows(user, model):
                 requirement_assessments__compliance_assessment__in=hidden_audits
             ).values("id")
         ) | Q(compliance_assessments__in=hidden_audits)
+        if user.is_third_party:
+            off_scope |= _linked_only_to_unreadable(user, model)
         return Q(folder_id__in=folders) & off_scope
     off_scope = ~Q(requirement_assessment__in=assigned) | Q(
         requirement_assessment__compliance_assessment__in=hidden_audits
@@ -2013,6 +2127,15 @@ def respondent_hidden_rows(user, model):
                 respondent_hidden_rows(user, TaskTemplate)
             )
         )
+        # Auditees read controls but not scenarios; third parties read neither.
+        for parent, parent_model in (
+            ("applied_control", AppliedControl),
+            ("risk_scenario", RiskScenario),
+        ):
+            viewable = RoleAssignment.get_viewable_object_ids(user, parent_model)
+            off_scope |= Q(**{f"{parent}__isnull": False}) & ~Q(
+                **{f"{parent}__in": viewable}
+            )
     return Q(folder_id__in=folders) & off_scope
 
 
@@ -2044,6 +2167,7 @@ def restrict_to_respondent_assignments(user, qs, actor_lookup: str):
 # (matching the "no restriction" default).
 
 EVERYONE_EDIT = {"auditor": "edit", "respondent": "edit"}
+EVERYONE_READ = {"auditor": "read", "respondent": "read"}
 AUDITOR_ONLY = {"auditor": "edit", "respondent": "hidden"}
 AUDITOR_READ_ONLY = {"auditor": "read", "respondent": "hidden"}
 HIDDEN = {"auditor": "hidden", "respondent": "hidden"}
@@ -2067,6 +2191,8 @@ DEFAULT_VISIBILITY = {
     "findings": AUDITOR_ONLY,
     # The audit's own observation is the auditor's note on the whole audit.
     "audit_observation": AUDITOR_ONLY,
+    # Written in the framework, never in the audit: only readable or hidden.
+    "annotation": EVERYONE_READ,
 }
 
 
@@ -2087,6 +2213,7 @@ THIRD_PARTY_VISIBILITY = {
     "evidences": EVERYONE_EDIT,
     "observation": EVERYONE_EDIT,
     "comments": EVERYONE_EDIT,
+    "annotation": EVERYONE_READ,
 }
 
 
@@ -2130,6 +2257,29 @@ def _role_access(compliance_assessment, field_name, role):
 def is_field_visible_to(compliance_assessment, field_name, role):
     """Whether a field is readable by the given role."""
     return _role_access(compliance_assessment, field_name, role) != "hidden"
+
+
+def without_source_fields(mapping_inference, *fields):
+    """A copy of `mapping_inference` without `fields`, on it and on its sources."""
+    if not isinstance(mapping_inference, dict):
+        return mapping_inference
+
+    def strip(value):
+        if not isinstance(value, dict):
+            return value
+        return {k: v for k, v in value.items() if k not in fields}
+
+    kept = strip(mapping_inference)
+    if "source_requirement_assessment" in kept:
+        kept["source_requirement_assessment"] = strip(
+            kept["source_requirement_assessment"]
+        )
+    sources = kept.get("source_requirement_assessments")
+    if isinstance(sources, dict):
+        kept["source_requirement_assessments"] = {
+            urn: strip(source) for urn, source in sources.items()
+        }
+    return kept
 
 
 def is_field_editable_by(compliance_assessment, field_name, role):
@@ -2491,9 +2641,11 @@ def assign_audit_to(audit, actors):
 
 
 def ensure_audit_assignment(audit):
-    """Wire an audit to whoever answers for it, when nothing is wired yet.
+    """Wire an audit to whoever answers for it, when nobody holds it yet.
 
-    Only ever fills a gap: an existing assignment is left alone, its actors included.
+    Only ever fills a gap: no assignment, or assignments nobody is on. An
+    assignment somebody holds is left alone, its actors included, and a refilled
+    one keeps its status.
     """
     from tprm.models import EntityAssessment
     from tprm.services import (
@@ -2501,19 +2653,23 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.exists():
-        return None
-
     entity_assessment = EntityAssessment.objects.filter(
         compliance_assessment=audit
     ).first()
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
+        if entity_assessment is not None:
+            grant_respondent_access(entity_assessment)
+        return None
+
     if entity_assessment is not None:
         # Pulls the entity's representatives onto the assessment when it has none,
         # which is exactly the "I added the missing representative" case.
         default_representatives_from_entity(entity_assessment)
         # And lets them into the workspace: whoever is about to be emailed a link
-        # must be able to open it.
-        grant_respondent_access(entity_assessment)
+        # must be able to open it. Refused outside a third-party workspace:
+        # nobody is assigned an audit they cannot open.
+        if grant_respondent_access(entity_assessment) is None:
+            return None
         actors = [
             rep.actor
             for rep in entity_assessment.representatives.all()
@@ -2524,9 +2680,24 @@ def ensure_audit_assignment(audit):
 
     if not actors:
         return None
-    # add, not set: never remove an author the audit already had.
-    audit.authors.add(*actors)
-    return assign_audit_to(audit, actors)
+    from django.db import transaction
+
+    # All of it or none: stopped halfway, a retry would find somebody on one
+    # assignment and leave the others empty for good.
+    with transaction.atomic():
+        # add, not set: never remove an author the audit already had.
+        audit.authors.add(*actors)
+        assignment = assign_audit_to(audit, actors)
+        if assignment is not None:
+            # Nobody held any of them: an audit split in several assignments gets
+            # its holders on each, or the requirements of the others stay out of
+            # reach. Read again here, so a holder picked on one of them meanwhile
+            # is kept.
+            for other in audit.requirement_assignments.exclude(pk=assignment.pk).filter(
+                actor__isnull=True
+            ):
+                other.actor.set(actors)
+    return assignment
 
 
 def escape_excel_formula(value):

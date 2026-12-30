@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Sebuah kuesioner telah ditugaskan kepada Anda"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Platform Manajemen GRC all-in-one Anda**
+
+  Halo,
+
+  Anda telah ditugaskan ke sebuah kuesioner. Klik di bawah untuk melanjutkan:
+
+  [Buka Kuesioner](${questionnaire_url})
+
+  Jika Anda mengalami masalah dengan tautan tersebut, salin dan tempel URL berikut ke browser Anda:
+  ${questionnaire_url}
+
+  Hormat kami,
+  Tim CISO Assistant

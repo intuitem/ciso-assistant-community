@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Penugasan Anda pada '${assessment_name}' telah ${decision}"
+body: |
+  Halo,
+
+  Penugasan Anda pada audit berikut telah ditinjau:
+
+  - Audit: ${assessment_name}
+  - Keputusan: ${decision}
+  ${reviewer_observation}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk detail lebih lanjut: [Buka CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Terima kasih.

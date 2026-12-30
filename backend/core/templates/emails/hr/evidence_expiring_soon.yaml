@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dokazi koji istječu za ${days_remaining} d."
+body: |
+  Pozdrav,
+
+  Broj dokaza koji istječu za ${days_remaining} d.: ${evidence_count}
+
+  ${evidence_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i ažurirali ove dokaze: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

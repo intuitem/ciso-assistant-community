@@ -2369,7 +2369,7 @@ async def get_documents(
 
     Args:
         folder: Folder ID/name
-        document_type: policy | procedure | charter | record | meeting_minutes | other
+        document_type: policy | procedure | charter | record | meeting_minutes | standard | plan | manual_document | other
         locale: Locale code, e.g. "en", "fr"
         policy: Policy ID/name this document is linked to
         search: Search term (matches document name or description)
@@ -2441,6 +2441,7 @@ async def get_documents(
         return success_response(
             result,
             "get_documents",
+            "Call read_document to read a document's content. "
             "Use update_document to edit metadata or markdown content, "
             "or create_document for a new one",
         )

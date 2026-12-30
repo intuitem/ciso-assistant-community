@@ -151,7 +151,7 @@ class TestEvidencesAuthenticated:
                             "str": applied_control.name,
                         }
                     ],
-                    "attachment": "/" + EVIDENCE_ATTACHMENT,
+                    "attachment": EVIDENCE_ATTACHMENT,
                 },
                 query_format="multipart",
                 user_group=test.user_group,

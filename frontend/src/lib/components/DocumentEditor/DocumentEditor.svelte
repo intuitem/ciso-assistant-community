@@ -10,7 +10,7 @@
 	import {
 		pickWorkingRevision,
 		pickInForceRevisionToShow,
-		APPROVED_REVISION_STATUSES
+		isApprovedRevision
 	} from '#lib/utils/documentRevisions.js';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
@@ -69,7 +69,8 @@
 	let saving = $state(false);
 	let saved = $state(false);
 	let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-	let showPreview = $state(false);
+	// Reviewers read the document: they should not land on the Markdown.
+	let showPreview = $state(data.currentRevision?.status === 'in_review');
 	let previewContent = $state('');
 	let showDiff = $state(false);
 	let diffResult = $state('');
@@ -111,7 +112,7 @@
 		availableLocales = data.availableLocales || [];
 		currentLocale = data.document?.locale || data.userLocale || 'en';
 		showTemplateSelector = !data.document;
-		showPreview = false;
+		showPreview = data.currentRevision?.status === 'in_review';
 		showDiff = false;
 		previewContent = '';
 		const status = data.currentRevision?.status;
@@ -271,15 +272,32 @@
 			document = docData;
 			currentLocale = locale;
 			previewContent = '';
-			showPreview = false;
 			showDiff = false;
 			await refreshData();
+			showPreview = currentRevision?.status === 'in_review';
 			// Acquire lock if editable
 			if (isDraft || isChangeRequested) {
 				await checkAndAcquireLock();
 			}
 		}
 		showLocalePicker = false;
+	}
+
+	// Falls back to English on the backend
+	let templatesRequest = 0;
+	async function loadTemplates(lang: string) {
+		const request = ++templatesRequest;
+		// Never offer the templates of another language while loading, or after a failure
+		templates = [];
+		templateSearch = '';
+		try {
+			const res = await proxyGet({ _action: 'templates', lang, document_type: documentType });
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			const loaded = await res.json();
+			if (request === templatesRequest) templates = loaded;
+		} catch {
+			if (request === templatesRequest) notifyError(m.anErrorOccurred());
+		}
 	}
 
 	async function startAddTranslation() {
@@ -293,19 +311,7 @@
 			hasLock = false;
 			stopHeartbeat();
 		}
-		// Fetch templates for the target locale (falls back to English on the backend)
-		try {
-			const res = await proxyGet({
-				_action: 'templates',
-				lang: newTranslationLocale,
-				document_type: documentType
-			});
-			if (res.ok) {
-				templates = await res.json();
-			}
-		} catch {
-			// Keep existing templates as fallback
-		}
+		await loadTemplates(newTranslationLocale);
 		// Show template selector for the new locale
 		addingTranslationLocale = newTranslationLocale;
 		showTemplateSelector = true;
@@ -396,6 +402,9 @@
 		});
 		if (res.ok) {
 			changeSummary = '';
+			previewContent = '';
+			showDiff = false;
+			showPreview = true;
 			await refreshData();
 		}
 	}
@@ -443,6 +452,7 @@
 			document_id: document.id
 		});
 		if (res.ok) {
+			showPreview = false;
 			await refreshData();
 			await checkAndAcquireLock();
 		}
@@ -761,6 +771,7 @@
 	let isChangeRequested = $derived(currentRevision?.status === 'change_requested');
 	let canEdit = $derived((isDraft || isChangeRequested) && hasLock);
 	let isInReview = $derived(currentRevision?.status === 'in_review');
+	let isValidated = $derived(currentRevision?.status === 'validated');
 	let hasDraft = $derived(revisions.some((r: any) => r.status === 'draft'));
 	let inForceRevision = $derived(pickInForceRevisionToShow(revisions, currentRevision?.id));
 	let hasActiveRevision = $derived(
@@ -1077,7 +1088,7 @@
 				</button>
 			{/if}
 
-			{#if currentRevision?.status === 'validated'}
+			{#if isValidated}
 				<button
 					class="btn btn-sm preset-filled-success-500"
 					disabled={!canTransition}
@@ -1086,6 +1097,15 @@
 				>
 					<i class="fa-solid fa-upload"></i>
 					<span class="ml-1">{m.publish()}</span>
+				</button>
+				<button
+					class="btn btn-sm preset-filled-error-500"
+					disabled={!canTransition}
+					title={canTransition ? undefined : m.permissionDenied()}
+					onclick={() => requestChanges()}
+				>
+					<i class="fa-solid fa-rotate-left"></i>
+					<span class="ml-1 hidden lg:inline">{m.requestChanges()}</span>
 				</button>
 			{/if}
 
@@ -1161,6 +1181,19 @@
 				{/if}
 
 				{#if !addingTranslationLocale}
+					<label class="label mb-3 max-w-xs">
+						<span class="text-sm font-medium">{m.documentLanguage()}</span>
+						<select
+							class="select"
+							bind:value={currentLocale}
+							onchange={() => loadTemplates(currentLocale)}
+							data-testid="document-language-select"
+						>
+							{#each Object.entries(LOCALE_MAP) as [code, info] (code)}
+								<option value={code}>{info.flag || ''} {code.toUpperCase()}</option>
+							{/each}
+						</select>
+					</label>
 					<label class="label mb-3 max-w-xs">
 						<span class="text-sm font-medium">{m.initialVersion()}</span>
 						<input
@@ -1296,7 +1329,7 @@
 			</div>
 		{/if}
 
-		{#if isInReview}
+		{#if isInReview || isValidated}
 			<div
 				class="mx-6 mt-4 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-500/15 dark:border-blue-500/30 px-4 py-3"
 			>
@@ -1586,7 +1619,7 @@
 											{revision.author.str || revision.author.email || ''}
 										</p>
 									{/if}
-									{#if revision.reviewer && APPROVED_REVISION_STATUSES.includes(revision.status)}
+									{#if revision.reviewer && isApprovedRevision(revision)}
 										<p class="text-xs text-surface-500 truncate">
 											<i class="fa-solid fa-circle-check text-[9px] opacity-70"></i>
 											{m.approvedBy()}: {revision.reviewer.str || revision.reviewer.email || ''}

@@ -15,6 +15,10 @@ version: 1
 publication_date: '2026-12-01'
 provider: ISO
 packager: intuitem
+labels:
+- PRIVACY
+- CLOUD
+- ISO
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:iso27018-2025

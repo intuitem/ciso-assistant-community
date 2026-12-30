@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import ValidationFlow
 from core.serializers import ValidationFlowWriteSerializer
@@ -88,20 +89,15 @@ def test_same_approver_sends_nothing(
     assert Notification.objects.filter(recipient=old_approver).exists()
 
 
-def test_closed_flow_reassignment_sends_nothing(
-    flow, requester, new_approver, django_capture_on_commit_callbacks
-):
+def test_closed_flow_cannot_be_reassigned(flow, requester, new_approver):
+    # Superuser: an approver who could not revoke would be replaceable.
     ValidationFlow.objects.filter(pk=flow.pk).update(
-        status=ValidationFlow.Status.ACCEPTED
+        status=ValidationFlow.Status.ACCEPTED,
+        approver=User.objects.create_superuser("active@test.local"),
     )
     flow.refresh_from_db()
-    with (
-        patch("core.tasks.send_validation_flow_created_notification") as send,
-        django_capture_on_commit_callbacks(execute=True),
-    ):
+    with pytest.raises(PermissionDenied):
         _patch(flow, requester, {"approver": str(new_approver.id)})
-
-    send.assert_not_called()
 
 
 def test_resubmit_with_new_approver_is_not_announced_twice(
@@ -134,7 +130,7 @@ def test_queued_request_goes_to_the_approver_current_at_run_time(
     from core.tasks import send_validation_flow_created_notification
 
     stale = ValidationFlow.objects.get(pk=flow.pk)
-    ValidationFlow.objects.filter(pk=flow.pk).update(approver=new_approver)
+    flow.set_stages([{"approvers": [{"user": new_approver}]}])
     with (
         patch("core.tasks.check_email_configuration", return_value=False),
         patch("core.tasks.notify") as notify,

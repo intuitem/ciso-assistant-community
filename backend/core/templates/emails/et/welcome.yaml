@@ -1,0 +1,23 @@
+subject: "Tere tulemast CISO Assistanti kasutama!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Tere tulemast CISO Assistanti kasutama!
+
+  **Teie kõik-ühes GRC haldusplatvorm**
+
+  Teile on antud ligipääs CISO Assistantile. Alustamiseks määrake oma parool allolevast lingist:
+
+  [Määra oma parool](${set_password_url})
+
+  Kui link ei tööta, kopeerige järgmine URL ja kleepige see oma brauserisse:
+  ${set_password_url}
+
+  Seda linki saab kasutada ainult üks kord. Kui see on aegunud, avage [oma instants](${ciso_assistant_url}) ja taotlege uus parooli lähtestamine.
+
+  Kui teie või teie organisatsioon seda taotlust ei esitanud, võite selle kirja lihtsalt ignoreerida.
+
+  Lisateave CISO Assistanti kohta [siin](https://intuitem.com/).
+
+  Lugupidamisega
+  CISO Assistanti meeskond

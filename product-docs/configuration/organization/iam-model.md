@@ -80,18 +80,23 @@ For example, a domain can represent:
 
 Access control is defined via explicit assignments:
 
-> _A role_ ➡️ _on a domain_ ➡️ _for a group of users_
+> _A role_ ➡️ _on a domain_ ➡️ _for a user group_
 
 #### User Groups <a href="#ember951" id="ember951"></a>
 
-Users **do not have direct roles**. They inherit permissions through **membership in one or more groups**.
+Users **do not have direct roles**. They get the roles of the user groups they hold, in three ways that add up:
+
+* **directly**: they are in the group;
+* **through a team**: they are the leader, a deputy or a member of a [team](teams.md#assigning-user-groups-to-a-team) the group is assigned to, for as long as they stay in the team. Third-party users never get roles this way;
+* **through an IdP group**: they are in an [IdP group](../sso/scim.md) mapped to the group, whether SCIM pushed the membership or the SSO login carried it (when the `idp_groups` or `jit_provisioning` feature flag is on).
 
 Groups act as the central pivot for managing access:
 
 * receive role assignments
-* grant users permissions via group membership
+* grant those roles to their members, to the people of the teams they are assigned to, and to the users of the IdP groups mapped to them
 * defined locally
-* optionally synced with an IdP (via external plugin)
+
+[Service accounts](../../integrations/service-accounts.md) are the exception: they are never in a group, a team or an IdP group, and hold a single direct role assignment instead.
 
 🚀 This simple yet powerful model accommodates the vast majority of real-world access scenarios. And when needed, the system is fully extensible: it supports **custom roles**, **custom role assignments**, and **custom user groups** to fit even the most specific organizational needs.
 
@@ -103,7 +108,7 @@ CISO Assistant doesn’t just secure human access — it also supports secure, a
 
 #### Definition <a href="#ember958" id="ember958"></a>
 
-A **Personal Access Token** is a time-limited secret that allows a script, CI/CD pipeline, or service to authenticate with the platform's API on behalf of a user or machine identity — without requiring an interactive login.
+A **Personal Access Token** is a time-limited secret that allows a script, CI/CD pipeline, or service to authenticate with the platform's API on behalf of the user who created it — without requiring an interactive login. Integrations that should not depend on a person use a [service account](../../integrations/service-accounts.md) instead, which authenticates on its own through the OAuth2 client credentials grant.
 
 #### Key features <a href="#ember960" id="ember960"></a>
 
@@ -124,11 +129,13 @@ A **Personal Access Token** is a time-limited secret that allows a script, CI/CD
 
 The following schematic illustrates the fundamental concepts of IAM in CISO Assistant.
 
-<figure><img src="../../.gitbook/assets/rbac.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/iam-model.svg" alt="Users reach the EMEA - Reader group directly, through a team, through an IdP group, or through a script using their personal access token. The group's role assignment gives the Reader role on the EMEA domain and its sub-domains. A service account takes the group's place in its own role assignment. Roles are sets of permissions."><figcaption><p>A role assignment ties a role to a domain for a user group, or for a service account.</p></figcaption></figure>
+
+A user reaches a user group in one of the three ways described in [User Groups](#ember951); an agent using their personal access token acts with the same permissions. A [service account](../../integrations/service-accounts.md) (dashed) takes none of these paths: it takes the group's place in a role assignment of its own, with either a built-in role or a dedicated role holding the permissions picked for it. The permissions shown are examples, not the full lists.
 
 ### 6. Default role mechanism
 
-Every domain has **members**: the people its own and its sub-domains' IAM groups grant roles to. A domain can carry a **default role** — the role it grants its members, on the domain itself: never recursively, and only there.
+Every domain has **members**: the people its own and its sub-domains' IAM groups grant roles to, whether they are in a group directly, through a team or through an IdP group. A domain can carry a **default role** — the role it grants its members, on the domain itself: never recursively, and only there.
 
 For example: if the **Domain** domain has the **Baseline reader** default role, then a user granted any role on **Domain** itself or on its sub-domain **ChildDomain** through the IAM groups is a member of **Domain**, and receives **Baseline reader** on it.
 
@@ -145,7 +152,7 @@ Configuring default roles is an **enterprise** capability: the domain form expos
 
 #### Can I make an object visible to all users without attaching it to global?
 
-Yes — the shelf pattern: attach the object to a sub-domain (e.g. named "shared"), and add the intended readers to that sub-domain's reader group. This uses ordinary role assignments only, works for any object type, and the audience is exactly the group's member list — explicit and auditable.
+Yes — the shelf pattern: attach the object to a sub-domain (e.g. named "shared"), and add the intended readers, or their team, to that sub-domain's reader group. This uses ordinary role assignments only, works for any object type, and the audience is exactly the people the group reaches — its members, the people of its teams and the users of its IdP groups: explicit and auditable.
 
 ### 7. Accounting: Full Audit and Traceability <a href="#ember965" id="ember965"></a>
 

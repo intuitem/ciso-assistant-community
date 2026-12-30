@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Size bir anket atandı"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Hepsi bir arada GRC Yönetim Platformunuz**
+
+  Merhaba,
+
+  Bir ankete atandınız. Devam etmek için aşağıya tıklayın:
+
+  [Ankete git](${questionnaire_url})
+
+  Bağlantıyla ilgili sorun yaşıyorsanız aşağıdaki URL'yi kopyalayıp tarayıcınıza yapıştırın:
+  ${questionnaire_url}
+
+  Saygılarımızla,
+  CISO Assistant Ekibi

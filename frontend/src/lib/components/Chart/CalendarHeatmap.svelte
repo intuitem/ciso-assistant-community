@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -25,26 +26,11 @@
 		width = 'w-full',
 		height = 'h-96',
 		classesContainer = '',
-		colorRange = ['#ebedf0', '#c6e48b', '#7bc96f', '#239a3b', '#196127'],
+		colorRange = ['#ebedf0', '#D0BFDF', '#8A74BC', '#51378D', '#271D44'],
 		onDateClick
 	}: Props = $props();
 
 	const chart_id = `${name}_calendar_div`;
-
-	// Generate sample data if none provided
-	function generateSampleData(year: number): Array<[string, number]> {
-		const data: Array<[string, number]> = [];
-		const startDate = new Date(year, 0, 1);
-		const endDate = new Date(year, 11, 31);
-
-		for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-			const dateStr = d.toISOString().split('T')[0];
-			const value = Math.floor(Math.random() * 10); // Random value 0-9
-			data.push([dateStr, value]);
-		}
-
-		return data;
-	}
 
 	onMount(() => {
 		let dispose: (() => void) | undefined;
@@ -54,12 +40,17 @@
 			if (!active) return;
 			const el = document.getElementById(chart_id);
 			if (!el) return;
-			const chartData: Array<[string, number]> = data.length > 0 ? data : generateSampleData(year);
 			dispose = mountThemeAwareChart(
 				echarts,
 				el,
 				() => {
-					const today = new Date().toISOString().split('T')[0];
+					const dark = document.documentElement.classList.contains('dark');
+					// The busiest days stand out most: darkest on light, brightest on dark.
+					const [none, ...steps] = colorRange;
+					if (dark) steps.reverse();
+
+					const now = new Date();
+					const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 					// Localized short month/day names for the calendar axis labels.
 					const locale = getLocale();
@@ -83,9 +74,8 @@
 						},
 						tooltip: {
 							formatter: function (params: any) {
-								const date = new Date(params.value[0]);
-								const value = params.value[1];
-								return `${date.toLocaleDateString(locale)}<br/>${m.activitiesCount()}: ${value}`;
+								const [date, value] = params.value;
+								return `${formatDateOrDateTime(date, locale)}<br/>${m.activitiesCount()}: ${value}`;
 							}
 						},
 						visualMap: {
@@ -96,11 +86,11 @@
 							left: 'center',
 							top: title ? 50 : 20,
 							pieces: [
-								{ min: 0, max: 0, color: colorRange[0] },
-								{ min: 1, max: 2, color: colorRange[1] },
-								{ min: 3, max: 5, color: colorRange[2] },
-								{ min: 6, max: 8, color: colorRange[3] },
-								{ min: 9, max: 10, color: colorRange[4] }
+								{ min: 0, max: 0, color: none },
+								{ min: 1, max: 2, color: steps[0] },
+								{ min: 3, max: 5, color: steps[1] },
+								{ min: 6, max: 8, color: steps[2] },
+								{ gte: 9, color: steps[3] }
 							],
 							show: false
 						},
@@ -113,9 +103,7 @@
 							range: year,
 							itemStyle: {
 								borderWidth: 0.5,
-								borderColor: document.documentElement.classList.contains('dark')
-									? '#1e293b'
-									: '#fff'
+								borderColor: dark ? '#1e293b' : '#fff'
 							},
 							yearLabel: { show: false },
 							monthLabel: {
@@ -132,10 +120,12 @@
 							{
 								type: 'heatmap',
 								coordinateSystem: 'calendar',
-								data: chartData
+								data
 							},
 							{
 								type: 'effectScatter',
+								// lets the tooltip and clicks reach the day underneath
+								silent: true,
 								coordinateSystem: 'calendar',
 								data: year === new Date().getFullYear() ? [[today, 0]] : [],
 								symbolSize: function (val: any) {
@@ -157,25 +147,7 @@
 					onChart: (chart) =>
 						chart.on('click', function (params: any) {
 							if (params.componentType === 'series') {
-								let clickedDate: string;
-								let clickedValue: number;
-
-								if (params.seriesType === 'heatmap') {
-									// Regular heatmap cell click
-									clickedDate = params.value[0];
-									clickedValue = params.value[1];
-								} else if (params.seriesType === 'effectScatter') {
-									// Current day marker click - find the corresponding value from chartData
-									clickedDate = params.value[0];
-									const dataPoint = chartData.find(([date]) => date === clickedDate);
-									clickedValue = dataPoint ? dataPoint[1] : 0;
-								} else {
-									return;
-								}
-
-								if (onDateClick) {
-									onDateClick(clickedDate, clickedValue);
-								}
+								onDateClick?.(params.value[0], params.value[1]);
 							}
 						})
 				}

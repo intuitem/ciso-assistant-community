@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly, fade, scale } from 'svelte/transition';
+	import { fly, fade, scale } from '#lib/components/utils/transitions.js';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
@@ -714,7 +714,7 @@
 {#if view === 'window'}
 	<div
 		transition:fly={{ y: 20, duration: 200 }}
-		class="fixed bottom-6 right-6 z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
+		class="fixed bottom-6 right-6 max-md:inset-2 max-md:h-auto max-md:w-auto md:max-h-[calc(100dvh-3rem)] z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
 			rounded-2xl bg-surface-50-950 shadow-2xl"
 	>
 		<!-- Header -->

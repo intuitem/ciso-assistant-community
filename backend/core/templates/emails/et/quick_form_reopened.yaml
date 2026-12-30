@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Kiirvorm '${response_name}' on uuesti avatud"
+body: |
+  Tere!
+
+  Järgmine kiirvormi vastus saadeti teile muudatuste tegemiseks tagasi:
+
+  - Vastus: ${response_name}
+  - Vorm: ${quick_form_name}
+  - Ülevaataja märkus: ${observation}
+
+  Vastuste uuendamiseks logige palun sisse CISO Assistanti: [Ava vorm](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Täname!

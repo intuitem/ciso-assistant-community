@@ -13,8 +13,9 @@ from core.models import (
     Framework,
     RequirementNode,
 )
-from iam.models import Folder
-from tprm.models import Entity, EntityAssessment
+from core.utils import UserGroupCodename
+from iam.models import Folder, RoleAssignment, User, UserGroup
+from tprm.models import Entity, EntityAssessment, Representative
 from automation.workflows.actions import (
     required_permissions,
     validate_create_config,
@@ -217,6 +218,69 @@ class TestCreateEntityAssessment:
         assert instance.node_outputs["build_it"]["created_object_id"] == str(
             assessment.id
         )
+
+    def test_opens_the_enclave_to_its_representatives(self):
+        domain = make_domain("TPRM respondents")
+        entity = self.make_entity(domain)
+        vendor = User.objects.create_user(
+            email=f"vendor-{uuid.uuid4().hex[:6]}@example.com", is_third_party=True
+        )
+        Representative.objects.create(entity=entity, email=vendor.email, user=vendor)
+        framework = make_framework()
+        parent_audit = ComplianceAssessment.objects.create(
+            name="Parent audit", folder=domain, framework=framework
+        )
+        version = action_flow(
+            domain,
+            {
+                "type": "create_object",
+                "model": "entity_assessment",
+                "fields": {
+                    "name": "Vendor questionnaire",
+                    "entity": str(entity.id),
+                    "framework": framework.urn,
+                },
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assessment = EntityAssessment.objects.get(name="Vendor questionnaire")
+        audit = assessment.compliance_assessment
+        assert audit.folder.content_type == Folder.ContentType.ENCLAVE
+        assert UserGroup.objects.filter(
+            name=UserGroupCodename.THIRD_PARTY_RESPONDENT.value,
+            folder=audit.folder,
+            user=vendor,
+        ).exists()
+        viewable = set(
+            RoleAssignment.get_viewable_object_ids(vendor, ComplianceAssessment)
+        )
+        assert audit.id in viewable
+        assert parent_audit.id not in viewable
+
+    def test_no_framework_grants_no_respondent_group(self):
+        domain = make_domain("TPRM no framework")
+        entity = self.make_entity(domain)
+        vendor = User.objects.create_user(
+            email=f"vendor-{uuid.uuid4().hex[:6]}@example.com", is_third_party=True
+        )
+        Representative.objects.create(entity=entity, email=vendor.email, user=vendor)
+        version = action_flow(
+            domain,
+            {
+                "type": "create_object",
+                "model": "entity_assessment",
+                "fields": {"name": "Vendor plain", "entity": str(entity.id)},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assessment = EntityAssessment.objects.get(name="Vendor plain")
+        assert assessment.compliance_assessment is None
+        assert not UserGroup.objects.filter(
+            name=UserGroupCodename.THIRD_PARTY_RESPONDENT.value,
+            user=vendor,
+        ).exists()
 
     def test_an_entity_outside_scope_is_refused(self):
         domain = make_domain("Scoped tprm")

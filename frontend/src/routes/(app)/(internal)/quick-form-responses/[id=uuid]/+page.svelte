@@ -7,6 +7,7 @@
 	import Question from '#lib/components/Forms/Question.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
 	import SubjectFacts from '#lib/components/QuickForms/SubjectFacts.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -41,7 +42,17 @@
 	// Rating outcomes get a last "Results" step after the pages.
 	const ratings = $derived((content.ratings ?? []) as any[]);
 	const stepCount = $derived(visiblePages.length + (ratings.length ? 1 : 0));
-	let pageIndex = $state(0);
+	// Started from an object: open on the first page that still needs an answer.
+	let pageIndex = $state(
+		data.response.subject_locked
+			? Math.max(
+					0,
+					visiblePages.findIndex((p: any) =>
+						(content.missing_required ?? []).some((urn: string) => p.questions?.[urn])
+					)
+				)
+			: 0
+	);
 	$effect(() => {
 		if (pageIndex > stepCount - 1) pageIndex = Math.max(0, stepCount - 1);
 	});
@@ -100,11 +111,11 @@
 	// Override at accept, per target: what the reviewer may pick, the refusals
 	// that still leave the call to them, and the payload the target reads.
 	type OverrideOption = { id: string; name: string };
-	const TIER_OVERRIDE = {
+	const tierOverride = (endpoint: string) => ({
 		reasons: ['noTierResolved'],
 		options: async () => {
 			try {
-				const res = await fetch('/tiers?is_visible=true');
+				const res = await fetch(endpoint);
 				const body = res.ok ? await res.json().catch(() => null) : null;
 				const tiers = body?.results ?? body;
 				return Array.isArray(tiers) && tiers.length ? tiers : null;
@@ -113,17 +124,25 @@
 			}
 		},
 		payload: (value: string) => ({ tier: value })
-	};
+	});
 	const OVERRIDABLE: Record<
 		string,
 		{
 			reasons: string[];
-			options: () => Promise<OverrideOption[] | null>;
+			// Without options, the reviewer types a new name.
+			options?: () => Promise<OverrideOption[] | null>;
 			payload: (value: string) => Record<string, unknown>;
 		}
 	> = {
-		'entity.tier': TIER_OVERRIDE,
-		'solution.tier': TIER_OVERRIDE,
+		'entity.tier': tierOverride('/tiers?is_visible=true'),
+		'solution.tier': tierOverride('/tiers?is_visible=true'),
+		'asset.security_tier': tierOverride(
+			'/terminologies?field_path=asset.security_tier&is_visible=true'
+		),
+		'asset.project': {
+			reasons: ['projectNameTaken'],
+			payload: (value) => ({ name: value })
+		},
 		'processing.dpia_required': {
 			reasons: ['reviewerDecides', 'noVerdictResolved', 'conflictingVerdicts'],
 			options: async () => [
@@ -142,8 +161,9 @@
 			overrides = rest;
 			return;
 		}
-		if (!overrideOptions[target]) {
-			const options = await OVERRIDABLE[target].options();
+		const loadOptions = OVERRIDABLE[target].options;
+		if (loadOptions && !overrideOptions[target]) {
+			const options = await loadOptions();
 			if (!options) {
 				toastStore.trigger({
 					message: m.anErrorOccurred(),
@@ -288,13 +308,31 @@
 					· {response.folder?.str}
 				</p>
 			</div>
-			<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
-				{safeTranslate(response.status)}
-			</span>
+			<div class="flex items-center gap-2 shrink-0">
+				<!-- Requester-only viewers are served by /my-requests/, which has no
+				     report action, so the export would 404 for them: hide it. -->
+				{#if !data.viewerIsRequester}
+					<a
+						class="btn btn-sm preset-tonal-primary"
+						href="{page.url.pathname}/report"
+						data-sveltekit-preload-data="off"
+						title={m.exportWord()}
+					>
+						<i class="fa-solid fa-file-word mr-1"></i>
+						{m.exportWord()}
+					</a>
+				{/if}
+				<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
+					{safeTranslate(response.status)}
+				</span>
+			</div>
 		</div>
 
 		{#if content.quick_form?.description}
 			<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
+		{/if}
+		{#if content.quick_form?.guide && response.status !== 'closed'}
+			<FormGuide guide={content.quick_form.guide} />
 		{/if}
 
 		<div class="flex flex-wrap items-center gap-4 text-sm">
@@ -411,7 +449,9 @@
 
 		{#if content.projection?.length && !content.applications?.length}
 			<ProjectionCard
-				rows={content.projection}
+				rows={acceptPreview.length
+					? content.projection.map((row) => ({ ...row, affects: undefined }))
+					: content.projection}
 				rules={content.quick_form?.outcomes_definition ?? []}
 				nested
 			/>
@@ -439,6 +479,11 @@
 									>{safeTranslate(application.previous || '—')} → {safeTranslate(
 										application.new
 									)}</span
+								>
+							{/if}
+							{#if application.link}
+								<a class="btn btn-sm preset-filled-primary-500" href={application.link}
+									>{m.open()}</a
 								>
 							{/if}
 							{#if application.overridden}
@@ -593,17 +638,36 @@
 										})}
 									</p>
 								{/if}
-								{#if OVERRIDABLE[row.target] && (row.ok || OVERRIDABLE[row.target].reasons.includes(row.reason))}
+								{#if (row.ok || overrides[row.target]) && row.affects}
+									<p class="w-full text-xs text-warning-700 dark:text-warning-400">
+										<i class="fa-solid fa-circle-info mr-1"></i>{m.onAcceptAffectsProjects({
+											projects: row.affects
+										})}
+									</p>
+								{/if}
+								{#if (row.ok && OVERRIDABLE[row.target]?.options) || OVERRIDABLE[row.target]?.reasons.includes(row.reason)}
 									<button
 										type="button"
 										class="text-xs anchor"
 										onclick={() => toggleOverride(row.target)}
 										data-testid="override-toggle"
 									>
-										{overrides[row.target] ? m.cancel() : m.overrideAtAccept()}
+										{overrides[row.target]
+											? m.cancel()
+											: OVERRIDABLE[row.target].options
+												? m.overrideAtAccept()
+												: m.rename()}
 									</button>
 								{/if}
-								{#if overrides[row.target]}
+								{#if overrides[row.target] && !OVERRIDABLE[row.target].options}
+									<input
+										class="input w-full text-sm"
+										maxlength="200"
+										aria-label={m.name()}
+										placeholder={m.name()}
+										bind:value={overrides[row.target].value}
+									/>
+								{:else if overrides[row.target]}
 									<div class="flex w-full flex-wrap items-center gap-2" data-testid="override-form">
 										<select class="select w-40 text-sm" bind:value={overrides[row.target].value}>
 											<option value="">--</option>
@@ -788,6 +852,7 @@
 							? [content.quick_form.subject_question_urn]
 							: []}
 						onChange={saveAnswer}
+						plain
 					/>
 				</div>
 			{/key}

@@ -1,6 +1,6 @@
 {
  "audit": {
-  "id": "7cf95abb-011e-4e90-b10f-63ea610557ca",
+  "id": "9e6c4a25-7e62-4051-9a42-150b174235ba",
   "name": "Audit Word Export Regression",
   "description": "-",
   "ref_id": "-",
@@ -16,8 +16,8 @@
   },
   "selected_implementation_groups": []
  },
- "date": "17/12/2026",
- "generated_at": "2026-12-17 09:49:04 (UTC)",
+ "date": "30/12/2026",
+ "generated_at": "2026-12-30 23:29:01 (UTC)",
  "timezone": "UTC",
  "contributors": "",
  "req": {
@@ -123,6 +123,7 @@
    "alt": "Requirements: Compliant 0, Partially compliant 0, Non-compliant 0, Not applicable 0, Not assessed 4"
   }
  },
+ "logo": "",
  "gaps": [],
  "top_gaps": [],
  "controls": [],

@@ -83,8 +83,6 @@
 						onclick={(_) => {
 							modalConfirm(data.data.id, data.data.attachment, '?/deleteAttachment');
 						}}
-						onkeydown={(_) =>
-							modalConfirm(data.data.id, data.data.attachment, '?/deleteAttachment')}
 						class="btn preset-filled-tertiary-500 h-full"><i class="fa-solid fa-trash"></i></button
 					>
 				{/if}

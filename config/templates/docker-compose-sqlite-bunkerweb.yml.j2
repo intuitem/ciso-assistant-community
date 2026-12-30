@@ -191,7 +191,7 @@ services:
   {% endif %}
 
   bunkerweb:
-    image: docker.io/bunkerity/bunkerweb:1.6.17
+    image: docker.io/bunkerity/bunkerweb:1.6.20
     ports:
       {% if can_do_tls %}- "80:8080/tcp"{% endif %}
       - "{{ port }}:8443/tcp"
@@ -207,40 +207,31 @@ services:
     depends_on:
       bw-db:
         condition: service_started
-    image: docker.io/bunkerity/bunkerweb-scheduler:1.6.17
+    image: docker.io/bunkerity/bunkerweb-scheduler:1.6.20
     environment:
       - "DATABASE_URI=mariadb+pymysql://{{ bunkerweb.db_username }}:{{ bunkerweb.db_password }}@bw-db:3306/{{ bunkerweb.db_name }}"
       - "API_WHITELIST_IP=127.0.0.0/8 10.20.30.0/24"
       - MULTISITE=yes
       - BUNKERWEB_INSTANCES=bunkerweb
       - SERVER_NAME={{ fqdn }}{% if bunkerweb.use_ui and mode == 'VM/Remote' %} {{ bunkerweb.ui_fqdn }}{% endif %}
-      - {{ fqdn }}_PROXY_BUFFER_SIZE=16k
-      - {{ fqdn }}_PROXY_BUFFERS=8 16k
-      - {{ fqdn }}_USE_TEMPLATE=low
-      - {{ fqdn }}_USE_REVERSE_PROXY=yes
-      - {{ fqdn }}_REVERSE_PROXY_URL=/
-      - {{ fqdn }}_REVERSE_PROXY_HOST=http://frontend:3000
-      - {{ fqdn }}_REVERSE_PROXY_URL_2=/api/
-      - {{ fqdn }}_REVERSE_PROXY_HOST_2=http://backend:8000
-      {% if mcp.enabled %}- {{ fqdn }}_REVERSE_PROXY_URL_3=/mcp
-      - {{ fqdn }}_REVERSE_PROXY_HOST_3=http://mcp:8001
-      - {{ fqdn }}_REVERSE_PROXY_URL_4=/.well-known/oauth-protected-resource
-      - {{ fqdn }}_REVERSE_PROXY_HOST_4=http://mcp:8001
-      - {{ fqdn }}_REVERSE_PROXY_URL_5=/.well-known/oauth-authorization-server
-      - {{ fqdn }}_REVERSE_PROXY_HOST_5=http://backend:8000
-      - {{ fqdn }}_REVERSE_PROXY_HEADERS_3=Cookie ''
-      - {{ fqdn }}_REVERSE_PROXY_HIDE_HEADERS_3=Upgrade Set-Cookie Service-Worker-Allowed
-      - {{ fqdn }}_REVERSE_PROXY_HEADERS_CLIENT_3=Content-Security-Policy sandbox always;X-Content-Type-Options nosniff always
-      - {{ fqdn }}_REVERSE_PROXY_HEADERS_4=Cookie ''
-      - {{ fqdn }}_REVERSE_PROXY_HIDE_HEADERS_4=Upgrade Set-Cookie Service-Worker-Allowed
-      - {{ fqdn }}_REVERSE_PROXY_HEADERS_CLIENT_4=Content-Security-Policy sandbox always;X-Content-Type-Options nosniff always
-      # AI apps sign in with loopback redirect URIs (http://127.0.0.1:port/...): the CRS reads them as
-      # remote file inclusion and SSRF. The backend only stores and checks them, never fetches them.
-      - '{{ fqdn }}_CUSTOM_CONF_MODSEC_CRS_mcp-oauth-redirects=SecRule REQUEST_FILENAME "@rx ^/api/identity/o/(authorize|api/clients|api/token)$" "id:1000101,phase:1,pass,nolog,ctl:ruleRemoveById=931100,ctl:ruleRemoveById=934110"'
-      {% endif %}{% if can_do_tls %}- {{ fqdn }}_AUTO_LETS_ENCRYPT=yes{% elif use_custom_cert %}
+      - {{ fqdn }}_USE_TEMPLATE=ciso-assistant
+      {% if not mcp.enabled %}
+      # no mcp container: remove the three MCP routes of the template
+      - {{ fqdn }}_REVERSE_PROXY_HOST_4=
+      - {{ fqdn }}_REVERSE_PROXY_HOST_5=
+      - {{ fqdn }}_REVERSE_PROXY_HOST_6=
+      {% endif %}
+      {% if can_do_tls %}
+      - {{ fqdn }}_AUTO_LETS_ENCRYPT=yes
+      # no contact e-mail, as before: the template ships a placeholder one
+      - {{ fqdn }}_EMAIL_LETS_ENCRYPT=
+      {% elif use_custom_cert %}
+      - {{ fqdn }}_AUTO_LETS_ENCRYPT=no
       - {{ fqdn }}_USE_CUSTOM_SSL=yes
       - {{ fqdn }}_CUSTOM_SSL_CERT=/etc/bunkerweb/cert.pem
-      - {{ fqdn }}_CUSTOM_SSL_KEY=/etc/bunkerweb/key.pem{% else %}
+      - {{ fqdn }}_CUSTOM_SSL_KEY=/etc/bunkerweb/key.pem
+      {% else %}
+      - {{ fqdn }}_AUTO_LETS_ENCRYPT=no
       - {{ fqdn }}_GENERATE_SELF_SIGNED_SSL=yes
       {% endif %}
       {% if bunkerweb.use_ui and mode == "VM/Remote" %}- {{ bunkerweb.ui_fqdn }}_USE_TEMPLATE=ui
@@ -256,6 +247,15 @@ services:
       {% endif %}
     volumes:
       - bw-storage:/data # This is used to persist the cache and other data like the backups
+      # templates of the BunkerWeb Templates project, loaded as an external plugin
+      - ./bunkerweb-templates:/data/plugins/bunkerweb-templates:ro,z
+      # nothing reads this second mount: it makes Docker Compose refuse to start when the folder is missing
+      - type: bind
+        source: ./bunkerweb-templates/plugin.json
+        target: /run/bunkerweb-templates/plugin.json
+        read_only: true
+        bind:
+          create_host_path: false
       {% if use_custom_cert %}- {{ cert_config.cert_path }}:/etc/bunkerweb/cert.pem:ro
       - {{ cert_config.key_path }}:/etc/bunkerweb/key.pem:ro{% endif %}
     restart: unless-stopped
@@ -277,7 +277,7 @@ services:
       - bw-db
 
   {% if bunkerweb.use_ui %}bw-ui:
-    image: docker.io/bunkerity/bunkerweb-ui:1.6.17
+    image: docker.io/bunkerity/bunkerweb-ui:1.6.20
     depends_on:
       bw-db:
         condition: service_started

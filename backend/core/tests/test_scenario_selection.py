@@ -132,6 +132,22 @@ def test_without_a_selection_the_action_plan_is_unchanged(admin_client, setup):
 
 
 @pytest.mark.django_db
+def test_action_plan_shows_control_assets_and_masks_hidden_ones(setup, domain):
+    visible = Asset.objects.create(name="visible asset", folder=domain)
+    hidden = Asset.objects.create(name="hidden asset", folder=_hidden_domain())
+    setup["controls"]["shared"].assets.add(visible, hidden)
+    setup["scenarios"]["R1"].assets.add(visible)
+
+    rows = _plan(_client(_reader(domain)), setup["ra"])
+
+    assets = rows["R1 and R3"]["assets"]
+    assert len(assets) == 2
+    assert {"id": str(visible.id), "str": str(visible)} in assets
+    assert {} in assets
+    assert rows["only R1"]["assets"] == []
+
+
+@pytest.mark.django_db
 def test_selection_keeps_controls_of_selected_scenarios(admin_client, setup):
     rows = _plan(admin_client, setup["ra"], "scenario__within_tolerance=NO")
 

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Opgave indsendt for '${assessment_name}'"
+body: |
+  Hej,
+
+  En opgave er blevet indsendt til gennemgang i følgende audit:
+
+  - Audit: ${assessment_name}
+  - Indsendt af: ${actor_names}
+  - Vurderede krav: ${requirement_count}
+
+  Log ind på din CISO Assistant-portal for at gennemgå indsendelsen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

@@ -186,7 +186,7 @@ These tiles show to whoever sees the audit's **Result**. When the audit has thre
 | Entry | Format | Content |
 |---|---|---|
 | **Requirements data** | CSV | Flat list of requirements with scores, observations and answers |
-| **Requirements workbook** | XLSX | Full data including answers, scoring and progress |
+| **Requirements workbook** | XLSX | Full data including answers, scoring and progress. A **Questions** sheet lists one question per row with its answer and the requirement's result, or no result when you cannot see the results. It omits the conditional questions that do not apply, and is only added when the export has questions to show and you can see the answers. The import wizard lists this sheet as not imported: keep its name and headers unchanged |
 | **Executive summary** | DOCX | Cover page, spider chart, category scores, framework tree, scored requirements |
 | **Audit presentation** | PPTX | Short deck for a committee: progress, results, scores, main gaps and planned controls |
 | **Audit posture** | PDF | Full detail: results, scores, charts and observations per requirement |
@@ -200,7 +200,7 @@ Exports leave the score of a _Not applicable_ requirement empty. Per-category sc
 
 When the audit has a documentation score, the reports show the implementation, documentation and maturity scores side by side, per category and per requirement, as [Framework Insights](../features/framework-report.md) does. The maturity score leads: the category radar plots it. The pair follows the **Show the documentation score first** setting. A requirement shows its documentation score as recorded, empty when none was entered; its maturity score counts a missing documentation score at the bottom of the scale. A reader who may not see the documentation score gets the implementation score alone. The CSV export adds `documentation_score` and `maturity_score` columns, and the Excel export adds a `maturity_score` column after the others. The import ignores that column: edit the two scores it is computed from.
 
-Framework-specific exports, such as the [CyFun self-assessment](../features/framework-specific/cyfun.md#exporting-an-audit-to-the-workbook), are added to the list. Third-party respondents only get the posture PDF, and the attestation once they have submitted their answers. What they download follows the audit's field visibility for respondents: a verdict hidden from them is not in their copy. The attestation an auditor issues carries the compliance status.
+Framework-specific exports, such as the [CyFun self-assessment](../features/framework-specific/cyfun.md#exporting-an-audit-to-the-workbook), are added to the list. Third-party respondents only get the posture PDF, and, once they have submitted their answers, the attestation and a ZIP of it with their evidence files. What they download follows the audit's field visibility for respondents: a verdict hidden from them is not in their copy. The attestation an auditor issues carries the compliance status.
 
 The **Bundle with evidences** report opens with a table of contents, is written in the export language, and flags evidences whose file is missing instead of silently leaving them out.
 

@@ -1,0 +1,15 @@
+subject: "CISO Assistant：您已被分配到“${incident_name}”"
+body: |
+  您好，
+
+  您已被分配到以下事件：
+
+  - 名称：${incident_name}
+  - 参考编号：${incident_ref_id}
+  - 严重程度：${incident_severity}
+  - 状态：${incident_status}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看并管理此事件：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

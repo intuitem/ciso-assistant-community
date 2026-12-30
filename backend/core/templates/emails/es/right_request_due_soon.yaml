@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${request_count} solicitud(es) de interesados que vence(n) en ${days_remaining} día(s)"
+body: |
+  Hola,
+
+  Las siguientes solicitudes de interesados vencen en ${days_remaining} día(s):
+
+  ${request_list}
+
+  El art. 12(3) del RGPD exige una respuesta en el plazo de un mes desde la recepción. [Abrir CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

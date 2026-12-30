@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Oddana naloga pri '${assessment_name}'"
+body: |
+  Pozdravljeni,
+
+  Pri naslednji reviziji je bila oddana naloga v pregled:
+
+  - Revizija: ${assessment_name}
+  - Oddal(a): ${actor_names}
+  - Število ocenjenih zahtev: ${requirement_count}
+
+  Prijavite se v svoj portal CISO Assistant, da pregledate oddajo: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

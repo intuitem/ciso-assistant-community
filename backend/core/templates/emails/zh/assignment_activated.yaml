@@ -1,0 +1,13 @@
+subject: "CISO Assistant：您在“${assessment_name}”上的任务已开始"
+body: |
+  您好，
+
+  您在以下审计上的任务已开始，等待您的填写：
+
+  - 审计：${assessment_name}
+  - 框架：${framework_name}
+  - 截止日期：${due_date}
+
+  请登录您的 CISO Assistant 门户开始您的评估：[前往 CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  谢谢。

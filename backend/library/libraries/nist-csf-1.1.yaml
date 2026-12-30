@@ -10,6 +10,9 @@ version: 6
 publication_date: 2025-05-22
 provider: NIST
 packager: intuitem
+labels:
+- BASELINE
+- US
 translations:
   fr:
     name: NIST CSF version 1.1

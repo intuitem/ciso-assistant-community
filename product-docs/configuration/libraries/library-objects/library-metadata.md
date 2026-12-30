@@ -24,7 +24,7 @@ An asterisk (<mark style="color:$danger;">*</mark>) marks a required property. (
 | `copyright`<mark style="color:$danger;">*</mark> | The library copyright notice | Text |
 | `provider`<mark style="color:$danger;">*</mark> | The organization that provides the library's content | Text |
 | `packager`<mark style="color:$danger;">*</mark> | The person or organization that packaged the library | Text |
-| `labels` | Search labels for the library. The Excel converter rewrites them in uppercase. | Separate labels with commas or line breaks. Use letters, numbers, `_`, or `-` only, up to 36 characters per label. |
+| `labels` | Search labels for the library. The Excel converter rewrites them in uppercase. | Separate labels with commas or line breaks. Use letters, numbers, `_`, or `-` only, up to 36 characters per label. To match the shipped libraries, reuse [their labels](../library-labels.md). |
 | `dependencies` | URNs of other libraries this library depends on. Most library authors can leave this out. | Library URNs separated by commas or line breaks. Use only for specific cases. |
 
 See [Translate library content](../translations.md) for how to add translations.

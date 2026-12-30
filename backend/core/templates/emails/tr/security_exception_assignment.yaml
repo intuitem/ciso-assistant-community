@@ -1,0 +1,24 @@
+subject: "CISO Assistant: '${exception_name}' güvenlik istisnasına atandınız"
+body: |
+  Merhaba,
+
+  Aşağıdaki Güvenlik İstisnasına atandınız:
+
+  - Ad: ${exception_name}
+  - Referans No: ${exception_ref_id}
+  - Önem derecesi: ${exception_severity}
+  - Durum: ${exception_status}
+  - Son geçerlilik tarihi: ${expiration_date}
+  - Alan: ${folder_name}
+
+  Açıklama:
+
+  ${exception_description}
+
+  Gözlem:
+
+  ${exception_observation}
+
+  Bu güvenlik istisnasını görüntülemek ve yönetmek için CISO Assistant portalınızda oturum açın: [Bu güvenlik istisnasını görüntüle](${exception_url})
+
+  Teşekkür ederiz.

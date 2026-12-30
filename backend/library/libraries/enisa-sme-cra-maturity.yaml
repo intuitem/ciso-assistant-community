@@ -18,6 +18,10 @@ version: 3
 publication_date: 2026-07-13
 provider: ENISA
 packager: intuitem
+labels:
+- PRODUCT-SECURITY
+- SMB
+- EU
 translations:
   de:
     name: ENISA-Reifegradbewertung der Cyberresilienz für KMU (CRA)

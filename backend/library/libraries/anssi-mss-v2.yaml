@@ -23,6 +23,10 @@ version: 1
 publication_date: 2026-10-27
 provider: ANSSI
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- FRANCE
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 objects:

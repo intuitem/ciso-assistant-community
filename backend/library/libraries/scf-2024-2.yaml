@@ -11,6 +11,8 @@ version: 2
 publication_date: 2025-06-27
 provider: SCF
 packager: intuitem
+labels:
+- BASELINE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:scf-2024-2

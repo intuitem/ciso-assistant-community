@@ -20,7 +20,7 @@ A **processing** lives in a **domain** and comprises the records that describe i
 | Object | What it records |
 |---|---|
 | **Processing** | An activity that operates on personal data (collect, store, transfer, delete). The central object |
-| **Purpose** | The lawful reason a processing exists, with its legal basis. Each processing has at least one purpose |
+| **Purpose** | The lawful reason a processing exists, with its legal basis. Each processing has at least one purpose, and one of them can be marked as its **Main purpose** |
 | **Personal data** | What is being processed (name, email, location, health record, biometric, …), with categories that map to GDPR sensitivity classes |
 | **Data subject** | The kind of individual the data refers to (employee, customer, prospect, …) |
 | **Data recipient** | The internal teams or external parties that receive the data |
@@ -70,7 +70,7 @@ Privacy operations also need to record events as they happen:
 - Findings from GDPR audits surface in the register as actions on processings.
 - Data contractors and clients cross-reference TPRM entities, so a sub-processor's security review feeds both worlds.
 - A processing's **nature** and its personal-data **categories** draw from the [terminology](terminology.md) layer, so you can align them to your own internal vocabulary.
-- A processing can be exported as a multi-sheet Excel workbook from its detail page and re-imported — through the data import wizard or the CLI — to recreate it with all its sub-objects. See [Data import](../configuration/data-import.md#processings).
+- A processing can be exported as a multi-sheet Excel workbook from its detail page and re-imported — through the data import wizard or the CLI — to recreate it with all its sub-objects. The workbook lists the linked controls, assets, entities and assignees you can view. See [Data import](../configuration/data-import.md#processings).
 
 ## Related
 
