@@ -9527,6 +9527,7 @@
 	"quickFormCheckAnswers": "Check your answers",
 	"quickFormBackToAnswers": "Back to your answers",
 	"quickFormNoOutcomeYet": "Nothing yet. Outcomes appear here as you answer.",
+	"quickFormNoOutcome": "No outcome for these answers.",
 	"quickFormKeysChoose": "Number keys to choose",
 	"quickFormKeysContinue": "Enter to continue",
 	"quickFormKeysNewLine": "Shift + Enter for a new line"

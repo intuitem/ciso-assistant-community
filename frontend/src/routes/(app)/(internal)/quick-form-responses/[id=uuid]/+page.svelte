@@ -361,7 +361,9 @@
 		class="btn preset-filled-success-500"
 		disabled={busy || !content.progress?.complete}
 		title={content.progress?.complete ? m.quickFormComplete() : m.quickFormIncomplete()}
-		onclick={() => post('setStatus', { status: 'submitted' })}
+		onclick={async () => {
+			if (await post('setStatus', { status: 'submitted' })) window.scrollTo({ top: 0 });
+		}}
 	>
 		<i class="fa-solid fa-paper-plane mr-1"></i>{m.quickFormSubmit()}
 	</button>
@@ -849,11 +851,13 @@
 			{pageIntro}
 			input={questionInput}
 		>
-			{#snippet aside()}
+			{#snippet aside(reviewing: boolean)}
 				<div class="card bg-surface-50-950 shadow-sm space-y-3 p-4">
 					{@render outcomes()}
 					{#if !Object.keys(content.computed_outcome ?? {}).length && !numberValues.length && !content.projection?.length}
-						<p class="text-sm text-surface-600-400">{m.quickFormNoOutcomeYet()}</p>
+						<p class="text-sm text-surface-600-400">
+							{reviewing ? m.quickFormNoOutcome() : m.quickFormNoOutcomeYet()}
+						</p>
 					{/if}
 				</div>
 			{/snippet}

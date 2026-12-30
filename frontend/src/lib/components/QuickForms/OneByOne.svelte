@@ -13,7 +13,7 @@
 		save: (urn: string, value: unknown) => Promise<boolean>;
 		pageIntro: Snippet<[any]>;
 		input: Snippet<[Record<string, any>, (urn: string, value: unknown) => void]>;
-		aside?: Snippet;
+		aside?: Snippet<[boolean]>;
 		reviewEnd?: Snippet;
 		submit?: Snippet;
 	}
@@ -285,7 +285,7 @@
 			</div>
 		</div>
 		{#if aside}
-			<aside class="space-y-4 lg:sticky lg:top-44">{@render aside()}</aside>
+			<aside class="space-y-4 lg:sticky lg:top-44">{@render aside(!step)}</aside>
 		{/if}
 	</div>
 </div>

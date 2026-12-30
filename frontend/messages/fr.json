@@ -9545,6 +9545,7 @@
 	"quickFormCheckAnswers": "Vérifiez vos réponses",
 	"quickFormBackToAnswers": "Revenir à vos réponses",
 	"quickFormNoOutcomeYet": "Rien pour le moment. Les résultats apparaissent ici au fil de vos réponses.",
+	"quickFormNoOutcome": "Aucun résultat pour ces réponses.",
 	"quickFormKeysChoose": "Touches numériques pour choisir",
 	"quickFormKeysContinue": "Entrée pour continuer",
 	"quickFormKeysNewLine": "Maj + Entrée pour aller à la ligne"
