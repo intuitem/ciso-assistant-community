@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { escapeHtml } from '#lib/utils/helpers.js';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
 
 	interface Props {
@@ -66,6 +66,10 @@
 				echarts,
 				el,
 				() => {
+					const compact = isCompactViewport();
+					// Rule names are long: cap them on small screens so the cells keep some width.
+					const gridLeft = compact ? 150 : 90;
+					const gridRight = checks.length > Y_WINDOW ? 40 : 10;
 					const latestTimestamp = results.reduce(
 						(acc, r) => (r.timestamp > acc ? r.timestamp : acc),
 						''
@@ -117,9 +121,9 @@
 						backgroundColor: 'transparent',
 						grid: {
 							top: 60,
-							right: checks.length > Y_WINDOW ? 40 : 10,
+							right: gridRight,
 							bottom: columns.length > X_WINDOW ? 90 : 60,
-							left: 90
+							left: gridLeft
 						},
 						dataZoom,
 						tooltip: {
@@ -144,13 +148,27 @@
 							type: 'category',
 							data: columns.map((a) => a.name),
 							position: 'top',
-							axisLabel: { rotate: columns.length > 6 ? 30 : 0 },
+							axisLabel: {
+								rotate: columns.length > 6 ? 30 : 0,
+								...(compact && columns.length <= 6
+									? {
+											interval: 0,
+											hideOverlap: false,
+											fontSize: 10,
+											width: (el.clientWidth - gridLeft - gridRight) / columns.length - 6,
+											overflow: 'truncate'
+										}
+									: {})
+							},
 							splitArea: { show: true }
 						},
 						yAxis: {
 							type: 'category',
 							data: checks.map((c) => c.ref_id),
-							axisLabel: { interval: 0 },
+							axisLabel: {
+								interval: 0,
+								...(compact ? { fontSize: 10, width: 136, overflow: 'truncate' } : {})
+							},
 							splitArea: { show: true }
 						},
 						visualMap: {
@@ -158,6 +176,9 @@
 							orient: 'horizontal',
 							bottom: 0,
 							left: 'center',
+							...(compact
+								? { itemWidth: 12, itemGap: 6, textGap: 4, textStyle: { fontSize: 10 } }
+								: {}),
 							min: 0,
 							max: RESULT_ORDER.length - 1,
 							pieces: RESULT_ORDER.map((key, i) => ({

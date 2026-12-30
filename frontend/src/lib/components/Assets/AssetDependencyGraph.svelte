@@ -89,7 +89,7 @@
 
 <div class="space-y-3">
 	<div class="flex flex-wrap items-center gap-4">
-		<div class="btn-group preset-outlined-surface-200-800 p-1">
+		<div class="btn-group preset-outlined-surface-200-800 p-1 compact:max-w-full compact:flex-wrap">
 			{#each views as v (v.id)}
 				<button
 					class="btn btn-sm {view === v.id ? 'preset-filled-primary-500' : 'hover:preset-tonal'}"
@@ -115,7 +115,7 @@
 
 	<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
 		<div
-			class="card h-[68vh] min-h-[420px] overflow-hidden border border-surface-200-800 bg-surface-50-950"
+			class="card h-[68vh] min-h-[420px] compact:min-h-0 overflow-hidden border border-surface-200-800 bg-surface-50-950"
 		>
 			{#if view === 'flow'}
 				<DependencyFlow {graph} {prune} {selected} onselect={select} />

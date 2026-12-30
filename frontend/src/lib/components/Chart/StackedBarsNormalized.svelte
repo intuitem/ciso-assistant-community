@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { complianceResultColorMap as c } from '#lib/utils/constants.js';
 	import { escapeHtml } from '#lib/utils/helpers.js';
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
 	interface Props {
 		name?: string;
@@ -95,7 +95,8 @@
 						show: true,
 						formatter: (params) => {
 							const percentage = Math.round(params.value * 100);
-							return percentage < 1 ? '' : percentage + '%';
+							// Narrow parts have no room for it on a small screen: the tooltip has them all.
+							return percentage < (isCompactViewport() ? 12 : 1) ? '' : percentage + '%';
 						}
 					},
 					data: rawData.map((audit, auditIdx) =>
@@ -138,10 +139,18 @@
 						axisPointer: {
 							type: 'shadow'
 						},
-						formatter: (params) => {
+						formatter: (params: any[]) => {
 							// Find the index of the hovered item and show full name
 							const index = params[0].dataIndex;
-							return escapeHtml(names[index]);
+							const lines = isCompactViewport()
+								? params
+										.filter((part) => part.value > 0)
+										.map(
+											(part) =>
+												`<br/>${part.marker}${escapeHtml(getSeriesLabel(part.seriesName))}: ${Math.round(part.value * 100)}%`
+										)
+								: [];
+							return escapeHtml(names[index]) + lines.join('');
 						}
 					}
 				}),

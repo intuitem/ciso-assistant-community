@@ -9373,5 +9373,6 @@
 	"lbPresetNeedsApprovalHint": "L'étape est terminée lorsqu'un approbateur l'approuve",
 	"journeyGateDeleteNotAllowed": "Seul un administrateur ou un gestionnaire de domaine peut supprimer un parcours comportant une étape d'approbation",
 	"moreFields": "Plus de champs ({count})",
-	"fewerFields": "Moins de champs"
+	"fewerFields": "Moins de champs",
+	"bestViewedOnLargerScreen": "Affichage optimal sur un écran plus grand"
 }

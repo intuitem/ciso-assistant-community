@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import TreemapChart from '#lib/components/Chart/TreemapChart.svelte';
 	import LoadingSpinner from '#lib/components/utils/LoadingSpinner.svelte';
 	import { pageTitle } from '#lib/utils/stores.js';
@@ -123,6 +124,7 @@
 	};
 </script>
 
+<LargeScreenHint />
 <div class="bg-surface-50-950 p-6 h-screen overflow-auto">
 	<!-- Filters Section -->
 	<div

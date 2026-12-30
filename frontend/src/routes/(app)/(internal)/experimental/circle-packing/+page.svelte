@@ -1,4 +1,5 @@
 <script>
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import ForceCirclePacking from '#lib/components/DataViz/ForceCirclePacking.svelte';
 	const data = {
 		nodes: [
@@ -10,6 +11,7 @@
 	};
 </script>
 
+<LargeScreenHint />
 <div class="h-screen">
 	<ForceCirclePacking {data} />
 </div>

@@ -9355,5 +9355,6 @@
 	"lbPresetNeedsApprovalHint": "The step is completed when an approver approves it",
 	"journeyGateDeleteNotAllowed": "Only an administrator or a domain manager can delete a journey with an approval step",
 	"moreFields": "More fields ({count})",
-	"fewerFields": "Fewer fields"
+	"fewerFields": "Fewer fields",
+	"bestViewedOnLargerScreen": "Best viewed on a larger screen"
 }

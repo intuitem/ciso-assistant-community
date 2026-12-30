@@ -3,6 +3,7 @@
 	import { GraphLayoutType, GraphNodeShape, GraphLinkArrowStyle } from '@unovis/ts';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 
 	// Track the app dark mode (`.dark` on <html>) so the SVG-rendered
 	// node fill and labels stay readable. Unovis only reacts to
@@ -232,6 +233,14 @@
 		return { nodes, links };
 	});
 
+	// Small screens: the graph keeps a readable width and scrolls sideways, so its height
+	// follows the tallest column instead of leaving blank space around a shrunken drawing.
+	const compactHeight = $derived.by(() => {
+		const counts: Record<string, number> = {};
+		for (const node of graphData.nodes) counts[node.type] = (counts[node.type] ?? 0) + 1;
+		return `${Math.min(700, Math.max(1, ...Object.values(counts)) * 170 + 170)}px`;
+	});
+
 	// Build panels for layout with 5 columns
 	const panels = $derived([
 		{
@@ -420,8 +429,14 @@
 	const nodeLabel = () => '';
 </script>
 
-<div class="chart bg-surface-50-950 rounded-lg shadow-sm">
-	<VisSingleContainer data={processedData} {height}>
+<div
+	class="chart bg-surface-50-950 rounded-lg shadow-sm compact:overflow-x-auto mobile-scroll-fade"
+>
+	<VisSingleContainer
+		data={processedData}
+		height={$isBelowMd ? compactHeight : height}
+		class="compact:min-w-[1400px]"
+	>
 		<VisGraph
 			{nodeShape}
 			{nodeStroke}
@@ -433,7 +448,7 @@
 			{layoutType}
 			{layoutNodeGroup}
 			{panels}
-			{disableZoom}
+			disableZoom={disableZoom || $isBelowMd}
 			{layoutParallelGroupSpacing}
 			{layoutParallelNodesPerColumn}
 			{linkStroke}

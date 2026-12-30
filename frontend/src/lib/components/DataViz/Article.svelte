@@ -17,7 +17,7 @@
 	<!-- Without an explicit label the breadcrumb captures the card's whole
 	     inner text (description + title + tags). -->
 	<Anchor href={link} label={title}>
-		<div class="rounded-[10px] bg-surface-50-950 p-4 pt-20! sm:p-6 h-full">
+		<div class="rounded-[10px] bg-surface-50-950 p-4 pt-20! compact:pt-6! sm:p-6 h-full">
 			<div class="block text-xs text-surface-600-400 min-h-10 flex items-end">{desc}</div>
 
 			<h3 class="mt-0.5 text-lg font-medium text-surface-950-50">

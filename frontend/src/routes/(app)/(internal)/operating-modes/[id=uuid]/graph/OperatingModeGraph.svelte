@@ -703,7 +703,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	class="flex h-full bg-surface-50-950 rounded-base overflow-hidden border border-surface-200-800"
+	class="flex h-full bg-surface-50-950 rounded-base overflow-hidden compact:flex-col compact:overflow-y-auto border border-surface-200-800"
 	class:editor-mode={!readonly}
 >
 	{#if !readonly}
@@ -712,7 +712,7 @@
 		</div>
 	{/if}
 
-	<div class="flex-1 flex flex-col overflow-hidden">
+	<div class="flex-1 flex flex-col overflow-hidden compact:min-h-[24rem] compact:shrink-0">
 		<div class="flex-1 min-h-0">
 			<SvelteFlow
 				bind:nodes
@@ -748,7 +748,7 @@
 				{#if quotation}
 					<Panel position="bottom-center">
 						<div
-							class="flex items-center gap-3 rounded-base border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-xs shadow-sm"
+							class="flex items-center compact:flex-wrap gap-3 rounded-base border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-xs shadow-sm"
 							data-testid="operating-mode-quotation"
 						>
 							<span class="text-surface-600-400">
@@ -788,8 +788,8 @@
 						</div>
 					</Panel>
 					{#if dirty}
-						<Panel position="top-right">
-							<div class="flex items-center gap-2">
+						<Panel position="top-right" class="compact:top-10!">
+							<div class="flex items-center gap-2 compact:flex-wrap compact:justify-end">
 								<span class="text-xs text-warning-500 flex items-center gap-1">
 									<i class="fa-solid fa-circle text-[6px]"></i>
 									{m.unsavedChanges()}

@@ -2,7 +2,7 @@
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { m } from '#paraglide/messages.js';
@@ -101,7 +101,7 @@
 				type: 'graph',
 				layout: layout,
 				animation: false,
-				zoom: 10,
+				zoom: isCompactViewport() ? 4 : 10,
 				symbolSize: function (value, params) {
 					// Calculate symbolSize based on node value (if exists) + symbolSizeOffset
 					return (params.data.value ? params.data.value : 0) + symbolSizeOffset;
@@ -283,4 +283,8 @@
 		</button>
 	</span>
 </div>
-<div id={chart_id} class="{width} {height} {classesContainer} p-8" role="presentation"></div>
+<div
+	id={chart_id}
+	class="{width} {height} {classesContainer} p-8 compact:p-2"
+	role="presentation"
+></div>

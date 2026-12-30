@@ -2,7 +2,7 @@
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 
 	interface SankeyNode {
@@ -69,6 +69,11 @@
 			const el = document.getElementById(chart_id);
 			if (!el) return;
 			dispose = mountThemeAwareChart(echarts, el, () => {
+				const compact = isCompactViewport();
+				// Small screens: each label has to fit the gap between two node columns.
+				const gap = (el.clientWidth - 16 - 3 * 12) / 2;
+				const compactLabel = (share: number, position = 'right') =>
+					compact ? { label: { position, width: Math.max(gap * share - 8, 40) } } : {};
 				const option = {
 					title: {
 						text: title,
@@ -98,6 +103,18 @@
 							type: 'sankey',
 							top: title ? 48 : 16,
 							bottom: 16,
+							...(compact
+								? {
+										left: 8,
+										right: 8,
+										label: {
+											fontSize: 10,
+											overflow: 'truncate',
+											// The column already tells the kind of node: drop the "Processing: " prefix.
+											formatter: (params: { name: string }) => params.name.replace(/^[^:]*: /, '')
+										}
+									}
+								: {}),
 							data: translatedNodes,
 							links: links,
 							emphasis: {
@@ -111,23 +128,26 @@
 							orient: 'horizontal',
 							draggable: true,
 							focusNodeAdjacency: true,
-							nodeWidth: 30,
-							nodeGap: 15,
+							nodeWidth: compact ? 12 : 30,
+							nodeGap: compact ? 10 : 15,
 							levels: [
 								{
 									depth: 0,
+									...compactLabel(1),
 									itemStyle: {
 										color: '#3B82F6' // Personal Data - Blue
 									}
 								},
 								{
 									depth: 1,
+									...compactLabel(0.5),
 									itemStyle: {
 										color: '#8B5CF6' // Processing - Purple
 									}
 								},
 								{
 									depth: 2,
+									...compactLabel(0.5, 'left'),
 									itemStyle: {
 										color: '#10B981' // Legal Basis - Green
 									}

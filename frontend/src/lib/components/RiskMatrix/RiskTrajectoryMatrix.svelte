@@ -340,7 +340,9 @@
 		{/if}
 
 		<div class="flex flex-row items-center">
-			<div class="font-semibold text-lg -rotate-90 whitespace-nowrap w-8">{yLabel}</div>
+			<div class="font-semibold text-lg compact:text-sm -rotate-90 whitespace-nowrap w-8">
+				{yLabel}
+			</div>
 			<div class="flex flex-col w-full">
 				<div
 					class="grid gap-1 w-full"
@@ -349,7 +351,7 @@
 				>
 					{#each yHeaders as header, row}
 						<div
-							class="flex items-center justify-center text-center p-2 font-semibold text-sm border-2 border-dotted border-black bg-surface-200-800 {textClass(
+							class="flex items-center justify-center text-center p-2 font-semibold text-sm compact:text-[10px] compact:p-0.5 compact:max-w-[4.5rem] compact:[overflow-wrap:anywhere] border-2 border-dotted border-black bg-surface-200-800 {textClass(
 								header.hexcolor
 							)}"
 							style="grid-row: {row + 1}; grid-column: 1; {header.hexcolor
@@ -383,18 +385,22 @@
 					</div>
 					{#each xHeaders as header, col}
 						<div
-							class="flex items-center justify-center text-center p-2 font-semibold text-sm border-2 border-dotted border-black bg-surface-200-800 {textClass(
+							class="flex items-center justify-center text-center p-2 font-semibold text-sm compact:text-[10px] compact:p-0.5 compact:min-w-0 compact:[overflow-wrap:anywhere] border-2 border-dotted border-black bg-surface-200-800 {textClass(
 								header.hexcolor
 							)}"
 							style="grid-row: {size.rows + 1}; grid-column: {col + 2}; {header.hexcolor
 								? `background: ${header.hexcolor};`
 								: ''}"
 						>
-							{header.name}
+							<span
+								class={xHeaders.length > 3
+									? 'compact:max-sm:inline-block compact:max-sm:max-h-24 compact:max-sm:rotate-180 compact:max-sm:[writing-mode:vertical-rl] compact:max-sm:[text-orientation:sideways]'
+									: ''}>{header.name}</span
+							>
 						</div>
 					{/each}
 				</div>
-				<div class="font-semibold text-lg text-center p-2">{xLabel}</div>
+				<div class="font-semibold text-lg compact:text-sm text-center p-2">{xLabel}</div>
 			</div>
 		</div>
 

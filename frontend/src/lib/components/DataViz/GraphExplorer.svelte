@@ -2,7 +2,7 @@
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import type * as echarts from 'echarts';
 	import { getFlash } from 'sveltekit-flash-message';
 	import { page } from '$app/state';
@@ -206,6 +206,8 @@
 
 	const getChartOptions = () => {
 		const { legendSpace, titleSpace } = calculateSpacing();
+		// Below md the legend is a row under the graph, whatever its position
+		const legendAt = isCompactViewport() ? 'bottom' : legendPosition;
 
 		return {
 			legend: getLegendConfig(),
@@ -250,10 +252,10 @@
 					draggable: true,
 					roam: true,
 					// Add explicit positioning for the graph
-					top: legendPosition === 'top' ? legendSpace + titleSpace : titleSpace,
-					bottom: legendPosition === 'bottom' ? legendSpace + 20 : 20,
-					left: legendPosition === 'left' ? legendSpace + 20 : 20,
-					right: legendPosition === 'right' ? legendSpace + 20 : 20,
+					top: legendAt === 'top' ? legendSpace + titleSpace : titleSpace,
+					bottom: isCompactViewport() ? 50 : legendAt === 'bottom' ? legendSpace + 20 : 20,
+					left: legendAt === 'left' ? legendSpace + 20 : 20,
+					right: legendAt === 'right' ? legendSpace + 20 : 20,
 					data: data.nodes.map(function (node, idx) {
 						node.id = idx;
 						return node;

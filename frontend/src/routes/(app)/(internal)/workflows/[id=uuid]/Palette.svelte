@@ -122,7 +122,7 @@
 </script>
 
 <aside
-	class="w-52 shrink-0 h-full border-r border-surface-200-800 bg-surface-100-900 flex flex-col"
+	class="w-52 shrink-0 h-full border-r border-surface-200-800 bg-surface-100-900 flex flex-col compact:w-full compact:h-44 compact:border-r-0 compact:border-b"
 >
 	<div class="p-3 pb-0 shrink-0">
 		<h3 class="text-xs font-semibold uppercase tracking-wide text-surface-600-400 mb-2">

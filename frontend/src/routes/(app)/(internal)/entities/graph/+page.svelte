@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import GraphExplorer from '#lib/components/DataViz/GraphExplorer.svelte';
 	import { m } from '#paraglide/messages.js';
 	import type { PageData } from './$types';
@@ -10,6 +11,7 @@
 	let { data }: Props = $props();
 </script>
 
+<LargeScreenHint />
 <div class="bg-surface-50-950 shadow-sm flex flex-col overflow-x-auto">
 	<div class="flex justify-between items-center p-4 border-b border-surface-200-800">
 		<h1 class="text-2xl font-semibold text-surface-950-50">

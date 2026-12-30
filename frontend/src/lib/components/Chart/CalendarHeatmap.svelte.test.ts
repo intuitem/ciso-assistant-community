@@ -7,7 +7,11 @@ vi.mock('#paraglide/messages.js', () => ({ m: { activitiesCount: () => 'count' }
 vi.mock('#paraglide/runtime.js', () => ({ getLocale: () => 'en' }));
 vi.mock('echarts', () => ({}));
 const mount = vi.hoisted(() => vi.fn());
-vi.mock('#lib/utils/echartsTheme.js', () => ({ mountThemeAwareChart: mount }));
+const small = vi.hoisted(() => vi.fn(() => false));
+vi.mock('#lib/utils/echartsTheme.js', () => ({
+	mountThemeAwareChart: mount,
+	isCompactViewport: small
+}));
 
 async function drawnOption(data?: Array<[string, number]>) {
 	render(CalendarHeatmap, { props: { name: 'test', year: 2026, data } });
@@ -59,6 +63,16 @@ describe('CalendarHeatmap', () => {
 		vi.stubEnv('TZ', 'America/New_York');
 		const { tooltip } = await drawnOption();
 		expect(tooltip.formatter({ value: ['2026-12-22', 3] })).toBe('12/22/2026<br/>count: 3');
+	});
+
+	it.each([
+		[false, 12],
+		[true, 6]
+	])('leaves out every second month below md: %s', async (below, months) => {
+		small.mockReturnValueOnce(below);
+		const { calendar } = await drawnOption();
+		expect(calendar.monthLabel.nameMap).toHaveLength(12);
+		expect(calendar.monthLabel.nameMap.filter(Boolean)).toHaveLength(months);
 	});
 
 	it("does not let today's marker hide the count of the day", async () => {
