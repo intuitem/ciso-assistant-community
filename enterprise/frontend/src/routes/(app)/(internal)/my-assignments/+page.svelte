@@ -23,6 +23,9 @@
 	};
 
 	let showEmptySections = $state(false);
+	// Journey approvals can be asked for with the validations feature off: only what is
+	// still waiting is listed then.
+	const waitingOnly = $derived(data.featureflags?.validation_flows ? '' : '&status=submitted');
 
 	// Check if user can use the filter (global admin or domain manager)
 	const canUseActorFilter = $derived(
@@ -428,7 +431,7 @@
 				/>
 			</div>
 		{/if}
-		{#if approverParams && (showEmptySections || counts.validationFlows > 0) && data.featureflags?.validation_flows}
+		{#if approverParams && ((showEmptySections && data.featureflags?.validation_flows) || counts.validationFlows > 0)}
 			<div
 				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-950/40 dark:to-orange-950/10 p-2 rounded"
 			>
@@ -452,7 +455,7 @@
 					hideFilters={true}
 					URLModel="validation-flows"
 					fields={['ref_id', 'status', 'created_at', 'requester', 'folder']}
-					baseEndpoint="/validation-flows?{approverParams}"
+					baseEndpoint="/validation-flows?{approverParams}{waitingOnly}"
 				/>
 			</div>
 		{/if}

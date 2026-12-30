@@ -1,21 +1,24 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { untrack } from 'svelte';
 	import { getModalStore, type ModalStore } from './stores';
 
-	type ActionType = 'approve' | 'reject' | 'revoke' | 'drop' | 'request_changes' | 'resubmit';
+	type ActionType =
+		'approve' | 'reject' | 'revoke' | 'drop' | 'request_changes' | 'resubmit' | 'skip';
 
 	interface Props {
 		parent: any;
 		action: ActionType;
 		onConfirm: (notes: string) => Promise<void>;
 		onSuccess: () => void;
+		initialNotes?: string;
 	}
 
-	let { parent, action, onConfirm, onSuccess }: Props = $props();
+	let { parent, action, onConfirm, onSuccess, initialNotes = '' }: Props = $props();
 
 	const modalStore: ModalStore = getModalStore();
 
-	let notes = $state('');
+	let notes = $state(untrack(() => initialNotes));
 	let isSubmitting = $state(false);
 	let errorMessage = $state('');
 
@@ -25,7 +28,8 @@
 		revoke: m.revoke(),
 		drop: m.drop(),
 		request_changes: m.requestChanges(),
-		resubmit: m.resubmit()
+		resubmit: m.resubmit(),
+		skip: m.markAsSkipped()
 	};
 
 	const actionIcons: Record<ActionType, string> = {
@@ -34,7 +38,8 @@
 		revoke: 'fa-ban',
 		drop: 'fa-trash',
 		request_changes: 'fa-pencil',
-		resubmit: 'fa-paper-plane'
+		resubmit: 'fa-paper-plane',
+		skip: 'fa-forward'
 	};
 
 	const actionColors: Record<ActionType, string> = {
@@ -43,7 +48,8 @@
 		revoke: 'preset-filled-warning-500',
 		drop: 'preset-filled-surface-900-100',
 		request_changes: 'preset-filled-warning-500',
-		resubmit: 'preset-filled-primary-500'
+		resubmit: 'preset-filled-primary-500',
+		skip: 'preset-filled-warning-500'
 	};
 
 	async function handleConfirm() {
@@ -84,7 +90,7 @@
 		<div class="space-y-4">
 			<div>
 				<label for="validation-notes" class="block text-sm font-medium mb-2">
-					{m.notes()}
+					{action === 'skip' ? m.gateSkipReason() : m.notes()}
 				</label>
 				<textarea
 					id="validation-notes"
