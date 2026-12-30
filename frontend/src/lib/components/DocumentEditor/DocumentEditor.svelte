@@ -289,6 +289,7 @@
 		const request = ++templatesRequest;
 		// Never offer the templates of another language while loading, or after a failure
 		templates = [];
+		templateSearch = '';
 		try {
 			const res = await proxyGet({ _action: 'templates', lang, document_type: documentType });
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
