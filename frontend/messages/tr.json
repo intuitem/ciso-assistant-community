@@ -7871,5 +7871,13 @@
 	"assetTierChanges": "Güvenlik kademesi geçmişi",
 	"tierNoteRequiredHelpText": "Zorunlu. Kademe geçmişinde tutulur.",
 	"moreFields": "Diğer alanlar ({count})",
-	"fewerFields": "Daha az alan"
+	"fewerFields": "Daha az alan",
+	"targetType": "Hedef türü",
+	"isBreached": "İhlal edildi",
+	"committedEta": "Taahhüt tarihi",
+	"committedAt": "Taahhüt verilme tarihi",
+	"isCurrent": "Mevcut",
+	"isDerived": "Hesaplanan",
+	"inputs": "Girdiler",
+	"assetRefId": "Varlık ID"
 }

@@ -5258,5 +5258,13 @@
 	"assetTierChanges": "Saugumo pakopų istorija",
 	"tierNoteRequiredHelpText": "Privaloma. Saugoma pakopų istorijoje.",
 	"moreFields": "Daugiau laukų ({count})",
-	"fewerFields": "Mažiau laukų"
+	"fewerFields": "Mažiau laukų",
+	"targetType": "Tikslo tipas",
+	"isBreached": "Pažeista",
+	"committedEta": "Įsipareigojimo data",
+	"committedAt": "Įsipareigota",
+	"isCurrent": "Dabartinis",
+	"isDerived": "Apskaičiuota",
+	"inputs": "Įvestys",
+	"assetRefId": "Turto ID"
 }

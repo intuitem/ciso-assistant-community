@@ -9219,5 +9219,13 @@
 	"assetTierChanges": "Biztonsági szintelőzmények",
 	"tierNoteRequiredHelpText": "Kötelező. A szintelőzményekben megőrződik.",
 	"moreFields": "További mezők ({count})",
-	"fewerFields": "Kevesebb mező"
+	"fewerFields": "Kevesebb mező",
+	"targetType": "Cél típusa",
+	"isBreached": "Megszegve",
+	"committedEta": "Vállalt dátum",
+	"committedAt": "Kötelezettségvállalás időpontja",
+	"isCurrent": "Jelenlegi",
+	"isDerived": "Számított",
+	"inputs": "Bemenetek",
+	"assetRefId": "Eszközazonosító"
 }

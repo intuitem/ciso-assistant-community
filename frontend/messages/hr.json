@@ -4874,5 +4874,13 @@
 	"assetTierChanges": "Povijest sigurnosnih razina",
 	"tierNoteRequiredHelpText": "Obavezno. Čuva se u povijesti razina.",
 	"moreFields": "Više polja ({count})",
-	"fewerFields": "Manje polja"
+	"fewerFields": "Manje polja",
+	"targetType": "Vrsta cilja",
+	"isBreached": "Prekršeno",
+	"committedEta": "Datum obveze",
+	"committedAt": "Obveza preuzeta",
+	"isCurrent": "Trenutno",
+	"isDerived": "Izračunato",
+	"inputs": "Ulazi",
+	"assetRefId": "ID imovine"
 }

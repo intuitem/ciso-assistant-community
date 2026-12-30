@@ -7476,5 +7476,13 @@
 	"assetTierChanges": "Історія рівнів безпеки",
 	"tierNoteRequiredHelpText": "Обов'язково. Зберігається в історії рівнів.",
 	"moreFields": "Більше полів ({count})",
-	"fewerFields": "Менше полів"
+	"fewerFields": "Менше полів",
+	"targetType": "Тип цілі",
+	"isBreached": "Порушено",
+	"committedEta": "Дата зобов'язання",
+	"committedAt": "Дата взяття зобов'язання",
+	"isCurrent": "Поточний",
+	"isDerived": "Обчислюється",
+	"inputs": "Вхідні дані",
+	"assetRefId": "Ідентифікатор активу"
 }

@@ -5478,5 +5478,13 @@
 				"countPlural=other": "{count} métricas"
 			}
 		}
-	]
+	],
+	"targetType": "Tipo de objetivo",
+	"isBreached": "Incumplido",
+	"committedEta": "Fecha de compromiso",
+	"committedAt": "Compromiso adquirido el",
+	"isCurrent": "Actual",
+	"isDerived": "Calculada",
+	"inputs": "Entradas",
+	"assetRefId": "ID del activo"
 }

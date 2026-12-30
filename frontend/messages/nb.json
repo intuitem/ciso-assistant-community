@@ -5748,5 +5748,13 @@
 				"countPlural=other": "{count} målinger"
 			}
 		}
-	]
+	],
+	"targetType": "Måltype",
+	"isBreached": "Brutt",
+	"committedEta": "Avtalt dato",
+	"committedAt": "Forpliktelse inngått",
+	"isCurrent": "Nåværende",
+	"isDerived": "Beregnet",
+	"inputs": "Inndata",
+	"assetRefId": "Verdi-ID"
 }

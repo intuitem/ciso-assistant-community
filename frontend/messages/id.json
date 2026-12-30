@@ -3450,5 +3450,13 @@
 	"assetTierChanges": "Riwayat tingkat keamanan",
 	"tierNoteRequiredHelpText": "Wajib. Disimpan dalam riwayat tingkat.",
 	"moreFields": "Bidang lainnya ({count})",
-	"fewerFields": "Lebih sedikit bidang"
+	"fewerFields": "Lebih sedikit bidang",
+	"targetType": "Tipe target",
+	"isBreached": "Dilanggar",
+	"committedEta": "Tanggal komitmen",
+	"committedAt": "Komitmen dibuat pada",
+	"isCurrent": "Saat ini",
+	"isDerived": "Dihitung",
+	"inputs": "Masukan",
+	"assetRefId": "ID aset"
 }
