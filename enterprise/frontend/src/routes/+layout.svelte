@@ -25,7 +25,7 @@
 	import { getFlash } from 'sveltekit-flash-message';
 	import { page } from '$app/state';
 	import { clientSideToast } from '#lib/utils/stores.js';
-	import { isBelowLg } from '#lib/utils/viewport.js';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 
 	initializeModalStore();
 	initializeToastStore();
@@ -148,7 +148,7 @@
 <Modal components={modalRegistry} />
 <!-- offset clears the ChatWidget button (fixed bottom-6 right-6, 56px) -->
 <Toaster
-	position={$isBelowLg ? 'top-center' : 'bottom-right'}
+	position={$isBelowMd ? 'top-center' : 'bottom-right'}
 	offset={{ bottom: 96, right: 24 }}
 	visibleToasts={3}
 	gap={10}
