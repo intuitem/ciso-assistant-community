@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
+from django.core.validators import URLValidator, validate_email
 from django.db import transaction
 from django.db.models import (
     Max,
@@ -120,6 +120,22 @@ class FatalActionError(ActionError):
 
 class PermissionDeniedError(FatalActionError):
     """The run identity lacks a permission an action needs."""
+
+
+_HTTP_URL_VALIDATOR = URLValidator(schemes=["http", "https"])
+
+
+def _url_field_error(model, name, value):
+    """objects.create() skips the field validators, so the value is checked here."""
+    field = model._meta.get_field(name)
+    text = str(value)
+    if field.max_length is not None and len(text) > field.max_length:
+        return f"'{name}' is longer than {field.max_length} characters"
+    try:
+        _HTTP_URL_VALIDATOR(text)
+    except ValidationError:
+        return f"'{name}' is not a valid http or https URL"
+    return None
 
 
 class DeferredTask:
@@ -1160,7 +1176,8 @@ CREATABLE_MODELS = {
         "model": TaskTemplate,
         # No `schedule`: objects.create() skips field validators and that
         # column's shape is enforced by one.
-        "fields": ["name", "description", "ref_id"],
+        "fields": ["name", "description", "ref_id", "link"],
+        "url_fields": ["link"],
         "fk_fields": {},
         "params": {
             "assigned_to": None,
@@ -1282,6 +1299,12 @@ class CreateObjectAction(BaseAction):
                     f"create_object: '{value}' is not an accepted "
                     f"{config.get('model')}.{key}"
                 )
+        for key in entry.get("url_fields") or []:
+            if key not in kwargs:
+                continue
+            error = _url_field_error(entry["model"], key, kwargs[key])
+            if error:
+                raise FatalActionError(f"create_object: {error}")
         for key in entry.get("required_fields") or []:
             if not kwargs.get(key):
                 raise ActionError(f"create_object: '{key}' is required")
@@ -3684,6 +3707,13 @@ def _validate_create(config):
                     f"'{key}' may only be set to {', '.join(sorted(allowed))}",
                 )
             )
+    for key in entry.get("url_fields") or []:
+        value = fields.get(key)
+        if value in ("", None) or _is_templated(value):
+            continue
+        error = _url_field_error(entry["model"], key, value)
+        if error:
+            errors.append(("action_create_bad_url", error))
     # Columns the model cannot store empty (the FK loop below covers
     # relations). Without this a row saves with a blank required value.
     for key in entry.get("required_fields") or []:
