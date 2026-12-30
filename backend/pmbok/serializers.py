@@ -3,7 +3,12 @@ from django.db import transaction
 from rest_framework import serializers
 
 from core.asset_tiers import replan
-from core.models import PresetJourney, PresetJourneyStep, Terminology
+from core.models import (
+    PresetJourney,
+    PresetJourneyStep,
+    Terminology,
+    ValidationFlow,
+)
 from core.serializers import BaseModelSerializer
 from core.serializer_fields import FieldsRelatedField, PathField, ValidationFlowsField
 from custom_fields.serializers import CustomFieldsSerializerMixin
@@ -19,6 +24,7 @@ from pmbok.models import (
     ResponsibilityMatrixActor,
     ResponsibilityAssignment,
 )
+from pmbok.security_status import sign_off
 
 
 class CollectionItemsVisibilityMixin:
@@ -193,7 +199,14 @@ class ProjectReadSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
     main_asset = FieldsRelatedField(
         ["id", {"security_tier": ["id", "name", "hexcolor"]}]
     )
+    # The same asset, for the list's columns: `main_asset` shows its tier there.
+    main_asset_name = FieldsRelatedField(["id"], source="main_asset")
+    # With its id: a field without one is not masked when the asset is hidden.
+    main_asset_lifecycle = FieldsRelatedField(
+        ["id", {"lifecycle_stage": ["id", "name"]}], source="main_asset"
+    )
     security_path = serializers.SerializerMethodField()
+    sign_off = serializers.SerializerMethodField()
 
     def _viewable_journeys(self) -> set:
         if "viewable_journeys" not in self.context:
@@ -210,6 +223,14 @@ class ProjectReadSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
         total = len(statuses) - statuses.count(Status.NOT_APPLICABLE)
         done = statuses.count(Status.DONE) + statuses.count(Status.SKIPPED)
         return {"id": str(journeys[0].id), "done": done, "total": total}
+
+    def get_sign_off(self, obj) -> dict | None:
+        journeys = obj.journeys.all()
+        if not journeys or journeys[0].pk not in self._viewable_journeys():
+            return None
+        if "viewable_flows" not in self.context:
+            self.context["viewable_flows"] = set(self._viewable_ids(ValidationFlow))
+        return sign_off(journeys[0].steps.all(), self.context["viewable_flows"])
 
     class Meta:
         model = Project

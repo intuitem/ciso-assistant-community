@@ -52,7 +52,7 @@ from core.cel_service import (
     validate_framework_expressions,
     validate_quick_form_expressions,
 )
-from core.quick_form_apply import validate_on_accept_document
+from core.quick_form_apply import library_forms, validate_on_accept_document
 from core.excel import ExcelUploadHandler
 from core.helpers import get_sorted_requirement_nodes
 from core.models import (
@@ -240,7 +240,7 @@ class StoredLibraryViewSet(BaseModelViewSet):
         if lib is None:
             return Response(data="Library not found.", status=HTTP_404_NOT_FOUND)
         data = StoredLibrarySerializer(lib).data
-        return Response(data)
+        return Response({**data, "quick_forms": library_forms(lib.content)})
 
     @action(detail=True, methods=["get"])
     def content(self, request, pk):

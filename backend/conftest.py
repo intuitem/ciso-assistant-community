@@ -11,6 +11,8 @@ def django_db_modify_db_settings(
     bootstrap_schema builds the final schema at once, then migrate only seeds."""
     from django.core import management
 
+    from library import starters
+
     real_call_command = management.call_command
 
     def call_command(name, *args, **kwargs):
@@ -26,6 +28,8 @@ def django_db_modify_db_settings(
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(management, "call_command", call_command)
+        # A new install loads the forms of its modules: tests load those they need.
+        mp.setattr(starters, "STARTERS", {})
         yield
 
 

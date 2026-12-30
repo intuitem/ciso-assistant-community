@@ -9,7 +9,11 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from knox.models import AuthToken
+from library.preset_executor import PresetExecutor
+from library.utils import upsert_preset_from_stored_library
+from pmbok.models import Project
 from rest_framework.test import APIClient
 
 from core.apps import startup
@@ -31,10 +35,6 @@ from core.models import (
 from core.preset_editor import _validate_steps
 from core.tasks import expire_validation_flows
 from core.tests.test_approval_guards import make_domain, make_user
-from iam.models import Folder, Role, RoleAssignment, User, UserGroup
-from library.preset_executor import PresetExecutor
-from library.utils import upsert_preset_from_stored_library
-from pmbok.models import Project
 
 pytestmark = pytest.mark.django_db
 Status = PresetJourneyStep.Status
@@ -646,6 +646,65 @@ def test_sign_offs_on_the_project_and_the_asset(w):
     dashboard = blind_c.get(f"/api/journeys/{w.journey.id}/dashboard/").json()
     gate = next(s for s in dashboard["steps"] if s["key"] == "important")
     assert gate["approval"] == {"status": "accepted"}
+
+
+def test_the_journey_page_is_told_what_the_reader_may_do(w):
+    def told(client):
+        res = client.get(f"/api/journeys/{w.journey.id}/dashboard/")
+        assert res.status_code == 200, res.content
+        return res.json()
+
+    work = {"add_validationflow", "change_presetjourneystep", "delete_presetjourney"}
+    assert set(told(w.admin_c)["permissions"]) == work | {"change_folder"}
+    assert set(told(w.mgr_c)["permissions"]) == work | {"change_folder"}
+    assert set(told(w.ana_c)["permissions"]) == work
+    assert told(w.reader_c)["permissions"] == []
+    assert "change_presetjourneystep" not in told(w.app_c)["permissions"]
+    # Even when the domain itself is out of their sight.
+    _, worker_c = limited(
+        "worker",
+        w.d,
+        "view_presetjourney",
+        "view_presetjourneystep",
+        "change_presetjourneystep",
+    )
+    page = told(worker_c)
+    assert not page["journey"]["folder"]
+    assert page["permissions"] == ["change_presetjourneystep"]
+    assert patch(worker_c, step(w, "check"), status="in_progress").status_code == 200
+
+
+def test_only_library_templates_start_from_a_project(w):
+    def told():
+        return w.admin_c.get(f"/api/presets/{w.preset.id}/").json()["for_projects"]
+
+    def apply():
+        return w.admin_c.post(
+            f"/api/presets/{w.preset.id}/apply/",
+            {"folder_id": str(w.d.id)},
+            format="json",
+        )
+
+    # Its steps have tiers, but projects cannot start it: Journeys must.
+    assert told() is False
+    started = apply()
+    assert started.status_code == 201, started.content
+
+    Preset.objects.filter(pk=w.preset.pk).update(
+        urn="urn:test:risk:preset:p", version=2
+    )
+    assert told() is True
+    journeys = PresetJourney.objects.count()
+    assert apply().status_code == 400
+    assert PresetJourney.objects.count() == journeys
+    # Those already started without a project go on.
+    old = PresetJourney.objects.get(pk=started.json()["journey_id"])
+    PresetJourney.objects.filter(pk=old.pk).update(applied_version=1)
+    upgraded = w.admin_c.post(f"/api/journeys/{old.pk}/upgrade/")
+    assert upgraded.status_code == 200, upgraded.content
+    old.refresh_from_db()
+    assert old.applied_version == 2
+    assert patch(w.ana_c, old.steps.get(key="check"), status="done").status_code == 200
 
 
 # ---------- two people at once ----------

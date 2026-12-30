@@ -316,7 +316,13 @@ from core import mailer
 
 import structlog
 
-from core.quick_form_apply import always_reviewed, project, targets_of
+from core.quick_form_apply import (
+    always_reviewed,
+    form_guide,
+    library_forms,
+    project,
+    targets_of,
+)
 from core.quick_form_facts import facts_for, freeze_facts
 from core.quick_form_targets import get_target
 
@@ -15389,6 +15395,13 @@ class PresetViewSet(BaseModelViewSet):
         # prevents UUID-guessing applies of presets the user can't view.
         preset = self.get_object()
 
+        if preset.for_projects:
+            # Without a project it has no tier: no step would ever fit.
+            return Response(
+                {"error": "Start it from the Security tab of a project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         from library.preset_executor import PresetExecutor
 
         folder_name = request.data.get("folder_name")
@@ -15444,6 +15457,12 @@ class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
     filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
+    PAGE_PERMISSIONS = (
+        "add_validationflow",
+        "change_presetjourneystep",
+        "change_folder",
+        "delete_presetjourney",
+    )
 
     def perform_destroy(self, instance):
         from core import gates
@@ -15476,6 +15495,17 @@ class JourneyViewSet(BaseModelViewSet):
                 "journey": journey_data,
                 "steps": steps,
                 "stats": stats,
+                # Told here: the page may not know the journey's folder, when it was
+                # just created or is out of the reader's sight.
+                "permissions": [
+                    codename
+                    for codename in self.PAGE_PERMISSIONS
+                    if RoleAssignment.is_access_allowed(
+                        user=request.user,
+                        perm=Permission.objects.get(codename=codename),
+                        folder=journey.folder,
+                    )
+                ],
             }
         )
 
@@ -25632,7 +25662,7 @@ class QuickFormViewSet(BaseModelViewSet):
     # 405s the preview. Creating a quick form stays closed, below.
     http_method_names = ["get", "head", "options", "post"]
     filterset_fields = ["folder", "library"]
-    search_fields = ["name", "description", "ref_id"]
+    search_fields = ["name", "description", "use_when", "ref_id"]
 
     permission_overrides = {
         "always_review": "change_quickform",
@@ -25701,6 +25731,34 @@ class QuickFormViewSet(BaseModelViewSet):
         quick_form.enabled = value
         quick_form.save(update_fields=["enabled", "updated_at"])
         return Response({"enabled": value})
+
+    @action(detail=False, name="Forms of the libraries not loaded yet")
+    def available(self, request):
+        """For who may load them; `library` is the stored library to load."""
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_loadedlibrary"),
+            folder=Folder.get_root_folder(),
+        ):
+            return Response([])
+        # The latest version of each, whatever the others say.
+        latest = {
+            stored.urn: stored
+            for stored in StoredLibrary.objects.filter(
+                content__quick_forms__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, StoredLibrary
+                ),
+            )
+            .exclude(urn__in=LoadedLibrary.objects.values("urn"))
+            .order_by("version")
+        }
+        forms = [
+            {"library": str(stored.id), **form}
+            for stored in latest.values()
+            for form in library_forms(stored.content)
+        ]
+        return Response(sorted(forms, key=lambda form: str(form["name"]).lower()))
 
     @action(detail=False, url_path="assess-options", name="Forms that assess an object")
     def assess_options(self, request):
@@ -26072,6 +26130,7 @@ def quick_form_response_content(response, user=None):
                 "id": str(response.quick_form_id),
                 "name": response.quick_form.get_name_translated,
                 "description": response.quick_form.get_description_translated,
+                "guide": form_guide(response.quick_form, user),
                 "outcomes_definition": response.quick_form.outcomes_definition,
                 "scores_definition": response.quick_form.scores_definition,
                 "subject_question_urn": response.quick_form.subject_question_urn,

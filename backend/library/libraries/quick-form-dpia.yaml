@@ -6,8 +6,8 @@ description: 'A DPIA following the structure of the CNIL PIA method: context, co
   data subjects and validation. Accepting a response records it as the processing''s DPIA and adds the
   measures it picks to the processing.'
 copyright: © intuitem
-version: 11
-publication_date: '2026-10-29'
+version: 12
+publication_date: '2026-12-30'
 provider: intuitem
 packager: intuitem
 objects:
@@ -16,6 +16,7 @@ objects:
     ref_id: dpia
     name: DPIA
     description: Data protection impact assessment of a processing.
+    use_when: 'You know the processing needs a DPIA and are ready to carry it out.'
     ref_id_prefix: DPIA
     subject_question_urn: urn:intuitem:risk:qf_page:dpia:overview:question:processing
     on_accept:
@@ -1726,19 +1727,24 @@ objects:
           description: Rögzítse a kikért véleményeket és az adatkezelésről hozott döntést.
     translations:
       fr:
+        use_when: 'Vous savez que le traitement nécessite une AIPD et tout est prêt pour la réaliser.'
         name: AIPD
         description: Analyse d'impact d'un traitement sur la protection des données.
       it:
+        use_when: 'Il trattamento richiede una DPIA e si è pronti a svolgerla.'
         name: DPIA
         description: Valutazione d’impatto sulla protezione dei dati relativa a un trattamento.
       nb:
+        use_when: 'Du vet at behandlingen krever en DPIA, og er klar til å gjennomføre den.'
         name: DPIA
         description: Vurdering av personvernkonsekvensene av en behandling.
       de:
+        use_when: 'Sie wissen, dass die Verarbeitung eine DSFA erfordert, und sind bereit, sie durchzuführen.'
         name: DSFA
         description: |-
           Datenschutz-Folgenabschätzung einer Verarbeitung.
       hu:
+        use_when: 'Tudja, hogy az adatkezeléshez adatvédelmi hatásvizsgálat szükséges, és készen áll az elvégzésére.'
         name: Adatvédelmi hatásvizsgálat
         description: Egy adatkezelés adatvédelmi hatásvizsgálata.
 translations:
