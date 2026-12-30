@@ -6,7 +6,11 @@
 	import { page } from '$app/state';
 	import TableRowActions from '#lib/components/TableRowActions/TableRowActions.svelte';
 	import { booleanDisplay, isBooleanIneffective } from '#lib/utils/boolean-display.js';
-	import { DATE_FIELDS_TO_FORMAT, ISO_8601_REGEX } from '#lib/utils/constants.js';
+	import {
+		DATE_FIELDS_TO_FORMAT,
+		ISO_8601_REGEX,
+		VULNERABILITY_STATUS_COLORS
+	} from '#lib/utils/constants.js';
 	import {
 		CUSTOM_ACTIONS_COMPONENT,
 		getFieldComponentMap,
@@ -151,6 +155,8 @@
 		 *  so the table's own filter state and sort stay keyed to the same table
 		 *  while the extra params change. A change refetches. */
 		extraParams?: string;
+		/** For the only table of a page: its filters go in the URL, as on a list page. */
+		syncFiltersToUrl?: boolean;
 		/** Cell components for this table only, over the model's defaults. */
 		fieldComponents?: Record<string, Component<any>>;
 		detailQueryParameter?: string;
@@ -223,6 +229,7 @@
 		URLModel = undefined,
 		baseEndpoint = `/${URLModel}`,
 		extraParams = '',
+		syncFiltersToUrl: alwaysSyncFilters = false,
 		fieldComponents = {},
 		detailQueryParameter = $bindable(),
 		fields = [],
@@ -685,7 +692,7 @@
 	// visited tabs mounted) and their filter names overlap (status, owner, ...):
 	// syncing them would leak one table's filters into another. They persist
 	// through the filter store only.
-	const syncFiltersToUrl = $derived(isStandaloneTable);
+	const syncFiltersToUrl = $derived(isStandaloneTable || alwaysSyncFilters);
 	// Unique per parent object + tab (baseEndpoint carries the parent id).
 	// $derived so it updates when this instance is reused for a different
 	// object (DetailView.svelte keys tabs by model name, not by parent id).
@@ -1734,6 +1741,11 @@
 															{:else if (value === 'YES' || value === 'NO') && !key.startsWith('cf__')}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
+															{:else if key === 'status' && URLModel === 'vulnerabilities' && VULNERABILITY_STATUS_COLORS[value]}
+																<span
+																	class="badge text-xs border {VULNERABILITY_STATUS_COLORS[value]
+																		.outline}">{safeTranslate(value)}</span
+																>
 															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}
 																<span
 																	class="badge text-xs {STATUS_PRESETS[

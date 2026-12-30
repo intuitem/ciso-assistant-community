@@ -9,6 +9,8 @@ version: 2
 publication_date: 2026-09-26
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
 objects:
   reference_controls:
   - urn: urn:intuitem:risk:reference_control:asf-baseline-v2:asf-rec-01

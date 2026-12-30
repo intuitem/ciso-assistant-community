@@ -7,6 +7,7 @@
 	import Question from '#lib/components/Forms/Question.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
 	import SubjectFacts from '#lib/components/QuickForms/SubjectFacts.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -329,6 +330,9 @@
 
 		{#if content.quick_form?.description}
 			<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
+		{/if}
+		{#if content.quick_form?.guide && response.status !== 'closed'}
+			<FormGuide guide={content.quick_form.guide} />
 		{/if}
 
 		<div class="flex flex-wrap items-center gap-4 text-sm">

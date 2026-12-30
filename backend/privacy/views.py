@@ -539,13 +539,20 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             ),
             (
                 "Purposes",
-                ["name", "description", "legal_basis", "article_9_condition"],
+                [
+                    "name",
+                    "description",
+                    "legal_basis",
+                    "article_9_condition",
+                    "is_main",
+                ],
                 [
                     {
                         "name": txt(purpose.name or ""),
                         "description": txt(purpose.description or ""),
                         "legal_basis": purpose.legal_basis,
                         "article_9_condition": purpose.article_9_condition or "",
+                        "is_main": purpose.is_main,
                     }
                     for purpose in processing.purposes.all()
                 ],

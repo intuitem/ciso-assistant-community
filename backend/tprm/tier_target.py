@@ -115,6 +115,7 @@ class EntityTierTarget(Target):
     subject_model = "tprm.Entity"
     permission = "change_entity"
     label = "tier"
+    effect = "effectEntityTier"
 
     def tiers(self):
         """The scale: a queryset of rows with key, rank, name, hexcolor, is_visible."""
@@ -293,6 +294,7 @@ class EntityTierTarget(Target):
 @register
 class SolutionTierTarget(EntityTierTarget):
     key = "solution.tier"
+    effect = "effectSolutionTier"
     subject_model = "tprm.Solution"
     permission = "change_solution"
 

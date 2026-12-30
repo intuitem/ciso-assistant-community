@@ -1653,6 +1653,19 @@ describe('levelsInGroupOrder', () => {
 	});
 });
 
+describe('setBaseLocale on "Use it when"', () => {
+	test('never keeps the sentence of the old language', () => {
+		const translations = { fr: { name: 'Formulaire', use_when: 'Vous avez une question.' } };
+		const fw = makeFramework({ locale: 'en', use_when: null, translations });
+		const s = createBuilderState(fw, [], []);
+		s.setBaseLocale('fr');
+		expect(get(s.framework).use_when).toBe('Vous avez une question.');
+		s.setBaseLocale('en');
+		expect(get(s.framework).use_when).toBeNull();
+		expect(get(s.framework).translations?.fr?.use_when).toBe('Vous avez une question.');
+	});
+});
+
 describe('setBaseLocale on outcome rules', () => {
 	test('keeps staircase levels as group ids and swaps their labels', () => {
 		const rules = [

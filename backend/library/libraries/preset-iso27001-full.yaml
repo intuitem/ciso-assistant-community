@@ -6,6 +6,9 @@ description: "Comprehensive ISO 27001 ISMS implementation following the Plan\u20
 version: 5
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
+- ISO
 translations:
   fr:
     name: "ISO 27001:2022 \u2014 Mise en \u0153uvre compl\u00e8te"
