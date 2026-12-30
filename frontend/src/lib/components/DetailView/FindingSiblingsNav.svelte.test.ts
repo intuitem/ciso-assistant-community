@@ -70,8 +70,10 @@ describe('FindingSiblingsNav', () => {
 
 	it('leaves the arrows to a focused tablist (tab switch)', async () => {
 		stubSiblings({ previous: 'prev-id', next: 'next-id' });
-		render(FindingSiblingsNav, { props: { findingId: 'current' } });
-		await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
+		const { getByRole } = render(FindingSiblingsNav, { props: { findingId: 'current' } });
+		// Wait for the Next button: it renders only once siblings.next is set, so the
+		// guard is the only thing that can stop the navigation below.
+		await waitFor(() => getByRole('button', { name: 'Next' }));
 
 		const tablist = document.createElement('div');
 		tablist.setAttribute('role', 'tablist');
