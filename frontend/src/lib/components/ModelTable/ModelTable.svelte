@@ -429,6 +429,10 @@
 		return true;
 	}
 
+	// The list's live ordering/filters (no pagination), carried into a finding's
+	// URL for its prev/next navigation.
+	let listContextQuery = $state('');
+
 	function onRowClick(event: SvelteEvent<MouseEvent, HTMLTableRowElement>, rowIndex: number): void {
 		if (!interactive) return;
 		event.preventDefault();
@@ -439,7 +443,9 @@
 		const newTab = event.metaKey || event.ctrlKey;
 		if (followRowNavigation(rowMetaData, newTab)) return;
 
-		const detailURL = `/${URLModel}/${rowMetaData[identifierField]}${detailQueryParameter}`;
+		const query =
+			URLModel === 'findings' && listContextQuery ? `?${listContextQuery}` : detailQueryParameter;
+		const detailURL = `/${URLModel}/${rowMetaData[identifierField]}${query}`;
 		if (newTab) {
 			window.open(detailURL, '_blank', 'noopener');
 			return;
@@ -563,6 +569,7 @@
 			query.delete('offset');
 			query.delete('limit');
 			onQueryChange(query.toString());
+			listContextQuery = query.toString();
 			inFlight += 1;
 			const request = ++latestLoad;
 			// Per request, so a failure cannot mask a success that overlapped it.

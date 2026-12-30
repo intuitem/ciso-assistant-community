@@ -22530,6 +22530,34 @@ class FindingViewSet(ExportMixin, BaseModelViewSet):
             )
         )
 
+    @action(detail=True, methods=["get"], name="Get the previous and next finding")
+    def siblings(self, request, pk=None):
+        """Previous/next finding in this finding's binder, in the list's order and filters."""
+        # Pivot resolved without the carried filters (unlike get_object), so an
+        # excluded finding reports no neighbours below instead of 404.
+        current = get_object_or_404(self.get_queryset(), pk=pk)
+        if current.findings_assessment_id is None:
+            return Response({"previous": None, "next": None})
+        ordered = self.filter_queryset(
+            self.get_queryset().filter(
+                findings_assessment_id=current.findings_assessment_id
+            )
+        )
+        # Dedupe in case ordering by a m2m field fans the join out.
+        ids = list(
+            dict.fromkeys(str(fid) for fid in ordered.values_list("id", flat=True))
+        )
+        try:
+            index = ids.index(str(current.id))
+        except ValueError:
+            return Response({"previous": None, "next": None})
+        return Response(
+            {
+                "previous": ids[index - 1] if index > 0 else None,
+                "next": ids[index + 1] if index + 1 < len(ids) else None,
+            }
+        )
+
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get status choices")
     def status(self, request):

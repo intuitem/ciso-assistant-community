@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DetailView from '#lib/components/DetailView/DetailView.svelte';
+	import FindingSiblingsNav from '#lib/components/DetailView/FindingSiblingsNav.svelte';
 	import StakeholderCriticalityWidget from '#lib/components/EbiosRM/StakeholderCriticalityWidget.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
@@ -131,6 +132,12 @@
 		<i class="fa-solid fa-handshake mt-0.5"></i>
 		<span>{m.userIsThirdPartyNotice()}</span>
 	</p>
+{/if}
+
+{#if data.urlModel === 'findings'}
+	<div class="mb-2 flex justify-end">
+		<FindingSiblingsNav findingId={data.data.id} />
+	</div>
 {/if}
 
 {#if data.urlModel === 'stakeholders'}
