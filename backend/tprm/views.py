@@ -1643,7 +1643,7 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
                 status=HTTP_400_BAD_REQUEST,
             )
 
-        from tprm.services import create_enclave_audit
+        from tprm.services import create_enclave_audit, grant_respondent_access
 
         name = request.data.get("name") or f"{source.name} (copy)"
         with transaction.atomic():
@@ -1673,6 +1673,7 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
                 baseline=source.compliance_assessment,
                 enclave=source.compliance_assessment.folder,
             )
+            grant_respondent_access(clone)
         return Response(
             {"id": str(clone.id), "compliance_assessment": str(audit.id)},
             status=HTTP_201_CREATED,

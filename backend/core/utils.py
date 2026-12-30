@@ -2653,12 +2653,14 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.filter(actor__isnull=False).exists():
-        return None
-
     entity_assessment = EntityAssessment.objects.filter(
         compliance_assessment=audit
     ).first()
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
+        if entity_assessment is not None:
+            grant_respondent_access(entity_assessment)
+        return None
+
     if entity_assessment is not None:
         # Pulls the entity's representatives onto the assessment when it has none,
         # which is exactly the "I added the missing representative" case.
