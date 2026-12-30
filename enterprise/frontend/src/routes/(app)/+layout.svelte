@@ -149,7 +149,7 @@
 		licenseStatus?.status === 'active' &&
 		(licenseStatus?.in_grace_period || licenseStatus?.days_left <= licenseExpirationNotifyDays);
 	import type { PageData, ActionData } from './$types';
-	import { getStartedTrigger } from '#lib/utils/stores.js';
+	import { fullScreen, getStartedTrigger } from '#lib/utils/stores.js';
 
 	import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
 	import { interceptExternalLinks, setGlobalModalStore } from '#lib/utils/external-links.js';
@@ -218,9 +218,15 @@
 	</RespondentShell>
 {:else}
 	<div class="overflow-x-clip">
-		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
+		<div class={$fullScreen ? 'hidden' : 'contents'}>
+			<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
+		</div>
 
-		<div class="sticky top-0 z-50 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
+		<div
+			class={$fullScreen
+				? ''
+				: `sticky top-0 z-50 transition-all duration-300 ${classesSidebarOpen(sidebarOpen)}`}
+		>
 			{#if data.licenseStatus.status === 'expired'}
 				<aside class="preset-tonal-warning text-center w-full items-center py-2">
 					{m.licenseExpiredMessage()}
@@ -246,7 +252,11 @@
 					{/if}
 				</aside>
 			{/if}
-			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto">
+			<AppBar
+				class="border-b border-surface-200-800 bg-surface-50-950 w-auto {$fullScreen
+					? 'hidden!'
+					: ''}"
+			>
 				<div class="flex flex-wrap items-start justify-between gap-2 px-2 md:px-4">
 					<!-- Mobile hamburger menu -->
 					<button
@@ -333,12 +343,14 @@
 		<!-- Router Slot -->
 		<CommandPalette bind:this={commandPalette} />
 		{#if page.data.featureflags?.chat_mode}
-			<ChatWidget />
+			<div class={$fullScreen ? 'hidden' : 'contents'}>
+				<ChatWidget />
+			</div>
 		{/if}
 		<main
-			class="min-h-screen p-4 md:p-6 lg:p-8 bg-linear-to-br from-violet-100 to-slate-200 dark:from-surface-900 dark:to-surface-950 transition-all duration-300 {classesSidebarOpen(
-				sidebarOpen
-			)}"
+			class={$fullScreen
+				? ''
+				: `min-h-screen p-4 md:p-6 lg:p-8 bg-linear-to-br from-violet-100 to-slate-200 dark:from-surface-900 dark:to-surface-950 transition-all duration-300 ${classesSidebarOpen(sidebarOpen)}`}
 		>
 			{@render children?.()}
 		</main>

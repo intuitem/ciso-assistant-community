@@ -157,7 +157,7 @@
 			{:else if view.answering_mode === 'modern'}
 				{#key run}
 					<div
-						class="card flex min-h-[32rem] flex-col overflow-clip border border-surface-200-800 bg-surface-100 shadow-sm dark:bg-surface-900"
+						class="card flex min-h-[32rem] flex-col overflow-clip border border-surface-200-800 shadow-sm"
 					>
 						<OneByOne
 							pages={visiblePages}

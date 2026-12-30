@@ -3,7 +3,7 @@
 	import { deserialize } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
 	import OneByOne from '#lib/components/QuickForms/OneByOne.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
@@ -12,6 +12,7 @@
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { formFullScreen, fullScreen } from '#lib/utils/stores.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { isDark } from '#lib/utils/helpers.js';
 	import { m } from '#paraglide/messages.js';
@@ -214,6 +215,27 @@
 	// A requester edits their own draft; a reviewer edits by folder permission.
 	const canEditAnswers = $derived(!!content.can_edit_answers);
 	const modern = $derived(canEditAnswers && content.quick_form?.answering_mode === 'modern');
+	$effect(() => {
+		$fullScreen = modern && $formFullScreen;
+	});
+	onDestroy(() => ($fullScreen = false));
+
+	function toggleFullScreen() {
+		$formFullScreen = !$formFullScreen;
+		// Back to the question, so its keyboard shortcuts work.
+		const question = document.querySelector<HTMLElement>(
+			'[data-testid="one-by-one"] [role="group"]'
+		);
+		(question?.querySelector('textarea') ?? question)?.focus();
+	}
+
+	function onkeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || e.defaultPrevented || !$fullScreen) return;
+		// Escape first closes a dropdown or a dialog.
+		if ((e.target as HTMLElement).matches('input') || document.querySelector('[role="dialog"]'))
+			return;
+		$formFullScreen = false;
+	}
 
 	let busy = $state(false);
 	let reopenObservation = $state('');
@@ -440,9 +462,11 @@
 	/>
 {/snippet}
 
+<svelte:window {onkeydown} />
+
 <div
 	class={modern
-		? 'card flex min-h-[calc(100dvh-11.5rem)] flex-col overflow-clip border border-surface-200-800 bg-surface-100 shadow-sm dark:bg-surface-900'
+		? `flex flex-col overflow-clip ${$fullScreen ? 'min-h-dvh' : 'card min-h-[calc(100dvh-11.5rem)] border border-surface-200-800 shadow-sm'}`
 		: 'mx-auto max-w-4xl space-y-4 p-4'}
 >
 	<div
@@ -464,6 +488,18 @@
 				</p>
 			</div>
 			<div class="flex items-center gap-2 shrink-0">
+				{#if modern}
+					<button
+						type="button"
+						class="btn btn-sm border border-white/40 bg-white/10 text-white hover:bg-white/20"
+						aria-pressed={$fullScreen}
+						onclick={toggleFullScreen}
+						data-testid="full-screen"
+					>
+						<i class="fa-solid {$fullScreen ? 'fa-compress' : 'fa-expand'} mr-1"></i>
+						{$fullScreen ? m.exitFullScreen() : m.fullScreen()}
+					</button>
+				{/if}
 				<!-- Requester-only viewers are served by /my-requests/, which has no
 				     report action, so the export would 404 for them: hide it. -->
 				{#if !data.viewerIsRequester}

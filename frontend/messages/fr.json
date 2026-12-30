@@ -9549,5 +9549,7 @@
 	"quickFormKeysChoose": "[1] à [{last}] choisir",
 	"quickFormKeysContinue": "[Entrée] continuer",
 	"quickFormKeysNewLine": "[Maj] + [Entrée] nouvelle ligne",
-	"aboutThisForm": "À propos de ce formulaire"
+	"aboutThisForm": "À propos de ce formulaire",
+	"fullScreen": "Plein écran",
+	"exitFullScreen": "Quitter le plein écran"
 }

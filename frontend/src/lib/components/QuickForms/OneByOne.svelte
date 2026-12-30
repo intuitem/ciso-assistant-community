@@ -2,6 +2,7 @@
 	import { page as route } from '$app/state';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { fullScreen } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import { answerText, buildSteps, completesQuestion, isAnswered } from './form-steps';
 
@@ -155,7 +156,10 @@
 
 <svelte:window {onkeydown} />
 
-<div class="flex flex-1 flex-col" data-testid="one-by-one">
+<div
+	class="flex flex-1 flex-col bg-[linear-gradient(165deg,#f3f5f8_0%,#e6ebf0_32%,#f1f4f7_54%,#e2e7ed_100%)] dark:bg-[linear-gradient(165deg,#222c3b_0%,#18202d_32%,#263142_54%,#161e2a_100%)]"
+	data-testid="one-by-one"
+>
 	<ol
 		class="dark flex gap-3 overflow-x-auto bg-indigo-950 px-5 pt-2 pb-3 text-white scheme-dark sm:gap-5 sm:px-8"
 	>
@@ -273,8 +277,8 @@
 		{/if}
 	</div>
 	<div
-		class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-surface-200-800 bg-white px-5 py-3.5 sm:px-8 dark:bg-surface-900 {route
-			.data.featureflags?.chat_mode
+		class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-surface-200-800 bg-linear-to-b from-[#fbfcfd] to-[#e9edf2] px-5 py-3.5 sm:px-8 dark:from-[#253041] dark:to-[#1a2330] {route
+			.data.featureflags?.chat_mode && !$fullScreen
 			? 'pr-24 sm:pr-24'
 			: ''}"
 	>

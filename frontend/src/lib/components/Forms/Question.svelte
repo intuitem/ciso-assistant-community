@@ -200,7 +200,7 @@
 		const off = disabled ? 'opacity-50 cursor-not-allowed' : '';
 		if (!single)
 			return `rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150 ${selected ? 'preset-filled-primary-500' : 'bg-surface-100-900 hover:bg-surface-300-700'} ${off}`;
-		return `flex min-h-14 w-full items-center gap-3.5 rounded-base border px-4 py-3 text-left transition-colors [--accent:var(--color-primary-500)] [--on-accent:white] dark:[--accent:var(--color-primary-400)] ${selected ? 'border-(--accent) bg-[color-mix(in_oklab,var(--accent)_12%,white)] font-semibold dark:bg-(--accent)/10 ring-1 ring-(--accent) ring-inset' : 'border-surface-300-700 bg-white hover:border-(--accent) dark:bg-transparent'} ${off}`;
+		return `flex min-h-14 w-full items-center gap-3.5 rounded-base border px-4 py-3 text-left transition-colors [--accent:var(--color-primary-500)] [--on-accent:white] dark:[--accent:var(--color-primary-400)] ${selected ? 'border-(--accent) bg-[color-mix(in_oklab,var(--accent)_12%,white)] font-semibold dark:bg-(--accent)/10 ring-1 ring-(--accent) ring-inset' : 'border-surface-300-700 bg-linear-to-b from-white to-surface-50 shadow-[inset_0_1px_0_white,0_1px_1px_rgb(15_23_42/0.08)] hover:border-(--accent) dark:from-white/7 dark:to-white/3 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]'} ${off}`;
 	}
 
 	function choiceStyle(selected: boolean, optionColor: string) {

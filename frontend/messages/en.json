@@ -9531,5 +9531,7 @@
 	"quickFormKeysChoose": "[1] to [{last}] choose",
 	"quickFormKeysContinue": "[Enter] continue",
 	"quickFormKeysNewLine": "[Shift] + [Enter] new line",
-	"aboutThisForm": "About this form"
+	"aboutThisForm": "About this form",
+	"fullScreen": "Full screen",
+	"exitFullScreen": "Exit full screen"
 }
