@@ -22,6 +22,7 @@ from core.models import (
 )
 from core.object_references import (
     ReferenceError_,
+    exportable_question_config,
     labels_for,
     options_for,
     validate_ids,
@@ -182,7 +183,7 @@ def test_existing_answer_ids_are_still_scope_checked(reference_data):
 
 
 @pytest.mark.django_db
-def test_labels_do_not_resolve_an_out_of_filter_object(reference_data):
+def test_labels_resolve_an_out_of_filter_object(reference_data):
     data = reference_data
     q = question(asset_type="PR")
     [row] = labels_for(q, data.sub, [str(data.support_prod.id)])
@@ -533,6 +534,78 @@ def test_existing_answers_survive_a_filter_on_apply_and_serializer(answer_form):
     ser.save()
     answer.refresh_from_db()
     assert answer.value == [str(other.id), str(globex.id)]
+
+
+@pytest.mark.django_db
+def test_a_refused_object_keeps_the_saved_answer(answer_form):
+    question_ = answer_form.question
+    acme, globex = answer_form.acme, answer_form.globex
+    label = FilteringLabel.objects.create(label="Prod", folder=answer_form.domain)
+    acme.filtering_labels.set([label])
+    response = QuickFormResponse.objects.create(
+        name="r", quick_form=answer_form.form, folder=answer_form.domain
+    )
+    questions = {question_.urn: question_}
+    apply_answers_dict("response", response, questions, {question_.urn: [str(acme.id)]})
+    apply_answers_dict(
+        "response",
+        response,
+        questions,
+        {question_.urn: [str(acme.id), str(globex.id)]},
+    )
+    answer = Answer.objects.get(response=response, question=question_)
+    assert answer.value == [str(acme.id)]
+
+
+@pytest.mark.django_db
+def test_a_changed_question_applies_its_own_filters(answer_form):
+    question_ = answer_form.question
+    FilteringLabel.objects.create(label="Prod", folder=answer_form.domain)
+    unfiltered = Question.objects.create(
+        page=question_.page,
+        folder=question_.folder,
+        urn=f"{question_.urn}-any",
+        ref_id="any",
+        type="object_reference",
+        text="Any vendor?",
+        order=1,
+        config={"model": "entity", "multiple": True},
+    )
+    response = QuickFormResponse.objects.create(
+        name="r", quick_form=answer_form.form, folder=answer_form.domain
+    )
+    stored = [str(answer_form.acme.id)]
+    answer = Answer.objects.create(
+        response=response,
+        question=unfiltered,
+        folder=answer_form.domain,
+        value=stored,
+    )
+    ser = AnswerWriteSerializer(
+        instance=answer,
+        data={
+            "value": stored,
+            "question": str(question_.id),
+            "response": str(response.id),
+        },
+    )
+    assert not ser.is_valid()
+    assert "value" in ser.errors
+
+
+@pytest.mark.django_db
+def test_export_names_the_label_ids(reference_data):
+    label = FilteringLabel.objects.create(
+        label="Critical", folder=Folder.get_root_folder()
+    )
+    unknown = str(uuid.uuid4())
+    config = {
+        "model": "asset",
+        "filters": {"filtering_labels": [str(label.id), "Prod", unknown]},
+    }
+    exported = exportable_question_config(config)
+    assert exported["filters"]["filtering_labels"] == ["Critical", "Prod", unknown]
+    assert config["filters"]["filtering_labels"][0] == str(label.id)
 
 
 @pytest.mark.django_db

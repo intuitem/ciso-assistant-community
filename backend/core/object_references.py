@@ -46,14 +46,39 @@ def config_for(question):
     return key, entry, bool(config.get("multiple"))
 
 
+def _label_names(labels):
+    """Label ids to names; a name, or an id no label has, is left as it is."""
+    from core.models import FilteringLabel
+
+    values = labels if isinstance(labels, list) else [labels]
+    ids = set()
+    for value in values:
+        try:
+            ids.add(str(uuid.UUID(str(value).strip())))
+        except ValueError:
+            continue
+    if not ids:
+        return labels
+    names = {
+        str(pk): label
+        for pk, label in FilteringLabel.objects.filter(id__in=ids).values_list(
+            "id", "label"
+        )
+    }
+    return [names.get(str(value).strip().lower(), value) for value in values]
+
+
 def exportable_question_config(config):
-    """The question config as exported: a local folder id does not travel."""
+    """The question config as exported: a local folder id does not travel, and
+    a label id leaves as the label's name."""
     if not isinstance(config, dict):
         return config
     filters = config.get("filters")
-    if not isinstance(filters, dict) or "folder" not in filters:
+    if not isinstance(filters, dict):
         return config
     kept = {key: value for key, value in filters.items() if key != "folder"}
+    if kept.get("filtering_labels"):
+        kept["filtering_labels"] = _label_names(kept["filtering_labels"])
     if kept:
         return {**config, "filters": kept}
     return {key: value for key, value in config.items() if key != "filters"}

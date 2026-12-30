@@ -1385,7 +1385,7 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)
-                answer.value = []
+                answer.value = answer.value or []
             answer.save(update_fields=["value"])
         else:
             answer.value = answer_value
