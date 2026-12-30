@@ -15450,6 +15450,12 @@ class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
     filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
+    PAGE_PERMISSIONS = (
+        "add_validationflow",
+        "change_presetjourneystep",
+        "change_folder",
+        "delete_presetjourney",
+    )
 
     def perform_destroy(self, instance):
         from core import gates
@@ -15482,6 +15488,17 @@ class JourneyViewSet(BaseModelViewSet):
                 "journey": journey_data,
                 "steps": steps,
                 "stats": stats,
+                # Told here: the page may not know the journey's folder, when it was
+                # just created or is out of the reader's sight.
+                "permissions": [
+                    codename
+                    for codename in self.PAGE_PERMISSIONS
+                    if RoleAssignment.is_access_allowed(
+                        user=request.user,
+                        perm=Permission.objects.get(codename=codename),
+                        folder=journey.folder,
+                    )
+                ],
             }
         )
 

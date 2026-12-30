@@ -4,6 +4,7 @@ import pytest
 from core.models import LoadedLibrary, Preset, QuickForm, StoredLibrary
 from core.startup import seed_feature_flag_defaults
 from django.contrib.auth.models import Permission
+from django.db import DatabaseError, transaction
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
@@ -125,3 +126,18 @@ def test_a_form_that_cannot_be_loaded_does_not_block_the_flag(flags):
     flags.refresh_from_db()
     assert flags.value["tprm"] is True
     assert loaded() == set()
+
+
+def test_a_database_error_only_undoes_the_load(flags, monkeypatch):
+    def fail(self):
+        # As a failed `save()` does.
+        with transaction.mark_for_rollback_on_error():
+            raise DatabaseError("disk full")
+
+    monkeypatch.setattr(StoredLibrary, "load", fail)
+    with transaction.atomic():
+        starters.load_starters({}, {"tprm": True})
+        flags.value = {"tprm": True}
+        flags.save()
+    flags.refresh_from_db()
+    assert flags.value == {"tprm": True}

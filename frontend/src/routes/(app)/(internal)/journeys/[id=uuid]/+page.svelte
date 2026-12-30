@@ -18,7 +18,6 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { validationFlowErrorMessage } from '#lib/utils/validationFlows.js';
 	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
-	import { canPerformAction } from '#lib/utils/access-control.js';
 	import RequestApprovalModal from '#lib/components/Modals/RequestApprovalModal.svelte';
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 
@@ -94,16 +93,9 @@
 
 	// --- Gates: steps completed by an approval ---
 	const isAdmin = $derived(Boolean(page.data?.user?.is_admin));
-	const can = (action: 'add' | 'change' | 'delete', model: string) =>
-		canPerformAction({
-			user: page.data?.user,
-			action,
-			model,
-			domain: data.journey?.folder?.id ?? ''
-		});
-	const canAsk = $derived(can('add', 'validationflow'));
-	const canWork = $derived(can('change', 'presetjourneystep'));
-	const canUndoSkip = $derived(isAdmin || can('change', 'folder'));
+	const canAsk = $derived(data.permissions.includes('add_validationflow'));
+	const canWork = $derived(data.permissions.includes('change_presetjourneystep'));
+	const canUndoSkip = $derived(isAdmin || data.permissions.includes('change_folder'));
 	const isWaiting = (step: any) =>
 		['submitted', 'change_requested'].includes(step.approval?.status ?? '');
 
@@ -507,7 +499,7 @@
 						</button>
 					{/if}
 					<div class="flex-1"></div>
-					{#if can('delete', 'presetjourney')}
+					{#if data.permissions.includes('delete_presetjourney')}
 						<button
 							type="button"
 							class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"

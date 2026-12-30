@@ -15373,8 +15373,11 @@ class Preset(NameDescriptionMixin, FolderMixin):
 
     @property
     def for_projects(self) -> bool:
-        """Its steps depend on a security tier, which only a project gives them."""
-        return any(step.get("tiers") for step in self.steps or [])
+        """Its steps depend on a security tier, which only a project gives them.
+        Projects start library presets only."""
+        return self.urn is not None and any(
+            step.get("tiers") for step in self.steps or []
+        )
 
     def __str__(self):
         return self.name

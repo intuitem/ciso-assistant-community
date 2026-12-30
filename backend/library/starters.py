@@ -5,6 +5,7 @@ from types import MappingProxyType
 import structlog
 from core.models import LoadedLibrary, StoredLibrary
 from django.contrib.auth.models import Permission
+from django.db import transaction
 from iam.models import Folder, RoleAssignment
 
 logger = structlog.get_logger(__name__)
@@ -36,7 +37,9 @@ def load_starters(before: dict, after: dict) -> None:
             if stored is None:
                 continue
             try:
-                error = stored.load()
+                # Undone alone, or a database error would undo the caller's work too.
+                with transaction.atomic():
+                    error = stored.load()
             except Exception as e:
                 error = e
             if error:
