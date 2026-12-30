@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0218_validation_stages_and_items"),
+        ("core", "0219_journey_step_validation_flow"),
     ]
 
     operations = [
