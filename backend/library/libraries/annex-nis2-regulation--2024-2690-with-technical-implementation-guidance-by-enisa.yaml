@@ -40,6 +40,7 @@ provider: EUROPEAN COMMISSION + ENISA
 packager: intuitem
 labels:
 - NIS2
+- EU
 translations:
   de:
     name: NIS2 – Anhang zur Durchführungsverordnung 2024/2690 der Kommission mit technischen Umsetzungsleitlinien

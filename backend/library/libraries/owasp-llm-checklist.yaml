@@ -10,6 +10,8 @@ copyright: OWASP - Creative Commons Attribution-ShareAlike 4.0
 version: 2
 provider: OWASP
 packager: intuitem
+labels:
+- AI
 objects:
   framework:
     urn: urn:intuitem:risk:framework:owasp-llm-checklist

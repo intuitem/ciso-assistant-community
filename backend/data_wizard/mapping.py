@@ -135,6 +135,7 @@ EXTRA_COLUMNS: dict[ModelType, dict[str, list[str]]] = {
     ModelType.POLICY: {"Sheet1": ["owner"]},
     ModelType.METRIC_INSTANCE: {"Metric instances": ["owner"]},
     ModelType.VULNERABILITY: {"RA CISO": ["owner"]},
+    ModelType.PERIMETER: {"Sheet1": ["reference_link"]},
     # Read by the mapped import only: becomes a completed past occurrence.
     ModelType.TASK_TEMPLATE: {"Summary": ["last_done"]},
 }

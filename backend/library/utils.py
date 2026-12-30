@@ -653,6 +653,7 @@ class QuickFormImporter:
                 name=self.quick_form_data.get("name"),
                 description=self.quick_form_data.get("description"),
                 annotation=self.quick_form_data.get("annotation"),
+                use_when=self.quick_form_data.get("use_when") or "",
                 # Carried here as well as in `update_quick_forms`: a field honoured on
                 # re-import but dropped on first load silently works only for authors
                 # who happened to publish twice.

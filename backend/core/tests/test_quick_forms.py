@@ -1,7 +1,11 @@
 """Quick forms: library import and update, builder bridge, response
 lifecycle, CEL outcomes and page visibility, XOR parent constraints."""
 
+import json
+from pathlib import Path
+
 import pytest
+import yaml
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError, transaction
 from knox.models import AuthToken
@@ -17,10 +21,12 @@ from core.models import (
     Question,
     QuickForm,
     QuickFormPage,
+    QuickFormPublication,
     QuickFormResponse,
     RequirementNode,
     StoredLibrary,
 )
+from core.quick_form_apply import form_guide
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from tprm.models import Entity
 
@@ -638,6 +644,10 @@ class TestBuilderBridge:
         assert res.status_code == 200, res.json()
         doc = res.json()["editing_draft"]
         assert doc["kind"] == "quick_form"
+        doc["framework_meta"]["use_when"] = "You are taking on a vendor."
+        doc["framework_meta"]["translations"] = {
+            "fr": {"use_when": "Vous engagez un fournisseur."}
+        }
         assert len(doc["nodes"]) == 1
         page_id = doc["nodes"][0]["id"]
 
@@ -717,6 +727,8 @@ class TestBuilderBridge:
         assert live.pages.count() == 2
         assert Question.objects.filter(page__quick_form=live).count() == 2
         assert live.outcomes_definition[0]["ref_id"] == "big"
+        assert live.use_when == "You are taking on a vendor."
+        assert live.translations["fr"]["use_when"] == "Vous engagez un fournisseur."
         assert (
             QuickFormPage.objects.get(
                 urn="urn:acme:risk:qf_page:vendor-intake:security"
@@ -1696,6 +1708,211 @@ def test_a_disabled_form_starts_no_new_response(app_config):
     draft.respondents.add(Actor.objects.get(user=user, entity__isnull=True))
     assert client.post(clone_url).status_code == 201
     assert create().status_code == 201
+
+
+@pytest.mark.django_db
+def test_forms_not_loaded_yet_are_offered_to_who_may_load_them(app_config):
+    path = (
+        Path(__file__).parents[2] / "library/libraries/quick-form-vendor-tiering.yaml"
+    )
+    StoredLibrary.store_library_file(path)
+    stored = StoredLibrary.objects.get(urn="urn:intuitem:risk:library:vendor-tiering")
+    _, admin = _admin_client()
+    domain = Folder.objects.create(name="d", parent_folder=Folder.get_root_folder())
+    _, analyst = _role_client("no-load@test.local", "BI-RL-ANA", domain)
+
+    def offered(client):
+        res = client.get("/api/quick-forms/available/")
+        assert res.status_code == 200, res.content
+        return {form["library"]: form for form in res.json()}
+
+    form = offered(admin)[str(stored.id)]
+    assert form["guide"]["use_when"].startswith("You need to know")
+    assert form["guide"]["effects"][0]["text"] == "effectEntityTier"
+    assert len(form["pages"]) == 3 and all(p["questions"] for p in form["pages"])
+    assert offered(analyst) == {}
+
+    # Storing a library checks none of its forms: a broken one hides only itself.
+    before = offered(admin).keys()
+    for i, broken in enumerate(
+        [
+            {"name": "x", "pages": [{"name": "p", "questions": [{"text": "a"}]}]},
+            {"name": "x", "pages": ["p"]},
+            "x",
+        ]
+    ):
+        other = StoredLibrary.objects.create(
+            name="broken",
+            urn=f"urn:test:risk:library:broken-{i}",
+            version=1,
+            content={"quick_forms": [broken]},
+            hash_checksum=str(i),
+            folder=Folder.get_root_folder(),
+        )
+        res = admin.get(f"/api/stored-libraries/{other.id}/")
+        assert res.status_code == 200 and res.json()["quick_forms"] == []
+    assert offered(admin).keys() == before
+
+    url = f"/api/stored-libraries/{stored.id}/"
+    french = admin.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()["quick_forms"][0]
+    assert french["guide"]["use_when"].startswith("Vous devez")
+    assert french["pages"][0]["questions"] != form["pages"][0]["questions"]
+
+    assert admin.post(f"{url}import/").status_code == 200
+    assert str(stored.id) not in offered(admin)
+
+
+def _tier_form(name, folder, target="entity.tier", **fields):
+    return QuickForm.objects.create(
+        name=name,
+        ref_id=name,
+        urn=f"urn:test:risk:quick_form:{name}",
+        folder=folder,
+        on_accept=[{"target": target, "config": {}}] if target else [],
+        **fields,
+    )
+
+
+@pytest.mark.django_db
+def test_every_effect_is_worded(app_config):
+    """A target added without its sentence would show a raw key to respondents."""
+    from core.quick_form_targets import TARGETS
+
+    messages = Path(__file__).parents[3] / "frontend" / "messages"
+    config = {"name_question": "x"}
+    keys = {
+        key
+        for target in TARGETS.values()
+        for effect in target.effects(config)
+        for key in effect.values()
+    }
+    assert len(TARGETS) >= 8 and "" not in keys
+    for locale in ("en", "fr"):
+        known = json.loads((messages / f"{locale}.json").read_text())
+        # Labels may come from the shared vocabulary, in any of its spellings.
+        assert not {key for key in keys if key.startswith("effect")} - known.keys()
+
+
+def test_shipped_forms_say_when_to_use_them_in_every_language_they_speak():
+    libraries = Path(__file__).parents[2] / "library" / "libraries"
+    paths = list(libraries.glob("quick-form-*.yaml"))
+    assert len(paths) >= 8
+    for path in paths:
+        for form in yaml.safe_load(path.read_text())["objects"]["quick_forms"]:
+            assert form["use_when"], path.name
+            for locale, translation in form["translations"].items():
+                assert translation.get("use_when"), (path.name, locale)
+
+
+@pytest.mark.django_db
+def test_guide_tells_what_a_form_is_for(app_config):
+    _, client = _admin_client()
+    root = Folder.get_root_folder()
+    form = _tier_form(
+        "one", root, use_when="Now", translations={"fr": {"use_when": "Ici"}}
+    )
+    _tier_form("two", root, use_when="Later")
+    form.on_accept *= 2
+    form.translations["de"] = {"description": "Lesbar"}
+    form.save()
+    _tier_form("other", root, target="solution.tier")
+    _tier_form("off", root, enabled=False)
+    plain = _tier_form("plain", root, target=None)
+
+    url = f"/api/quick-forms/{form.id}/"
+    guide = client.get(url).json()["guide"]
+    assert guide["use_when"] == "Now"
+    assert guide["effects"] == [{"label": "tier", "text": "effectEntityTier"}]
+    assert [(f["name"], f["use_when"]) for f in guide["similar"]] == [("two", "Later")]
+    french = client.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()
+    assert french["use_when"] == french["guide"]["use_when"] == "Ici"
+    # A description they can read beats a sentence they cannot.
+    german = client.get(url, HTTP_ACCEPT_LANGUAGE="de").json()
+    assert (german["use_when"], german["description"]) == ("", "Lesbar")
+
+    guide = client.get(f"/api/quick-forms/{plain.id}/").json()["guide"]
+    assert (guide["effects"], guide["similar"]) == ([], [])
+    listed = client.get("/api/quick-forms/").json()["results"]
+    assert all("similar" not in row["guide"] for row in listed)
+
+
+@pytest.mark.django_db
+def test_guide_does_not_reveal_a_form_out_of_sight(app_config):
+    mine, theirs = (
+        Folder.objects.create(name=name, parent_folder=Folder.get_root_folder())
+        for name in ("mine", "theirs")
+    )
+    form, hidden = _tier_form("seen", mine), _tier_form("secret", theirs)
+    user, client = _role_client("guide@test.local", "BI-RL-ANA", mine)
+    seen = client.get(f"/api/quick-forms/{form.id}/").json()
+    assert seen["guide"]["similar"] == []
+    # Someone answering a form they may not view is not pointed to others either.
+    _tier_form("twin", mine)
+    assert [f["name"] for f in form_guide(form, user)["similar"]] == ["twin"]
+    assert form_guide(hidden, user)["similar"] == []
+
+
+@pytest.mark.django_db
+def test_portal_tile_says_when_to_use_its_form(app_config):
+    from global_settings.models import GlobalSettings
+    from portals.models import Portal
+
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS,
+        defaults={"value": {"custom_portals": True, "quick_forms": True}},
+    )
+    domain, other = (
+        Folder.objects.create(name=name, parent_folder=Folder.get_root_folder())
+        for name in ("tiles", "elsewhere")
+    )
+    user, client = _role_client("tiles@test.local", "BI-RL-ANA", domain)
+    form = _tier_form("tile-form", domain, use_when="You need it")
+    bare = _tier_form("tile-bare", domain, description="**About** [it](x)")
+    hidden = _tier_form("tile-hidden", other, use_when="Secret")
+    group = UserGroup.objects.create(name="not theirs", folder=other)
+    filed = QuickFormPublication.objects.create(
+        name="open", quick_form=hidden, folder=domain, submission_folder=domain
+    )
+    closed = QuickFormPublication.objects.create(
+        name="closed", quick_form=hidden, folder=domain, submission_folder=domain
+    )
+    closed.audience_groups.add(group)
+
+    def tile(target, **fields):
+        return {"kind": "quickForm", "title": "T", "target": target, **fields}
+
+    portal = Portal.objects.create(
+        name="p",
+        folder=domain,
+        status=Portal.Status.PUBLISHED,
+        content={
+            "sections": [
+                {
+                    "items": [
+                        tile({"quick_form": str(form.id)}),
+                        tile({"quick_form": str(form.id)}, description="Written here"),
+                        tile({"quick_form": str(bare.id)}),
+                        tile({"quick_form": str(hidden.id)}),
+                        tile({"publication": str(filed.id)}),
+                        tile({"publication": str(closed.id)}),
+                        tile({"quick_form": "not-an-id"}),
+                    ]
+                }
+            ]
+        },
+    )
+    res = client.get(f"/api/portals/{portal.id}/content/")
+    assert res.status_code == 200, res.content
+    items = res.json()["sections"][0]["items"]
+    assert [item.get("description") for item in items] == [
+        "You need it",
+        "Written here",
+        "About it",
+        None,
+        "Secret",
+        None,
+        None,
+    ]
 
 
 WEIGHTED_SUM_LIBRARY = """

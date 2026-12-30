@@ -12,6 +12,8 @@ version: 4
 publication_date: 2025-12-13
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
 translations:
   de:
     name: Zentrale Cybersicherheitskennzahlen

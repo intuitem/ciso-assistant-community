@@ -12,6 +12,9 @@ version: 2
 publication_date: 2026-12-24
 provider: NIST
 packager: intuitem
+labels:
+- BASELINE
+- US
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:nist-sp-800-53-rev5

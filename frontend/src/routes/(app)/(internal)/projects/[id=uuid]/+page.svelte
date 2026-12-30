@@ -8,6 +8,7 @@
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
@@ -1749,6 +1750,9 @@
 									: m.qualify()}
 							</button>
 						</form>
+						{#if !project.main_asset?.security_tier || data.securityForms.length > 1}
+							<FormGuide guide={securityForm.guide} description={securityForm.description} />
+						{/if}
 					{/each}
 				</div>
 			{:else if !securityJourney}

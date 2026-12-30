@@ -203,6 +203,8 @@ A [quick form](../../concepts/quick-forms.md) is a short questionnaire made of p
 
 ### Score the form and name its subject
 
+Under the form's description, write in one sentence when to use it. People see it as **Use it when**, [next to what the form does](../../concepts/quick-forms.md#say-what-the-form-is-for).
+
 Open **Form settings** at the top of the editor:
 
 - **Score** — how the form score is built from the answers: **Sum of questions**, **Average of questions**, **Sum of page scores** or **Average of page scores**, with a minimum and maximum. Rules read the unrounded value as `response.score`. Scores are decimals: write `3.0` rather than `3` when testing equality.

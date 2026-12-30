@@ -347,6 +347,13 @@ def test_project_lead_qualifies_from_the_project(ctx):
     client = ctx["client"]
     forms = client.get(f"{url}/security-forms/").json()
     assert [f["id"] for f in forms] == [str(ctx["form"].id)]
+    assert forms[0]["guide"]["use_when"].startswith("You are starting")
+    assert [effect["text"] for effect in forms[0]["guide"]["effects"]] == [
+        "effectAssetSecurityTier",
+        "effectAssetCreated",
+        "effectAssetInternetFacing",
+        "effectAssetProject",
+    ]
     body = {"quick_form": forms[0]["id"]}
 
     early = client.put(
@@ -407,6 +414,9 @@ def test_qualify_loads_the_shipped_form(ctx):
 
     (form,) = ctx["client"].get(f"{url}/security-forms/").json()
     assert form["id"] == urn
+    # Said the same before the form is loaded.
+    assert form["guide"]["use_when"].startswith("You are starting")
+    assert len(form["guide"]["effects"]) == 4
     started = ctx["client"].put(f"{url}/qualify/", body, "json")
     assert started.status_code == 200, started.content
     assert QuickForm.objects.filter(library__urn=urn).exists()

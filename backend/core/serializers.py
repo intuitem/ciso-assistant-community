@@ -907,6 +907,7 @@ class PerimeterImportExportSerializer(BaseModelSerializer):
             "description",
             "folder",
             "lc_status",
+            "reference_link",
             "created_at",
             "updated_at",
         ]
@@ -7677,6 +7678,7 @@ class CommitmentReadSerializer(BaseModelSerializer):
 class PresetReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     has_gates = serializers.SerializerMethodField()
+    for_projects = serializers.BooleanField(read_only=True)
     is_user_authored = serializers.SerializerMethodField()
     scaffolded_objects = serializers.SerializerMethodField()
 
@@ -7698,6 +7700,7 @@ class PresetReadSerializer(BaseModelSerializer):
             "is_user_authored",
             "scaffolded_objects",
             "has_gates",
+            "for_projects",
             "created_at",
             "updated_at",
         ]
@@ -9816,13 +9819,22 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 # ---------------------------------------------------------------------------
 
 
-class QuickFormReadSerializer(BaseModelSerializer):
+class QuickFormReadSerializer(ReferentialSerializer):
     folder = FieldsRelatedField()
+    use_when = serializers.CharField(source="get_use_when_translated")
+    guide = serializers.SerializerMethodField()
     library = FieldsRelatedField(["id", "urn", "name"])
     pages_count = serializers.SerializerMethodField()
     responses_count = serializers.SerializerMethodField()
     is_deletable = serializers.SerializerMethodField()
     on_accept_health = serializers.SerializerMethodField()
+
+    def get_guide(self, obj) -> dict:
+        from core.quick_form_apply import form_guide
+
+        # Similar forms are for the form's own page, not looked up per listed form.
+        alone = self.context.get("action") == "retrieve"
+        return form_guide(obj, self.context["request"].user if alone else None)
 
     def get_pages_count(self, obj):
         return obj.pages.count()

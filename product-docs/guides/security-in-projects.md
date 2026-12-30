@@ -10,7 +10,7 @@ Not every project needs a penetration test. Answer seven yes/no questions about 
 
 Turn on **Project management** in the [feature flags](../configuration/settings/feature-flags.md), if it is off.
 
-The first click on **Assess security needs** loads the form for you if you are allowed to load libraries. Otherwise, ask an administrator to load **Application security qualification** from **Libraries**.
+This also loads the form and the security steps. If **Project management** was already on and the form is missing, an administrator loads it with a first click on **Assess security needs**, in the **Security** tab of any project.
 
 ## Assess the security needs of a project
 
@@ -79,6 +79,40 @@ An administrator can **Skip** a go-live step and must give the reason. If a requ
 
 The sign-off also shows on the project's **Security** tab and on the page of the asset.
 
+## Follow all your projects
+
+Open **Project management → Project security** to see which projects need you, and why. The page covers the open projects you can view: programs, portfolios, and closed or cancelled projects are left out.
+
+Use **Projects** to create and manage projects: status, owner, dates. Use **Project security** to decide where security needs you. Both show the same projects.
+
+Each project has one situation, the most urgent that applies:
+
+| Situation | When |
+|---|---|
+| **Act now** | The application is live while a go-live step is still open, or with serious issues |
+| **To decide** | The project is not qualified yet, or an approval is waiting |
+| **At risk** | The project's ETA is within 30 days or past, and security steps are left |
+| **On track** | None of the above. The reason tells how many steps are left |
+
+An application is live when the **Lifecycle** of the main asset is **Active** or **Phasing out**. Critical and Important projects need a sign-off even before their steps are started. A step skipped by an administrator counts as signed off.
+
+The table lists the most urgent projects first:
+
+- **Security steps**: steps done or skipped, out of those that apply.
+- **Compliance**: compliant requirements, out of the applicable ones, in the audits linked to the project's steps and those with its main asset under **Assets**. An audit about several assets counts for each of their projects.
+- **Open issues**: open findings of **High** or **Critical** severity, and risk scenarios above the risk tolerance that are not accepted, in the work linked to the steps. Set a risk tolerance on the risk assessment, or its risks cannot be compared.
+- **Next**: the next step, or who has to approve and since when.
+
+**No audit** and **Not assessed** are gaps to fill, not good results. **Nothing to count** means there is an audit, but none of its requirements applies, or you can't view them. **--** means you can't be told, for instance because you only answer audits.
+
+Below, two charts show the **Security tiers by domain** and the **Security steps by tier**. The figures and the charts always cover all the open projects you can view. Click one to filter the table. You can also search the table, and filter it by domain, security tier, security status and labels.
+
+The project list has the same **Security status** filter. Its column picker also offers **Sign-off**, which shows where the go-live step stands, **Main asset** and **Lifecycle**.
+
+{% hint style="info" %}
+The page only uses the work you can view, so a colleague with other rights may see another situation. If your access does not cover the main asset or the security steps of a project, it is listed without a situation.
+{% endhint %}
+
 ## If the tier is wrong
 
 Open the asset and click **Force tier**, then give the reason. Every change is kept in the **Security tier history**.
@@ -110,6 +144,8 @@ Where one approver is enough, the person asking and people who left are skipped.
 ## Optional: let project teams ask
 
 People without edit rights can answer too, and a reviewer accepts the result from **Requests**. The reviewer needs the right to edit the asset and, if the form names a project, to edit that project, or create it if it is new, and to start its steps. Otherwise the request cannot be accepted. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. There, **Project name** is optional. If it is filled in, the project is created too, with its security steps ready to start. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
+
+The person who sent the request becomes the owner of the new project. That gives them no access to its domain: to have them answer an audit afterwards, an administrator first adds them to the domain's **Respondent** group. Then create the audit from its step and assign them the requirements. Without that group, the assignment is sent but they don't see it. See [Assignments / respondent mode](../features/assignments.md).
 
 ## Optional: use your own form
 

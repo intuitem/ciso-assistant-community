@@ -583,6 +583,18 @@
 									rows="2"
 									class="w-full text-sm text-gray-300 bg-transparent border-0 border-b border-transparent resize-none py-1 cursor-default"
 								></textarea>
+								{#if mode === 'quick_form'}
+									<label
+										><span class="block pt-2 text-xs font-medium text-surface-600-400"
+											>{m.useItWhen()}</span
+										><textarea
+											value={$frameworkStore.use_when ?? ''}
+											readonly
+											rows="1"
+											class="w-full text-sm text-gray-300 bg-transparent border-0 border-b border-transparent resize-none py-1 cursor-default"
+										></textarea></label
+									>
+								{/if}
 							</div>
 							<div>
 								<span class="text-[10px] text-blue-600 uppercase tracking-wider font-medium"
@@ -624,6 +636,32 @@
 										});
 									}}
 								></textarea>
+								{#if mode === 'quick_form'}
+									<label
+										><span class="block pt-2 text-xs font-medium text-surface-600-400"
+											>{m.useItWhen()}</span
+										><textarea
+											value={getTranslation(
+												$frameworkStore.translations,
+												$activeLanguageStore,
+												'use_when'
+											)}
+											placeholder={m.builderFormUseWhenPlaceholder()}
+											rows="1"
+											class="w-full text-sm bg-transparent border-0 border-b border-transparent hover:border-blue-300 focus:border-blue-500 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-colors resize-y py-1"
+											onblur={(e) => {
+												builder.updateFramework({
+													translations: withTranslation(
+														$frameworkStore.translations,
+														$activeLanguageStore!,
+														'use_when',
+														e.currentTarget.value
+													)
+												});
+											}}
+										></textarea></label
+									>
+								{/if}
 							</div>
 						</div>
 					{:else}
@@ -647,6 +685,21 @@
 								builder.updateFramework({ description: e.currentTarget.value || null });
 							}}
 						></textarea>
+						{#if mode === 'quick_form'}
+							<label
+								><span class="block pt-2 text-xs font-medium text-surface-600-400"
+									>{m.useItWhen()}</span
+								><textarea
+									value={$frameworkStore.use_when ?? ''}
+									placeholder={m.builderFormUseWhenPlaceholder()}
+									rows="1"
+									class="w-full text-sm bg-transparent border-0 border-b border-transparent hover:border-blue-300 focus:border-blue-500 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-colors resize-y py-1"
+									onblur={(e) => {
+										builder.updateFramework({ use_when: e.currentTarget.value || null });
+									}}
+								></textarea></label
+							>
+						{/if}
 					{/if}
 					{#if $frameworkStore.urn}
 						<button

@@ -8,6 +8,8 @@ version: 7
 publication_date: 2025-02-21
 provider: intuitem
 packager: intuitem
+labels:
+- ISO
 translations:
   fr:
     name: Matrice 5x5 ISO-27005
@@ -47,7 +49,7 @@ objects:
           description: Die Eintrittswahrscheinlichkeit des Risikoszenarios ist sehr gering.
         es:
           name: 1 - Improbable
-          description: "La probabilidad del escenario de riesgo es muy baja"          
+          description: "La probabilidad del escenario de riesgo es muy baja"
         hu:
           name: 1 - valószínűtlen
           description: "A kockázati forgatókönyv valószínűsége nagyon alacsony"
@@ -87,7 +89,7 @@ objects:
           description: Die Eintrittswahrscheinlichkeit des Risikoszenarios ist signifikant.
         es:
           name: 3 - Probable
-          description: "La probabilidad del escenario de riesgo es significativa"          
+          description: "La probabilidad del escenario de riesgo es significativa"
         hu:
           name: 3 - valószínű
           description: "A kockázati forgatókönyv valószínűsége számottevő"
@@ -107,7 +109,7 @@ objects:
           description: Die Eintrittswahrscheinlichkeit des Risikoszenarios ist hoch.
         es:
           name: 4 - Muy Probable
-          description: "La probabilidad del escenario de riesgo es alta"          
+          description: "La probabilidad del escenario de riesgo es alta"
         hu:
           name: 4 - nagyon valószínű
           description: "A kockázati forgatókönyv valószínűsége magas"
@@ -127,7 +129,7 @@ objects:
           description: Die Eintrittswahrscheinlichkeit des Risikoszenarios ist sehr hoch.
         es:
           name: 5 - Casi Seguro
-          description: "La probabilidad del escenario de riesgo es muy alta"          
+          description: "La probabilidad del escenario de riesgo es muy alta"
         hu:
           name: 5 - szinte biztos
           description: "A kockázati forgatókönyv valószínűsége nagyon magas"
@@ -148,7 +150,7 @@ objects:
           description: Vernachlässigbare Auswirkungen auf die Organisation.
         es:
           name: 1 - Leve
-          description: "Consecuencias insignificantes para la organizaci\xf3n"          
+          description: "Consecuencias insignificantes para la organizaci\xf3n"
         hu:
           name: 1 - csekély
           description: "Elhanyagolható következmények a szervezet számára"
@@ -168,7 +170,7 @@ objects:
           description: Signifikante, jedoch begrenzte Auswirkungen auf die Organisation.
         es:
           name: 2 - Significativo
-          description: "Consecuencias significativas pero limitadas para la organizaci\xf3n"          
+          description: "Consecuencias significativas pero limitadas para la organizaci\xf3n"
         hu:
           name: 2 - számottevő
           description: "Számottevő, de korlátozott következmények a szervezet számára"
@@ -188,7 +190,7 @@ objects:
           description: Erhebliche Auswirkungen auf die Organisation.
         es:
           name: 3 - Grave
-          description: "Consecuencias sustanciales para la organizaci\xf3n"          
+          description: "Consecuencias sustanciales para la organizaci\xf3n"
         hu:
           name: 3 - súlyos
           description: "Komoly következmények a szervezet számára"
@@ -208,7 +210,7 @@ objects:
           description: Desaströse Auswirkungen auf die Organisation.
         es:
           name: "4 - Cr\xedtico"
-          description: "Consecuencias desastrosas para la organizaci\xf3n"          
+          description: "Consecuencias desastrosas para la organizaci\xf3n"
         hu:
           name: "4 - kritikus"
           description: "Pusztító következmények a szervezet számára"
@@ -228,7 +230,7 @@ objects:
           description: Sektorale oder regulatorische Auswirkungen über die Organisation hinaus.
         es:
           name: "5 - Catastr\xf3fico"
-          description: "Consecuencias sectoriales o regulatorias m\xe1s all\xe1 de la organizaci\xf3n"          
+          description: "Consecuencias sectoriales o regulatorias m\xe1s all\xe1 de la organizaci\xf3n"
         hu:
           name: "5 - katasztrofális"
           description: "A szervezeten túlmutató ágazati vagy szabályozási következmények"
@@ -249,7 +251,7 @@ objects:
           description: Sehr geringes, akzeptables Risiko.
         es:
           name: 1 - Muy Bajo
-          description: Muy bajo - Riesgo aceptable          
+          description: Muy bajo - Riesgo aceptable
         hu:
           name: 1 - nagyon alacsony
           description: nagyon alacsony – elfogadható kockázat
@@ -270,7 +272,7 @@ objects:
           description: Geringes, akzeptables Risiko.
         es:
           name: 2 - Bajo
-          description: Bajo - Riesgo aceptable          
+          description: Bajo - Riesgo aceptable
         hu:
           name: 2 - alacsony
           description: alacsony – elfogadható kockázat
@@ -291,7 +293,7 @@ objects:
           description: Tolerierbares Risiko.
         es:
           name: 3 - Medio
-          description: Medio - Riesgo tolerable          
+          description: Medio - Riesgo tolerable
         hu:
           name: 3 - közepes
           description: közepes – tolerálható kockázat
@@ -312,7 +314,7 @@ objects:
           description: Hohes, inakzeptables Risiko.
         es:
           name: 4 - Alto
-          description: Alto - Riesgo inaceptable          
+          description: Alto - Riesgo inaceptable
         hu:
           name: 4 - magas
           description: magas – elfogadhatatlan kockázat
@@ -333,7 +335,7 @@ objects:
           description: Sehr hohes, inakzeptables Risiko.
         es:
           name: 5 - Muy Alto
-          description: Muy Alto - Riesgo inaceptable          
+          description: Muy Alto - Riesgo inaceptable
         hu:
           name: 5 - nagyon magas
           description: nagyon magas – elfogadhatatlan kockázat
@@ -376,7 +378,7 @@ objects:
         description: 5x5-Matrix gemäß ISO 27005, Anhang A
       es:
         name: Matriz 5x5 ISO-27005
-        description: Matriz 5x5 descrita en la norma ISO-27005 anexo A        
+        description: Matriz 5x5 descrita en la norma ISO-27005 anexo A
       hu:
         name: 5×5-ös ISO 27005 mátrix
         description: Az ISO 27005 A. melléklete szerinti 5×5-ös mátrix

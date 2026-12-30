@@ -1212,6 +1212,9 @@ class StoredLibrary(LibraryMixin):
         if same_version_lib:
             # update hash following cosmetic change (e.g. when we added publication date)
             logger.info("update hash", urn=urn)
+            # Shipped labels change without a version bump; a custom library keeps its own.
+            if builtin and same_version_lib.builtin:
+                same_version_lib.set_labels(library_data.get("labels") or [])
             same_version_lib.hash_checksum = hash_checksum
             same_version_lib.save()
             return None, "libraryAlreadyLoadedError"
@@ -1239,11 +1242,6 @@ class StoredLibrary(LibraryMixin):
             )  # I don't want whitespaces in URN anymore nontheless
 
             library_objects = library_data["objects"]
-            label_names = library_data.get("labels", [])
-            filtering_labels = [
-                LibraryFilteringLabel.objects.get_or_create(label=label_name)[0]
-                for label_name in label_names
-            ]
             new_library = StoredLibrary.objects.create(
                 name=library_data["name"],
                 urn=urn,
@@ -1274,7 +1272,7 @@ class StoredLibrary(LibraryMixin):
                     )
                 ),
             )
-            new_library.filtering_labels.set(filtering_labels)
+            new_library.set_labels(library_data.get("labels") or [])
             return new_library, None
 
     @classmethod
@@ -1285,6 +1283,15 @@ class StoredLibrary(LibraryMixin):
             library_content = f.read()
 
         return StoredLibrary.store_library_content(library_content, builtin=builtin)
+
+    def set_labels(self, names: list[str]) -> None:
+        """Replace the labels, deleting those no library uses any more."""
+        previous = list(self.filtering_labels.all())
+        self.filtering_labels.set(
+            LibraryFilteringLabel.objects.get_or_create(label=name)[0] for name in names
+        )
+        for label in previous:
+            label.garbage_collect()
 
     def get_loaded_library(self) -> Optional["LoadedLibrary"]:
         if not self.is_loaded:
@@ -2530,6 +2537,7 @@ class LibraryUpdater:
                     "name": new_quick_form.get("name"),
                     "description": new_quick_form.get("description"),
                     "annotation": new_quick_form.get("annotation"),
+                    "use_when": new_quick_form.get("use_when") or "",
                     "translations": new_quick_form.get("translations", {}),
                     "outcomes_definition": new_quick_form.get("outcomes_definition")
                     or [],
@@ -4762,6 +4770,12 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         default="custom",
         verbose_name=_("URN namespace"),
     )
+    use_when = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Use it when"),
+        help_text=_("The situation this form is for, in one sentence."),
+    )
     outcomes_definition = models.JSONField(
         default=list, blank=True, verbose_name=_("Outcomes definition")
     )
@@ -4835,6 +4849,15 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
 
     def is_deletable(self) -> bool:
         return not self.responses.exists()
+
+    @property
+    def get_use_when_translated(self) -> str:
+        """Empty when the reader's language has a description but not this sentence:
+        what is shown instead is then the description they can read."""
+        translation = (self.translations or {}).get(get_language()) or {}
+        return translation.get("use_when") or (
+            "" if translation.get("description") else self.use_when
+        )
 
     @property
     def resolved_ref_id_prefix(self) -> str:
@@ -5276,6 +5299,13 @@ class Perimeter(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         related_name="perimeter_default_assignee",
         verbose_name="Default assignee",
         blank=True,
+    )
+    reference_link = models.URLField(
+        null=True,
+        blank=True,
+        max_length=2048,
+        help_text=_("External url describing the perimeter (eg. CMDB entry)"),
+        verbose_name=_("Link"),
     )
     fields_to_check = ["ref_id", "name"]
 
@@ -7514,13 +7544,16 @@ class TimelineEntry(AbstractBaseModel, FolderMixin):
         DETECTION = "detection", "Detection"
         MITIGATION = "mitigation", "Mitigation"
         OBSERVATION = "observation", "Observation"
+        DECISION = "decision", "Decision"
         SEVERITY_CHANGED = "severity_changed", "Severity changed"
         STATUS_CHANGED = "status_changed", "Status changed"
 
         @classmethod
         def get_manual_entry_types(cls):
             return filter(
-                lambda x: x[0] in ["detection", "mitigation", "observation"],
+                lambda x: (
+                    x[0] in ["detection", "mitigation", "observation", "decision"]
+                ),
                 cls.choices,
             )
 
@@ -15354,6 +15387,14 @@ class Preset(NameDescriptionMixin, FolderMixin):
             for step in self.steps or []
             if step.get("kind") == PresetJourneyStep.Kind.GATE
         ]
+
+    @property
+    def for_projects(self) -> bool:
+        """Its steps depend on a security tier, which only a project gives them.
+        Projects start library presets only."""
+        return self.urn is not None and any(
+            step.get("tiers") for step in self.steps or []
+        )
 
     def __str__(self):
         return self.name

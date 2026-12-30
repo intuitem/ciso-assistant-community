@@ -20,12 +20,10 @@ export const GET: RequestHandler = async ({ fetch, params, url }) => {
 		error(res.status, 'Error fetching the PDF file');
 	}
 
-	const fileName = `audit-${profile}-${new Date().toISOString()}.pdf`;
-
 	return new Response(res.body, {
 		headers: {
 			'Content-Type': 'application/pdf',
-			'Content-Disposition': `attachment; filename="${fileName}"`,
+			'Content-Disposition': res.headers.get('Content-Disposition') ?? 'attachment',
 			'Transfer-Encoding': 'chunked'
 		}
 	});

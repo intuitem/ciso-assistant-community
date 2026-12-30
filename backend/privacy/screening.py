@@ -36,6 +36,7 @@ class ProcessingDpiaRequiredTarget(Target):
     subject_model = "privacy.Processing"
     permission = "change_processing"
     label = "dpiaRequired"
+    effect = "effectDpiaRequired"
 
     def validate_config(self, config, quick_form) -> list[str]:
         mapping = config.get("mapping")

@@ -137,7 +137,7 @@
 					{m.observationMissing()}
 				</span>
 			{:else}
-				<span class="break-words">{node.observation || ''}</span>
+				<span class="break-words whitespace-pre-line">{node.observation || ''}</span>
 			{/if}
 		</td>
 		<!-- Implementation -->
