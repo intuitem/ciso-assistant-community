@@ -792,10 +792,15 @@
 		// Read $value with untrack so this run() only fires on selected changes (user actions),
 		// not on external form resets — preventing fight-back against programmatic value clears.
 		const selectedIds = new Set(selectedValues.map(String));
+		// An id resolved into the selection is no longer unresolved: drop it, or
+		// removing its chip would let the sync below re-add the link.
+		if (unresolvedSelectionIds.some((id) => selectedIds.has(id))) {
+			unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !selectedIds.has(id));
+		}
 		const nextValues = [
 			...selectedValues,
 			...hiddenIds,
-			...unresolvedSelectionIds.filter((id) => !hiddenIds.includes(id) && !selectedIds.has(id))
+			...unresolvedSelectionIds.filter((id) => !hiddenIds.includes(id))
 		];
 		if (
 			!isInternalUpdate &&
@@ -1122,25 +1127,24 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
-		{#if hiddenIds.length > 0}
+		<!-- Hidden + unresolved links: kept in the value with no normal chip. Gated on
+		optionsLoaded so an in-flight load can't be cleared before it settles. -->
+		{#if optionsLoaded && (hiddenIds.length > 0 || unresolvedSelectionIds.length > 0)}
+			{@const invisibleLinkCount = new Set([...hiddenIds, ...unresolvedSelectionIds]).size}
 			<span
 				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
 				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-hidden-links"
 			>
 				<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
-				{m.hiddenLinksCount({ count: hiddenIds.length })}
+				{m.hiddenLinksCount({ count: invisibleLinkCount })}
 				{#if !_disabled}
 					<button
 						type="button"
 						aria-label={m.removeHiddenLinks()}
 						title={m.removeHiddenLinks()}
 						onclick={() => {
-							// A full outage can land an id in both lists: drop it from the
-							// unresolved ids too, or the value sync would re-add the link.
-							unresolvedSelectionIds = unresolvedSelectionIds.filter(
-								(id) => !hiddenIds.includes(id)
-							);
 							hiddenIds = [];
+							unresolvedSelectionIds = [];
 						}}
 					>
 						<i class="fa-solid fa-xmark" aria-hidden="true"></i>

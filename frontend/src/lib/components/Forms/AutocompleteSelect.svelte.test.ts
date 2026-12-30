@@ -147,6 +147,47 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
 	});
 
+	it('surfaces a failed-hydration link in the hidden-links chip and lets it be removed', async () => {
+		// BOB's filtered hydration fails (unresolved) but the unfiltered visibility
+		// lookup finds it, so it is not a hidden link: it is kept in the value with no
+		// normal chip and must surface in the hidden-links chip, removable from there.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const byId = url.searchParams.has('id');
+			const filtered = url.searchParams.has('processing');
+			if (byId && filtered) throw new Error('hydration failed');
+			const rows = byId ? [BOB] : [ALICE];
+			return {
+				ok: true,
+				json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		const { container } = render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		const chip = await waitFor(() => {
+			const el = container.querySelector('[data-testid="form-input-owner-hidden-links"]');
+			expect(el).not.toBeNull();
+			return el as Element;
+		});
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id, BOB.id]));
+
+		await fireEvent.click(chip.querySelector('button') as HTMLButtonElement);
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id]));
+	});
+
 	it('removing the hidden links also drops an id whose hydration failed', async () => {
 		// A full outage fails every by-id GET, so BOB lands in both the hidden and the
 		// unresolved ids. Removing the hidden-links chip must not leave it in the value.
