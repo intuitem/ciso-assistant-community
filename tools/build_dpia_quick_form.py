@@ -723,6 +723,9 @@ def translate_library(lib: dict) -> dict:
     form["translations"]["fr"]["use_when"] = (
         "Vous savez que le traitement nécessite une AIPD et tout est prêt pour la réaliser."
     )
+    form["translations"]["nb"]["use_when"] = (
+        "Du vet at behandlingen krever en DPIA, og er klar til å gjennomføre den."
+    )
     for outcome in form["outcomes_definition"]:
         _translate(outcome, {"label": "label", "description": "description"})
     for p in form["pages"]:

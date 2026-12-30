@@ -187,8 +187,9 @@ Questions can ask for a file. Uploads are held on the answer, and a reviewer who
 
 ## Authoring a form
 
-Quick forms are library content. There are two ways to get one:
+Quick forms are library content. There are several ways to get one:
 
+- **Add a shipped one** from **More forms you can add**, under the **Quick forms** list. Each says when to use it and what it updates; open it to read its questions first. You need the right to load libraries.
 - **Import a library** that contains one, from **Libraries** — the same route as a framework or a risk matrix.
 - **Build your own** in the library builder: **New quick form** creates the draft and opens the editor. Pages, questions, choices, scores, conditions and outcome rules are all edited there, and the result is a library you can export and re-import elsewhere.
 - **Convert a framework** whose requirements carry questions: in the library builder, **Convert to quick form** turns each assessable requirement that has questions into a page. A framework without any such requirement cannot be converted. See [Convert between a quick form and a framework](../configuration/authoring/library-builder.md#convert-between-a-quick-form-and-a-framework).

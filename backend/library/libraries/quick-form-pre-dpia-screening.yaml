@@ -23,17 +23,21 @@ objects:
           description: Une analyse d'impact relative à la protection des données est-elle requise pour ce traitement
             ?
         it:
+          use_when: 'Si prevede un trattamento di dati personali e non si sa se richieda una DPIA.'
           name: Verifica preliminare DPIA
           description: È necessaria una valutazione d'impatto sulla protezione dei dati (DPIA) per questo trattamento?
         nb:
+          use_when: 'Du planlegger en behandling av personopplysninger og vet ikke om den krever en DPIA.'
           name: Screening før DPIA
           description: Kreves det en vurdering av personvernkonsekvenser (DPIA) for
             denne behandlingen?
         de:
+          use_when: 'Sie planen eine Verarbeitung personenbezogener Daten und wissen nicht, ob sie eine DSFA erfordert.'
           name: DSFA-Vorprüfung
           description: |-
             Ist für diese Verarbeitung eine Datenschutz-Folgenabschätzung erforderlich?
         hu:
+          use_when: 'Személyes adatok kezelését tervezi, és nem tudja, hogy szükséges-e hozzá adatvédelmi hatásvizsgálat.'
           name: DPIA-előszűrés
           description: Szükséges-e adatvédelmi hatásvizsgálat ehhez az adatkezeléshez?
       description: Is a data protection impact assessment required for this processing?

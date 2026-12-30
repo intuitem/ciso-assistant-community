@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError, transaction
 from knox.models import AuthToken
@@ -1709,6 +1710,58 @@ def test_a_disabled_form_starts_no_new_response(app_config):
     assert create().status_code == 201
 
 
+@pytest.mark.django_db
+def test_forms_not_loaded_yet_are_offered_to_who_may_load_them(app_config):
+    path = (
+        Path(__file__).parents[2] / "library/libraries/quick-form-vendor-tiering.yaml"
+    )
+    StoredLibrary.store_library_file(path)
+    stored = StoredLibrary.objects.get(urn="urn:intuitem:risk:library:vendor-tiering")
+    _, admin = _admin_client()
+    domain = Folder.objects.create(name="d", parent_folder=Folder.get_root_folder())
+    _, analyst = _role_client("no-load@test.local", "BI-RL-ANA", domain)
+
+    def offered(client):
+        res = client.get("/api/quick-forms/available/")
+        assert res.status_code == 200, res.content
+        return {form["library"]: form for form in res.json()}
+
+    form = offered(admin)[str(stored.id)]
+    assert form["guide"]["use_when"].startswith("You need to know")
+    assert form["guide"]["effects"][0]["text"] == "effectEntityTier"
+    assert len(form["pages"]) == 3 and all(p["questions"] for p in form["pages"])
+    assert offered(analyst) == {}
+
+    # Storing a library checks none of its forms: a broken one hides only itself.
+    before = offered(admin).keys()
+    for i, broken in enumerate(
+        [
+            {"name": "x", "pages": [{"name": "p", "questions": [{"text": "a"}]}]},
+            {"name": "x", "pages": ["p"]},
+            "x",
+        ]
+    ):
+        other = StoredLibrary.objects.create(
+            name="broken",
+            urn=f"urn:test:risk:library:broken-{i}",
+            version=1,
+            content={"quick_forms": [broken]},
+            hash_checksum=str(i),
+            folder=Folder.get_root_folder(),
+        )
+        res = admin.get(f"/api/stored-libraries/{other.id}/")
+        assert res.status_code == 200 and res.json()["quick_forms"] == []
+    assert offered(admin).keys() == before
+
+    url = f"/api/stored-libraries/{stored.id}/"
+    french = admin.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()["quick_forms"][0]
+    assert french["guide"]["use_when"].startswith("Vous devez")
+    assert french["pages"][0]["questions"] != form["pages"][0]["questions"]
+
+    assert admin.post(f"{url}import/").status_code == 200
+    assert str(stored.id) not in offered(admin)
+
+
 def _tier_form(name, folder, target="entity.tier", **fields):
     return QuickForm.objects.create(
         name=name,
@@ -1740,6 +1793,17 @@ def test_every_effect_is_worded(app_config):
         assert not {key for key in keys if key.startswith("effect")} - known.keys()
 
 
+def test_shipped_forms_say_when_to_use_them_in_every_language_they_speak():
+    libraries = Path(__file__).parents[2] / "library" / "libraries"
+    paths = list(libraries.glob("quick-form-*.yaml"))
+    assert len(paths) >= 8
+    for path in paths:
+        for form in yaml.safe_load(path.read_text())["objects"]["quick_forms"]:
+            assert form["use_when"], path.name
+            for locale, translation in form["translations"].items():
+                assert translation.get("use_when"), (path.name, locale)
+
+
 @pytest.mark.django_db
 def test_guide_tells_what_a_form_is_for(app_config):
     _, client = _admin_client()
@@ -1748,6 +1812,9 @@ def test_guide_tells_what_a_form_is_for(app_config):
         "one", root, use_when="Now", translations={"fr": {"use_when": "Ici"}}
     )
     _tier_form("two", root, use_when="Later")
+    form.on_accept *= 2
+    form.translations["de"] = {"description": "Lesbar"}
+    form.save()
     _tier_form("other", root, target="solution.tier")
     _tier_form("off", root, enabled=False)
     plain = _tier_form("plain", root, target=None)
@@ -1759,6 +1826,9 @@ def test_guide_tells_what_a_form_is_for(app_config):
     assert [(f["name"], f["use_when"]) for f in guide["similar"]] == [("two", "Later")]
     french = client.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()
     assert french["use_when"] == french["guide"]["use_when"] == "Ici"
+    # A description they can read beats a sentence they cannot.
+    german = client.get(url, HTTP_ACCEPT_LANGUAGE="de").json()
+    assert (german["use_when"], german["description"]) == ("", "Lesbar")
 
     guide = client.get(f"/api/quick-forms/{plain.id}/").json()["guide"]
     assert (guide["effects"], guide["similar"]) == ([], [])
@@ -1797,7 +1867,7 @@ def test_portal_tile_says_when_to_use_its_form(app_config):
     )
     user, client = _role_client("tiles@test.local", "BI-RL-ANA", domain)
     form = _tier_form("tile-form", domain, use_when="You need it")
-    bare = _tier_form("tile-bare", domain, description="About it")
+    bare = _tier_form("tile-bare", domain, description="**About** [it](x)")
     hidden = _tier_form("tile-hidden", other, use_when="Secret")
     group = UserGroup.objects.create(name="not theirs", folder=other)
     filed = QuickFormPublication.objects.create(

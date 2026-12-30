@@ -743,6 +743,7 @@ objects:
           2,6 avec 3-3-2. Les niveaux sont désignés par leur clé : une échelle renommée ou réordonnée
           continue de fonctionner, une échelle sans ces clés envoie les réponses en relecture.'
       it:
+        use_when: 'Occorre sapere quanto è critico un fornitore, prima di valutarne la sicurezza.'
         name: Classificazione della criticità dei fornitori
         description: |-
           Classifica un fornitore in base al rischio intrinseco, prima di qualsiasi valutazione delle sue misure di sicurezza.
@@ -760,6 +761,7 @@ objects:
           3-3-2. I livelli sono identificati tramite chiave: la scala continua a funzionare anche se
           rinominata o riordinata; una scala priva di queste chiavi invia le risposte a revisione.'
       de:
+        use_when: 'Sie möchten wissen, wie kritisch ein Anbieter ist, bevor Sie seine Sicherheit prüfen.'
         name: Anbietereinstufung
         description: |-
           Stuft einen Anbieter nach seinem inhärenten Risiko ein, bevor sein Sicherheitsstatus geprüft wird.
@@ -778,6 +780,7 @@ objects:
           sodass umbenannte oder neu geordnete Skalen weiterhin funktionieren. Bei einer Skala ohne
           diese Schlüssel werden die Antworten zur Prüfung weitergeleitet.'
       hu:
+        use_when: 'Tudnia kell, mennyire kritikus egy beszállító, mielőtt felülvizsgálná a biztonságát.'
         name: Beszállítói szintezés
         description: |-
           Ez az űrlap a beszállítót inherens kockázata alapján sorolja kritikussági szintbe, még a biztonsági helyzetének bármilyen felülvizsgálata előtt.

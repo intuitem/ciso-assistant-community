@@ -10,6 +10,7 @@ import {
 	urlParamModelSelectFields
 } from '#lib/utils/crud.js';
 import { formatSelectFieldData } from '#lib/utils/load.js';
+import { discardBody } from '#lib/utils/responses.js';
 import { modelSchema, WorkflowImportSchema } from '#lib/utils/schemas.js';
 import type { ModelInfo } from '#lib/utils/types.js';
 import { type Actions, redirect } from '@sveltejs/kit';
@@ -71,12 +72,32 @@ export const load: PageServerLoad = async ({ params, fetch, url, locals }) => {
 		});
 	}
 
+	let availableForms: any[] = [];
+	if (model.urlModel === 'quick-forms') {
+		const response = await fetch(`${BASE_API_URL}/quick-forms/available/`);
+		if (response.ok) availableForms = await response.json();
+		else await discardBody(response);
+	}
+
 	// Reading `url` re-runs this load on query change; the table is keyed on it
 	// because its filter state is seeded once at creation.
-	return { createForm, deleteForm, model, URLModel, urlSearch: url.search };
+	return { createForm, deleteForm, model, URLModel, availableForms, urlSearch: url.search };
 };
 
 export const actions: Actions = {
+	loadLibrary: async (event) => {
+		const library = z.uuid().safeParse((await event.request.formData()).get('library'));
+		if (!library.success) return fail(400);
+		const response = await event.fetch(`${BASE_API_URL}/stored-libraries/${library.data}/import/`, {
+			method: 'POST'
+		});
+		await discardBody(response);
+		if (!response.ok) {
+			setFlash({ type: 'error', message: m.errorLoadingLibrary() }, event);
+			return fail(400);
+		}
+		setFlash({ type: 'success', message: m.librarySuccessfullyLoaded() }, event);
+	},
 	create: async (event) => {
 		const redirectToWrittenObject = REDIRECT_AFTER_CREATE.has(event.params.model!);
 		return defaultWriteFormAction({

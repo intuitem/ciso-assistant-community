@@ -14,6 +14,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.markdown_utils import render_markdown_as_text
 from core.models import (
     Actor,
     QuickForm,
@@ -197,7 +198,9 @@ def _form_explainer(user, sections):
             form = forms.get(target.get("quick_form"))
         if form:
             said = (
-                said or form.get_use_when_translated or form.get_description_translated
+                said
+                or form.get_use_when_translated
+                or render_markdown_as_text(form.get_description_translated)
             )
         return {**item, "description": said} if said else item
 

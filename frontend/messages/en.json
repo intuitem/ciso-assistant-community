@@ -9478,5 +9478,6 @@
 	"effectDpiaRequired": "Records whether the processing needs a DPIA",
 	"effectProcessingDpia": "Records your answers as the DPIA of the processing",
 	"effectProcessingControls": "Adds the measures you pick to the processing",
-	"builderFormUseWhenPlaceholder": "Use it when… the situation this form is for, in one sentence"
+	"builderFormUseWhenPlaceholder": "Use it when… the situation this form is for, in one sentence",
+	"moreFormsToAdd": "More forms you can add"
 }

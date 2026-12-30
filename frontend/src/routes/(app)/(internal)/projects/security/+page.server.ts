@@ -10,6 +10,6 @@ export const load = (async ({ fetch, url }) => {
 		await discardBody(res);
 		error(res.status === 403 ? 403 : 500);
 	}
-	// The table is keyed on the query: its filters are read once, at creation.
+	// Reading `url` refreshes the figures along with the list they open.
 	return { title: m.projectSecurity(), overview: await res.json(), urlSearch: url.search };
 }) satisfies PageServerLoad;

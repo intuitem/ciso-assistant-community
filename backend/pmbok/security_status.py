@@ -66,10 +66,12 @@ def _rules(user) -> dict[str, Q]:
         | (asset_seen & Q(main_asset__security_tier__isnull=True)),
         "not_started": known
         & Q(main_asset__security_tier__isnull=False, has_started=False)
+        & (Q(has_open=True) | Q(current_journey__isnull=True))
         & ~waiting,
         "in_progress": known & Q(has_started=True, has_open=True) & ~waiting,
         "waiting": known & waiting,
-        "done": known & Q(has_started=True, has_open=False),
+        # Steps that all turned out not applicable are done too.
+        "done": known & Q(current_journey__isnull=False, has_open=False),
         "live_without_sign_off": known
         & Q(main_asset__lifecycle_stage__name__in=LIVE_STAGES)
         & (
@@ -335,7 +337,7 @@ def _situations(projects, user) -> list[dict]:
         tier = _tier_of(row["project"])
         return (
             SITUATIONS.index(row["situation"]) if row["situation"] else len(SITUATIONS),
-            tier.order if tier else len(rows),
+            tier.order if tier else float("inf"),
             row["project"].eta or date.max,
         )
 

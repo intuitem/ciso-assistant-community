@@ -301,6 +301,20 @@ def test_what_each_situation_says(w):
 def test_the_most_urgent_come_first(w):
     order = [row["situation"] for row in rows(w.boss_c)]
     assert order == sorted(order, key=SITUATIONS.index)
+    # Without a tier, last of its situation however short the list.
+    make(w, "zz unknown")
+    steps = [Status.DONE, Status.IN_PROGRESS]
+    make(w, "zz waiting", "standard", "planned", steps, flow="submitted")
+    listed = [row["name"] for row in rows(w.boss_c, search="zz")]
+    assert listed == ["zz waiting", "zz unknown"]
+
+
+def test_steps_all_not_applicable_are_done(w):
+    make(w, "spared", "standard", "active", [Status.NOT_APPLICABLE] * 2)
+    assert row_of(w.boss_c, "spared")["reasons"] == [{"code": "all_steps_done"}]
+    assert "spared" in names(w.boss_c, security_status="done")
+    assert "spared" not in names(w.boss_c, security_status="not_started")
+    assert_figures_match_lists(w.boss_c)
 
 
 def test_search_filters_and_pages(w):

@@ -9496,5 +9496,6 @@
 	"effectDpiaRequired": "Indique si le traitement nécessite une AIPD",
 	"effectProcessingDpia": "Enregistre vos réponses comme AIPD du traitement",
 	"effectProcessingControls": "Ajoute au traitement les mesures que vous choisissez",
-	"builderFormUseWhenPlaceholder": "À utiliser quand… la situation visée par ce formulaire, en une phrase"
+	"builderFormUseWhenPlaceholder": "À utiliser quand… la situation visée par ce formulaire, en une phrase",
+	"moreFormsToAdd": "Autres formulaires à ajouter"
 }

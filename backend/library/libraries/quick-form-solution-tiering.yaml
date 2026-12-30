@@ -569,6 +569,7 @@ objects:
           2,6 avec 3-3-2. Les niveaux sont désignés par leur clé : une échelle renommée ou réordonnée
           continue de fonctionner, une échelle sans ces clés envoie les réponses en relecture.'
       de:
+        use_when: 'Ein Anbieter stellt mehrere Lösungen bereit, und Sie benötigen eine Einstufung für eine davon.'
         name: Lösungseinstufung
         description: |-
           Stuft eine Lösung nach ihrem inhärenten Risiko ein, bevor ihr Sicherheitsstatus geprüft wird. Bei einem Anbieter mit mehreren Lösungen wird jede Lösung gesondert eingestuft.
@@ -587,6 +588,7 @@ objects:
           sodass umbenannte oder neu geordnete Skalen weiterhin funktionieren. Bei einer Skala ohne
           diese Schlüssel werden die Antworten zur Prüfung weitergeleitet.'
       hu:
+        use_when: 'Egy beszállító több megoldást is nyújt, és ezek egyikét kell besorolnia.'
         name: Megoldások szintezése
         description: |-
           Ez az űrlap a megoldást inherens kockázata alapján sorolja kritikussági szintbe, még a biztonsági helyzetének bármilyen felülvizsgálata előtt. Ha egy beszállító több megoldást nyújt, megoldásonként kap egy-egy szintet.

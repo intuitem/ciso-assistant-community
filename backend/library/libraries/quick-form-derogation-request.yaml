@@ -262,10 +262,12 @@ objects:
       fr:
         use_when: 'Vous ne pouvez pas respecter une mesure ou une politique pendant un temps et avez besoin d''une dérogation validée.'
       de:
+        use_when: 'Sie können eine Maßnahme oder Richtlinie vorübergehend nicht einhalten und benötigen eine genehmigte Ausnahme.'
         name: Ausnahmeantrag
         description: |-
           Entspricht dem Datensatz einer Sicherheitsausnahme, sodass ein angenommener Antrag alle dafür erforderlichen Angaben enthält.
       hu:
+        use_when: 'Egy ideig nem tud megfelelni egy kontrollnak vagy szabályzatnak, és jóváhagyott mentességre van szüksége.'
         name: Eltérési kérelem
         description: |
           A biztonsági kivétel adatait követi, így az elfogadott kérelem mindent tartalmaz, amire a kivételhez szükség van.

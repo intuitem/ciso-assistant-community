@@ -584,6 +584,7 @@ objects:
           ces seuils à chaque organisation : ajustez-les dans les paramètres du formulaire. Les niveaux
           sont désignés par leur clé : une échelle renommée ou réordonnée continue de fonctionner.'
       it:
+        use_when: 'Occorre classificare un fornitore e l’organizzazione segue il metodo EBIOS RM.'
         name: Classificazione dei fornitori (EBIOS RM)
         description: 'Classifica un fornitore secondo i criteri di valutazione delle parti interessate del
           metodo EBIOS Risk Manager (ANSSI, workshop 3): esposizione (dipendenza, penetrazione) e
@@ -600,6 +601,7 @@ objects:
           I livelli sono identificati dalle rispettive chiavi, quindi la procedura continua a funzionare
           anche se la scala viene rinominata o riordinata.'
       de:
+        use_when: 'Sie müssen einen Anbieter einstufen, und Ihre Organisation arbeitet nach der Methode EBIOS RM.'
         name: Anbietereinstufung (EBIOS RM)
         description: |-
           Stuft einen Anbieter anhand der Stakeholder-Kriterien der EBIOS-Risk-Manager-Methode ein (ANSSI, Workshop 3): Exposition (Abhängigkeit, Durchdringung) und Cyber-Zuverlässigkeit (Cyberreife, Vertrauen), jeweils von 1 bis 4 bewertet.
@@ -613,6 +615,7 @@ objects:
           Die Stufen werden über ihre Schlüssel referenziert, sodass umbenannte oder neu geordnete
           Skalen weiterhin funktionieren.'
       hu:
+        use_when: 'Be kell sorolnia egy beszállítót, és szervezete az EBIOS RM módszert követi.'
         name: Beszállítói szintezés (EBIOS RM)
         description: |-
           Ez az űrlap a beszállítót az EBIOS Risk Manager módszer (ANSSI, 3. műhely) érdekelt felekre vonatkozó értékelési kritériumai alapján sorolja kritikussági szintbe: kitettség (függőség, penetráció) és kibermegbízhatóság (kiberérettség, bizalom), mindegyik 1-től 4-ig terjedő értéket kap.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import GroupedBarChart from '#lib/components/Chart/GroupedBarChart.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
@@ -52,6 +53,14 @@
 		issues: IssuesCell,
 		next: NextCell
 	};
+
+	// Remounts the table, whose filters are read once, at creation. Keyed on the visits
+	// rather than the query: the same figure clicked again must open its list again.
+	// Shallow ones are the table writing its own filters.
+	let visits = $state(0);
+	afterNavigate(({ from, to, shallow }) => {
+		if (!shallow && from?.route.id === to?.route.id) visits++;
+	});
 
 	const openList = (href: string | undefined) => {
 		if (href) goto(href, { label: m.projectSecurity(), breadcrumbAction: 'push' });
@@ -110,7 +119,7 @@
 				>{m.mostUrgentFirst()} · {m.basedOnWorkYouCanView()}</span
 			>
 		</div>
-		{#key data.urlSearch}
+		{#key visits}
 			<ModelTable
 				URLModel="projects"
 				baseEndpoint="/projects/security"

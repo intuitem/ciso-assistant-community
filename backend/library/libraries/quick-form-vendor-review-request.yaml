@@ -420,10 +420,12 @@ objects:
       fr:
         use_when: 'Vous voulez travailler avec une nouvelle entreprise et la sécurité doit d''abord l''évaluer.'
       de:
+        use_when: 'Sie möchten mit einem neuen Unternehmen zusammenarbeiten, das zuvor vom Sicherheitsteam geprüft werden muss.'
         name: Antrag auf Anbieterprüfung
         description: |-
           Liefert Angaben für eine Drittparteiprüfung. Kritikalität, Abhängigkeit und Vertrauen bleiben im Ermessen der bewertenden Person – hier werden nur die zur Abgrenzung und Priorisierung benötigten Angaben gesammelt.
       hu:
+        use_when: 'Új céggel szeretne együttműködni, és előbb a biztonsági csapatnak kell felülvizsgálnia.'
         name: Beszállító-felülvizsgálati kérelem
         description: |
           Adatokat szolgáltat egy szervezetértékeléshez. A kritikusság, a függőség és a bizalom megítélése az értékelő feladata marad – ez az űrlap csak a hatókör meghatározásához és a rangsoroláshoz szükséges adatokat gyűjti össze.

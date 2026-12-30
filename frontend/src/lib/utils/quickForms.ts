@@ -1,3 +1,11 @@
+/** A form as its library tells it, loaded or not. */
+export interface LibraryForm {
+	name: string;
+	description: string | null;
+	guide: FormGuide;
+	pages: { name: string; questions: string[] }[];
+}
+
 /** What a quick form is for and what it does, worked out by the server. */
 export interface FormGuide {
 	use_when: string;

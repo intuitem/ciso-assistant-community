@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import type { FormGuide } from '#lib/utils/quickForms.js';
 	import { m } from '#paraglide/messages.js';
@@ -24,7 +25,11 @@
 	{#if about}
 		<div>
 			<h3 class="mb-1 font-semibold">{guide.use_when ? m.useItWhen() : m.description()}</h3>
-			<p class="whitespace-pre-line">{about}</p>
+			{#if guide.use_when}
+				<p class="whitespace-pre-line">{about}</p>
+			{:else}
+				<MarkdownRenderer content={about} />
+			{/if}
 		</div>
 	{/if}
 	<div>

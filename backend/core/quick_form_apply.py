@@ -16,6 +16,7 @@ import structlog
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.utils.translation import get_language
 
 from core.quick_form_targets import Proposal, get_target
 from iam.models import RoleAssignment
@@ -56,11 +57,14 @@ def form_guide(quick_form, user=None) -> dict:
     pairs = form_targets(quick_form)
     guide = {
         "use_when": quick_form.get_use_when_translated,
-        "effects": [
-            effect
-            for entry, target in pairs
-            for effect in target.effects(entry.get("config") or {})
-        ],
+        # Once each: nothing keeps a form from naming a target twice.
+        "effects": list(
+            {
+                effect["text"]: effect
+                for entry, target in pairs
+                for effect in target.effects(entry.get("config") or {})
+            }.values()
+        ),
     }
     if user is None:
         return guide
@@ -83,6 +87,51 @@ def form_guide(quick_form, user=None) -> dict:
         else []
     )
     return guide
+
+
+def library_forms(content: dict) -> list[dict]:
+    """The forms of a library that may not be loaded, told as once loaded: what each is
+    for, what it does and asks. Read from the library's content, nothing is saved.
+    None of a library whose forms cannot be read: storing one checks no form."""
+    try:
+        return _read_library_forms(content)
+    except (AttributeError, KeyError, TypeError, ValueError) as e:
+        logger.warning("unreadable_library_forms", error=e)
+        return []
+
+
+def _read_library_forms(content: dict) -> list[dict]:
+    from core.models import QuickForm, QuickFormPage
+
+    def read(model, data, *fields):
+        return model(**{k: data[k] for k in (*fields, "translations") if data.get(k)})
+
+    def text(question):
+        translated = (question.get("translations") or {}).get(get_language()) or {}
+        return translated.get("text") or question.get("text") or ""
+
+    forms = (content or {}).get("quick_forms") or []
+    found = []
+    for data in [forms] if isinstance(forms, dict) else forms:
+        form = read(QuickForm, data, "name", "description", "use_when", "on_accept")
+        found.append(
+            {
+                "name": form.get_name_translated,
+                "description": form.get_description_translated,
+                "guide": form_guide(form),
+                "pages": [
+                    {
+                        "name": read(QuickFormPage, page, "name").get_name_translated,
+                        "questions": [
+                            text(question)
+                            for question in (page.get("questions") or {}).values()
+                        ],
+                    }
+                    for page in data.get("pages") or []
+                ],
+            }
+        )
+    return found
 
 
 def forms_with_target(key: str) -> list:

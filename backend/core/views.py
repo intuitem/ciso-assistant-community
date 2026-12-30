@@ -316,7 +316,13 @@ from core import mailer
 
 import structlog
 
-from core.quick_form_apply import always_reviewed, form_guide, project, targets_of
+from core.quick_form_apply import (
+    always_reviewed,
+    form_guide,
+    library_forms,
+    project,
+    targets_of,
+)
 from core.quick_form_facts import facts_for, freeze_facts
 from core.quick_form_targets import get_target
 
@@ -25673,6 +25679,34 @@ class QuickFormViewSet(BaseModelViewSet):
         quick_form.enabled = value
         quick_form.save(update_fields=["enabled", "updated_at"])
         return Response({"enabled": value})
+
+    @action(detail=False, name="Forms of the libraries not loaded yet")
+    def available(self, request):
+        """For who may load them; `library` is the stored library to load."""
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_loadedlibrary"),
+            folder=Folder.get_root_folder(),
+        ):
+            return Response([])
+        # The latest version of each, whatever the others say.
+        latest = {
+            stored.urn: stored
+            for stored in StoredLibrary.objects.filter(
+                content__quick_forms__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, StoredLibrary
+                ),
+            )
+            .exclude(urn__in=LoadedLibrary.objects.values("urn"))
+            .order_by("version")
+        }
+        forms = [
+            {"library": str(stored.id), **form}
+            for stored in latest.values()
+            for form in library_forms(stored.content)
+        ]
+        return Response(sorted(forms, key=lambda form: str(form["name"]).lower()))
 
     @action(detail=False, url_path="assess-options", name="Forms that assess an object")
     def assess_options(self, request):

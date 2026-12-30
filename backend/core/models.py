@@ -4845,8 +4845,12 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
 
     @property
     def get_use_when_translated(self) -> str:
-        translations = (self.translations or {}).get(get_language(), {})
-        return translations.get("use_when") or self.use_when
+        """Empty when the reader's language has a description but not this sentence:
+        what is shown instead is then the description they can read."""
+        translation = (self.translations or {}).get(get_language()) or {}
+        return translation.get("use_when") or (
+            "" if translation.get("description") else self.use_when
+        )
 
     @property
     def resolved_ref_id_prefix(self) -> str:
