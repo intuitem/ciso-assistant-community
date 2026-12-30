@@ -11,6 +11,8 @@ version: 9
 publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
+labels:
+- PRIVACY
 objects:
   quick_forms:
     - urn: urn:intuitem:risk:quick_form:pre-dpia-screening

@@ -20,6 +20,11 @@ version: 1
 publication_date: 2024-02-11
 provider: Australian Government
 packager: intuitem
+labels:
+- BASELINE
+- CLASSIFIED-INFO
+- GOVERNMENT
+- AUSTRALIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:pspf

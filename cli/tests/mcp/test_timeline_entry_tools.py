@@ -29,7 +29,9 @@ from tests.mcp.helpers import (  # noqa: E402
     run,
 )
 
-TYPE_ERROR = "Error: entry_type must be one of detection, mitigation, observation"
+TYPE_ERROR = (
+    "Error: entry_type must be one of detection, mitigation, observation, decision"
+)
 
 
 FUTURE_BODY = '{"non_field_errors": ["Timestamp cannot be in the future."]}'

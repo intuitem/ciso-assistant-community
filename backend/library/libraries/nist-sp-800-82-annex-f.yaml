@@ -10,6 +10,9 @@ version: 1
 publication_date: 2025-07-22
 provider: NIST
 packager: Groupe-schmidt
+labels:
+- OT
+- US
 translations:
   fr:
     name: NIST SP 800-82 Annexe F

@@ -13,6 +13,10 @@ version: 2
 publication_date: 2024-07-09
 provider: NCSC
 packager: intuitem
+labels:
+- BASELINE
+- SMB
+- UK
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cyber_essentials_requirements_for_it_infrastructure

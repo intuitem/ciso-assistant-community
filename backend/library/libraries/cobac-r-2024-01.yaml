@@ -19,6 +19,9 @@ version: 1
 publication_date: '2026-12-27'
 provider: COBAC
 packager: intuitem
+labels:
+- FINANCE
+- CEMAC
 translations:
   en:
     name: COBAC Regulation R-2024/01 on IT risk management in institutions supervised by COBAC

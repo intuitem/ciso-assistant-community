@@ -28,6 +28,9 @@ version: 1
 publication_date: 2026-07-22
 provider: VDA
 packager: intuitem
+labels:
+- BASELINE
+- AUTOMOTIVE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:tisax-v2027

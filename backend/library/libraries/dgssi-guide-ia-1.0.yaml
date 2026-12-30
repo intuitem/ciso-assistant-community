@@ -14,6 +14,9 @@ version: 1
 publication_date: '2026-12-09'
 provider: DGSSI
 packager: intuitem
+labels:
+- AI
+- MOROCCO
 objects:
   framework:
     urn: urn:intuitem:risk:framework:dgssi-guide-ia-1.0

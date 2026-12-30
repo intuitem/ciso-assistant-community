@@ -13,11 +13,6 @@ version: 3
 publication_date: 2026-11-16
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- MSIA-CL
-- CHILE
-- IA
-- GOBERNANZA-IA
 translations:
   en:
     name: MSIA-CL v0.6 -> ISO/IEC 42001:2023
