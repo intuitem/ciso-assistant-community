@@ -15,6 +15,9 @@ version: 1
 publication_date: 2023-08-11
 provider: MINISTRY OF LAW AND JUSTICE INDIA
 packager: INTUITEM
+labels:
+- PRIVACY
+- INDIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:india-dpdpa-2023

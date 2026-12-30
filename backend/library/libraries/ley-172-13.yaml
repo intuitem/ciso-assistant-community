@@ -8,6 +8,9 @@ version: 1
 publication_date: 2026-11-25
 provider: Congreso Nacional de la República Dominicana
 packager: soluciones-ge
+labels:
+- PRIVACY
+- DOMINICAN-REPUBLIC
 objects:
   framework:
     urn: urn:soluciones-ge:risk:framework:ley-172-13

@@ -14,6 +14,10 @@ version: 4
 publication_date: 2026-07-09
 provider: ANSSI
 packager: intuitem
+labels:
+- BASELINE
+- NIS2
+- FRANCE
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 objects:
