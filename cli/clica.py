@@ -97,17 +97,21 @@ def get_global_folder_id() -> Optional[str]:
     headers = {"Authorization": f"Token {TOKEN}"}
 
     res = requests.get(url, headers=headers, verify=VERIFY_CERTIFICATE)
-    if res.status_code == 200:
-        output = res.json()
-        for folder in output["results"]:
-            if folder["content_type"] == "GLOBAL":
-                GLOBAL_FOLDER_ID = folder["id"]
-                return GLOBAL_FOLDER_ID
-    else:
+    if res.status_code != 200:
         print(
             f"The server didn't reply as expected: {res.status_code} {res.reason}: {res.text}",
             file=sys.stderr,
         )
+        return None
+    try:
+        output = res.json()
+    except ValueError:
+        print(f"The server didn't reply with JSON: {res.text[:200]}", file=sys.stderr)
+        return None
+    for folder in output.get("results") or []:
+        if folder["content_type"] == "GLOBAL":
+            GLOBAL_FOLDER_ID = folder["id"]
+            return GLOBAL_FOLDER_ID
 
 
 @cli.command(name="get-folders")

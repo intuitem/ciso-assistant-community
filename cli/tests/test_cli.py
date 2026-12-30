@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
+import clica  # noqa: E402
 from clica import cli, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
@@ -330,3 +331,38 @@ def test_export_domain_reports_a_failed_save(tmp_path):
     assert result.exit_code == 1
     assert "Export failed" in result.output
     assert "[prod].zip" in result.output.replace("\n", "")
+
+
+def test_get_global_folder_id_reports_a_reply_that_is_not_json(capsys):
+    clica.GLOBAL_FOLDER_ID = None
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with patch("clica.requests.get", return_value=not_json):
+        assert clica.get_global_folder_id() is None
+
+    assert "didn't reply with JSON" in capsys.readouterr().err
+
+
+def test_get_global_folder_id_returns_none_when_the_reply_has_no_results():
+    clica.GLOBAL_FOLDER_ID = None
+
+    with patch("clica.requests.get", return_value=response({"count": 0})):
+        assert clica.get_global_folder_id() is None
+
+
+def test_get_global_folder_id_keeps_the_id_it_resolved(capsys):
+    clica.GLOBAL_FOLDER_ID = None
+    payload = {
+        "results": [
+            {"id": "other", "content_type": "CL"},
+            {"id": "root-id", "content_type": "GLOBAL"},
+        ]
+    }
+
+    with patch("clica.requests.get", return_value=response(payload)):
+        assert clica.get_global_folder_id() == "root-id"
+
+    assert capsys.readouterr().err == ""
