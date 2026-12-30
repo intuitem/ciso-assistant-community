@@ -7,6 +7,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
@@ -1781,6 +1782,9 @@
 							>
 								<i class="fa-solid {STEP_ICONS[step.status] ?? STEP_ICONS.not_started}"></i>
 								<span>{step.title}</span>
+								{#if step.approval}
+									<GateApproval approval={step.approval} />
+								{/if}
 								<span class="ml-auto text-xs text-surface-600-400"
 									>{safeTranslate(step.status)}</span
 								>

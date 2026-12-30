@@ -46,19 +46,66 @@ These steps only know the three tiers above. If you add your own tier in **Termi
 
 ## Work through the steps
 
-The **Security** tab shows the steps and their progress. Click **Open** to work on them: create or link the audit, risk assessment or findings of a step, which also starts it, then mark it as done. For a step with nothing to create or link, such as a go-live one, click **Start** first.
+The **Security** tab shows the steps and their progress. Click **Open** to work on them: create or link the audit, risk assessment or findings of a step, which also starts it, then mark it as done. For a step with nothing to create or link, click **Start** first. Go-live steps work differently: they need an approval (see [below](#ask-for-the-go-live-approval)).
 
 Once a step after the qualification is started, the project's **Main asset** can no longer change, so finished work always belongs to the right application. If that asset is deleted, create a new project for its replacement.
 
-{% hint style="warning" %}
-The go-live steps record a decision, they do not enforce it: anyone who can edit the journey can mark them as done.
-{% endhint %}
+## Ask for the go-live approval
+
+Nobody can mark a go-live step as done: it is completed when its approver approves.
+
+1. On the go-live step, click **Request approval**.
+2. Choose the approvers, people or teams, and add a message. The project's **Sponsor** is suggested if they can approve, except on the step kept for Critical applications. If an administrator set [default approvers](#optional-set-who-approves), they are shown and you cannot change them.
+3. Click **Request approval** to send it.
+
+The approval covers the project's **Main asset** and the work linked to the steps. Under **More**, you can untick some of that work, set a deadline or add approval stages. You can ask while earlier steps are still open.
+
+Before you send, the form warns you if an approver cannot view some of the work. Leave that work out, or have access given to them. The approver sees the steps still open, the work left out, and any change of security tier with its reason.
+
+Approvers find the request in **Assignments**, even when **Validations** is off in the feature flags. Then:
+
+| What happens to the request | The go-live step |
+|---|---|
+| Approved | Done, with the approver and the date |
+| Rejected, expired or dropped | In progress: you can ask again |
+| Approval revoked | Back in progress |
+| Request deleted | Not started |
+
+To reopen an approved step, an approver revokes the approval. The work signed off is not locked.
+
+When the application needs a go-live step, only an administrator or a manager of the domain can delete the journey. A request still waiting is then dropped.
+
+An administrator can **Skip** a go-live step and must give the reason. If a request is waiting, it is dropped. An administrator or a manager of the domain can reopen a skipped step. If the tier is lowered afterwards, the skip also covers the go-live step of the lower tier.
+
+The sign-off also shows on the project's **Security** tab and on the page of the asset.
 
 ## If the tier is wrong
 
 Open the asset and click **Force tier**, then give the reason. Every change is kept in the **Security tier history**.
 
 The steps of the asset's projects follow the new tier. Steps already started or done stay as they are.
+
+Go-live steps have rules of their own, so that nobody avoids a sign-off by changing the tier:
+
+- **Lower tier**: an open go-live step stays, and stands in for the one of the lower tier. The approver sees who changed the tier and why.
+- **Important to Critical**: the Critical step replaces the Important one, unless that one is approved or its request is still waiting. An approval already given stays on record, and the Critical one is needed too.
+- **Your own tiers** have no order: open go-live steps stay.
+
+## Optional: set who approves
+
+By default, the person asking chooses the approvers. An administrator can decide instead:
+
+1. Open **Journeys** and find the template under **Available Templates**. It is there once its library is loaded, or once a first project has started its steps.
+2. On its card, click **Default approvers**.
+3. For each step that needs an approval, choose the approvers, people or teams.
+4. If some domains have their own approvers, click **Add an exception** and choose the domain.
+5. Click **Save**. Each step is saved on its own.
+
+An exception also applies to sub-domains, and the closest domain wins. The domain that counts is the one of the project's steps, not the one of the asset. A step without default approvers leaves the choice to the person asking.
+
+Changes only apply to new requests. To apply them to a request already sent, drop it and ask again. Updating the library keeps your default approvers.
+
+Where one approver is enough, the person asking and people who left are skipped. If nobody is left to approve, or if every approver must approve and one of them cannot, the request is refused until an administrator updates the default approvers.
 
 ## Optional: let project teams ask
 
