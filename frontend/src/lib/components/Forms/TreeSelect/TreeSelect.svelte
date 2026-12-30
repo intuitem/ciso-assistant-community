@@ -305,7 +305,7 @@
 									type="button"
 									role="option"
 									aria-selected={$value === String(result.node.id)}
-									class="w-full px-2 py-1.5 text-left hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded transition-colors
+									class="w-full px-2 py-1.5 compact:min-h-11 text-left hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded transition-colors
 										{$value === String(result.node.id) ? 'bg-indigo-100 dark:bg-indigo-900' : ''}"
 									onclick={(e) => {
 										e.stopPropagation();

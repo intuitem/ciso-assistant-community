@@ -15341,9 +15341,20 @@ class Preset(NameDescriptionMixin, FolderMixin):
     scaffolded_objects = models.JSONField(default=list, blank=True)
     steps = models.JSONField(default=list, blank=True)
     dependencies = models.JSONField(default=list, blank=True)
+    # Who approves each gate, by step key: {"stages": [...], "domains": {folder id:
+    # stages}}. Not part of the library, so its updates leave it alone.
+    default_approvers = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         ordering = ["name"]
+
+    @property
+    def gates(self) -> list[dict]:
+        return [
+            step
+            for step in self.steps or []
+            if step.get("kind") == PresetJourneyStep.Kind.GATE
+        ]
 
     def __str__(self):
         return self.name
@@ -15429,6 +15440,17 @@ class PresetJourneyStep(AbstractBaseModel):
         User, null=True, blank=True, on_delete=models.SET_NULL
     )
     notes = models.TextField(blank=True)
+    # The last approval asked for a gate; `core.gates` keeps the step in line with it.
+    validation_flow = models.ForeignKey(
+        ValidationFlow,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="journey_steps",
+    )
+    # Its approvers come from the preset: the requester cannot change them.
+    approvers_fixed = models.BooleanField(default=False, editable=False)
 
     IAM_SCOPE_FIELD = "journey"
 

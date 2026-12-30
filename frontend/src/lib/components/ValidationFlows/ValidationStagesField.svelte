@@ -13,9 +13,26 @@
 		form: SuperForm<any>;
 		cacheLock?: CacheLock;
 		cachedValue?: ValidationStageInput[];
+		canAdd?: boolean;
+		/** Who could not approve, for lack of access to the linked objects. */
+		withoutAccess?: string[];
+		/** Approvers set by an administrator: shown by name instead of the pickers. */
+		fixedStages?: { name: string; mode: 'any' | 'all'; approvers: string[] }[] | null;
+		/** The journey gate they were set for, to check their access too. */
+		gateId?: string;
+		allowSelf?: boolean;
 	}
 
-	let { form, cacheLock, cachedValue = $bindable() }: Props = $props();
+	let {
+		form,
+		cacheLock,
+		cachedValue = $bindable(),
+		canAdd = true,
+		withoutAccess = $bindable([]),
+		fixedStages = null,
+		gateId,
+		allowSelf = false
+	}: Props = $props();
 	const { form: formData, errors } = form;
 
 	const emptyStage = (): ValidationStageInput => ({ name: '', mode: 'any', approvers: [] });
@@ -49,7 +66,6 @@
 		setStages(stages.filter((_, i) => i !== index));
 	}
 
-	let withoutAccess: string[] = $state([]);
 	const checkBody = $derived.by(() => {
 		const approvers = stages.flatMap((stage) => stage.approvers);
 		const body: Record<string, string[]> = {
@@ -60,7 +76,9 @@
 			(name) => $formData[name]?.length
 		);
 		for (const name of linked) body[name] = $formData[name];
-		return approvers.length && linked.length ? JSON.stringify(body) : '';
+		return (approvers.length || gateId) && linked.length
+			? JSON.stringify({ ...body, step: gateId })
+			: '';
 	});
 
 	$effect(() => {
@@ -94,7 +112,37 @@
 </script>
 
 <div class="space-y-3" data-testid="validation-stages">
-	{#each stages as stage, index (keys[index])}
+	{#if fixedStages}
+		<div data-testid="fixed-approvers">
+			<p class="text-sm font-medium">{m.approvers()}</p>
+			{#each fixedStages as stage, index (index)}
+				<p class="text-sm">
+					{#if fixedStages.length > 1}
+						<span class="font-medium"
+							>{stage.name || m.validationStageNumber({ number: String(index + 1) })}:</span
+						>
+					{/if}
+					{stage.approvers.join(', ')}
+					{#if stage.approvers.length > 1}
+						<span class="text-surface-600-400"
+							>({stage.mode === 'all'
+								? m.validationStageModeAll()
+								: m.validationStageModeAny()})</span
+						>
+					{/if}
+				</p>
+			{/each}
+			{#if fixedStages.every(({ approvers }) => approvers.length)}
+				<p class="text-sm text-surface-600-400">{m.journeyGateApproversFixed()}</p>
+			{:else}
+				<p class="text-sm text-warning-800-200">
+					<i class="fa-solid fa-triangle-exclamation mr-1"></i>
+					{m.journeyGateDefaultApproversUnavailable()}
+				</p>
+			{/if}
+		</div>
+	{/if}
+	{#each fixedStages ? [] : stages as stage, index (keys[index])}
 		<div
 			class={stages.length > 1
 				? 'border border-surface-200-800 rounded-lg p-4 space-y-3'
@@ -130,6 +178,7 @@
 			{/if}
 			<ValidationStageEditor
 				{stage}
+				{allowSelf}
 				onChange={(next) => setStages(stages.map((s, i) => (i === index ? next : s)))}
 			/>
 		</div>
@@ -143,12 +192,14 @@
 			{m.validationApproversWithoutAccess({ names: withoutAccess.join(', ') })}
 		</p>
 	{/if}
-	<button
-		type="button"
-		class="btn btn-sm preset-tonal-primary"
-		data-testid="add-stage-button"
-		onclick={add}
-	>
-		<i class="fa-solid fa-plus mr-1"></i>{m.addValidationStage()}
-	</button>
+	{#if canAdd && !fixedStages}
+		<button
+			type="button"
+			class="btn btn-sm preset-tonal-primary"
+			data-testid="add-stage-button"
+			onclick={add}
+		>
+			<i class="fa-solid fa-plus mr-1"></i>{m.addValidationStage()}
+		</button>
+	{/if}
 </div>
