@@ -428,7 +428,10 @@
 	// dependent filters (optionsDetailedUrlParameters), so a link outside the browse
 	// list still resolves. Chunked and paged by fetchAllByIds; a lookup by id also
 	// asks for deactivated actors, which browsing hides.
-	async function hydrateIds(ids: string[], { unfiltered = false } = {}): Promise<void> {
+	async function hydrateIds(
+		ids: string[],
+		{ unfiltered = false, keepOptions = false } = {}
+	): Promise<void> {
 		if (ids.length === 0) return;
 		// These narrow who can be picked, not who already is: a stored approver who
 		// lost the role, or is the current user, stays until someone removes them.
@@ -446,9 +449,10 @@
 		if (data.length > 0) {
 			const hydrated = processOptions(data);
 			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
-			// Keep what is already known: the selection in lazy mode, the full
-			// list in eager mode.
-			const kept = effectiveLazy ? selected : options;
+			// Keep what is already known: the selection in lazy mode, the full list
+			// in eager mode. keepOptions forces the full list even in lazy mode, so a
+			// one-shot restore does not drop an already-loaded page.
+			const kept = effectiveLazy && !keepOptions ? selected : options;
 			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
 		}
 	}
@@ -653,29 +657,30 @@
 		await fetchOptions();
 		mount($value);
 		const cacheResult = await cacheLock.promise;
-		// Claim the restore once per session, never from a torn-down instance whose
-		// async mount is still resolving: a stale claim robs the live picker's restore.
+		// Restore once per session, never from a torn-down instance.
 		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied && !isDestroyed) {
-			// A {#key} remount can narrow the options through a dependent filter;
-			// resolve the cached ids that filter leaves out before restoring, or the
-			// draft loses them on save. Read `options` directly, not the reactively
-			// derived `optionHashmap`, so this does not depend on effect ordering.
+			// Resolve cached ids the dependent filter leaves out, or the draft loses
+			// them on save (id-based endpoints only).
 			const present = new Set(options.map((o) => String(o.value)));
-			const missing = cacheResult.map(String).filter((id) => !present.has(id));
+			const canHydrate = Boolean(optionsEndpoint) && optionsValueField === 'id';
+			const missing = canHydrate ? cacheResult.map(String).filter((id) => !present.has(id)) : [];
+			const beforeHydrate = selected;
 			if (missing.length > 0) {
 				try {
-					await hydrateIds(missing, { unfiltered: true });
+					await hydrateIds(missing, { unfiltered: true, keepOptions: true });
 				} catch {
-					// The lookup failed: keep the ids in the value rather than drop them.
 					unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...missing])];
 				}
 			}
 			if (!cacheLock.applied && !isDestroyed) {
 				cacheLock.applied = true;
-				const byValue = new Map(options.map((o) => [String(o.value), o]));
-				selected = cacheResult
-					.map((value: string | number) => byValue.get(String(value)))
-					.filter((o): o is Option => Boolean(o));
+				// A value the user picked during the async hydration wins over the draft.
+				if (selected === beforeHydrate) {
+					const byValue = new Map(options.map((o) => [String(o.value), o]));
+					selected = cacheResult
+						.map((value: string | number) => byValue.get(String(value)))
+						.filter((o): o is Option => Boolean(o));
+				}
 			}
 		}
 	});
