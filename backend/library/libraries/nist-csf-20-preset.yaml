@@ -6,6 +6,9 @@ description: "End-to-end cybersecurity programme journey aligned to the NIST Cyb
 version: 2
 provider: Paul Flatt
 packager: Paul Flatt
+labels:
+- BASELINE
+- US
 translations:
   fr:
     name: "NIST CSF 2.0 \u2014 Parcours organisationnel complet"

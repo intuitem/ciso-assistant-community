@@ -8,6 +8,9 @@ export const DOCUMENT_TYPES: { key: string; label: () => string; icon: string }[
 	{ key: 'charter', label: m.charter, icon: 'fa-scroll' },
 	{ key: 'record', label: m.record, icon: 'fa-box-archive' },
 	{ key: 'meeting_minutes', label: m.meetingMinutes, icon: 'fa-users' },
+	{ key: 'standard', label: m.standard, icon: 'fa-ruler' },
+	{ key: 'plan', label: m.plan, icon: 'fa-map' },
+	{ key: 'manual_document', label: m.manualDocument, icon: 'fa-book' },
 	{ key: 'other', label: m.other, icon: 'fa-file-lines' }
 ];
 

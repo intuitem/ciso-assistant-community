@@ -9,6 +9,10 @@ version: 1
 publication_date: 2026-04-03
 provider: "Agence du Num\xE9rique en Sant\xE9"
 packager: lulustucru-dsn
+labels:
+- IDENTITY
+- HEALTH
+- FRANCE
 objects:
   framework:
     urn: urn:lulustucru-dsn:risk:framework:ans-hospiconnect-hopen2

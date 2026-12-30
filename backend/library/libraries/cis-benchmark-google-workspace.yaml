@@ -10,6 +10,9 @@ version: 1
 publication_date: 2025-06-30
 provider: CIS
 packager: intuitem
+labels:
+- CLOUD
+- HARDENING
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cis-benchmark-google-workspace

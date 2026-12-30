@@ -2207,6 +2207,7 @@ class PerimeterRecordConsumer(RecordConsumer):
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "lc_status": ("lc_status", "status"),
         "default_assignee": ("default_assignee",),
+        "reference_link": ("reference_link", "link"),
     }
     _LC_STATUS_BY_KEY: ClassVar[dict[str, str]] = {
         key.lower(): key for key, _ in Perimeter.PRJ_LC_STATUS
@@ -2296,6 +2297,8 @@ class PerimeterRecordConsumer(RecordConsumer):
             "ref_id": record.get("ref_id", ""),
             "description": record.get("description", ""),
             "lc_status": lc_status,
+            "reference_link": record.get("reference_link", "")
+            or record.get("link", ""),
         }
 
         if "default_assignee" in record:
@@ -4541,6 +4544,9 @@ class PurposeRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         }
         if article_9_condition:
             data["article_9_condition"] = article_9_condition
+        # Absent, blank or unreadable leaves the stored value alone on update.
+        if (is_main := _parse_bool_cell(record.get("is_main"))) is not None:
+            data["is_main"] = is_main
         return data, None
 
 

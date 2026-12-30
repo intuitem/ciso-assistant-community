@@ -17,6 +17,9 @@ version: 1
 publication_date: '2026-11-05'
 provider: Australian Signals Directorate (ASD)
 packager: intuitem
+labels:
+- BASELINE
+- AUSTRALIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:asd-essentials-enterprise-it

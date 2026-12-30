@@ -14,6 +14,9 @@ version: 1
 publication_date: 2025-06-05
 provider: Cisco
 packager: intuitem
+labels:
+- BASELINE
+- CLOUD
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cisco-ccf-v3.0
