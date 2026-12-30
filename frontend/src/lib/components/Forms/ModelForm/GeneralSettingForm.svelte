@@ -441,6 +441,7 @@
 				<Select
 					{form}
 					field="quick_form_answering_mode"
+					disableDoubleDash
 					options={[
 						{ label: m.answeringModeClassic(), value: 'classic' },
 						{ label: m.answeringModeModern(), value: 'modern' }

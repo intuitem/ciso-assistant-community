@@ -56,12 +56,14 @@
 	let editing = $state(false);
 	let moving = $state(false);
 	let pending: Promise<boolean> | null = null;
+	let unsaved: [string, unknown] | null = null;
 
 	async function goTo(target: () => string | undefined) {
 		if (moving) return;
 		moving = true;
 		// Text is saved when its field loses focus.
 		(document.activeElement as HTMLElement | null)?.blur();
+		if (!pending && unsaved) store(...unsaved);
 		const saved = (await pending) ?? true;
 		pending = null;
 		if (saved) {
@@ -98,12 +100,23 @@
 		goTo(() => urn);
 	}
 
+	function store(urn: string, value: unknown) {
+		const attempt: [string, unknown] = [urn, value];
+		unsaved = attempt;
+		pending = save(urn, value)
+			.catch(() => {
+				toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+				return false;
+			})
+			.then((saved) => {
+				if (saved && unsaved === attempt) unsaved = null;
+				return saved;
+			});
+		return pending;
+	}
+
 	async function answer(urn: string, value: unknown) {
-		const saving = save(urn, value).catch(() => {
-			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
-			return false;
-		});
-		pending = saving;
+		const saving = store(urn, value);
 		if (!completesQuestion(step?.question, value)) return;
 		// Long enough to see the choice that was made.
 		await Promise.all([saving, new Promise((resolve) => setTimeout(resolve, 350))]);
