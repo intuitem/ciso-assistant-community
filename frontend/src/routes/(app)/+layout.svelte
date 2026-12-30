@@ -178,10 +178,12 @@
 		{@render children?.()}
 	</RespondentShell>
 {:else}
-	<div class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850">
-		<div class={$fullScreen ? 'hidden' : 'contents'}>
-			<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
-		</div>
+	<div
+		class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850 {$fullScreen
+			? '[&>.sidebar]:hidden'
+			: ''}"
+	>
+		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
 
 		<AppBar
 			class="sticky top-0 z-50 border-b border-surface-200-800 transition-all duration-300 bg-surface-50-950 w-auto pb-2 px-4 {classesSidebarOpen(

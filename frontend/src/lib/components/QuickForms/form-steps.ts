@@ -22,13 +22,24 @@ export function buildSteps(pages: any[], answers: Record<string, any>): Step[] {
 }
 
 const hasValue = (value: unknown) =>
-	Array.isArray(value)
-		? value.length > 0
-		: value !== null && value !== undefined && String(value).trim() !== '';
+	Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== '';
 
 export function isAnswered({ urn, question }: Step, { answers, attachments }: Answered): boolean {
 	if (!question) return true;
 	return hasValue(question.type === 'file' ? attachments?.[urn] : answers[urn]);
+}
+
+/** Where to open the form: its start when nothing is answered, else the first gap. */
+export function firstStep(steps: Step[], data: Answered): Step | undefined {
+	const started = steps.some((s) => s.question && isAnswered(s, data));
+	return started ? steps.find((s) => !isAnswered(s, data)) : steps[0];
+}
+
+/** The first step after `urn` in `before` that is still shown. */
+export function nextRemaining(before: Step[], urn: string, steps: Step[]): Step | undefined {
+	const shown = new Map(steps.map((s) => [s.urn, s]));
+	const after = before.slice(before.findIndex((s) => s.urn === urn) + 1);
+	return after.map((s) => shown.get(s.urn)).find(Boolean);
 }
 
 /** Whether this answer finishes the question, so the form can move on by itself. */

@@ -214,7 +214,9 @@
 
 	// A requester edits their own draft; a reviewer edits by folder permission.
 	const canEditAnswers = $derived(!!content.can_edit_answers);
-	const modern = $derived(canEditAnswers && content.quick_form?.answering_mode === 'modern');
+	const modern = $derived(
+		canEditAnswers && content.quick_form?.answering_mode === 'modern' && visiblePages.length > 0
+	);
 	$effect(() => {
 		$fullScreen = modern && $formFullScreen;
 	});
@@ -298,7 +300,11 @@
 		const res = await fetch('?/uploadAttachment', { method: 'POST', body });
 		const result: any = deserialize(await res.text());
 		const failure = actionError(result);
-		if (failure) throw new Error(failure);
+		if (failure) {
+			// The question may have left the screen since.
+			toastStore.trigger({ message: failure, background: 'preset-filled-error-500' });
+			throw new Error(failure);
+		}
 		await refreshAll();
 	}
 

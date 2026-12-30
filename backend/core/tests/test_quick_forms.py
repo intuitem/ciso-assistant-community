@@ -2317,6 +2317,35 @@ def test_the_fill_preview_offers_scale_levels_and_ratings(app_config):
 
 
 @pytest.mark.django_db
+def test_the_draft_preview_uses_the_mode_respondents_will_get(app_config):
+    form = _load(LIBRARY_V1)
+    settings, _ = GlobalSettings.objects.get_or_create(name="general")
+    settings.value = {"quick_form_answering_mode": "modern"}
+    settings.save()
+
+    _user, client = _admin_client()
+    draft = LibraryDraft.objects.create(
+        name="d", ref_id="d", folder=Folder.get_root_folder()
+    )
+
+    def mode(urn):
+        draft.content = {"quick_forms": [{"urn": urn, "ref_id": "f", "name": "f"}]}
+        draft.save()
+        res = client.post(
+            f"/api/library-drafts/{draft.id}/quick-form-fill-preview/",
+            {"answers": {}},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        return res.json()["answering_mode"]
+
+    assert mode("urn:acme:risk:quick_form:unpublished") == "modern"
+    assert mode(form.urn) == "modern"
+    QuickForm.objects.filter(id=form.id).update(answering_mode="classic")
+    assert mode(form.urn) == "classic"
+
+
+@pytest.mark.django_db
 def test_question_help_text_is_translated(app_config):
     from django.utils import translation
 

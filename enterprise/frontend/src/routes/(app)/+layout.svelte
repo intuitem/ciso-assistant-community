@@ -217,10 +217,8 @@
 		{@render children?.()}
 	</RespondentShell>
 {:else}
-	<div class="overflow-x-clip">
-		<div class={$fullScreen ? 'hidden' : 'contents'}>
-			<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
-		</div>
+	<div class="overflow-x-clip {$fullScreen ? '[&>.sidebar]:hidden' : ''}">
+		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
 
 		<div
 			class={$fullScreen

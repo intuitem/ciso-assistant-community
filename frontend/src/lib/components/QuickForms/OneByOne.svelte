@@ -4,7 +4,14 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { fullScreen } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
-	import { answerText, buildSteps, completesQuestion, isAnswered } from './form-steps';
+	import {
+		answerText,
+		buildSteps,
+		completesQuestion,
+		firstStep,
+		isAnswered,
+		nextRemaining
+	} from './form-steps';
 
 	interface Props {
 		pages: any[];
@@ -39,7 +46,7 @@
 
 	const data = $derived({ answers, attachments, references });
 	const steps = $derived(buildSteps(pages, answers));
-	let current = $state(untrack(() => steps.find((s) => !isAnswered(s, data))?.urn ?? REVIEW));
+	let current = $state(untrack(() => firstStep(steps, data)?.urn ?? REVIEW));
 	const index = $derived(steps.findIndex((s) => s.urn === current));
 	const step = $derived(steps[index]);
 	const questions = $derived(steps.filter((s) => s.question));
@@ -65,6 +72,16 @@
 	let pending: Promise<boolean> | null = null;
 	let unsaved: [string, unknown] | null = null;
 
+	// An answer can hide its own page: carry on with what comes after it.
+	let shown = untrack(() => steps);
+	$effect.pre(() => {
+		if (current !== REVIEW && index < 0) {
+			show(editing ? REVIEW : nextRemaining(shown, current, steps)?.urn);
+			if (!moving) focusStep();
+		}
+		shown = steps;
+	});
+
 	async function goTo(target: () => string | undefined) {
 		if (moving) return;
 		moving = true;
@@ -74,24 +91,38 @@
 		const saved = (await pending) ?? true;
 		pending = null;
 		if (saved) {
-			current = target() ?? REVIEW;
-			if (current === REVIEW) editing = false;
 			await tick();
-			const field = root.querySelector<HTMLElement>(
-				'textarea, input[type="number"], input[type="date"], input[type="range"]'
-			);
-			(field ?? root).focus();
+			show(target());
 		}
 		moving = false;
+		await focusStep(saved);
 	}
 
-	const next = () =>
-		goTo(() => {
+	function show(urn: string | undefined) {
+		current = urn ?? REVIEW;
+		if (current === REVIEW) editing = false;
+	}
+
+	async function focusStep(field = true) {
+		await tick();
+		const input =
+			field &&
+			root.querySelector<HTMLElement>(
+				'textarea, input[type="number"], input[type="date"], input[type="range"]'
+			);
+		(input || root).focus();
+	}
+
+	function next() {
+		const from = current;
+		return goTo(() => {
+			if (current !== from) return current;
 			const following = steps[index + 1];
 			const followUp =
 				following?.question?.depends_on?.question === current && !isAnswered(following, data);
 			return editing && !followUp ? REVIEW : following?.urn;
 		});
+	}
 	const previous = () => goTo(() => (step ? steps[index - 1] : steps.at(-1))?.urn);
 
 	function openPage(page: any) {
@@ -132,7 +163,7 @@
 
 	function onkeydown(e: KeyboardEvent) {
 		const target = e.target as HTMLElement;
-		if (!step || e.defaultPrevented || e.isComposing || e.repeat) return;
+		if (!step || moving || e.defaultPrevented || e.isComposing || e.repeat) return;
 		if (e.metaKey || e.ctrlKey || e.altKey) return;
 		if (target !== document.body && !root.contains(target)) return;
 		const field = target.matches('input, textarea');
@@ -230,7 +261,9 @@
 							})}
 						</p>
 						{#key current}
-							{@render input({ [step.urn]: step.question }, answer)}
+							<div inert={moving}>
+								{@render input({ [step.urn]: step.question }, answer)}
+							</div>
 						{/key}
 					{/if}
 				{:else}

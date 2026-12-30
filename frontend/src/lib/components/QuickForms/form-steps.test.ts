@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { answerText, buildSteps, completesQuestion, isAnswered } from './form-steps';
+import {
+	answerText,
+	buildSteps,
+	completesQuestion,
+	firstStep,
+	isAnswered,
+	nextRemaining
+} from './form-steps';
 
 const pages = [
 	{
@@ -27,7 +34,7 @@ describe('isAnswered', () => {
 	it('counts no and zero as answers, not blanks', () => {
 		expect(answered('boolean', false)).toBe(true);
 		expect(answered('number', 0)).toBe(true);
-		expect(answered('text', '  ')).toBe(false);
+		expect(answered('text', '')).toBe(false);
 		expect(answered('multiple_choice', [])).toBe(false);
 	});
 
@@ -35,6 +42,30 @@ describe('isAnswered', () => {
 		const step = { urn: 'q', page: {}, question: { type: 'file' } };
 		expect(isAnswered(step, { answers: {}, attachments: { q: [{}] } })).toBe(true);
 		expect(isAnswered(step, { answers: {} })).toBe(false);
+	});
+});
+
+describe('firstStep', () => {
+	const form = [{ urn: 'intro', questions: {} }, ...pages];
+	const first = (answers: Record<string, any>, from: any[] = form) =>
+		firstStep(buildSteps(from, answers), { answers })?.urn;
+
+	it('opens a new form at its start and a started one at the first gap', () => {
+		expect(first({})).toBe('intro');
+		expect(first({}, [form[0]])).toBe('intro');
+		expect(first({ q1: false })).toBe('q2');
+		expect(first({ q1: true })).toBeUndefined();
+	});
+});
+
+describe('nextRemaining', () => {
+	const steps = (...shown: string[]) => shown.map((urn) => ({ urn, page: {} }));
+
+	it('carries on after a page that was just hidden', () => {
+		const before = steps('a', 'b', 'c', 'd');
+		expect(nextRemaining(before, 'b', steps('a', 'c', 'd'))?.urn).toBe('c');
+		expect(nextRemaining(before, 'b', steps('a', 'd'))?.urn).toBe('d');
+		expect(nextRemaining(before, 'd', steps('a'))).toBeUndefined();
 	});
 });
 

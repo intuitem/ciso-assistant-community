@@ -65,7 +65,9 @@
 
 	// Every change is re-evaluated by the same engine the live form uses, so the
 	// preview cannot quietly disagree with what respondents will get.
+	let latest = 0;
 	async function evaluate(): Promise<boolean> {
+		const request = ++latest;
 		busy = true;
 		try {
 			const body = new FormData();
@@ -73,10 +75,11 @@
 			const res = await fetch('?/evaluate', { method: 'POST', body });
 			const result: any = deserialize(await res.text());
 			if (result.type !== 'success' || !result.data) return false;
-			view = result.data;
+			// A slower, older reply must not replace a newer one.
+			if (request === latest) view = result.data;
 			return true;
 		} finally {
-			busy = false;
+			if (request === latest) busy = false;
 		}
 	}
 
@@ -91,8 +94,10 @@
 	function reset() {
 		answers = {};
 		pageIndex = 0;
+		view = initial;
+		latest += 1;
+		busy = false;
 		run += 1;
-		evaluate();
 	}
 
 	const formatValue = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
