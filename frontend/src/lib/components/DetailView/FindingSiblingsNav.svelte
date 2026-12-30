@@ -53,6 +53,8 @@
 		const target = event.target as HTMLElement | null;
 		const tag = target?.tagName ?? '';
 		if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+		// Arrows in a focused tablist (tab switch) or dialog belong to it, not to us.
+		if (target?.closest?.('[role="tablist"], [role="dialog"]')) return;
 		if (event.key === 'ArrowLeft' && siblings.previous) {
 			event.preventDefault();
 			go(siblings.previous);

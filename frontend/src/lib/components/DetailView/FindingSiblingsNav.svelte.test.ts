@@ -68,6 +68,21 @@ describe('FindingSiblingsNav', () => {
 		expect(goto).not.toHaveBeenCalled();
 	});
 
+	it('leaves the arrows to a focused tablist (tab switch)', async () => {
+		stubSiblings({ previous: 'prev-id', next: 'next-id' });
+		render(FindingSiblingsNav, { props: { findingId: 'current' } });
+		await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
+
+		const tablist = document.createElement('div');
+		tablist.setAttribute('role', 'tablist');
+		const tab = document.createElement('button');
+		tablist.appendChild(tab);
+		document.body.appendChild(tablist);
+		await fireEvent.keyDown(tab, { key: 'ArrowRight' });
+		expect(goto).not.toHaveBeenCalled();
+		tablist.remove();
+	});
+
 	it('renders nothing when the finding has no siblings', async () => {
 		stubSiblings({ previous: null, next: null });
 		const { container } = render(FindingSiblingsNav, { props: { findingId: 'current' } });
