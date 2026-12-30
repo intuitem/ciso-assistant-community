@@ -13,6 +13,9 @@ version: 1
 publication_date: 2026-12-22
 provider: Agesic
 packager: community
+labels:
+- BASELINE
+- URUGUAY
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:uruguay_csf

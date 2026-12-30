@@ -10,6 +10,9 @@ version: 1
 publication_date: 2026-02-18
 provider: CIS
 packager: intuitem
+labels:
+- HARDENING
+- APPSEC
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cis-benchmark-github

@@ -13,6 +13,9 @@ version: 1
 publication_date: 2026-04-07
 provider: BSI
 packager: intuitem
+labels:
+- CLOUD
+- GERMANY
 translations:
   de:
     name: BSI C5 Kriterienkatalog (2026)

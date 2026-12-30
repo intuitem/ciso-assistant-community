@@ -11,6 +11,8 @@ version: 4
 publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
+labels:
+- THIRD-PARTY
 objects:
   quick_forms:
   - urn: urn:intuitem:risk:quick_form:vendor-review-request

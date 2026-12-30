@@ -7,6 +7,9 @@ version: 3
 publication_date: 2026-10-04
 provider: NUKIB
 packager: Zdenek Pergl
+labels:
+- NIS2
+- CZECHIA
 translations:
   en:
     name: Decree 409/2025

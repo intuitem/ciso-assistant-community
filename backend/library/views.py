@@ -59,6 +59,7 @@ from core.models import (
     ComplianceAssessment,
     Framework,
     LibraryDraft,
+    LibraryFilteringLabel,
     LibraryUpdater,
     LoadedLibrary,
     Question,
@@ -133,6 +134,10 @@ class StoredLibraryFilterSet(LibraryMixinFilterSet):
             )
         ),
         method="filter_object_type",
+    )
+    # Several labels narrow the list: "FRANCE" and "HEALTH" means both.
+    filtering_labels = df.ModelMultipleChoiceFilter(
+        queryset=LibraryFilteringLabel.objects.all(), conjoined=True
     )
     is_loaded = df.BooleanFilter(
         method="filter_is_loaded",

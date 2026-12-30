@@ -473,6 +473,7 @@ export const LIBRARY_LABELS_FILTER: ListViewFilterConfig = {
 		optionsEndpoint: 'library-filtering-labels',
 		label: 'libraryFilteringLabels',
 		optionsLabelField: 'label',
+		translateOptions: false,
 		multiple: true
 	}
 };

@@ -18,6 +18,9 @@ version: 2
 publication_date: 2026-09-24
 provider: Directorate of Defense Trade Controls
 packager: intuitem
+labels:
+- DEFENCE
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:itar-compliance-program-guidelines

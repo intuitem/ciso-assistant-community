@@ -6,6 +6,10 @@ description: "Compliance programme for the EU Digital Operational Resilience Act
 version: 3
 provider: intuitem
 packager: intuitem
+labels:
+- DORA
+- FINANCE
+- EU
 translations:
   fr:
     name: "DORA — Résilience opérationnelle numérique"
