@@ -1,6 +1,8 @@
 import { handleErrorResponse, nestedWriteFormAction } from '#lib/utils/actions.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getModelInfo } from '#lib/utils/crud.js';
+import { suggestEvidenceName } from '#lib/utils/helpers.js';
+import { fetchAllPages } from '#lib/utils/pagination.js';
 import { editedLinks } from '#lib/utils/requirementLinks.js';
 import { modelSchema } from '#lib/utils/schemas.js';
 import { m } from '#paraglide/messages.js';
@@ -33,6 +35,19 @@ export const load = (async ({ fetch, params }) => {
 	const measureCreateSchema = modelSchema('applied-controls');
 	const evidenceModel = getModelInfo('evidences');
 	const evidenceCreateSchema = modelSchema('evidences');
+	const evidenceFolderId = tableMode.requirement_assessments[0]?.folder?.id;
+	const evidenceNames = evidenceFolderId
+		? await fetchAllPages<{ name?: unknown }>(
+				fetch,
+				`${BASE_API_URL}/evidences/?folder=${encodeURIComponent(evidenceFolderId)}`
+			)
+				.then((rows) =>
+					rows
+						.map((row) => (typeof row.name === 'string' ? row.name : ''))
+						.filter((name) => name.length > 0)
+				)
+				.catch(() => [])
+		: [];
 
 	const requirement_assessments = await Promise.all(
 		tableMode.requirement_assessments.map(async (requirementAssessment) => {
@@ -45,9 +60,19 @@ export const load = (async ({ fetch, params }) => {
 			const measureCreateForm = await superValidate(linkInitialData, zod(measureCreateSchema), {
 				errors: false
 			});
-			const evidenceCreateForm = await superValidate(linkInitialData, zod(evidenceCreateSchema), {
-				errors: false
-			});
+			const evidenceSuggestedName = suggestEvidenceName(
+				requirementAssessment.requirement?.ref_id,
+				requirementAssessment.requirement?.name,
+				evidenceNames
+			);
+			const evidenceCreateForm = await superValidate(
+				{
+					...linkInitialData,
+					...(evidenceSuggestedName ? { name: evidenceSuggestedName } : {})
+				},
+				zod(evidenceCreateSchema),
+				{ errors: false }
+			);
 			const observationBuffer = requirementAssessment.observation;
 			const updateSchema = modelSchema('requirement-assessments');
 			const updatedModel: ModelInfo = getModelInfo('requirement-assessments');
@@ -97,6 +122,7 @@ export const load = (async ({ fetch, params }) => {
 		requirements,
 		measureModel,
 		evidenceModel,
+		evidenceNames,
 		viewerRole: tableMode.viewer_role ?? 'auditor',
 		submittedIds: tableMode.submitted_ids ?? [],
 		title: m.tableMode()

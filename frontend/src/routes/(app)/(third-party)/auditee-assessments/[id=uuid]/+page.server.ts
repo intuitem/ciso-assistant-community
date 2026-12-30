@@ -1,8 +1,10 @@
 import { handleErrorResponse, nestedWriteFormAction } from '#lib/utils/actions.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getModelInfo } from '#lib/utils/crud.js';
+import { suggestEvidenceName } from '#lib/utils/helpers.js';
 import { formatSelectFieldData } from '#lib/utils/load.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
+import { fetchAllPages } from '#lib/utils/pagination.js';
 import { editedLinks } from '#lib/utils/requirementLinks.js';
 import { modelSchema } from '#lib/utils/schemas.js';
 import { m } from '#paraglide/messages.js';
@@ -64,6 +66,19 @@ export const load = (async ({ fetch, params, locals }) => {
 
 	const evidenceModel = getModelInfo('evidences');
 	const evidenceCreateSchema = modelSchema('evidences');
+	const evidenceFolderId = tableMode.requirement_assessments[0]?.folder?.id;
+	const evidenceNames = evidenceFolderId
+		? await fetchAllPages<{ name?: unknown }>(
+				fetch,
+				`${BASE_API_URL}/evidences/?folder=${encodeURIComponent(evidenceFolderId)}`
+			)
+				.then((rows) =>
+					rows
+						.map((row) => (typeof row.name === 'string' ? row.name : ''))
+						.filter((name) => name.length > 0)
+				)
+				.catch(() => [])
+		: [];
 
 	const taskTemplateModel = getModelInfo('task-templates');
 	const taskTemplateCreateSchema = modelSchema('task-templates');
@@ -107,9 +122,15 @@ export const load = (async ({ fetch, params, locals }) => {
 			const measureCreateForm = await superValidate(measureInitialData, zod(measureCreateSchema), {
 				errors: false
 			});
+			const evidenceSuggestedName = suggestEvidenceName(
+				requirementAssessment.requirement?.ref_id,
+				requirementAssessment.requirement?.name,
+				evidenceNames
+			);
 			const evidenceInitialData = {
 				requirement_assessments: [requirementAssessment.id],
-				folder: requirementAssessment.folder.id
+				folder: requirementAssessment.folder.id,
+				...(evidenceSuggestedName ? { name: evidenceSuggestedName } : {})
 			};
 			// The requirement assessment's folder is the enclave for a third-party
 			// audit, so a task the respondent raises stays inside it.
@@ -187,6 +208,7 @@ export const load = (async ({ fetch, params, locals }) => {
 		requirements,
 		measureModel,
 		evidenceModel,
+		evidenceNames,
 		taskTemplateModel,
 		assignment,
 		viewerRole: tableMode.viewer_role ?? 'respondent',

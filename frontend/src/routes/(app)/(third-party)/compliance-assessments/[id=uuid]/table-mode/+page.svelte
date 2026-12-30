@@ -40,7 +40,8 @@
 		choiceUrnFromAlignmentValue,
 		alignmentColorMap,
 		resultBadgeStyle,
-		AUTO_ALIGNMENT_QUESTION_URN
+		AUTO_ALIGNMENT_QUESTION_URN,
+		suggestEvidenceName
 	} from '#lib/utils/helpers.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
@@ -316,11 +317,34 @@
 		modalStore.trigger(modal);
 	}
 
+	let createdEvidenceNames = $state<string[]>([]);
+	const actionForm = $derived(
+		form as unknown as { newEvidence?: { name?: string } } | null | undefined
+	);
+	$effect(() => {
+		if (actionForm?.newEvidence) {
+			if (typeof actionForm.newEvidence.name === 'string') {
+				createdEvidenceNames = [...createdEvidenceNames, actionForm.newEvidence.name];
+			}
+			actionForm.newEvidence = undefined;
+		}
+	});
+
 	function modalEvidenceCreateForm(requirementAssessment: Record<string, any>): void {
+		const suggestedName = suggestEvidenceName(
+			requirementAssessment.requirement?.ref_id,
+			requirementAssessment.requirement?.name,
+			[...(data.evidenceNames ?? []), ...createdEvidenceNames]
+		);
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
 			props: {
-				form: requirementAssessment.evidenceCreateForm,
+				form: suggestedName
+					? {
+							...requirementAssessment.evidenceCreateForm,
+							data: { ...requirementAssessment.evidenceCreateForm.data, name: suggestedName }
+						}
+					: requirementAssessment.evidenceCreateForm,
 				formAction: `${actionPath}?/createEvidence`,
 				invalidateAll: invalidateAllBool,
 				model: data.evidenceModel,

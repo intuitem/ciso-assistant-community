@@ -7,7 +7,8 @@ import {
 	roundScore,
 	resolveResultTier,
 	aggregateTieredResults,
-	getFieldVisibility
+	getFieldVisibility,
+	suggestEvidenceName
 } from './helpers';
 
 describe('getFieldVisibility documentation score', () => {
@@ -306,5 +307,54 @@ describe('computeRequirementScoreAndResult with tiered_all', () => {
 			computeRequirementScoreAndResult(ra, { 'urn:na': 'urn:na:false', 'urn:pa': 'urn:pa:false' })
 				.result
 		).toBe('non_compliant');
+	});
+});
+
+describe('suggestEvidenceName', () => {
+	const buildLong = (length: number) => 'x'.repeat(length);
+
+	it('joins the reference and the requirement title', () => {
+		expect(suggestEvidenceName('TC-01.P', 'Signed security policy', [])).toBe(
+			'TC-01.P - Signed security policy'
+		);
+	});
+
+	it('uses the other part when one is missing', () => {
+		expect(suggestEvidenceName('TC-01.P', '', [])).toBe('TC-01.P');
+		expect(suggestEvidenceName('', 'Signed security policy', [])).toBe('Signed security policy');
+		expect(suggestEvidenceName(null, undefined, [])).toBe('');
+	});
+
+	it('truncates to 200 characters', () => {
+		const suggested = suggestEvidenceName('', buildLong(250), []);
+		expect(suggested).toHaveLength(200);
+		expect(suggested).toBe(buildLong(200));
+	});
+
+	it('truncates to 200 characters with the collision suffix included', () => {
+		const base = buildLong(250);
+		const suggested = suggestEvidenceName('', base, [buildLong(200)]);
+		expect(suggested).toHaveLength(200);
+		expect(suggested.endsWith(' (2)')).toBe(true);
+		expect(suggested).toBe(`${buildLong(196)} (2)`);
+	});
+
+	it('avoids one taken name', () => {
+		expect(
+			suggestEvidenceName('TC-01.P', 'Signed security policy', ['TC-01.P - Signed security policy'])
+		).toBe('TC-01.P - Signed security policy (2)');
+	});
+
+	it('avoids several taken names from the server scope', () => {
+		const name = 'TC-01.P - Signed security policy';
+		expect(
+			suggestEvidenceName('TC-01.P', 'Signed security policy', [name, `${name} (2)`, 'Other'])
+		).toBe(`${name} (3)`);
+	});
+
+	it('compares names case-insensitively like the server scope check', () => {
+		expect(
+			suggestEvidenceName('TC-01.P', 'Signed security policy', ['tc-01.p - SIGNED SECURITY POLICY'])
+		).toBe('TC-01.P - Signed security policy (2)');
 	});
 });

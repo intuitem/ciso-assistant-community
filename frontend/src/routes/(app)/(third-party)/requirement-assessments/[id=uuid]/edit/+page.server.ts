@@ -2,8 +2,9 @@ import { handleErrorResponse, nestedWriteFormAction } from '#lib/utils/actions.j
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getModelInfo, urlParamModelVerboseName } from '#lib/utils/crud.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
-import { getSecureRedirect } from '#lib/utils/helpers.js';
+import { getSecureRedirect, suggestEvidenceName } from '#lib/utils/helpers.js';
 import { formatSelectFieldData } from '#lib/utils/load.js';
+import { fetchAllPages } from '#lib/utils/pagination.js';
 import { modelSchema } from '#lib/utils/schemas.js';
 import { headData } from '#lib/utils/table.js';
 import { fetchVendorAssignees } from '#lib/utils/vendorTasks.js';
@@ -149,8 +150,27 @@ export const load = (async ({ fetch, params, locals }) => {
 
 	const evidenceModel = getModelInfo('evidences');
 	const evidenceCreateSchema = modelSchema('evidences');
+	const evidenceNames = await fetchAllPages<{ name?: unknown }>(
+		fetch,
+		`${baseUrl}/evidences/?folder=${encodeURIComponent(requirementAssessment.folder.id)}`
+	)
+		.then((rows) =>
+			rows
+				.map((row) => (typeof row.name === 'string' ? row.name : ''))
+				.filter((name) => name.length > 0)
+		)
+		.catch(() => []);
+	const evidenceSuggestedName = suggestEvidenceName(
+		requirement?.ref_id,
+		requirement?.name,
+		evidenceNames
+	);
 	const evidenceCreateForm = await superValidate(
-		{ requirement_assessments: [params.id], folder: requirementAssessment.folder.id },
+		{
+			requirement_assessments: [params.id],
+			folder: requirementAssessment.folder.id,
+			...(evidenceSuggestedName ? { name: evidenceSuggestedName } : {})
+		},
 		zod(evidenceCreateSchema),
 		{ errors: false }
 	);
@@ -238,6 +258,7 @@ export const load = (async ({ fetch, params, locals }) => {
 		measureModel,
 		evidenceModel,
 		evidenceCreateForm,
+		evidenceNames,
 		taskTemplateModel,
 		taskTemplateCreateForm,
 		securityExceptionModel,
@@ -395,7 +416,13 @@ export const actions: Actions = {
 	},
 	createEvidence: async (event) => {
 		const result = await nestedWriteFormAction({ event, action: 'create' });
-		return { form: result.form, newEvidence: result.form.message.object.id };
+		if (!('form' in result)) return result;
+		const evidence = result.form.message.object;
+		return {
+			form: result.form,
+			newEvidence: evidence.id,
+			newEvidenceName: evidence.name
+		};
 	},
 	createTaskTemplate: async (event) => {
 		const result = await nestedWriteFormAction({ event, action: 'create' });

@@ -53,7 +53,8 @@
 		choiceUrnFromAlignmentValue,
 		alignmentColorMap,
 		requirementResultOptions,
-		AUTO_ALIGNMENT_QUESTION_URN
+		AUTO_ALIGNMENT_QUESTION_URN,
+		suggestEvidenceName
 	} from '#lib/utils/helpers.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
@@ -63,7 +64,8 @@
 	import { getLocale } from '#paraglide/runtime.js';
 	import { formatDate } from '#lib/utils/datetime.js';
 	import { Accordion, Progress } from '@skeletonlabs/skeleton-svelte';
-	import { superForm, type SuperForm } from 'sveltekit-superforms';
+	import { superForm, type SuperForm, type SuperValidated } from 'sveltekit-superforms';
+	import type { FormDataShape } from '#lib/utils/schemas.js';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { updateLinksAction } from '#lib/utils/requirementLinks.js';
@@ -1051,11 +1053,30 @@
 		});
 	}
 
-	function modalEvidenceCreateForm(createform: SuperForm<any>): void {
+	let createdEvidenceNames = $state<string[]>([]);
+	$effect(() => {
+		if (form?.newEvidence) {
+			if (typeof form.newEvidence.name === 'string') {
+				createdEvidenceNames = [...createdEvidenceNames, form.newEvidence.name];
+			}
+			form.newEvidence = undefined;
+		}
+	});
+
+	function modalEvidenceCreateForm(
+		requirement: { ref_id?: string | null; name?: string | null } | undefined,
+		createform: SuperValidated<FormDataShape>
+	): void {
+		const suggestedName = suggestEvidenceName(requirement?.ref_id, requirement?.name, [
+			...(data.evidenceNames ?? []),
+			...createdEvidenceNames
+		]);
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
 			props: {
-				form: createform,
+				form: suggestedName
+					? { ...createform, data: { ...createform.data, name: suggestedName } }
+					: createform,
 				formAction: '?/createEvidence',
 				invalidateAll: true,
 				model: data.evidenceModel,
@@ -2289,7 +2310,10 @@
 													<button
 														class="btn preset-filled-primary-500 self-start"
 														onclick={() =>
-															modalEvidenceCreateForm(requirementAssessment.evidenceCreateForm)}
+															modalEvidenceCreateForm(
+																requirementAssessment.requirement,
+																requirementAssessment.evidenceCreateForm
+															)}
 														type="button"
 														data-testid="create-evidence-button"
 													>

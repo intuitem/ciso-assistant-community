@@ -23,7 +23,8 @@
 		isFieldVisible,
 		isFieldEditable,
 		showApplicabilityToggle,
-		alignmentColorMap
+		alignmentColorMap,
+		suggestEvidenceName
 	} from '#lib/utils/helpers.js';
 	import { Progress, Tabs } from '@skeletonlabs/skeleton-svelte';
 
@@ -211,11 +212,22 @@
 		});
 	}
 
+	let createdEvidenceNames = $state<string[]>([]);
+
 	function modalEvidenceCreateForm(): void {
+		const suggestedName = suggestEvidenceName(data.requirement?.ref_id, data.requirement?.name, [
+			...(data.evidenceNames ?? []),
+			...createdEvidenceNames
+		]);
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
 			props: {
-				form: data.evidenceCreateForm,
+				form: suggestedName
+					? {
+							...data.evidenceCreateForm,
+							data: { ...data.evidenceCreateForm.data, name: suggestedName }
+						}
+					: data.evidenceCreateForm,
 				formAction: '?/createEvidence',
 				model: data.evidenceModel,
 				invalidateAll: false,
@@ -523,6 +535,9 @@
 
 	$effect(() => {
 		if (form?.newEvidence) {
+			if (typeof form.newEvidenceName === 'string') {
+				createdEvidenceNames = [...createdEvidenceNames, form.newEvidenceName];
+			}
 			refreshKey = !refreshKey;
 			requirementAssessmentForm.form.update(
 				(current: Record<string, any>) => ({

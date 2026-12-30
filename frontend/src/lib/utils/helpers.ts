@@ -27,6 +27,33 @@ export function getRequirementTitle(ref_id: string, name: string) {
 	return title;
 }
 
+const MAX_EVIDENCE_NAME_LENGTH = 200;
+
+export function suggestEvidenceName(
+	ref_id: string | null | undefined,
+	name: string | null | undefined,
+	existingNames: Iterable<string | null | undefined> = []
+) {
+	const base = getRequirementTitle(ref_id ?? '', name ?? '');
+	if (!base) return '';
+	const taken = new Set<string>();
+	for (const existing of existingNames) {
+		if (existing) taken.add(existing.toLowerCase());
+	}
+	const first =
+		base.length > MAX_EVIDENCE_NAME_LENGTH
+			? base.slice(0, MAX_EVIDENCE_NAME_LENGTH).trimEnd()
+			: base;
+	if (!taken.has(first.toLowerCase())) return first;
+	for (let suffixNumber = 2; ; suffixNumber++) {
+		const suffix = ` (${suffixNumber})`;
+		const room = MAX_EVIDENCE_NAME_LENGTH - suffix.length;
+		const head = base.length > room ? base.slice(0, room).trimEnd() : base;
+		const candidate = `${head}${suffix}`;
+		if (!taken.has(candidate.toLowerCase())) return candidate;
+	}
+}
+
 export function displayScoreColor(
 	value: number | null,
 	max_score: number,
