@@ -434,6 +434,7 @@ class PresetExecutor:
         # Flags that must never be disabled by a preset
         PROTECTED_FLAGS = {"journeys"}
 
+        before = dict(settings_obj.value or {})
         # Start from current value, then set all known flags to False
         value = dict(settings_obj.value or {})
         for flag in all_flags:
@@ -456,6 +457,10 @@ class PresetExecutor:
         settings_obj.save()
 
         clear_feature_flags_cache()
+
+        from library.starters import load_starters_as
+
+        load_starters_as(self._user, before, value)
 
     def _create_folder(self, folder_name: str | None) -> Folder:
         name = folder_name or self._preset.name

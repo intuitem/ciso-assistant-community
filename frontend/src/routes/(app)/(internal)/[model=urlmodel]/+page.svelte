@@ -11,6 +11,7 @@
 		type ExportGroup,
 		type ExportOption
 	} from '#lib/components/Modals/ExportModal.svelte';
+	import AvailableForms from '#lib/components/QuickForms/AvailableForms.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import DomainTreeTable from '#lib/components/DomainTree/DomainTreeTable.svelte';
 	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
@@ -845,4 +846,7 @@
 			</ModelTable>
 		{/key}
 	</div>
+	{#if data.availableForms?.length}
+		<AvailableForms forms={data.availableForms} />
+	{/if}
 {/if}

@@ -5,8 +5,8 @@ name: Solution tiering
 description: |
   A short starter form to tier a solution, the service a vendor provides, by its inherent risk: three questions on business and operations impact, three on data, privacy and security. Start it from a solution with "Assess tier"; an accepted response writes the tier onto the solution.
 copyright: © intuitem
-version: 3
-publication_date: 2026-10-19
+version: 4
+publication_date: 2026-12-30
 provider: intuitem
 packager: intuitem
 objects:
@@ -28,6 +28,7 @@ objects:
       so it moves in steps of a third: 3.3 is reached by 4-4-2 or 3-3-4, 2.6 by 3-3-2. The tiers are named
       by key, so a renamed or reordered scale keeps working; a scale without these keys sends responses
       to review.'
+    use_when: 'You need a tier for a solution, not for the vendor as a whole.'
     ref_id_prefix: ST
     subject_question_urn: urn:intuitem:risk:qf_page:solution-tiering:context:question:solution
     on_accept:
@@ -550,6 +551,7 @@ objects:
           name: Adatok, adatvédelem és biztonság
     translations:
       fr:
+        use_when: 'Vous devez attribuer un niveau à une solution, et non au fournisseur dans son ensemble.'
         name: Criticité des solutions
         description: |-
           Classe une solution selon son risque intrinsèque, avant toute revue de sa posture de sécurité. Un fournisseur qui fournit plusieurs solutions reçoit un niveau par solution.
@@ -567,6 +569,7 @@ objects:
           2,6 avec 3-3-2. Les niveaux sont désignés par leur clé : une échelle renommée ou réordonnée
           continue de fonctionner, une échelle sans ces clés envoie les réponses en relecture.'
       de:
+        use_when: 'Sie benötigen eine Einstufung für eine Lösung, nicht für den Anbieter insgesamt.'
         name: Lösungseinstufung
         description: |-
           Stuft eine Lösung nach ihrem inhärenten Risiko ein, bevor ihr Sicherheitsstatus geprüft wird. Bei einem Anbieter mit mehreren Lösungen wird jede Lösung gesondert eingestuft.
@@ -585,6 +588,7 @@ objects:
           sodass umbenannte oder neu geordnete Skalen weiterhin funktionieren. Bei einer Skala ohne
           diese Schlüssel werden die Antworten zur Prüfung weitergeleitet.'
       hu:
+        use_when: 'Egy megoldást kell besorolnia, nem magát a beszállítót.'
         name: Megoldások szintezése
         description: |-
           Ez az űrlap a megoldást inherens kockázata alapján sorolja kritikussági szintbe, még a biztonsági helyzetének bármilyen felülvizsgálata előtt. Ha egy beszállító több megoldást nyújt, megoldásonként kap egy-egy szintet.

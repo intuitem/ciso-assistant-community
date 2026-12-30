@@ -14,6 +14,8 @@ import LecChartPreview from '#lib/components/ModelTable/field/LecChartPreview.sv
 import TriggerTypesDisplay from '#lib/components/ModelTable/field/TriggerTypesDisplay.svelte';
 import MainAssetTier from '#lib/components/ModelTable/field/MainAssetTier.svelte';
 import SecurityPath from '#lib/components/ModelTable/field/SecurityPath.svelte';
+import SignOff from '#lib/components/ModelTable/field/SignOff.svelte';
+import MainAssetLifecycle from '#lib/components/ModelTable/field/MainAssetLifecycle.svelte';
 import TierBadge from '#lib/components/ModelTable/field/TierBadge.svelte';
 import TierSource from '#lib/components/ModelTable/field/TierSource.svelte';
 import DpiaRequirementSource from '#lib/components/ModelTable/field/DpiaRequirementSource.svelte';
@@ -23,6 +25,8 @@ import { listViewFields } from './table';
 import type { TableBatchAction } from './table';
 import type { urlModel } from './types';
 import LibraryOverview from '#lib/components/ModelTable/field/LibraryOverview.svelte';
+import FormEffects from '#lib/components/ModelTable/field/FormEffects.svelte';
+import UseWhen from '#lib/components/ModelTable/field/UseWhen.svelte';
 import MarkdownDescription from '#lib/components/ModelTable/field/MarkdownDescription.svelte';
 
 type GetOptionsParams = {
@@ -1494,6 +1498,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'quickForms',
 		verboseName: 'Quick form',
 		verboseNamePlural: 'Quick forms',
+		unsortableColumns: ['guide', 'pages_count', 'responses_count'],
 		detailViewFields: [
 			{ field: 'ref_id' },
 			{ field: 'name' },
@@ -4135,7 +4140,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		verboseName: 'Project',
 		verboseNamePlural: 'Projects',
 		endpointUrl: 'pmbok/projects',
-		unsortableColumns: ['security_path'],
+		unsortableColumns: ['security_path', 'sign_off', 'main_asset_name', 'main_asset_lifecycle'],
 		detailViewFields: [
 			{ field: 'id' },
 			{ field: 'folder' },
@@ -4163,6 +4168,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'owner', urlModel: 'actors' },
 			{ field: 'sponsor', urlModel: 'actors' },
 			{ field: 'main_asset', urlModel: 'assets' },
+			{ field: 'main_asset_name', urlModel: 'assets' },
 			{ field: 'linked_collection', urlModel: 'generic-collections' },
 			{ field: 'parent_project', urlModel: 'projects' },
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' },
@@ -4572,9 +4578,15 @@ const FIELD_COMPONENT_MAP = {
 	assets: {
 		security_tier: TierBadge
 	},
+	'quick-forms': {
+		use_when: UseWhen,
+		guide: FormEffects
+	},
 	projects: {
 		main_asset: MainAssetTier,
-		security_path: SecurityPath
+		security_path: SecurityPath,
+		sign_off: SignOff,
+		main_asset_lifecycle: MainAssetLifecycle
 	},
 	'asset-tier-changes': {
 		tier: TierBadge,
