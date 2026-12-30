@@ -380,6 +380,24 @@ def test_ids_map_reports_a_reply_that_is_not_json(capsys):
         patch("clica.TOKEN", "test-token"),
         patch("clica.requests.get", return_value=not_json),
     ):
-        assert clica.ids_map("folders") is None
+        with pytest.raises(SystemExit) as exit_info:
+            clica.ids_map("folders")
 
+    assert exit_info.value.code == 1
     assert "didn't reply with JSON" in capsys.readouterr().err
+
+
+def test_get_folders_exits_non_zero_when_the_reply_is_not_json():
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        result = CliRunner().invoke(cli, ["get-folders"])
+
+    assert result.exit_code == 1
+    assert "didn't reply with JSON" in result.output

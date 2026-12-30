@@ -92,7 +92,10 @@ def ids_map(model, folder=None, url_parameters=None):
         sys.exit(1)
     data = _reply_json(res)
     if data is None:
-        return None
+        # Same as the non-200 path above: a lookup that could not be read is a
+        # failure, not an empty result, so `get-*` must not print null and
+        # exit 0.
+        sys.exit(1)
     if model == "frameworks" and isinstance(data, dict):
         next_url = data.get("next")
         if isinstance(next_url, str) and next_url:
