@@ -5,9 +5,6 @@ from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
-
 from core.models import (
     Asset,
     ComplianceAssessment,
@@ -29,9 +26,14 @@ from core.models import (
 )
 from core.tests.test_approval_guards import make_domain
 from core.tests.test_go_live_approvals import limited, tier
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from iam.models import Folder
+
+from pmbok import security_status
 from pmbok.models import Project
 from pmbok.security_status import SITUATIONS
+from pmbok.security_status import _situations as situations_of
 
 pytestmark = pytest.mark.django_db
 Status = PresetJourneyStep.Status
@@ -523,3 +525,27 @@ def test_the_sign_offs_cost_the_same_whatever_the_number_of_projects(w):
         steps = [Status.DONE, Status.IN_PROGRESS]
         make(w, f"more {i}", "critical", "active", steps, flow="submitted")
     assert [cost(url) for url in urls] == before
+
+
+@pytest.mark.parametrize(
+    "statuses",
+    [
+        ["open"],
+        ["waiting", "not_qualified"],
+        ["act_now", "to_decide"],
+        ["act_now", "not_qualified"],
+        ["on_track", "nonsense"],
+        ["nonsense"],
+    ],
+)
+def test_both_lists_keep_the_same_projects(w, statuses, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        security_status,
+        "_situations",
+        lambda *args: calls.append(args) or situations_of(*args),
+    )
+    table = {row["name"] for row in rows(w.boss_c, security_status=statuses)}
+    # Judging every project is the slow part: once per request.
+    assert len(calls) == 1
+    assert table == names(w.boss_c, security_status=statuses)

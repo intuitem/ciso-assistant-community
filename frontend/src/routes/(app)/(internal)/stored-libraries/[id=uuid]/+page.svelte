@@ -248,7 +248,7 @@
 		{#if data.library.quick_forms.length > 1}
 			<h2 class="font-semibold">{form.name}</h2>
 		{/if}
-		<FormGuide guide={form.guide} />
+		<FormGuide guide={form.guide} description={form.description} />
 		<Dropdown
 			open
 			style="hover:text-indigo-700"

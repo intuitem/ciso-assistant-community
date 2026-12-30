@@ -9324,7 +9324,7 @@
 	"qualifyAgain": "Réévaluer les besoins de sécurité",
 	"startSecurityPath": "Démarrer les étapes de sécurité",
 	"qualificationUnderWay": "Une évaluation des besoins de sécurité est déjà en cours.",
-	"noSecurityForm": "Aucun formulaire de qualification n'est disponible. Chargez la bibliothèque « Qualification de sécurité d'une application », ou activez son formulaire.",
+	"noSecurityForm": "Aucun formulaire de qualification n'est disponible. Demandez à un administrateur d'ouvrir cet onglet et de cliquer sur « Évaluer les besoins de sécurité », ou d'activer le formulaire s'il a été désactivé.",
 	"presetNotFound": "La bibliothèque du parcours de sécurité est introuvable",
 	"presetNotInstalled": "Le parcours de sécurité n'est pas encore installé : demandez à un administrateur de charger sa bibliothèque",
 	"presetRequired": "Choisissez le parcours à démarrer",
@@ -9497,5 +9497,8 @@
 	"effectProcessingDpia": "Enregistre vos réponses comme AIPD du traitement",
 	"effectProcessingControls": "Ajoute au traitement les mesures que vous choisissez",
 	"builderFormUseWhenPlaceholder": "À utiliser quand… la situation visée par ce formulaire, en une phrase",
-	"moreFormsToAdd": "Autres formulaires à ajouter"
+	"moreFormsToAdd": "Autres formulaires à ajouter",
+	"startsFromAProject": "Se lance depuis un projet",
+	"noOpenProjectToView": "Aucun projet ouvert que vous pouvez consulter",
+	"projectSecurityStart": "Créez un projet, puis évaluez ses besoins de sécurité depuis son onglet Sécurité : il apparaît ici avec la prochaine action à mener."
 }

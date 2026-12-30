@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import GroupedBarChart from '#lib/components/Chart/GroupedBarChart.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import TierBadge from '#lib/components/ModelTable/field/TierBadge.svelte';
+	import { page } from '$app/state';
+	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { goto } from '#lib/utils/breadcrumbs.js';
+	import { createIntentHref } from '#lib/utils/create-intent.js';
 	import {
 		progressChart,
 		projectsHref,
@@ -54,12 +58,15 @@
 		next: NextCell
 	};
 
-	// Remounts the table, whose filters are read once, at creation. Keyed on the visits
-	// rather than the query: the same figure clicked again must open its list again.
-	// Shallow ones are the table writing its own filters.
-	let visits = $state(0);
+	// The table reads its filters once, at creation, so each visit needs a new one. New data
+	// replaces it at once: any later, the old one would write its filters back into the
+	// address. The same figure clicked again loads nothing: replaced here.
+	let repeats = $state(0);
+	let shown = untrack(() => data);
 	afterNavigate(({ from, to, shallow }) => {
-		if (!shallow && from?.route.id === to?.route.id) visits++;
+		if (shallow) return;
+		if (shown === data && from?.route.id === to?.route.id) repeats++;
+		shown = data;
 	});
 
 	const openList = (href: string | undefined) => {
@@ -92,65 +99,85 @@
 	</section>
 {/snippet}
 
-<div class="space-y-5">
-	<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-		{#each Object.entries(SITUATIONS) as [status, { label, hint, icon, color }] (status)}
+{#if counts.open === 0}
+	<section
+		class="card bg-surface-50-950 border border-surface-200-800 shadow-sm rounded-lg p-10 text-center space-y-3"
+		data-testid="project-security-empty"
+	>
+		<h2 class="font-semibold">{m.noOpenProjectToView()}</h2>
+		<p class="text-surface-600-400">{m.projectSecurityStart()}</p>
+		{#if hasPermissionAnywhere(page.data.user, 'add_project')}
 			<Anchor
-				href={projectsHref({ status })}
-				label={m.projectSecurity()}
-				aria-label="{label()}: {counts[status]}. {hint()}"
-				data-testid="project-security-{status}"
-				class="card bg-surface-50-950 border border-surface-200-800 hover:border-primary-500 shadow-sm rounded-lg p-4 flex flex-col"
+				href={createIntentHref('/projects')}
+				label={m.projects()}
+				class="btn preset-filled-primary-500">{m.addProject()}</Anchor
 			>
-				<span class="font-medium {color}"><i class="fa-solid {icon} mr-2"></i>{label()}</span>
-				<span class="text-3xl font-bold tabular-nums text-surface-950-50">{counts[status]}</span>
-				<span class="text-sm text-surface-600-400">{hint()}</span>
-			</Anchor>
-		{/each}
-	</div>
-
-	<section class="card bg-surface-50-950 border border-surface-200-800 shadow-sm rounded-lg p-4">
-		<div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-			<h2 class="font-semibold">
-				{m.openProjects()}
-				<span class="font-normal text-surface-600-400 tabular-nums">{counts.open}</span>
-			</h2>
-			<span class="text-sm text-surface-600-400"
-				>{m.mostUrgentFirst()} · {m.basedOnWorkYouCanView()}</span
-			>
-		</div>
-		{#key visits}
-			<ModelTable
-				URLModel="projects"
-				baseEndpoint="/projects/security"
-				source={{ head: COLUMNS, body: [] }}
-				fields={Object.keys(COLUMNS)}
-				fieldComponents={CELLS}
-				tableFilters={FILTERS}
-				syncFiltersToUrl
-				unsortableColumns={Object.keys(COLUMNS)}
-				displayActions={false}
-				disableCreate
-				disableEdit
-				disableDelete
-			/>
-		{/key}
+		{/if}
 	</section>
+{:else}
+	<div class="space-y-5">
+		<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+			{#each Object.entries(SITUATIONS) as [status, { label, hint, icon, color }] (status)}
+				<Anchor
+					href={projectsHref({ status })}
+					label={m.projectSecurity()}
+					aria-label="{label()}: {counts[status]}. {hint()}"
+					data-testid="project-security-{status}"
+					class="card bg-surface-50-950 border border-surface-200-800 hover:border-primary-500 shadow-sm rounded-lg p-4 flex flex-col"
+				>
+					<span class="font-medium {color}"><i class="fa-solid {icon} mr-2"></i>{label()}</span>
+					<span class="text-3xl font-bold tabular-nums text-surface-950-50">{counts[status]}</span>
+					<span class="text-sm text-surface-600-400">{hint()}</span>
+				</Anchor>
+			{/each}
+		</div>
 
-	<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-		{@render chart(
-			'projectSecurityTiers',
-			m.securityTiersByDomain(),
-			m.projects(),
-			tiers,
-			m.noResultFound()
-		)}
-		{@render chart(
-			'projectSecuritySteps',
-			m.securityStepsByTier(),
-			m.qualifiedProjects(),
-			progress,
-			m.noQualifiedProject()
-		)}
+		<section class="card bg-surface-50-950 border border-surface-200-800 shadow-sm rounded-lg p-4">
+			<div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+				<h2 class="font-semibold">
+					{m.openProjects()}
+					<span class="font-normal text-surface-600-400 tabular-nums">{counts.open}</span>
+				</h2>
+				<span class="text-sm text-surface-600-400"
+					>{m.mostUrgentFirst()} · {m.basedOnWorkYouCanView()}</span
+				>
+			</div>
+			{#key [data, repeats]}
+				<ModelTable
+					URLModel="projects"
+					baseEndpoint="/projects/security"
+					source={{ head: COLUMNS, body: [] }}
+					fields={Object.keys(COLUMNS)}
+					fieldComponents={CELLS}
+					tableFilters={FILTERS}
+					syncFiltersToUrl
+					unsortableColumns={Object.keys(COLUMNS)}
+					displayActions={false}
+					disableCreate
+					disableEdit
+					disableDelete
+				/>
+			{/key}
+		</section>
+
+		<!-- Drawn once, when created. -->
+		{#key overview}
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+				{@render chart(
+					'projectSecurityTiers',
+					m.securityTiersByDomain(),
+					m.projects(),
+					tiers,
+					m.noResultFound()
+				)}
+				{@render chart(
+					'projectSecuritySteps',
+					m.securityStepsByTier(),
+					m.qualifiedProjects(),
+					progress,
+					m.noQualifiedProject()
+				)}
+			</div>
+		{/key}
 	</div>
-</div>
+{/if}

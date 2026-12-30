@@ -10,7 +10,7 @@ Not every project needs a penetration test. Answer seven yes/no questions about 
 
 Turn on **Project management** in the [feature flags](../configuration/settings/feature-flags.md), if it is off.
 
-The first click on **Assess security needs** loads the form for you if you are allowed to load libraries. Otherwise, ask an administrator to load **Application security qualification** from **Libraries**.
+This also loads the form and the security steps. If **Project management** was already on and the form is missing, an administrator loads it with a first click on **Assess security needs**, in the **Security** tab of any project.
 
 ## Assess the security needs of a project
 
@@ -144,6 +144,8 @@ Where one approver is enough, the person asking and people who left are skipped.
 ## Optional: let project teams ask
 
 People without edit rights can answer too, and a reviewer accepts the result from **Requests**. The reviewer needs the right to edit the asset and, if the form names a project, to edit that project, or create it if it is new, and to start its steps. Otherwise the request cannot be accepted. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. There, **Project name** is optional. If it is filled in, the project is created too, with its security steps ready to start. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
+
+The person who sent the request becomes the owner of the new project. That gives them no access to its domain: to have them answer an audit afterwards, an administrator first adds them to the domain's **Respondent** group. Then create the audit from its step and assign them the requirements. Without that group, the assignment is sent but they don't see it. See [Assignments / respondent mode](../features/assignments.md).
 
 ## Optional: use your own form
 

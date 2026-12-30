@@ -2012,7 +2012,8 @@ export function createBuilderState(
 			name: promoted.name || f.name,
 			description: promoted.description || f.description,
 			annotation: promoted.annotation || f.annotation,
-			use_when: promoted.use_when || f.use_when,
+			// Never the old language's: without one, the description is shown.
+			use_when: promoted.use_when || null,
 			translations: fwTrans,
 			scores_definition: swappedScores,
 			implementation_groups_definition: swappedIgs,

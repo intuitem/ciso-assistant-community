@@ -116,14 +116,19 @@ def _annotated(projects):
     )
 
 
-def filter_by_status(projects, statuses, user):
-    """The projects in any of `statuses`; an unknown one matches nothing."""
+def _by_rule(statuses, user) -> Q:
+    """In any of `statuses`, but the situations; an unknown one matches nothing."""
     rules = _rules(user)
     wanted = Q(pk__in=[])
     for status in statuses:
         wanted |= rules.get(status, Q(pk__in=[]))
     # As a subquery: the annotations stay out of the list's own query.
-    matching = Q(pk__in=_annotated(Project.objects.all()).filter(wanted).values("pk"))
+    return Q(pk__in=_annotated(Project.objects.all()).filter(wanted).values("pk"))
+
+
+def filter_by_status(projects, statuses, user):
+    """The projects in any of `statuses`."""
+    matching = _by_rule(statuses, user)
     if situations := set(statuses) & set(SITUATIONS):
         matching |= Q(
             pk__in=[
@@ -519,10 +524,19 @@ def _domain_names(domains, user) -> dict:
     )
 
 
-def project_rows(projects, user, paginate) -> list[dict]:
+def project_rows(projects, user, paginate, statuses=()) -> list[dict]:
     """The open projects of `projects`, already limited to what `user` may view, most
-    urgent first. Only those on the page that `paginate` keeps are told in full."""
-    rows = paginate(_situations(projects, user))
+    urgent first. Only those on the page that `paginate` keeps are told in full.
+    `statuses` filters as `filter_by_status`, without judging the projects twice."""
+    rows = _situations(projects, user)
+    if statuses:
+        ruled = set(
+            projects.filter(_by_rule(statuses, user)).values_list("pk", flat=True)
+        )
+        rows = [
+            row for row in rows if row["situation"] in statuses or row["id"] in ruled
+        ]
+    rows = paginate(rows)
     names = _domain_names({row["project"].folder_id for row in rows}, user)
     viewable_flows = set(RoleAssignment.get_viewable_object_ids(user, ValidationFlow))
     compliance = _compliance(rows, user)

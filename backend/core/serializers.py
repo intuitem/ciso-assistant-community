@@ -7677,6 +7677,7 @@ class CommitmentReadSerializer(BaseModelSerializer):
 class PresetReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     has_gates = serializers.SerializerMethodField()
+    for_projects = serializers.BooleanField(read_only=True)
     is_user_authored = serializers.SerializerMethodField()
     scaffolded_objects = serializers.SerializerMethodField()
 
@@ -7698,6 +7699,7 @@ class PresetReadSerializer(BaseModelSerializer):
             "is_user_authored",
             "scaffolded_objects",
             "has_gates",
+            "for_projects",
             "created_at",
             "updated_at",
         ]

@@ -9306,7 +9306,7 @@
 	"qualifyAgain": "Assess security needs again",
 	"startSecurityPath": "Start the security steps",
 	"qualificationUnderWay": "An assessment of the security needs is already under way.",
-	"noSecurityForm": "No qualification form is available. Load the “Application security qualification” library, or enable its form.",
+	"noSecurityForm": "No qualification form is available. Ask an administrator to open this tab and click “Assess security needs”, or to enable the form if it was turned off.",
 	"presetNotFound": "The security journey library is missing",
 	"presetNotInstalled": "The security journey is not installed yet: ask an administrator to load its library",
 	"presetRequired": "Choose the journey to start",
@@ -9479,5 +9479,8 @@
 	"effectProcessingDpia": "Records your answers as the DPIA of the processing",
 	"effectProcessingControls": "Adds the measures you pick to the processing",
 	"builderFormUseWhenPlaceholder": "Use it when… the situation this form is for, in one sentence",
-	"moreFormsToAdd": "More forms you can add"
+	"moreFormsToAdd": "More forms you can add",
+	"startsFromAProject": "Starts from a project",
+	"noOpenProjectToView": "No open project you can view",
+	"projectSecurityStart": "Create a project, then assess its security needs from its Security tab: it appears here with what to do next."
 }

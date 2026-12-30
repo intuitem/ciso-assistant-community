@@ -478,7 +478,16 @@
 							{/if}
 
 							<!-- Apply button -->
-							{#if canApplyPreset}
+							{#if preset.for_projects}
+								<div class="px-4 pb-4 mt-auto">
+									<Anchor
+										href="/projects"
+										label={m.projects()}
+										class="btn w-full preset-outlined-primary-500 text-sm"
+										data-testid="preset-projects-{preset.id}">{m.startsFromAProject()}</Anchor
+									>
+								</div>
+							{:else if canApplyPreset}
 								<div class="px-4 pb-4 mt-auto">
 									<button
 										type="button"

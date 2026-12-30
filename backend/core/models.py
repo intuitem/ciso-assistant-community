@@ -15371,6 +15371,11 @@ class Preset(NameDescriptionMixin, FolderMixin):
             if step.get("kind") == PresetJourneyStep.Kind.GATE
         ]
 
+    @property
+    def for_projects(self) -> bool:
+        """Its steps depend on a security tier, which only a project gives them."""
+        return any(step.get("tiers") for step in self.steps or [])
+
     def __str__(self):
         return self.name
 

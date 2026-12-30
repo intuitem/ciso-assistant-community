@@ -157,7 +157,9 @@ class ProjectViewSet(BaseModelViewSet):
                     self.request.user, Asset
                 )
             )
-        if statuses := self.request.query_params.getlist("security_status"):
+        statuses = self.request.query_params.getlist("security_status")
+        # `project_rows` filters on them itself.
+        if statuses and self.action != "security_situations":
             queryset = filter_by_status(queryset, statuses, self.request.user)
         return queryset
 
@@ -174,6 +176,7 @@ class ProjectViewSet(BaseModelViewSet):
                 self.filter_queryset(self.get_queryset()),
                 request.user,
                 self.paginate_queryset,
+                request.query_params.getlist("security_status"),
             )
         )
 
