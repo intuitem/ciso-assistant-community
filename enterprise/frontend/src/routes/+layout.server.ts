@@ -69,6 +69,7 @@ export const load: LayoutServerLoad = async ({ fetch, locals, url, untrack }) =>
 		: await fetchClientSettings(fetch);
 	return {
 		featureFlags: locals.featureFlags,
-		clientSettings: sanitizeClientSettings(clientSettings, Boolean(await locals.getUser()))
+		// getUser is unset on an unmatched (404) route, where the hook skips it: unauthenticated.
+		clientSettings: sanitizeClientSettings(clientSettings, Boolean(await locals.getUser?.()))
 	};
 };
