@@ -6,6 +6,7 @@
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import Checkbox from '../Checkbox.svelte';
 	import RadioGroup from '../RadioGroup.svelte';
+	import EbiosLevelDescription from '../EbiosLevelDescription.svelte';
 	import { type ModalComponent, type ModalSettings } from '#lib/components/Modals/stores.js';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import { page } from '$app/state';
@@ -164,80 +165,95 @@
 			<div class="flex flex-row items-center space-x-4">
 				<div class="flex flex-col space-y-4 w-fit items-center">
 					<span class="flex flex-row items-center space-x-4">
-						<RadioGroup
-							{form}
-							possibleOptions={[
-								{ label: '0', value: 0 },
-								{ label: '1', value: 1 },
-								{ label: '2', value: 2 },
-								{ label: '3', value: 3 },
-								{ label: '4', value: 4 }
-							]}
-							label={m.dependency()}
-							field="current_dependency"
-							labelKey="label"
-							key="value"
-							cacheLock={cacheLocks['current_dependency']}
-							bind:cachedValue={formDataCache['current_dependency']}
-							helpText={m.dependencyHelpText()}
-						/>
+						<div class="w-72 self-start">
+							<RadioGroup
+								{form}
+								possibleOptions={[
+									{ label: '0', value: 0 },
+									{ label: '1', value: 1 },
+									{ label: '2', value: 2 },
+									{ label: '3', value: 3 },
+									{ label: '4', value: 4 }
+								]}
+								label={m.dependency()}
+								field="current_dependency"
+								labelKey="label"
+								key="value"
+								cacheLock={cacheLocks['current_dependency']}
+								bind:cachedValue={formDataCache['current_dependency']}
+								helpText={m.dependencyHelpText()}
+							/>
+							<EbiosLevelDescription criterion="dependency" level={$formData.current_dependency} />
+						</div>
 						<i class="fa-solid fa-times"></i>
-						<RadioGroup
-							{form}
-							possibleOptions={[
-								{ label: '0', value: 0 },
-								{ label: '1', value: 1 },
-								{ label: '2', value: 2 },
-								{ label: '3', value: 3 },
-								{ label: '4', value: 4 }
-							]}
-							label={m.penetration()}
-							field="current_penetration"
-							labelKey="label"
-							key="value"
-							cacheLock={cacheLocks['current_penetration']}
-							bind:cachedValue={formDataCache['current_penetration']}
-							helpText={m.penetrationHelpText()}
-						/>
+						<div class="w-72 self-start">
+							<RadioGroup
+								{form}
+								possibleOptions={[
+									{ label: '0', value: 0 },
+									{ label: '1', value: 1 },
+									{ label: '2', value: 2 },
+									{ label: '3', value: 3 },
+									{ label: '4', value: 4 }
+								]}
+								label={m.penetration()}
+								field="current_penetration"
+								labelKey="label"
+								key="value"
+								cacheLock={cacheLocks['current_penetration']}
+								bind:cachedValue={formDataCache['current_penetration']}
+								helpText={m.penetrationHelpText()}
+							/>
+							<EbiosLevelDescription
+								criterion="penetration"
+								level={$formData.current_penetration}
+							/>
+						</div>
 					</span>
 
 					<hr class="border-t-2! border-surface-900! self-stretch" />
 
 					<span class="flex flex-row items-center space-x-4">
-						<RadioGroup
-							{form}
-							possibleOptions={[
-								{ label: '1', value: 1 },
-								{ label: '2', value: 2 },
-								{ label: '3', value: 3 },
-								{ label: '4', value: 4 }
-							]}
-							label={m.maturity()}
-							field="current_maturity"
-							labelKey="label"
-							key="value"
-							cacheLock={cacheLocks['current_maturity']}
-							bind:cachedValue={formDataCache['current_maturity']}
-							helpText={m.maturityHelpText()}
-						/>
+						<div class="w-72 self-start">
+							<RadioGroup
+								{form}
+								possibleOptions={[
+									{ label: '1', value: 1 },
+									{ label: '2', value: 2 },
+									{ label: '3', value: 3 },
+									{ label: '4', value: 4 }
+								]}
+								label={m.maturity()}
+								field="current_maturity"
+								labelKey="label"
+								key="value"
+								cacheLock={cacheLocks['current_maturity']}
+								bind:cachedValue={formDataCache['current_maturity']}
+								helpText={m.maturityHelpText()}
+							/>
+							<EbiosLevelDescription criterion="maturity" level={$formData.current_maturity} />
+						</div>
 						<i class="fa-solid fa-times"></i>
-						<RadioGroup
-							{form}
-							possibleOptions={[
-								{ label: '1', value: 1 },
-								{ label: '2', value: 2 },
-								{ label: '3', value: 3 },
-								{ label: '4', value: 4 }
-							]}
-							label={m.trust()}
-							field="current_trust"
-							labelKey="label"
-							key="value"
-							cacheLock={cacheLocks['current_trust']}
-							bind:cachedValue={formDataCache['current_trust']}
-							helpText={m.trustHelpText()}
-						/></span
-					>
+						<div class="w-72 self-start">
+							<RadioGroup
+								{form}
+								possibleOptions={[
+									{ label: '1', value: 1 },
+									{ label: '2', value: 2 },
+									{ label: '3', value: 3 },
+									{ label: '4', value: 4 }
+								]}
+								label={m.trust()}
+								field="current_trust"
+								labelKey="label"
+								key="value"
+								cacheLock={cacheLocks['current_trust']}
+								bind:cachedValue={formDataCache['current_trust']}
+								helpText={m.trustHelpText()}
+							/>
+							<EbiosLevelDescription criterion="trust" level={$formData.current_trust} />
+						</div>
+					</span>
 				</div>
 				<i class="fa-solid fa-equals"></i>
 				<div class="flex flex-col mb-5">
@@ -311,76 +327,88 @@
 		<div class="flex flex-row items-center space-x-4">
 			<div class="flex flex-col space-y-4 w-fit items-center">
 				<span class="flex flex-row items-center space-x-4">
-					<RadioGroup
-						{form}
-						possibleOptions={[
-							{ label: '0', value: 0 },
-							{ label: '1', value: 1 },
-							{ label: '2', value: 2 },
-							{ label: '3', value: 3 },
-							{ label: '4', value: 4 }
-						]}
-						label={m.dependency()}
-						field="residual_dependency"
-						labelKey="label"
-						key="value"
-						cacheLock={cacheLocks['residual_dependency']}
-						bind:cachedValue={formDataCache['residual_dependency']}
-					/>
+					<div class="w-72 self-start">
+						<RadioGroup
+							{form}
+							possibleOptions={[
+								{ label: '0', value: 0 },
+								{ label: '1', value: 1 },
+								{ label: '2', value: 2 },
+								{ label: '3', value: 3 },
+								{ label: '4', value: 4 }
+							]}
+							label={m.dependency()}
+							field="residual_dependency"
+							labelKey="label"
+							key="value"
+							cacheLock={cacheLocks['residual_dependency']}
+							bind:cachedValue={formDataCache['residual_dependency']}
+						/>
+						<EbiosLevelDescription criterion="dependency" level={$formData.residual_dependency} />
+					</div>
 					<i class="fa-solid fa-times"></i>
-					<RadioGroup
-						{form}
-						possibleOptions={[
-							{ label: '0', value: 0 },
-							{ label: '1', value: 1 },
-							{ label: '2', value: 2 },
-							{ label: '3', value: 3 },
-							{ label: '4', value: 4 }
-						]}
-						label={m.penetration()}
-						field="residual_penetration"
-						labelKey="label"
-						key="value"
-						cacheLock={cacheLocks['residual_penetration']}
-						bind:cachedValue={formDataCache['residual_penetration']}
-					/>
+					<div class="w-72 self-start">
+						<RadioGroup
+							{form}
+							possibleOptions={[
+								{ label: '0', value: 0 },
+								{ label: '1', value: 1 },
+								{ label: '2', value: 2 },
+								{ label: '3', value: 3 },
+								{ label: '4', value: 4 }
+							]}
+							label={m.penetration()}
+							field="residual_penetration"
+							labelKey="label"
+							key="value"
+							cacheLock={cacheLocks['residual_penetration']}
+							bind:cachedValue={formDataCache['residual_penetration']}
+						/>
+						<EbiosLevelDescription criterion="penetration" level={$formData.residual_penetration} />
+					</div>
 				</span>
 
 				<hr class="border-t-2! border-surface-900! self-stretch" />
 
 				<span class="flex flex-row items-center space-x-4">
-					<RadioGroup
-						{form}
-						possibleOptions={[
-							{ label: '1', value: 1 },
-							{ label: '2', value: 2 },
-							{ label: '3', value: 3 },
-							{ label: '4', value: 4 }
-						]}
-						label={m.maturity()}
-						field="residual_maturity"
-						labelKey="label"
-						key="value"
-						cacheLock={cacheLocks['residual_maturity']}
-						bind:cachedValue={formDataCache['residual_maturity']}
-					/>
+					<div class="w-72 self-start">
+						<RadioGroup
+							{form}
+							possibleOptions={[
+								{ label: '1', value: 1 },
+								{ label: '2', value: 2 },
+								{ label: '3', value: 3 },
+								{ label: '4', value: 4 }
+							]}
+							label={m.maturity()}
+							field="residual_maturity"
+							labelKey="label"
+							key="value"
+							cacheLock={cacheLocks['residual_maturity']}
+							bind:cachedValue={formDataCache['residual_maturity']}
+						/>
+						<EbiosLevelDescription criterion="maturity" level={$formData.residual_maturity} />
+					</div>
 					<i class="fa-solid fa-times"></i>
-					<RadioGroup
-						{form}
-						possibleOptions={[
-							{ label: '1', value: 1 },
-							{ label: '2', value: 2 },
-							{ label: '3', value: 3 },
-							{ label: '4', value: 4 }
-						]}
-						label={m.trust()}
-						field="residual_trust"
-						labelKey="label"
-						key="value"
-						cacheLock={cacheLocks['residual_trust']}
-						bind:cachedValue={formDataCache['residual_trust']}
-					/></span
-				>
+					<div class="w-72 self-start">
+						<RadioGroup
+							{form}
+							possibleOptions={[
+								{ label: '1', value: 1 },
+								{ label: '2', value: 2 },
+								{ label: '3', value: 3 },
+								{ label: '4', value: 4 }
+							]}
+							label={m.trust()}
+							field="residual_trust"
+							labelKey="label"
+							key="value"
+							cacheLock={cacheLocks['residual_trust']}
+							bind:cachedValue={formDataCache['residual_trust']}
+						/>
+						<EbiosLevelDescription criterion="trust" level={$formData.residual_trust} />
+					</div>
+				</span>
 			</div>
 			<i class="fa-solid fa-equals"></i>
 			<div class="flex flex-col mb-5">

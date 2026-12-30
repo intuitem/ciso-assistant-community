@@ -2387,6 +2387,7 @@ export const listViewFields = {
 			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
 			filtering_labels: LABELS_FILTER,
 			reference_control: REFERENCE_CONTROL_FILTER,
+			linked_risk_assessments: RISK_ASSESSMENT_FILTER,
 			linked_risk_scenarios: LINKED_RISK_SCENARIO_FILTER,
 			eta: dateFilter('eta'),
 			start_date: dateFilter('start_date'),
@@ -3349,8 +3350,8 @@ export const listViewFields = {
 		}
 	},
 	purposes: {
-		head: ['legalBasis', 'description', 'customName', 'processing'],
-		body: ['legal_basis', 'description', 'name', 'processing'],
+		head: ['legalBasis', 'isMain', 'description', 'customName', 'processing'],
+		body: ['legal_basis', 'is_main', 'description', 'name', 'processing'],
 		filters: {
 			processing: PROCESSING_FILTER,
 			legal_basis: LEGAL_BASIS_FILTER
