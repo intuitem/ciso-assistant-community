@@ -108,10 +108,18 @@ def get_global_folder_id() -> Optional[str]:
     except ValueError:
         print(f"The server didn't reply with JSON: {res.text[:200]}", file=sys.stderr)
         return None
+    if not isinstance(output, dict):
+        print(f"The server didn't reply with a folder list: {res.text[:200]}", file=sys.stderr)
+        return None
     for folder in output.get("results") or []:
-        if folder["content_type"] == "GLOBAL":
+        if not isinstance(folder, dict):
+            continue
+        if folder.get("content_type") == "GLOBAL" and folder.get("id"):
             GLOBAL_FOLDER_ID = folder["id"]
             return GLOBAL_FOLDER_ID
+    print(
+        f"The server replied without a global folder: {res.text[:200]}", file=sys.stderr
+    )
 
 
 @cli.command(name="get-folders")
