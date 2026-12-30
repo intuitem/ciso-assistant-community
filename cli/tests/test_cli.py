@@ -549,7 +549,10 @@ def test_import_assets_fails_when_the_import_stopped_on_a_conflict(tmp_path):
     assert result.exit_code == 1, result.output
     assert "stopped on the first conflict" in result.output
 
-def test_import_assets_fails_when_a_report_lists_errors_without_a_failed_count(tmp_path):
+
+def test_import_assets_fails_when_a_report_lists_errors_without_a_failed_count(
+    tmp_path,
+):
     # The EBIOS ARM path records a rejected row in errors without counting it
     # as failed, so a report with errors and failed 0 is still an incomplete import.
     result = _run_import_assets(
@@ -567,6 +570,31 @@ def test_import_assets_fails_when_a_report_lists_errors_without_a_failed_count(t
 
     assert result.exit_code == 1, result.output
     assert "1 error(s)" in result.output
+
+
+def test_import_assets_reports_the_successful_count_of_a_compliance_assessment(
+    tmp_path,
+):
+    # A compliance assessment report counts applied rows in `successful` only,
+    # so a summary built from created/updated/skipped/failed reads as if
+    # nothing had gone in.
+    result = _run_import_assets(
+        tmp_path,
+        {
+            "message": "File loaded successfully",
+            "results": {
+                "successful": 100,
+                "created": 0,
+                "updated": 0,
+                "skipped": 0,
+                "failed": 2,
+                "errors": [{"record": 1, "error": "name: required"}],
+            },
+        },
+    )
+
+    assert result.exit_code == 1, result.output
+    assert "100 successful" in result.output
 
 
 def test_import_assets_ignores_row_payloads_that_hold_a_failed_column(tmp_path):

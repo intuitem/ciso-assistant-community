@@ -277,7 +277,7 @@ def _import_totals(results: dict) -> tuple[dict, bool]:
     Multi-sheet imports (processing, BIA, EBIOS) nest one report per sheet, so
     the counts are read from every report in the tree rather than the top level.
     """
-    totals = {"created": 0, "updated": 0, "skipped": 0, "failed": 0}
+    totals = {"successful": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0}
     stopped = False
 
     def walk(node) -> None:
@@ -291,7 +291,11 @@ def _import_totals(results: dict) -> tuple[dict, bool]:
                         totals[key] += value
                 if node.get("stopped"):
                     stopped = True
-            for value in node.values():
+            for key, value in node.items():
+                # A row echoed in errors or warnings is data, not another
+                # report: a column called "failed" in it is not a row count.
+                if key in ("errors", "warnings"):
+                    continue
                 walk(value)
         elif isinstance(node, list):
             for value in node:
@@ -299,6 +303,32 @@ def _import_totals(results: dict) -> tuple[dict, bool]:
 
     walk(results)
     return totals, stopped
+
+
+def _import_errors(results: dict) -> int:
+    """Rows a report recorded as rejected without counting them as failed.
+
+    The EBIOS RM ARM import and the Excel conflict paths put a rejected row in
+    ``errors`` and leave ``failed`` at zero. The EBIOS path also copies the
+    nested sheets' errors to the top level, so the walk stops at the first
+    report that has any: descending into it would count the copies again.
+    """
+    count = 0
+
+    def walk(node) -> bool:
+        nonlocal count
+        if isinstance(node, dict):
+            errors = node.get("errors")
+            if isinstance(errors, list) and errors:
+                count += len(errors)
+                return True
+            return any(walk(value) for value in node.values())
+        if isinstance(node, list):
+            return any(walk(value) for value in node)
+        return False
+
+    walk(results)
+    return count
 
 
 def wizard_import_problem(body) -> Optional[str]:
@@ -318,13 +348,20 @@ def wizard_import_problem(body) -> Optional[str]:
     if isinstance(error, str) and error:
         return f"Import failed: {error}"
     totals, stopped = _import_totals(results)
-    if not totals["failed"] and not stopped:
+    errors = _import_errors(results)
+    if not totals["failed"] and not errors and not stopped:
         return None
     summary = ", ".join(
-        f"{totals[key]} {key}" for key in ("created", "updated", "skipped", "failed")
+        f"{totals[key]} {key}"
+        for key in ("successful", "created", "updated", "skipped", "failed")
+        # A compliance assessment report counts applied rows in `successful`
+        # alone, so leaving it out prints "0 created, 0 updated" for an import
+        # that mostly worked.
+        if key != "successful" or totals[key]
     )
     return (
         f"Import incomplete: {summary}"
+        + (f", {errors} error(s)" if errors else "")
         + (", stopped on the first conflict" if stopped else "")
         + ". See the report above for the rows that were rejected."
     )
