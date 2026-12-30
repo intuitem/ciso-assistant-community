@@ -118,7 +118,7 @@ def test_import_assets_encodes_the_filename(tmp_path):
     source = tmp_path / "Actifs d\u2019essai.csv"
     source.write_text("name\nServer\n")
     reply = MagicMock(status_code=200, reason="OK", url="https://example.test")
-    reply.json.return_value = {}
+    reply.json.return_value = {"results": {}}
     with (
         patch("clica.API_URL", "https://example.test/api"),
         patch("clica.TOKEN", "test-token"),

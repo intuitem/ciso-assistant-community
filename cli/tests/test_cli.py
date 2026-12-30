@@ -446,7 +446,7 @@ def _accepted_import(payload):
     return accepted
 
 
-def _run_import_assets(tmp_path, payload):
+def _run_import_assets(tmp_path, payload=None, response=None):
     source = tmp_path / "assets.csv"
     source.write_text("name\nServer\n")
 
@@ -458,7 +458,12 @@ def _run_import_assets(tmp_path, payload):
             "clica.resolve_folder_id",
             return_value="11111111-1111-1111-1111-111111111111",
         ),
-        patch("clica.requests.post", return_value=_accepted_import(payload)),
+        patch(
+            "clica.requests.post",
+            return_value=response
+            if response is not None
+            else _accepted_import(payload),
+        ),
     ):
         return CliRunner().invoke(
             cli,
@@ -527,6 +532,29 @@ def test_import_assets_fails_when_the_workbook_could_not_be_read(tmp_path):
 
     assert result.exit_code == 1, result.output
     assert "Import failed" in result.output
+
+
+def test_import_assets_fails_when_the_reply_has_no_report(tmp_path):
+    # A 200 without a results object says nothing about the rows: an HTML page
+    # from a proxy and an empty body both look like this.
+    result = _run_import_assets(tmp_path, {"message": "File loaded successfully"})
+
+    assert result.exit_code == 1, result.output
+    assert "no way to tell whether the import worked" in result.output
+
+
+def test_import_assets_fails_when_the_reply_is_not_json(tmp_path):
+    page = MagicMock()
+    page.status_code = 200
+    page.reason = "OK"
+    page.url = "https://example.test/api/data-wizard/load-file/"
+    page.json.side_effect = ValueError("Expecting value")
+    page.text = "<html>proxy</html>"
+
+    result = _run_import_assets(tmp_path, response=page)
+
+    assert result.exit_code == 1, result.output
+    assert "no way to tell whether the import worked" in result.output
 
 
 def test_import_assets_fails_when_the_import_stopped_on_a_conflict(tmp_path):

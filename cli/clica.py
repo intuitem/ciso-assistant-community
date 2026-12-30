@@ -339,12 +339,14 @@ def wizard_import_problem(body) -> Optional[str]:
     workbook the server could not read at all. Without this a script cannot
     tell a clean import from a partial one.
     """
-    if not isinstance(body, dict):
-        return None
-    results = body.get("results")
-    if not isinstance(results, dict):
-        return None
-    error = results.get("error")
+    results = body.get("results") if isinstance(body, dict) else None
+    if not isinstance(results, (dict, list)):
+        return (
+            "Import failed: the server answered without a report of which rows "
+            "went in, so there is no way to tell whether the import worked. A "
+            "proxy page or an empty body looks like this."
+        )
+    error = results.get("error") if isinstance(results, dict) else None
     if isinstance(error, str) and error:
         return f"Import failed: {error}"
     totals, stopped = _import_totals(results)
