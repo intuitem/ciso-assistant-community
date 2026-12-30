@@ -16,6 +16,11 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { urlModelForDjangoName } from '#lib/utils/crud.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { validationFlowErrorMessage } from '#lib/utils/validationFlows.js';
+	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
+	import { canPerformAction } from '#lib/utils/access-control.js';
+	import RequestApprovalModal from '#lib/components/Modals/RequestApprovalModal.svelte';
+	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -75,12 +80,91 @@
 	};
 
 	async function updateStepStatus(stepId: string, newStatus: string) {
-		await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
+		const response = await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ status: newStatus })
 		});
+		if (!response.ok) {
+			const error = await response.json().catch(() => null);
+			notifyError(validationFlowErrorMessage(error));
+		}
 		refreshAll();
+	}
+
+	// --- Gates: steps completed by an approval ---
+	const isAdmin = $derived(Boolean(page.data?.user?.is_admin));
+	const can = (action: 'add' | 'change', model: string) =>
+		canPerformAction({
+			user: page.data?.user,
+			action,
+			model,
+			domain: data.journey?.folder?.id ?? ''
+		});
+	const canAsk = $derived(can('add', 'validationflow'));
+	const canUndoSkip = $derived(isAdmin || can('change', 'folder'));
+	const isWaiting = (step: any) =>
+		['submitted', 'change_requested'].includes(step.approval?.status ?? '');
+
+	function notifyError(message?: string) {
+		toastStore.trigger({
+			message: message ?? m.anErrorOccurred(),
+			background: 'preset-filled-error-500'
+		});
+	}
+
+	async function requestApproval(step: any) {
+		const endpoint = `/journeys/${page.params.id}/step/${step.id}/request-approval`;
+		const openDialog = modalStore.triggerLater();
+		const response = await fetch(endpoint).catch(() => null);
+		const preview = response?.ok ? await response.json().catch(() => null) : null;
+		if (!preview) return notifyError();
+		openDialog({
+			type: 'component',
+			component: {
+				ref: RequestApprovalModal,
+				props: {
+					endpoint,
+					stepId: step.id,
+					stepTitle: step.title,
+					preview,
+					onSuccess: () => {
+						toastStore.trigger({
+							message: m.gateApprovalRequested(),
+							background: 'preset-filled-success-500'
+						});
+						refreshAll();
+					}
+				}
+			}
+		});
+	}
+
+	function skipGate(step: any) {
+		modalStore.trigger({
+			type: 'component',
+			component: {
+				ref: ValidationFlowActionModal,
+				props: {
+					action: 'skip',
+					initialNotes: step.notes,
+					onConfirm: async (notes: string) => {
+						const response = await fetch(`/journeys/${page.params.id}/step/${step.id}`, {
+							method: 'PATCH',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ status: 'skipped', notes })
+						});
+						if (!response.ok) {
+							throw new Error(
+								validationFlowErrorMessage(await response.json().catch(() => null)) ??
+									m.anErrorOccurred()
+							);
+						}
+					},
+					onSuccess: () => refreshAll()
+				}
+			}
+		});
 	}
 
 	function buildQueryString(params: Record<string, unknown> | null | undefined): string {
@@ -283,6 +367,8 @@
 
 				if (response.ok) {
 					goto('/presets', { label: m.presets(), breadcrumbAction: 'replace' });
+				} else {
+					notifyError(validationFlowErrorMessage(await response.json().catch(() => null)));
 				}
 			}
 		});
@@ -509,7 +595,7 @@
 							></div>
 						{/if}
 						<!-- Timeline dot -->
-						<div class="relative flex flex-col items-center" style="min-width: 2rem;">
+						<div class="relative shrink-0">
 							<div
 								class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-semibold {style.dot} {step.status ===
 								'done'
@@ -564,6 +650,19 @@
 									</div>
 									{#if step.description && !compactMode}
 										<p class="text-sm text-surface-600-400 mt-1">{step.description}</p>
+									{/if}
+									{#if step.approval}
+										<div class="mt-2" data-testid="journey-step-{i}-approval">
+											<GateApproval approval={step.approval} />
+										</div>
+									{/if}
+									{#if step.kind === 'gate' && step.status === 'skipped' && step.notes}
+										<p
+											class="mt-2 text-sm text-surface-600-400 whitespace-pre-line"
+											data-testid="journey-step-{i}-skip-reason"
+										>
+											{step.notes}
+										</p>
 									{/if}
 									{#if step.deliverables?.length}
 										<ul class="mt-2 space-y-1 text-sm" data-testid="journey-step-{i}-deliverables">
@@ -654,7 +753,32 @@
 
 								<!-- Actions -->
 								<div class="flex items-center gap-1.5 shrink-0">
-									{#if step.status === 'not_started'}
+									{#if step.kind === 'gate' && ['not_started', 'in_progress'].includes(step.status)}
+										{#if canAsk && !isWaiting(step)}
+											<button
+												type="button"
+												class="btn btn-sm preset-filled-primary-500"
+												data-testid="journey-step-{i}-request-approval"
+												onclick={() => requestApproval(step)}
+											>
+												<i class="fa-solid fa-paper-plane mr-1"></i>
+												{m.requestApproval()}
+											</button>
+										{/if}
+										{#if isAdmin}
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal-surface border border-surface-500"
+												data-testid="journey-step-{i}-skip"
+												title={m.markAsSkippedTooltip()}
+												onclick={() => skipGate(step)}
+											>
+												{m.markAsSkipped()}
+											</button>
+										{/if}
+									{:else if step.kind === 'gate' && (step.status === 'done' ? step.approval?.status === 'accepted' : !canUndoSkip)}
+										<!-- Undone by revoking the approval, or by who manages the domain. -->
+									{:else if step.status === 'not_started'}
 										<button
 											type="button"
 											class="btn btn-sm preset-filled-warning-500"

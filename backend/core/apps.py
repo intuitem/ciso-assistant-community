@@ -14,6 +14,7 @@ class CoreConfig(AppConfig):
         # This import runs the @webhook_registry.register decorator
         import core.webhooks
         import core.signals
+        import core.gates  # noqa: F401
 
         core.signals.connect_validation_flow_items()
 
