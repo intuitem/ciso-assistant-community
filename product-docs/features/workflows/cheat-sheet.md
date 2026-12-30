@@ -212,13 +212,15 @@ See [Read objects](actions.md#read-objects).
 
 ### Create object
 
-- Created in the workflow's domain. Some objects live in their parent's domain: purpose, risk scenario, external rating.
+- Created in the workflow's domain. Some objects live in their parent's domain: purpose, risk scenario, external rating, contract.
 - References accept an id, a urn or a name. Names resolve in the workflow's subtree and the root only, never in intermediate parents.
 - **Update when it already exists** matches by name in the landing domain. Not available for audits, entity assessments, managed documents, document revisions, validation flows.
 - Bold fields in the [action reference](actions.md#create-object) are mandatory and checked at publish.
 - Choice fields must receive an accepted value, otherwise the step fails permanently.
 - `timeline_entry` type: only `detection`, `mitigation`, `observation`.
 - `entity_score`: one reading per provider per day. Turn upsert on to correct same-day re-runs.
+- `solution`, `contract`: matched by name within the same provider.
+- `representative`: matched by entity and email. It never takes over another entity's contact.
 - `task_template`: creates the occurrence too. Upsert re-dates it.
 - `validation_flow`: the requester is the run identity, unless `requester` names a user who can view and change validation flows in the domain.
 - `right_request`: opens in **New**.
