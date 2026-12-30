@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Doğrulama talebi son tarihine ${days} gün kaldı"
+body: |
+  Merhaba,
+
+  Bu, ${validation_count} doğrulama talebinin son tarihine ${days} gün kaldığını hatırlatan bir mesajdır:
+
+  ${validation_list}
+
+  Lütfen son tarihten önce inceleyin ve gerekli işlemi yapın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

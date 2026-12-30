@@ -166,13 +166,15 @@ uv run clica.py upload-attachment \
 **Parameters:**
 
 - `--file`: Path to the file to upload
-- `--name`: Name of the existing evidence record to attach the file to
+- `--name`: Name or UUID of the existing evidence record to attach the file to. If several evidences share the name, the command refuses it and you need to pass the UUID
+
+The command exits with code 1 if the file was not attached or the upload could not be confirmed.
 
 ### Backup and Restore Commands
 
 #### `backup_full`
 
-Creates a complete backup of your CISO Assistant instance using a memory-efficient streaming approach. Supports resume capability for interrupted backups.
+Saves the database and the evidence attachments to a directory that `restore-full` can read.
 
 ```bash
 uv run clica.py backup-full --dest-dir ./db --batch-size 200 --resume
@@ -180,42 +182,43 @@ uv run clica.py backup-full --dest-dir ./db --batch-size 200 --resume
 
 **Parameters:**
 
-- `--dest-dir`: Destination directory to save backup files (default: `./db`)
-- `--batch-size`: Number of files to download per batch (default: 200)
-- `--resume/--no-resume`: Resume from existing manifest if backup was interrupted (default: True)
+- `--dest-dir`: Destination directory to save backup files (default: `./db_backup`)
+- `--batch-size`: Number of files to download per batch (default: 200, which is also the most the server accepts)
+- `--resume/--no-resume`: Reuse the files listed in the directory's existing manifest instead of downloading them again (default: True)
+
+**Requirements:**
+
+- The `backup` permission on the root folder
 
 **Output:**
 
 - `backup.json.gz`: Compressed database backup
-- `backup-manifest.jsonl`: JSON Lines manifest tracking all downloaded files with hashes
+- `backup-manifest.jsonl`: JSON Lines manifest of the downloaded files with their hashes
 - `attachments/evidence-revisions/`: Directory containing all attachment files with naming pattern `{evidence_id}_v{version}_{filename}`
+- `attachments/quarantine/`: Attachments whose content does not match the hash recorded on the server. They are kept for manual review, left out of the manifest and never restored
 
 **How it works:**
 
-1. **Database Backup**: Downloads the database backup as `backup.json.gz`
-2. **Metadata Fetch**: Retrieves metadata for all attachments (pagination handled automatically)
-3. **Resume Logic**: Compares server metadata with local manifest to identify missing/changed files (based on SHA256 hash comparison)
-4. **Batch Download**: Downloads files in configurable batches using custom streaming protocol
-5. **Manifest Update**: Appends each successfully downloaded file to manifest (crash-safe, append-only)
+1. **Database backup**: Downloads the database as `backup.json.gz`, replacing any previous one in the directory
+2. **Metadata**: Lists all the attachments on the server
+3. **Resume**: Skips files that are in the manifest with the same hash and still on disk
+4. **Download**: Fetches the other files in batches and checks each one against its recorded hash
+5. **Manifest**: Writes the manifest once all batches have been processed
 
-**Advantages:**
+**Exit code:**
 
-- **No ZIP Processing**: Avoids loading large ZIP files into memory
-- **Resume Capability**: Can continue interrupted backups without re-downloading existing files
-- **Hash Verification**: Uses SHA256 hashes to detect file changes and skip unchanged files
-- **Memory Efficient**: Streams files in 1MB chunks, never loads full files in memory
-- **Progress Tracking**: Shows batch progress and total data downloaded
+The command exits with code 1 and prints `Backup incomplete` when some attachments are missing, unreadable or do not match their hash, or when a batch fails. Run it again on the same directory to fetch only what is missing.
+
+It also exits with code 1 when the database or the attachment list cannot be downloaded.
 
 **Notes:**
 
-- Requires `has_backup_permission` flag in your user profile
-- If backup is interrupted, simply run the same command again with `--resume` (default)
-- The manifest file tracks which files have been downloaded with their hashes
-- Files are only re-downloaded if their hash changes on the server
+- The manifest is only written at the end. If the command is killed before that, the files downloaded during that run are downloaded again next time
+- Attachments with no recorded hash on the server are saved with a warning, since their content cannot be verified
 
 #### `restore_full`
 
-Restores a complete backup of your CISO Assistant instance using a memory-efficient streaming approach. Supports resume capability for interrupted restores.
+Restores the database and the evidence attachments from a `backup-full` directory, in a single request.
 
 ```bash
 uv run clica.py restore-full --src-dir ./db --verify-hashes
@@ -223,62 +226,54 @@ uv run clica.py restore-full --src-dir ./db --verify-hashes
 
 **Parameters:**
 
-- `--src-dir`: Source directory containing backup files (default: `./db`)
+- `--src-dir`: Source directory containing backup files (default: `./db_backup`)
 - `--verify-hashes/--no-verify-hashes`: Verify local file hashes before upload (default: True)
 
 **Requirements:**
 
-- The source directory must contain `backup.json.gz`
-- The source directory must contain `backup-manifest.jsonl` (for attachments restore)
-- Attachments should be in `attachments/evidence-revisions/` directory
-- Requires `has_backup_permission` flag in your user profile
+- `backup.json.gz` in the source directory
+- `backup-manifest.jsonl` and `attachments/evidence-revisions/` in the source directory, to restore attachments. Without the manifest, only the database is restored
+- A target instance running the same version as the one that produced the backup
+- The `restore` permission on the root folder
 
 **How it works:**
 
-1. **Database Restore**: Uploads and restores the database backup
-2. **Manifest Load**: Reads the backup manifest to identify files to upload
-3. **Hash Verification** (optional): Verifies local file hashes match manifest entries
-4. **Resume Logic**: Skips files already marked as uploaded in the manifest
-5. **Batch Upload**: Uploads files in configurable batches using custom streaming protocol
-6. **Server-Side Deduplication**: Server skips files if hash matches existing attachment (idempotent)
-7. **Manifest Update**: Marks successfully uploaded files in manifest after each batch
+1. **Select attachments**: Keeps the manifest entries whose evidence revision is in the database backup, and counts the attachments the database backup expects but the directory does not have
+2. **Verify hashes** (optional): Leaves out local files that do not match the hash in the manifest
+3. **Upload**: Sends the database backup and the attachments together
+4. **Restore**: The server replaces the database, then saves the attachments. It skips files it already stores with the same hash
 
-**Advantages:**
+**Exit code:**
 
-- **No ZIP Processing**: Avoids creating large ZIP files in memory
-- **Resume Capability**: Can continue interrupted restores without re-uploading existing files
-- **Hash Verification**: Validates file integrity before upload
-- **Idempotent**: Server skips files that already match (safe to re-run)
-- **Memory Efficient**: Streams files in batches, never loads all files in memory
-- **Partial Success Handling**: Continues processing even if some files fail, reports errors
+The command exits with code 1 and prints `Restore incomplete` when the database was restored but some attachments were not:
+
+- attachments are missing from the backup directory
+- local files failed hash verification
+- the server reported attachment errors
+- attachment files are present but `backup-manifest.jsonl` is missing
+
+It also exits with code 1 when `backup.json.gz` is missing or unreadable, or when the server rejects the restore.
 
 **Notes:**
 
-- The restore process happens in **two separate steps** (database first, then attachments)
-- After database restore, you'll need to regenerate your Personal Access Token
-- If restore is interrupted, run the same command again with `--resume` (default)
-- Files with hash mismatches (detected during `--verify-hashes`) are skipped and reported
-- Server validates uploaded file hashes and skips if they match existing attachments
+- An interrupted restore does not resume: run the command again to send everything
+- The attachments are assembled in a temporary file before the upload, so you need free disk space for a second copy of them
+- The server reads the whole upload into memory
 
 > [!WARNING]
 > Restoring a backup will **replace all existing data** in your CISO Assistant instance. Make sure you have a current backup before performing a restore operation.
 
 > [!TIP]
 > **Best Practices:**
-> - Run `backup-full` regularly to maintain disaster recovery capabilities
-> - Use `--batch-size` to tune performance based on your network and file sizes
-> - Keep the manifest file safe - it enables resume functionality
-> - After restore completes, regenerate your Personal Access Token immediately
+> - Run `backup-full` regularly, and check its exit code
+> - Keep the manifest file with the backup: attachments cannot be restored without it
+> - Generate a new Personal Access Token after the restore: backups do not contain them
 
 **Technical Details:**
 
-The backup/restore system uses a custom binary streaming protocol to avoid memory issues:
-
-- **Format**: Each file is transmitted as `[4-byte length][JSON header][file bytes]`
-- **Hashing**: SHA256 hashes computed using 1MB chunks (no full file in memory)
-- **Deduplication**: Files are skipped if their hash matches (both client and server-side)
-- **Manifest**: JSON Lines format allows incremental append (crash-safe)
-- **Batch Processing**: Configurable batch sizes balance efficiency vs memory usage
+- **Format**: Each attachment is transmitted as `[4-byte length][JSON header][file bytes]`, for both backup and restore
+- **Hashing**: SHA256
+- **Manifest**: JSON Lines, one entry per attachment
 
 ### Domain Export and Import Commands
 
@@ -296,6 +291,7 @@ uv run clica.py export-domain --folder "My Domain" --output ./my-domain.zip
 
 - `--folder`: Domain name or UUID to export (required)
 - `--output`: Output zip path (default: `./<folder>-domain-export.zip`)
+- `--include-assignments`: Also export who objects are assigned to (users by email address, teams by name), their commitments and the audit assignments, so an import can restore them (default: off, the archive holds the objects only). Third-party contacts (name, email address, phone number) are exported either way
 
 **Notes:**
 

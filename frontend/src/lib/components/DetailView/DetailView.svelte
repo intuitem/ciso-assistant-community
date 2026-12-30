@@ -735,7 +735,7 @@
 						{@const isRelatedField = relatedFieldNames.has(key)}
 						{@const hiddenCountForValue = isRelatedField ? countMasked(value) : 0}
 						<div
-							class="grid grid-cols-1 gap-1 py-3 px-2 even:bg-surface-100-900 sm:grid-cols-5 sm:gap-4 {index >=
+							class="grid grid-cols-1 gap-1 py-3 px-2 even:bg-surface-100-900 sm:grid-cols-5 compact:grid-cols-1 sm:gap-4 {index >=
 								MAX_ROWS &&
 							!expandedTable &&
 							!showAllFields
@@ -768,7 +768,9 @@
 								{/if}
 							</dt>
 							<!-- Value column -->
-							<dd class="text-surface-700-300 sm:col-span-4">
+							<dd
+								class="text-surface-700-300 sm:col-span-4 compact:col-span-1 compact:[overflow-wrap:anywhere]"
+							>
 								<ul class="">
 									<li
 										class="list-none whitespace-pre-line"
@@ -1030,12 +1032,6 @@
 							'?/mailing'
 						);
 					}}
-					onkeydown={(_) =>
-						modalMailConfirm(
-							data.data.compliance_assessment.id,
-							data.data.compliance_assessment.str,
-							'?/mailing'
-						)}
 				>
 					<i class="fas fa-paper-plane mr-2"></i>
 					{data.data.assignment_status && data.data.assignment_status !== 'draft'
@@ -1049,7 +1045,6 @@
 					onclick={(_) => {
 						modalConfirm(data.data.id, data.data.name, '?/draft');
 					}}
-					onkeydown={(_) => modalConfirm(data.data.id, data.data.name, '?/draft')}
 					class="btn preset-filled-primary-500"
 					disabled={!data.data.approver}
 				>
@@ -1069,10 +1064,6 @@
 						<Tooltip.Trigger
 							onclick={() => {
 								if (data.data.approver) modalConfirm(data.data.id, data.data.name, '?/submit');
-							}}
-							onkeydown={(_: any) => {
-								if (data.data.approver)
-									return modalConfirm(data.data.id, data.data.name, '?/submit');
 							}}
 							class={data.data.approver
 								? 'btn preset-filled-primary-500 *:pointer-events-none'
@@ -1221,7 +1212,9 @@
 			orientation="vertical"
 			class="w-full max-lg:flex-col"
 		>
-			<Tabs.List class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto">
+			<Tabs.List
+				class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto max-lg:*:whitespace-nowrap"
+			>
 				{#each relatedModels as [urlmodel, model]}
 					<Tabs.Trigger
 						value={urlmodel}

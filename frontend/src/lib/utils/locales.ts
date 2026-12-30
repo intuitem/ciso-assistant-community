@@ -190,6 +190,15 @@ export function languageOptions(
 	});
 }
 
+/** Returns `locale` if `supported` lists it, otherwise `fallback`. Guards pickers that omit some UI locales (hi, ur). */
+export function resolveSupportedLocale(
+	locale: string,
+	supported: readonly string[],
+	fallback = 'en'
+): string {
+	return supported.includes(locale) ? locale : fallback;
+}
+
 export function toCamelCase(str: string) {
 	if (typeof str !== 'string') return str;
 	str = str.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();

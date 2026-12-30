@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Hurtigformularen '${response_name}' er blevet indsendt"
+body: |
+  Hej,
+
+  Et svar på en hurtigformular, som du gennemgår, er blevet indsendt:
+
+  - Svar: ${response_name}
+  - Formular: ${quick_form_name}
+
+  Log ind på CISO Assistant for at gennemgå det: [Åbn svaret](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Tak.

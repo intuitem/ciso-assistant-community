@@ -209,6 +209,7 @@ def compute_map_from_merge(target_audit, source_audit, user):
             dest_urn,
             max_depth,
             target_range=target_range,
+            target_urns=engine.assessable_urns(target_audit.framework),
         )
 
     if not mapped_results or not mapped_results.get("requirement_assessments"):

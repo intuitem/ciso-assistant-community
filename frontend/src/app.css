@@ -9,10 +9,15 @@
 */
 @import '../ciso-theme.css';
 @import '@skeletonlabs/skeleton-svelte';
+@import './lib/styles/mobile.css';
 
 @source './**/*.{html,js,svelte,ts}';
 
 @custom-variant dark (&:is(.dark, .dark *));
+
+/* Compact layout, below md. Unlike max-md it is for screens only: a printed page is narrower
+   than md too, and has to keep its layout. */
+@custom-variant compact (@media screen and (width < 48rem));
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
@@ -267,5 +272,17 @@ div.multiselect > ul.selected > li > button.remove {
 		);
 		animation: tabs-edge-fade linear both;
 		animation-timeline: scroll(self inline);
+	}
+}
+
+/* Below md: same cue for wide content that scrolls sideways. End edge only, so sticky first
+   columns stay opaque. */
+@supports (animation-timeline: scroll()) {
+	@media screen and (width < 48rem) {
+		.mobile-scroll-fade {
+			mask-image: linear-gradient(to right, #000 calc(100% - var(--tabs-fade-end)), transparent);
+			animation: tabs-edge-fade linear both;
+			animation-timeline: scroll(self inline);
+		}
 	}
 }

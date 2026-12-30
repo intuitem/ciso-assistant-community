@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}' üzerindeki göreviniz için karar: ${decision}"
+body: |
+  Merhaba,
+
+  Aşağıdaki denetimdeki göreviniz incelendi:
+
+  - Denetim: ${assessment_name}
+  - Karar: ${decision}
+  ${reviewer_observation}
+
+  Daha fazla ayrıntı için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url}/auditee-dashboard)
+
+  Teşekkür ederiz.

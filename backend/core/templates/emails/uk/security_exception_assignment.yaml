@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Вас призначено на «${exception_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на такий виняток безпеки:
+
+  - Назва: ${exception_name}
+  - Референсний ідентифікатор: ${exception_ref_id}
+  - Серйозність: ${exception_severity}
+  - Статус: ${exception_status}
+  - Дата закінчення дії: ${expiration_date}
+  - Домен: ${folder_name}
+
+  Опис:
+
+  ${exception_description}
+
+  Примітка:
+
+  ${exception_observation}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей виняток безпеки та керувати ним: [Переглянути цей виняток безпеки](${exception_url})
+
+  Дякуємо.

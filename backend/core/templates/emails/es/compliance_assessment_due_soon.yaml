@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Auditoría que vence en ${days_remaining} día(s)"
+body: |
+  Hola,
+
+  Tiene ${assessment_count} auditoría(s) que vence(n) en ${days_remaining} día(s):
+
+  ${assessment_list}
+
+  Inicie sesión en su portal CISO Assistant para revisar y completar estas auditorías: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

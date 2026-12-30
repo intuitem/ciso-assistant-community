@@ -132,7 +132,9 @@
 		return false;
 	}
 
+	// An assessable node stands on its own: only its `hidden` flag decides, not its children.
 	function areAllChildrenHiddenRecursive(node: TreeViewNode): boolean {
+		if (node.contentProps?.assessable) return false;
 		if (!node.children || node.children.length === 0) return false;
 		return node.children.every(
 			(child) => child.contentProps?.hidden || areAllChildrenHiddenRecursive(child)

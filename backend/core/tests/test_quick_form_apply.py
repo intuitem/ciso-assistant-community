@@ -284,7 +284,7 @@ class TestHealth:
 class TestPlan:
     def test_ready(self, setup):
         user, _ = _admin()
-        rows = serialize_plan(plan(_submitted_response(setup), user))
+        rows = serialize_plan(plan(_submitted_response(setup), user), user)
         assert rows == [
             {
                 "target": MissionTarget.key,

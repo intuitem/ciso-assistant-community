@@ -41,6 +41,10 @@
 	import RingProgress from '#lib/components/DataViz/RingProgress.svelte';
 	import { URL_MODEL_MAP, getModelInfo, getMarkdownFields } from '#lib/utils/crud.js';
 	import type { Node } from './types';
+	import {
+		availableImplementationGroups,
+		matchesImplementationGroups
+	} from './implementation-groups';
 
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
@@ -331,6 +335,7 @@
 	let selectedExtendedResults = $state([]);
 	let selectedControlCoverage = $state([]);
 	let selectedEvidenceCoverage = $state([]);
+	let selectedImplementationGroups: string[] = $state([]);
 	let displayOnlyAssessableNodes = $state(false);
 	$effect(
 		() =>
@@ -340,8 +345,24 @@
 				selectedExtendedResults = [],
 				selectedControlCoverage = [],
 				selectedEvidenceCoverage = [],
+				selectedImplementationGroups = [],
 				displayOnlyAssessableNodes = false
 			} = $currentFilters)
+	);
+
+	// The audit itself carries group names; the write data has the ref_ids the tree uses.
+	const filterableGroups = $derived(
+		availableImplementationGroups(
+			compliance_assessment.framework.implementation_groups_definition,
+			data.object?.selected_implementation_groups
+		)
+	);
+	// A remembered filter may name a group the audit no longer covers: ignore it, since
+	// it could not be unticked.
+	const activeImplementationGroups = $derived(
+		selectedImplementationGroups.filter((id) =>
+			filterableGroups.some((group) => group.ref_id === id)
+		)
 	);
 
 	function toggleItem(item, selectedItems) {
@@ -377,6 +398,11 @@
 		auditFiltersStore.setEvidenceCoverage(page.params.id, selectedEvidenceCoverage);
 	}
 
+	function toggleImplementationGroup(group: string) {
+		selectedImplementationGroups = toggleItem(group, activeImplementationGroups);
+		auditFiltersStore.setImplementationGroups(page.params.id, selectedImplementationGroups);
+	}
+
 	function isNodeHidden(node: Node, displayOnlyAssessableNodes: boolean): boolean {
 		const hasAssessableChildren = Object.keys(node.children || {}).length > 0;
 		const controlCoverage = node.has_applied_controls ? 'with' : 'without';
@@ -391,7 +417,9 @@
 					(selectedControlCoverage.length > 0 &&
 						!selectedControlCoverage.includes(controlCoverage)) ||
 					(selectedEvidenceCoverage.length > 0 &&
-						!selectedEvidenceCoverage.includes(evidenceCoverage))))
+						!selectedEvidenceCoverage.includes(evidenceCoverage)) ||
+					(activeImplementationGroups.length > 0 &&
+						!matchesImplementationGroups(node, activeImplementationGroups))))
 		);
 	}
 	function transformToTreeView(nodes: Node[], hasParentNode: boolean = false) {
@@ -685,6 +713,7 @@
 		name: string,
 		action: string
 	): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const requirementAssessmentsSync = await fetch(
 			`/compliance-assessments/${page.params.id}/sync-to-actions`,
 			{ method: 'POST' }
@@ -724,13 +753,14 @@
 				syncingToActionsIsLoading = r;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 	let createAppliedControlsLoading = $state(false);
 
 	async function modalConfirmCreateSuggestedControls(id: string, _name: string, _action: string) {
 		if (createAppliedControlsLoading) return;
 		createAppliedControlsLoading = true;
+		const openDialog = modalStore.triggerLater();
 		type PreviewItem = { id: string; label: string; status: 'create' | 'reuse' | 'linked' };
 		let previewItems: PreviewItem[] = [];
 		try {
@@ -799,7 +829,7 @@
 				createAppliedControlsLoading = false;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	let tree = $derived(data.tree);
@@ -841,6 +871,7 @@
 			(selectedExtendedResults.length > 0 ? 1 : 0) +
 			(selectedControlCoverage.length > 0 ? 1 : 0) +
 			(selectedEvidenceCoverage.length > 0 ? 1 : 0) +
+			(activeImplementationGroups.length > 0 ? 1 : 0) +
 			(displayOnlyAssessableNodes ? 1 : 0)
 	);
 
@@ -1567,6 +1598,29 @@
 									{/each}
 								</div>
 							</div>
+							{#if filterableGroups.length > 0}
+								<div>
+									<span class="text-sm font-bold">{m.implementationGroups()}</span>
+									<div
+										class="flex flex-wrap w-fit max-w-xl gap-2 text-xs bg-surface-200-800 border-2 p-1 rounded-md"
+									>
+										{#each filterableGroups as group (group.ref_id)}
+											<button
+												type="button"
+												onclick={() => toggleImplementationGroup(group.ref_id)}
+												aria-pressed={activeImplementationGroups.includes(group.ref_id)}
+												class="px-2 py-1 rounded-md font-bold {activeImplementationGroups.includes(
+													group.ref_id
+												)
+													? 'bg-primary-500 text-white'
+													: 'bg-surface-400 text-black opacity-30'}"
+											>
+												{group.name || group.ref_id}
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/if}
 							<div>
 								<span class="text-sm font-bold">{m.ShowOnlyAssessable()}</span>
 								<div id="toggle" class="flex items-center space-x-4 text-xs ml-auto mr-4">
@@ -1602,7 +1656,7 @@
 			<p>{m.mappingInferenceTip()}</p>
 		</div>
 		{#key data}
-			{#key [displayOnlyAssessableNodes, selectedStatus, selectedResults, selectedExtendedResults, selectedControlCoverage, selectedEvidenceCoverage].join('|')}
+			{#key [displayOnlyAssessableNodes, selectedStatus, selectedResults, selectedExtendedResults, selectedControlCoverage, selectedEvidenceCoverage, activeImplementationGroups].join('|')}
 				<RecursiveTreeView
 					nodes={transformToTreeView(Object.entries(tree))}
 					bind:expandedNodes

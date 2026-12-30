@@ -3,6 +3,8 @@
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import ApplyPresetModal from '#lib/components/Modals/ApplyPresetModal.svelte';
+	import DefaultApproversModal from '#lib/components/Modals/DefaultApproversModal.svelte';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
 	import { canPerformAction } from '#lib/utils/access-control.js';
@@ -20,6 +22,25 @@
 	);
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
+
+	async function editDefaultApprovers(preset: any) {
+		const endpoint = `/presets/${preset.id}/default-approvers`;
+		const openDialog = modalStore.triggerLater();
+		const response = await fetch(endpoint).catch(() => null);
+		const gates = response?.ok ? (await response.json().catch(() => null))?.steps : null;
+		if (!gates) {
+			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+			return;
+		}
+		openDialog({
+			type: 'component',
+			component: {
+				ref: DefaultApproversModal,
+				props: { endpoint, presetName: preset.name, gates }
+			}
+		});
+	}
 
 	// --- Filter state ---
 	let activeFilter: string = $state('all');
@@ -137,8 +158,11 @@
 		risk_scenario: { label: () => m.riskScenario(), icon: 'fa-biohazard' }
 	};
 
+	const applicableSteps = (journey: any): any[] =>
+		(journey.steps || []).filter((s: any) => s.status !== 'not_applicable');
+
 	function getProgressPercent(journey: any): number {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		if (steps.length === 0) return 0;
 
 		const completed = steps.filter(
@@ -149,7 +173,7 @@
 	}
 
 	function getStepCounts(journey: any): { completed: number; total: number } {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		const completed = steps.filter(
 			(s: any) => s.status === 'done' || s.status === 'skipped'
 		).length;
@@ -239,7 +263,11 @@
 										class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 text-[11px] font-medium text-indigo-600 mb-0.5 max-w-fit"
 									>
 										<i class="fa-solid fa-sitemap text-[9px]"></i>
-										<span class="truncate">{journey.folder.str}</span>
+										<span class="truncate"
+											>{[journey.folder.str, journey.project?.str]
+												.filter(Boolean)
+												.join(' / ')}</span
+										>
 									</span>
 								{/if}
 								{#if journey.description}
@@ -435,6 +463,18 @@
 										{/each}
 									</div>
 								</div>
+							{/if}
+
+							{#if preset.has_gates && page.data.user?.is_admin}
+								<button
+									type="button"
+									class="mx-4 mb-3 self-start text-sm font-medium hover:text-primary-700"
+									data-testid="preset-default-approvers-{preset.id}"
+									onclick={() => editDefaultApprovers(preset)}
+								>
+									<i class="fa-solid fa-user-check text-xs mr-1"></i>
+									{m.defaultApprovers()}
+								</button>
 							{/if}
 
 							<!-- Apply button -->

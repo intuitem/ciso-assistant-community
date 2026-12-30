@@ -8,7 +8,7 @@ Compatible with: SaaS or on-premises, CE or Pro
 
 Validation flows are off by default. An administrator turns them on with the **Validations** [feature flag](../configuration/settings/feature-flags.md).
 
-A **validation flow** (labelled **Validations** in the sidebar) is the platform's structured sign-off workflow. It takes one or more objects — an audit, a risk assessment, a policy, a security exception, a contract, an accreditation — bundles them into a single request, and routes that request to a designated approver for a formal decision. The decision and its context are preserved as an audit trail.
+A **validation flow** (labelled **Validations** in the sidebar) is the platform's structured sign-off workflow. It takes one or more objects — an audit, a risk assessment, a policy, a security exception, a contract, an accreditation — bundles them into a single request, and routes that request to its approvers for a formal decision. The decision and its context are preserved as an audit trail.
 
 It's the answer to _"who approved this, when, and on what evidence?"_ — the question that comes up in every certification audit, every internal review, and every regulator visit.
 
@@ -25,14 +25,14 @@ graph LR
   ST -.->|change requested| CR[Change requested]
 ```
 
-A **requester** submits a validation flow for one or more objects in their domain. The flow carries optional **request notes**, a **validation deadline**, and is routed to a designated **approver**. The approver moves the flow through a status machine ending in one of: _Accepted_, _Rejected_, _Change requested_, _Revoked_, _Expired_, or _Dropped_. The decision is recorded on the validation flow itself, with the link back to whatever was up for approval. Two things also change on the linked objects: accepting a flow locks its audits, risk assessments, business impact analyses and findings binders, and security exceptions follow the decision (see below).
+A **requester** submits a validation flow for one or more objects in their domain. The flow carries optional **request notes**, a **validation deadline**, and is routed to its **approvers**, in one or more stages. Their decisions move the flow through a status machine ending in one of: _Accepted_, _Rejected_, _Change requested_, _Revoked_, _Expired_, or _Dropped_. The decision is recorded on the validation flow itself, with the link back to whatever was up for approval. Two things also change on the linked objects: accepting a flow locks its audits, risk assessments, business impact analyses and findings binders, and security exceptions follow the decision (see below).
 
 | User-facing | Internal | Notes |
 |---|---|---|
 | Validation flow | `ValidationFlow` | Lives in a domain; carries the request, the bundled objects, the deadline, and the decision |
 | Validations (sidebar) | `validationFlows` i18n key | The list view label |
 | Requester | `requester` FK to User | The platform account that submitted the flow |
-| Approver | `approver` FK to User | Foreign key to a **User** (not an actor) — approval is always personal accountability, even if assignment elsewhere can fan out to a team |
+| Approvers | `ValidationStage`, `StageApprover` | Users or teams, grouped in stages. See [Approvers and stages](#approvers-and-stages) |
 | Request notes | `request_notes` | Free-text explanation of what's being asked for |
 | Validation deadline | `validation_deadline` | Optional date used for expiry and dashboards |
 
@@ -40,10 +40,10 @@ A **requester** submits a validation flow for one or more objects in their domai
 
 There are two ways to start a flow, and they cover slightly different objects:
 
-- **From the Validations list** — click **+**, then expand the **More** section to attach objects. The picker offers **Audits**, **Risk assessments**, **Business impact analyses**, **Findings binders**, **Security exceptions**, **Processings** (privacy), **Accreditations**, and **Contracts** (third-party). You can mix several types in one flow when they belong to the same approval decision (e.g. "approve this audit and the related exceptions").
+- **From the Validations list** — click **+**, then expand the **More** section to attach objects. The picker offers **Audits**, **Risk assessments**, **Business impact analyses**, **Findings binders**, **Security exceptions**, **Processings** (privacy), **Accreditations**, **Contracts** (third-party), **Applied controls**, **Assets**, **Findings**, and **Vulnerabilities**. You can mix several types in one flow when they belong to the same approval decision (e.g. "approve this audit and the related exceptions").
 - **From an object's own page** — objects that carry a validation section let you submit the open object directly. This is the only way to route a **Policy** through a flow, and it's also available on audits, risk assessments, BIAs, findings binders, exceptions, processings, accreditations, and contracts.
 
-So the full set of objects that can go through a validation flow is: audits, risk assessments, business impact analyses, findings binders, policies, security exceptions, processings, accreditations, and contracts.
+So the full set of objects that can go through a validation flow is: audits, risk assessments, business impact analyses, findings binders, policies, security exceptions, processings, accreditations, contracts, applied controls, assets, findings, and vulnerabilities.
 
 ## Status lifecycle
 
@@ -59,7 +59,7 @@ The flow moves through a small state machine:
 | **Expired** | Validation deadline passed without a decision |
 | **Dropped** | Requester withdrew the flow before a decision was reached |
 
-The decision also carries onto linked **security exceptions**: _Accepted_ moves those in _Draft_ or _In review_ to _Approved_, _Rejected_ moves them to _Rejected_, and _Revoked_ sends _Approved_ ones back to _In review_. This only applies to exceptions the requester is allowed to edit, and an exception stays _Approved_ while another accepted flow still covers it. Exceptions in any other status are left alone, and their owners are notified of the change.
+The decision also carries onto linked **security exceptions**: _Accepted_ moves those in _Draft_ or _In review_ to _Approved_, _Rejected_ moves them to _Rejected_, and _Revoked_ sends _Approved_ ones back to _In review_. This only applies to exceptions the requester is allowed to edit (for a request made by a workflow, its run identity must be allowed too), and an exception stays _Approved_ while another accepted flow still covers it. Exceptions in any other status are left alone, and their owners are notified of the change.
 
 The status is the audit-trail field that gets cited in evidence reports — "policy v3 was _Accepted_ by Jane Doe on 2026-03-12" is what makes the decision provable later.
 
@@ -76,11 +76,42 @@ The page opens on the first tab with something in it. Each card shows the flow, 
 
 To start a flow, open an audit, a policy or another object and use **Request validation**.
 
-## Approver — user, not actor
+## Approvers and stages
 
-Most ownership/assignment fields across the platform hold an **actor** (which can resolve to a user, a team, or an entity). The validation-flow **approver** is the deliberate exception: it's a foreign key to a **User** directly. Approval is a personal accountability act — _"a named individual signed off"_ — and a team can't approve in the same way it can co-own work.
+A request has one or more **stages**, decided in order: the next stage is only asked once the current one is approved. Use **Add a stage** in the request form to add one.
 
-When the [My assignments](../features/my-assignments.md) page surfaces validation flows, it wraps the user-only approver field so the team-broadening toggle still works: switching to "include team assignments" adds every team member's user ID into the approver filter, giving you a per-team queue without changing the underlying _"one named user approves"_ semantics.
+Each stage names its **Approvers** (users with an approver role), its **Approver teams**, or both. With more than one, choose who must approve:
+
+- **One approver is enough** — the first decision settles the stage.
+- **Every approver must approve** — the stage waits for all of them. Each approver counts for a different person: someone who is named and also belongs to an approver team answers once, and another member answers for the team. A stage without enough different people is refused.
+
+In both cases, one rejection rejects the whole request, and one request for changes sends it back to the requester. Resubmitting restarts at the first stage; earlier approvals stay in the **Events history**. An answer sent from a page opened before the resubmission is refused.
+
+Any member of a team, its leader or a deputy can decide for it. The request records who did, so approval stays traceable to a person.
+
+Separation of duties applies by default:
+
+- One person cannot approve two stages of the same request, unless **Allow the same approver on several stages** is on in the [general settings](../configuration/settings/general.md). Stages that together do not have enough different people are refused, and someone a later stage cannot do without has to leave the current one to another approver.
+- A requester cannot be named as approver, or approve their own request as a member of an approver team, unless **Allow self-validation** is on.
+
+A request cannot be edited from the interface: drop it and send a new one. Through the API, the requester can edit it, an administrator can change its approvers, and a request's only approver can hand it over to someone else. Once someone has decided, the linked objects and the request notes can no longer change, unless changes were requested.
+
+An approver needs access to every linked object to approve. The form warns you when someone you pick does not have it. They can still reject the request or ask for changes.
+
+## Requests made by a workflow
+
+A workflow can ask for a validation with its [Request approval](../features/workflows/actions.md#request-approval) step. The request then names the workflow and shows what it does next for each answer.
+
+It differs from a manual request in four ways:
+
+- It can only be answered: nobody can change its approvers, objects, notes or deadline.
+- Asking for changes closes it. There is nothing to resubmit: the workflow decides what comes next.
+- Accepting it does not lock the linked assessments, unless the step says so.
+- The person who started the workflow, or whose change or form submission triggered it, is the requester and cannot approve it, unless **Allow self-validation** is on.
+
+## Deadline
+
+The **validation deadline** covers the whole request, not each stage. From the day after, nobody can answer the request any more: it becomes **Expired** during the night and the requester is notified. Requests that were already overdue when you upgraded to the version introducing this stay open, until you give them a new deadline.
 
 ## Reference ID
 
@@ -104,4 +135,4 @@ It is _not_ the right tool for casual review or peer feedback — for those, use
 - [Findings binders](findings-assessments.md) — lighter-weight review/remediation tracking
 - [Risk assessments](risk-assessments.md) — formal risk acceptance is one of the most common reasons a validation flow is submitted
 - [My assignments](../features/my-assignments.md) — where approvers see flows queued for them
-- [Actors and teams](actors-and-teams.md) — explains why approver is a user, not an actor
+- [Actors and teams](actors-and-teams.md) — how teams are built

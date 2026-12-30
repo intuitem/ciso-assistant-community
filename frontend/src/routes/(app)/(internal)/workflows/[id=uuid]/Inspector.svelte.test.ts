@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Inspector from './Inspector.svelte';
@@ -133,5 +133,64 @@ describe('Inspector action config', () => {
 		expect(config).not.toHaveProperty('url');
 		expect(config).not.toHaveProperty('method');
 		expect(config).toMatchObject({ type: 'log', message: '' });
+	});
+});
+
+describe('Inspector request_approval', () => {
+	it('opening a step keeps approvers its author cannot pick or see', async () => {
+		const LOST_ROLE = '11111111-1111-4111-8111-111111111111';
+		const INVISIBLE = '22222222-2222-4222-8222-222222222222';
+		const stages = [
+			{
+				name: '',
+				mode: 'any',
+				approvers: [{ user: LOST_ROLE }, { user: INVISIBLE }]
+			}
+		];
+		const selectedNode = $state({
+			id: 'node-1',
+			data: {
+				domain: {
+					type: 'action',
+					label: '',
+					action_config: { type: 'request_approval', stages, objects: [] },
+					input_mapping: {},
+					output_mapping: {}
+				}
+			}
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (input: RequestInfo | URL) => {
+				const url = new URL(String(input), 'http://localhost');
+				const known =
+					url.pathname === '/users' &&
+					!url.searchParams.has('is_approver') &&
+					url.searchParams.get('id')?.includes(LOST_ROLE);
+				const results = known ? [{ id: LOST_ROLE, email: 'lost@role.test' }] : [];
+				return Response.json({ count: results.length, next: null, results });
+			})
+		);
+		const onChange = vi.fn();
+		const { container } = render(Inspector, {
+			selectedNode,
+			selectedEdge: null,
+			variables: [],
+			taskTemplates: [],
+			subprocessCandidates: [],
+			updatableModels: UPDATABLE_MODELS,
+			workflowId: 'workflow-1',
+			onChange
+		});
+
+		await waitFor(() => expect(container.textContent).toContain('lost@role.test'));
+		await waitFor(() =>
+			expect(container.querySelector('[data-testid$="-hidden-links"]')).not.toBeNull()
+		);
+		expect(selectedNode.data.domain.action_config.stages[0].approvers).toEqual([
+			{ user: LOST_ROLE },
+			{ user: INVISIBLE }
+		]);
+		expect(onChange).not.toHaveBeenCalled();
 	});
 });

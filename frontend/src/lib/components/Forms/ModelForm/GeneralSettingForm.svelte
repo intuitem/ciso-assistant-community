@@ -659,6 +659,7 @@
 						key="value"
 						labelKey="label"
 						field="risk_matrix_labels"
+						ariaLabel={m.settingsRiskMatrixLabels()}
 					/>
 				</div>
 				<div class="flex-1">
@@ -858,6 +859,12 @@
 					field="allow_self_validation"
 					label={m.allowSelfValidation()}
 					helpText={m.allowSelfValidationHelpText()}
+				/>
+				<Checkbox
+					{form}
+					field="allow_same_validation_approver"
+					label={m.allowSameValidationApprover()}
+					helpText={m.allowSameValidationApproverHelpText()}
 				/>
 				<Checkbox
 					{form}

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokumentet '${document_name}' väntar på din granskning"
+body: |
+  Hej,
+
+  ${actor_name} har skickat in en revision av följande dokument för din granskning:
+
+  - Dokument: ${document_name}
+  - Version: ${version_number}
+  - Sammanfattning av ändringar: ${change_summary}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att godkänna den eller begära ändringar: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

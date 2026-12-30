@@ -266,19 +266,18 @@ export const loadDetail = async ({ event, model, id }) => {
 				})
 		);
 	}
-	// Fetch counts for each reverse FK tab in parallel
-	if (model.reverseForeignKeyFields && reverseCounts) {
-		for (const e of model.reverseForeignKeyFields) {
-			const count = reverseCounts[getModelInfo(e.urlModel).name];
-			if (relatedModels[e.urlModel] && typeof count === 'number') {
-				relatedModels[e.urlModel].count = count;
-			}
-		}
-	} else if (model.reverseForeignKeyFields) {
+	// Counts for each reverse FK tab. A model with a counts endpoint got them in
+	// one request; a tab that endpoint leaves out asks its own list, in parallel.
+	if (model.reverseForeignKeyFields) {
 		await Promise.all(
 			model.reverseForeignKeyFields
 				.filter((e) => relatedModels[e.urlModel])
 				.map(async (e) => {
+					const known = reverseCounts?.[getModelInfo(e.urlModel).name];
+					if (typeof known === 'number') {
+						relatedModels[e.urlModel].count = known;
+						return;
+					}
 					try {
 						let countUrl: string;
 						if (e.endpointUrl?.startsWith('./')) {

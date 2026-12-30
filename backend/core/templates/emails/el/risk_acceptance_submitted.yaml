@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Η αποδοχή κινδύνου '${acceptance_name}' αναμένει την απόφασή σας"
+body: |
+  Γεια σας,
+
+  Ο/Η ${actor_name} υπέβαλε την ακόλουθη αποδοχή κινδύνου για την έγκρισή σας:
+
+  - Όνομα: ${acceptance_name}
+  - Σενάρια κινδύνου: ${risk_scenarios}
+  - Ημερομηνία λήξης: ${expiry_date}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να την αποδεχτείτε ή να την απορρίψετε: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

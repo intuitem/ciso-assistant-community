@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Documentul '${document_name}' (versiunea ${version_number}): ${decision}"
+body: |
+  Bună ziua,
+
+  O versiune redactată de dvs. are o stare nouă:
+
+  - Document: ${document_name}
+  - Versiune: ${version_number}
+  - Stare: ${decision}
+  - De către: ${actor_name}
+  - Comentariile revizorului: ${reviewer_comments}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a o vizualiza: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

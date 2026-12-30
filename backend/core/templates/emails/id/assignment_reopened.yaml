@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Penugasan Anda pada '${assessment_name}' telah dibuka kembali untuk diedit"
+body: |
+  Halo,
+
+  Penugasan Anda pada audit berikut telah diubah menjadi dijeda:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Silakan hubungi tim terkait untuk informasi lebih lanjut.
+
+  Terima kasih.

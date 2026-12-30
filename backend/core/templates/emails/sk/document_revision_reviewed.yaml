@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dokument '${document_name}' (verzia ${version_number}): ${decision}"
+body: |
+  Dobrý deň,
+
+  Revízia, ktorú ste napísali, má nový stav:
+
+  - Dokument: ${document_name}
+  - Verzia: ${version_number}
+  - Stav: ${decision}
+  - Od: ${actor_name}
+  - Komentáre recenzenta: ${reviewer_comments}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si ju: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

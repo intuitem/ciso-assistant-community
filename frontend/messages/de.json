@@ -57,7 +57,7 @@
 	"iamGroups": "IAM-Gruppen",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-Gruppen werden verwendet, um Rollen Benutzern zuzuweisen",
 	"globalFolderMustKeepIamGroupsEnabled": "Der globale Ordner muss IAM-Gruppen aktiviert lassen.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM-Gruppen können nicht deaktiviert werden, solange sie Benutzern zugewiesen sind.",
+	"cannotDisableIamGroupsAssignedUsers": "IAM-Gruppen können nicht deaktiviert werden, solange eine von ihnen verwendet wird.",
 	"addPerimeter": "Perimeter hinzufügen",
 	"addUser": "Benutzer hinzufügen",
 	"addPolicy": "Richtlinie hinzufügen",
@@ -2878,7 +2878,7 @@
 	"theFollowingControlsWillBeMovedToExisting": "Die folgenden Maßnahmen werden zu den bestehenden Maßnahmen verschoben:",
 	"thereWasAnErrorLoading": "Fehler beim Laden der Hauptmetrik-Daten. Bitte Seite aktualisieren.",
 	"thereWasAnErrorLoadingExecutive": "Fehler beim Laden der Zusammenfassungsdaten",
-	"thin": "Dünn",
+	"thin": "Minimal",
 	"third": "Dritte",
 	"thirdPartyDescription": "Verwaltung von Drittparteien, Vertretern, Verträgen, Lösungen und Prüfungen",
 	"threatsDescription": "Potenzielle Bedrohungen für Ihre Organisation",
@@ -6484,7 +6484,7 @@
 	"unknownReferenceModel": "Diese Frage weist auf einen Objekttyp hin, den die Plattform nicht auflösen kann.",
 	"referenceMustBeListOfIds": "Objektverweise müssen eine Liste von Bezeichnern sein.",
 	"onlyOneObjectAllowed": "Diese Frage akzeptiert ein einzelnes Objekt.",
-	"unreachableObjectReference": "Dieses Objekt ist im Bereich dieses Antrags nicht verfügbar.",
+	"unreachableObjectReference": "Dieses Objekt existiert nicht oder Sie haben keinen Zugriff darauf.",
 	"quickFormAwaitingRequester": "Wartet auf erneute Einreichung durch den Antragsteller",
 	"onlyRequesterCanSubmit": "Nur der Antragsteller kann diesen Antrag einreichen.",
 	"openFile": "In einem neuen Tab öffnen",
@@ -7930,7 +7930,10 @@
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
-			"match": { "countPlural=one": "{count} Audit", "countPlural=other": "{count} Audits" }
+			"match": {
+				"countPlural=one": "{count} Audit",
+				"countPlural=other": "{count} Audits"
+			}
 		}
 	],
 	"prereadByNumber": "· über die Nummer zugeordnet",
@@ -8431,14 +8434,20 @@
 	"dataImportSheetCount": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
-			"match": { "countPlural=one": "{count} Blatt", "countPlural=other": "{count} Blätter" },
+			"match": {
+				"countPlural=one": "{count} Blatt",
+				"countPlural=other": "{count} Blätter"
+			},
 			"selectors": ["countPlural"]
 		}
 	],
 	"dataImportRowCount": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
-			"match": { "countPlural=one": "{count} Zeile", "countPlural=other": "{count} Zeilen" },
+			"match": {
+				"countPlural=one": "{count} Zeile",
+				"countPlural=other": "{count} Zeilen"
+			},
 			"selectors": ["countPlural"]
 		}
 	],
@@ -8591,6 +8600,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen",
+	"advancedLookup": "Erweiterte Suche",
+	"advancedLookupSelection": "Auswahl",
+	"advancedLookupEmptySelection": "Noch nichts ausgewählt.",
 	"userIsThirdPartyNotice": "Dies ist ein Konto einer Drittpartei: Es sieht eine eingeschränkte Oberfläche und kann keine persönlichen Zugriffstoken verwenden.",
 	"thirdPartyUserGroupsHelpText": "Eine Drittpartei erhält Zugang über die Befragtengruppe des jeweiligen Arbeitsbereichs, in dem sie antwortet. Nur diese Gruppen können hinzugefügt werden.",
 	"thirdPartyUserGroupsLimitedToRespondent": "Eine Drittpartei kann nur zu Befragtengruppen von Drittparteien hinzugefügt werden.",
@@ -8631,5 +8643,54 @@
 	"teamUserGroups": "Benutzergruppen des Teams",
 	"missingPermissionOnTeam": "Ihnen fehlt die erforderliche Berechtigung für eines dieser Teams.",
 	"teamsAdded": "Teams hinzugefügt",
-	"teamsRemoved": "Teams entfernt"
+	"teamsRemoved": "Teams entfernt",
+	"iamGroupsCleanUnused": "Ungenutzte Gruppen bereinigen",
+	"iamGroupsCleanUnusedHelp": "Entfernt die IAM-Gruppen der Bereiche, in denen keine davon verwendet wird, und deaktiviert dort die IAM-Gruppen.",
+	"iamGroupsCleanUnusedNothing": "Es gibt keine ungenutzte Gruppe zu entfernen.",
+	"iamGroupsCleanUnusedDone": "{groups} Gruppen aus {domains} Bereichen entfernt.",
+	"iamGroupsCleanUnusedFailed": "Die ungenutzten Gruppen konnten nicht entfernt werden.",
+	"cascadeBlockedHidden": "{count} davon können Ihnen nicht angezeigt werden.",
+	"questionnaireLastSent": "Zuletzt gesendet: {date}",
+	"importedFolderWithUnresolvedActors": "Bereich importiert, aber diese Zuständigen konnten auf dieser Instanz nicht zugeordnet werden und wurden ausgelassen: {actors}",
+	"importedFolderWithHiddenActors": "{count} Zuständige wurden in der Exportdatei ausgelassen: Das Konto, das den Bereich exportiert hat, konnte sie nicht sehen.",
+	"notApplicableCountsAsScore": "Nicht anwendbar: zählt als {score}",
+	"toggleSidebar": "Seitenleiste ein-/ausblenden",
+	"quickFormEnabledHelpText": "Wenn deaktiviert, kann niemand mit diesem Formular eine neue Anfrage starten, auch nicht über seine Veröffentlichungen und Portalkacheln. Bestehende Anfragen bleiben erhalten.",
+	"targetTreatmentDate": "Zieltermin der Behandlung",
+	"effectiveTreatmentDate": "Effektives Datum: {date}",
+	"effectiveTreatmentDateHelpText": "Späteste ETA der zusätzlichen Maßnahmen oder der bestehenden Maßnahmen, wenn keine zusätzliche Maßnahme eine hat",
+	"etaAfterTargetTreatmentDate": "ETA nach dem Zieltermin der Behandlung",
+	"approvers": "Genehmiger",
+	"submittedOnDate": "Eingereicht am {date}",
+	"loginToOpenQuestionnaire": "Melden Sie sich an, um Ihren Fragebogen zu öffnen.",
+	"onRequest": "Auf Anfrage",
+	"trackAcrossDomains": "Bereichsübergreifend verfolgen",
+	"collectionLatePill": "{count} überfällig",
+	"collectionDueOn": "Fällig am {date}",
+	"collectionStandingLate": "{period} überfällig",
+	"collectionStandingRecordedLate": "{period} verspätet erfasst",
+	"collectionStandingRecorded": "{period} erfasst",
+	"collectionStandingDue": "{period} fällig am {date}",
+	"collectionSummaryOnTime": "{count}/{total} fristgerecht",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Metrik",
+				"countPlural=other": "{count} Metriken"
+			}
+		}
+	],
+	"securityTier": "Sicherheitsstufe",
+	"assetSecurityTier": "Sicherheitsstufe des Assets",
+	"isInternetFacing": "Aus dem Internet erreichbar",
+	"isCrownJewel": "Kronjuwel",
+	"mainAsset": "Haupt-Asset",
+	"securityPath": "Sicherheitsschritte",
+	"assetTierChange": "Änderung der Sicherheitsstufe",
+	"assetTierChanges": "Verlauf der Sicherheitsstufe",
+	"tierNoteRequiredHelpText": "Erforderlich. Wird im Stufenverlauf gespeichert.",
+	"moreFields": "Weitere Felder ({count})",
+	"fewerFields": "Weniger Felder"
 }
