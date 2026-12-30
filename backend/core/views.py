@@ -14842,6 +14842,7 @@ class EvidenceRevisionViewSet(BaseModelViewSet):
 
     model = EvidenceRevision
     filterset_fields = ["evidence", "review_status"]
+    search_fields = ["observation", "original_filename", "evidence__name"]
     ordering = ["-version"]
 
     def get_queryset(self):
@@ -19046,7 +19047,7 @@ class ComplianceAssessmentViewSet(
                     {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
                 )
             (index_content, evidences, archive_names) = generate_html(
-                compliance_assessment
+                compliance_assessment, request.user
             )
             zip_name = f"{sanitize_filename(compliance_assessment.name)}-{sanitize_filename(compliance_assessment.framework.name)}-{datetime.now():%Y-%m-%d-%H-%M}.zip"
 
@@ -21499,8 +21500,11 @@ def build_evidence_archive_names(evidences: Sequence[Evidence]) -> dict:
 
 def generate_html(
     compliance_assessment: ComplianceAssessment,
+    user: User,
 ) -> Tuple[str, list[Evidence], dict]:
+    """Build the audit report, limited to the controls and evidences `user` can view."""
     selected_evidences = []
+    viewable = ViewableFilter(user)
 
     requirement_nodes = (
         RequirementNode.objects.filter(framework=compliance_assessment.framework)
@@ -21578,6 +21582,7 @@ def generate_html(
             "assessment": None,
             "controls_count": 0,
             "evidences_count": 0,
+            "has_hidden": False,
         }
         toc.append(toc_entry)
         children_nodes = [
@@ -21608,25 +21613,38 @@ def generate_html(
                 node_data["answers"] = answer_rows(assessment, missing="")
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
-                direct_evidences = sorted_by_name(assessment.evidences.all())
+                linked_evidences = assessment.evidences.all()
+                direct_evidences = sorted_by_name(
+                    filter(viewable.allows, linked_evidences)
+                )
+                has_hidden = len(direct_evidences) < len(linked_evidences)
                 if direct_evidences:
                     selected_evidences += direct_evidences
                     node_data["direct_evidences"] = direct_evidences
 
-                measures = sorted_by_name(assessment.applied_controls.all())
+                linked_controls = assessment.applied_controls.all()
+                measures = sorted_by_name(filter(viewable.allows, linked_controls))
+                has_hidden |= len(measures) < len(linked_controls)
                 if measures:
                     applied_controls = []
                     for measure in measures:
-                        evidences = sorted_by_name(measure.evidences.all())
+                        control_evidences = measure.evidences.all()
+                        evidences = sorted_by_name(
+                            filter(viewable.allows, control_evidences)
+                        )
+                        control_has_hidden = len(evidences) < len(control_evidences)
+                        has_hidden |= control_has_hidden
                         applied_controls.append(
                             {
                                 "measure": measure,
                                 "evidences": evidences,
+                                "has_hidden": control_has_hidden,
                             }
                         )
                         selected_evidences += evidences
                     node_data["applied_controls"] = applied_controls
 
+                toc_entry["has_hidden"] = has_hidden
                 toc_entry["controls_count"] = len(measures)
                 toc_entry["evidences_count"] = len(
                     set(direct_evidences).union(
@@ -21664,6 +21682,7 @@ def generate_html(
         "compliance_assessment": compliance_assessment,
         "top_level_nodes": top_level_nodes_data,
         "toc": toc,
+        "has_hidden": any(entry["has_hidden"] for entry in toc),
         "assessments": assessments,
         "ancestors": ancestors,
         "archive_names": archive_names,
