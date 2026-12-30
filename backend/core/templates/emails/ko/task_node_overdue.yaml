@@ -1,0 +1,11 @@
+subject: "CISO Assistant: 기한이 지난 작업이 ${task_count}건 있습니다"
+body: |
+  안녕하세요,
+
+  다음 작업의 기한이 지났으며 아직 완료되지 않았습니다:
+
+  ${task_list}
+
+  CISO Assistant 포털에 로그인하여 이 작업을 완료하거나 업데이트해 주세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

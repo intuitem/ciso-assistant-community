@@ -6,19 +6,30 @@
 	import { getSecureRedirect } from '#lib/utils/helpers.js';
 	import { page } from '$app/state';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
+	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { z } from 'zod';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { urlModelForDjangoName } from '#lib/utils/crud.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { validationFlowErrorMessage } from '#lib/utils/validationFlows.js';
+	import GateApproval from '#lib/components/ValidationFlows/GateApproval.svelte';
+	import RequestApprovalModal from '#lib/components/Modals/RequestApprovalModal.svelte';
+	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 
 	let { data }: { data: PageData } = $props();
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
 
 	// Four-state progress counts
-	const stepTotal = $derived(data.steps.length || 1);
+	const stepTotal = $derived(
+		data.steps.filter((s: any) => s.status !== 'not_applicable').length || 1
+	);
 	const stepCounts = $derived({
 		done: data.steps.filter((s: any) => s.status === 'done').length,
 		in_progress: data.steps.filter((s: any) => s.status === 'in_progress').length,
@@ -57,16 +68,96 @@
 			bg: 'bg-gray-50',
 			text: 'text-gray-400',
 			dot: 'bg-gray-200 border-gray-300'
+		},
+		not_applicable: {
+			label: () => m.notApplicable(),
+			icon: 'fa-ban',
+			bg: 'bg-gray-50',
+			text: 'text-gray-400',
+			dot: 'bg-gray-100 border-gray-200'
 		}
 	};
 
 	async function updateStepStatus(stepId: string, newStatus: string) {
-		await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
+		const response = await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ status: newStatus })
 		});
+		if (!response.ok) {
+			const error = await response.json().catch(() => null);
+			notifyError(validationFlowErrorMessage(error));
+		}
 		refreshAll();
+	}
+
+	// --- Gates: steps completed by an approval ---
+	const isAdmin = $derived(Boolean(page.data?.user?.is_admin));
+	const canAsk = $derived(data.permissions.includes('add_validationflow'));
+	const canWork = $derived(data.permissions.includes('change_presetjourneystep'));
+	const canUndoSkip = $derived(isAdmin || data.permissions.includes('change_folder'));
+	const isWaiting = (step: any) =>
+		['submitted', 'change_requested'].includes(step.approval?.status ?? '');
+
+	function notifyError(message?: string) {
+		toastStore.trigger({
+			message: message ?? m.anErrorOccurred(),
+			background: 'preset-filled-error-500'
+		});
+	}
+
+	async function requestApproval(step: any) {
+		const endpoint = `/journeys/${page.params.id}/step/${step.id}/request-approval`;
+		const openDialog = modalStore.triggerLater();
+		const response = await fetch(endpoint).catch(() => null);
+		const preview = response?.ok ? await response.json().catch(() => null) : null;
+		if (!preview) return notifyError();
+		openDialog({
+			type: 'component',
+			component: {
+				ref: RequestApprovalModal,
+				props: {
+					endpoint,
+					stepId: step.id,
+					stepTitle: step.title,
+					preview,
+					onSuccess: () => {
+						toastStore.trigger({
+							message: m.gateApprovalRequested(),
+							background: 'preset-filled-success-500'
+						});
+						refreshAll();
+					}
+				}
+			}
+		});
+	}
+
+	function skipGate(step: any) {
+		modalStore.trigger({
+			type: 'component',
+			component: {
+				ref: ValidationFlowActionModal,
+				props: {
+					action: 'skip',
+					initialNotes: step.notes,
+					onConfirm: async (notes: string) => {
+						const response = await fetch(`/journeys/${page.params.id}/step/${step.id}`, {
+							method: 'PATCH',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ status: 'skipped', notes })
+						});
+						if (!response.ok) {
+							throw new Error(
+								validationFlowErrorMessage(await response.json().catch(() => null)) ??
+									m.anErrorOccurred()
+							);
+						}
+					},
+					onSuccess: () => refreshAll()
+				}
+			}
+		});
 	}
 
 	function buildQueryString(params: Record<string, unknown> | null | undefined): string {
@@ -109,11 +200,14 @@
 	// --- Edit mode for step links ---
 	let editMode = $state(false);
 
+	const takesDeliverables = (step: any) =>
+		!!data.createForms[step.target_model] && step.status !== 'not_applicable';
+
 	// One picker per direct-link step. Eager for now (fetches the target
 	// collection page by page) — pass `lazy` for server-side search via
 	// /<target_model>/autocomplete if step targets grow into large collections.
 	const editableSteps: any[] = (data.steps ?? []).filter(
-		(s: any) => s.target_model && s.target_ref != null
+		(s: any) => s.target_model && (s.target_ref != null || data.createForms[s.target_model])
 	);
 	const stepLinkSchema = z.object(
 		Object.fromEntries(
@@ -159,6 +253,52 @@
 			body: JSON.stringify({ target_ref: targetRef })
 		});
 		refreshAll();
+	}
+
+	// --- Deliverables of a project's journey ---
+	let linkingStep: string | null = $state(null);
+
+	async function setDeliverable(step: any, model: string, id: string, linked: boolean) {
+		const response = await fetch(`/journeys/${page.params.id}/step/${step.id}/deliverables`, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ model, id, linked })
+		});
+		if (!response.ok) {
+			toastStore.trigger({
+				message: m.anErrorOccurred(),
+				background: 'preset-filled-error-500'
+			});
+			return;
+		}
+		linkingStep = null;
+		await refreshAll();
+	}
+
+	function onDeliverablePicked(step: any, value: unknown) {
+		const id = Array.isArray(value) ? value[0] : value;
+		if (linkingStep === step.id && id) setDeliverable(step, step.target_model, String(id), true);
+	}
+
+	function startLinking(step: any) {
+		stepLinkForm.form.update((current) => ({ ...current, [step.id]: [] }));
+		linkingStep = linkingStep === step.id ? null : step.id;
+	}
+
+	function createForStep(step: any) {
+		const { form, model } = data.createForms[step.target_model];
+		modalStore.trigger({
+			type: 'component',
+			title: safeTranslate('add-' + model.localName),
+			component: {
+				ref: CreateModal,
+				props: {
+					form,
+					model,
+					formAction: `?/createForStep&model=${encodeURIComponent(step.target_model)}&step=${step.id}`
+				}
+			}
+		});
 	}
 
 	let renaming = $state(false);
@@ -220,6 +360,8 @@
 
 				if (response.ok) {
 					goto('/presets', { label: m.presets(), breadcrumbAction: 'replace' });
+				} else {
+					notifyError(validationFlowErrorMessage(await response.json().catch(() => null)));
 				}
 			}
 		});
@@ -307,6 +449,16 @@
 									<span class="truncate">{data.journey.folder.str}</span>
 								</span>
 							{/if}
+							{#if data.journey.project?.id}
+								<Anchor
+									href="/projects/{data.journey.project.id}"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-100 hover:text-white mt-1 max-w-fit"
+									data-testid="journey-project"
+								>
+									<i class="fa-solid fa-clipboard-list text-[9px]"></i>
+									<span class="truncate">{data.journey.project.str}</span>
+								</Anchor>
+							{/if}
 							{#if data.journey.description}
 								<p class="text-sm text-violet-100 mt-0.5">{data.journey.description}</p>
 							{/if}
@@ -336,24 +488,28 @@
 						<i class="fa-solid {compactMode ? 'fa-expand' : 'fa-compress'} mr-1"></i>
 						{compactMode ? m.showDescriptions() : m.hideDescriptions()}
 					</button>
-					<button
-						type="button"
-						class="btn btn-sm preset-tonal-surface border border-surface-500"
-						onclick={() => (editMode = !editMode)}
-					>
-						<i class="fa-solid {editMode ? 'fa-check' : 'fa-pen'} mr-1"></i>
-						{editMode ? m.doneEditing() : m.editStepLinks()}
-					</button>
+					{#if !data.journey.project}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface border border-surface-500"
+							onclick={() => (editMode = !editMode)}
+						>
+							<i class="fa-solid {editMode ? 'fa-check' : 'fa-pen'} mr-1"></i>
+							{editMode ? m.doneEditing() : m.editStepLinks()}
+						</button>
+					{/if}
 					<div class="flex-1"></div>
-					<button
-						type="button"
-						class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"
-						data-testid="journey-delete-btn"
-						onclick={deleteJourney}
-					>
-						<i class="fa-solid fa-trash-can mr-1"></i>
-						{m.delete()}
-					</button>
+					{#if data.permissions.includes('delete_presetjourney')}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"
+							data-testid="journey-delete-btn"
+							onclick={deleteJourney}
+						>
+							<i class="fa-solid fa-trash-can mr-1"></i>
+							{m.delete()}
+						</button>
+					{/if}
 				</div>
 			</div>
 
@@ -421,6 +577,9 @@
 					{@const style = STATUS_STYLES[step.status] || STATUS_STYLES.not_started}
 					{@const link = getStepLink(step)}
 					{@const isLast = i === data.steps.length - 1}
+					{#if step.phase && step.phase !== data.steps[i - 1]?.phase}
+						<h3 class="pb-2 text-sm font-semibold text-surface-700-300">{step.phase}</h3>
+					{/if}
 					<div class="relative flex gap-4 {isLast ? '' : 'pb-3'}" data-testid="journey-step-{i}">
 						{#if !isLast}
 							<div
@@ -431,7 +590,7 @@
 							></div>
 						{/if}
 						<!-- Timeline dot -->
-						<div class="relative flex flex-col items-center" style="min-width: 2rem;">
+						<div class="relative shrink-0">
 							<div
 								class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-semibold {style.dot} {step.status ===
 								'done'
@@ -487,6 +646,86 @@
 									{#if step.description && !compactMode}
 										<p class="text-sm text-surface-600-400 mt-1">{step.description}</p>
 									{/if}
+									{#if step.approval}
+										<div class="mt-2" data-testid="journey-step-{i}-approval">
+											<GateApproval approval={step.approval} />
+										</div>
+									{/if}
+									{#if step.kind === 'gate' && step.status === 'skipped' && step.notes}
+										<p
+											class="mt-2 text-sm text-surface-600-400 whitespace-pre-line"
+											data-testid="journey-step-{i}-skip-reason"
+										>
+											{step.notes}
+										</p>
+									{/if}
+									{#if step.deliverables?.length}
+										<ul class="mt-2 space-y-1 text-sm" data-testid="journey-step-{i}-deliverables">
+											{#each step.deliverables as item (item.id)}
+												{@const itemModel = urlModelForDjangoName(item.model)}
+												<li class="flex items-center gap-2">
+													<i class="fa-solid fa-link text-xs text-surface-500"></i>
+													{#if itemModel}
+														<Anchor
+															href="/{itemModel}/{item.id}"
+															breadcrumbAction="push"
+															label={item.str}
+															class="anchor">{item.str}</Anchor
+														>
+														{#if canWork && data.journey.project}
+															<button
+																type="button"
+																class="text-surface-500 hover:text-error-500"
+																title={m.unlink()}
+																aria-label={m.unlink()}
+																onclick={() => setDeliverable(step, itemModel, item.id, false)}
+															>
+																<i class="fa-solid fa-xmark text-xs"></i>
+															</button>
+														{/if}
+													{:else}
+														{item.str}
+													{/if}
+												</li>
+											{/each}
+										</ul>
+									{/if}
+									{#if canWork && takesDeliverables(step)}
+										<div class="mt-2 flex flex-wrap items-center gap-2">
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal-primary"
+												data-testid="journey-step-{i}-create"
+												onclick={() => createForStep(step)}
+											>
+												<i class="fa-solid fa-plus mr-1"></i>{safeTranslate(
+													'add-' + data.createForms[step.target_model].model.localName
+												)}
+											</button>
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal"
+												aria-expanded={linkingStep === step.id}
+												data-testid="journey-step-{i}-link"
+												onclick={() => startLinking(step)}
+											>
+												<i class="fa-solid fa-link mr-1"></i>{m.selectExisting()}
+											</button>
+										</div>
+										{#if linkingStep === step.id}
+											<div class="mt-2 max-w-md">
+												<AutocompleteSelect
+													form={stepLinkForm}
+													field={step.id}
+													optionsEndpoint={step.target_model}
+													lazy
+													optionsInfoFields={{ fields: [{ field: 'folder', path: 'str' }] }}
+													nullable
+													onChange={(value) => onDeliverablePicked(step, value)}
+												/>
+											</div>
+										{/if}
+									{/if}
 									{#if editMode && step.target_ref != null && step.target_model}
 										<div
 											class="mt-2 max-w-xs"
@@ -509,7 +748,34 @@
 
 								<!-- Actions -->
 								<div class="flex items-center gap-1.5 shrink-0">
-									{#if step.status === 'not_started'}
+									{#if step.kind === 'gate' && ['not_started', 'in_progress'].includes(step.status)}
+										{#if canAsk && !isWaiting(step)}
+											<button
+												type="button"
+												class="btn btn-sm preset-filled-primary-500"
+												data-testid="journey-step-{i}-request-approval"
+												onclick={() => requestApproval(step)}
+											>
+												<i class="fa-solid fa-paper-plane mr-1"></i>
+												{m.requestApproval()}
+											</button>
+										{/if}
+										{#if isAdmin}
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal-surface border border-surface-500"
+												data-testid="journey-step-{i}-skip"
+												title={m.markAsSkippedTooltip()}
+												onclick={() => skipGate(step)}
+											>
+												{m.markAsSkipped()}
+											</button>
+										{/if}
+									{:else if step.kind === 'gate' && (step.status === 'done' ? step.approval?.status === 'accepted' : !canUndoSkip)}
+										<!-- Undone by revoking the approval, or by who manages the domain. -->
+									{:else if !canWork}
+										<!-- Read only. -->
+									{:else if step.status === 'not_started'}
 										<button
 											type="button"
 											class="btn btn-sm preset-filled-warning-500"

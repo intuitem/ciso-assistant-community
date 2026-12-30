@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Η γρήγορη φόρμα '${response_name}' άνοιξε ξανά"
+body: |
+  Γεια σας,
+
+  Η ακόλουθη απάντηση γρήγορης φόρμας σας επεστράφη για αλλαγές:
+
+  - Απάντηση: ${response_name}
+  - Φόρμα: ${quick_form_name}
+  - Σημείωση αξιολογητή: ${observation}
+
+  Συνδεθείτε στο CISO Assistant για να ενημερώσετε τις απαντήσεις σας: [Άνοιγμα της φόρμας](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ευχαριστούμε.

@@ -14,8 +14,10 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.markdown_utils import render_markdown_as_text
 from core.models import (
     Actor,
+    QuickForm,
     QuickFormResponse,
     RequirementAssessment,
     RequirementAssignment,
@@ -161,6 +163,50 @@ def _provision_auditee_assignment(assessment, folder, user):
     return assignment
 
 
+def _form_explainer(user, sections):
+    """Fills the description a quick form tile was left without: when to use the form
+    it opens, or what the form says of itself. Only for forms `user` may start."""
+    tiles = [
+        item.get("target") or {}
+        for section in sections
+        for item in section.get("items", [])
+        if item.get("kind") == "quickForm" and not item.get("description")
+    ]
+    if not tiles:
+        return lambda item: item
+    publications = {
+        str(publication.id): publication
+        for publication in entitled_quick_form_publications(user)
+    }
+    forms = {
+        str(form.id): form
+        for form in QuickForm.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(user, QuickForm)
+        )
+    }
+
+    def explain(item):
+        if item.get("kind") != "quickForm" or item.get("description"):
+            return item
+        target = item.get("target") or {}
+        said = None
+        if target.get("publication"):
+            publication = publications.get(target["publication"])
+            form = publication and publication.quick_form
+            said = publication and publication.description
+        else:
+            form = forms.get(target.get("quick_form"))
+        if form:
+            said = (
+                said
+                or form.get_use_when_translated
+                or render_markdown_as_text(form.get_description_translated)
+            )
+        return {**item, "description": said} if said else item
+
+    return explain
+
+
 class PortalViewSet(CustomPortalsViewSet):
     model = Portal
     serializers_module = "portals.serializers"
@@ -216,6 +262,7 @@ class PortalViewSet(CustomPortalsViewSet):
             .exclude(access_mode=PublicDocument.AccessMode.PUBLIC)
             .values_list("token", flat=True)
         )
+        explain = _form_explainer(request.user, sections)
         sections = [
             {
                 **section,
@@ -227,7 +274,7 @@ class PortalViewSet(CustomPortalsViewSet):
                         },
                     }
                     if (item.get("target") or {}).get("token") in gated
-                    else item
+                    else explain(item)
                     for item in section.get("items", [])
                 ],
             }

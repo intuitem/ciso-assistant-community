@@ -65,6 +65,8 @@ async def update_asset(
     observation: str = None,
     reference_link: str = None,
     is_business_function: bool = None,
+    is_internet_facing: bool = None,
+    is_crown_jewel: bool = None,
     folder_id: str = None,
     parent_assets: list[str] = None,
     support_assets: list[str] = None,
@@ -134,6 +136,8 @@ async def update_asset(
         observation: Observation text
         reference_link: External URL (e.g. Jira ticket)
         is_business_function: Business function flag
+        is_internet_facing: Reachable from the internet
+        is_crown_jewel: One of the organization's most valuable assets
         folder_id: Folder ID/name
         parent_assets: List of parent asset IDs/names (replaces existing)
         support_assets: List of support asset UUIDs (replaces existing)
@@ -208,6 +212,10 @@ async def update_asset(
             payload["reference_link"] = reference_link
         if is_business_function is not None:
             payload["is_business_function"] = is_business_function
+        if is_internet_facing is not None:
+            payload["is_internet_facing"] = is_internet_facing
+        if is_crown_jewel is not None:
+            payload["is_crown_jewel"] = is_crown_jewel
         if dora_licenced_activity is not None:
             payload["dora_licenced_activity"] = dora_licenced_activity
         if dora_criticality_assessment is not None:
@@ -2421,13 +2429,13 @@ async def update_timeline_entry(
 ) -> str:
     """Partially update an incident timeline entry (only provided fields are updated)
 
-    Only manual entries (detection, mitigation, observation) can be modified;
+    Only manual entries (detection, mitigation, observation, decision) can be modified;
     automatic severity/status change entries are read-only history.
 
     Args:
         timeline_entry_id: Timeline entry UUID (see list_objects("timeline_entries"))
         entry: Short entry text, max 200 characters
-        entry_type: detection | mitigation | observation
+        entry_type: detection | mitigation | observation | decision
         timestamp: Date/time of the event (ISO 8601 with timezone, e.g. 2026-01-01T10:00:00Z; must not be in the future)
         observation: Detailed observation notes
         evidences: List of evidence UUIDs (replaces existing; empty list clears)

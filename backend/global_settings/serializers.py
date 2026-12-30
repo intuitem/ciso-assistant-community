@@ -89,6 +89,7 @@ GENERAL_SETTINGS_KEYS = [
     "daily_rate",
     "mapping_max_depth",
     "allow_self_validation",
+    "allow_same_validation_approver",
     "evidence_four_eyes",
     "auto_lock_overdue_assessments",
     "auto_ref_id",
@@ -266,9 +267,11 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                 validated_data["value"][key] = _normalize_organisation_score_scale(
                     value
                 )
-            if key in ("auto_ref_id", "default_can_use_pat") and not isinstance(
-                value, bool
-            ):
+            if key in (
+                "auto_ref_id",
+                "default_can_use_pat",
+                "allow_same_validation_approver",
+            ) and not isinstance(value, bool):
                 raise serializers.ValidationError({key: "Must be a boolean."})
             if key == "auto_ref_id_prefixes":
                 validated_data["value"][key] = _validate_auto_ref_id_prefixes(value)

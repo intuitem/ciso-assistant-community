@@ -1,0 +1,13 @@
+subject: "CISO Assistant: El formulario rápido '${response_name}' está listo para su aportación"
+body: |
+  Hola,
+
+  Se le ha seleccionado como encuestado en el siguiente formulario rápido:
+
+  - Respuesta: ${response_name}
+  - Formulario: ${quick_form_name}
+  - Fecha límite: ${due_date}
+
+  Inicie sesión en CISO Assistant para completarlo: [Abrir el formulario](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Gracias.

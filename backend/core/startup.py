@@ -21,6 +21,7 @@ READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -228,6 +229,7 @@ BASELINE_READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_documenttemplate",
     "view_published_documentcontainer",
@@ -482,6 +484,8 @@ ANALYST_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -962,6 +966,8 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -1671,6 +1677,8 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -2230,6 +2238,11 @@ def seed_feature_flag_defaults():
         row.save(update_fields=["value"])
         clear_feature_flags_cache()
         logger.info("Seeded feature flag defaults", flags=sorted(missing))
+        # A new install only: on an existing one, its administrators have chosen.
+        if not stored:
+            from library.starters import load_starters
+
+            load_starters({}, value)
     except Exception:
         logger.error("Could not seed feature flag defaults", exc_info=True)
 
@@ -2538,6 +2551,11 @@ def startup(sender=None, **kwargs):
         Terminology.create_default_asset_lifecycle_stages()
     except Exception as e:
         logger.error("Error creating default Asset Lifecycle Stages", exc_info=True)
+
+    try:
+        Terminology.create_default_asset_security_tiers()
+    except Exception as e:
+        logger.error("Error creating default Asset Security Tiers", exc_info=True)
 
     try:
         Terminology.create_default_project_statuses()

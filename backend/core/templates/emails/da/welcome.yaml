@@ -1,0 +1,23 @@
+subject: "Velkommen til CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Velkommen til CISO Assistant!
+
+  **Din GRC-administrationsplatform i ét**
+
+  Du har fået adgang til CISO Assistant. For at komme i gang skal du bruge linket nedenfor til at vælge din adgangskode:
+
+  [Vælg min adgangskode](${set_password_url})
+
+  Hvis du har problemer med linket, kan du kopiere og indsætte følgende URL i din browser:
+  ${set_password_url}
+
+  Dette link kan kun bruges én gang. Hvis det er udløbet, skal du gå til [din instans](${ciso_assistant_url}) og anmode om en nulstilling af adgangskoden.
+
+  Hvis hverken du eller din organisation har sendt denne anmodning, kan du blot ignorere denne e-mail.
+
+  Læs mere om CISO Assistant [her](https://intuitem.com/).
+
+  Med venlig hilsen
+  CISO Assistant-teamet

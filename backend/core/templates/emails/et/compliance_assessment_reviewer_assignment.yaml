@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Teid on lisatud auditi '${assessment_name}' ülevaatajaks"
+body: |
+  Tere!
+
+  Teid on lisatud järgmise auditi ülevaatajaks:
+
+  - Nimi: ${assessment_name}
+  - Kirjeldus: ${assessment_description}
+  - Raamistik: ${framework_name}
+  - Olek: ${assessment_status}
+  - Tähtaeg: ${assessment_due_date}
+  - Domeen: ${folder_name}
+
+  Selle auditi ülevaatamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

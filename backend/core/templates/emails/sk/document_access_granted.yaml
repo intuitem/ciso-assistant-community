@@ -1,0 +1,11 @@
+subject: "${portal_name}: váš prístup k dokumentom"
+body: |
+  Dobrý deň,
+
+  Tu sú dokumenty, o ktoré ste požiadali na ${portal_name}:
+
+  ${document_links}
+
+  Tieto odkazy sú osobné a fungujú do ${expiry_date}.
+
+  Ak ste o to nepožiadali vy, tento e-mail môžete ignorovať.

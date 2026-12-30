@@ -1,0 +1,13 @@
+subject: "CISO Assistant：已分配给您：${object_type}“${object_name}”"
+body: |
+  您好，
+
+  您已被分配到以下项目：
+
+  - 类型：${object_type}
+  - 名称：${object_name}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看：[查看此项目](${object_url})
+
+  谢谢。

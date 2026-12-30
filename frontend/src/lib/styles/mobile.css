@@ -1,0 +1,70 @@
+/*
+  Dialogs and choice lists on small screens, below md (48rem) like the `compact` variant in app.css.
+  Wider windows and printed pages do not change.
+*/
+@media screen and (width < 48rem) {
+	/*
+	  Modals become a full-width bottom sheet.
+	  `w-modal` / `w-modal-wide` are not defined anywhere, so modal width was
+	  driven by content (w-fit); force the sheet to the viewport instead.
+	*/
+	.modal-backdrop {
+		padding: 0;
+		overscroll-behavior: contain;
+	}
+	.modal-backdrop > .modal-transition {
+		align-items: flex-end;
+		min-height: 100%;
+	}
+	.modal-backdrop > .modal-transition > .modal:not(.contents),
+	.modal-backdrop > .modal-transition > .modal.contents > * {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		max-height: 92vh;
+		max-height: 92dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+
+	/* Scrollable body: the preset modal body had a 400px cap; keep it inside the sheet. */
+	.modal-backdrop .modal-body {
+		max-height: none;
+	}
+
+	/* Footers (preset + custom modals): full-width, stacked buttons. */
+	.modal-backdrop .modal-footer {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.5rem;
+	}
+	.modal-backdrop .modal-footer > .btn {
+		width: 100%;
+		min-height: 44px;
+		margin-left: 0;
+	}
+	.modal-backdrop .modal-footer.space-x-2 > * {
+		margin-inline: 0;
+	}
+
+	/* Keyboard: keep the focused field clear of the sticky save bar and the keyboard. */
+	.modal-backdrop :is(input, textarea, select, [contenteditable]),
+	form :is(input, textarea, select) {
+		scroll-margin-block: 6rem;
+	}
+
+	/* Modal form action bar (cancel / save): bigger targets. */
+	.modal-backdrop [data-testid='cancel-button'],
+	.modal-backdrop [data-testid='save-button'] {
+		min-height: 44px;
+	}
+
+	/* Options of a choice list (svelte-multiselect). Not a flex box: the parts of an option are
+	   text and spans that wrap as one line of text. */
+	ul.options > li {
+		min-height: 44px;
+		padding-block: 0.625rem;
+	}
+}

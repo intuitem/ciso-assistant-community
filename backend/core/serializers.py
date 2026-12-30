@@ -11,12 +11,15 @@ from django.utils import timezone
 
 from django.conf import settings
 from core import mailer
+from core.asset_tiers import set_asset_tier
 from core.models import *
+from global_settings.utils import general_setting_is_enabled
 from doc_management.models import DocumentContainer
 from core.serializer_fields import (
     FieldsRelatedField,
     HashSlugRelatedField,
     PathField,
+    ValidationFlowsField,
 )
 from core.constants import LEGACY_TTP_LIBRARIES
 from core.helpers import hide_folders_beyond_enclaves
@@ -43,7 +46,7 @@ from django.contrib.auth.models import Permission
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import APIException, NotFound, PermissionDenied
 from django.core.exceptions import FieldDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 
@@ -314,6 +317,35 @@ class BaseModelSerializer(serializers.ModelSerializer):
                         }
                     )
 
+    def _check_submitted_requirements(self, data: dict) -> None:
+        """The submission lock of RequirementAssessmentWriteSerializer, for the
+        objects that write the link from their own side."""
+        request = self.context.get("request")
+        if request is None or "requirement_assessments" not in data:
+            return
+        changed = {ra.pk for ra in data["requirement_assessments"]}
+        if isinstance(self.instance, models.Model):
+            linked = (
+                self.instance.get_items("requirement_assessments")
+                if isinstance(self.instance, ValidationFlow)
+                else self.instance.requirement_assessments
+            )
+            changed ^= set(linked.values_list("pk", flat=True))
+        if not changed:
+            return
+        from core.utils import get_respondent_scoped_folder_ids
+
+        if RequirementAssessment.objects.filter(
+            pk__in=changed,
+            compliance_assessment__folder_id__in=get_respondent_scoped_folder_ids(
+                request.user
+            ),
+            assignments__status__in=["submitted", "closed"],
+        ).exists():
+            raise serializers.ValidationError(
+                "Cannot modify: this requirement's assignment has been submitted or closed."
+            )
+
     def _viewable_ids(self, model: type[models.Model]) -> models.QuerySet:
         cache = self.context.setdefault("viewable_ids", {})
         if model not in cache:
@@ -326,6 +358,7 @@ class BaseModelSerializer(serializers.ModelSerializer):
     def validate(self, data):
         data = super().validate(data)
         self._check_m2m_visibility(data)
+        self._check_submitted_requirements(data)
         data = self._strip_respondent_protected_fields(data)
         return data
 
@@ -790,17 +823,7 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
         scenarios = data.get("risk_scenarios")
         if scenarios is None:
             scenarios = self.instance.risk_scenarios.all() if self.instance else []
-        folders = {folder} | set(
-            Folder.objects.filter(
-                id__in=RiskScenario.objects.filter(
-                    id__in=[s.id for s in scenarios]
-                ).values("risk_assessment__folder")
-            )
-        )
-        perm = Permission.objects.get(codename="approve_riskacceptance")
-        if any(
-            not RoleAssignment.is_access_allowed(approver, perm, f) for f in folders
-        ):
+        if not RiskAcceptance.approver_can_decide(approver, folder, scenarios):
             raise serializers.ValidationError(
                 {
                     "approver": "The approver is not allowed to approve risk acceptances in this domain."
@@ -884,6 +907,7 @@ class PerimeterImportExportSerializer(BaseModelSerializer):
             "description",
             "folder",
             "lc_status",
+            "reference_link",
             "created_at",
             "updated_at",
         ]
@@ -983,18 +1007,7 @@ class RiskAssessmentReadSerializer(AssessmentReadSerializer):
     risk_scenarios_count = serializers.IntegerField(source="risk_scenarios.count")
     risk_matrix = FieldsRelatedField()
     ebios_rm_study = FieldsRelatedField(["id", "name"])
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            "request_notes",
-            "last_event_notes",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = RiskAssessment
@@ -1188,6 +1201,8 @@ class AssetWriteSerializer(
     class Meta:
         model = Asset
         exclude = ["business_value"]
+        # Set through `core.asset_tiers.set_asset_tier` only.
+        read_only_fields = ["security_tier"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -1305,6 +1320,42 @@ class AssetWriteSerializer(
         return instance
 
 
+class AssetTierChangeReadSerializer(BaseModelSerializer):
+    asset = FieldsRelatedField()
+    tier = FieldsRelatedField(["id", "name", "hexcolor"])
+    previous_tier = FieldsRelatedField(["id", "name", "hexcolor"])
+    changed_by = FieldsRelatedField(["id", "email"])
+    folder = FieldsRelatedField(source="asset.folder")
+    response = FieldsRelatedField(["id", "ref_id"])
+
+    class Meta:
+        model = AssetTierChange
+        exclude = []
+
+
+class AssetTierChangeWriteSerializer(BaseModelSerializer):
+    """A tier set by hand, skipping the questions: the reason is required."""
+
+    tier = serializers.PrimaryKeyRelatedField(
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.ASSET_SECURITY_TIER, is_visible=True
+        )
+    )
+    note = serializers.CharField()
+
+    class Meta:
+        model = AssetTierChange
+        fields = ["id", "asset", "tier", "note"]
+
+    def create(self, validated_data):
+        self._check_object_perm(validated_data, "add")
+        return set_asset_tier(
+            source=AssetTierChange.Source.MANUAL,
+            user=self.context["request"].user,
+            **validated_data,
+        )
+
+
 class AssetReadSerializer(AssetWriteSerializer):
     path = PathField(read_only=True)
     folder = FieldsRelatedField()
@@ -1317,6 +1368,7 @@ class AssetReadSerializer(AssetWriteSerializer):
     personal_data = FieldsRelatedField(many=True)
     asset_class = FieldsRelatedField(["id", "name"])
     lifecycle_stage = FieldsRelatedField(["id", "name"])
+    security_tier = FieldsRelatedField(["id", "name", "hexcolor"])
     overridden_children_capabilities = FieldsRelatedField(["id", "name"], many=True)
     solutions = FieldsRelatedField(many=True)
     applied_controls = FieldsRelatedField(many=True)
@@ -1421,6 +1473,7 @@ class AssetListSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
     folder = FieldsRelatedField()
     asset_class = FieldsRelatedField(["id", "name"])
     lifecycle_stage = FieldsRelatedField(["id", "name"])
+    security_tier = FieldsRelatedField(["id", "name", "hexcolor"])
     owner = FieldsRelatedField(many=True)
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     parent_assets = FieldsRelatedField(many=True)
@@ -1438,9 +1491,12 @@ class AssetListSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
             "type",
             "is_primary",
             "is_business_function",
+            "is_internet_facing",
+            "is_crown_jewel",
             "folder",
             "asset_class",
             "lifecycle_stage",
+            "security_tier",
             "owner",
             "filtering_labels",
             "parent_assets",
@@ -1532,6 +1588,7 @@ class AssetImportExportSerializer(BaseModelSerializer):
         return obj.asset_class.full_path if obj.asset_class else None
 
     lifecycle_stage = serializers.SlugRelatedField(slug_field="name", read_only=True)
+    security_tier = serializers.SlugRelatedField(slug_field="name", read_only=True)
 
     class Meta:
         model = Asset
@@ -1546,6 +1603,8 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "recovery_capabilities",
             "business_value",
             "is_business_function",
+            "is_internet_facing",
+            "is_crown_jewel",
             "observation",
             "ref_id",
             "dora_licenced_activity",
@@ -1555,6 +1614,7 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "parent_assets",
             "asset_class",
             "lifecycle_stage",
+            "security_tier",
             "folder",
             "created_at",
             "updated_at",
@@ -2613,18 +2673,7 @@ class PolicyWriteSerializer(AppliedControlWriteSerializer):
 
 class PolicyReadSerializer(AppliedControlReadSerializer):
     path = PathField(read_only=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            "request_notes",
-            "last_event_notes",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = Policy
@@ -3726,10 +3775,24 @@ class UserGroupReadSerializer(BaseModelSerializer):
     path = PathField(source="get_folder_full_path", read_only=True)
     name = serializers.CharField(source="__str__")
     folder = FieldsRelatedField()
+    # Counted by UserGroupViewSet among what the requester may see. Null where
+    # the group was not read through it.
+    user_count = serializers.SerializerMethodField()
+    team_count = serializers.SerializerMethodField()
+    idp_group_count = serializers.SerializerMethodField()
 
     class Meta:
         model = UserGroup
         fields = "__all__"
+
+    def get_user_count(self, obj) -> int | None:
+        return getattr(obj, "user_count", None)
+
+    def get_team_count(self, obj) -> int | None:
+        return getattr(obj, "team_count", None)
+
+    def get_idp_group_count(self, obj) -> int | None:
+        return getattr(obj, "idp_group_count", None)
 
 
 class UserGroupAutocompleteSerializer(build_autocomplete_serializer(UserGroup)):
@@ -3880,20 +3943,22 @@ class FolderWriteSerializer(BaseModelSerializer):
                 return updated_instance
 
             auto_groups = UserGroup.objects.filter(folder=instance, builtin=True)
-            auto_groups_exist = auto_groups.exists()
-            if auto_groups_exist and (
-                User.objects.filter(user_groups__in=auto_groups).exists()
-                or auto_groups.filter(idp_groups__isnull=False).exists()
-                or auto_groups.filter(teams__isnull=False).exists()
-            ):
-                raise serializers.ValidationError(
-                    {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
-                )
             with transaction.atomic():
+                # The tree first, as the cleanup and a domain deletion take it
+                # (saving the domain below takes it too): one order rules out a
+                # deadlock. Then the groups, locked before they are tested: see
+                # UserGroup.lock_before_removal.
+                Folder._lock_folder_tree()
+                UserGroup.lock_before_removal(auto_groups)
+                # In use: someone is in one, or a portal, a quick form or the SSO
+                # settings are configured with one.
+                if auto_groups.filter(UserGroup.uses()).exists():
+                    raise serializers.ValidationError(
+                        {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
+                    )
                 updated_instance = super().update(instance, validated_data)
-                if auto_groups_exist:
-                    RoleAssignment.objects.filter(user_group__in=auto_groups).delete()
-                    auto_groups.delete()
+                RoleAssignment.objects.filter(user_group__in=auto_groups).delete()
+                auto_groups.delete()
             return updated_instance
 
         return super().update(instance, validated_data)
@@ -4000,6 +4065,17 @@ class RoleWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Role
         fields = "__all__"
+
+    def validate_name(self, name):
+        # "BI-" marks what is builtin. A role's group on a domain is named after
+        # the role: named as a builtin group, it would be taken for that group
+        # wherever one is looked up by name. A role that already carries such a
+        # name can still be edited.
+        if name.startswith("BI-") and (
+            self.instance is None or self.instance.name != name
+        ):
+            raise serializers.ValidationError("roleNameReserved")
+        return name
 
     def validate_permissions(self, permissions):
         # A role already in use as some folder's default role must stay view-only;
@@ -4858,18 +4934,7 @@ class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     answers_progress = serializers.SerializerMethodField()
     assets = FieldsRelatedField(many=True)
     evidences = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            "request_notes",
-            "last_event_notes",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
     entity_assessments = FieldsRelatedField(many=True, source="entityassessment_set")
     requirement_assignments = FieldsRelatedField(["id", "status"], many=True)
 
@@ -5821,8 +5886,11 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 data = {
                     k: v
                     for k, v in data.items()
-                    if is_field_editable_by(ca, k, "respondent")
-                    or is_applicability_write(ca, k, v, "respondent")
+                    if k != "mapping_inference"
+                    and (
+                        is_field_editable_by(ca, k, "respondent")
+                        or is_applicability_write(ca, k, v, "respondent")
+                    )
                 }
             else:
                 # Only fields explicitly read-only for the auditor: the defaults hide
@@ -5880,6 +5948,10 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 )
             }
         return super().to_internal_value(data)
+
+    def validate_compliance_assessment(self, value):
+        self._ensure_immutable("compliance_assessment", value)
+        return value
 
     def validate_answers(self, value):
         if value is not None and not isinstance(value, dict):
@@ -6272,6 +6344,10 @@ class AnswerWriteSerializer(BaseModelSerializer):
         queryset=QuestionChoice.objects.all(), many=True, required=False
     )
 
+    def validate_requirement_assessment(self, value):
+        self._ensure_immutable("requirement_assessment", value)
+        return value
+
     def validate(self, attrs):
         requirement_assessment = attrs.get("requirement_assessment") or (
             self.instance.requirement_assessment if self.instance else None
@@ -6541,6 +6617,7 @@ class AnswerWriteSerializer(BaseModelSerializer):
                         folder,
                         value or [],
                         user=getattr(request, "user", None),
+                        subject=getattr(owner, "subject", None),
                     )
                 except ReferenceError_ as e:
                     # The code, not the exception text: the response is translatable and
@@ -6718,6 +6795,28 @@ class RequirementAssignmentEventSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignmentEvent
         fields = ["id", "event_type", "event_actor", "event_notes", "created_at"]
+
+
+class RequirementAssignmentImportExportSerializer(BaseModelSerializer):
+    """Who answers which rows, and where the round stands: without it, a respondent
+    sees every row and can edit a submitted one. `actor` is added by the export."""
+
+    folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    compliance_assessment = HashSlugRelatedField(slug_field="pk", read_only=True)
+    requirement_assessments = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
+
+    class Meta:
+        model = RequirementAssignment
+        fields = [
+            "folder",
+            "compliance_assessment",
+            "requirement_assessments",
+            "status",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class AnswerImportExportSerializer(BaseModelSerializer):
@@ -7298,7 +7397,9 @@ class ProducedFromMixin(serializers.Serializer):
         return [
             link.describe(link.source_object)
             for link in ProducedObjectLink.produced_by(obj)
+            # A journey step points at its deliverables, it did not create them.
             if link.source_object is not None
+            and not isinstance(link.source_object, PresetJourneyStep)
         ]
 
 
@@ -7318,18 +7419,7 @@ class SecurityExceptionReadSerializer(
     associated_objects_count = serializers.SerializerMethodField()
     assets = FieldsRelatedField(many=True)
     evidences = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            "request_notes",
-            "last_event_notes",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     def get_associated_objects_count(self, obj):
         """Prefer annotated or prefetched counts to avoid extra DB queries."""
@@ -7426,18 +7516,7 @@ class FindingsAssessmentReadSerializer(AssessmentReadSerializer):
     treatment_progress = serializers.IntegerField(read_only=True, default=0)
     evidences = FieldsRelatedField(many=True)
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            "request_notes",
-            "last_event_notes",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = FindingsAssessment
@@ -7598,6 +7677,8 @@ class CommitmentReadSerializer(BaseModelSerializer):
 
 class PresetReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
+    has_gates = serializers.SerializerMethodField()
+    for_projects = serializers.BooleanField(read_only=True)
     is_user_authored = serializers.SerializerMethodField()
     scaffolded_objects = serializers.SerializerMethodField()
 
@@ -7618,12 +7699,17 @@ class PresetReadSerializer(BaseModelSerializer):
             "folder",
             "is_user_authored",
             "scaffolded_objects",
+            "has_gates",
+            "for_projects",
             "created_at",
             "updated_at",
         ]
 
     def get_is_user_authored(self, obj) -> bool:
         return obj.urn is None
+
+    def get_has_gates(self, obj) -> bool:
+        return bool(obj.gates)
 
     def get_scaffolded_objects(self, obj):
         items = obj.scaffolded_objects or []
@@ -7652,14 +7738,75 @@ class PresetWriteSerializer(BaseModelSerializer):
 
 
 class PresetJourneyStepReadSerializer(BaseModelSerializer):
+    deliverables = serializers.SerializerMethodField()
+    approval = serializers.SerializerMethodField()
+
+    def get_approval(self, obj) -> dict | None:
+        """The last approval asked for a gate. Its status only, for who may not view
+        the request."""
+        flow = obj.validation_flow
+        if flow is None:
+            return None
+        if flow.pk not in self._viewable_ids(ValidationFlow):
+            return {"status": flow.status}
+        # Who brought it to this status: a revocation is not the approval's decision.
+        event = None
+        if flow.status != ValidationFlow.Status.SUBMITTED:
+            event = flow.events.filter(event_type=flow.status).first()
+        actor = event and event.event_actor
+        return {
+            "status": flow.status,
+            "id": str(flow.pk),
+            "ref_id": flow.ref_id,
+            "requester": str(flow.requester) if flow.requester else None,
+            "validation_deadline": flow.validation_deadline,
+            "current_approvers": flow.current_approvers,
+            "decided_by": str(actor) if actor else None,
+            "decided_at": event.created_at if event else None,
+        }
+
+    def get_deliverables(self, obj) -> list[dict]:
+        """Objects linked to the step, the ones the caller may view."""
+        request = self.context.get("request")
+        if request is None:
+            return []
+        links = [(link, link.target_object) for link in obj.produced_links.all()]
+        return [
+            link.describe(produced)
+            for link, produced in links
+            if produced is not None
+            and RoleAssignment.is_object_readable(
+                request.user, type(produced), produced.pk
+            )
+        ]
+
     title = serializers.CharField(source="get_title_translated")
     description = serializers.CharField(
         source="get_description_translated", allow_blank=True
     )
+    phase = serializers.CharField(source="get_phase_translated", allow_blank=True)
 
     class Meta:
         model = PresetJourneyStep
-        exclude = ["translations"]
+        exclude = ["translations", "validation_flow", "approvers_fixed"]
+
+
+class GateSignOffReadSerializer(PresetJourneyStepReadSerializer):
+    """A gate as the page of an asset it signs off shows it."""
+
+    project = FieldsRelatedField(source="journey.project")
+
+    class Meta:
+        model = PresetJourneyStep
+        fields = [
+            "id",
+            "title",
+            "phase",
+            "status",
+            "completed_at",
+            "approval",
+            "project",
+        ]
 
 
 class PresetJourneyStepWriteSerializer(BaseModelSerializer):
@@ -7667,7 +7814,78 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
         model = PresetJourneyStep
         fields = ["status", "notes", "target_ref"]
 
+    def validate_status(self, value):
+        # Only the asset's tier makes a step not applicable.
+        if value == PresetJourneyStep.Status.NOT_APPLICABLE != self.instance.status:
+            raise serializers.ValidationError("Set by the asset's security tier.")
+        return value
+
+    def _manages_domain(self, step) -> bool:
+        """What sets domain managers apart from analysts, who can edit steps too."""
+        return RoleAssignment.is_access_allowed(
+            user=self.context["request"].user,
+            perm=Permission.objects.get(codename="change_folder"),
+            folder=step.journey.folder,
+        )
+
+    def _check_gate(self, step, flow, validated_data):
+        """Only an approval completes a gate; only administrators skip it, and domain
+        managers may undo that."""
+        Status = PresetJourneyStep.Status
+        if validated_data.get("status") == step.status:
+            # Forms send it back: who completed the step, and when, must not change.
+            del validated_data["status"]
+        new_status = validated_data.get("status")
+        is_admin = self.context["request"].user.is_admin()
+        if step.status == Status.SKIPPED and not is_admin:
+            if validated_data.get("notes", step.notes) != step.notes:
+                raise PermissionDenied({"notes": "journeyGateSkipAdminOnly"})
+            if new_status and not self._manages_domain(step):
+                raise PermissionDenied({"status": "journeyGateUndoSkipNotAllowed"})
+        if not new_status:
+            return
+        if (
+            step.status == Status.DONE
+            and flow
+            and flow.status == ValidationFlow.Status.ACCEPTED
+        ):
+            raise serializers.ValidationError({"status": "journeyGateApproved"})
+        if new_status == Status.DONE:
+            raise serializers.ValidationError({"status": "journeyGateNeedsApproval"})
+        if new_status == Status.SKIPPED:
+            if not is_admin:
+                raise PermissionDenied({"status": "journeyGateSkipAdminOnly"})
+            if not validated_data.get("notes", "").strip():
+                raise serializers.ValidationError(
+                    {"notes": "journeyGateSkipReasonRequired"}
+                )
+        elif flow and flow.is_open:
+            raise serializers.ValidationError({"status": "journeyGateAwaitingApproval"})
+
     def update(self, instance, validated_data):
+        from core import gates
+
+        if instance.kind != PresetJourneyStep.Kind.GATE:
+            return self._update(instance, validated_data)
+        with transaction.atomic():
+            step = next(
+                iter(gates.lock(PresetJourneyStep.objects.filter(pk=instance.pk))), None
+            )
+            if step is None:
+                raise NotFound()
+            flow = step.validation_flow
+            self._check_gate(step, flow, validated_data)
+            step = self._update(step, validated_data)
+            if (
+                step.status == PresetJourneyStep.Status.SKIPPED
+                and flow
+                and flow.is_open
+            ):
+                # Nobody has to answer any more.
+                flow.close_unanswered(ValidationFlow.Status.DROPPED)
+        return step
+
+    def _update(self, instance, validated_data):
         if "status" in validated_data:
             new_status = validated_data["status"]
             if new_status in (
@@ -7705,6 +7923,7 @@ class PresetJourneyReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     preset = FieldsRelatedField(["id", "name", "urn", "version"])
     applied_by = FieldsRelatedField(["id", "email"])
+    project = FieldsRelatedField()
     latest_version = serializers.SerializerMethodField()
 
     class Meta:
@@ -8493,6 +8712,46 @@ class ObjectClassificationWriteSerializer(BaseModelSerializer):
         exclude = ["folder"]
 
 
+class StageApproverInputSerializer(serializers.Serializer):
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), required=False, allow_null=True
+    )
+    team = serializers.PrimaryKeyRelatedField(
+        queryset=Team.objects.all(), required=False, allow_null=True
+    )
+
+    def validate(self, attrs):
+        if bool(attrs.get("user")) == bool(attrs.get("team")):
+            raise serializers.ValidationError("validationApproverUserOrTeam")
+        return attrs
+
+
+class StageInputSerializer(serializers.Serializer):
+    name = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    mode = serializers.ChoiceField(
+        choices=ValidationStage.Mode.choices, default=ValidationStage.Mode.ANY
+    )
+    approvers = StageApproverInputSerializer(many=True, allow_empty=False)
+
+
+class StageApproverReadSerializer(serializers.ModelSerializer):
+    user = FieldsRelatedField(["id", "email", "first_name", "last_name"])
+    team = FieldsRelatedField()
+    decided_by = FieldsRelatedField(["id", "email", "first_name", "last_name"])
+
+    class Meta:
+        model = StageApprover
+        fields = ["id", "user", "team", "decision", "decided_by", "decided_at"]
+
+
+class ValidationStageReadSerializer(serializers.ModelSerializer):
+    approvers = StageApproverReadSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ValidationStage
+        fields = ["id", "order", "name", "mode", "status", "approvers"]
+
+
 class ValidationFlowWriteSerializer(BaseModelSerializer):
     ALLOWED_STATUS_TRANSITIONS = {
         ValidationFlow.Status.SUBMITTED: {
@@ -8513,27 +8772,151 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         required=False, allow_blank=True, allow_null=True, write_only=True
     )
 
+    stages = StageInputSerializer(many=True, required=False, write_only=True)
+    # The stage a decision was made for: refused once the flow has moved on.
+    stage = serializers.UUIDField(required=False, write_only=True)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        for name in ValidationFlow.ITEM_TYPES:
+            fields[name] = serializers.PrimaryKeyRelatedField(
+                many=True,
+                required=False,
+                write_only=True,
+                queryset=ValidationFlow.item_queryset(name),
+            )
+        return fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        for name in ValidationFlow.ITEM_TYPES:
+            data[name] = [
+                str(pk)
+                for pk in instance.get_items(name)
+                .filter(pk__in=self._viewable_ids(ValidationFlow.item_model(name)))
+                .values_list("pk", flat=True)
+            ]
+        data["stages"] = [
+            {
+                "name": stage.name,
+                "mode": stage.mode,
+                "approvers": [
+                    {
+                        "user": str(row.user_id) if row.user_id else None,
+                        "team": str(row.team_id) if row.team_id else None,
+                    }
+                    for row in stage.approvers.all()
+                    if row.user_id or row.team_id
+                ],
+            }
+            for stage in instance.stages.all()
+        ]
+        return data
+
+    @staticmethod
+    def _pop_items(validated_data):
+        return {
+            name: validated_data.pop(name)
+            for name in ValidationFlow.ITEM_TYPES
+            if name in validated_data
+        }
+
+    def _set_items(self, instance, items):
+        """Links the user cannot see are kept: they could not have sent them back."""
+        for name, objects in items.items():
+            hidden = instance.get_items(name).exclude(
+                pk__in=self._viewable_ids(ValidationFlow.item_model(name))
+            )
+            instance.set_items(name, [*objects, *hidden])
+
+    def validate_stages(self, stages):
+        if not stages:
+            raise serializers.ValidationError("validationStageRequired")
+        # Forms send them back untouched: an approver who left must not block the edit.
+        if self.instance and self._same_stages(self.instance, stages):
+            return stages
+        reuse_allowed = general_setting_is_enabled("allow_same_validation_approver")
+        seen = set()
+        signatures = []
+        for stage in stages:
+            users = [a["user"] for a in stage["approvers"] if a.get("user")]
+            teams = [a["team"] for a in stage["approvers"] if a.get("team")]
+            if len(set(users)) < len(users) or len(set(teams)) < len(teams):
+                raise serializers.ValidationError("validationDuplicateApprover")
+            if not reuse_allowed and seen & set(users):
+                raise serializers.ValidationError("validationApproverOnSeveralStages")
+            seen |= set(users)
+            self._refuse_requester(users)
+            kept = self._current_approver_ids()
+            for model, chosen in ((User, users), (Team, teams)):
+                new = {obj.pk for obj in chosen} - kept - {self._user.pk}
+                if (
+                    new
+                    and not self.context.get("approvers_fixed")
+                    and new - set(self._viewable_ids(model))
+                ):
+                    raise PermissionDenied({"stages": "validationApproverNotVisible"})
+            members = [
+                {user.pk for user in team.get_users() if user.is_active}
+                for team in teams
+            ]
+            if not all(members):
+                raise serializers.ValidationError("validationEmptyTeam")
+            groups = [{user.pk} if user.is_active else set() for user in users] + [
+                people - self._barred_requester() for people in members
+            ]
+            if not any(groups):
+                raise serializers.ValidationError("validationNobodyCanApprove")
+            if stage.get("mode") == ValidationStage.Mode.ALL:
+                if not enough_people(groups):
+                    raise serializers.ValidationError("validationNotEnoughApprovers")
+                signatures += groups
+            else:
+                signatures.append(set().union(*groups))
+        if len(stages) > 1 and not reuse_allowed and not enough_people(signatures):
+            raise serializers.ValidationError("validationNotEnoughPeopleForStages")
+        return stages
+
+    @property
+    def _user(self):
+        return self.context["request"].user
+
+    def _current_approver_ids(self) -> set:
+        if self.instance is None:
+            return set()
+        rows = StageApprover.objects.filter(stage__validation_flow=self.instance)
+        return {pk for row in rows.values_list("user_id", "team_id") for pk in row}
+
     def validate_status(self, value):
         if self.instance is None and value != ValidationFlow.Status.SUBMITTED:
             raise serializers.ValidationError("validationMustStartAsSubmitted")
         return value
 
+    def _barred_requester(self) -> set:
+        """The requester's id, unless they may approve their own request."""
+        requester = self.instance.requester if self.instance else self._user
+        if requester and not general_setting_is_enabled("allow_self_validation"):
+            return {requester.pk}
+        return set()
+
+    def _refuse_requester(self, users):
+        if self._barred_requester() & {user.pk for user in users if user}:
+            raise serializers.ValidationError("selfValidationNotAllowed")
+
     def validate_approver(self, value):
-        requester = (
-            self.instance.requester if self.instance else self.context["request"].user
-        )
+        self._refuse_requester([value])
         if (
             value
-            and value == requester
-            and not general_setting_is_enabled("allow_self_validation")
+            and not value.is_active
+            and value.pk not in self._current_approver_ids()
         ):
-            raise serializers.ValidationError("selfValidationNotAllowed")
+            raise serializers.ValidationError("validationNobodyCanApprove")
         return value
 
     @staticmethod
     def _check_edit_rights(flow, user, fields):
-        """While open, the requester edits the flow; the approver and administrators
-        may only hand it over. Once decided, only its status can move, except to
+        """While open, the requester edits the flow; its single approver and
+        administrators may only change who decides. Once decided, only its status can move, except to
         replace an approver who can no longer revoke."""
         if not fields:
             return
@@ -8547,7 +8930,9 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             raise PermissionDenied({"error": "validationInTerminalState"})
         if user == flow.requester:
             return
-        if fields == {"approver"} and (user == flow.approver or user.is_admin()):
+        if fields == {"approver"} and user == flow.approver:
+            return
+        if fields in ({"approver"}, {"stages"}) and user.is_admin():
             return
         raise PermissionDenied({"error": "validationOnlyRequesterCanAct"})
 
@@ -8566,17 +8951,23 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         if not event_notes:
             event_notes = validated_data.get("request_notes", None)
 
-        # Create the validation flow
-        instance = super().create(validated_data)
-
-        # Create initial submission event
-        FlowEvent.objects.create(
-            validation_flow=instance,
-            event_type=instance.status,
-            event_actor=request_user,
-            event_notes=event_notes,
-            folder=instance.folder,
-        )
+        items = self._pop_items(validated_data)
+        stages = validated_data.pop("stages", None)
+        validated_data.pop("stage", None)
+        with transaction.atomic():
+            instance = super().create(validated_data)
+            if stages:
+                instance.set_stages(stages)
+            self._set_items(instance, items)
+            # Create initial submission event
+            FlowEvent.objects.create(
+                validation_flow=instance,
+                event_type=instance.status,
+                event_actor=request_user,
+                event_notes=event_notes,
+                stage=instance.current_stage,
+                folder=instance.folder,
+            )
 
         # Send notification to approver (best-effort only, don't break creation)
         try:
@@ -8621,16 +9012,34 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         }.get(new_status)
         if transition is None or new_status == current_status:
             return
+        if flow.journey_steps.exists():
+            # A gate's decision is about the project; exceptions have their own.
+            return
         from_statuses, to_status = transition
-        exceptions = flow.security_exceptions.filter(status__in=from_statuses)
+        exceptions = flow.get_items("security_exceptions").filter(
+            status__in=from_statuses
+        )
         if new_status == ValidationFlow.Status.REVOKED:
             exceptions = exceptions.exclude(
-                validationflow__status=ValidationFlow.Status.ACCEPTED
+                pk__in=ValidationFlowItem.objects.filter(
+                    content_type=ContentType.objects.get_for_model(SecurityException),
+                    validation_flow__status=ValidationFlow.Status.ACCEPTED,
+                ).values("object_id")
             )
         change_perm = Permission.objects.get(codename="change_securityexception")
-        for exception in exceptions.distinct():
-            if not flow.requester or not RoleAssignment.is_access_allowed(
-                flow.requester, change_perm, exception.folder
+        authorities = [flow.requester]
+        if flow.origin == ValidationFlow.Origin.WORKFLOW:
+            from automation.workflows.approvals import flow_identity
+
+            # A run never changes, through an approval, what it could not change itself.
+            authorities.append(flow_identity(flow))
+        for exception in exceptions:
+            if not all(
+                user
+                and RoleAssignment.is_access_allowed(
+                    user, change_perm, exception.folder
+                )
+                for user in authorities
             ):
                 continue
             exception.status = to_status
@@ -8641,203 +9050,327 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
 
     def update(self, instance: ValidationFlow, validated_data: dict) -> ValidationFlow:
         """
-        Override update to ensure proper permissions for status transitions:
-        - Approver can modify status when status is 'submitted' or 'accepted'
-        - Requester can modify status when status is 'change_requested'
-        - Creates FlowEvent for each status transition
+        Status changes are decisions on the active stage:
+        - its approvers (or their teams) decide a 'submitted' flow
+        - the requester answers a 'change_requested' one
+        - an approver of the last stage can revoke an 'accepted' one
+        Each one is recorded as a FlowEvent.
         """
-        from core.models import FlowEvent
+        request_user = self._user
+        answered_stage = validated_data.pop("stage", None)
+        edited = set(validated_data) - {"status", "event_notes"}
+        items = self._pop_items(validated_data)
+        stages = validated_data.pop("stages", None)
+        has_approver = "approver" in validated_data
+        approver = validated_data.pop("approver", None)
+        event_notes = validated_data.pop("event_notes", None)
+        new_status = validated_data.pop("status", None)
+        if new_status == instance.status:
+            new_status = None
 
-        request_user = self.context["request"].user
+        with transaction.atomic():
+            # Re-read under lock: concurrent requests must not decide the same stage twice.
+            instance = ValidationFlow.objects.select_for_update().get(pk=instance.pk)
+            self._check_edit_rights(instance, request_user, edited)
+            old_status = instance.status
+            old_folder_id = instance.folder_id
+            asked_before = instance.awaiting_emails()
 
-        # Check if status is being modified
-        if "status" in validated_data:
-            new_status = validated_data["status"]
+            if (
+                validated_data.get("validation_deadline", instance.validation_deadline)
+                != instance.validation_deadline
+            ):
+                instance.expires_at_deadline = True
 
-            # Extract event notes from validated_data (passed from actions)
-            event_notes = validated_data.pop("event_notes", None)
-
-            with transaction.atomic():
-                # Re-read under lock: concurrent requests must not both validate the same starting status
-                instance = ValidationFlow.objects.select_for_update().get(
-                    pk=instance.pk
+            if (
+                answered_stage
+                and new_status
+                in (
+                    ValidationFlow.Status.ACCEPTED,
+                    ValidationFlow.Status.REJECTED,
+                    ValidationFlow.Status.CHANGE_REQUESTED,
                 )
-                current_status = instance.status
-                old_folder_id = instance.folder_id
-                old_approver_id = instance.approver_id
-                self._check_edit_rights(
-                    instance, request_user, set(validated_data) - {"status"}
-                )
+                and answered_stage != getattr(instance.latest_stage, "pk", None)
+            ):
+                raise serializers.ValidationError({"error": "validationStageMoved"})
 
-                # Define who can modify based on current status
-                if current_status in ["submitted", "accepted"]:
-                    # For submitted status: approver can do any action, requester can only drop
-                    if current_status == "submitted" and new_status == "dropped":
-                        # Allow requester to drop their own request
-                        if (
-                            instance.requester != request_user
-                            and instance.approver != request_user
-                        ):
-                            raise PermissionDenied(
-                                {"error": "validationOnlyRequesterOrApproverCanDrop"}
-                            )
-                    else:
-                        # Only approver can change status from submitted or accepted (for other actions)
-                        if instance.approver != request_user:
-                            raise PermissionDenied(
-                                {"error": "validationOnlyApproverCanModify"}
-                            )
-                elif current_status == "change_requested":
-                    # Only requester can change status from change_requested
-                    if instance.requester != request_user:
-                        raise PermissionDenied(
-                            {"error": "validationOnlyRequesterCanAct"}
-                        )
+            rows = None
+            if new_status is not None:
+                rows = self._check_transition(instance, new_status)
+
+            if rows is not None and (stages is not None or has_approver):
+                # Deciding and choosing who decides never go together.
+                raise serializers.ValidationError({"stages": "validationStagesLocked"})
+            if instance.origin == ValidationFlow.Origin.WORKFLOW and (
+                items
+                or stages is not None
+                or has_approver
+                or validated_data.keys() - {"filtering_labels"}
+            ):
+                raise serializers.ValidationError(
+                    {"error": "validationWorkflowRequestLocked"}
+                )
+            if (items or "request_notes" in validated_data) and (
+                rows is not None or self._is_settled(instance)
+            ):
+                raise serializers.ValidationError({"error": "validationContentLocked"})
+            if stages is not None:
+                self._change_stages(instance, stages)
+            elif has_approver:
+                self._change_approver(instance, approver)
+
+            if new_status is not None:
+                stage = instance.latest_stage
+                validated_data["status"] = self._apply_transition(
+                    instance, new_status, rows
+                )
+                if stage and new_status == ValidationFlow.Status.SUBMITTED:
+                    stage = instance.stages.get(order=stage.order)
+
+            updated_instance = super().update(instance, validated_data)
+            self._set_items(updated_instance, items)
+
+            if new_status is not None:
+                reached = updated_instance.status
+                if reached == ValidationFlow.Status.SUBMITTED and rows is not None:
+                    event_type = StageApprover.Decision.APPROVED
                 else:
-                    # Terminal states (rejected, revoked, dropped, expired) cannot be modified
-                    raise PermissionDenied({"error": "validationInTerminalState"})
-
-                if (
-                    new_status == ValidationFlow.Status.ACCEPTED
-                    and instance.requester == request_user
-                    and not general_setting_is_enabled("allow_self_validation")
-                ):
-                    raise PermissionDenied({"error": "selfValidationNotAllowed"})
-
-                if (
-                    new_status != current_status
-                    and new_status
-                    not in self.ALLOWED_STATUS_TRANSITIONS.get(current_status, set())
-                ):
-                    raise serializers.ValidationError(
-                        {
-                            "status": "validationStatusTransitionNotAllowed",
-                            # Context for API consumers and the frontend message
-                            "from_status": current_status,
-                            "to_status": new_status,
-                        }
-                    )
-
-                # Update the instance
-                updated_instance = super().update(instance, validated_data)
-
-                # Create FlowEvent after successful status transition
+                    event_type = reached
                 FlowEvent.objects.create(
                     validation_flow=updated_instance,
-                    event_type=updated_instance.status,
+                    event_type=event_type,
                     event_actor=request_user,
                     event_notes=event_notes,
+                    stage=stage,
                     folder=updated_instance.folder,
                 )
-
-                # Auto-lock/unlock associated objects based on status transitions
                 self._manage_associated_objects_lock(
-                    updated_instance, current_status, new_status
+                    updated_instance, old_status, reached
                 )
-
                 self._sync_security_exception_status(
-                    updated_instance, current_status, new_status
+                    updated_instance, old_status, reached
                 )
-
-                # Cascade folder changes to events if needed
-                if old_folder_id != updated_instance.folder_id:
-                    FlowEvent.objects.filter(validation_flow=updated_instance).update(
-                        folder=updated_instance.folder
-                    )
-
-            # Notify the other party about the status change (after commit)
-            def _send_update_notification():
-                try:
-                    from core.tasks import send_validation_flow_updated_notification
-
-                    actor_name = (
-                        f"{request_user.first_name} {request_user.last_name}".strip()
-                        or request_user.email
-                    )
-
-                    # Approver acted → notify requester
-                    if (
-                        request_user == updated_instance.approver
-                        and updated_instance.requester
-                        and updated_instance.requester.email
-                    ):
-                        send_validation_flow_updated_notification(
-                            updated_instance.id,
-                            updated_instance.requester.email,
-                            updated_instance.get_status_display(),
-                            actor_name,
-                            event_notes,
-                        )
-                    # Requester acted → notify approver
-                    elif (
-                        request_user == updated_instance.requester
-                        and updated_instance.approver
-                        and updated_instance.approver.email
-                    ):
-                        send_validation_flow_updated_notification(
-                            updated_instance.id,
-                            updated_instance.approver.email,
-                            updated_instance.get_status_display(),
-                            actor_name,
-                            event_notes,
-                        )
-                except Exception as e:
-                    logger.error(
-                        "Failed to send validation flow update notification",
-                        validation_flow_id=updated_instance.id,
-                        error=str(e),
-                    )
-
-            transaction.on_commit(_send_update_notification)
-            # A requester resubmitting already notified the (new) approver above.
-            if request_user != updated_instance.requester:
-                self._notify_new_approver(updated_instance, old_approver_id)
-
-            return updated_instance
-
-        validated_data.pop("event_notes", None)
-        with transaction.atomic():
-            instance = ValidationFlow.objects.select_for_update().get(pk=instance.pk)
-            old_folder_id = instance.folder_id
-            old_approver_id = instance.approver_id
-            self._check_edit_rights(instance, request_user, set(validated_data))
-            updated_instance = super().update(instance, validated_data)
 
             if old_folder_id != updated_instance.folder_id:
                 FlowEvent.objects.filter(validation_flow=updated_instance).update(
                     folder=updated_instance.folder
                 )
 
-        self._notify_new_approver(updated_instance, old_approver_id)
+            asked_now = updated_instance.awaiting_emails()
+
+        resubmitted = (
+            old_status == ValidationFlow.Status.CHANGE_REQUESTED
+            and updated_instance.status == ValidationFlow.Status.SUBMITTED
+        )
+        if updated_instance.status != old_status:
+            self._notify_status_change(
+                updated_instance, asked_before, asked_now, event_notes
+            )
+        if not resubmitted:
+            self._hand_over(updated_instance, asked_before, asked_now)
         return updated_instance
 
-    @staticmethod
-    def _notify_new_approver(validation_flow, old_approver_id):
-        """A pending flow handed to another approver: ask the new one, and drop the
-        old one's request row, which no longer asks anything of them."""
+    def _check_transition(self, flow, new_status):
+        """Who may move the flow from its current status. Returns the approver rows
+        the user decides for, or None when the change is not a decision."""
+        user = self._user
+        current = flow.status
+        seats = StageApprover.seats_of(user)
+
+        if current == ValidationFlow.Status.SUBMITTED:
+            stage = flow.current_stage
+            rows = stage.approvers.filter(seats) if stage else None
+            if new_status == ValidationFlow.Status.DROPPED:
+                if flow.requester != user and not (rows and rows.exists()):
+                    raise PermissionDenied(
+                        {"error": "validationOnlyRequesterOrApproverCanDrop"}
+                    )
+                rows = None
+            elif not (rows and rows.exists()):
+                raise PermissionDenied({"error": "validationOnlyApproverCanModify"})
+        elif current == ValidationFlow.Status.ACCEPTED:
+            last = flow.stages.last()
+            if not (last and last.approvers.filter(seats).exists()):
+                raise PermissionDenied({"error": "validationOnlyApproverCanModify"})
+            rows = None
+        elif current == ValidationFlow.Status.CHANGE_REQUESTED and flow.is_open:
+            if flow.requester != user:
+                raise PermissionDenied({"error": "validationOnlyRequesterCanAct"})
+            rows = None
+        else:
+            raise PermissionDenied({"error": "validationInTerminalState"})
+
         if (
-            validation_flow.approver_id == old_approver_id
-            or not validation_flow.approver_id
-            or validation_flow.status != ValidationFlow.Status.SUBMITTED
+            new_status != current
+            and new_status not in self.ALLOWED_STATUS_TRANSITIONS.get(current, set())
         ):
+            raise serializers.ValidationError(
+                {
+                    "status": "validationStatusTransitionNotAllowed",
+                    # Context for API consumers and the frontend message
+                    "from_status": current,
+                    "to_status": new_status,
+                }
+            )
+        if rows is not None:
+            rows = rows.filter(decision=StageApprover.Decision.PENDING)
+            if not rows.exists() or stage.approvers.filter(decided_by=user).exists():
+                raise PermissionDenied({"error": "validationAlreadyDecided"})
+            if flow.is_overdue:
+                raise PermissionDenied({"error": "validationDeadlinePassed"})
+            if new_status == ValidationFlow.Status.ACCEPTED and (
+                reason := flow.approval_blocked_reason(
+                    user, stage, flow.hidden_item_ids([flow], self._viewable_ids)
+                )
+            ):
+                raise PermissionDenied({"error": reason})
+        return rows
+
+    def _apply_transition(self, flow, new_status, rows) -> str:
+        if rows is not None:
+            decision = (
+                StageApprover.Decision.APPROVED
+                if new_status == ValidationFlow.Status.ACCEPTED
+                else StageApprover.Decision(new_status)
+            )
+            return flow.record_decision(flow.current_stage, rows, self._user, decision)
+        if new_status == ValidationFlow.Status.SUBMITTED:
+            flow.start_new_round()
+        elif new_status == ValidationFlow.Status.DROPPED:
+            flow.close_stage(ValidationStage.Status.SKIPPED)
+        return new_status
+
+    @staticmethod
+    def _is_settled(flow) -> bool:
+        """Someone already decided, and the requester was not asked for changes."""
+        return not flow.is_open or (
+            flow.status == ValidationFlow.Status.SUBMITTED
+            and StageApprover.objects.filter(stage__validation_flow=flow)
+            .exclude(decision=StageApprover.Decision.PENDING)
+            .exists()
+        )
+
+    @staticmethod
+    def _same_stages(flow, stages) -> bool:
+        def signature(specs):
+            return [
+                (
+                    spec.get("name") or "",
+                    spec.get("mode") or ValidationStage.Mode.ANY,
+                    {(a.get("user"), a.get("team")) for a in spec["approvers"]},
+                )
+                for spec in specs
+            ]
+
+        current = [
+            {
+                "name": stage.name,
+                "mode": stage.mode,
+                "approvers": [
+                    {"user": row.user, "team": row.team}
+                    for row in stage.approvers.select_related("user", "team")
+                ],
+            }
+            for stage in flow.stages.all()
+        ]
+        return signature(current) == signature(stages)
+
+    def _change_stages(self, flow, stages):
+        """Approvers can change until one of them has decided."""
+        if self._same_stages(flow, stages):
+            return
+        self._refuse_fixed_approvers(flow)
+        if self._is_settled(flow):
+            raise serializers.ValidationError({"stages": "validationStagesLocked"})
+        flow.set_stages(stages)
+
+    def _refuse_fixed_approvers(self, flow):
+        """An administrator chose who approves this journey gate: neither the
+        requester nor the approver can name someone else."""
+        if (
+            flow.journey_steps.filter(approvers_fixed=True).exists()
+            and not self._user.is_admin()
+        ):
+            raise PermissionDenied({"stages": "journeyGateApproversFixed"})
+
+    def _change_approver(self, flow, approver):
+        """`approver` alone: a flow with one user approver, as before stages."""
+        if approver == flow.approver:
+            return
+        self._refuse_fixed_approvers(flow)
+        rows = StageApprover.objects.filter(stage__validation_flow=flow)
+        if (
+            flow.stages.count() > 1
+            or rows.count() > 1
+            or rows.filter(team__isnull=False).exists()
+        ):
+            raise serializers.ValidationError({"approver": "validationUseStages"})
+        if approver is None:
+            rows.delete()
+        elif not rows.update(user=approver):
+            StageApprover.objects.create(stage=flow.stages.first(), user=approver)
+        flow.approver = approver
+
+    def _notify_status_change(self, flow, asked_before, asked_now, event_notes):
+        """Tell the other party: the requester, or whoever was or is asked to decide."""
+        user = self._user
+        requester_email = flow.requester.email if flow.requester else None
+        if flow.requester != user:
+            recipients = [requester_email] if requester_email else []
+        else:
+            recipients = [
+                email
+                for email in (asked_now or asked_before or flow.decider_emails())
+                if email != user.email
+            ]
+
+        def send():
+            try:
+                from core.tasks import send_validation_flow_updated_notification
+
+                actor_name = f"{user.first_name} {user.last_name}".strip() or user.email
+                for email in recipients:
+                    send_validation_flow_updated_notification(
+                        flow.id,
+                        email,
+                        flow.get_status_display(),
+                        actor_name,
+                        event_notes,
+                    )
+            except Exception as e:
+                logger.error(
+                    "Failed to send validation flow update notification",
+                    validation_flow_id=flow.id,
+                    error=e,
+                )
+
+        transaction.on_commit(send)
+
+    @staticmethod
+    def _hand_over(flow, asked_before, asked_now):
+        """Ask the newcomers, and drop the request rows of those no longer asked."""
+        newcomers = [email for email in asked_now if email not in asked_before]
+        released = [email for email in asked_before if email not in asked_now]
+        if not newcomers and not released:
             return
         try:
             from core.tasks import send_validation_flow_created_notification
             from notifications.models import Notification
 
             def hand_over():
-                send_validation_flow_created_notification(validation_flow)
+                if newcomers:
+                    send_validation_flow_created_notification(flow, newcomers)
                 Notification.objects.filter(
-                    recipient_id=old_approver_id,
+                    recipient__email__in=released,
                     type="validation_flow_created",
-                    object_id=validation_flow.id,
+                    object_id=flow.id,
                 ).delete()
 
             transaction.on_commit(hand_over, robust=True)
         except Exception as e:
             logger.error(
                 "Failed to notify the new validation flow approver",
-                validation_flow_id=validation_flow.id,
+                validation_flow_id=flow.id,
                 error=e,
             )
 
@@ -8855,31 +9388,153 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         # if not (should_lock or should_unlock):
         #     return
 
-        if not should_lock:
+        if not should_lock or not validation_flow.lock_on_accept:
             return
         lock_value = should_lock
 
-        # Get all assessment model fields
-        assessment_fields = [
-            "compliance_assessments",
-            "risk_assessments",
-            "business_impact_analysis",
-            "findings_assessments",
-        ]
-
-        for field_name in assessment_fields:
-            related_manager = getattr(validation_flow, field_name)
-            if related_manager.exists():
-                related_manager.update(is_locked=lock_value)
+        for field_name in ValidationFlow.LOCKED_ON_ACCEPT:
+            locked = validation_flow.get_items(field_name).update(is_locked=lock_value)
+            if locked:
                 logger.info(
-                    f"{'Locked' if lock_value else 'Unlocked'} {related_manager.count()} "
-                    f"{field_name} for validation flow {validation_flow.ref_id}"
+                    f"Locked {locked} {field_name} "
+                    f"for validation flow {validation_flow.ref_id}"
                 )
 
     class Meta:
         model = ValidationFlow
         fields = "__all__"
         read_only_fields = ["requester"]
+
+
+class _DefaultStagesSerializer(ValidationFlowWriteSerializer):
+    """The rules on stages, for an administrator who is not the requester."""
+
+    def _barred_requester(self) -> set:
+        return set()
+
+
+class DomainApproversSerializer(serializers.Serializer):
+    folder = serializers.PrimaryKeyRelatedField(
+        queryset=Folder.objects.filter(content_type=Folder.ContentType.DOMAIN)
+    )
+    stages = StageInputSerializer(many=True)
+
+
+class DefaultApproversSerializer(serializers.Serializer):
+    """Who approves a preset's gate. Without stages, the requester chooses."""
+
+    step = serializers.CharField()
+    stages = StageInputSerializer(many=True)
+    domains = DomainApproversSerializer(many=True, default=list)
+
+    def _check(self, stages):
+        return _DefaultStagesSerializer(context=self.context).validate_stages(stages)
+
+    def validate_step(self, value):
+        if value not in {step["key"] for step in self.instance.gates}:
+            raise serializers.ValidationError("invalidRequest")
+        return value
+
+    def validate_stages(self, stages):
+        return self._check(stages) if stages else stages
+
+    def validate_domains(self, domains):
+        if len({domain["folder"].pk for domain in domains}) < len(domains):
+            raise serializers.ValidationError("defaultApproversDuplicateDomain")
+        for domain in domains:
+            self._check(domain["stages"])
+        return domains
+
+    @staticmethod
+    def _plain(stages) -> list[dict]:
+        return [
+            {
+                "name": stage.get("name") or "",
+                "mode": stage["mode"],
+                "approvers": [
+                    {kind: str(approver[kind].pk)}
+                    for approver in stage["approvers"]
+                    for kind in ("user", "team")
+                    if approver.get(kind)
+                ],
+            }
+            for stage in stages
+        ]
+
+    def update(self, instance, validated_data):
+        with transaction.atomic():
+            preset = Preset.objects.select_for_update().get(pk=instance.pk)
+            preset.default_approvers[validated_data["step"]] = {
+                "stages": self._plain(validated_data["stages"]),
+                "domains": {
+                    str(domain["folder"].pk): self._plain(domain["stages"])
+                    for domain in validated_data["domains"]
+                },
+            }
+            preset.save(update_fields=["default_approvers", "updated_at"])
+        return preset
+
+    def to_representation(self, instance):
+        from core import gates
+
+        rules = instance.default_approvers
+        every = [
+            stage
+            for rule in rules.values()
+            for stages in (rule["stages"], *rule["domains"].values())
+            for stage in stages
+        ]
+        ids = gates.approver_ids(every)
+        # Deleted since: left out, for the administrator to replace.
+        known = {
+            str(pk)
+            for model, kind in ((User, "user"), (Team, "team"))
+            for pk in model.objects.filter(pk__in=ids[kind]).values_list(
+                "pk", flat=True
+            )
+        }
+        folders = {
+            str(folder.pk): folder
+            for folder in Folder.objects.filter(
+                pk__in={pk for rule in rules.values() for pk in rule["domains"]}
+            )
+        }
+
+        def editable(stages):
+            return [
+                stage
+                | {
+                    "approvers": [
+                        {"user": None, "team": None} | approver
+                        for approver in stage["approvers"]
+                        if known & set(approver.values())
+                    ]
+                }
+                for stage in stages
+            ]
+
+        steps = []
+        for gate in instance.gates:
+            rule = rules.get(gate["key"], {"stages": [], "domains": {}})
+            step = PresetJourneyStep(
+                title=gate.get("title", ""), translations=gate.get("translations")
+            )
+            steps.append(
+                {
+                    "key": gate["key"],
+                    "title": step.get_title_translated,
+                    "stages": editable(rule["stages"]),
+                    "domains": [
+                        {
+                            "folder": {"id": pk, "str": str(folders[pk])},
+                            "stages": editable(stages),
+                        }
+                        for pk, stages in rule["domains"].items()
+                        if pk in folders
+                    ],
+                }
+            )
+        return {"steps": steps}
 
 
 class FlowEventSerializer(BaseModelSerializer):
@@ -8891,106 +9546,180 @@ class FlowEventSerializer(BaseModelSerializer):
 
 
 class ValidationFlowReadSerializer(BaseModelSerializer):
+    ASSESSMENT_FIELDS = [
+        "id",
+        "status",
+        "updated_at",
+        {"perimeter": ["id", {"folder": ["id"]}]},
+    ]
+    PERIMETER_ITEMS = (
+        "compliance_assessments",
+        "risk_assessments",
+        "business_impact_analysis",
+        "entity_assessments",
+        "findings_assessments",
+    )
+
     str = serializers.CharField(source="__str__", read_only=True)
     path = PathField(read_only=True)
     folder = FieldsRelatedField()
-    compliance_assessments = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "status",
-            "updated_at",
-            {"perimeter": ["id", {"folder": ["id"]}]},
-        ],
-    )
-    risk_assessments = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "status",
-            "updated_at",
-            {"perimeter": ["id", {"folder": ["id"]}]},
-        ],
-    )
-    business_impact_analysis = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "status",
-            "updated_at",
-            {"perimeter": ["id", {"folder": ["id"]}]},
-        ],
-    )
-    crq_studies = FieldsRelatedField(many=True)
-    ebios_studies = FieldsRelatedField(many=True)
-    entity_assessments = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "status",
-            "updated_at",
-            {"perimeter": ["id", {"folder": ["id"]}]},
-        ],
-    )
-    findings_assessments = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "status",
-            "updated_at",
-            {"perimeter": ["id", {"folder": ["id"]}]},
-        ],
-    )
-    evidences = FieldsRelatedField(many=True)
-    security_exceptions = FieldsRelatedField(many=True)
-    policies = FieldsRelatedField(many=True)
-    processings = FieldsRelatedField(many=True)
-    accreditations = FieldsRelatedField(many=True)
-    contracts = FieldsRelatedField(many=True)
-    requirement_assessments = FieldsRelatedField(many=True)
-    risk_scenarios = FieldsRelatedField(many=True)
     filtering_labels = FieldsRelatedField(many=True)
     requester = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     approver = FieldsRelatedField(["id", "email", "first_name", "last_name"])
-    linked_models = serializers.SerializerMethodField()
+    linked_models = serializers.ListField(child=serializers.CharField(), read_only=True)
     events = FlowEventSerializer(many=True, read_only=True)
+    stages = ValidationStageReadSerializer(many=True, read_only=True)
+    current_approvers = serializers.ListField(
+        child=serializers.CharField(), read_only=True
+    )
+    can_decide = serializers.SerializerMethodField()
+    can_revoke = serializers.SerializerMethodField()
+    approval_blocked_reason = serializers.SerializerMethodField()
+    workflow_request = serializers.SerializerMethodField()
+    journey_request = serializers.SerializerMethodField()
+
+    def get_journey_request(self, flow) -> dict | None:
+        """The gate this request is for, and while it is open what to know before
+        deciding. Approvers get it even without access to the journey. Detail page
+        only."""
+        from core import gates
+
+        if getattr(self.context.get("view"), "action", None) != "retrieve":
+            return None
+        step = flow.journey_steps.select_related(
+            "journey__project__main_asset", "journey__project__folder"
+        ).first()
+        if step is None:
+            return None
+        journey, project = step.journey, step.journey.project
+
+        def viewable(obj) -> bool:
+            return obj is not None and obj.pk in self._viewable_ids(type(obj))
+
+        asked = any(self._seats(stage) for stage in flow.stages.all())
+        if not asked and not viewable(journey):
+            return None
+
+        def named(obj) -> dict | None:
+            if obj is None or not (asked or viewable(obj)):
+                return None
+            return {"id": str(obj.pk) if viewable(obj) else None, "name": obj.name}
+
+        data = {
+            "step": step.get_title_translated,
+            "journey": named(journey),
+            "project": named(project),
+        }
+        if not flow.is_open:
+            return data
+        visible, hidden = gates.split_visible(
+            gates.left_out(flow, journey), self._viewable_ids
+        )
+        asset = project and project.main_asset
+        return data | {
+            "open_steps": gates.open_earlier_steps(step),
+            "tier_changes": gates.tier_changes(journey)
+            if asked or viewable(asset)
+            else [],
+            "left_out": gates.describe(visible),
+            "left_out_hidden": hidden,
+            **gates.not_covered(journey, self.context["request"].user),
+        }
+
+    def get_workflow_request(self, flow) -> dict | None:
+        """Which run asks, and what each answer leads to. Detail page only."""
+        view = self.context.get("view")
+        if getattr(view, "action", None) != "retrieve":
+            return None
+        if (token := flow.workflow_token) is None:
+            return None
+        workflow = token.instance.workflow
+        outcomes = {}
+        for edge in token.current_node.outgoing_edges.select_related("target_node"):
+            outcomes.setdefault(edge.source_port, []).append(str(edge.target_node))
+        return {
+            # The approver was asked by it, so may know its name; the page is another matter.
+            "name": workflow.name,
+            "id": str(workflow.pk)
+            if workflow.pk in self._viewable_ids(type(workflow))
+            else None,
+            "step": token.current_node.label,
+            "outcomes": outcomes,
+        }
+
+    def _team_ids(self) -> set:
+        if "team_ids" not in self.context:
+            user = self.context["request"].user
+            self.context["team_ids"] = set(
+                Team.objects.filter(
+                    Q(leader=user) | Q(deputies=user) | Q(members=user)
+                ).values_list("pk", flat=True)
+            )
+        return self.context["team_ids"]
+
+    def _seats(self, stage) -> list:
+        request = self.context.get("request")
+        if request is None or stage is None:
+            return []
+        return [
+            row
+            for row in stage.approvers.all()
+            if row.user_id == request.user.pk or row.team_id in self._team_ids()
+        ]
+
+    def _stage(self, flow):
+        return next((s for s in flow.stages.all() if s.status == "active"), None)
+
+    def get_can_decide(self, flow) -> bool:
+        stage = self._stage(flow)
+        return (
+            flow.status == ValidationFlow.Status.SUBMITTED
+            and any(
+                row.decision == StageApprover.Decision.PENDING
+                for row in self._seats(stage)
+            )
+            and not any(
+                row.decided_by_id == self.context["request"].user.pk
+                for row in stage.approvers.all()
+            )
+        )
+
+    def get_can_revoke(self, flow) -> bool:
+        stages = list(flow.stages.all())
+        return flow.status == ValidationFlow.Status.ACCEPTED and bool(
+            stages and self._seats(stages[-1])
+        )
+
+    def get_approval_blocked_reason(self, flow) -> str | None:
+        if not self.get_can_decide(flow):
+            return None
+        return flow.approval_blocked_reason(
+            self.context["request"].user, self._stage(flow), self._hidden_ids(flow)
+        )
+
+    def _hidden_ids(self, flow) -> set:
+        if "hidden_item_ids" not in self.context:
+            page = getattr(self.parent, "instance", None)
+            self.context["hidden_item_ids"] = ValidationFlow.hidden_item_ids(
+                page if isinstance(page, list) else [flow], self._viewable_ids
+            )
+        return self.context["hidden_item_ids"]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        fields.pop("workflow_token", None)
+        for name in ValidationFlow.ITEM_TYPES:
+            nested = name in self.PERIMETER_ITEMS
+            fields[name] = FieldsRelatedField(
+                self.ASSESSMENT_FIELDS if nested else ["id"],
+                many=True,
+                source=f"linked_objects.{name}",
+            )
+        return fields
 
     class Meta:
         model = ValidationFlow
         fields = "__all__"
-
-    def get_linked_models(self, obj):
-        linked = []
-        field_map = [
-            ("compliance_assessments", "has_compliance_assessments"),
-            ("risk_assessments", "has_risk_assessments"),
-            ("business_impact_analysis", "has_business_impact_analysis"),
-            ("crq_studies", "has_crq_studies"),
-            ("ebios_studies", "has_ebios_studies"),
-            ("entity_assessments", "has_entity_assessments"),
-            ("findings_assessments", "has_findings_assessments"),
-            ("evidences", "has_evidences"),
-            ("security_exceptions", "has_security_exceptions"),
-            ("policies", "has_policies"),
-            ("processings", "has_processings"),
-            ("accreditations", "has_accreditations"),
-            ("contracts", "has_contracts"),
-            ("requirement_assessments", "has_requirement_assessments"),
-            ("risk_scenarios", "has_risk_scenarios"),
-        ]
-        prefetched = getattr(obj, "_prefetched_objects_cache", {})
-        for field_name, flag_name in field_map:
-            annotated_value = getattr(obj, flag_name, None)
-            if annotated_value is not None:
-                has_items = annotated_value
-            elif field_name in prefetched:
-                has_items = bool(prefetched[field_name])
-            else:
-                manager = getattr(obj, field_name, None)
-                has_items = bool(manager and manager.exists())
-            if has_items:
-                linked.append(field_name)
-        return linked
 
 
 class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
@@ -9090,13 +9819,22 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 # ---------------------------------------------------------------------------
 
 
-class QuickFormReadSerializer(BaseModelSerializer):
+class QuickFormReadSerializer(ReferentialSerializer):
     folder = FieldsRelatedField()
+    use_when = serializers.CharField(source="get_use_when_translated")
+    guide = serializers.SerializerMethodField()
     library = FieldsRelatedField(["id", "urn", "name"])
     pages_count = serializers.SerializerMethodField()
     responses_count = serializers.SerializerMethodField()
     is_deletable = serializers.SerializerMethodField()
     on_accept_health = serializers.SerializerMethodField()
+
+    def get_guide(self, obj) -> dict:
+        from core.quick_form_apply import form_guide
+
+        # Similar forms are for the form's own page, not looked up per listed form.
+        alone = self.context.get("action") == "retrieve"
+        return form_guide(obj, self.context["request"].user if alone else None)
 
     def get_pages_count(self, obj):
         return obj.pages.count()

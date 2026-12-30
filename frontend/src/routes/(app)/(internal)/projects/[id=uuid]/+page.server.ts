@@ -1,9 +1,10 @@
 import { getModelInfo } from '#lib/utils/crud.js';
 import { loadDetail } from '#lib/utils/load.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import type { FormGuide } from '#lib/utils/quickForms.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import type { PageServerLoad } from './$types';
-import { error, type Actions } from '@sveltejs/kit';
+import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { nestedDeleteFormAction } from '#lib/utils/actions.js';
 
 interface TerminologyTerm {
@@ -77,12 +78,30 @@ export const load: PageServerLoad = async (event) => {
 			'responsibility_matrices',
 			'filtering_labels',
 			'owner',
-			'sponsor'
+			'sponsor',
+			'main_asset'
 		].map((field) => [field, rawObject[field]])
 	);
 
+	const [formsRes, journeys] = await Promise.all([
+		event.fetch(`${BASE_API_URL}/pmbok/projects/${event.params.id}/security-forms/`),
+		fetchAllPages(event.fetch, `${BASE_API_URL}/journeys/?project=${event.params.id}`).catch(
+			() => []
+		)
+	]);
+	const securityForms: {
+		id: string;
+		name: string;
+		description: string | null;
+		guide: FormGuide;
+		open_response?: string | null;
+	}[] = formsRes.ok ? await formsRes.json() : [];
+
 	return {
 		...detail,
+		securityForms,
+		openQualification: securityForms.find((f) => f.open_response),
+		securityJourney: journeys[0],
 		linkedIds,
 		priorityOptions,
 		kindOptions,
@@ -98,5 +117,21 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	delete: async (event) => {
 		return nestedDeleteFormAction({ event });
+	},
+	qualify: async ({ request, fetch, params }) => {
+		const data = await request.formData();
+		const res = await fetch(`${BASE_API_URL}/pmbok/projects/${params.id}/qualify/`, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				quick_form: data.get('quick_form'),
+				start_journey: data.has('start_journey')
+			})
+		});
+		const body = await res.json().catch(() => ({}));
+		if (!res.ok || !body.redirect) {
+			return fail(res.ok ? 500 : res.status, { error: body.error ?? 'anErrorOccurred' });
+		}
+		redirect(303, body.redirect);
 	}
 };

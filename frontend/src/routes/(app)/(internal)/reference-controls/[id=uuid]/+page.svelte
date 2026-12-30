@@ -21,6 +21,7 @@
 	const modalStore: ModalStore = getModalStore();
 
 	async function modalConfirmSyncAppliedControls() {
+		const openDialog = modalStore.triggerLater();
 		const referenceControlId = page.params.id;
 
 		const endpoint = `/reference-controls/${referenceControlId}/syncable-applied-controls`;
@@ -52,7 +53,7 @@
 			title: m.syncToAppliedControl(),
 			body: m.syncAppliedControlsMessage()
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 </script>
 

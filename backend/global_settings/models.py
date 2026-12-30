@@ -66,6 +66,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "daily_rate": 500,
         "mapping_max_depth": 3,
         "allow_self_validation": False,
+        "allow_same_validation_approver": False,
         "evidence_four_eyes": False,
         "auto_lock_overdue_assessments": False,
         "auto_ref_id": False,

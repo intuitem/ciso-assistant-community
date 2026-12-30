@@ -1,0 +1,14 @@
+subject: "CISO Assistant: A aceitação de risco '${acceptance_name}' aguarda sua decisão"
+body: |
+  Olá,
+
+  ${actor_name} enviou a seguinte aceitação de risco para sua aprovação:
+
+  - Nome: ${acceptance_name}
+  - Cenários de risco: ${risk_scenarios}
+  - Data de expiração: ${expiry_date}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para aceitá-la ou rejeitá-la: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

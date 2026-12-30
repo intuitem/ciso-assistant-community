@@ -119,7 +119,8 @@ def test_posture_pdf_endpoint_returns_pdf(admin_client, audit):
 
     assert response.status_code == status.HTTP_200_OK
     assert response["Content-Type"] == "application/pdf"
-    assert "_full.pdf" in response["Content-Disposition"]
+    today = datetime.now(dt_timezone.utc).date().isoformat()
+    assert f"{audit.name}-full-{today}.pdf" in response["Content-Disposition"]
     assert response.content[:5] == b"%PDF-"
 
 
@@ -226,7 +227,8 @@ def test_attestation_endpoint_filename_carries_the_profile(admin_client, audit):
     url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
     response = admin_client.get(url, {"profile": "attestation"})
     assert response.status_code == status.HTTP_200_OK
-    assert "_attestation.pdf" in response["Content-Disposition"]
+    today = datetime.now(dt_timezone.utc).date().isoformat()
+    assert f"{audit.name}-attestation-{today}.pdf" in response["Content-Disposition"]
     assert response.content[:5] == b"%PDF-"
 
 

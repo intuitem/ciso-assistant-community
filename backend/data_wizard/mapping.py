@@ -37,7 +37,11 @@ from rest_framework.views import APIView
 
 from core import mailer
 from core.cyfun import LEVELS as CYFUN_LEVELS
-from core.views import BaseModelViewSet
+from core.views import (
+    AUDIT_QUESTIONS_COLUMNS,
+    AUDIT_QUESTIONS_SHEET,
+    BaseModelViewSet,
+)
 from iam.models import RoleAssignment
 
 from .arm_helpers import (
@@ -70,6 +74,7 @@ from .views import (
     ThreatRecordConsumer,
     get_accessible_folders_map,
     is_excel_file,
+    percent_cells,
 )
 
 logger = structlog.get_logger(__name__)
@@ -130,6 +135,7 @@ EXTRA_COLUMNS: dict[ModelType, dict[str, list[str]]] = {
     ModelType.POLICY: {"Sheet1": ["owner"]},
     ModelType.METRIC_INSTANCE: {"Metric instances": ["owner"]},
     ModelType.VULNERABILITY: {"RA CISO": ["owner"]},
+    ModelType.PERIMETER: {"Sheet1": ["reference_link"]},
     # Read by the mapped import only: becomes a completed past occurrence.
     ModelType.TASK_TEMPLATE: {"Summary": ["last_done"]},
 }
@@ -181,6 +187,7 @@ COLUMN_FIELDS = {
     "compliance_result": "result",
     "requirement_progress": "status",
     "observations": "observation",
+    "progress": "progress_field",
 }
 
 HEADER_SCAN_ROWS = 20
@@ -321,6 +328,7 @@ class SourceSheet:
     name: str
     raw: pd.DataFrame  # header=None, every cell as read
     header_row: int = 0  # 0-based index into raw
+    file: io.BytesIO | None = None  # the workbook, for cell formats raw has lost
 
     @property
     def headers(self) -> list[str]:
@@ -357,7 +365,7 @@ def read_source(file: io.BytesIO) -> list[SourceSheet]:
             keep_default_na=False,
             na_values=[""],
         )
-        return [SourceSheet(str(name), df) for name, df in sheets.items()]
+        return [SourceSheet(str(name), df, file=file) for name, df in sheets.items()]
     # Every line as cells, header included: a title line above the table is
     # found like on a sheet, and "007" or "1.10" stay text.
     text = file.read().decode("utf-8-sig", errors="replace")
@@ -483,6 +491,15 @@ def companion_kind(model_type: ModelType, sheet: str) -> str | None:
     if sheet in _template_sheet_names(model_type):
         return "notes"
     return None
+
+
+def is_audit_questions_sheet(source: SourceSheet) -> bool:
+    """The questions sheet of our audit export: it repeats, one row per question,
+    what the first sheet already holds."""
+    return (
+        source.name == AUDIT_QUESTIONS_SHEET
+        and source.headers == AUDIT_QUESTIONS_COLUMNS
+    )
 
 
 # ─── Suggestions ─────────────────────────────────────────────────────────────
@@ -1029,12 +1046,13 @@ def analyze(
         if source.raw.empty:
             out.append({"name": source.name, "empty": True})
             continue
-        if (
-            template
-            and source.name not in template_sheets
-            and not chosen
-            and (kind := companion_kind(template, source.name))
-        ):
+        kind = None
+        if not chosen:
+            if is_audit_questions_sheet(source):
+                kind = "notes"
+            elif template and source.name not in template_sheets:
+                kind = companion_kind(template, source.name)
+        if kind:
             out.append(
                 {
                     "name": source.name,
@@ -1221,6 +1239,13 @@ def apply_sheet(source: SourceSheet, mapping: SheetMapping) -> pd.DataFrame:
                 v if pd.isna(v) else translate.get(_cell_key(v), v)
             )
         )
+        if key == "progress" and source.file is not None:
+            position = source.headers.index(header)
+            percents = percent_cells(source.file, source.name, position)
+            for row in percents.keys() & set(frame.index):
+                # A translated value is final: only the others are percentages.
+                if _cell_key(frame.loc[row, header]) not in translate:
+                    out.loc[row, key] = percents[row]
     return out
 
 

@@ -27,6 +27,7 @@ from .graph import (
     save_graph,
     serialize_graph,
 )
+from .approvals import ACTION_TYPE, PORTS
 from .models import (
     Workflow,
     WorkflowNode,
@@ -557,6 +558,7 @@ def _validate_structure(data):
     node_types = set(WorkflowNode.Type.values)
     refs = set()
     node_type = {}
+    approvals = set()
     branch_count = {}
     branch_names_by_ref = {}
     for index, node in enumerate(nodes):
@@ -615,6 +617,11 @@ def _validate_structure(data):
                 "available yet and cannot be imported"
             )
         node_type[ref] = node.get("type")
+        if (
+            node.get("type") == WorkflowNode.Type.ACTION
+            and (node.get("action_config") or {}).get("type") == ACTION_TYPE
+        ):
+            approvals.add(ref)
         branches = node.get("branches") or []
         if not isinstance(branches, list):
             raise WorkflowImportError(f"Node '{ref}' branches must be a list")
@@ -653,10 +660,16 @@ def _validate_structure(data):
                     f"graph.edges[{index}].source_port must be 'each' or "
                     f"'done' on edges leaving loop node '{source}'"
                 )
+        elif source in approvals:
+            if source_port not in PORTS.values():
+                raise WorkflowImportError(
+                    f"graph.edges[{index}].source_port must be one of "
+                    f"{', '.join(PORTS.values())} on edges leaving approval '{source}'"
+                )
         elif source_port is not None:
             raise WorkflowImportError(
                 f"graph.edges[{index}].source_port is only valid on edges "
-                "leaving a loop node"
+                "leaving a loop node or an approval"
             )
         is_condition = node_type.get(source) == WorkflowNode.Type.CONDITION
         source_branch = edge.get("source_branch")

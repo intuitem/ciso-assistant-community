@@ -28,6 +28,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         CHARTER = "charter", _("Charter")
         RECORD = "record", _("Record")
         MEETING_MINUTES = "meeting_minutes", _("Meeting minutes")
+        STANDARD = "standard", _("Standard")
+        PLAN = "plan", _("Plan")
+        MANUAL = "manual_document", _("Manual")
         OTHER = "other", _("Other")
 
     document_type = models.CharField(
@@ -273,6 +276,17 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             )
             if existing.exists():
                 raise ValidationError("Only one draft revision allowed per document.")
+            # CHANGE_REQUESTED is let through: replacing a returned file or link
+            # opens a new version, which keeps the reviewed one in the history.
+            if (
+                self._state.adding
+                and self.document.revisions.filter(
+                    status__in=(self.Status.IN_REVIEW, self.Status.VALIDATED)
+                ).exists()
+            ):
+                raise ValidationError(
+                    "This document has a revision in review or awaiting publication."
+                )
         content_changed = getattr(self, "_loaded_content", None) != self.content
         super().save(*args, **kwargs)
         self._loaded_content = self.content
@@ -288,6 +302,13 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             self.reviewer = reviewer
         self.save()
 
+    @property
+    def is_approved(self):
+        # Publishing a newer revision also deprecates unapproved ones.
+        if self.status == self.Status.DEPRECATED:
+            return self.published_at is not None
+        return self.status in self.APPROVED_STATUSES
+
     def publish(self):
         """Publish this revision: set PUBLISHED, deprecate old, set as current."""
         with transaction.atomic():
@@ -295,9 +316,11 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             self.published_at = timezone.now()
             self.save()
 
-            # Deprecate previous published revisions
-            self.document.revisions.filter(status=self.Status.PUBLISHED).exclude(
-                pk=self.pk
+            # Older revisions still in progress are retired too: publishing one
+            # later would put its older text back in force.
+            self.document.revisions.filter(
+                version_number__lt=self.version_number,
+                status__in=[*self.ACTIVE_STATUSES, self.Status.PUBLISHED],
             ).update(status=self.Status.DEPRECATED)
 
             # Set as current revision

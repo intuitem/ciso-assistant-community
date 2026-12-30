@@ -17,11 +17,11 @@ Documents require the `document_management` [feature flag](../../configuration/s
 
 ## Create a document
 
-Choose **New document** — from the **Documents** catalogue or the document list — and fill in the essentials: a name, a **Document type** (Policy, Procedure, Charter, Record, Meeting minutes, Other), a **Domain**, and optionally a **Classification** (see [Object classifications](../../concepts/object-classification.md)).
+Choose **New document** — from the **Documents** catalogue or the document list — and fill in the essentials: a name, a **Document type** (Policy, Procedure, Charter, Record, Meeting minutes, Standard, Plan, Manual, Other), a **Domain**, and optionally a **Classification** (see [Object classifications](../../concepts/object-classification.md)).
 
 Then pick a **Content source**:
 
-- **Author** — write the document in-platform. You land in the editor's **template picker**, where you **Start from scratch** (a blank document) or pick a **template** — the picker only offers templates matching the document's type and language.
+- **Author** — write the document in-platform. You land in the editor's **template picker**, where you **Start from scratch** (a blank document) or pick a **template** — the picker only offers templates matching the document's type and language. **Document language** starts on your interface language: change it to see the templates in another language, and the document is created in that language.
 - **Upload** — attach an existing file (e.g. a signed PDF). It runs through the same lifecycle and version history but is served as-is rather than rendered from Markdown; you can upload a new version at any time.
 - **Link** — point at a document that lives in another system (Confluence, SharePoint, a DMS, …) by entering its URL. Readers open it in place.
 
@@ -41,7 +41,7 @@ Each language version moves through **Draft → In review → Change requested �
 {% stepper %}
 {% step %}
 ### Submit for Review
-From a draft, **Submit for Review** hands the document to a reviewer. If the document has **Reviewers** set, they are notified (the submitter excepted).
+From a draft, **Submit for Review** hands the document to a reviewer. If the document has **Reviewers** set, they are notified (the submitter excepted). A document in review opens on its **Preview** tab; the Markdown stays one click away.
 {% endstep %}
 
 {% step %}
@@ -53,7 +53,9 @@ When the document has **Reviewers** set, only they can approve or request change
 
 {% step %}
 ### Publish
-**Publish** makes the validated revision the live version and renders a PDF snapshot. Previous published revisions are deprecated automatically.
+**Publish** makes the validated revision the live version and renders a PDF snapshot. Older revisions are deprecated automatically.
+
+To correct a validated revision before it goes live, use **Request changes** instead: it returns to **Change requested**, and has to be approved again. A new draft can only be created once no other revision is in progress.
 {% endstep %}
 {% endstepper %}
 

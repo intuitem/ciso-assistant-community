@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Виняток безпеки «${exception_name}» тепер має статус: ${new_status}"
+body: |
+  Вітаємо,
+
+  Статус наведеного нижче винятку безпеки змінено:
+
+  - Назва: ${exception_name}
+  - Референсний ідентифікатор: ${exception_ref_id}
+  - Новий статус: ${new_status}
+  - Оновив(-ла): ${actor_name}
+  - Домен: ${folder_name}
+
+  Примітка:
+
+  ${exception_observation}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей виняток безпеки: [Переглянути цей виняток безпеки](${exception_url})
+
+  Дякуємо.

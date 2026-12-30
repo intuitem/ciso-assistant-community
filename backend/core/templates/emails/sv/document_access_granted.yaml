@@ -1,0 +1,11 @@
+subject: "${portal_name}: din åtkomst till dokument"
+body: |
+  Hej,
+
+  Här är de dokument du begärde på ${portal_name}:
+
+  ${document_links}
+
+  Dessa länkar är personliga och fungerar till och med ${expiry_date}.
+
+  Om du inte gjorde denna begäran kan du bortse från detta e-postmeddelande.

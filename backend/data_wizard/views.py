@@ -4,6 +4,7 @@ import importlib
 import io
 import logging
 import math
+import operator
 import os
 import structlog
 import re
@@ -20,6 +21,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Final, Mapping, Optional
 from uuid import UUID
 
+import openpyxl
 import pandas as pd
 import structlog
 from django.conf import settings
@@ -286,14 +288,90 @@ def read_csv_file(file: io.BytesIO) -> pd.DataFrame:
     return pd.read_csv(file, sep=sep, encoding="utf-8-sig", dtype=dtype).fillna("")
 
 
-def read_excel_sheet(file: io.BytesIO, sheet_name=0) -> pd.DataFrame:
+PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
+
+# Characters a number format shows, skips or repeats as is: in 0"%", the cell
+# holds 75, not 0.75.
+FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|[\\_*].')
+FORMAT_CONDITION: Final = re.compile(r"\[(<=|>=|<>|<|>|=)(-?\d+(?:\.\d+)?)\]")
+FORMAT_OPERATORS: Final = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "=": operator.eq,
+    "<>": operator.ne,
+}
+
+
+def _shown_as_percent(value: float, number_format: str) -> bool:
+    """Whether Excel shows a number as a percentage. A format can hold sections:
+    "positive;negative;zero", or with conditions such as "[<=1]0%;0"."""
+    sections = FORMAT_LITERAL.sub("", number_format).split(";")[:3]
+    positive = value > 0 or (value == 0 and len(sections) < 3)
+    for section, applies in zip(sections, (positive, value < 0)):
+        if condition := FORMAT_CONDITION.search(section):
+            compare, limit = condition.groups()
+            applies = FORMAT_OPERATORS[compare](value, float(limit))
+        if applies:
+            return "%" in section
+    return "%" in sections[-1]
+
+
+def percent_cells(
+    file: io.BytesIO,
+    sheet_name: int | str,
+    column: int,
+    *,
+    max_row: int | None = None,
+) -> dict[int, float]:
+    """Numbers of a column's percent-formatted cells, by row (both 0-based), as
+    percentages: Excel stores 75% as 0.75, and pandas drops the format.
+    *max_row* is the number of rows to read, all of them by default."""
+    file.seek(0)
+    workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
+    try:
+        sheet = (
+            workbook.worksheets[sheet_name]
+            if isinstance(sheet_name, int)
+            else workbook[sheet_name]
+        )
+        sheet.reset_dimensions()  # the declared size can be wrong
+        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1, max_row=max_row)
+        # Rounding only drops float noise: a formula giving 30% can hold
+        # 0.30000000000000004. 75.5% stays 75.5, for the serializer to reject.
+        return {
+            row: round(cell.value * 100, 6)
+            for row, cells in enumerate(rows)
+            for cell in cells
+            if cell.data_type == "n"
+            and cell.value is not None
+            and _shown_as_percent(cell.value, cell.number_format)
+        }
+    finally:
+        workbook.close()
+        file.seek(0)
+
+
+def read_excel_sheet(
+    file: io.BytesIO | pd.ExcelFile,
+    sheet_name=0,
+    *,
+    percent_columns: tuple[str, ...] = (),
+) -> pd.DataFrame:
     """Read a sheet keeping text cells as text (pandas would turn "1.10" into 1.1),
     while numeric, boolean and date cells keep their inferred dtypes.
-    ref_id columns are always text, even when typed as numbers in Excel."""
+    ref_id columns are always text, even when typed as numbers in Excel.
+    Percent-formatted cells of *percent_columns* are read as percentages (75% is
+    75); this needs the file itself, not a pd.ExcelFile."""
     df = pd.read_excel(file, sheet_name=sheet_name, dtype=object)
-    for c in df.columns:
-        if str(c).strip().lower().endswith("ref_id"):
+    for position, c in enumerate(df.columns):
+        name = str(c).strip().lower()
+        if name.endswith("ref_id"):
             df[c] = df[c].map(lambda v: v if pd.isna(v) else str(v))
+        elif name in percent_columns:
+            for row, percent in percent_cells(file, sheet_name, position).items():
+                df.loc[row - 1, c] = percent  # the header is row 0
     return df.infer_objects()
 
 
@@ -965,6 +1043,16 @@ def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUI
     return list(dict.fromkeys(_resolve_actors(value, unresolved)))
 
 
+def _read_progress(record: dict) -> Optional[str]:
+    """Progress of a control or policy, None when blank. The serializer checks its
+    type and range, so a bad value fails the row."""
+    for column in PROGRESS_COLUMNS:
+        value = record.get(column)
+        if not is_blank_cell(value):
+            return str(value).strip().removesuffix("%")
+    return None
+
+
 def _owner_warning(record: dict, unresolved: list[str]) -> Optional["Error"]:
     """The row is still imported, without the owners nobody could be found for."""
     if not unresolved:
@@ -1294,6 +1382,7 @@ class RecordConsumer[Context = None](ABC):
         # The object each row stands for, by row index; a failed row has none
         self.row_ids: dict[int, UUID] = {}
         self._last_saved_id: Optional[UUID] = None
+        self._viewable_ids: dict = {}
 
     def __init_subclass__(cls):
         provided_class = getattr(cls, "SERIALIZER_CLASS", None)
@@ -1324,6 +1413,14 @@ class RecordConsumer[Context = None](ABC):
         self, record: dict, context: Context
     ) -> tuple[dict, Optional[Error]]:
         pass
+
+    def _viewable_objects(self, model):
+        # Kept as an unevaluated queryset: rows this file wrote are found too.
+        if model not in self._viewable_ids:
+            self._viewable_ids[model] = RoleAssignment.get_viewable_object_ids(
+                self.request.user, model
+            )
+        return model.objects.filter(id__in=self._viewable_ids[model])
 
     def find_existing(self, record_data: dict):
         """Find an existing record matching this data based on the model's fields_to_check.
@@ -1669,6 +1766,11 @@ class AssetRecordConsumer(RecordConsumer[list]):
             "is_business_function": is_business_function,
         }
 
+        # Absent, blank or unreadable leaves the stored value alone on update.
+        for flag in ("is_internet_facing", "is_crown_jewel"):
+            if (value := _parse_bool_cell(record.get(flag))) is not None:
+                data[flag] = value
+
         raw_labels = (
             record.get("filtering_labels")
             or record.get("labels")
@@ -1827,6 +1929,7 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
     SERIALIZER_CLASS = AppliedControlWriteSerializer
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "control_impact": ("control_impact", "impact"),
+        "progress_field": PROGRESS_COLUMNS,
         "reference_control": ("reference_control", "reference_control_ref_id"),
         "owner": ("owner",),
         "cost": (
@@ -1954,6 +2057,10 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
 
         if reference_control_id:
             data["reference_control"] = reference_control_id
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         has_cost_related_key = any(
             key in self.COST_KEYS and record.get(key) not in (None, "")
@@ -2100,6 +2207,7 @@ class PerimeterRecordConsumer(RecordConsumer):
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "lc_status": ("lc_status", "status"),
         "default_assignee": ("default_assignee",),
+        "reference_link": ("reference_link", "link"),
     }
     _LC_STATUS_BY_KEY: ClassVar[dict[str, str]] = {
         key.lower(): key for key, _ in Perimeter.PRJ_LC_STATUS
@@ -2189,6 +2297,8 @@ class PerimeterRecordConsumer(RecordConsumer):
             "ref_id": record.get("ref_id", ""),
             "description": record.get("description", ""),
             "lc_status": lc_status,
+            "reference_link": record.get("reference_link", "")
+            or record.get("link", ""),
         }
 
         if "default_assignee" in record:
@@ -3011,6 +3121,9 @@ class PolicyRecordConsumer(RecordConsumer):
     """
 
     SERIALIZER_CLASS = PolicyWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, tuple[str, ...]]] = MappingProxyType(
+        {"progress_field": PROGRESS_COLUMNS}
+    )
 
     def create_context(self):
         return None, None
@@ -3048,6 +3161,10 @@ class PolicyRecordConsumer(RecordConsumer):
             "link": record.get("link", ""),
             "effort": record.get("effort"),
         }
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
         if filtering_labels:
@@ -4427,6 +4544,9 @@ class PurposeRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         }
         if article_9_condition:
             data["article_9_condition"] = article_9_condition
+        # Absent, blank or unreadable leaves the stored value alone on update.
+        if (is_main := _parse_bool_cell(record.get("is_main"))) is not None:
+            data["is_main"] = is_main
         return data, None
 
 
@@ -4800,17 +4920,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if perimeter_value:
             try:
                 perimeter_uuid = UUID(str(perimeter_value))
-                perimeter = Perimeter.objects.filter(id=perimeter_uuid).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter).filter(id=perimeter_uuid).first()
+                )
                 if perimeter:
                     return perimeter, None
             except ValueError, TypeError:
                 pass
 
-            perimeter = Perimeter.objects.filter(ref_id=perimeter_value).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(ref_id=perimeter_value).first()
+            )
             if perimeter is None:
-                perimeter = Perimeter.objects.filter(
-                    name__iexact=perimeter_value
-                ).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter)
+                    .filter(name__iexact=perimeter_value)
+                    .first()
+                )
 
             if perimeter is None:
                 return None, Error(
@@ -4821,7 +4947,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
             return perimeter, None
 
         if self.perimeter_id:
-            perimeter = Perimeter.objects.filter(id=self.perimeter_id).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(id=self.perimeter_id).first()
+            )
             if perimeter is None:
                 return None, Error(
                     record=record,
@@ -4836,7 +4964,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
     ) -> tuple[Optional[RiskMatrix], Optional[Error]]:
         # Form-selected matrix takes priority over whatever is in the file.
         if self.matrix_id:
-            risk_matrix = RiskMatrix.objects.filter(id=self.matrix_id).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(id=self.matrix_id).first()
+            )
             if risk_matrix is None:
                 return None, Error(
                     record=record,
@@ -4854,17 +4984,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if matrix_value:
             try:
                 matrix_uuid = UUID(str(matrix_value))
-                risk_matrix = RiskMatrix.objects.filter(id=matrix_uuid).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix).filter(id=matrix_uuid).first()
+                )
                 if risk_matrix:
                     return risk_matrix, None
             except ValueError, TypeError:
                 pass
 
-            risk_matrix = RiskMatrix.objects.filter(ref_id=matrix_value).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(ref_id=matrix_value).first()
+            )
             if risk_matrix is None:
-                risk_matrix = RiskMatrix.objects.filter(
-                    name__iexact=matrix_value
-                ).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix)
+                    .filter(name__iexact=matrix_value)
+                    .first()
+                )
 
             if risk_matrix is None:
                 return None, Error(
@@ -4948,13 +5084,21 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -4973,15 +5117,17 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -5012,14 +5158,24 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 control_uuid = UUID(str(item))
-                control = AppliedControl.objects.filter(id=control_uuid).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(id=control_uuid)
+                    .first()
+                )
             except ValueError, TypeError:
                 control = None
 
             if control is None:
-                control = AppliedControl.objects.filter(ref_id=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl).filter(ref_id=item).first()
+                )
             if control is None:
-                control = AppliedControl.objects.filter(name__iexact=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(name__iexact=item)
+                    .first()
+                )
             if control is None:
                 return [], Error(
                     record=record,
@@ -5038,12 +5194,16 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 evidence_uuid = UUID(str(item))
-                evidence = Evidence.objects.filter(id=evidence_uuid).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(id=evidence_uuid).first()
+                )
             except ValueError, TypeError:
                 evidence = None
 
             if evidence is None:
-                evidence = Evidence.objects.filter(name__iexact=item).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(name__iexact=item).first()
+                )
             if evidence is None:
                 return [], Error(
                     record=record,
@@ -5125,13 +5285,21 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -5150,15 +5318,17 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -5173,7 +5343,11 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if asset_assessment_value:
             try:
                 assessment_uuid = UUID(str(asset_assessment_value))
-                assessment = AssetAssessment.objects.filter(id=assessment_uuid).first()
+                assessment = (
+                    self._viewable_objects(AssetAssessment)
+                    .filter(id=assessment_uuid)
+                    .first()
+                )
                 if assessment:
                     return assessment, None
             except ValueError, TypeError:
@@ -5187,12 +5361,19 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if error:
             return None, error
 
-        assessment, _ = AssetAssessment.objects.get_or_create(
-            bia=bia,
-            asset=asset,
-            defaults={"folder": bia.folder},
+        assessment = AssetAssessment.objects.filter(bia=bia, asset=asset).first()
+        return assessment or AssetAssessment(
+            bia=bia, asset=asset, folder=bia.folder
+        ), None
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        if not (new_assessment := data.get("new_assessment")):
+            return data
+        serializer = AssetAssessmentWriteSerializer(
+            data=new_assessment, context={"request": self.request}
         )
-        return assessment, None
+        serializer.is_valid(raise_exception=True)
+        return {**data, "asset_assessment": serializer.save().id}
 
     def _resolve_qualifications(
         self, value: object, record: dict
@@ -5293,6 +5474,13 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         return {
             "asset_assessment": asset_assessment.id,
+            "new_assessment": {
+                "bia": asset_assessment.bia_id,
+                "asset": asset_assessment.asset_id,
+                "folder": asset_assessment.folder_id,
+            }
+            if asset_assessment._state.adding
+            else None,
             "folder": asset_assessment.bia.folder_id,
             "point_in_time": point_in_time,
             "quali_impact": quali_impact_value,
@@ -5522,7 +5710,9 @@ class LoadFileView(APIView):
                     is_excel = is_excel_file(record_file)
                     if is_excel:
                         df = normalize_datetime_columns(
-                            read_excel_sheet(record_file)
+                            read_excel_sheet(
+                                record_file, percent_columns=PROGRESS_COLUMNS
+                            )
                         ).fillna("")
                         if options.campaign_id and "perimeter" in df:
                             df["perimeter"] = pd.read_excel(

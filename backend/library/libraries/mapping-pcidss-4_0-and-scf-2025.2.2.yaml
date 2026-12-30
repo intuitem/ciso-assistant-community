@@ -7,8 +7,8 @@ name: PCI DSS 4.0 <-> scf-2025.2.2
 description: 'Mapping between Payment Card Industry Data Security Standard (PCI-DSS)
   4.0 and SCF: Secure Controls Framework (2025.2.2)'
 copyright: SCF - CC BY-ND 4.0
-version: 1
-publication_date: 2025-12-15
+version: 2
+publication_date: 2026-12-25
 provider: SCF
 packager: intuitem
 dependencies:
@@ -1938,13 +1938,13 @@ objects:
     - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1
       target_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:dch-01.2
       relationship: intersect
-    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.1
+    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.2
       target_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-09
       relationship: intersect
-    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.2
+    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.3
       target_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-05
       relationship: intersect
-    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.3
+    - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.4
       target_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-05
       relationship: intersect
     - source_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.6
@@ -5601,13 +5601,13 @@ objects:
       target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1
       relationship: intersect
     - source_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-09
-      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.1
+      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.2
       relationship: intersect
     - source_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-05
-      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.2
+      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.3
       relationship: intersect
     - source_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-05
-      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.1.3
+      target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.5.4
       relationship: intersect
     - source_requirement_urn: urn:intuitem:risk:req_node:scf-2025.2.2:cry-09
       target_requirement_urn: urn:intuitem:risk:req_node:pcidss-4_0:3.6

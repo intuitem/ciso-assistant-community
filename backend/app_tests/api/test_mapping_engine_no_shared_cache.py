@@ -194,3 +194,18 @@ def test_creating_an_audit_from_a_baseline_applies_the_mapping(authenticated_cli
     derived = ComplianceAssessment.objects.get(id=response.data["id"])
     carried = derived.requirement_assessments.get(requirement__ref_id="X")
     assert carried.result == RequirementAssessment.Result.COMPLIANT
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("suffixes", [("a", "b"), ("b", "a")])
+def test_competing_libraries_resolve_the_same_way_whatever_their_row_order(suffixes):
+    for suffix in suffixes:
+        library = _mapping_library(SRC)
+        library.urn = f"{library.urn}-{suffix}"
+        library.ref_id = f"{library.ref_id}-{suffix}"
+        library.hash_checksum = suffix * 64
+        library.save()
+
+    rms = engine_module.MappingEngine().get_rms((SRC, TGT))
+
+    assert rms["library_urn"] == "urn:noshared:risk:library:mapping-b"

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Прийняття ризику «${acceptance_name}» очікує вашого рішення"
+body: |
+  Вітаємо,
+
+  ${actor_name} подає на ваше схвалення таке прийняття ризику:
+
+  - Назва: ${acceptance_name}
+  - Сценарії ризику: ${risk_scenarios}
+  - Дата закінчення дії: ${expiry_date}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб прийняти або відхилити його: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

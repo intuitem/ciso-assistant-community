@@ -30,6 +30,10 @@
 	const stamp = (value: string | null | undefined) =>
 		value ? new Date(value).toLocaleString() : '';
 
+	// The import stores this one as a message key (Commitment.REOPENED_ON_IMPORT);
+	// other notes are free text, which safeTranslate could mistake for a key.
+	const noteText = (notes: string) => (notes === 'reopenedOnImport' ? m.reopenedOnImport() : notes);
+
 	interface Payload {
 		state: string;
 		date_field?: string;
@@ -199,7 +203,7 @@
 	{/if}
 
 	{#if payload.notes}
-		<p class="text-sm text-surface-600-400 whitespace-pre-line">{payload.notes}</p>
+		<p class="text-sm text-surface-600-400 whitespace-pre-line">{noteText(payload.notes)}</p>
 	{/if}
 
 	{#if history.length}
@@ -214,7 +218,7 @@
 						{#if cycle.committed_eta}· {cycle.committed_eta}{/if}
 						{#if cycle.committed_by}· {cycle.committed_by}{/if}
 						{#if cycle.committed_at}· {stamp(cycle.committed_at)}{/if}
-						{#if cycle.notes}<span class="block italic">{cycle.notes}</span>{/if}
+						{#if cycle.notes}<span class="block italic">{noteText(cycle.notes)}</span>{/if}
 					</li>
 				{/each}
 			</ol>

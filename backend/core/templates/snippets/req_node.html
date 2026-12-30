@@ -32,25 +32,15 @@
         </div>
       {% endif %}
 
-      {% comment %}
-      Driven by questions_dict, which is ordered by Question.order, unlike
-      answers_dict, whose order comes from an unordered Answer queryset.
-      {% endcomment %}
-      {% if node.questions_dict %}
+      {% if node.answers %}
         <div class="answers">
-          {% for key, question in node.questions_dict.items %}
-                {% with value=node.answers_dict|get_item:key %}
-                  <p class="label">{{ question.text }}</p>
-                  {% with answer=question|get_answers:value %}
-                    {% if answer|is_string %}
-                      <span class="answer">{{ answer }}</span>
-                    {% elif answer|is_list %}
-                      <span class="answer">{{ answer|join:", " }}</span>
-                    {% else %}
-                      <span class="muted">{% trans "No answer" %}</span>
-                    {% endif %}
-                  {% endwith %}
-                {% endwith %}
+          {% for row in node.answers %}
+            <p class="label">{{ row.question }}</p>
+            {% if row.answer %}
+              <span class="answer">{{ row.answer }}</span>
+            {% else %}
+              <span class="muted">{% trans "No answer" %}</span>
+            {% endif %}
           {% endfor %}
         </div>
       {% endif %}
@@ -79,6 +69,8 @@
                 <td>
                   {% if control.evidences %}
                     {% include "snippets/evidence_list.html" with evidences=control.evidences %}
+                  {% elif control.has_hidden %}
+                    –
                   {% else %}
                     <span class="muted">{% trans "No evidence" %}</span>
                   {% endif %}

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Teile määratud: ${object_type} '${object_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele objektile:
+
+  - Tüüp: ${object_type}
+  - Nimi: ${object_name}
+  - Domeen: ${folder_name}
+
+  Selle vaatamiseks logige sisse oma CISO Assistanti portaali: [Vaata seda objekti](${object_url})
+
+  Täname!
