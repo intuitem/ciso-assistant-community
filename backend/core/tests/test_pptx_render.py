@@ -321,6 +321,17 @@ def test_actions_running_something_are_rejected(name, content, reason):
     assert error.value.reasons == [reason]
 
 
+def test_content_printed_by_tags_is_checked_too():
+    action = '<a:hlinkClick xmlns:a="{}" action="ppaction://pro\' ~ \'gram"/>'.format(
+        "http://schemas.openxmlformats.org/drawingml/2006/main"
+    )
+    source = _deck("{{ ('%s')|safe }}" % action)
+    check_pptx_file(source)
+    with pytest.raises(PptxFileRejected) as error:
+        render_pptx_bounded(source, {})
+    assert error.value.reasons == ["macros"]
+
+
 def test_an_encoded_content_type_is_rejected():
     source = _with(_deck("x"), content_type="application/vnd.ms-office.&#118;baProject")
     with pytest.raises(PptxFileRejected) as error:

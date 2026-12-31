@@ -332,6 +332,11 @@ WORD_TEMPLATE_REGISTRY = {
                 "description": "Report time zone, an IANA name such as Europe/Paris",
             },
             {
+                "name": "logo",
+                "type": "string",
+                "description": "File name of the organisation logo from Branding, empty when none is set; slides cannot show it",
+            },
+            {
                 "name": "contributors",
                 "type": "string",
                 "description": "Email addresses of authors and reviewers, one per line",

@@ -12,7 +12,7 @@ Custom templates let you replace the default content CISO Assistant uses for out
 Word templates carry additional risk:
 
 - **Template injection** — `.docx` templates are rendered with a Jinja2-based engine. A crafted template can contain expressions that are evaluated on the server, which an attacker could abuse to read data or run unintended logic during export (server-side template injection).
-- **Malicious macros** — `.docx` files can embed VBA macros that execute on the machine of whoever opens the exported document. A booby-trapped template effectively ships malware to every report recipient.
+- **Linked content** — a `.docx` file can hold images or objects that Word fetches from another server when someone opens the export, which tells that server who opened it and when. Word templates are only checked to be valid `.docx` files at upload, not for such content.
 
 Document layout templates carry the same **template injection** consideration: `.html` templates are rendered server-side with Django's template engine before the PDF is produced, so a crafted template could evaluate unintended expressions.
 
@@ -98,6 +98,51 @@ Select **Download default template** and start from that file: restyle it with y
 A file is tested on sample reports when you upload it: one with everything in it, and one with as little as possible. If it fails, the message names the slide and the problem. If it still fails on a real export, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default shows.
 
 The choice of language follows the same rule as PDF report templates.
+
+## Tags and directives in Word and PowerPoint templates
+
+Word and PowerPoint templates use the same restricted Jinja2 engine. Anything an administrator types in a template runs on the server for every user who exports, so the engine only reads the data it is given and writes text into the file.
+
+### Supported
+
+| Tag | Example | Effect |
+|---|---|---|
+| Value | `{{ audit.name }}` | Writes a value |
+| Filter | `{{ items\|join(", ") }}`, `{{ name\|upper }}`, `{{ value\|default("-") }}` | Formats a value. Jinja's built-in filters are available |
+| Condition | `{% if score %}` … `{% elif %}` … `{% else %}` … `{% endif %}` | Writes a part or not |
+| Loop | `{% for item in items %}` … `{% endfor %}`, with `loop.index` and `loop.length` | Repeats a part |
+| Variable | `{% set total = items\|length %}`, `namespace()` to change it inside a loop | Keeps a value for later |
+| Macro | `{% macro row(v) %}` … `{% endmacro %}` | Reuses a piece of the template within the same file |
+| Text methods | `{{ name.replace("_", " ") }}` | Methods that read text, lists and dictionaries |
+
+Word templates add the [docxtpl](https://docxtpl.readthedocs.io/) tags that act on a whole Word element: `{%p if x %}` on its own paragraph keeps or drops the paragraphs up to its `{%p endif %}`, and `{%tr for x in items %}` on its own table row repeats the rows up to its `{%tr endfor %}`. A chart, such as `{{ chart_controls }}`, goes alone in its paragraph. PowerPoint templates add the slide, table and drawing tags listed under [PowerPoint templates](#powerpoint-templates).
+
+### Blocked
+
+| What | Example | Why |
+|---|---|---|
+| Internal attributes | `{{ x.__class__ }}`, `{{ x._name }}`, `{{ x\|attr("__class__") }}`, `{{ "{0.__class__}".format(x) }}` | They lead from a value to the server's own code, then to its files and settings. This is how template injection usually starts |
+| Attributes of anything but plain data | Methods of the objects behind a chart | Only text, numbers, dates, lists and dictionaries can be read. Other objects can read or write files on the server |
+| Changing the data | `{{ items.append(x) }}`, `{{ d.update(...) }}`, `{% do %}` | The same data is used for the whole file: a template must not alter what the rest of it shows |
+| Other templates | `{% include %}`, `{% import %}`, `{% extends %}` | They would read files from the server. A template stands alone |
+| Very long ranges | `range(1000000)` | Ranges over 100,000 items are refused, so a template cannot hold the server up |
+
+In a PowerPoint template, a blocked tag or an unknown variable stops the upload or the export, and the message names the slide. In a Word template, an unknown variable writes nothing, and a blocked tag either writes nothing or stops the export: test a Word template on a real export before relying on it.
+
+Each export with a custom template runs apart from the application, and stops after 60 seconds or 1 GB of memory.
+
+### What a PowerPoint file may hold
+
+Some content in a `.pptx` file acts without any tag. A file holding any of the following is refused, when you upload it and again at each export:
+
+| Content | Why |
+|---|---|
+| Macros, and actions that start a program, a macro or an object | They run code on the computer of whoever opens the presentation |
+| Embedded files and objects (OLE), except the data of native charts | They can hold files of any kind, programs included |
+| ActiveX controls and web add-ins | They run code, or load it from the web |
+| Images, sounds or videos loaded from another location | Opening the presentation would tell that server who opened it and when |
+| Links other than web (`http`, `https`), email (`mailto`) and to another slide | They can open local files or programs |
+| A document type declaration (`<!DOCTYPE>`) in its XML | PowerPoint never writes one, and it can hide any of the above |
 
 ## Operational notes
 

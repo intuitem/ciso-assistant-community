@@ -252,6 +252,8 @@ def render_pptx_bounded(source: bytes, context: dict) -> bytes:
     outcome = run_bounded(_render_pptx_in_child, source, context)
     if isinstance(outcome, tuple):
         raise PptxTemplateError(*outcome)
+    # Tags can print XML: what the check refuses must not come out either.
+    check_pptx_file(outcome)
     return outcome
 
 
