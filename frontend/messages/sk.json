@@ -214,7 +214,7 @@
 	"eventsHistory": "História udalostí",
 	"viewHistory": "Zobraziť históriu",
 	"linkedModels": "Pridružené objekty",
-	"notes": "poznámky",
+	"notes": "Poznámky",
 	"complianceAssessments": "Audity",
 	"complianceAssessment": "Audit",
 	"evidences": "Dôkazy",
@@ -9261,5 +9261,13 @@
 	"assetTierChanges": "História úrovní zabezpečenia",
 	"tierNoteRequiredHelpText": "Povinné. Uchováva sa v histórii úrovní.",
 	"moreFields": "Viac polí ({count})",
-	"fewerFields": "Menej polí"
+	"fewerFields": "Menej polí",
+	"targetType": "Typ cieľa",
+	"isBreached": "Záväzok porušený",
+	"committedEta": "Potvrdený termín",
+	"committedAt": "Dátum prijatia záväzku",
+	"isCurrent": "Aktuálne",
+	"isDerived": "Vypočítané",
+	"inputs": "Vstupy",
+	"assetRefId": "ID aktíva"
 }

@@ -9095,5 +9095,13 @@
 	"assetTierChanges": "Historik för säkerhetsnivå",
 	"tierNoteRequiredHelpText": "Obligatoriskt. Sparas i nivåhistoriken.",
 	"moreFields": "Fler fält ({count})",
-	"fewerFields": "Färre fält"
+	"fewerFields": "Färre fält",
+	"targetType": "Måltyp",
+	"isBreached": "Ej uppfyllt",
+	"committedEta": "Åtagandedatum",
+	"committedAt": "Åtagande lämnat den",
+	"isCurrent": "Aktuell",
+	"isDerived": "Beräknat",
+	"inputs": "Indata",
+	"assetRefId": "Tillgångs-ID"
 }

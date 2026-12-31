@@ -10,6 +10,8 @@ version: 2
 publication_date: '2026-12-30'
 provider: intuitem
 packager: intuitem
+labels:
+- APPSEC
 translations:
   fr:
     name: Qualification de sécurité d'une application

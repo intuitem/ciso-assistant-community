@@ -36,6 +36,10 @@ version: 4
 publication_date: 2026-11-24
 provider: Rijksoverheid
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- NETHERLANDS
 translations:
   nl:
     name: Baseline Informatiebeveiliging Overheid 2 (BIO2) v1.2

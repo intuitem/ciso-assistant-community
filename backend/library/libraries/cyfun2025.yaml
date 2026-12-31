@@ -26,6 +26,10 @@ version: 11
 publication_date: 2026-10-05
 provider: CCB
 packager: intuitem
+labels:
+- BASELINE
+- NIS2
+- BELGIUM
 translations:
   nl:
     name: CyberFundamentals 2025 (CyFun)

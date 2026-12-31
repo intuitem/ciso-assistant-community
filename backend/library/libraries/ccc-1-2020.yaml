@@ -14,6 +14,9 @@ version: 1
 publication_date: 2026-06-09
 provider: NCA
 packager: community
+labels:
+- CLOUD
+- SAUDI-ARABIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:ccc-1-2020

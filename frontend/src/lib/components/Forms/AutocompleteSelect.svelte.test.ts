@@ -3,6 +3,7 @@ import type { ComponentProps } from 'svelte';
 import { get, type Writable } from 'svelte/store';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AutocompleteSelect from './AutocompleteSelect.svelte';
+import type { CacheLock } from '#lib/utils/types.js';
 
 // svelte-multiselect reads prefers-reduced-motion at import; jsdom has no matchMedia.
 vi.hoisted(() => {
@@ -101,6 +102,127 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		expect(hydration).toHaveLength(1);
 		expect(hydration[0].searchParams.get('id')).toBe(BOB.id);
 		expect(hydration[0].searchParams.get('include_inactive')).toBe('true');
+	});
+
+	it('keeps a selected id in the value when its hydration request fails', async () => {
+		// The filtered hydration fails; the unfiltered browse and visibility lookup
+		// succeed, so BOB is visible (not a hidden link) yet never resolved.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const byId = url.searchParams.has('id');
+			const filtered = url.searchParams.has('processing');
+			if (byId && filtered) throw new Error('hydration failed');
+			const rows = byId ? [BOB] : [ALICE];
+			return {
+				ok: true,
+				json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'people',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		// Wait for the visibility lookup (after the failed hydration), then let the
+		// value sync settle.
+		await waitFor(() =>
+			expect(
+				fetchMock.mock.calls.some(([u]) => {
+					const url = new URL(String(u), 'http://localhost');
+					return url.searchParams.has('id') && !url.searchParams.has('processing');
+				})
+			).toBe(true)
+		);
+		await new Promise((r) => setTimeout(r, 100));
+		expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
+	});
+
+	it('surfaces a failed-hydration link in the hidden-links chip and lets it be removed', async () => {
+		// BOB's filtered hydration fails (unresolved) but the unfiltered visibility
+		// lookup finds it, so it is not a hidden link: it is kept in the value with no
+		// normal chip and must surface in the hidden-links chip, removable from there.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const byId = url.searchParams.has('id');
+			const filtered = url.searchParams.has('processing');
+			if (byId && filtered) throw new Error('hydration failed');
+			const rows = byId ? [BOB] : [ALICE];
+			return {
+				ok: true,
+				json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		const { container } = render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		const chip = await waitFor(() => {
+			const el = container.querySelector('[data-testid="form-input-owner-hidden-links"]');
+			expect(el).not.toBeNull();
+			return el as Element;
+		});
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id, BOB.id]));
+
+		await fireEvent.click(chip.querySelector('button') as HTMLButtonElement);
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id]));
+	});
+
+	it('removing the hidden links also drops an id whose hydration failed', async () => {
+		// A full outage fails every by-id GET, so BOB lands in both the hidden and the
+		// unresolved ids. Removing the hidden-links chip must not leave it in the value.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			if (url.searchParams.has('id')) throw new Error('outage');
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [ALICE.id, BOB.id];
+
+		const { container } = render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'people',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']]
+			},
+			context: new Map([['formKeepsHiddenLinks', true]])
+		});
+
+		const chip = await waitFor(() => {
+			const el = container.querySelector('[data-testid="form-input-owner-hidden-links"]');
+			expect(el).not.toBeNull();
+			return el as Element;
+		});
+		expect(get(field.value)).toEqual([ALICE.id, BOB.id]);
+
+		await fireEvent.click(chip.querySelector('button') as HTMLButtonElement);
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id]));
 	});
 
 	it.each([false, true])(
@@ -240,6 +362,194 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 		await new Promise((r) => setTimeout(r, 50));
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('AutocompleteSelect cache restore', () => {
+	it('a torn-down picker does not consume the shared cache restore', async () => {
+		stubActorsEndpoint();
+		field.initial = [];
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		// The first picker parks at `await cacheLock.promise` once its options load.
+		const first = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'actors',
+			optionsLabelField: 'str',
+			cacheLock
+		});
+		await waitFor(() => expect(first.container.textContent).toContain(ALICE.str));
+
+		// Destroy it, then release the cache: the dead instance must not claim the lock,
+		// or a `{#key}` remount's live picker would skip its own restore.
+		first.unmount();
+		releaseCache([ALICE.id]);
+		await new Promise((r) => setTimeout(r, 20));
+		expect(cacheLock.applied).toBeFalsy();
+
+		// A fresh picker sharing the same lock still restores.
+		field.initial = [];
+		render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'actors',
+			optionsLabelField: 'str',
+			cacheLock
+		});
+		await waitFor(() => expect(cacheLock.applied).toBe(true));
+		// Not just the flag: the draft itself must be restored into the value.
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id]));
+	});
+
+	it('restores a cached draft id the dependent filter leaves out', async () => {
+		// Create draft: the picker remounts filtered (processing=X) so the browse list
+		// holds only ALICE, but the cached draft also holds BOB from outside the filter.
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const idParam = url.searchParams.get('id');
+			const filtered = url.searchParams.has('processing');
+			if (idParam) {
+				const ids = idParam.split(',');
+				const pool = filtered ? [ALICE] : [ALICE, BOB];
+				const rows = pool.filter((r) => ids.includes(r.id));
+				return {
+					ok: true,
+					json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+				} as Response;
+			}
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']],
+				cacheLock
+			}
+		});
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		releaseCache([ALICE.id, BOB.id]);
+
+		// Both the in-filter (ALICE) and the out-of-filter (BOB) cached ids survive.
+		await waitFor(() => expect(get(field.value)).toEqual([ALICE.id, BOB.id]));
+	});
+
+	it('does not overwrite a value the user set while the restore is resolving', async () => {
+		// The out-of-filter id (BOB) hydration is held pending; meanwhile the form
+		// value changes. The late restore must not re-add the stale cached BOB.
+		let releaseBob: (value: unknown) => void = () => {};
+		const bobPending = new Promise((resolve) => (releaseBob = resolve));
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const idParam = url.searchParams.get('id');
+			if (idParam?.includes(BOB.id)) await bobPending;
+			if (idParam) {
+				const rows = [ALICE, BOB].filter((r) => idParam.split(',').includes(r.id));
+				return {
+					ok: true,
+					json: async () => ({ count: rows.length, next: null, previous: null, results: rows })
+				} as Response;
+			}
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsLabelField: 'str',
+				optionsDetailedUrlParameters: [['processing', 'X']],
+				cacheLock
+			}
+		});
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		releaseCache([ALICE.id, BOB.id]);
+		// Wait for the held BOB hydration to be in flight, then the user settles on ALICE.
+		await waitFor(() =>
+			expect(fetchMock.mock.calls.some(([u]) => String(u).includes(BOB.id))).toBe(true)
+		);
+		field.value.set([ALICE.id]);
+		releaseBob({});
+
+		// BOB is not resurrected: the user's choice wins over the stale draft.
+		await new Promise((r) => setTimeout(r, 50));
+		expect(get(field.value)).toEqual([ALICE.id]);
+	});
+
+	it('does not hydrate missing cached ids for a non-id field', async () => {
+		// A static / non-id field cannot resolve a value by id, so the restore must
+		// not fire an id lookup for a cached value it does not list.
+		const fetchMock = vi.fn(async () => {
+			return {
+				ok: true,
+				json: async () => ({ count: 1, next: null, previous: null, results: [ALICE] })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+
+		let releaseCache: (value: string[]) => void = () => {};
+		const cacheLock: CacheLock = {
+			promise: new Promise<string[]>((resolve) => (releaseCache = resolve)),
+			resolve: () => {}
+		};
+
+		render(AutocompleteSelect, {
+			props: {
+				form,
+				field: 'owner',
+				multiple: true,
+				optionsEndpoint: 'personal-data',
+				optionsValueField: 'str',
+				optionsLabelField: 'str',
+				cacheLock
+			}
+		});
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		releaseCache([ALICE.str, BOB.str]);
+		await waitFor(() => expect(cacheLock.applied).toBe(true));
+		// No by-id request was ever issued for the missing cached value.
+		expect(
+			fetchMock.mock.calls.some(([u]) => new URL(String(u), 'http://x').searchParams.has('id'))
+		).toBe(false);
 	});
 });
 

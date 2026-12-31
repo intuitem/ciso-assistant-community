@@ -10,6 +10,9 @@ version: 2
 publication_date: 2026-11-13
 provider: ISO
 packager: Nadia QOUDHADH
+labels:
+- ESG
+- ISO
 translations:
   fr:
     name: ISO 14001:2015 — Systèmes de management environnemental — Exigences (synthèse)

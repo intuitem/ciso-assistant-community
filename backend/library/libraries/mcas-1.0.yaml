@@ -10,6 +10,10 @@ version: 2
 publication_date: 2024-05-17
 provider: MCAS
 packager: Ackwa.fr
+labels:
+- BASELINE
+- GOVERNMENT
+- FRANCE
 objects:
   framework:
     urn: urn:ackwa:risk:framework:mcas-1.0

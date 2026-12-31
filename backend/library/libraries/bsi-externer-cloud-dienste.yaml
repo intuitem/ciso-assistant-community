@@ -13,6 +13,10 @@ version: 1
 publication_date: 2024-10-14
 provider: BSI
 packager: intuitem
+labels:
+- CLOUD
+- GOVERNMENT
+- GERMANY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:bsi-externer-cloud-dienste

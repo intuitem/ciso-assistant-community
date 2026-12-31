@@ -12,6 +12,10 @@ version: 1
 publication_date: '2026-06-03'
 provider: EUROPEAN COMMISSION
 packager: intuitem
+labels:
+- CLOUD
+- AI
+- EU
 objects:
   framework:
     urn: urn:intuitem:risk:framework:eu-cada-proposal

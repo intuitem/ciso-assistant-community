@@ -9,16 +9,22 @@ from automation.workflows.actions import (
 )
 from automation.workflows.engine import start_instance
 from automation.workflows.graph import save_graph
-from automation.workflows.models import Workflow, WorkflowInstance, WorkflowVersion
+from automation.workflows.models import (
+    Workflow,
+    WorkflowInstance,
+    WorkflowNode,
+    WorkflowVersion,
+)
 from automation.workflows.tests.helpers import publisher_user
 from automation.workflows.tests.test_unreachable_tool import edge, make_domain, node
 from core.models import Asset, round_score
+from iam.models import Folder
 
 FIELDS = {"name": "{{item.host}}", "ref_id": "{{item.id}}", "type": "SP"}
 
 
-def upsert_flow(folder, **extra):
-    workflow = Workflow.objects.create(name=f"Upsert {uuid.uuid4()}", folder=folder)
+def upsert_flow(domain, **extra):
+    workflow = Workflow.objects.create(name=f"Upsert {uuid.uuid4()}", folder=domain)
     version = WorkflowVersion.objects.create(workflow=workflow, run_as=publisher_user())
     start = node("trigger", "start", trigger_config={"type": "manual"})
     keep = node(
@@ -69,6 +75,42 @@ class TestUpsertObjects:
             ("b", "id-b"),
             ("c", "id-c"),
         ]
+
+    def test_items_land_in_the_chosen_folder(self):
+        domain = make_domain("Bulk target")
+        target = Folder.objects.create(
+            name="Target domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = run(upsert_flow(domain, folder=str(target.id)), devices("a", "b"))
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Asset.objects.filter(folder=target).count() == 2
+
+    def test_an_unusable_folder_fails_the_run(self):
+        domain = make_domain("Bulk target")
+        foreign = make_domain("Bulk foreign")
+        instance = run(upsert_flow(domain, folder=str(foreign.id)), devices("a", "b"))
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Asset.objects.filter(name__in=("a", "b")).exists()
+
+    def test_item_and_index_templates_are_refused_in_folder(self):
+        for folder in ("{{item.folder}}", "{{index}}"):
+            codes = {
+                code
+                for code, _ in validate_upsert_objects_config(
+                    WorkflowNode(
+                        action_config={
+                            "type": "upsert_objects",
+                            "model": "asset",
+                            "items": "{{payload.devices}}",
+                            "folder": folder,
+                            "fields": FIELDS,
+                        }
+                    )
+                )
+            }
+            assert "action_upsert_bad_folder" in codes, folder
 
     def test_a_bad_item_is_counted_and_the_rest_land(self):
         domain = make_domain("Partial")

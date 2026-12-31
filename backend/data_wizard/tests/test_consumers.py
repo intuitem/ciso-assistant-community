@@ -730,6 +730,18 @@ class TestPerimeterConsumer:
         assert error is None
         assert record_data["lc_status"] == "in_prod"
 
+    def test_link_column_and_update_without_it(self, base_context):
+        consumer = PerimeterRecordConsumer(base_context)
+        record = {"name": "X", "link": "https://cmdb.example.com/1"}
+        record_data, error = consumer.prepare_create(record, None)
+        assert error is None
+        assert record_data["reference_link"] == "https://cmdb.example.com/1"
+        assert "reference_link" in consumer._build_update_data(record, record_data)
+
+        record = {"name": "X"}
+        record_data, _ = consumer.prepare_create(record, None)
+        assert "reference_link" not in consumer._build_update_data(record, record_data)
+
     def test_invalid_status_returns_error(self, base_context):
         consumer = PerimeterRecordConsumer(base_context)
         _, error = consumer.prepare_create(

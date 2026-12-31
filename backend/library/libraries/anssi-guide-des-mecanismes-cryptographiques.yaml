@@ -19,6 +19,9 @@ version: '1'
 publication_date: 2025-05-12
 provider: ANSSI
 packager: protocolpaladin
+labels:
+- CRYPTOGRAPHY
+- FRANCE
 objects:
   framework:
     urn: urn:protocolpaladin:risk:framework:anssi-guide-des-mecanismes-cryptographiques

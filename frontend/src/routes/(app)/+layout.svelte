@@ -16,7 +16,8 @@
 		modelName,
 		modelDescription,
 		clientSideToast,
-		getStartedTrigger
+		getStartedTrigger,
+		fullScreen
 	} from '#lib/utils/stores.js';
 	import { getCookie, deleteCookie } from '#lib/utils/cookies.js';
 	import { browser } from '$app/env';
@@ -177,13 +178,17 @@
 		{@render children?.()}
 	</RespondentShell>
 {:else}
-	<div class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850">
+	<div
+		class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850 {$fullScreen
+			? '[&>.sidebar]:hidden'
+			: ''}"
+	>
 		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
 
 		<AppBar
 			class="sticky top-0 z-50 border-b border-surface-200-800 transition-all duration-300 bg-surface-50-950 w-auto pb-2 px-4 {classesSidebarOpen(
 				sidebarOpen
-			)}"
+			)} {$fullScreen ? 'hidden!' : ''}"
 		>
 			<div class="flex flex-wrap items-start justify-between gap-2 px-2 md:px-4">
 				<!-- Mobile hamburger menu -->
@@ -267,9 +272,15 @@
 		<!-- Router Slot -->
 		<CommandPalette bind:this={commandPalette} />
 		{#if page.data.featureflags?.chat_mode}
-			<ChatWidget />
+			<div class={$fullScreen ? 'hidden' : 'contents'}>
+				<ChatWidget />
+			</div>
 		{/if}
-		<main class="p-4 md:p-6 lg:p-8 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
+		<main
+			class={$fullScreen
+				? ''
+				: `p-4 md:p-6 lg:p-8 transition-all duration-300 ${classesSidebarOpen(sidebarOpen)}`}
+		>
 			{@render children?.()}
 		</main>
 		<!-- ---- / ---- -->

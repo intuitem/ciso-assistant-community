@@ -4576,5 +4576,13 @@
 	"assetTierChanges": "安全层级历史",
 	"tierNoteRequiredHelpText": "必填。记录在层级历史中。",
 	"moreFields": "更多字段（{count}）",
-	"fewerFields": "收起字段"
+	"fewerFields": "收起字段",
+	"targetType": "目标类型",
+	"isBreached": "已违约",
+	"committedEta": "承诺日期",
+	"committedAt": "承诺作出时间",
+	"isCurrent": "当前",
+	"isDerived": "计算得出",
+	"inputs": "输入",
+	"assetRefId": "资产 ID"
 }

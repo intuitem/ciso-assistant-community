@@ -6,7 +6,11 @@
 	import { page } from '$app/state';
 	import TableRowActions from '#lib/components/TableRowActions/TableRowActions.svelte';
 	import { booleanDisplay, isBooleanIneffective } from '#lib/utils/boolean-display.js';
-	import { DATE_FIELDS_TO_FORMAT, ISO_8601_REGEX } from '#lib/utils/constants.js';
+	import {
+		DATE_FIELDS_TO_FORMAT,
+		ISO_8601_REGEX,
+		VULNERABILITY_STATUS_COLORS
+	} from '#lib/utils/constants.js';
 	import {
 		CUSTOM_ACTIONS_COMPONENT,
 		getFieldComponentMap,
@@ -1751,6 +1755,11 @@
 															{:else if (value === 'YES' || value === 'NO') && !key.startsWith('cf__')}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
+															{:else if key === 'status' && URLModel === 'vulnerabilities' && VULNERABILITY_STATUS_COLORS[value]}
+																<span
+																	class="badge text-xs border {VULNERABILITY_STATUS_COLORS[value]
+																		.outline}">{safeTranslate(value)}</span
+																>
 															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}
 																<span
 																	class="badge text-xs {STATUS_PRESETS[

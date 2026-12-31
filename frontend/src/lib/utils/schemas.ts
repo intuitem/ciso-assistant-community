@@ -147,7 +147,13 @@ export const PerimeterSchema = z.object({
 	folder: z.string(),
 	ref_id: z.string().optional(),
 	lc_status: z.string().optional().default('in_design'),
-	default_assignee: z.array(z.string().optional()).optional()
+	default_assignee: z.array(z.string().optional()).optional(),
+	reference_link: z
+		.string()
+		.refine((val) => val === '' || (val.startsWith('http') && URL.canParse(val)), {
+			message: "Link must be either empty or a valid URL starting with 'http'"
+		})
+		.optional()
 });
 
 export const RiskMatrixSchema = z.object({
@@ -760,6 +766,7 @@ export const GeneralSettingsSchema = z.object({
 	disable_partially_compliant_result: z.boolean().default(false).optional(),
 	documentation_score_first: z.boolean().default(false).optional(),
 	use_risk_category_label: z.boolean().default(false).optional(),
+	quick_form_answering_mode: z.enum(['classic', 'modern']).default('classic').optional(),
 	personal_folders_parent: z.string().uuid().optional().nullable(),
 	currency: z.enum(CURRENCY_SYMBOLS).default('€'),
 	daily_rate: z.number().default(500).optional(),
@@ -1302,6 +1309,7 @@ export const purposeSchema = z.object({
 	ref_id: z.string().optional().default(''),
 	legal_basis: z.string(),
 	article_9_condition: z.string().optional().nullable(),
+	is_main: z.boolean().optional().default(false),
 	processing: z.string()
 });
 export const dataSubjectSchema = z.object({

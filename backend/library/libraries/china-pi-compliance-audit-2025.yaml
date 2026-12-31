@@ -13,6 +13,9 @@ version: 1
 publication_date: '2026-10-09'
 provider: CAC
 packager: intuitem
+labels:
+- PRIVACY
+- CHINA
 translations:
   en:
     name: China PI Protection Compliance Audit Measures and Guideline

@@ -172,6 +172,33 @@ async function openIncidentAssets(page: Page) {
 	return lookup;
 }
 
+/** Answer the vendor review form one question at a time, or back to the instance default with ''. */
+async function setAnsweringMode(page: Page, mode: 'modern' | '') {
+	const status = await page.evaluate(async (mode) => {
+		const forms = await (await fetch('/quick-forms?search=vendor')).json();
+		const form = forms.results.find((f: any) => f.ref_id === 'vendor-review-request');
+		const res = await fetch(`/quick-forms/${form.id}/answering-mode`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ answering_mode: mode })
+		});
+		return res.status;
+	}, mode);
+	if (status !== 200) throw new Error(`answering mode not saved (${status})`);
+}
+
+/** The seeded vendor review draft, in Modern mode. No list shows a draft filed by someone else. */
+async function openModernDraft(page: Page) {
+	await setAnsweringMode(page, 'modern');
+	const id = await page.evaluate(async () => {
+		const drafts = await (await fetch('/quick-form-responses?status=draft')).json();
+		return drafts.results.find((r: any) => r.name === 'Morava Robotics').id;
+	});
+	await page.goto(`/quick-form-responses/${id}`);
+	await page.locator('body[data-hydrated="true"]').waitFor();
+	await page.getByTestId('one-by-one').waitFor();
+}
+
 export const shots: Shot[] = [
 	{
 		slug: 'analytics-overview',
@@ -414,6 +441,48 @@ export const shots: Shot[] = [
 			page
 				.getByRole('button', { name: 'Processor register' })
 				.locator('xpath=ancestor::div[contains(@class,"card")][1]')
+	},
+	// ---- quick forms: Classic / Modern answering mode ----
+	{
+		slug: 'quick-form-answering-mode',
+		url: '/quick-forms',
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openDetail('quick-forms', 'Vendor review request')(page);
+			await fitUnderHeader(page, page.getByTestId('answering-mode'));
+		},
+		clip: (page) => page.getByTestId('answering-mode')
+	},
+	{
+		slug: 'quick-form-modern-question',
+		url: '/quick-forms',
+		viewport: { width: 1280, height: 800 },
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openModernDraft(page);
+			await page.getByRole('button', { name: 'What they would touch' }).click();
+			await page.getByText('Where would the data sit?').waitFor();
+			await settlePointer(page);
+		},
+		cleanup: (page) => setAnsweringMode(page, '')
+	},
+	{
+		slug: 'quick-form-modern-summary',
+		url: '/quick-forms',
+		// Tall enough to show the sticky footer below the last answer.
+		viewport: { width: 1280, height: 1140 },
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openModernDraft(page);
+			const summary = page.getByRole('heading', { name: 'Check your answers' });
+			for (let i = 0; i < 30 && !(await summary.isVisible()); i++) {
+				await page.locator('[data-testid="one-by-one-next"]:enabled').click();
+				await page.waitForTimeout(100);
+			}
+			await summary.waitFor();
+			await settlePointer(page);
+		},
+		cleanup: (page) => setAnsweringMode(page, '')
 	},
 	// ---- metrics: one-step creation, recording, merge, widgets (attach mode, dev data) ----
 	{
