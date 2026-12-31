@@ -26173,8 +26173,9 @@ def quick_form_response_content(response, user=None):
             "computed_values": evaluation["computed_values"],
             # Until then an unanswered page scores 0: values read as results.
             "scored_complete": evaluation["context"]["response"]["scored_complete"],
-            # Off on a publication by default (it may reach the vendor itself);
-            # always on for an assessment started from the object, filled in-house.
+            # Off on a publication by default (it may reach the vendor itself).
+            # Without one, only for who may view responses in the domain: a
+            # workflow can open a form for someone with no rights there.
             "projection": project(
                 response.quick_form.on_accept,
                 evaluation["computed_values"],
@@ -26185,7 +26186,16 @@ def quick_form_response_content(response, user=None):
                 user=user,
             )
             if response.quick_form.on_accept
-            and (response.publication is None or response.publication.show_projection)
+            and (
+                response.publication.show_projection
+                if response.publication
+                else user is None
+                or RoleAssignment.is_access_allowed(
+                    user=user,
+                    perm=Permission.objects.get(codename="view_quickformresponse"),
+                    folder=response.folder,
+                )
+            )
             else [],
             "subject": subject,
             # The subject's records the pages show: only to who may view it.

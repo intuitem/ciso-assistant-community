@@ -638,10 +638,11 @@ _QUICK_FORM_REFERENCE_ERRORS = {
     "referenceMustBeListOfIds": "'subject' must be an object id",
     "onlyOneObjectAllowed": "the subject question accepts a single object",
     "unknownReferenceModel": "the quick form asks for an unknown object model",
+    "invalidReferenceFilter": "the subject question has an invalid filter",
 }
 
 
-def _check_quick_form_subject_scope(quick_form, subject_id, instance):
+def _reachable_quick_form_subject(quick_form, subject_id, instance):
     """The subject must be viewable by the run identity and live where the
     workflow may reach it; create_quick_form_response alone accepts anything
     the identity can view, even in a neighbouring domain."""
@@ -654,22 +655,50 @@ def _check_quick_form_subject_scope(quick_form, subject_id, instance):
     question = QuickFormResponse(quick_form=quick_form).subject_question()
     # No usable subject question or a malformed id keeps its own message.
     if question is None or not UUID_RE.match(subject_id):
-        return
+        return None
     _key, entry, _multiple = config_for(question)
     model = apps.get_model(entry["model"])
     path = entry.get("folder", "folder")
-    reached = (
+    subject = (
         model.objects.filter(
             id=subject_id,
             id__in=authz.viewable_ids(run_identity(instance), model),
         )
         .filter(**{f"{path}__in": accessible_folder_ids(instance.folder)})
-        .exists()
+        .first()
     )
-    if not reached:
+    if subject is None:
         raise ActionError(
             f"create_object: {_QUICK_FORM_REFERENCE_ERRORS['unreachableObjectReference']}"
         )
+    return subject
+
+
+def _quick_form_subject_folder(fields, instance):
+    """The subject's domain, as when an assessment is started from the object.
+    None for a subject above the workflow's folder: runs only create below it."""
+    from iam.models import Folder
+
+    subject_id = str(fields.get("subject") or "").strip()
+    if not subject_id or not fields.get("quick_form"):
+        return None
+    quick_form = _resolve_reference(
+        QuickForm, fields["quick_form"], instance, "create_object: quick_form"
+    )
+    subject = _reachable_quick_form_subject(quick_form, subject_id, instance)
+    folder = Folder.get_folder(subject) if subject is not None else None
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        return None
+    return folder
+
+
+def _quick_form_actors(params, name, instance):
+    actors = _rows_for(Actor, params.get(name), instance, name)
+    if any(actor.entity_id for actor in actors):
+        raise FatalActionError(
+            f"create_object: {name} must be users or teams, not third parties"
+        )
+    return actors
 
 
 def _construct_quick_form_response(kwargs, params, instance):
@@ -679,17 +708,23 @@ def _construct_quick_form_response(kwargs, params, instance):
     are notified like the viewset's start action."""
     from rest_framework.exceptions import ValidationError as APIValidationError
 
+    import structlog
+
     from core.object_references import ReferenceError_
     from core.views import create_quick_form_response
     from .engine import run_identity
 
+    logger = structlog.get_logger(__name__)
     quick_form = params["quick_form"]
     subject = params.get("subject")
     subject_id = str(subject).strip() if subject not in (None, "") else None
     if subject_id is not None:
-        _check_quick_form_subject_scope(quick_form, subject_id, instance)
-    respondents = _rows_for(Actor, params.get("respondents"), instance, "respondents")
-    reviewers = _rows_for(Actor, params.get("reviewers"), instance, "reviewers")
+        _reachable_quick_form_subject(quick_form, subject_id, instance)
+    respondents = _quick_form_actors(params, "respondents", instance)
+    # Someone has to hear about the submission, as in the API.
+    reviewers = _quick_form_actors(params, "reviewers", instance) or list(
+        Actor.objects.filter(user=run_identity(instance))
+    )
     response_fields = {
         key: value
         for key, value in kwargs.items()
@@ -709,7 +744,8 @@ def _construct_quick_form_response(kwargs, params, instance):
             notify_respondents=started,
         )
     except ReferenceError_ as e:
-        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, e.detail or e.code)
+        logger.warning("quick_form_subject_refused", code=e.code, error=e)
+        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, "the subject was refused")
         raise ActionError(f"create_object: {message}") from None
     except APIValidationError as e:
         code = e.detail.get("error") if isinstance(e.detail, dict) else None
@@ -717,7 +753,10 @@ def _construct_quick_form_response(kwargs, params, instance):
             raise FatalActionError(
                 "create_object: the quick form is disabled"
             ) from None
-        raise ActionError(f"create_object: {code or e.detail}") from None
+        logger.warning("quick_form_response_refused", error=e)
+        raise ActionError(
+            "create_object: the quick form response was refused"
+        ) from None
     return response
 
 
@@ -1282,6 +1321,7 @@ CREATABLE_MODELS = {
             "reviewers": None,
         },
         "required_params": ["quick_form"],
+        "default_folder": _quick_form_subject_folder,
         "optional_name": True,
         "constructor": _construct_quick_form_response,
     },
@@ -1445,6 +1485,8 @@ class CreateObjectAction(BaseAction):
             folder = resolved
         elif not folder_from:
             configured = _configured_folder(config, instance)
+            if configured is None and entry.get("default_folder"):
+                configured = entry["default_folder"](fields, instance)
             if configured is not None:
                 folder = configured
         folder_field = get_model_field(entry["model"], "folder")

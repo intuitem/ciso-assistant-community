@@ -327,7 +327,9 @@ class TestQuickFormResponseCreation:
             action_flow(domain, create_config(form, subject=str(entity.id)))
         )
         assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
-        assert QuickFormResponse.objects.get().subject == entity
+        response = QuickFormResponse.objects.get()
+        assert response.subject == entity
+        assert response.folder == domain
 
     def test_subject_in_subfolder_is_accepted(self):
         domain = make_domain("Quick form subtree root")
@@ -342,7 +344,83 @@ class TestQuickFormResponseCreation:
             action_flow(domain, create_config(form, subject=str(entity.id)))
         )
         assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
-        assert QuickFormResponse.objects.get().subject == entity
+        response = QuickFormResponse.objects.get()
+        assert response.subject == entity
+        assert response.folder == subfolder
+
+    def test_configured_folder_wins_over_the_subject_domain(self):
+        domain = make_domain("Quick form configured folder")
+        subfolder = Folder.objects.create(
+            name="Quick form configured subfolder",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        form, _subject_urn, _note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Subfolder entity", folder=subfolder)
+        config = {
+            **create_config(form, subject=str(entity.id)),
+            "folder": str(domain.id),
+        }
+        instance = start_instance(action_flow(domain, config))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        assert QuickFormResponse.objects.get().folder == domain
+
+    def test_add_right_is_checked_in_the_subject_domain(self):
+        domain = make_domain("Quick form subject rights")
+        subfolder = Folder.objects.create(
+            name="Quick form subject rights child",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        form, _subject_urn, _note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Subfolder entity", folder=subfolder)
+        runner = User.objects.create_user(email="runner@test.local")
+        grant(runner, domain, ["view_quickform", "view_entity"])
+        assignment = grant(runner, domain, ["add_quickformresponse"])
+        assignment.is_recursive = False
+        assignment.save()
+        instance = start_instance(
+            action_flow(
+                domain, create_config(form, subject=str(entity.id)), run_as=runner
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        assert not QuickFormResponse.objects.exists()
+
+    @pytest.mark.parametrize("role", ["respondents", "reviewers"])
+    def test_third_party_actor_is_refused(self, role):
+        domain = make_domain(f"Quick form third party {role}")
+        form, _subject_urn, _note_urn = make_form(domain)
+        Entity.objects.create(name="Acme", folder=domain)
+        instance = start_instance(
+            action_flow(domain, create_config(form, **{role: "Acme"}))
+        )
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        errors = instance.logs.filter(event_type="error")
+        assert any("not third parties" in log.message for log in errors)
+        assert not QuickFormResponse.objects.exists()
+
+    def test_reviewers_default_to_the_run_identity(self):
+        domain = make_domain("Quick form default reviewer")
+        form, _subject_urn, _note_urn = make_form(domain)
+        instance = start_instance(action_flow(domain, create_config(form)))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        reviewer = QuickFormResponse.objects.get().reviewers.get()
+        assert reviewer.user == run_identity(instance)
+
+    def test_projection_is_hidden_from_a_respondent_without_rights(self):
+        domain = make_domain("Quick form projection")
+        form, _subject_urn, _note_urn = make_form(domain)
+        form.on_accept = [{"target": "entity.tier", "config": {}}]
+        form.save(update_fields=["on_accept"])
+        user, respondent = make_respondent()
+        start_instance(
+            action_flow(domain, create_config(form, respondents=str(respondent.id)))
+        )
+        url = f"/api/my-requests/{QuickFormResponse.objects.get().id}/content/"
+        assert client_for(user).get(url).json()["projection"] == []
+        grant(user, domain, ["view_quickformresponse"])
+        assert client_for(user).get(url).json()["projection"] != []
 
     def test_malformed_subject_id_is_refused(self):
         domain = make_domain("Quick form malformed subject")
