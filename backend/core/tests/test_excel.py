@@ -4,7 +4,11 @@ import zipfile
 from unittest.mock import MagicMock, patch, ANY
 from django.core.files.uploadedfile import SimpleUploadedFile
 from core.excel import ExcelUploadHandler
-from core.sandbox import SandboxViolationError, SandboxTimeoutError
+from core.sandbox import (
+    SandboxViolationError,
+    SandboxTimeoutError,
+    ScriptRejectedError,
+)
 
 
 @pytest.fixture
@@ -186,6 +190,21 @@ class TestExcelUploadHandler:
 
         assert result["status"] == 504
         assert "Processing timeout" in result["error"]
+
+    @patch("core.excel.openpyxl.load_workbook")
+    def test_process_upload_rejected_content(
+        self, mock_load_workbook, excel_handler, valid_excel_content, mock_sandbox
+    ):
+        mock_load_workbook.return_value = MagicMock(sheetnames=["library_meta"])
+        mock_sandbox.run_python.side_effect = ScriptRejectedError(
+            "❌ [ERROR] Missing sheet\n"
+        )
+
+        uploaded_file = SimpleUploadedFile("test.xlsx", valid_excel_content)
+        result = excel_handler.process_upload(uploaded_file)
+
+        assert result["status"] == 400
+        assert result["detail"] == "Missing sheet"
 
     def test_process_upload_invalid_zip_content(self, excel_handler):
         # Passing invalid zip content to trigger _validate_excel failure

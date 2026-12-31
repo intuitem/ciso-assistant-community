@@ -6,7 +6,12 @@ import structlog
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 
-from core.sandbox import SandboxFactory, SandboxTimeoutError, SandboxViolationError
+from core.sandbox import (
+    SandboxFactory,
+    SandboxTimeoutError,
+    SandboxViolationError,
+    ScriptRejectedError,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -148,6 +153,14 @@ class ExcelUploadHandler:
         except SandboxViolationError as e:
             logger.warning(f"Security violation in Excel upload: {e}", exc_info=True)
             return self._error("File failed security validation", 400, detail=str(e))
+        except ScriptRejectedError as e:
+            logger.warning("Invalid Excel library content", error=str(e))
+            _, marker, message = str(e).partition("[ERROR] ")
+            return self._error(
+                "Invalid library content",
+                400,
+                detail=message.strip() if marker else "Invalid library content",
+            )
         except SandboxTimeoutError:
             logger.warning("Excel conversion timed out", exc_info=True)
             return self._error("Processing timeout - file may be too complex", 504)
