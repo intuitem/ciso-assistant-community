@@ -398,7 +398,7 @@ class TestUserGroupMembership:
             {"name": "BI-UG-ADM"},
             format="json",
         )
-        client.post(
+        batch = client.post(
             reverse("user-groups-batch-action"),
             {
                 "action": "change_field",
@@ -410,6 +410,8 @@ class TestUserGroupMembership:
         )
 
         assert patch.status_code == status.HTTP_400_BAD_REQUEST
+        assert "roleNameReserved" in str(patch.data)
+        assert "roleNameReserved" in str(batch.data["failed"])
         group.refresh_from_db()
         assert group.name == "D1 team"
 

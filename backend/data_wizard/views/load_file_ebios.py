@@ -1,6 +1,7 @@
 import io
 from dataclasses import replace
 from typing import Optional
+from xml.etree.ElementTree import ParseError
 
 
 from core.models import (
@@ -2889,6 +2890,9 @@ class EbiosRMImportMixin:
             results["errors"].append(
                 {"error": f"Risk matrix with ID {matrix_id} does not exist"}
             )
+        except ParseError:
+            results["failed"] = 1
+            results["errors"].append({"error": "The file is not valid XML"})
         except Exception as e:
             logger.error(f"Error processing Egerie XML: {str(e)}", exc_info=True)
             results["failed"] = 1
