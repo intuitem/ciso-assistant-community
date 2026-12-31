@@ -61,10 +61,6 @@ def print_error(message: str) -> None:
 EXIT_INVALID_CONTENT = 3
 
 
-# Exit code for "the input file was rejected" (1 = crash, 2 = argparse usage)
-EXIT_INVALID_CONTENT = 3
-
-
 # --- Translation helpers ------------------------------------------------------
 
 
@@ -2396,9 +2392,6 @@ def main():
                 compat_mode=compat_mode,
                 verbose=args.verbose,
             )
-        except ValueError as e:
-            print_error(str(e))
-            sys.exit(EXIT_INVALID_CONTENT)
         except ValueError as e:
             print_error(str(e))
             sys.exit(EXIT_INVALID_CONTENT)

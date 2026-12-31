@@ -30,8 +30,6 @@ class SandboxTimeoutError(Exception):
 class ScriptRejectedError(RuntimeError):
     """Raised when a script reports that its input file is invalid"""
 
-    pass
-
 
 # Must match EXIT_INVALID_CONTENT in scripts/convert_library_v2.py
 EXIT_INVALID_CONTENT = 3
