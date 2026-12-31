@@ -2503,7 +2503,7 @@
 	"eventsHistory": "Історія подій",
 	"viewHistory": "Переглянути історію",
 	"linkedModels": "Пов'язані об'єкти",
-	"notes": "примітки",
+	"notes": "Примітки",
 	"scoringAssistantDescription": "Оцініть сценарій ризику за допомогою матриці ризику на основі факторів джерела загрози та вразливості",
 	"referenceScale": "Еталонна шкала",
 	"referenceControlHelpText": "Це слугує шаблоном і замінить значення деяких полів (назва, ref_id, категорія, функція CSF тощо)",
@@ -7476,5 +7476,13 @@
 	"assetTierChanges": "Історія рівнів безпеки",
 	"tierNoteRequiredHelpText": "Обов'язково. Зберігається в історії рівнів.",
 	"moreFields": "Більше полів ({count})",
-	"fewerFields": "Менше полів"
+	"fewerFields": "Менше полів",
+	"targetType": "Тип цілі",
+	"isBreached": "Порушено",
+	"committedEta": "Дата зобов'язання",
+	"committedAt": "Дата взяття зобов'язання",
+	"isCurrent": "Поточний",
+	"isDerived": "Обчислюється",
+	"inputs": "Вхідні дані",
+	"assetRefId": "Ідентифікатор активу"
 }
