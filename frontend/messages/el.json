@@ -3728,5 +3728,13 @@
 	"assetTierChanges": "Ιστορικό βαθμίδας ασφάλειας",
 	"tierNoteRequiredHelpText": "Υποχρεωτικό. Διατηρείται στο ιστορικό βαθμίδων.",
 	"moreFields": "Περισσότερα πεδία ({count})",
-	"fewerFields": "Λιγότερα πεδία"
+	"fewerFields": "Λιγότερα πεδία",
+	"targetType": "Τύπος στόχου",
+	"isBreached": "Αθετήθηκε",
+	"committedEta": "Ημερομηνία δέσμευσης",
+	"committedAt": "Ημερομηνία ανάληψης δέσμευσης",
+	"isCurrent": "Τρέχον",
+	"isDerived": "Υπολογιζόμενο",
+	"inputs": "Είσοδοι",
+	"assetRefId": "Αναγνωριστικό περιουσιακού στοιχείου"
 }

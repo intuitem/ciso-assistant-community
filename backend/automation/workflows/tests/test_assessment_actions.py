@@ -5,6 +5,7 @@ assessment can arrive with its questionnaire."""
 import uuid
 
 import pytest
+from django.contrib.auth.models import Permission
 
 from core.models import (
     ComplianceAssessment,
@@ -14,7 +15,7 @@ from core.models import (
     RequirementNode,
 )
 from core.utils import UserGroupCodename
-from iam.models import Folder, RoleAssignment, User, UserGroup
+from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from tprm.models import Entity, EntityAssessment, Representative
 from automation.workflows.actions import (
     required_permissions,
@@ -281,6 +282,63 @@ class TestCreateEntityAssessment:
             name=UserGroupCodename.THIRD_PARTY_RESPONDENT.value,
             user=vendor,
         ).exists()
+
+    @pytest.mark.parametrize("may_create_audit", [True, False])
+    def test_the_audit_needs_its_own_right_in_the_chosen_folder(self, may_create_audit):
+        domain = make_domain("TPRM rights")
+        target = Folder.objects.create(
+            name="TPRM target",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        entity = self.make_entity(domain)
+        framework = make_framework()
+        runner = User.objects.create_user(
+            email=f"runner-{uuid.uuid4().hex[:6]}@example.com"
+        )
+
+        def grant(folder, *codenames):
+            role = Role.objects.create(name=f"role-{uuid.uuid4()}")
+            role.permissions.set(Permission.objects.filter(codename__in=codenames))
+            assignment = RoleAssignment.objects.create(
+                user=runner, role=role, folder=folder, is_recursive=False
+            )
+            assignment.perimeter_folders.add(folder)
+
+        views = ("view_folder", "view_entity", "view_framework")
+        grant(Folder.get_root_folder(), "view_folder", "view_framework")
+        grant(domain, "add_entityassessment", "add_complianceassessment", *views)
+        grant(target, "add_entityassessment", *views)
+        if may_create_audit:
+            grant(target, "add_complianceassessment")
+        version = action_flow(
+            domain,
+            {
+                "type": "create_object",
+                "model": "entity_assessment",
+                "folder": str(target.id),
+                "fields": {
+                    "name": "Vendor questionnaire",
+                    "entity": str(entity.id),
+                    "framework": framework.urn,
+                },
+            },
+        )
+        version.run_as = runner
+        version.save(update_fields=["run_as"])
+
+        instance = start_instance(version)
+
+        created = EntityAssessment.objects.filter(name="Vendor questionnaire")
+        if may_create_audit:
+            assert instance.status == WorkflowInstance.Status.COMPLETED, (
+                instance.variables
+            )
+            assert created.get().folder == target
+        else:
+            assert instance.status == WorkflowInstance.Status.FAILED
+            assert not created.exists()
+            assert not Folder.objects.filter(parent_folder=target).exists()
 
     def test_an_entity_outside_scope_is_refused(self):
         domain = make_domain("Scoped tprm")

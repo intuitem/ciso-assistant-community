@@ -2207,7 +2207,7 @@
 	"notExploitable": "Niet exploiteerbaar",
 	"notImportedFrameworks": "Niet-geïmporteerde kaders",
 	"notSelected": "Niet geselecteerd",
-	"notes": "notities",
+	"notes": "Notities",
 	"nothingToShowYet": "Nog niets te tonen. Grafieken worden bijgewerkt zodra u uw audits hebt gestart.",
 	"noticePeriodEntity": "Opzegtermijn voor entiteit (dagen)",
 	"noticePeriodProvider": "Opzegtermijn voor provider (dagen)",
@@ -6612,5 +6612,13 @@
 				"countPlural=other": "{count} metrieken"
 			}
 		}
-	]
+	],
+	"targetType": "Type doelwit",
+	"isBreached": "Niet nagekomen",
+	"committedEta": "Toegezegde datum",
+	"committedAt": "Toezegging gedaan op",
+	"isCurrent": "Huidig",
+	"isDerived": "Berekend",
+	"inputs": "Invoer",
+	"assetRefId": "ID van middel"
 }

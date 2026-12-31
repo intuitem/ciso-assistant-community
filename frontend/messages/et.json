@@ -310,7 +310,7 @@
 	"eventsHistory": "Sündmuste ajalugu",
 	"viewHistory": "Kuva ajalugu",
 	"linkedModels": "Seotud objektid",
-	"notes": "märkused",
+	"notes": "Märkused",
 	"complianceAssessments": "Auditid",
 	"complianceAssessment": "Audit",
 	"evidences": "Tõendid",
@@ -5436,5 +5436,13 @@
 	"assetTierChanges": "Turbetaseme ajalugu",
 	"tierNoteRequiredHelpText": "Kohustuslik. Säilitatakse taseme ajaloos.",
 	"moreFields": "Veel välju ({count})",
-	"fewerFields": "Vähem välju"
+	"fewerFields": "Vähem välju",
+	"targetType": "Sihi tüüp",
+	"isBreached": "Rikutud",
+	"committedEta": "Kohustumise kuupäev",
+	"committedAt": "Kohustus võetud",
+	"isCurrent": "Praegune",
+	"isDerived": "Arvutatud",
+	"inputs": "Sisendid",
+	"assetRefId": "Vara ID"
 }
