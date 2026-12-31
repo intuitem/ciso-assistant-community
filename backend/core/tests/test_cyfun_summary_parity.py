@@ -239,7 +239,8 @@ def test_group_breakdown_hides_fields_the_viewer_cannot_see(basic_audit, admin_c
         kwargs={"pk": str(basic_audit.pk)},
     )
     with patch(
-        "core.views.is_field_visible_to", side_effect=lambda ca, f, role: f != "score"
+        "core.views.compliance.is_field_visible_to",
+        side_effect=lambda ca, f, role: f != "score",
     ):
         groups = admin_client.get(url).json()["groups"]
     rows = next(g for g in groups if g["ref_id"] == "BK")["requirements"]

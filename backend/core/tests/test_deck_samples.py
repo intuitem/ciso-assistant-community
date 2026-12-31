@@ -135,7 +135,7 @@ def sample(admin_client, setup, assessment, monkeypatch):  # noqa: F811
     def context_of(name, variant):
         full = variant == "full"
         monkeypatch.setattr(
-            "core.views.render_deck",
+            "core.views.base.render_deck",
             lambda name, lang, context: rendered.append(context) or b"",
         )
         if name == "risk":
