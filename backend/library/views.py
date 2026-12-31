@@ -1,5 +1,6 @@
 from collections import Counter
 from itertools import chain
+import copy
 import difflib
 import json
 import re
@@ -1208,9 +1209,11 @@ class LibraryDraftViewSet(BaseModelViewSet):
         the canonical artifact; anything else is a working copy whose URNs may
         still change, so the filename says so."""
         draft = self.get_object()
-        library_yaml = yaml.safe_dump(
-            draft.to_library_dict(), sort_keys=False, allow_unicode=True
-        )
+        from core.object_references import strip_export_folder_filters
+
+        document = copy.deepcopy(draft.to_library_dict())
+        strip_export_folder_filters(document["objects"])
+        library_yaml = yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
         response = HttpResponse(library_yaml, content_type="application/yaml")
         safe_ref = re.sub(r"[^A-Za-z0-9._-]+", "-", draft.ref_id or "library")
         clean = draft.identity_locked and not draft.has_unpublished_changes
