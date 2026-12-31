@@ -1,0 +1,380 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:hitrust
+locale: en
+ref_id: comply-wiki-hitrust
+name: HITRUST checklist for SaaS
+description: 'The work behind HITRUST for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/hitrust
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- SMB
+- HEALTH
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:hitrust
+    ref_id: comply-wiki-hitrust
+    name: HITRUST checklist for SaaS
+    description: 'The work behind HITRUST for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/hitrust
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      assessable: false
+      depth: 1
+      name: Before you commit
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-contract
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      ref_id: ht-contract
+      name: Contractual requirement
+      description: 'Required state: Confirmed in writing
+
+
+        Find the clause and the tier it names. Companies often scope an r2 when an
+        i1 would do. Ask if the clause is ambiguous.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Contractual requirement on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-contract)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-tier
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      ref_id: ht-tier
+      name: Tier selected
+      description: 'Required state: e1, i1 or r2
+
+
+        The lowest tier the contract accepts. A higher tier later reuses this work.'
+      annotation: '[Tier selected on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-tier)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-assessor
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      ref_id: ht-assessor
+      name: Authorized External Assessor engaged
+      description: 'Required state: Under contract
+
+
+        Only HITRUST-authorised firms may do a validated assessment. Ask about their
+        queue and their rework rate at quality review.'
+      annotation: '[Authorized External Assessor engaged on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-assessor)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-mycsf
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      ref_id: ht-mycsf
+      name: MyCSF access and report credit
+      description: 'Required state: Purchased
+
+
+        Assessments run in the HITRUST MyCSF platform; submitting needs a report credit
+        from HITRUST. Both are extra to the assessor fee.'
+      annotation: '[MyCSF access and report credit on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-mycsf)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-scope
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
+      ref_id: ht-scope
+      name: Scope and scoping factors
+      description: 'Required state: Set
+
+
+        On r2 these decide how many requirements you face. They are set at the start.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Scope and scoping factors on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-scope)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      assessable: false
+      depth: 1
+      name: Running the assessment
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-readiness
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-readiness
+      name: Readiness assessment
+      description: 'Required state: Completed
+
+
+        A self-assessment in MyCSF to find gaps while they are cheap to fix.'
+      annotation: '[Readiness assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-readiness)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-remediate
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-remediate
+      name: Gap remediation
+      description: 'Required state: Evidenced
+
+
+        The bulk of the work. Controls must operate 90 consecutive days before testing;
+        policies and procedures, 60. A control short of that scores in its old state.'
+      annotation: 'Clause: Assessment Handbook v1.2, 11.2.8 to 11.2.11
+
+
+        [Gap remediation on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-remediate)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-maturity
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-maturity
+      name: Maturity levels scored
+      description: 'Required state: Understood
+
+
+        e1 and i1 score implementation only; each domain must average 83. r2 also
+        scores policy and procedure, so undocumented controls score poorly; each domain
+        must average 62.'
+      annotation: '[Maturity levels scored on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-maturity)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-validated
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-validated
+      name: Validated assessment performed
+      description: 'Required state: Submitted
+
+
+        Your assessor tests within a 90-day fieldwork window. Submission needs a quality
+        review reservation, bookable a year ahead.'
+      annotation: '[Validated assessment performed on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-validated)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-qa
+      name: HITRUST quality review
+      description: 'Required state: Passed
+
+
+        HITRUST reviews and certifies. Rework here is the usual cause of slips. Share
+        the report through HITRUST Report Center.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [HITRUST quality review on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-interim
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-interim
+      name: Interim assessment scheduled
+      description: 'Required state: Year one, r2 only
+
+
+        Submit in the 90 days before the first anniversary, or face suspension. An
+        e1 or i1 on the same scope can replace it if nothing significant changed.'
+      annotation: '[Interim assessment scheduled on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-adjacent
+      assessable: false
+      depth: 1
+      name: Adjacent HITRUST assessments
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-ai-security
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-adjacent
+      ref_id: ht-ai-security
+      name: AI Security Assessment
+      description: 'Required state: If required
+
+
+        For deployed AI systems: up to 44 AI-specific requirements, now with an agentic
+        AI factor. Valid as long as the e1, i1 or r2 it joins.'
+      annotation: '[AI Security Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-security)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-ai-risk
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-adjacent
+      ref_id: ht-ai-risk
+      name: AI Risk Management Assessment
+      description: 'Required state: If required
+
+
+        51 controls aligned to ISO/IEC 23894 and the NIST AI RMF.'
+      annotation: '[AI Risk Management Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-risk)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-nist-csf
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-adjacent
+      ref_id: ht-nist-csf
+      name: NIST CSF 2.0 certification
+      description: 'Required state: If required
+
+
+        An r2 add-on that yields a NIST CSF 2.0 certification report.'
+      annotation: '[NIST CSF 2.0 certification on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-nist-csf)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-qa-fail
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:branch.incident
+      name: Quality review comes back with findings
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa-scope
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-qa-fail
+      ref_id: ht-qa-scope
+      name: Nature of the findings
+      description: 'Required state: Established
+
+
+        Separate evidence gaps, usually quick to fix, from control failures, which
+        are not.'
+      annotation: '[Nature of the findings on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-scope)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa-rework
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-qa-fail
+      ref_id: ht-qa-rework
+      name: Rework with the assessor
+      description: 'Required state: Completed
+
+
+        It goes back through the assessor and the queue, costing time and fees.'
+      annotation: '[Rework with the assessor on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-rework)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa-customer
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-qa-fail
+      ref_id: ht-qa-customer
+      name: Customer expectations reset
+      description: 'Required state: Communicated
+
+
+        If a deal waits on the certificate, tell the customer early.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Customer expectations reset on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-customer)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-corrective
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:branch.incident
+      name: A control fails during the certificate period
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-event-notify
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-corrective
+      ref_id: ht-event-notify
+      name: Security event reported to HITRUST
+      description: 'Required state: On confirmation or at 60 days
+
+
+        Any in-scope security event, including a breach, once confirmed or after 60
+        days of investigation. HITRUST may suspend or revoke. HIPAA breach duties
+        run separately.'
+      annotation: 'Clause: Assessment Handbook v1.2, 15.3.1
+
+
+        Caution: an expensive mistake
+
+
+        [Security event reported to HITRUST on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-event-notify)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-capa
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-corrective
+      ref_id: ht-capa
+      name: Corrective action plan
+      description: 'Required state: Recorded
+
+
+        Track gaps as corrective action plans in MyCSF. Fixed controls again need
+        90 days before retesting.'
+      annotation: '[Corrective action plan on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-capa)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-interim-impact
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-corrective
+      ref_id: ht-interim-impact
+      name: Impact on the interim assessment
+      description: 'Required state: Assessed
+
+
+        By the r2 interim, at least half of required corrective action plans must
+        be started or done, or HITRUST may suspend or revoke.'
+      annotation: '[Impact on the interim assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim-impact)'
+      implementation_groups:
+      - incident

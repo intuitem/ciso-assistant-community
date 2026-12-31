@@ -1,0 +1,654 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:iso-27001
+locale: en
+ref_id: comply-wiki-iso-27001
+name: ISO 27001 checklist for SaaS
+description: 'The work behind ISO 27001 for a small SaaS company, with the clause
+  that asks for each item.
+
+
+  Source: https://comply.wiki/iso-27001
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- BASELINE
+- ISO
+- SMB
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:iso-27001
+    ref_id: comply-wiki-iso-27001
+    name: ISO 27001 checklist for SaaS
+    description: 'The work behind ISO 27001 for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/iso-27001
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.scope-and-context
+      assessable: false
+      depth: 1
+      name: Context and scope
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:context
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.scope-and-context
+      ref_id: context
+      name: Internal and external issues
+      description: 'Required state: Determined
+
+
+        What affects your ability to achieve the ISMS outcomes, climate change included
+        if relevant.'
+      annotation: 'Clause: 4.1
+
+
+        [Internal and external issues on comply.wiki](https://comply.wiki/iso-27001#iso-27001--context)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:interested-parties
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.scope-and-context
+      ref_id: interested-parties
+      name: Interested parties and their requirements
+      description: 'Required state: Identified
+
+
+        Customers, regulators, staff, investors, and what each requires of you on
+        information security.'
+      annotation: 'Clause: 4.2
+
+
+        [Interested parties and their requirements on comply.wiki](https://comply.wiki/iso-27001#iso-27001--interested-parties)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:isms-scope
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.scope-and-context
+      ref_id: isms-scope
+      name: ISMS scope statement
+      description: 'Required state: Documented
+
+
+        This text goes on your certificate and is the first thing a buyer reads. Name
+        the product or service they buy, not just a legal entity and an office.'
+      annotation: 'Clause: 4.3
+
+
+        Caution: an expensive mistake
+
+
+        [ISMS scope statement on comply.wiki](https://comply.wiki/iso-27001#iso-27001--isms-scope)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.leadership
+      assessable: false
+      depth: 1
+      name: Leadership and policy
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:commitment
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.leadership
+      ref_id: commitment
+      name: Top management commitment
+      description: 'Required state: Demonstrated
+
+
+        Shown by resourcing, attending management review, and decisions on record,
+        not by a signature on a policy.'
+      annotation: 'Clause: 5.1
+
+
+        [Top management commitment on comply.wiki](https://comply.wiki/iso-27001#iso-27001--commitment)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:policy
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.leadership
+      ref_id: policy
+      name: Information security policy
+      description: 'Required state: Approved and communicated'
+      annotation: 'Clause: 5.2
+
+
+        [Information security policy on comply.wiki](https://comply.wiki/iso-27001#iso-27001--policy)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:roles
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.leadership
+      ref_id: roles
+      name: Roles, responsibilities and authorities
+      description: 'Required state: Assigned'
+      annotation: 'Clause: 5.3
+
+
+        [Roles, responsibilities and authorities on comply.wiki](https://comply.wiki/iso-27001#iso-27001--roles)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      assessable: false
+      depth: 1
+      name: Risk assessment and treatment
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:risk-method
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: risk-method
+      name: Risk assessment methodology
+      description: 'Required state: Defined
+
+
+        Set risk acceptance and assessment criteria in advance, so results are repeatable
+        and comparable.'
+      annotation: 'Clause: 6.1.2
+
+
+        [Risk assessment methodology on comply.wiki](https://comply.wiki/iso-27001#iso-27001--risk-method)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:risk-results
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: risk-results
+      name: Risk assessment performed
+      description: 'Required state: Documented
+
+
+        Risks identified, analysed and evaluated, each with an owner. A register written
+        the week before Stage 2 shows, because nothing in it ever drove a decision.'
+      annotation: 'Clause: 6.1.2
+
+
+        Warning: legal or financial exposure
+
+
+        [Risk assessment performed on comply.wiki](https://comply.wiki/iso-27001#iso-27001--risk-results)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:risk-treatment
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: risk-treatment
+      name: Risk treatment and control selection
+      description: 'Required state: Determined
+
+
+        Decide the controls each treatment option needs before you open Annex A.'
+      annotation: 'Clause: 6.1.3 b)
+
+
+        [Risk treatment and control selection on comply.wiki](https://comply.wiki/iso-27001#iso-27001--risk-treatment)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:annex-a-check
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: annex-a-check
+      name: Comparison against Annex A
+      description: 'Required state: Verified
+
+
+        Compare your controls with the 93 in Annex A and confirm you omitted nothing
+        necessary. Annex A is "not exhaustive"; add controls it lacks.'
+      annotation: 'Clause: 6.1.3 c)
+
+
+        [Comparison against Annex A on comply.wiki](https://comply.wiki/iso-27001#iso-27001--annex-a-check)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:soa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: soa
+      name: Statement of Applicability
+      description: 'Required state: Produced
+
+
+        Four contents: the necessary controls, why each is included, whether each
+        is implemented, and why any Annex A control is excluded. Controls not yet
+        implemented may be listed as such.'
+      annotation: 'Clause: 6.1.3 d)
+
+
+        Warning: legal or financial exposure
+
+
+        [Statement of Applicability on comply.wiki](https://comply.wiki/iso-27001#iso-27001--soa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:rtp
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: rtp
+      name: Risk treatment plan
+      description: 'Required state: Approved by risk owners
+
+
+        Risk owners approve the plan and accept the residual risks. Auditors look
+        for a named person accepting a named risk.'
+      annotation: 'Clause: 6.1.3 e), f)
+
+
+        [Risk treatment plan on comply.wiki](https://comply.wiki/iso-27001#iso-27001--rtp)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:objectives
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.risk
+      ref_id: objectives
+      name: Information security objectives
+      description: 'Required state: Measurable
+
+
+        Each with a plan: what, resources, who, when, and how results are evaluated.
+        "Improve security posture" is not measurable; auditors ask for the last reading.'
+      annotation: 'Clause: 6.2
+
+
+        [Information security objectives on comply.wiki](https://comply.wiki/iso-27001#iso-27001--objectives)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      assessable: false
+      depth: 1
+      name: Support and operation
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:competence
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      ref_id: competence
+      name: Competence and awareness
+      description: 'Required state: Evidenced
+
+
+        Records that the people running the ISMS are competent, and that everyone
+        knows the policy and their part.'
+      annotation: 'Clause: 7.2, 7.3
+
+
+        [Competence and awareness on comply.wiki](https://comply.wiki/iso-27001#iso-27001--competence)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:documented-info
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      ref_id: documented-info
+      name: Documented information control
+      description: 'Required state: Operating
+
+
+        Version control, approval and access control, not a shared folder anyone can
+        overwrite.'
+      annotation: 'Clause: 7.5
+
+
+        [Documented information control on comply.wiki](https://comply.wiki/iso-27001#iso-27001--documented-info)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:operational-planning
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      ref_id: operational-planning
+      name: Operational planning and control
+      description: 'Required state: In place'
+      annotation: 'Clause: 8.1
+
+
+        [Operational planning and control on comply.wiki](https://comply.wiki/iso-27001#iso-27001--operational-planning)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:reassessment
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      ref_id: reassessment
+      name: Risk assessment repeated
+      description: 'Required state: At planned intervals
+
+
+        Repeat the assessment and treatment at planned intervals and after significant
+        change. A one-off assessment fails clause 8.'
+      annotation: 'Clause: 8.2, 8.3
+
+
+        [Risk assessment repeated on comply.wiki](https://comply.wiki/iso-27001#iso-27001--reassessment)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:annex-controls
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.support-operation
+      ref_id: annex-controls
+      name: Selected Annex A controls
+      description: 'Required state: Implemented
+
+
+        The controls your SoA calls necessary, operating, with evidence.'
+      annotation: 'Clause: A.5 to A.8
+
+
+        [Selected Annex A controls on comply.wiki](https://comply.wiki/iso-27001#iso-27001--annex-controls)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.evaluation
+      assessable: false
+      depth: 1
+      name: Performance evaluation and improvement
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:monitoring
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.evaluation
+      ref_id: monitoring
+      name: Monitoring and measurement
+      description: 'Required state: Performed
+
+
+        What you measure, how, when, and who evaluates the results. The objectives
+        from 6.2 come back here.'
+      annotation: 'Clause: 9.1
+
+
+        [Monitoring and measurement on comply.wiki](https://comply.wiki/iso-27001#iso-27001--monitoring)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:internal-audit
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.evaluation
+      ref_id: internal-audit
+      name: Internal audit programme
+      description: 'Required state: Completed with records
+
+
+        A planned programme over the whole ISMS, run by someone objective: at twenty
+        people, a contractor or a colleague auditing work they do not own. It must
+        run before Stage 2.'
+      annotation: 'Clause: 9.2
+
+
+        Warning: legal or financial exposure
+
+
+        [Internal audit programme on comply.wiki](https://comply.wiki/iso-27001#iso-27001--internal-audit)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:management-review
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.evaluation
+      ref_id: management-review
+      name: Management review
+      description: 'Required state: Held and minuted
+
+
+        Top management reviews the ISMS against the inputs the clause lists and records
+        decisions. Keep minutes with attendees, inputs and actions. It must happen
+        before Stage 2.'
+      annotation: 'Clause: 9.3
+
+
+        Warning: legal or financial exposure
+
+
+        [Management review on comply.wiki](https://comply.wiki/iso-27001#iso-27001--management-review)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:nonconformity
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.evaluation
+      ref_id: nonconformity
+      name: Nonconformity and corrective action
+      description: 'Required state: Recorded
+
+
+        React, find the root cause, correct, and record the outcome. Clause 10 is
+        reversed from 2013: 10.1 is now continual improvement.'
+      annotation: 'Clause: 10.2
+
+
+        [Nonconformity and corrective action on comply.wiki](https://comply.wiki/iso-27001#iso-27001--nonconformity)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      assessable: false
+      depth: 1
+      name: Getting certified
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:select-cb
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      ref_id: select-cb
+      name: Accredited certification body
+      description: 'Required state: Engaged
+
+
+        Before you sign, check that its accreditation covers ISO/IEC 27001 and comes
+        from a body in the international recognition arrangement. Some firms name
+        no accreditation body at all. Buyers check.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Accredited certification body on comply.wiki](https://comply.wiki/iso-27001#iso-27001--select-cb)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:stage-1
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      ref_id: stage-1
+      name: Stage 1 audit
+      description: 'Required state: Passed
+
+
+        A documentation and readiness review: scope, SoA, risk assessment, internal
+        audit and management review records. Ends with a gap list and a Stage 2 date.'
+      annotation: '[Stage 1 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-1)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:stage-2
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      ref_id: stage-2
+      name: Stage 2 audit
+      description: 'Required state: Passed
+
+
+        A full audit of clauses 4 to 10 and your SoA controls. Findings are major
+        or minor. No certificate until every major is closed.'
+      annotation: '[Stage 2 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-2)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:surveillance
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      ref_id: surveillance
+      name: Surveillance audits
+      description: 'Required state: Scheduled annually
+
+
+        At least once each calendar year, the first within 12 months of the certification
+        decision. Each covers internal audit, management review and corrective actions.'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.1.3.3
+
+
+        [Surveillance audits on comply.wiki](https://comply.wiki/iso-27001#iso-27001--surveillance)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:recert
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.certification
+      ref_id: recert
+      name: Recertification
+      description: 'Required state: Before expiry
+
+
+        A full-scope audit before the three-year certificate expires. A lapsed certificate
+        can be restored within six months; after that you need at least a new Stage
+        2.'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.6.3.2.5
+
+
+        [Recertification on comply.wiki](https://comply.wiki/iso-27001#iso-27001--recert)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.major-nonconformity
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:branch.incident
+      name: The auditor raises a major nonconformity
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:mnc-understand
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.major-nonconformity
+      ref_id: mnc-understand
+      name: The clause that failed
+      description: 'Required state: Identified
+
+
+        A major affects the ISMS''s ability to achieve its intended results; one missing
+        record is usually minor. Find the clause, and whether design or operation
+        failed.'
+      annotation: '[The clause that failed on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-understand)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:mnc-root-cause
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.major-nonconformity
+      ref_id: mnc-root-cause
+      name: Root cause analysis
+      description: 'Required state: Documented
+
+
+        Certification bodies will not accept a correction without a root cause. Fixing
+        the instance but not the cause brings the same finding at surveillance.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Root cause analysis on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-root-cause)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:mnc-close
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.major-nonconformity
+      ref_id: mnc-close
+      name: Corrective action with evidence
+      description: 'Required state: Verified within 6 months
+
+
+        Your certification body sets the deadline. If it cannot verify the fix within
+        six months of the last Stage 2 day, it must repeat Stage 2 before certifying.'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.5.3.2
+
+
+        [Corrective action with evidence on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-close)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:section.significant-change
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:branch.incident
+      name: You make a significant change during the cycle
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:change-reassess
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.significant-change
+      ref_id: change-reassess
+      name: Risk assessment refreshed
+      description: 'Required state: Performed
+
+
+        Required when significant changes occur, not only at planned intervals.'
+      annotation: 'Clause: 8.2
+
+
+        [Risk assessment refreshed on comply.wiki](https://comply.wiki/iso-27001#iso-27001--change-reassess)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:change-soa
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.significant-change
+      ref_id: change-soa
+      name: Statement of Applicability updated
+      description: 'Required state: Revised'
+      annotation: 'Clause: 6.1.3 d)
+
+
+        [Statement of Applicability updated on comply.wiki](https://comply.wiki/iso-27001#iso-27001--change-soa)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:iso-27001:change-notify
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:iso-27001:section.significant-change
+      ref_id: change-notify
+      name: Certification body notified
+      description: 'Required state: Informed
+
+
+        A scope change may need a special audit. Do not sell under a certificate whose
+        scope no longer matches what you do.'
+      annotation: '[Certification body notified on comply.wiki](https://comply.wiki/iso-27001#iso-27001--change-notify)'
+      implementation_groups:
+      - incident

@@ -1,0 +1,375 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:eu-ai-act
+locale: en
+ref_id: comply-wiki-eu-ai-act
+name: EU AI Act checklist for SaaS
+description: 'The work behind EU AI Act for a small SaaS company, with the clause
+  that asks for each item.
+
+
+  Source: https://comply.wiki/eu-ai-act
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- AI
+- SMB
+- EU
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:eu-ai-act
+    ref_id: comply-wiki-eu-ai-act
+    name: EU AI Act checklist for SaaS
+    description: 'The work behind EU AI Act for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/eu-ai-act
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
+      assessable: false
+      depth: 1
+      name: Inventory and classification
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-systems
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
+      ref_id: ai-systems
+      name: AI system inventory
+      description: 'Required state: Complete
+
+
+        Every feature that uses a model, including vendor components. Buyers ask for
+        it regardless of scope.'
+      annotation: '[AI system inventory on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-systems)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:role
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
+      ref_id: role
+      name: Provider or deployer, per system
+      description: 'Required state: Determined
+
+
+        You provide what you build and sell under your name, and deploy vendor tools
+        you use. You also become provider of a high-risk system you rebrand, substantially
+        modify, or repurpose into high risk.'
+      annotation: 'Clause: Arts. 3, 25
+
+
+        Warning: legal or financial exposure
+
+
+        [Provider or deployer, per system on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--role)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:risk-tier
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
+      ref_id: risk-tier
+      name: Risk tier, per system
+      description: 'Required state: Classified
+
+
+        Prohibited, high risk, limited risk, or minimal. Record the reasoning.'
+      annotation: 'Clause: Art. 5, Art. 6, Annexes I and III
+
+
+        [Risk tier, per system on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--risk-tier)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:prohibited-check
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
+      ref_id: prohibited-check
+      name: Prohibited practices ruled out
+      description: 'Required state: Confirmed
+
+
+        Since 2 February 2025, bans include manipulation, social scoring, untargeted
+        facial scraping, and emotion recognition at work or school. From 2 December
+        2026, media generators need safeguards that reliably prevent sexual deepfakes
+        of real people and child abuse material.'
+      annotation: 'Clause: Art. 5
+
+
+        [Prohibited practices ruled out on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--prohibited-check)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.live-now
+      assessable: false
+      depth: 1
+      name: What applies today
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:literacy
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.live-now
+      ref_id: literacy
+      name: AI literacy
+      description: 'Required state: In place since Feb 2025
+
+
+        Train staff who build or run AI. Since 27 July 2026 no set level is required.
+        Record who was trained and when.'
+      annotation: 'Clause: Art. 4
+
+
+        [AI literacy on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--literacy)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:chatbot-disclosure
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.live-now
+      ref_id: chatbot-disclosure
+      name: Interactive AI disclosed
+      description: 'Required state: Implemented
+
+
+        Tell users they are dealing with AI by their first interaction, unless obvious.
+        In practice, a visible statement on chat and assistant surfaces.'
+      annotation: 'Clause: Art. 50(1)
+
+
+        Warning: legal or financial exposure
+
+
+        [Interactive AI disclosed on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--chatbot-disclosure)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:content-marking
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.live-now
+      ref_id: content-marking
+      name: Generated content marked and labelled
+      description: 'Required state: Implemented
+
+
+        Providers mark synthetic audio, image, video and text in a machine-readable,
+        detectable format; systems on the market before 2 August 2026 have until 2
+        December 2026. Deployers label deepfakes. The Commission''s code of practice
+        is one accepted route.'
+      annotation: 'Clause: Art. 50(2), 50(4)
+
+
+        Warning: legal or financial exposure
+
+
+        [Generated content marked and labelled on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--content-marking)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      assessable: false
+      depth: 1
+      name: If you are high risk, or will be
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:risk-mgmt
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: risk-mgmt
+      name: Risk management system
+      description: 'Required state: Established
+
+
+        Across the whole lifecycle, not a one-off assessment.'
+      annotation: 'Clause: Art. 9
+
+
+        [Risk management system on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--risk-mgmt)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:data-governance
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: data-governance
+      name: Data and data governance
+      description: 'Required state: Documented
+
+
+        Training, validation and test data examined for relevance, representativeness
+        and bias.'
+      annotation: 'Clause: Art. 10
+
+
+        [Data and data governance on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--data-governance)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:tech-docs
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: tech-docs
+      name: Technical documentation
+      description: 'Required state: Maintained
+
+
+        SMEs and small mid-caps may use a simplified form.'
+      annotation: 'Clause: Art. 11
+
+
+        [Technical documentation on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--tech-docs)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:logging
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: logging
+      name: Automatic logging
+      description: 'Required state: Enabled
+
+
+        Records over the system lifetime, enough to trace how a result was produced.'
+      annotation: 'Clause: Art. 12
+
+
+        [Automatic logging on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--logging)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:human-oversight
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: human-oversight
+      name: Human oversight designed in
+      description: 'Required state: Implemented
+
+
+        A person who understands the output and can override it.'
+      annotation: 'Clause: Art. 14
+
+
+        [Human oversight designed in on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--human-oversight)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:conformity
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.high-risk-prep
+      ref_id: conformity
+      name: Conformity assessment and CE marking
+      description: 'Required state: Before market placement
+
+
+        A formal process with lead time, and the largest cost in the Act. Since 14
+        October 2026, meeting EN 18286:2026 presumes conformity for the Article 17
+        quality management system. No other harmonised standard is cited yet.'
+      annotation: 'Clause: Arts. 43, 48
+
+
+        Caution: an expensive mistake
+
+
+        [Conformity assessment and CE marking on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--conformity)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:branch.incident
+      name: A serious incident or malfunction
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-assess
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
+      ref_id: ai-incident-assess
+      name: Whether it is a serious incident
+      description: 'Required state: Assessed
+
+
+        Death or serious harm to health, serious and irreversible disruption of critical
+        infrastructure, breach of EU fundamental-rights law, or serious harm to property
+        or the environment.'
+      annotation: 'Clause: Art. 3(49)
+
+
+        [Whether it is a serious incident on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-assess)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-report
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
+      ref_id: ai-incident-report
+      name: Market surveillance authority notified
+      description: 'Required state: Within 15 days
+
+
+        Report once a causal link is established or reasonably likely, and within
+        15 days of awareness. Two days for a widespread infringement or critical infrastructure
+        disruption; ten days after a death. An incomplete first report is allowed.'
+      annotation: 'Clause: Art. 73
+
+
+        Warning: legal or financial exposure
+
+
+        [Market surveillance authority notified on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-report)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-corrective
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
+      ref_id: ai-incident-corrective
+      name: Corrective action
+      description: 'Required state: Taken
+
+
+        Do not alter the system before telling the authority. Withdraw, disable or
+        recall a non-conforming system and inform deployers.'
+      annotation: '[Corrective action on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-corrective)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-record
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
+      ref_id: ai-incident-record
+      name: Logs preserved
+      description: 'Required state: Retained
+
+
+        The automatic logs are your evidence of what the system did.'
+      annotation: '[Logs preserved on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-record)'
+      implementation_groups:
+      - incident

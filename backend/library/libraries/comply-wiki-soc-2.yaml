@@ -1,0 +1,752 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:soc-2
+locale: en
+ref_id: comply-wiki-soc-2
+name: SOC 2 checklist for SaaS
+description: 'The work behind SOC 2 for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/soc-2
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- BASELINE
+- SMB
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:soc-2
+    ref_id: comply-wiki-soc-2
+    name: SOC 2 checklist for SaaS
+    description: 'The work behind SOC 2 for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/soc-2
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      assessable: false
+      depth: 1
+      name: Before the observation window opens
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:scope
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: scope
+      name: System scope and boundary
+      description: 'Required state: Defined
+
+
+        Name the product, infrastructure, processes and people in scope. Every exclusion
+        must be defensible. Anything a buyer assumes is covered but is not will surface
+        in a sales call.'
+      annotation: 'Clause: DC section 200
+
+
+        [System scope and boundary on comply.wiki](https://comply.wiki/soc-2#soc-2--scope)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:tsc-selection
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: tsc-selection
+      name: Trust Services categories
+      description: 'Required state: Selected
+
+
+        Security is mandatory. Add Availability only for uptime commitments you want
+        examined, and Confidentiality (two criteria, the cheapest) only if buyers
+        ask. Privacy is the largest addition and overlaps GDPR work.'
+      annotation: 'Clause: TSP 100
+
+
+        [Trust Services categories on comply.wiki](https://comply.wiki/soc-2#soc-2--tsc-selection)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:auditor
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: auditor
+      name: CPA firm engaged
+      description: 'Required state: Under contract
+
+
+        Ask three things before you sign: their minimum window (a house policy, usually
+        three to six months), whether readiness and audit are separate teams, and
+        their real average time from period end to report.'
+      annotation: '[CPA firm engaged on comply.wiki](https://comply.wiki/soc-2#soc-2--auditor)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:risk-assessment
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: risk-assessment
+      name: Documented risk assessment
+      description: 'Required state: Complete
+
+
+        Identify risks to your objectives, rate them, and map each to the controls
+        that address it. The whole examination hangs off this document, and a generic
+        one is obvious.'
+      annotation: 'Clause: CC3
+
+
+        [Documented risk assessment on comply.wiki](https://comply.wiki/soc-2#soc-2--risk-assessment)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:policies
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: policies
+      name: Policy set approved
+      description: 'Required state: Signed and dated
+
+
+        About twenty policies for Security only: security, access, change, incidents,
+        continuity, vendors, risk, acceptable use and data. Approve and date them
+        before the window opens. A policy approved mid-window is a design deficiency
+        for the time it missed.'
+      annotation: 'Clause: CC5
+
+
+        Warning: legal or financial exposure
+
+
+        [Policy set approved on comply.wiki](https://comply.wiki/soc-2#soc-2--policies)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:roles
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
+      ref_id: roles
+      name: Security ownership assigned
+      description: 'Required state: Named
+
+
+        Name one person accountable for the programme, with authority to enforce it,
+        in writing. At twenty people this is usually a founder or the first security
+        hire.'
+      annotation: 'Clause: CC1
+
+
+        [Security ownership assigned on comply.wiki](https://comply.wiki/soc-2#soc-2--roles)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      assessable: false
+      depth: 1
+      name: Access control
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:sso-mfa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: sso-mfa
+      name: Single sign-on with enforced MFA
+      description: 'Required state: Deployed
+
+
+        Put every system that holds customer data or production credentials behind
+        SSO. Application coverage, not identity provider setup, takes the time. Document
+        a compensating control for each exception.'
+      annotation: 'Clause: CC6.1
+
+
+        [Single sign-on with enforced MFA on comply.wiki](https://comply.wiki/soc-2#soc-2--sso-mfa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:access-reviews
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: access-reviews
+      name: Periodic user access reviews
+      description: 'Required state: Performed and evidenced
+
+
+        Quarterly is usual. At least one full cycle must fall inside the window, with
+        evidence of who reviewed what, when, and what was revoked. A review with no
+        sign-off reads as one that did not happen.'
+      annotation: 'Clause: CC6.2, CC6.3
+
+
+        Warning: legal or financial exposure
+
+
+        [Periodic user access reviews on comply.wiki](https://comply.wiki/soc-2#soc-2--access-reviews)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:least-privilege
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: least-privilege
+      name: Least privilege and role definitions
+      description: 'Required state: Enforced
+
+
+        Limit production access to those who need it, separate admin rights from daily
+        accounts, and record why each person holds what. Broad standing production
+        access is the finding most likely to become a real project.'
+      annotation: 'Clause: CC6.3
+
+
+        [Least privilege and role definitions on comply.wiki](https://comply.wiki/soc-2#soc-2--least-privilege)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:offboarding
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: offboarding
+      name: Termination and offboarding
+      description: 'Required state: Within SLA
+
+
+        Revoke access promptly on departure, with a ticket or checklist that proves
+        the date. The usual exception is a contractor who kept a login for three weeks.'
+      annotation: 'Clause: CC6.2
+
+
+        Warning: legal or financial exposure
+
+
+        [Termination and offboarding on comply.wiki](https://comply.wiki/soc-2#soc-2--offboarding)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:endpoints
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: endpoints
+      name: Endpoint management
+      description: 'Required state: Enrolled
+
+
+        Enforce disk encryption, screen lock and patching through device management.
+        Budget two to six weeks; with contractors and personal machines this is often
+        the critical path.'
+      annotation: 'Clause: CC6.7
+
+
+        [Endpoint management on comply.wiki](https://comply.wiki/soc-2#soc-2--endpoints)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:physical
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.access-control
+      ref_id: physical
+      name: Physical access
+      description: 'Required state: Addressed
+
+
+        Your cloud provider covers its data centres as a subservice organisation.
+        You still cover your own offices. A fully remote company should say so in
+        the description.'
+      annotation: 'Clause: CC6.4
+
+
+        [Physical access on comply.wiki](https://comply.wiki/soc-2#soc-2--physical)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      assessable: false
+      depth: 1
+      name: Operations, monitoring and change
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:logging
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: logging
+      name: Centralised logging and alerting
+      description: 'Required state: Operating
+
+
+        Collect security events centrally, keep them for a defined period, and route
+        alerts to someone who acts on them.'
+      annotation: 'Clause: CC7.2
+
+
+        [Centralised logging and alerting on comply.wiki](https://comply.wiki/soc-2#soc-2--logging)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:vuln-management
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: vuln-management
+      name: Vulnerability scanning and remediation
+      description: 'Required state: On schedule
+
+
+        Scan regularly, set remediation deadlines by severity, and keep evidence that
+        you meet them.'
+      annotation: 'Clause: CC7.1
+
+
+        [Vulnerability scanning and remediation on comply.wiki](https://comply.wiki/soc-2#soc-2--vuln-management)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:change-management
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: change-management
+      name: Change management
+      description: 'Required state: Evidenced
+
+
+        Review code before merge, separate writing from deploying where headcount
+        allows, and link each production change to its approval. Your pull request
+        flow usually qualifies once direct pushes to main are blocked.'
+      annotation: 'Clause: CC8.1
+
+
+        [Change management on comply.wiki](https://comply.wiki/soc-2#soc-2--change-management)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:incident-response
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: incident-response
+      name: Incident response plan
+      description: 'Required state: Documented and tested
+
+
+        A written plan with roles, severity levels and escalation paths, plus evidence
+        you exercised it. A tabletop exercise with notes counts and takes an afternoon.'
+      annotation: 'Clause: CC7.4
+
+
+        [Incident response plan on comply.wiki](https://comply.wiki/soc-2#soc-2--incident-response)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:bcdr
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: bcdr
+      name: Backup and recovery test
+      description: 'Required state: Executed in period
+
+
+        Restore from backup inside the window and keep a dated record of what you
+        restored and how long it took. Teams often reach the last month without having
+        run one.'
+      annotation: 'Clause: CC7.5, A1.3
+
+
+        Caution: an expensive mistake
+
+
+        [Backup and recovery test on comply.wiki](https://comply.wiki/soc-2#soc-2--bcdr)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:monitoring-evaluation
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.operations
+      ref_id: monitoring-evaluation
+      name: Independent control evaluation
+      description: 'Required state: Performed
+
+
+        An evaluation of your controls by people who do not run them: internal audit,
+        a third-party assessment, or a penetration test. See the note below.'
+      annotation: 'Clause: CC4.1
+
+
+        [Independent control evaluation on comply.wiki](https://comply.wiki/soc-2#soc-2--monitoring-evaluation)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.people
+      assessable: false
+      depth: 1
+      name: People
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:background-checks
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.people
+      ref_id: background-checks
+      name: Background checks
+      description: 'Required state: Completed
+
+
+        Run on hire, within local employment law. Existing staff usually need checks
+        too, which takes a week or two.'
+      annotation: 'Clause: CC1.4
+
+
+        [Background checks on comply.wiki](https://comply.wiki/soc-2#soc-2--background-checks)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:training
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.people
+      ref_id: training
+      name: Security awareness training
+      description: 'Required state: 100% complete
+
+
+        At onboarding and annually, with a completion record for everyone in scope.
+        Partial completion is an exception.'
+      annotation: 'Clause: CC2.2
+
+
+        [Security awareness training on comply.wiki](https://comply.wiki/soc-2#soc-2--training)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:agreements
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.people
+      ref_id: agreements
+      name: Confidentiality agreements
+      description: 'Required state: Signed
+
+
+        Employees and contractors. Contractors are the ones usually missing.'
+      annotation: 'Clause: CC1.1
+
+
+        [Confidentiality agreements on comply.wiki](https://comply.wiki/soc-2#soc-2--agreements)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:onboarding
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.people
+      ref_id: onboarding
+      name: Onboarding checklist
+      description: 'Required state: Followed
+
+
+        A record per joiner of access granted, training assigned and agreements signed.
+        It also makes access reviews tractable.'
+      annotation: 'Clause: CC1.4
+
+
+        [Onboarding checklist on comply.wiki](https://comply.wiki/soc-2#soc-2--onboarding)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.vendors
+      assessable: false
+      depth: 1
+      name: Vendors and subservice organisations
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:vendor-inventory
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.vendors
+      ref_id: vendor-inventory
+      name: Vendor inventory with risk ratings
+      description: 'Required state: Maintained
+
+
+        Every third party touching customer data or production, rated by risk and
+        reviewed at a set interval.'
+      annotation: 'Clause: CC9.2
+
+
+        [Vendor inventory with risk ratings on comply.wiki](https://comply.wiki/soc-2#soc-2--vendor-inventory)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:vendor-diligence
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.vendors
+      ref_id: vendor-diligence
+      name: Vendor security review
+      description: 'Required state: On file
+
+
+        Collect material vendors'' SOC 2 reports and read the exceptions. Auditors
+        notice a report filed unopened.'
+      annotation: 'Clause: CC9.2
+
+
+        [Vendor security review on comply.wiki](https://comply.wiki/soc-2#soc-2--vendor-diligence)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:subservice
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.vendors
+      ref_id: subservice
+      name: Subservice organisations identified
+      description: 'Required state: Disclosed
+
+
+        Name your cloud provider and other carved-out services in the report, with
+        the controls you assume they operate.'
+      annotation: '[Subservice organisations identified on comply.wiki](https://comply.wiki/soc-2#soc-2--subservice)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:complementary-controls
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.vendors
+      ref_id: complementary-controls
+      name: Complementary user entity controls
+      description: 'Required state: Stated
+
+
+        What your customers must do for your controls to work, such as managing their
+        own users. Write them down before fieldwork.'
+      annotation: '[Complementary user entity controls on comply.wiki](https://comply.wiki/soc-2#soc-2--complementary-controls)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
+      assessable: false
+      depth: 1
+      name: Running the observation window
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:window-length
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
+      ref_id: window-length
+      name: Window length
+      description: 'Required state: Chosen
+
+
+        Three months is the shortest most firms accept and the usual first choice.
+        Six months catches quarterly controls a short window can miss. Later reports
+        usually cover twelve. Pick three only if a deal waits on it.'
+      annotation: '[Window length on comply.wiki](https://comply.wiki/soc-2#soc-2--window-length)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:evidence-collection
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
+      ref_id: evidence-collection
+      name: Evidence collection
+      description: 'Required state: Continuous
+
+
+        Heavy at the start, then a couple of hours a week. Automating this is most
+        of what a compliance platform does.'
+      annotation: '[Evidence collection on comply.wiki](https://comply.wiki/soc-2#soc-2--evidence-collection)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:controls-operating
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
+      ref_id: controls-operating
+      name: Every control operating
+      description: 'Required state: Throughout period
+
+
+        A control that starts in month two of a three-month window is tested on two
+        months of evidence. A thin sample produces exceptions.'
+      annotation: '[Every control operating on comply.wiki](https://comply.wiki/soc-2#soc-2--controls-operating)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:bridge-letter
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
+      ref_id: bridge-letter
+      name: Bridge letter plan
+      description: 'Required state: Understood
+
+
+        A bridge letter covers the gap from period end to today. Your management signs
+        it, not the auditor, so it carries no assurance. No AICPA guidance defines
+        it; most cover three months at most.'
+      annotation: '[Bridge letter plan on comply.wiki](https://comply.wiki/soc-2#soc-2--bridge-letter)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:soc-2:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:branch.incident
+      name: A security incident happens during the window
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:ir-follow-plan
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      ref_id: ir-follow-plan
+      name: Your documented plan
+      description: 'Required state: Followed
+
+
+        Follow your written plan, including the inconvenient parts. Departing from
+        it is a bigger finding than the incident.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Your documented plan on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-follow-plan)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:ir-record
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      ref_id: ir-record
+      name: Timeline and decisions
+      description: 'Required state: Recorded
+
+
+        Detection time, who was told, decisions, actions and close time. This record
+        is the evidence that the control operated.'
+      annotation: '[Timeline and decisions on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-record)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:ir-notify-auditor
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      ref_id: ir-notify-auditor
+      name: Auditor informed
+      description: 'Required state: Promptly
+
+
+        Tell them during the window. A handled incident disclosed early is a working
+        control; one found in fieldwork is a credibility problem.'
+      annotation: '[Auditor informed on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-notify-auditor)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:ir-customer-obligations
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      ref_id: ir-customer-obligations
+      name: Customer notification obligations
+      description: 'Required state: Checked
+
+
+        Your contracts likely set notification deadlines shorter than anything SOC
+        2 asks for, and privacy law adds its own if personal data is involved. Those
+        clocks run regardless of the audit.'
+      annotation: '[Customer notification obligations on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-customer-obligations)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:ir-post-mortem
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
+      ref_id: ir-post-mortem
+      name: Post-incident review
+      description: 'Required state: Completed
+
+
+        A written review with corrective actions and owners. This turns the incident
+        into evidence that CC7.4 and CC7.5 work.'
+      annotation: '[Post-incident review on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-post-mortem)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:branch.incident
+      name: The auditor identifies an exception
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:exc-understand
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
+      ref_id: exc-understand
+      name: Scope of the exception
+      description: 'Required state: Understood
+
+
+        How many instances failed out of how many tested, and over what part of the
+        period. One missed quarterly review differs from a control that never ran.'
+      annotation: '[Scope of the exception on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-understand)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:exc-response
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
+      ref_id: exc-response
+      name: Management response
+      description: 'Required state: Drafted
+
+
+        You can include a management response in the report. State what happened,
+        why, what you fixed and when. Buyers read these.'
+      annotation: '[Management response on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-response)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:exc-remediate
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
+      ref_id: exc-remediate
+      name: Remediation
+      description: 'Required state: Evidenced before next period
+
+
+        Fix it and keep the proof, so the next period tests a working control. Repeat
+        exceptions across reports are what hurt in procurement.'
+      annotation: '[Remediation on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-remediate)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:soc-2:exc-qualified
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
+      ref_id: exc-qualified
+      name: Opinion type
+      description: 'Required state: Confirmed
+
+
+        Ask whether the exception changes the opinion. A clean opinion with disclosed
+        exceptions sells. A qualified one needs explaining; know which you have before
+        a customer reads it.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Opinion type on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-qualified)'
+      implementation_groups:
+      - incident

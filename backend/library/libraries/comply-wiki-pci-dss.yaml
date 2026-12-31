@@ -1,0 +1,584 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:pci-dss
+locale: en
+ref_id: comply-wiki-pci-dss
+name: PCI DSS checklist for SaaS
+description: 'The work behind PCI DSS for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/pci-dss
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- FINANCE
+- SMB
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:pci-dss
+    ref_id: comply-wiki-pci-dss
+    name: PCI DSS checklist for SaaS
+    description: 'The work behind PCI DSS for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/pci-dss
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      assessable: false
+      depth: 1
+      name: Scoping and validation route
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:roles
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: roles
+      name: Merchant and service provider roles
+      description: 'Required state: Separated
+
+
+        Decide which you are for each payment flow. Many SaaS companies are both,
+        and each role validates on a different form to a different party.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Merchant and service provider roles on comply.wiki](https://comply.wiki/pci-dss#pci-dss--roles)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:cde
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: cde
+      name: Cardholder data environment
+      description: 'Required state: Mapped
+
+
+        Every system that stores, processes, or transmits account data, plus every
+        system connected to it or able to affect its security. Draw a data flow for
+        each payment channel.'
+      annotation: '[Cardholder data environment on comply.wiki](https://comply.wiki/pci-dss#pci-dss--cde)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:integration
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: integration
+      name: Payment page integration model
+      description: 'Required state: Confirmed
+
+
+        Confirm the model on every payment page. Changing the integration is often
+        cheaper than the larger questionnaire.'
+      annotation: 'Clause: SAQ A eligibility
+
+
+        Warning: legal or financial exposure
+
+
+        [Payment page integration model on comply.wiki](https://comply.wiki/pci-dss#pci-dss--integration)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:level
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: level
+      name: Merchant or service provider level
+      description: 'Required state: Confirmed with acquirer
+
+
+        Each card brand sets levels by annual transaction volume, with its own thresholds.
+        Ask your acquirer which level and evidence apply.'
+      annotation: '[Merchant or service provider level on comply.wiki](https://comply.wiki/pci-dss#pci-dss--level)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:saq-type
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: saq-type
+      name: Validation instrument
+      description: 'Required state: Agreed
+
+
+        SAQ A, SAQ A-EP, SAQ D for Service Providers, or a Report on Compliance by
+        a QSA. Agree it with your acquirer or card brand before you start.'
+      annotation: '[Validation instrument on comply.wiki](https://comply.wiki/pci-dss#pci-dss--saq-type)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:tpsp
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
+      ref_id: tpsp
+      name: Provider attestations collected
+      description: 'Required state: On file
+
+
+        Review the Attestation of Compliance of every provider you rely on, and confirm
+        it covers the services you use. Filing it unread does not count.'
+      annotation: 'Clause: Req 12.8
+
+
+        [Provider attestations collected on comply.wiki](https://comply.wiki/pci-dss#pci-dss--tpsp)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      assessable: false
+      depth: 1
+      name: The twelve requirements
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r1
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r1
+      name: Network security controls
+      description: 'Required state: Installed
+
+
+        Called firewalls before v4. Segmenting the cardholder data environment from
+        everything else is the cheapest way to shrink scope.'
+      annotation: 'Clause: Req 1
+
+
+        [Network security controls on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r1)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r2
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r2
+      name: Secure configurations
+      description: 'Required state: Applied
+
+
+        No vendor defaults, hardened builds, documented configuration standards.'
+      annotation: 'Clause: Req 2
+
+
+        [Secure configurations on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r2)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r3
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r3
+      name: Stored account data protection
+      description: 'Required state: Enforced
+
+
+        The cheapest fix is to store no account data. v4 also covers sensitive authentication
+        data held before authorisation completes.'
+      annotation: 'Clause: Req 3
+
+
+        [Stored account data protection on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r3)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r4
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r4
+      name: Strong cryptography in transit
+      description: 'Required state: Enforced
+
+
+        Over open, public networks, with an inventory of your trusted keys and certificates.'
+      annotation: 'Clause: Req 4
+
+
+        [Strong cryptography in transit on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r4)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r5
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r5
+      name: Malware protection
+      description: 'Required state: Deployed'
+      annotation: 'Clause: Req 5
+
+
+        [Malware protection on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r5)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r6
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r6
+      name: Secure systems and software
+      description: 'Required state: Maintained
+
+
+        Patching on defined timeframes, secure development, and 6.4.3 for payment
+        page scripts.'
+      annotation: 'Clause: Req 6
+
+
+        [Secure systems and software on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r6)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r7
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r7
+      name: Access by business need to know
+      description: 'Required state: Restricted'
+      annotation: 'Clause: Req 7
+
+
+        [Access by business need to know on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r7)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r8
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r8
+      name: Identify and authenticate users
+      description: 'Required state: Enforced
+
+
+        v4 requires multi-factor authentication for all access into the cardholder
+        data environment.'
+      annotation: 'Clause: Req 8
+
+
+        [Identify and authenticate users on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r8)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r9
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r9
+      name: Physical access
+      description: 'Required state: Restricted
+
+
+        Usually inherited from your cloud provider and covered by its attestation.'
+      annotation: 'Clause: Req 9
+
+
+        [Physical access on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r9)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r10
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r10
+      name: Logging and monitoring
+      description: 'Required state: Operating'
+      annotation: 'Clause: Req 10
+
+
+        [Logging and monitoring on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r10)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r11
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r11
+      name: Security testing
+      description: 'Required state: On schedule
+
+
+        Quarterly external scans by an Approved Scanning Vendor, internal scans, annual
+        internal and external penetration tests, and segmentation tests every six
+        months for service providers.'
+      annotation: 'Clause: Req 11
+
+
+        [Security testing on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r11)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:r12
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.the-twelve
+      ref_id: r12
+      name: Policies and programmes
+      description: 'Required state: Documented
+
+
+        Including targeted risk analyses and third-party service provider management
+        at 12.8 and 12.9.'
+      annotation: 'Clause: Req 12
+
+
+        [Policies and programmes on comply.wiki](https://comply.wiki/pci-dss#pci-dss--r12)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.v4-changes
+      assessable: false
+      depth: 1
+      name: Version 4 requirements in force since March 2025
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:script-inventory
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.v4-changes
+      ref_id: script-inventory
+      name: Payment page script inventory
+      description: "Required state: Maintained and justified\n\nEvery script on a\
+        \ payment page must be authorised, integrity-checked, and listed with a written\
+        \ justification. This covers scripts on your page that hosts a provider iframe.\
+        \ Scripts inside the iframe are the provider\u2019s job."
+      annotation: 'Clause: 6.4.3
+
+
+        Warning: legal or financial exposure
+
+
+        [Payment page script inventory on comply.wiki](https://comply.wiki/pci-dss#pci-dss--script-inventory)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:tamper-detection
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.v4-changes
+      ref_id: tamper-detection
+      name: Change and tamper detection
+      description: 'Required state: Deployed
+
+
+        Alerts on unauthorised changes to the HTTP headers and content of payment
+        pages as the browser receives them. Run it at least weekly, or as often as
+        a targeted risk analysis sets.'
+      annotation: 'Clause: 11.6.1
+
+
+        Warning: legal or financial exposure
+
+
+        [Change and tamper detection on comply.wiki](https://comply.wiki/pci-dss#pci-dss--tamper-detection)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:asv-saq-a
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.v4-changes
+      ref_id: asv-saq-a
+      name: External ASV scanning
+      description: 'Required state: Quarterly
+
+
+        In SAQ A since v4, whether you redirect or embed an iframe, because a compromised
+        merchant page can compromise the payment. Use an ASV on the Council list.'
+      annotation: 'Clause: 11.3.2, 11.3.2.1
+
+
+        Caution: an expensive mistake
+
+
+        [External ASV scanning on comply.wiki](https://comply.wiki/pci-dss#pci-dss--asv-saq-a)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:targeted-risk
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.v4-changes
+      ref_id: targeted-risk
+      name: Targeted risk analyses
+      description: 'Required state: Documented
+
+
+        Where v4 lets you set your own frequency, document a targeted risk analysis
+        that justifies it. A frequency without one fails the requirement.'
+      annotation: 'Clause: 12.3.1
+
+
+        [Targeted risk analyses on comply.wiki](https://comply.wiki/pci-dss#pci-dss--targeted-risk)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.approaches
+      assessable: false
+      depth: 1
+      name: Defined and customized approaches
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:defined
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.approaches
+      ref_id: defined
+      name: Defined approach
+      description: 'Required state: Default
+
+
+        Implement each requirement as written. Compensating controls remain available
+        where a documented legitimate constraint exists.'
+      annotation: '[Defined approach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--defined)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:customized
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.approaches
+      ref_id: customized
+      name: Customized approach
+      description: 'Required state: Rarely available
+
+
+        Meet the objective with your own control, backed by a targeted risk analysis
+        and your own test procedures. Only a Report on Compliance can document it,
+        never an SAQ. Rarely worth it at twenty people.'
+      annotation: 'Clause: Appendix D
+
+
+        [Customized approach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--customized)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:branch.incident
+      name: A suspected compromise of card data
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:breach-acquirer
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
+      ref_id: breach-acquirer
+      name: Acquirer and card brands notified
+      description: 'Required state: Within 3 days
+
+
+        Visa requires a report within 3 calendar days of evidence that raises a reasonable
+        suspicion, then an incident report within 3 more. Tell your acquirer at once.
+        Your merchant agreement may be stricter.'
+      annotation: 'Clause: Visa WTDIC
+
+
+        Warning: legal or financial exposure
+
+
+        [Acquirer and card brands notified on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-acquirer)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:breach-preserve
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
+      ref_id: breach-preserve
+      name: Evidence preserved
+      description: 'Required state: Intact
+
+
+        Isolate compromised systems from the network. Do not power them off, reboot
+        them, log in, or change passwords on them, and keep every log.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Evidence preserved on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-preserve)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:breach-pfi
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
+      ref_id: breach-pfi
+      name: PCI Forensic Investigator
+      description: 'Required state: Engaged if required
+
+
+        If Visa requires a PCI Forensic Investigator, you have 5 business days to
+        contract one from the Council list. The investigator reports directly to Visa.'
+      annotation: '[PCI Forensic Investigator on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-pfi)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:breach-compliance-state
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
+      ref_id: breach-compliance-state
+      name: Compliance at time of breach
+      description: 'Required state: Evidenced
+
+
+        Visa may waive assessments if the forensic investigation finds no evidence
+        of non-compliance before and at the time of the breach. Only continuous evidence
+        makes that case.'
+      annotation: '[Compliance at time of breach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-compliance-state)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:section.scope-change
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:branch.incident
+      name: You change your payment integration
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:change-reassess
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scope-change
+      ref_id: change-reassess
+      name: Eligibility re-checked
+      description: 'Required state: Before launch
+
+
+        A new integration can change your questionnaire. Review payment page changes
+        before they ship.'
+      annotation: '[Eligibility re-checked on comply.wiki](https://comply.wiki/pci-dss#pci-dss--change-reassess)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:pci-dss:change-scripts
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:pci-dss:section.scope-change
+      ref_id: change-scripts
+      name: Script inventory updated
+      description: 'Required state: Current
+
+
+        An analytics or support widget on a payment page is a new script to authorise,
+        integrity-check, and justify in writing.'
+      annotation: 'Clause: 6.4.3
+
+
+        [Script inventory updated on comply.wiki](https://comply.wiki/pci-dss#pci-dss--change-scripts)'
+      implementation_groups:
+      - incident

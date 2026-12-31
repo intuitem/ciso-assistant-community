@@ -1,0 +1,404 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:nist-csf
+locale: en
+ref_id: comply-wiki-nist-csf
+name: NIST CSF 2.0 checklist for SaaS
+description: 'The work behind NIST CSF 2.0 for a small SaaS company, with the clause
+  that asks for each item.
+
+
+  Source: https://comply.wiki/nist-csf
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- US
+- BASELINE
+- SMB
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:nist-csf
+    ref_id: comply-wiki-nist-csf
+    name: NIST CSF 2.0 checklist for SaaS
+    description: 'The work behind NIST CSF 2.0 for a small SaaS company, with the
+      clause that asks for each item.
+
+
+      Source: https://comply.wiki/nist-csf
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-scope
+      assessable: false
+      depth: 1
+      name: Scope and current profile
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-scope-set
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-scope
+      ref_id: csf-scope-set
+      name: Scope of the profile
+      description: 'Required state: Defined
+
+
+        Which systems, products and business units. One profile for the whole company
+        is normal at small scale.'
+      annotation: '[Scope of the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-scope-set)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-current
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-scope
+      ref_id: csf-current
+      name: Current Organizational Profile
+      description: "Required state: Documented\n\nWhat you do today against each relevant\
+        \ subcategory, rated honestly. NIST\u2019s draft AI Quick-Start Guide (SP\
+        \ 1353) offers prompts for a first draft; review every AI mapping by hand."
+      annotation: '[Current Organizational Profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-current)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-evidence-reuse
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-scope
+      ref_id: csf-evidence-reuse
+      name: Existing evidence mapped in
+      description: 'Required state: Reused
+
+
+        If you hold SOC 2 or ISO 27001, build most of the current profile from evidence
+        you already keep.'
+      annotation: '[Existing evidence mapped in on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-evidence-reuse)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      assessable: false
+      depth: 1
+      name: The six functions
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-govern
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-govern
+      name: GOVERN
+      description: 'Required state: Established
+
+
+        Risk strategy, expectations and policy are set, communicated and monitored.
+        Covers context, risk strategy, roles, policy, oversight and supply chain (GV.SC).'
+      annotation: 'Clause: GV
+
+
+        [GOVERN on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-govern)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-identify
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-identify
+      name: IDENTIFY
+      description: 'Required state: Understood
+
+
+        Current risks are understood: asset inventory, risk assessment, improvement.
+        Most companies find their asset inventory is not real.'
+      annotation: 'Clause: ID
+
+
+        [IDENTIFY on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-identify)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-protect
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-protect
+      name: PROTECT
+      description: 'Required state: In use
+
+
+        Safeguards are in use: identity and access, awareness and training, data security,
+        platform security, technology resilience.'
+      annotation: 'Clause: PR
+
+
+        [PROTECT on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-protect)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-detect
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-detect
+      name: DETECT
+      description: 'Required state: Operating
+
+
+        Possible attacks are found and analysed: continuous monitoring, adverse event
+        analysis. Often weakest at small companies, where logs exist and nobody analyses
+        them.'
+      annotation: 'Clause: DE
+
+
+        [DETECT on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-detect)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-respond
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-respond
+      name: RESPOND
+      description: 'Required state: Exercised
+
+
+        Detected incidents are acted on: incident management, analysis, reporting,
+        communication, mitigation.'
+      annotation: 'Clause: RS
+
+
+        [RESPOND on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-respond)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-recover
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
+      ref_id: csf-recover
+      name: RECOVER
+      description: 'Required state: Tested
+
+
+        Affected assets and operations are restored: recovery plan execution and communication.
+        Test the plan before you need it.'
+      annotation: 'Clause: RC
+
+
+        [RECOVER on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-recover)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      assessable: false
+      depth: 1
+      name: Making it useful
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-target
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-target
+      name: Target Organizational Profile
+      description: 'Required state: Agreed
+
+
+        Where you intend to be, set by risk appetite and commercial obligations. Do
+        not set every subcategory to the maximum.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Target Organizational Profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-target)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-gap
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-gap
+      name: Gap analysis and prioritised action plan
+      description: 'Required state: Produced
+
+
+        The prioritised difference between the current and target profiles.'
+      annotation: '[Gap analysis and prioritised action plan on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-gap)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-tiers
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-tiers
+      name: Tiers applied to the profile
+      description: 'Required state: If useful
+
+
+        Optional. Tiers 1 to 4 (Partial, Risk Informed, Repeatable, Adaptive) rate
+        the rigour of your risk governance and management.'
+      annotation: '[Tiers applied to the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-tiers)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-crosswalk
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-crosswalk
+      name: Crosswalk to your other frameworks
+      description: 'Required state: Built
+
+
+        Map each control to its subcategory, then to the SOC 2, ISO 27001 and HIPAA
+        requirements that rely on it. NIST hosts mappings to SP 800-53, ISO/IEC 27001:2022
+        and others, but does not test the correctness of ones it did not write.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Crosswalk to your other frameworks on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-crosswalk)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-supply-chain
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-supply-chain
+      name: Supply chain risk under GV.SC
+      description: 'Required state: Addressed
+
+
+        Vendor risk is a governance outcome in 2.0. The same work covers vendor management
+        in SOC 2, ISO 27001 and DORA contract terms.'
+      annotation: '[Supply chain risk under GV.SC on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-supply-chain)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-review
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-use
+      ref_id: csf-review
+      name: Profile reviewed on change
+      description: 'Required state: Scheduled
+
+
+        No mandated cycle. Revisit when the business, the estate or the threats change,
+        and at least yearly.'
+      annotation: '[Profile reviewed on change on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-review)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:branch.incident
+      name: An incident tests the profile
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-inc-respond
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
+      ref_id: csf-inc-respond
+      name: The RESPOND outcomes you claimed
+      description: 'Required state: Actually performed
+
+
+        Compare what happened with what your current profile said, while it is fresh.'
+      annotation: 'Clause: RS
+
+
+        [The RESPOND outcomes you claimed on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-respond)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-inc-recover
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
+      ref_id: csf-inc-recover
+      name: The RECOVER outcomes you claimed
+      description: 'Required state: Actually performed
+
+
+        Restoration and recovery communication. An untested recovery plan shows here.'
+      annotation: 'Clause: RC
+
+
+        [The RECOVER outcomes you claimed on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-recover)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-inc-profile
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
+      ref_id: csf-inc-profile
+      name: Current profile corrected
+      description: 'Required state: Updated from evidence
+
+
+        Change every rating the incident disproved.'
+      annotation: '[Current profile corrected on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-profile)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-inc-crosswalk
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
+      ref_id: csf-inc-crosswalk
+      name: Downstream frameworks notified
+      description: 'Required state: Checked
+
+
+        Use the crosswalk in reverse: find the SOC 2, ISO 27001 and HIPAA obligations
+        tied to the failed control. Each has its own reporting or evidence consequence.'
+      annotation: '[Downstream frameworks notified on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-crosswalk)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-audit-fail
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:branch.incident
+      name: A mapped control fails another audit
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-fail-trace
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-audit-fail
+      ref_id: csf-fail-trace
+      name: Traced back through the crosswalk
+      description: 'Required state: Identified
+
+
+        Find the subcategory the failed control served, then every framework mapped
+        to that control.'
+      annotation: '[Traced back through the crosswalk on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-trace)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-fail-fix-once
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-audit-fail
+      ref_id: csf-fail-fix-once
+      name: Fixed once, at the control
+      description: 'Required state: Remediated
+
+
+        Repair the control once instead of patching each framework.'
+      annotation: '[Fixed once, at the control on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-fix-once)'
+      implementation_groups:
+      - incident

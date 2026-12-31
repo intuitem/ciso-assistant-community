@@ -1,0 +1,448 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:fedramp
+locale: en
+ref_id: comply-wiki-fedramp
+name: FedRAMP checklist for SaaS
+description: 'The work behind FedRAMP for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/fedramp
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- SMB
+- CLOUD
+- US
+- GOVERNMENT
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:fedramp
+    ref_id: comply-wiki-fedramp
+    name: FedRAMP checklist for SaaS
+    description: 'The work behind FedRAMP for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/fedramp
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      assessable: false
+      depth: 1
+      name: Before you commit
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-pipeline
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      ref_id: fr-pipeline
+      name: Real federal demand
+      description: 'Required state: Confirmed
+
+
+        A named agency with budget and intent.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Real federal demand on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-pipeline)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-path
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      ref_id: fr-path
+      name: Certification type
+      description: 'Required state: Chosen
+
+
+        20x, unless your Rev5 effort is well under way with a guaranteed sponsor.'
+      annotation: '[Certification type on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-path)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-class
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      ref_id: fr-class
+      name: Class
+      description: 'Required state: Lowest the buyer accepts
+
+
+        A: non-sensitive use, on an existing assessment plus 7 KSIs. B: most Low use.
+        C: most Low and Moderate use. D: not yet open on 20x.'
+      annotation: '[Class on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-class)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-sponsor
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      ref_id: fr-sponsor
+      name: Agency sponsor
+      description: 'Required state: Rev5 only
+
+
+        The Lost Sponsor and Ready Conversion pipelines take only providers that qualified
+        between January 2025 and March 2026.'
+      annotation: '[Agency sponsor on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-sponsor)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-3pao
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-decide
+      ref_id: fr-3pao
+      name: Independent assessor
+      description: 'Required state: Under contract
+
+
+        FedRAMP Recognized and accredited through A2LA; the 2026 name for a 3PAO.
+        Required for Class B and up.'
+      annotation: '[Independent assessor on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-3pao)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      assessable: false
+      depth: 1
+      name: Building toward certification
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-listing
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-listing
+      name: Marketplace listing
+      description: 'Required state: Live before you apply
+
+
+        An Initial Implementation listing, with progress updated at least quarterly.
+        Schedule a Class B, C or D assessment within 2 years or lose it.'
+      annotation: 'Clause: MKT-IIP-DLA
+
+
+        [Marketplace listing on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-listing)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-boundary
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-boundary
+      name: Boundary
+      description: 'Required state: Defined
+
+
+        Every component, data flow and external connection. It drives cost more than
+        any other decision.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Boundary on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-boundary)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-ssp
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-ssp
+      name: Security Decision Record
+      description: 'Required state: Written
+
+
+        Replaces the system security plan: your security decisions as JSON or OSCAL,
+        not Word templates.'
+      annotation: '[Security Decision Record on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-ssp)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-controls
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-controls
+      name: Baseline controls
+      description: 'Required state: Operating, on Rev5
+
+
+        The SP 800-53 Rev 5 baseline for your class. The 2026 rules dropped most FedRAMP-set
+        requirements; you define your own.'
+      annotation: '[Baseline controls on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-controls)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-ksi
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-ksi
+      name: Key Security Indicators
+      description: 'Required state: Automated, on 20x
+
+
+        Outcome checks in 10 themes. Class B should validate each by at least 1 automated
+        method; Class C must use 2, Class D 4.'
+      annotation: '[Key Security Indicators on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-ksi)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-inheritance
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-inheritance
+      name: Inherited controls
+      description: 'Required state: Mapped
+
+
+        From a certified infrastructure provider. The largest legitimate scope reduction
+        available.'
+      annotation: '[Inherited controls on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-inheritance)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-personnel
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-build
+      ref_id: fr-personnel
+      name: Personnel screening
+      description: 'Required state: Completed
+
+
+        Agency contracts can restrict who may access the system.'
+      annotation: '[Personnel screening on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-personnel)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-authorize
+      assessable: false
+      depth: 1
+      name: Assessment and certification
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-sar
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-authorize
+      ref_id: fr-sar
+      name: Independent assessment
+      description: 'Required state: Complete
+
+
+        For Class B and up, within the 3 months before you apply.'
+      annotation: 'Clause: FRC-APP-FIA
+
+
+        [Independent assessment on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-sar)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-poam
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-authorize
+      ref_id: fr-poam
+      name: Accepted weaknesses
+      description: 'Required state: Listed
+
+
+        They replace the POA&M. Report them in each Ongoing Certification Report.'
+      annotation: '[Accepted weaknesses on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-poam)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-ato
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-authorize
+      ref_id: fr-ato
+      name: FedRAMP Certification
+      description: 'Required state: Granted
+
+
+        FedRAMP lists you in the Marketplace. Agencies then grant their own authority
+        to operate.'
+      annotation: '[FedRAMP Certification on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-ato)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-conmon
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-authorize
+      ref_id: fr-conmon
+      name: Ongoing certification
+      description: 'Required state: Operating
+
+
+        An Ongoing Certification Report every 3 months, a quarterly review (required
+        at Class C and D), an annual independent assessment and vulnerability reporting.
+        Lapses cost the certification.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Ongoing certification on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-conmon)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-state
+      assessable: false
+      depth: 1
+      name: If your buyers are states, not agencies
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-govramp
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-state
+      ref_id: fr-govramp
+      name: GovRAMP verification level
+      description: 'Required state: Selected
+
+
+        Security Snapshot (40 controls), Core (60), Ready (80), Authorized (300 plus).
+        The lower tiers suit a small company.'
+      annotation: '[GovRAMP verification level on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-govramp)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-reciprocity
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-state
+      ref_id: fr-reciprocity
+      name: Reciprocity considered
+      description: 'Required state: Assessed
+
+
+        Since July 2026 a GovRAMP assessment under 12 months old qualifies you for
+        20x Class A.'
+      annotation: '[Reciprocity considered on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-reciprocity)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-state-specific
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-state
+      ref_id: fr-state-specific
+      name: State-specific programmes
+      description: 'Required state: Checked
+
+
+        Some states run their own, such as Texas with TX-RAMP.'
+      annotation: '[State-specific programmes on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-state-specific)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:fedramp:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-incident
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:branch.incident
+      name: A security incident in a certified system
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-inc-report
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-incident
+      ref_id: fr-inc-report
+      name: FedRAMP Reportable Incident
+      description: 'Required state: Initial report on time
+
+
+        One that affects, or is likely to affect, the confidentiality or integrity
+        of federal customer data. Unrated counts as PAIN-5: 6 hours at Class B, 1
+        hour at C, 15 minutes at D.'
+      annotation: 'Clause: IEC-CSO-IIR
+
+
+        Warning: legal or financial exposure
+
+
+        [FedRAMP Reportable Incident on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-inc-report)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-inc-uscert
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-incident
+      ref_id: fr-inc-uscert
+      name: Report recipients
+      description: "Required state: All notified\n\nEmail fedramp_security@fedramp.gov,\
+        \ use each agency customer\u2019s own procedure, and update your Trust Center.\
+        \ FedRAMP no longer expects direct CISA reports; some contracts still do.\
+        \ Rev5 providers on legacy rules: 1 hour, CISA included."
+      annotation: '[Report recipients on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-inc-uscert)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-inc-conmon
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-incident
+      ref_id: fr-inc-conmon
+      name: Ongoing and final reports
+      description: 'Required state: On the class clock
+
+
+        Same class table. List the incident in the next Ongoing Certification Report.'
+      annotation: '[Ongoing and final reports on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-inc-conmon)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-change
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:branch.incident
+      name: A significant change to the system
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-sig-change
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-change
+      ref_id: fr-sig-change
+      name: Significant change notification
+      description: 'Required state: Sent on time
+
+
+        Transformative: notify 30 business days before you start and again 10 before.
+        Adaptive: within 10 business days after. Routine patching: no notice.'
+      annotation: 'Clause: SCN-TRF-NIP
+
+
+        Caution: an expensive mistake
+
+
+        [Significant change notification on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-sig-change)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:fedramp:fr-boundary-drift
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:fedramp:section.fr-change
+      ref_id: fr-boundary-drift
+      name: Boundary drift checked
+      description: 'Required state: Reviewed
+
+
+        New subprocessors, regions and integrations move the boundary quietly.'
+      annotation: '[Boundary drift checked on comply.wiki](https://comply.wiki/fedramp#fedramp--fr-boundary-drift)'
+      implementation_groups:
+      - incident

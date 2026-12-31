@@ -1,0 +1,541 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:ccpa
+locale: en
+ref_id: comply-wiki-ccpa
+name: CCPA checklist for SaaS
+description: 'The work behind CCPA for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/ccpa
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- US
+- SMB
+- PRIVACY
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:ccpa
+    ref_id: comply-wiki-ccpa
+    name: CCPA checklist for SaaS
+    description: 'The work behind CCPA for a small SaaS company, with the clause that
+      asks for each item.
+
+
+      Source: https://comply.wiki/ccpa
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
+      assessable: false
+      depth: 1
+      name: Know what leaves your properties
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:tracker-inventory
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
+      ref_id: tracker-inventory
+      name: Tracker and pixel inventory
+      description: 'Required state: Complete
+
+
+        Every property: marketing site, docs, blog, status page, microsites, apps.
+        Tractor Supply must now scan for trackers at least quarterly.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Tracker and pixel inventory on comply.wiki](https://comply.wiki/ccpa#ccpa--tracker-inventory)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:sale-share-determination
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
+      ref_id: sale-share-determination
+      name: Sale and share determination
+      description: 'Required state: Documented per recipient
+
+
+        Per recipient: service provider, contractor or third party; and sale, share
+        or neither.'
+      annotation: '[Sale and share determination on comply.wiki](https://comply.wiki/ccpa#ccpa--sale-share-determination)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:sensitive-data
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
+      ref_id: sensitive-data
+      name: Sensitive personal information identified
+      description: 'Required state: Mapped
+
+
+        Precise geolocation, government IDs, account credentials, racial or ethnic
+        origin, religion, union membership, message contents, genetic, biometric,
+        neural and health data, sex life and sexual orientation.'
+      annotation: '[Sensitive personal information identified on comply.wiki](https://comply.wiki/ccpa#ccpa--sensitive-data)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:minors
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
+      ref_id: minors
+      name: Under-16 handling
+      description: 'Required state: Determined
+
+
+        Selling or sharing data of a consumer you know is under 16 needs opt-in: from
+        the consumer at 13 to 15, from a parent under 13. Wilful disregard of age
+        counts as knowing.'
+      annotation: '[Under-16 handling on comply.wiki](https://comply.wiki/ccpa#ccpa--minors)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
+      assessable: false
+      depth: 1
+      name: Notices and links
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:notice-at-collection
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
+      ref_id: notice-at-collection
+      name: Notice at collection
+      description: 'Required state: Displayed at or before collection
+
+
+        Separate from the privacy policy: categories, purposes, whether sold or shared,
+        retention. Applicants and employees need one too.'
+      annotation: '[Notice at collection on comply.wiki](https://comply.wiki/ccpa#ccpa--notice-at-collection)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:privacy-policy
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
+      ref_id: privacy-policy
+      name: Privacy policy
+      description: 'Required state: Updated in last 12 months
+
+
+        Full disclosures, and how to exercise each right.'
+      annotation: '[Privacy policy on comply.wiki](https://comply.wiki/ccpa#ccpa--privacy-policy)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:dnss-link
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
+      ref_id: dnss-link
+      name: Do Not Sell or Share link
+      description: 'Required state: On the homepage
+
+
+        "Do Not Sell or Share My Personal Information", plus "Limit the Use of My
+        Sensitive Personal Information" if needed, or one "Your Privacy Choices" link
+        with the prescribed icon.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Do Not Sell or Share link on comply.wiki](https://comply.wiki/ccpa#ccpa--dnss-link)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:admt-notice
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
+      ref_id: admt-notice
+      name: ADMT pre-use notice
+      description: 'Required state: Prepared if in scope
+
+
+        Required before using automated decisionmaking technology (ADMT) for a significant
+        decision. It may sit in the notice at collection.'
+      annotation: '[ADMT pre-use notice on comply.wiki](https://comply.wiki/ccpa#ccpa--admt-notice)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      assessable: false
+      depth: 1
+      name: Request handling
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:gpc
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: gpc
+      name: Global Privacy Control honoured
+      description: 'Required state: Automatically
+
+
+        Treat it as an opt-out of sale and sharing for that browser or device, any
+        linked profile, and the consumer if known. It overrides a conflicting account
+        setting. Since 2026, show on your site that you honoured it.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Global Privacy Control honoured on comply.wiki](https://comply.wiki/ccpa#ccpa--gpc)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:optout-no-verification
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: optout-no-verification
+      name: Opt-out without identity verification
+      description: 'Required state: Enforced
+
+
+        Not a verifiable consumer request: never ask for identity proof. Act as soon
+        as feasible, within 15 business days.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Opt-out without identity verification on comply.wiki](https://comply.wiki/ccpa#ccpa--optout-no-verification)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:know-delete-correct
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: know-delete-correct
+      name: Know, delete, and correct requests
+      description: 'Required state: Within 45 days
+
+
+        Verification time counts; you may extend once by 45 days with notice. From
+        1 January 2027, deletion covers data about the consumer from any source, and
+        online-only businesses must offer a web form.'
+      annotation: '[Know, delete, and correct requests on comply.wiki](https://comply.wiki/ccpa#ccpa--know-delete-correct)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:limit-sensitive
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: limit-sensitive
+      name: Limit use of sensitive information
+      description: 'Required state: Within 15 business days
+
+
+        Tell your service providers and contractors to stop the non-permitted uses
+        too.'
+      annotation: '[Limit use of sensitive information on comply.wiki](https://comply.wiki/ccpa#ccpa--limit-sensitive)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:agents
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: agents
+      name: Authorized agent requests
+      description: 'Required state: Accepted
+
+
+        Do not obstruct agents acting for consumers.'
+      annotation: '[Authorized agent requests on comply.wiki](https://comply.wiki/ccpa#ccpa--agents)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:symmetry
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
+      ref_id: symmetry
+      name: Symmetrical choices
+      description: 'Required state: Verified
+
+
+        Opting out must be no harder than opting in.'
+      annotation: '[Symmetrical choices on comply.wiki](https://comply.wiki/ccpa#ccpa--symmetry)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.contracts
+      assessable: false
+      depth: 1
+      name: Contracts with everyone who receives data
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:sp-contracts
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.contracts
+      ref_id: sp-contracts
+      name: Service provider contracts
+      description: 'Required state: Compliant
+
+
+        Bar selling or sharing, use outside the direct relationship, and combining
+        your data with other data. Name the specific business purposes.'
+      annotation: '[Service provider contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--sp-contracts)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:third-party-contracts
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.contracts
+      ref_id: third-party-contracts
+      name: Third-party contracts
+      description: 'Required state: In place
+
+
+        Required whenever you sell or share: limited purposes, equal protection, your
+        right to stop misuse, and notice if the recipient can no longer comply.'
+      annotation: '[Third-party contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--third-party-contracts)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:diligence
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.contracts
+      ref_id: diligence
+      name: Due diligence performed
+      description: 'Required state: Evidenced
+
+
+        Never checking compliance can cost you the defence that you had no reason
+        to suspect misuse.'
+      annotation: '[Due diligence performed on comply.wiki](https://comply.wiki/ccpa#ccpa--diligence)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      assessable: false
+      depth: 1
+      name: The 2026 to 2030 obligations
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:risk-assessments
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      ref_id: risk-assessments
+      name: Risk assessments
+      description: 'Required state: Before processing begins
+
+
+        Required before selling or sharing, processing sensitive data, using ADMT
+        for a significant decision, profiling workers or students, or training certain
+        AI. Review every three years; update within 45 days of a material change.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Risk assessments on comply.wiki](https://comply.wiki/ccpa#ccpa--risk-assessments)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:legacy-assessments
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      ref_id: legacy-assessments
+      name: Assessments for pre-existing processing
+      description: 'Required state: By 31 Dec 2027
+
+
+        Processing begun before 2026 that continues needs an assessment by this date.'
+      annotation: '[Assessments for pre-existing processing on comply.wiki](https://comply.wiki/ccpa#ccpa--legacy-assessments)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:assessment-submission
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      ref_id: assessment-submission
+      name: Submission to the Agency
+      description: 'Required state: By 1 Apr 2028
+
+
+        Summary information and an executive attestation under penalty of perjury,
+        not the assessments. 2026 and 2027 assessments are due together; later years
+        by 1 April. Full reports on demand within 30 days.'
+      annotation: '[Submission to the Agency on comply.wiki](https://comply.wiki/ccpa#ccpa--assessment-submission)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:cyber-audit
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      ref_id: cyber-audit
+      name: Independent cybersecurity audit
+      description: 'Required state: On the revenue schedule
+
+
+        Due if half your revenue is from selling or sharing, or you pass the revenue
+        threshold and process data of 250,000+ consumers or sensitive data of 50,000+.
+        First report by 1 April 2028, 2029 or 2030 for revenue over $100m, $50m to
+        $100m, or less.'
+      annotation: '[Independent cybersecurity audit on comply.wiki](https://comply.wiki/ccpa#ccpa--cyber-audit)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:admt
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
+      ref_id: admt
+      name: ADMT obligations
+      description: 'Required state: By 1 Jan 2027
+
+
+        Only where ADMT makes a significant decision on lending, housing, education,
+        employment or pay, or healthcare. HR tech, fintech, proptech, edtech and health
+        tech are exposed; most B2B SaaS is not.'
+      annotation: '[ADMT obligations on comply.wiki](https://comply.wiki/ccpa#ccpa--admt)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:ccpa:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:branch.incident
+      name: A breach that triggers the private right of action
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:pra-scope
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
+      ref_id: pra-scope
+      name: Whether the data was in scope
+      description: 'Required state: Determined
+
+
+        Non-encrypted, non-redacted data defined in 1798.81.5, such as a name with
+        an SSN, card details or medical information, or an email with its password.
+        Encryption is the defence.'
+      annotation: 'Clause: 1798.150(a)
+
+
+        [Whether the data was in scope on comply.wiki](https://comply.wiki/ccpa#ccpa--pra-scope)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:pra-cure
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
+      ref_id: pra-cure
+      name: 30-day cure notice
+      description: 'Required state: Handled
+
+
+        A consumer must give 30 days written notice before suing for statutory damages,
+        and an actual cure blocks them. Adding security after the breach is not a
+        cure.'
+      annotation: 'Clause: 1798.150(b)
+
+
+        [30-day cure notice on comply.wiki](https://comply.wiki/ccpa#ccpa--pra-cure)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:pra-damages
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
+      ref_id: pra-damages
+      name: Statutory damages exposure
+      description: 'Required state: Calculated
+
+
+        $107 to $799 per consumer per incident, or actual damages if greater. Across
+        a breached user table, this usually exceeds any fine.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Statutory damages exposure on comply.wiki](https://comply.wiki/ccpa#ccpa--pra-damages)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:pra-notify
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
+      ref_id: pra-notify
+      name: State breach notification
+      description: 'Required state: Filed
+
+
+        Separate from the CCPA. Since 1 January 2026, notify affected residents within
+        30 calendar days of discovery, and above 500 residents send the Attorney General
+        a sample within 15 days. Holding data for a customer? Tell it immediately.'
+      annotation: 'Clause: 1798.82
+
+
+        [State breach notification on comply.wiki](https://comply.wiki/ccpa#ccpa--pra-notify)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:section.regulator-contact-ccpa
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:branch.incident
+      name: The CPPA or the Attorney General makes contact
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:ccpa-no-cure
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.regulator-contact-ccpa
+      ref_id: ccpa-no-cure
+      name: Cure expectations
+      description: 'Required state: Understood
+
+
+        The CPRA removed the 30-day cure period. Good-faith cooperation can reduce
+        a fine, but you have no right to fix the violation first.'
+      annotation: 'Caution: an expensive mistake
+
+
+        [Cure expectations on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-no-cure)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:ccpa-evidence
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.regulator-contact-ccpa
+      ref_id: ccpa-evidence
+      name: Evidence of working mechanisms
+      description: 'Required state: Produced
+
+
+        Screenshots and logs proving opt-outs worked, signals were honoured and requests
+        were answered on time.'
+      annotation: '[Evidence of working mechanisms on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-evidence)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:ccpa:ccpa-contracts
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:ccpa:section.regulator-contact-ccpa
+      ref_id: ccpa-contracts
+      name: Third-party contracts produced
+      description: 'Required state: On request
+
+
+        Have every recipient contract ready, with the required terms.'
+      annotation: '[Third-party contracts produced on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-contracts)'
+      implementation_groups:
+      - incident

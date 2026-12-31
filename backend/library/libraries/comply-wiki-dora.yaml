@@ -1,0 +1,484 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:dora
+locale: en
+ref_id: comply-wiki-dora
+name: DORA checklist for SaaS
+description: 'The work behind DORA for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/dora
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- DORA
+- EU
+- SMB
+- FINANCE
+- RESILIENCE
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:dora
+    ref_id: comply-wiki-dora
+    name: DORA checklist for SaaS
+    description: 'The work behind DORA for a small SaaS company, with the clause that
+      asks for each item.
+
+
+      Source: https://comply.wiki/dora
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:dora:section.dora-position
+      assessable: false
+      depth: 1
+      name: Work out what will be asked of you
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-customers
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-position
+      ref_id: dora-customers
+      name: EU financial entity customers identified
+      description: 'Required state: Listed
+
+
+        Include prospects, and the financial entities your own customers serve.'
+      annotation: '[EU financial entity customers identified on comply.wiki](https://comply.wiki/dora#dora--dora-customers)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-criticality
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-position
+      ref_id: dora-criticality
+      name: Whether you support a critical or important function
+      description: 'Required state: Established per customer
+
+
+        Your customer decides, and a yes triggers the stricter Article 30(3) terms.
+        Ask early.'
+      annotation: 'Clause: Art. 30(3)
+
+
+        Warning: legal or financial exposure
+
+
+        [Whether you support a critical or important function on comply.wiki](https://comply.wiki/dora#dora--dora-criticality)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-register
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-position
+      ref_id: dora-register
+      name: Information for their register
+      description: 'Required state: Ready to supply
+
+
+        Customers file a register of every ICT contract each year. Expect requests
+        for your service, entity, and subcontractors, and for a Legal Entity Identifier
+        (EU providers may give an EUID).'
+      annotation: 'Clause: Art. 28(3)
+
+
+        [Information for their register on comply.wiki](https://comply.wiki/dora#dora--dora-register)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      assessable: false
+      depth: 1
+      name: The contract terms that will land on you
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-audit
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-audit
+      name: Audit and access rights
+      description: "Required state: Granted\n\nUnrestricted access, inspection, and\
+        \ audit by the customer, its auditor, and its regulator, including on-site.\
+        \ Where other clients\u2019 rights are affected, the law allows alternative\
+        \ assurance levels."
+      annotation: 'Clause: Art. 30(3)(e)
+
+
+        Warning: legal or financial exposure
+
+
+        [Audit and access rights on comply.wiki](https://comply.wiki/dora#dora--dora-audit)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-incident
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-incident
+      name: Incident notification commitments
+      description: 'Required state: Defined and achievable
+
+
+        Your customer must send its regulator an initial notification within 4 hours
+        of classifying an incident major, and no later than 24 hours after becoming
+        aware of it. Banks get no weekend extension. Agree a window on-call can meet.'
+      annotation: 'Clause: Art. 30(3)(b); 2025/301 Art. 5
+
+
+        Warning: legal or financial exposure
+
+
+        [Incident notification commitments on comply.wiki](https://comply.wiki/dora#dora--dora-incident)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-subcontractors
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-subcontractors
+      name: Subcontracting terms and chain transparency
+      description: 'Required state: Disclosed
+
+
+        Whether and how you may subcontract critical services. Since July 2025 the
+        contract must also give notice of material subcontracting changes, time for
+        the customer to object, and audit rights over your subcontractors.'
+      annotation: 'Clause: Art. 30(2)(a); 2025/532
+
+
+        [Subcontracting terms and chain transparency on comply.wiki](https://comply.wiki/dora#dora--dora-subcontractors)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-exit
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-exit
+      name: Exit and transition plan
+      description: 'Required state: Written
+
+
+        A transition period in which you keep providing the service, and data returned
+        in an easily accessible format.'
+      annotation: 'Clause: Art. 30(3)(f)
+
+
+        Caution: an expensive mistake
+
+
+        [Exit and transition plan on comply.wiki](https://comply.wiki/dora#dora--dora-exit)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-location
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-location
+      name: Data location commitments
+      description: 'Required state: Stated
+
+
+        The regions or countries where you provide the service and store and process
+        data. Notify the customer before you change them.'
+      annotation: 'Clause: Art. 30(2)(b)
+
+
+        [Data location commitments on comply.wiki](https://comply.wiki/dora#dora--dora-location)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-sla
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-sla
+      name: Service levels tied to their function
+      description: 'Required state: Agreed
+
+
+        Precise quantitative and qualitative targets where you support a critical
+        or important function.'
+      annotation: 'Clause: Art. 30(3)(a)
+
+
+        [Service levels tied to their function on comply.wiki](https://comply.wiki/dora#dora--dora-sla)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-termination
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-termination
+      name: Termination rights
+      description: 'Required state: Accepted
+
+
+        Minimum notice periods, and termination in set cases, such as when your contract
+        stops the regulator supervising the customer.'
+      annotation: 'Clause: Art. 28(7), 30(2)(h)
+
+
+        [Termination rights on comply.wiki](https://comply.wiki/dora#dora--dora-termination)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-assistance
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-assistance
+      name: Assistance at no additional cost, or at a pre-agreed cost
+      description: 'Required state: Scoped
+
+
+        Help during an ICT incident affecting your service. Price it in the contract,
+        not during an outage.'
+      annotation: 'Clause: Art. 30(2)(f)
+
+
+        [Assistance at no additional cost, or at a pre-agreed cost on comply.wiki](https://comply.wiki/dora#dora--dora-assistance)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-tlpt
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-tlpt
+      name: Threat-led penetration testing
+      description: 'Required state: Participation agreed
+
+
+        Customers named by their regulator test live production systems at least every
+        3 years, and the test can include your service. A pooled test can cover several
+        customers.'
+      annotation: 'Clause: Art. 26, 30(3)(d)
+
+
+        [Threat-led penetration testing on comply.wiki](https://comply.wiki/dora#dora--dora-tlpt)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-training
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-contract
+      ref_id: dora-training
+      name: Security awareness training
+      description: "Required state: Terms agreed\n\nThe terms on which your staff\
+        \ join the customer\u2019s ICT security and resilience training."
+      annotation: 'Clause: Art. 30(2)(i)
+
+
+        [Security awareness training on comply.wiki](https://comply.wiki/dora#dora--dora-training)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      assessable: false
+      depth: 1
+      name: What you need built to sign honestly
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-ir
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      ref_id: dora-ir
+      name: Incident detection and notification process
+      description: 'Required state: Operating to the committed window
+
+
+        Tested out of hours against the window you signed.'
+      annotation: '[Incident detection and notification process on comply.wiki](https://comply.wiki/dora#dora--dora-ir)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-bcp
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      ref_id: dora-bcp
+      name: Business continuity and recovery, tested
+      description: 'Required state: Evidenced
+
+
+        Contingency plans you implement and test, with recovery objectives you can
+        evidence.'
+      annotation: 'Clause: Art. 30(3)(c)
+
+
+        [Business continuity and recovery, tested on comply.wiki](https://comply.wiki/dora#dora--dora-bcp)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-subregister
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      ref_id: dora-subregister
+      name: Subcontractor register
+      description: 'Required state: Current
+
+
+        Who they are, what they do, where they operate, and what happens if one fails.'
+      annotation: '[Subcontractor register on comply.wiki](https://comply.wiki/dora#dora--dora-subregister)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-tested
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      ref_id: dora-exit-tested
+      name: Data export path
+      description: 'Required state: Works and is documented
+
+
+        Test that a customer can extract its data in a usable format.'
+      annotation: '[Data export path on comply.wiki](https://comply.wiki/dora#dora--dora-exit-tested)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-audit-pack
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-build
+      ref_id: dora-audit-pack
+      name: Audit response pack
+      description: 'Required state: Assembled
+
+
+        SOC 2 or ISO 27001 report, penetration test summary, architecture and data
+        flow documents, subcontractor list.'
+      annotation: '[Audit response pack on comply.wiki](https://comply.wiki/dora#dora--dora-audit-pack)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:dora:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:branch.incident
+      name: An ICT incident affecting a financial services customer
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-notify-fast
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
+      ref_id: dora-notify-fast
+      name: Customer notified inside the contractual window
+      description: 'Required state: Immediately
+
+
+        Before the investigation ends. Late notice can make the customer miss its
+        regulatory deadline.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Customer notified inside the contractual window on comply.wiki](https://comply.wiki/dora#dora--dora-notify-fast)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-info
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
+      ref_id: dora-info
+      name: Information they need to classify it
+      description: 'Required state: Supplied
+
+
+        Scope, affected services, data, timeline, and status. The customer needs them
+        to classify the incident.'
+      annotation: '[Information they need to classify it on comply.wiki](https://comply.wiki/dora#dora--dora-info)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-assist
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
+      ref_id: dora-assist
+      name: Assistance provided
+      description: 'Required state: Per contract
+
+
+        The support you agreed under Article 30(2)(f) applies now.'
+      annotation: '[Assistance provided on comply.wiki](https://comply.wiki/dora#dora--dora-assist)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-postmortem
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
+      ref_id: dora-postmortem
+      name: Post-incident report
+      description: 'Required state: Delivered
+
+
+        The customer owes its regulator an intermediate report within 72 hours of
+        the initial notification, and a final report within a month of the last one.
+        It needs your root cause.'
+      annotation: '[Post-incident report on comply.wiki](https://comply.wiki/dora#dora--dora-postmortem)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:section.dora-exit-invoked
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:dora:branch.incident
+      name: A customer invokes the exit plan
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-exec
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-exit-invoked
+      ref_id: dora-exit-exec
+      name: Data extracted in a usable format
+      description: 'Required state: Delivered
+
+
+        Within the agreed period. An export nobody can load does not meet the term.'
+      annotation: '[Data extracted in a usable format on comply.wiki](https://comply.wiki/dora#dora--dora-exit-exec)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-support
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-exit-invoked
+      ref_id: dora-exit-support
+      name: Transition support
+      description: 'Required state: Provided
+
+
+        You keep providing the service through the transition period.'
+      annotation: '[Transition support on comply.wiki](https://comply.wiki/dora#dora--dora-exit-support)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-delete
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:dora:section.dora-exit-invoked
+      ref_id: dora-exit-delete
+      name: Deletion after transition
+      description: 'Required state: Certified
+
+
+        Subject to any retention you must keep separately.'
+      annotation: '[Deletion after transition on comply.wiki](https://comply.wiki/dora#dora--dora-exit-delete)'
+      implementation_groups:
+      - incident

@@ -1,0 +1,643 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:gdpr
+locale: en
+ref_id: comply-wiki-gdpr
+name: GDPR checklist for SaaS
+description: 'The work behind GDPR for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/gdpr
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- EU
+- SMB
+- PRIVACY
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:gdpr
+    ref_id: comply-wiki-gdpr
+    name: GDPR checklist for SaaS
+    description: 'The work behind GDPR for a small SaaS company, with the clause that
+      asks for each item.
+
+
+      Source: https://comply.wiki/gdpr
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      assessable: false
+      depth: 1
+      name: Foundations
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:ropa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: ropa
+      name: Records of processing activities
+      description: 'Required state: Maintained
+
+
+        Controllers record purposes, categories of data and data subjects, recipients,
+        transfers and safeguards, retention periods and security measures. Processors
+        keep a shorter record per controller.'
+      annotation: 'Clause: Art. 30
+
+
+        Warning: legal or financial exposure
+
+
+        [Records of processing activities on comply.wiki](https://comply.wiki/gdpr#gdpr--ropa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:roles
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: roles
+      name: Controller and processor roles
+      description: 'Required state: Mapped per data set
+
+
+        Decide role per data set, not per company. Under Article 28(10), a processor
+        that sets purposes and means becomes a controller, for example by training
+        its own models on customer data.'
+      annotation: 'Clause: Art. 4(7), 4(8)
+
+
+        [Controller and processor roles on comply.wiki](https://comply.wiki/gdpr#gdpr--roles)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:lawful-basis
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: lawful-basis
+      name: Lawful basis per purpose
+      description: 'Required state: Determined
+
+
+        Contract necessity needs a contract with the individual. In B2B the contract
+        is with the customer company, not its users, so legitimate interests carries
+        most processing.'
+      annotation: 'Clause: Art. 6
+
+
+        [Lawful basis per purpose on comply.wiki](https://comply.wiki/gdpr#gdpr--lawful-basis)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:lia
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: lia
+      name: Legitimate interests assessments
+      description: 'Required state: Documented before processing
+
+
+        Three tests: a real, lawful interest; processing that is necessary, not just
+        convenient; and a balance against the person''s rights and expectations. Name
+        the interest in your privacy notice (Art. 13(1)(d)).'
+      annotation: 'Clause: Art. 6(1)(f)
+
+
+        [Legitimate interests assessments on comply.wiki](https://comply.wiki/gdpr#gdpr--lia)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:notices
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: notices
+      name: Privacy notices
+      description: 'Required state: Published
+
+
+        Content differs for data collected from the person and data obtained elsewhere.
+        Bought or scraped prospect lists fall under Article 14.'
+      annotation: 'Clause: Arts. 13, 14
+
+
+        [Privacy notices on comply.wiki](https://comply.wiki/gdpr#gdpr--notices)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:retention
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
+      ref_id: retention
+      name: Retention schedule
+      description: 'Required state: Defined and enforced
+
+
+        A period per data category, enforced in your systems, not only written down.'
+      annotation: 'Clause: Art. 5(1)(e)
+
+
+        [Retention schedule on comply.wiki](https://comply.wiki/gdpr#gdpr--retention)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      assessable: false
+      depth: 1
+      name: Contracts and international transfers
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:dpa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: dpa
+      name: Article 28 processor terms
+      description: 'Required state: In every contract
+
+
+        State subject, duration, nature, purpose, data types and data subjects, then
+        eight undertakings: documented instructions, confidentiality, Article 32 security,
+        sub-processor rules, help with rights requests, help with Articles 32 to 36,
+        deletion or return, and audit cooperation.'
+      annotation: 'Clause: Art. 28(3)
+
+
+        Warning: legal or financial exposure
+
+
+        [Article 28 processor terms on comply.wiki](https://comply.wiki/gdpr#gdpr--dpa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:subprocessors
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: subprocessors
+      name: Sub-processor authorisation and flow-down
+      description: 'Required state: Operating
+
+
+        Get prior written authorisation, specific or general. Under general, notify
+        changes and allow objection. Flow the same terms down; you stay liable for
+        sub-processors.'
+      annotation: 'Clause: Art. 28(2), 28(4)
+
+
+        [Sub-processor authorisation and flow-down on comply.wiki](https://comply.wiki/gdpr#gdpr--subprocessors)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:transfer-mechanism
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: transfer-mechanism
+      name: Transfer mechanism
+      description: 'Required state: In place
+
+
+        EU to US: the Data Privacy Framework if you are certified, or the 2021 SCCs
+        with the right module. Sign SCCs anyway: certification can lapse, and an appeal
+        against the Framework is pending (C-703/25 P).'
+      annotation: 'Clause: Chapter V
+
+
+        [Transfer mechanism on comply.wiki](https://comply.wiki/gdpr#gdpr--transfer-mechanism)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:tia
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: tia
+      name: Transfer impact assessment
+      description: 'Required state: Documented
+
+
+        Required by SCC Clause 14. Record data categories, the importing country''s
+        surveillance laws and whether they reach the importer, supplementary measures,
+        and your conclusion. Update it when law or data flows change.'
+      annotation: '[Transfer impact assessment on comply.wiki](https://comply.wiki/gdpr#gdpr--tia)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:uk
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: uk
+      name: UK transfers
+      description: 'Required state: Addendum in place
+
+
+        EU SCCs alone do not cover UK transfers: use the UK IDTA, or the SCCs with
+        the UK Addendum, plus a transfer risk assessment. The Data (Use and Access)
+        Act 2025 changed the UK test on 5 February 2026.'
+      annotation: '[UK transfers on comply.wiki](https://comply.wiki/gdpr#gdpr--uk)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:representative
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
+      ref_id: representative
+      name: EU representative
+      description: 'Required state: Appointed if Article 3(2) applies
+
+
+        Appoint in writing, in a member state where your data subjects are, and name
+        it in your notice. Targeting the UK without a UK establishment needs a UK
+        representative too.'
+      annotation: 'Clause: Art. 27
+
+
+        Caution: an expensive mistake
+
+
+        [EU representative on comply.wiki](https://comply.wiki/gdpr#gdpr--representative)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      assessable: false
+      depth: 1
+      name: Data subject rights
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:intake
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: intake
+      name: Request intake and identification
+      description: 'Required state: Operating
+
+
+        Ask for identity proof only where you have reasonable doubt. Regulators penalise
+        verification used as friction.'
+      annotation: 'Clause: Art. 12
+
+
+        [Request intake and identification on comply.wiki](https://comply.wiki/gdpr#gdpr--intake)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:deadline
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: deadline
+      name: One month response deadline
+      description: 'Required state: Met
+
+
+        One month from receipt, extendable by two months for complex or numerous requests
+        if you tell the person within the first month, with reasons. Free of charge.'
+      annotation: 'Clause: Art. 12(3)
+
+
+        Warning: legal or financial exposure
+
+
+        [One month response deadline on comply.wiki](https://comply.wiki/gdpr#gdpr--deadline)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:access
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: access
+      name: Access requests
+      description: 'Required state: Fulfilled
+
+
+        A copy of the data plus purposes, categories, recipients, retention and source.
+        You need to extract one person''s data from every system.'
+      annotation: 'Clause: Art. 15
+
+
+        [Access requests on comply.wiki](https://comply.wiki/gdpr#gdpr--access)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:erasure
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: erasure
+      name: Erasure and rectification
+      description: 'Required state: Fulfilled
+
+
+        Propagate to sub-processors, and to backups on a defined schedule. Article
+        19 requires telling recipients unless impossible or disproportionate. While
+        a dispute about the data is open, the person can ask you to restrict its use
+        (Art. 18).'
+      annotation: 'Clause: Arts. 16 to 18
+
+
+        [Erasure and rectification on comply.wiki](https://comply.wiki/gdpr#gdpr--erasure)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:portability
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: portability
+      name: Portability
+      description: 'Required state: Supported
+
+
+        Structured, commonly used, machine-readable format, for data the person provided
+        under consent or contract.'
+      annotation: 'Clause: Art. 20
+
+
+        [Portability on comply.wiki](https://comply.wiki/gdpr#gdpr--portability)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:objection
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: objection
+      name: Objection handling
+      description: 'Required state: Operating
+
+
+        For legitimate interests, continue only on compelling grounds that override
+        the person''s. For direct marketing, objection is absolute. A decision by
+        software alone with a legal or similar effect, such as rejecting a job applicant,
+        needs a contract, a law or explicit consent, and a person must be able to
+        get a human to review it (Art. 22).'
+      annotation: 'Clause: Arts. 21, 22
+
+
+        [Objection handling on comply.wiki](https://comply.wiki/gdpr#gdpr--objection)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:uk-complaints
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.rights
+      ref_id: uk-complaints
+      name: UK data protection complaints
+      description: 'Required state: Acknowledged within 30 days
+
+
+        Under UK GDPR since 19 June 2026: offer an electronic complaint form, acknowledge
+        within 30 days, and report the outcome without undue delay.'
+      annotation: 'Clause: DPA 2018 s. 164A
+
+
+        [UK data protection complaints on comply.wiki](https://comply.wiki/gdpr#gdpr--uk-complaints)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.security-governance
+      assessable: false
+      depth: 1
+      name: Security and governance
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:security
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.security-governance
+      ref_id: security
+      name: Technical and organisational measures
+      description: 'Required state: Appropriate to risk
+
+
+        Named measures: pseudonymisation and encryption; confidentiality, integrity,
+        availability and resilience; timely restore; and regular testing. Most companies
+        skip the testing.'
+      annotation: 'Clause: Art. 32
+
+
+        [Technical and organisational measures on comply.wiki](https://comply.wiki/gdpr#gdpr--security)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:dpia
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.security-governance
+      ref_id: dpia
+      name: DPIAs where required
+      description: 'Required state: Completed before processing
+
+
+        Mandatory for automated evaluation with legal or similar effects, large-scale
+        special category data, and large-scale monitoring of public areas. Each authority
+        also publishes its own list.'
+      annotation: 'Clause: Art. 35
+
+
+        [DPIAs where required on comply.wiki](https://comply.wiki/gdpr#gdpr--dpia)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:dpo
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.security-governance
+      ref_id: dpo
+      name: DPO appointed if required
+      description: 'Required state: Assessed
+
+
+        Required, for processors too, where core activities are large-scale systematic
+        monitoring or large-scale special category data. Adtech, analytics, session
+        replay, health and HR screening often qualify. Germany adds a duty at 20 staff
+        in automated processing, and at any size when a DPIA is mandatory ([BDSG s.
+        38](https://www.gesetze-im-internet.de/englisch_bdsg/englisch_bdsg.html)).'
+      annotation: 'Clause: Art. 37
+
+
+        [DPO appointed if required on comply.wiki](https://comply.wiki/gdpr#gdpr--dpo)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:vendor-review
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.security-governance
+      ref_id: vendor-review
+      name: Sub-processor due diligence
+      description: 'Required state: Performed
+
+
+        Use only processors with sufficient guarantees, and be able to prove it. An
+        unread certificate does not.'
+      annotation: 'Clause: Art. 28(1)
+
+
+        [Sub-processor due diligence on comply.wiki](https://comply.wiki/gdpr#gdpr--vendor-review)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:gdpr:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:branch.incident
+      name: Personal data breach
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:breach-assess
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      ref_id: breach-assess
+      name: Risk to rights and freedoms
+      description: 'Required state: Assessed
+
+
+        Notify unless the breach is unlikely to result in a risk. The bar is low.'
+      annotation: 'Clause: Art. 33(1)
+
+
+        [Risk to rights and freedoms on comply.wiki](https://comply.wiki/gdpr#gdpr--breach-assess)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:breach-notify-sa
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      ref_id: breach-notify-sa
+      name: Supervisory authority notified
+      description: 'Required state: Within 72 hours
+
+
+        From awareness. If late, give reasons. Article 33(4) lets you send the facts
+        in phases.'
+      annotation: 'Clause: Art. 33(1)
+
+
+        Warning: legal or financial exposure
+
+
+        [Supervisory authority notified on comply.wiki](https://comply.wiki/gdpr#gdpr--breach-notify-sa)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:breach-notify-controller
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      ref_id: breach-notify-controller
+      name: Controllers notified, if you are a processor
+      description: 'Required state: Without undue delay
+
+
+        The law sets no hours for processors. Customer DPAs usually set 24 or 48;
+        meet them, and set a figure for your own sub-processors.'
+      annotation: 'Clause: Art. 33(2)
+
+
+        Caution: an expensive mistake
+
+
+        [Controllers notified, if you are a processor on comply.wiki](https://comply.wiki/gdpr#gdpr--breach-notify-controller)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:breach-notify-individuals
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      ref_id: breach-notify-individuals
+      name: Individuals informed if high risk
+      description: 'Required state: Without undue delay
+
+
+        Required where the risk is high, unless the data was unintelligible, for example
+        encrypted, or you removed the high risk. If individual notice takes disproportionate
+        effort, make a public one.'
+      annotation: 'Clause: Art. 34
+
+
+        [Individuals informed if high risk on comply.wiki](https://comply.wiki/gdpr#gdpr--breach-notify-individuals)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:breach-register
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
+      ref_id: breach-register
+      name: Internal breach register
+      description: 'Required state: Updated
+
+
+        Record every breach with facts, effects and remedial action, including those
+        you did not notify. Years of empty register are not credible.'
+      annotation: 'Clause: Art. 33(5)
+
+
+        [Internal breach register on comply.wiki](https://comply.wiki/gdpr#gdpr--breach-register)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:section.regulator-contact
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:branch.incident
+      name: A supervisory authority makes contact
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:reg-ropa
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.regulator-contact
+      ref_id: reg-ropa
+      name: Records of processing produced
+      description: 'Required state: On request
+
+
+        Usually the first request.'
+      annotation: 'Clause: Art. 30(4)
+
+
+        [Records of processing produced on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-ropa)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:reg-deadline
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.regulator-contact
+      ref_id: reg-deadline
+      name: Response deadline
+      description: 'Required state: Diarised
+
+
+        Authorities set short deadlines. Missing one is a separate problem.'
+      annotation: '[Response deadline on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-deadline)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:gdpr:reg-scope
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.regulator-contact
+      ref_id: reg-scope
+      name: Scope of the enquiry
+      description: 'Required state: Established
+
+
+        A single complaint, a sweep and a breach follow-up need different responses.
+        In cross-border cases opened after 2 April 2027, Regulation (EU) 2025/2518
+        gives you preliminary findings, file access and a right to be heard.'
+      annotation: '[Scope of the enquiry on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-scope)'
+      implementation_groups:
+      - incident

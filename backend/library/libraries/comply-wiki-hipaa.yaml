@@ -1,0 +1,743 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:comply-wiki:risk:library:hipaa
+locale: en
+ref_id: comply-wiki-hipaa
+name: HIPAA checklist for SaaS
+description: 'The work behind HIPAA for a small SaaS company, with the clause that
+  asks for each item.
+
+
+  Source: https://comply.wiki/hipaa
+
+
+  A reference, not legal advice. A finished checklist does not make a company compliant.'
+copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
+version: 1
+publication_date: 2026-12-31
+provider: comply.wiki
+packager: comply-wiki
+labels:
+- HEALTH
+- SMB
+- PRIVACY
+- US
+objects:
+  frameworks:
+  - urn: urn:comply-wiki:risk:framework:hipaa
+    ref_id: comply-wiki-hipaa
+    name: HIPAA checklist for SaaS
+    description: 'The work behind HIPAA for a small SaaS company, with the clause
+      that asks for each item.
+
+
+      Source: https://comply.wiki/hipaa
+
+
+      A reference, not legal advice. A finished checklist does not make a company
+      compliant.'
+    implementation_groups_definition:
+    - ref_id: checklist
+      name: Checklist
+      description: The standing work.
+      default_selected: true
+    - ref_id: incident
+      name: When something goes wrong
+      description: The steps for an incident. Add this group to an audit when you
+        need them.
+    requirement_nodes:
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
+      assessable: false
+      depth: 1
+      name: Scope and status
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:status
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
+      ref_id: status
+      name: Business associate status
+      description: 'Required state: Determined
+
+
+        Covered entity or another business associate? It decides who you sign with,
+        not what you must do.'
+      annotation: 'Clause: 160.103
+
+
+        [Business associate status on comply.wiki](https://comply.wiki/hipaa#hipaa--status)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:phi-map
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
+      ref_id: phi-map
+      name: Everywhere PHI can land
+      description: 'Required state: Mapped
+
+
+        Not just the primary datastore: logs, backups, error tracking, analytics,
+        warehouses, support tickets, and staging copied from production.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Everywhere PHI can land on comply.wiki](https://comply.wiki/hipaa#hipaa--phi-map)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:deident
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
+      ref_id: deident
+      name: De-identification boundary
+      description: 'Required state: Designed
+
+
+        Safe Harbor removes all eighteen identifiers and their derivatives, including
+        IP addresses, URLs, dates finer than the year and ages over 89, so hashed
+        IDs fail it. Expert determination can accept keyed hashes.'
+      annotation: 'Clause: 164.514(b)
+
+
+        [De-identification boundary on comply.wiki](https://comply.wiki/hipaa#hipaa--deident)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:clearinghouse
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
+      ref_id: clearinghouse
+      name: Clearinghouse check
+      description: 'Required state: Ruled out
+
+
+        If you convert non-standard data to standard transactions or back, as claims-scrubbing,
+        eligibility and EDI vendors do, you may be a clearinghouse and so a covered
+        entity.'
+      annotation: '[Clearinghouse check on comply.wiki](https://comply.wiki/hipaa#hipaa--clearinghouse)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      assessable: false
+      depth: 1
+      name: Administrative safeguards
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:risk-analysis
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: risk-analysis
+      name: Security risk analysis
+      description: 'Required state: Written, dated, organization-wide
+
+
+        Required. Assess the risks to the confidentiality, integrity and availability
+        of all your PHI.'
+      annotation: 'Clause: 164.308(a)(1)(ii)(A)
+
+
+        Warning: legal or financial exposure
+
+
+        [Security risk analysis on comply.wiki](https://comply.wiki/hipaa#hipaa--risk-analysis)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:risk-management
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: risk-management
+      name: Risk management plan
+      description: 'Required state: Implemented
+
+
+        Required separately. A risk analysis filed away violates this one. Give every
+        risk a dated remediation and an owner.'
+      annotation: 'Clause: 164.308(a)(1)(ii)(B)
+
+
+        Warning: legal or financial exposure
+
+
+        [Risk management plan on comply.wiki](https://comply.wiki/hipaa#hipaa--risk-management)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:sanction
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: sanction
+      name: Sanction policy
+      description: 'Required state: Documented'
+      annotation: 'Clause: 164.308(a)(1)(ii)(C)
+
+
+        [Sanction policy on comply.wiki](https://comply.wiki/hipaa#hipaa--sanction)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:activity-review
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: activity-review
+      name: Information system activity review
+      description: 'Required state: Performed regularly
+
+
+        Review logs, access reports and incidents regularly. A breach sitting in logs
+        you had to review may count as discovered when you should have seen it.'
+      annotation: 'Clause: 164.308(a)(1)(ii)(D)
+
+
+        [Information system activity review on comply.wiki](https://comply.wiki/hipaa#hipaa--activity-review)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:security-official
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: security-official
+      name: Named security official
+      description: 'Required state: Assigned
+
+
+        Need not be full time. At twenty people it is usually a technical founder
+        or head of engineering.'
+      annotation: 'Clause: 164.308(a)(2)
+
+
+        [Named security official on comply.wiki](https://comply.wiki/hipaa#hipaa--security-official)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:workforce
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: workforce
+      name: Workforce security and termination
+      description: 'Required state: Operating'
+      annotation: 'Clause: 164.308(a)(3)
+
+
+        [Workforce security and termination on comply.wiki](https://comply.wiki/hipaa#hipaa--workforce)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:access-mgmt
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: access-mgmt
+      name: Information access management
+      description: 'Required state: Operating'
+      annotation: 'Clause: 164.308(a)(4)
+
+
+        [Information access management on comply.wiki](https://comply.wiki/hipaa#hipaa--access-mgmt)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:training
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: training
+      name: Security awareness training
+      description: 'Required state: Delivered'
+      annotation: 'Clause: 164.308(a)(5)
+
+
+        [Security awareness training on comply.wiki](https://comply.wiki/hipaa#hipaa--training)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:incident-procedures
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: incident-procedures
+      name: Security incident procedures
+      description: 'Required state: Documented'
+      annotation: 'Clause: 164.308(a)(6)
+
+
+        [Security incident procedures on comply.wiki](https://comply.wiki/hipaa#hipaa--incident-procedures)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:contingency
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: contingency
+      name: Contingency plan
+      description: 'Required state: Written and tested
+
+
+        Backup, disaster recovery and emergency mode operation are required. Testing
+        and criticality analysis are addressable.'
+      annotation: 'Clause: 164.308(a)(7)
+
+
+        [Contingency plan on comply.wiki](https://comply.wiki/hipaa#hipaa--contingency)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:evaluation
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
+      ref_id: evaluation
+      name: Periodic evaluation
+      description: 'Required state: Performed
+
+
+        Required periodically and after environmental or operational change. Do it
+        at least yearly and after material changes.'
+      annotation: 'Clause: 164.308(a)(8)
+
+
+        [Periodic evaluation on comply.wiki](https://comply.wiki/hipaa#hipaa--evaluation)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      assessable: false
+      depth: 1
+      name: Technical and physical safeguards
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:unique-id
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: unique-id
+      name: Unique user identification
+      description: 'Required state: Enforced
+
+
+        Required. Shared accounts that touch PHI are a violation.'
+      annotation: 'Clause: 164.312(a)(2)(i)
+
+
+        [Unique user identification on comply.wiki](https://comply.wiki/hipaa#hipaa--unique-id)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:emergency-access
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: emergency-access
+      name: Emergency access procedure
+      description: 'Required state: Documented'
+      annotation: 'Clause: 164.312(a)(2)(ii)
+
+
+        [Emergency access procedure on comply.wiki](https://comply.wiki/hipaa#hipaa--emergency-access)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:encryption
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: encryption
+      name: Encryption at rest and in transit
+      description: 'Required state: Implemented
+
+
+        Both addressable, but an internet-facing SaaS has no defensible reason to
+        skip either. Data encrypted to HHS guidance is not "unsecured", so losing
+        it is not a notifiable breach.'
+      annotation: 'Clause: 164.312(a)(2)(iv), 164.312(e)(2)(ii)
+
+
+        Caution: an expensive mistake
+
+
+        [Encryption at rest and in transit on comply.wiki](https://comply.wiki/hipaa#hipaa--encryption)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:audit-controls
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: audit-controls
+      name: Audit controls
+      description: 'Required state: Recording and examined
+
+
+        Required. The text says "record and examine". Logs nobody reads fail this
+        and the activity review.'
+      annotation: 'Clause: 164.312(b)
+
+
+        Warning: legal or financial exposure
+
+
+        [Audit controls on comply.wiki](https://comply.wiki/hipaa#hipaa--audit-controls)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:authentication
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: authentication
+      name: Person or entity authentication
+      description: 'Required state: Implemented
+
+
+        Required: verify that a person is who they claim to be. The current rule does
+        not mandate multi-factor authentication. Use it anyway.'
+      annotation: 'Clause: 164.312(d)
+
+
+        [Person or entity authentication on comply.wiki](https://comply.wiki/hipaa#hipaa--authentication)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:integrity
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: integrity
+      name: Integrity controls
+      description: 'Required state: Addressed'
+      annotation: 'Clause: 164.312(c), 164.312(e)(2)(i)
+
+
+        [Integrity controls on comply.wiki](https://comply.wiki/hipaa#hipaa--integrity)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:workstation
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: workstation
+      name: Workstation and device controls
+      description: 'Required state: Operating
+
+
+        Your cloud provider covers facilities. Employee laptops and phones, and disposal
+        and re-use of media, are yours.'
+      annotation: 'Clause: 164.310(b), (c), (d)
+
+
+        [Workstation and device controls on comply.wiki](https://comply.wiki/hipaa#hipaa--workstation)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:addressable-rationale
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.technical
+      ref_id: addressable-rationale
+      name: Written rationale for every addressable item skipped
+      description: 'Required state: On file
+
+
+        Document why the specification is not reasonable and appropriate, and implement
+        an equivalent alternative where one is. An unwritten decision, or a bare "not
+        applicable", is a violation.'
+      annotation: 'Clause: 164.306(d)(3)(ii)(B)
+
+
+        Warning: legal or financial exposure
+
+
+        [Written rationale for every addressable item skipped on comply.wiki](https://comply.wiki/hipaa#hipaa--addressable-rationale)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      assessable: false
+      depth: 1
+      name: Business associate agreements, in both directions
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:customer-baa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: customer-baa
+      name: BAA with every covered entity customer
+      description: 'Required state: Executed
+
+
+        It must contain the Privacy Rule terms in 164.504(e) and the Security Rule
+        terms in 164.314(a).'
+      annotation: 'Clause: 164.502(e), 164.504(e)
+
+
+        Warning: legal or financial exposure
+
+
+        [BAA with every covered entity customer on comply.wiki](https://comply.wiki/hipaa#hipaa--customer-baa)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:vendor-baas
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: vendor-baas
+      name: BAA with every subcontractor
+      description: 'Required state: Executed
+
+
+        Hosting, error tracking, analytics, support tools and contractors that can
+        touch PHI. Never promise a customer more than your vendors have promised you.'
+      annotation: 'Clause: 164.308(b)(2), 164.502(e)(1)(ii)
+
+
+        Warning: legal or financial exposure
+
+
+        [BAA with every subcontractor on comply.wiki](https://comply.wiki/hipaa#hipaa--vendor-baas)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:permitted-uses
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: permitted-uses
+      name: Permitted uses defined
+      description: 'Required state: In the contract
+
+
+        You have no independent permissions: use PHI only as the BAA permits or law
+        requires. Analytics, benchmarking and model training need contract terms,
+        including any use for your own management or data aggregation.'
+      annotation: 'Clause: 164.502(a)(3)
+
+
+        [Permitted uses defined on comply.wiki](https://comply.wiki/hipaa#hipaa--permitted-uses)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:incident-tiering
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: incident-tiering
+      name: Security incident reporting tiered
+      description: 'Required state: Negotiated
+
+
+        Security incidents include attempted unauthorized access, so every blocked
+        port scan counts. The rule sets no format or frequency: agree periodic aggregate
+        reports for unsuccessful attempts. Never sign "all incidents within 24 hours".'
+      annotation: 'Clause: 164.314(a)(2)(i)(C)
+
+
+        Caution: an expensive mistake
+
+
+        [Security incident reporting tiered on comply.wiki](https://comply.wiki/hipaa#hipaa--incident-tiering)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:termination-terms
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: termination-terms
+      name: Return or destruction at termination
+      description: 'Required state: Realistic
+
+
+        Required only "if feasible"; otherwise the protections extend to what you
+        keep. Say so for backups and immutable logs.'
+      annotation: 'Clause: 164.504(e)(2)(ii)(J)
+
+
+        [Return or destruction at termination on comply.wiki](https://comply.wiki/hipaa#hipaa--termination-terms)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:vendor-pattern
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.baas
+      ref_id: vendor-pattern
+      name: Subcontractor breaches acted on
+      description: 'Required state: Cure, end, or terminate
+
+
+        If you know a subcontractor is in material breach, take reasonable steps to
+        cure it or end the violation, and terminate if that fails and termination
+        is feasible.'
+      annotation: 'Clause: 164.504(e)(1)(iii)
+
+
+        [Subcontractor breaches acted on on comply.wiki](https://comply.wiki/hipaa#hipaa--vendor-pattern)'
+      implementation_groups:
+      - checklist
+    - urn: urn:comply-wiki:risk:req_node:hipaa:branch.incident
+      assessable: false
+      depth: 1
+      name: When something goes wrong
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:branch.incident
+      name: A suspected breach of unsecured PHI
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-secured
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-secured
+      name: Whether the data was secured
+      description: 'Required state: Established first
+
+
+        PHI encrypted or destroyed to HHS guidance is not "unsecured", and the rule
+        does not apply.'
+      annotation: 'Clause: 164.402
+
+
+        [Whether the data was secured on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-secured)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-four-factor
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-four-factor
+      name: Four-factor risk assessment
+      description: 'Required state: Documented
+
+
+        The nature and extent of the PHI, including re-identification risk; who received
+        it; whether it was actually acquired or viewed; and how far the risk was mitigated.
+        The test is low probability of compromise, not absence of harm.'
+      annotation: 'Clause: 164.402(2)
+
+
+        Warning: legal or financial exposure
+
+
+        [Four-factor risk assessment on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-four-factor)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-discovery
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-discovery
+      name: Discovery date fixed
+      description: 'Required state: Recorded
+
+
+        The first day the breach is known, or would have been known with reasonable
+        diligence, to any workforce member or agent other than the person who caused
+        it.'
+      annotation: 'Clause: 164.410(a)(2)
+
+
+        Warning: legal or financial exposure
+
+
+        [Discovery date fixed on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-discovery)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-notify-ce
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-notify-ce
+      name: Covered entity notified
+      description: 'Required state: Per your BAA
+
+
+        The rule allows up to 60 calendar days from discovery. BAAs commonly set 24
+        hours to 15 days. If you act as agent of the customer, your discovery is its
+        discovery, so taking your full 60 days leaves it none.'
+      annotation: 'Clause: 164.410(b)
+
+
+        Warning: legal or financial exposure
+
+
+        [Covered entity notified on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-notify-ce)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-identify
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-identify
+      name: Affected individuals identified
+      description: 'Required state: Provided
+
+
+        Give the covered entity each affected individual and whatever else it needs
+        for its own notices, as the information becomes available.'
+      annotation: 'Clause: 164.410(c)
+
+
+        [Affected individuals identified on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-identify)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:breach-log
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
+      ref_id: breach-log
+      name: Internal breach log
+      description: 'Required state: Updated
+
+
+        Include incidents you assessed as not breaches. The assessment proves your
+        judgement. Keep it six years.'
+      annotation: '[Internal breach log on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-log)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:section.ocr-contact
+      assessable: false
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:branch.incident
+      name: The Office for Civil Rights makes contact
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:ocr-risk-analysis
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.ocr-contact
+      ref_id: ocr-risk-analysis
+      name: Risk analysis produced
+      description: 'Required state: Immediately
+
+
+        The opening request in almost every investigation. Have the dated, scoped
+        document ready.'
+      annotation: 'Warning: legal or financial exposure
+
+
+        [Risk analysis produced on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-risk-analysis)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:ocr-30-day
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.ocr-contact
+      ref_id: ocr-30-day
+      name: 30-day correction window
+      description: 'Required state: Considered
+
+
+        OCR may not impose a civil penalty if the violation was not due to willful
+        neglect and you corrected it within 30 days of when you knew or should have
+        known. Record the correction date.'
+      annotation: 'Clause: 160.410(c)
+
+
+        [30-day correction window on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-30-day)'
+      implementation_groups:
+      - incident
+    - urn: urn:comply-wiki:risk:req_node:hipaa:ocr-cooperate
+      assessable: true
+      depth: 3
+      parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.ocr-contact
+      ref_id: ocr-cooperate
+      name: Records made available
+      description: 'Required state: As required
+
+
+        Failing to cooperate with an investigation is itself a direct liability.'
+      annotation: '[Records made available on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-cooperate)'
+      implementation_groups:
+      - incident
