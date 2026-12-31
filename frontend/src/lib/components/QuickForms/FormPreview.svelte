@@ -4,6 +4,8 @@
 	import { deserialize } from '$app/forms';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
+	import { allQuestions } from '#lib/components/QuickForms/form-steps.js';
+	import OneByOne from '#lib/components/QuickForms/OneByOne.svelte';
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
 	import { m } from '#paraglide/messages.js';
@@ -45,9 +47,11 @@
 		'bg-surface-100 text-surface-700 ring-surface-300 dark:bg-surface-900 dark:text-surface-300 dark:ring-surface-700';
 
 	const visiblePages = $derived((view?.pages ?? []).filter((p: any) => !p.hidden));
+	const formQuestions = $derived(allQuestions(view?.pages ?? []));
 	// One page at a time, as the fill view presents it — pages exist to be walked
 	// through, and a preview that stacks them tests a form nobody will ever see.
 	let pageIndex = $state(0);
+	let run = $state(0);
 	// Answering can reveal or hide a page, so the index has to stay in range.
 	const currentPage = $derived(
 		visiblePages[Math.min(pageIndex, Math.max(0, visiblePages.length - 1))]
@@ -63,16 +67,21 @@
 
 	// Every change is re-evaluated by the same engine the live form uses, so the
 	// preview cannot quietly disagree with what respondents will get.
-	async function evaluate() {
+	let latest = 0;
+	async function evaluate(): Promise<boolean> {
+		const request = ++latest;
 		busy = true;
 		try {
 			const body = new FormData();
 			body.append('payload', JSON.stringify({ ...payload, answers }));
 			const res = await fetch('?/evaluate', { method: 'POST', body });
 			const result: any = deserialize(await res.text());
-			if (result.type === 'success' && result.data) view = result.data;
+			if (result.type !== 'success' || !result.data) return false;
+			// A slower, older reply must not replace a newer one.
+			if (request === latest) view = result.data;
+			return true;
 		} finally {
-			busy = false;
+			if (request === latest) busy = false;
 		}
 	}
 
@@ -81,19 +90,45 @@
 	// single valid question urn and the rail sat at zero.
 	function onQuestionChange(urn: string, value: unknown) {
 		answers = { ...answers, [urn]: value };
-		evaluate();
+		return evaluate();
 	}
 
 	function reset() {
 		answers = {};
 		pageIndex = 0;
-		evaluate();
+		view = initial;
+		latest += 1;
+		busy = false;
+		run += 1;
 	}
 
 	const formatValue = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
 
 	const label = (rule: any) => ruleLabel(rule, rule.ref_id);
 </script>
+
+{#snippet pageIntro(formPage: any, first = true)}
+	{#if first}<div>
+			<h2 class="text-lg font-semibold">{formPage.name}</h2>
+			{#if formPage.description}
+				<MarkdownRenderer content={formPage.description} class="mt-1 text-sm" />
+			{/if}
+		</div>{/if}
+{/snippet}
+
+{#snippet questionInput(
+	questions: Record<string, any>,
+	onChange: (urn: string, value: unknown) => void
+)}
+	<Question
+		{questions}
+		allQuestions={formQuestions}
+		initialValue={answers}
+		field="answers"
+		{onChange}
+		single={view.answering_mode === 'modern'}
+	/>
+{/snippet}
 
 <!-- The fill view is a centred max-w-4xl column with page padding; the form column
      here matches it exactly so the preview renders the form identically. The rail is
@@ -127,6 +162,20 @@
 				<div class="card bg-surface-50-950 shadow-sm p-6 text-center text-sm text-surface-500">
 					{m.quickFormNoPages()}
 				</div>
+			{:else if view.answering_mode === 'modern'}
+				{#key run}
+					<div
+						class="card flex min-h-[32rem] flex-col overflow-clip border border-surface-200-800 shadow-sm"
+					>
+						<OneByOne
+							pages={view.pages}
+							{answers}
+							save={onQuestionChange}
+							{pageIntro}
+							input={questionInput}
+						/>
+					</div>
+				{/key}
 			{:else}
 				<ol class="flex flex-wrap items-center gap-2 text-sm">
 					{#each visiblePages as p, i (p.urn)}
@@ -147,18 +196,8 @@
 				{#if currentPage}
 					{#key currentPage.urn}
 						<section class="card bg-surface-50-950 shadow-sm space-y-4 p-4">
-							<div>
-								<h2 class="text-lg font-semibold">{currentPage.name}</h2>
-								{#if currentPage.description}
-									<MarkdownRenderer content={currentPage.description} class="mt-1 text-sm" />
-								{/if}
-							</div>
-							<Question
-								questions={currentPage.questions ?? {}}
-								initialValue={answers}
-								field="answers"
-								onChange={onQuestionChange}
-							/>
+							{@render pageIntro(currentPage)}
+							{@render questionInput(currentPage.questions ?? {}, onQuestionChange)}
 						</section>
 					{/key}
 

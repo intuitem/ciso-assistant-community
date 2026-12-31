@@ -3522,5 +3522,13 @@
 	"assetTierChanges": "Historik for sikkerhedsniveau",
 	"tierNoteRequiredHelpText": "Påkrævet. Gemmes i niveauhistorikken.",
 	"moreFields": "Flere felter ({count})",
-	"fewerFields": "Færre felter"
+	"fewerFields": "Færre felter",
+	"targetType": "Måltype",
+	"isBreached": "Ikke overholdt",
+	"committedEta": "Tilsagnsdato",
+	"committedAt": "Tilsagn givet den",
+	"isCurrent": "Aktuel",
+	"isDerived": "Beregnet",
+	"inputs": "Input",
+	"assetRefId": "Aktiv-ID"
 }

@@ -7926,5 +7926,13 @@
 	"teamsAdded": "Týmy přidány",
 	"teamsRemoved": "Týmy odebrány",
 	"moreFields": "Více polí ({count})",
-	"fewerFields": "Méně polí"
+	"fewerFields": "Méně polí",
+	"targetType": "Typ cíle",
+	"isBreached": "Porušeno",
+	"committedEta": "Datum závazku",
+	"committedAt": "Závazek přijat dne",
+	"isCurrent": "Aktuální",
+	"isDerived": "Vypočteno",
+	"inputs": "Vstupy",
+	"assetRefId": "ID aktiva"
 }

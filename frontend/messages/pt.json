@@ -292,7 +292,7 @@
 	"eventsHistory": "Histórico de eventos",
 	"viewHistory": "Ver histórico",
 	"linkedModels": "Objetos associados",
-	"notes": "notas",
+	"notes": "Notas",
 	"complianceAssessments": "Auditorias",
 	"complianceAssessment": "Auditoria",
 	"evidences": "Evidências",
@@ -7523,5 +7523,13 @@
 	"assetTierChanges": "Histórico de níveis de segurança",
 	"tierNoteRequiredHelpText": "Obrigatório. Mantido no histórico de níveis.",
 	"moreFields": "Mais campos ({count})",
-	"fewerFields": "Menos campos"
+	"fewerFields": "Menos campos",
+	"targetType": "Tipo de alvo",
+	"isBreached": "Descumprido",
+	"committedEta": "Data do compromisso",
+	"committedAt": "Compromisso assumido em",
+	"isCurrent": "Atual",
+	"isDerived": "Calculada",
+	"inputs": "Entradas",
+	"assetRefId": "ID do ativo"
 }

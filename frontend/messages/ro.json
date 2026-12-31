@@ -3373,5 +3373,13 @@
 	"assetTierChanges": "Istoricul nivelului de securitate",
 	"tierNoteRequiredHelpText": "Obligatoriu. Păstrat în istoricul nivelurilor.",
 	"moreFields": "Mai multe câmpuri ({count})",
-	"fewerFields": "Mai puține câmpuri"
+	"fewerFields": "Mai puține câmpuri",
+	"targetType": "Tipul țintei",
+	"isBreached": "Nerespectat",
+	"committedEta": "Data angajamentului",
+	"committedAt": "Angajament asumat la",
+	"isCurrent": "Curent",
+	"isDerived": "Calculat",
+	"inputs": "Intrări",
+	"assetRefId": "ID activ"
 }

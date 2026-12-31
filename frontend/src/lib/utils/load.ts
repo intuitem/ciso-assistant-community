@@ -310,6 +310,10 @@ export const loadDetail = async ({ event, model, id }) => {
 	}
 
 	let title = data.str || data.name || data.email || data.label || data.id;
+	// A commitment has no name: it goes by the object it is about.
+	if (model.urlModel === 'commitments' && data.target?.str) {
+		title = data.target.str;
+	}
 	if (model.urlModel === 'reference-controls') {
 		const hasName = typeof data.name === 'string' && data.name.trim().length > 0;
 		title = hasName ? data.name : data.ref_id || title;

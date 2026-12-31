@@ -9,6 +9,7 @@ Instance-wide settings that don't belong to a more specific category. Grouped he
 - **Aggregated scenario matrix** — toggles the aggregated view of scenarios on the risk-matrix display.
 - **Risk matrix axis options** — `swap axes`, `flip vertical`, custom axis labels. Cosmetic adjustments to how every risk matrix is rendered.
 - **Display qualifications as risk categories** — swaps the term _qualification_ for _risk category_ throughout the interface: field labels on risk scenarios, incidents, feared events, escalation thresholds and quantitative risk scenarios, plus the matching filters and analytics charts. The values themselves (confidentiality, integrity, …) are managed as [terminology](../../concepts/terminology.md) either way.
+- **Quick forms: default answering mode**: how quick forms are answered, **Classic** (a page at a time) or **Modern** (one question at a time). Defaults to **Classic**, and each form can pick its own. See [Quick form answering modes](../../features/quick-form-answering-modes.md).
 
 ## Language
 
