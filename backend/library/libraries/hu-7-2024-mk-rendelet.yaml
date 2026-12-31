@@ -33,9 +33,8 @@ publication_date: 2026-10-14
 provider: MK
 packager: aafeher
 labels:
-- HUNGARY
 - NIS2
-- KIBERTV
+- HUNGARY
 objects:
   framework:
     urn: urn:aafeher:risk:framework:hu-7-2024-mk-rendelet

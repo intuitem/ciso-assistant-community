@@ -325,7 +325,7 @@
 	"eventsHistory": "Events history",
 	"viewHistory": "View history",
 	"linkedModels": "Associated objects",
-	"notes": "notes",
+	"notes": "Notes",
 	"complianceAssessments": "Audits",
 	"complianceAssessment": "Audit",
 	"evidences": "Evidences",
@@ -4784,7 +4784,7 @@
 	"metricDefinitions": "Metric definitions",
 	"addMetricDefinition": "Add metric definition",
 	"metricInstance": "Metric Instance",
-	"metricInstances": "Metrics Instances",
+	"metricInstances": "Metric instances",
 	"addMetricInstance": "Add a metric instance",
 	"customMetricSample": "Custom metric sample",
 	"customMetricSamples": "Custom metric samples",
@@ -9306,7 +9306,7 @@
 	"qualifyAgain": "Assess security needs again",
 	"startSecurityPath": "Start the security steps",
 	"qualificationUnderWay": "An assessment of the security needs is already under way.",
-	"noSecurityForm": "No qualification form is available. Load the “Application security qualification” library, or enable its form.",
+	"noSecurityForm": "No qualification form is available. Ask an administrator to open this tab and click “Assess security needs”, or to enable the form if it was turned off.",
 	"presetNotFound": "The security journey library is missing",
 	"presetNotInstalled": "The security journey is not installed yet: ask an administrator to load its library",
 	"presetRequired": "Choose the journey to start",
@@ -9355,5 +9355,191 @@
 	"lbPresetNeedsApprovalHint": "The step is completed when an approver approves it",
 	"journeyGateDeleteNotAllowed": "Only an administrator or a domain manager can delete a journey with an approval step",
 	"moreFields": "More fields ({count})",
-	"fewerFields": "Fewer fields"
+	"fewerFields": "Fewer fields",
+	"targetType": "Target type",
+	"isBreached": "Breached",
+	"committedEta": "Committed date",
+	"committedAt": "Commitment taken at",
+	"isCurrent": "Current",
+	"isDerived": "Calculated",
+	"inputs": "Inputs",
+	"assetRefId": "Asset ID",
+	"projectSecurity": "Project security",
+	"securityStatus": "Security status",
+	"openProjects": "Open projects",
+	"projectsNotQualified": "Not qualified",
+	"securityStepsNotStarted": "Security steps not started",
+	"securityStepsInProgress": "Security steps in progress",
+	"approvalPending": "Waiting for approval",
+	"allStepsDone": "All steps done",
+	"liveWithoutSignOff": "Live without sign-off",
+	"tierNotVisible": "Tier not visible",
+	"securityTiersByDomain": "Security tiers by domain",
+	"securityStepsByTier": "Security steps by tier",
+	"qualifiedProjects": "Qualified projects",
+	"situation": "Situation",
+	"signOff": "Sign-off",
+	"signOffNotRequested": "Not requested",
+	"signOffSkipped": "Skipped by an administrator",
+	"noQualifiedProject": "No qualified project yet.",
+	"daysWaiting": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=other": "{count} days"
+			}
+		}
+	],
+	"projectActNow": "Act now",
+	"projectActNowHint": "Live without sign-off, or with serious issues",
+	"projectToDecide": "To decide",
+	"projectToDecideHint": "Not qualified, or waiting for approval",
+	"projectAtRiskHint": "Due within 30 days or late, with steps left",
+	"projectOnTrackHint": "Nothing urgent",
+	"liveWithSeriousIssues": "Live with serious issues",
+	"projectDueIn": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Due in {count} day",
+				"countPlural=other": "Due in {count} days"
+			}
+		}
+	],
+	"projectDueToday": "Due today",
+	"projectLateBy": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day late",
+				"countPlural=other": "{count} days late"
+			}
+		}
+	],
+	"securityStepsLeft": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} step left",
+				"countPlural=other": "{count} steps left"
+			}
+		}
+	],
+	"projectNotCoveredByAccess": "Your access does not cover this",
+	"projectOpenIssues": "Open issues",
+	"seriousFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} serious finding",
+				"countPlural=other": "{count} serious findings"
+			}
+		}
+	],
+	"risksAboveTolerance": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} risk above tolerance",
+				"countPlural=other": "{count} risks above tolerance"
+			}
+		}
+	],
+	"riskToleranceNotSet": "Risk tolerance not set",
+	"noAuditLinked": "No audit",
+	"nextAction": "Next",
+	"approvalExpectedFrom": "{approvers} to approve",
+	"basedOnWorkYouCanView": "Based on the work you can view",
+	"projectOnTrack": "On track",
+	"auditsCounted": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} audit",
+				"countPlural=other": "{count} audits"
+			}
+		}
+	],
+	"resolveSeriousIssues": "Resolve the serious issues",
+	"mostUrgentFirst": "Most urgent first",
+	"useItWhen": "Use it when",
+	"formEffects": "Once accepted, it updates",
+	"formEffectsNone": "Nothing, request only",
+	"whatTheFormDoes": "What it does",
+	"whatTheFormDoesOnceAccepted": "What it does, once accepted",
+	"effectRequestOnly": "Records your request for a reviewer. Changes nothing else by itself",
+	"similarForms": "Similar forms",
+	"effectAssetSecurityTier": "Sets the security tier of the application",
+	"effectAssetCreated": "Adds the application to the assets if it is not there yet",
+	"effectAssetInternetFacing": "Records whether the application is internet-facing",
+	"effectAssetProject": "Links the project you name, or creates it, and starts its security steps",
+	"effectEntityTier": "Sets the tier of the vendor",
+	"effectSolutionTier": "Sets the tier of the solution",
+	"effectDpiaRequired": "Records whether the processing needs a DPIA",
+	"effectProcessingDpia": "Records your answers as the DPIA of the processing",
+	"effectProcessingControls": "Adds the measures you pick to the processing",
+	"builderFormUseWhenPlaceholder": "Use it when… the situation this form is for, in one sentence",
+	"moreFormsToAdd": "More forms you can add",
+	"startsFromAProject": "Starts from a project",
+	"noOpenProjectToView": "No open project you can view",
+	"projectSecurityStart": "Create a project, then assess its security needs from its Security tab: it appears here with what to do next.",
+	"nothingToCount": "Nothing to count",
+	"turnOnFeatureToUse": "Turn on {feature} in the feature flags to use it",
+	"manualDocument": "Manual",
+	"isMain": "Main purpose",
+	"isMainHelpText": "At most one per processing: marking this purpose as main unmarks the previous one.",
+	"perimeterLinkHelpText": "External URL describing the perimeter (e.g. a CMDB entry)",
+	"dependencyLevel1": "No link with the stakeholder's information system is needed to carry out the mission.",
+	"dependencyLevel2": "The link with the stakeholder's information system is useful to the mission.",
+	"dependencyLevel3": "The link with the stakeholder's information system is essential but not exclusive (substitution is possible).",
+	"dependencyLevel4": "The link with the stakeholder's information system is essential and unique (no substitution is possible).",
+	"penetrationLevel1": "No access, or access with user privileges to user devices (workstation, smartphone, etc.).",
+	"penetrationLevel2": "Access with administrator privileges to user devices (computer fleet, mobile device fleet, etc.), or physical access to the organization's offices.",
+	"penetrationLevel3": "Access with administrator privileges to business servers (file server, databases, web server, application server, etc.).",
+	"penetrationLevel4": "Access with administrator privileges to infrastructure equipment (corporate directories, DNS, DHCP, switches, firewalls, hypervisors, storage arrays, etc.), or physical access to the organization's server rooms.",
+	"maturityLevel1": "Hygiene rules are applied occasionally and are not formalized. The ability to respond to incidents is uncertain.",
+	"maturityLevel2": "Hygiene rules and regulations are taken into account, without being part of an overall policy. Digital security is handled reactively.",
+	"maturityLevel3": "An overall digital security policy is applied. Security is handled reactively, with efforts to centralize and to anticipate certain risks.",
+	"maturityLevel4": "The stakeholder implements a risk management policy. The policy is integrated and fully proactive.",
+	"trustLevel1": "The stakeholder's intentions are not known.",
+	"trustLevel2": "The stakeholder's intentions are considered neutral.",
+	"trustLevel3": "The stakeholder's intentions are known and probably positive.",
+	"trustLevel4": "The stakeholder's intentions are fully known and fully compatible with those of the organization being studied.",
+	"answeringMode": "Answering mode",
+	"answeringModeHelpText": "How this form looks to the people who answer it. Questions, scoring and review stay the same, and drafts keep their answers when you switch. Reviewers always see the classic view.",
+	"answeringModeInstanceDefault": "Use the instance default ({mode})",
+	"quickFormAnsweringMode": "Quick forms: default answering mode",
+	"quickFormAnsweringModeHelpText": "Classic shows a page at a time, Modern one question at a time. Applies to every form that has not picked its own mode on its page.",
+	"answeringModeClassic": "Classic",
+	"answeringModeModern": "Modern",
+	"answeringModeClassicPro1": "A whole page at once, so related answers are easy to compare",
+	"answeringModeClassicPro2": "Quicker for long texts and for copying from another document",
+	"answeringModeClassicPro3": "The view people already know",
+	"answeringModeClassicCon1": "Long pages are harder to follow on a phone",
+	"answeringModeClassicCon2": "No summary of the answers before submitting",
+	"answeringModeModernPro1": "One question at a time, comfortable on a phone",
+	"answeringModeModernPro2": "Fast for single choices: number keys, and it moves on by itself",
+	"answeringModeModernPro3": "Outcomes next to the question, and a summary before submitting",
+	"answeringModeModernCon1": "More steps when a form has many text questions",
+	"answeringModeModernCon2": "Earlier answers are not on screen while answering",
+	"quickFormQuestionProgress": "Question {current} of {total}",
+	"quickFormSelectAll": "Select all that apply.",
+	"quickFormCheckAnswers": "Check your answers",
+	"quickFormBackToAnswers": "Back to your answers",
+	"quickFormNoOutcomeYet": "Nothing yet. Outcomes appear here as you answer.",
+	"quickFormNoOutcome": "No outcome for these answers.",
+	"quickFormKeysChoose": "[1] to [{last}] choose",
+	"quickFormKeysContinue": "[Enter] continue",
+	"quickFormKeysNewLine": "[Shift] + [Enter] new line",
+	"aboutThisForm": "About this form",
+	"fullScreen": "Full screen",
+	"exitFullScreen": "Exit full screen"
 }

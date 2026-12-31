@@ -263,7 +263,7 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 
 **Bold** marks a field the object cannot be stored without: publishing refuses a step that leaves one empty, rather than letting the run write a blank. An object whose name the model requires needs one too, unless **Update when it already exists** is on — where the name is optional on the object itself (a managed document, a privacy record), the step may leave it empty.
 
-Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation` and `observation` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
+Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation`, `observation` and `decision` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
 
 Four of these are where a run files what an external system reported, and each is worth knowing about:
 

@@ -28,6 +28,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         CHARTER = "charter", _("Charter")
         RECORD = "record", _("Record")
         MEETING_MINUTES = "meeting_minutes", _("Meeting minutes")
+        STANDARD = "standard", _("Standard")
+        PLAN = "plan", _("Plan")
+        MANUAL = "manual_document", _("Manual")
         OTHER = "other", _("Other")
 
     document_type = models.CharField(

@@ -3343,5 +3343,13 @@
 	"assetTierChanges": "سیکیورٹی درجات کا تاریخچہ",
 	"tierNoteRequiredHelpText": "لازمی۔ درجات کے تاریخچے میں محفوظ رہتا ہے۔",
 	"moreFields": "مزید فیلڈز ({count})",
-	"fewerFields": "کم فیلڈز"
+	"fewerFields": "کم فیلڈز",
+	"targetType": "ہدف کی قسم",
+	"isBreached": "خلاف ورزی ہوئی",
+	"committedEta": "وعدے کی تاریخ",
+	"committedAt": "وعدہ کرنے کی تاریخ",
+	"isCurrent": "موجودہ",
+	"isDerived": "حساب شدہ",
+	"inputs": "ان پٹس",
+	"assetRefId": "اثاثہ ID"
 }

@@ -3109,7 +3109,7 @@
 	"notImportedFrameworks": "Okviri koji nisu uvezeni",
 	"notSet": "--",
 	"notStarted": "Nije započeto",
-	"notes": "bilješke",
+	"notes": "Bilješke",
 	"noticePeriodEntity": "Period obavještavanja za entitet (dana)",
 	"noticePeriodProvider": "Period obavještavanja za pružatelja (dana)",
 	"novemberShort": "Stu",
@@ -4874,5 +4874,13 @@
 	"assetTierChanges": "Povijest sigurnosnih razina",
 	"tierNoteRequiredHelpText": "Obavezno. Čuva se u povijesti razina.",
 	"moreFields": "Više polja ({count})",
-	"fewerFields": "Manje polja"
+	"fewerFields": "Manje polja",
+	"targetType": "Vrsta cilja",
+	"isBreached": "Prekršeno",
+	"committedEta": "Datum obveze",
+	"committedAt": "Obveza preuzeta",
+	"isCurrent": "Trenutno",
+	"isDerived": "Izračunato",
+	"inputs": "Ulazi",
+	"assetRefId": "ID imovine"
 }

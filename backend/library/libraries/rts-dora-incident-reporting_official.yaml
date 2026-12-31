@@ -17,6 +17,11 @@ version: 2
 publication_date: 2025-09-19
 provider: EUROPEAN COMMISSION
 packager: intuitem
+labels:
+- DORA
+- INCIDENT-RESPONSE
+- FINANCE
+- EU
 translations:
   fr:
     name: "RTS DORA - Rapports d\u2019incidents"

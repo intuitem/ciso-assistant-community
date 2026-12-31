@@ -199,6 +199,9 @@
                 <dd>{% now "SHORT_DATETIME_FORMAT" %}</dd>
             </div>
         </dl>
+        {% if has_hidden %}
+            <p class="muted">{% trans "Some applied controls or evidences linked to this audit are not included, because you cannot view them." %}</p>
+        {% endif %}
         {% bar_graph assessments ancestors legend=True %}
     </header>
 
@@ -227,7 +230,7 @@
                             <td class="count">
                                 {% if entry.evidences_count %}
                                     {{ entry.evidences_count }}
-                                {% elif entry.assessment.result == "compliant" %}
+                                {% elif entry.assessment.result == "compliant" and not entry.has_hidden %}
                                     <span class="badge count--missing" title="{% trans "Compliant without evidence" %}">0</span>
                                 {% else %}
                                     –

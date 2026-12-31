@@ -1381,10 +1381,11 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                     [str(i) for i in ids],
                     user=user,
                     subject=getattr(owner, "subject", None),
+                    existing_ids=answer.value or [],
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)
-                answer.value = []
+                answer.value = answer.value or []
             answer.save(update_fields=["value"])
         else:
             answer.value = answer_value
@@ -2653,12 +2654,14 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.filter(actor__isnull=False).exists():
-        return None
-
     entity_assessment = EntityAssessment.objects.filter(
         compliance_assessment=audit
     ).first()
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
+        if entity_assessment is not None:
+            grant_respondent_access(entity_assessment)
+        return None
+
     if entity_assessment is not None:
         # Pulls the entity's representatives onto the assessment when it has none,
         # which is exactly the "I added the missing representative" case.

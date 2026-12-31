@@ -18,10 +18,8 @@ publication_date: 2026-11-16
 provider: Athanor Tech
 packager: Athanor Tech
 labels:
+- AI
 - CHILE
-- GOBERNANZA-IA
-- MSIA-CL
-- IA
 translations:
   en:
     name: "MSIA-CL v0.6 \u2014 AI Security and Governance Framework for Chile"

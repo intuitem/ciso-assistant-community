@@ -316,7 +316,13 @@ from core import mailer
 
 import structlog
 
-from core.quick_form_apply import always_reviewed, project, targets_of
+from core.quick_form_apply import (
+    always_reviewed,
+    form_guide,
+    library_forms,
+    project,
+    targets_of,
+)
 from core.quick_form_facts import facts_for, freeze_facts
 from core.quick_form_targets import get_target
 
@@ -6699,6 +6705,11 @@ class AppliedControlFilterSet(GenericFilterSet):
         queryset=RiskScenario.objects.all(),
         label="Linked risk scenarios",
     )
+    linked_risk_assessments = df.ModelMultipleChoiceFilter(
+        method="filter_linked_risk_assessments",
+        queryset=RiskAssessment.objects.all(),
+        label="Linked risk assessments",
+    )
     asset_assessments = df.ModelMultipleChoiceFilter(
         field_name="assetassessment",
         queryset=AssetAssessment.objects.all(),
@@ -6718,6 +6729,7 @@ class AppliedControlFilterSet(GenericFilterSet):
         "risk_scenarios": RiskScenario,
         "risk_scenarios_e": RiskScenario,
         "linked_risk_scenarios": RiskScenario,
+        "linked_risk_assessments": RiskAssessment,
         "asset_assessments": AssetAssessment,
         "business_impact_analyses": BusinessImpactAnalysis,
     }
@@ -6788,6 +6800,15 @@ class AppliedControlFilterSet(GenericFilterSet):
             riskscenario__in=value
         ).values("appliedcontrol_id")
         return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
+
+    def filter_linked_risk_assessments(self, queryset, name, value):
+        if not value:
+            return queryset
+        # A scenario has the folder of its assessment, already checked as viewable.
+        scenarios = RiskScenario.objects.filter(risk_assessment__in=value)
+        if not scenarios.exists():
+            return queryset.none()
+        return self.filter_linked_risk_scenarios(queryset, name, scenarios)
 
     def filter_business_impact_analyses(self, queryset, name, value):
         if not value:
@@ -14842,6 +14863,7 @@ class EvidenceRevisionViewSet(BaseModelViewSet):
 
     model = EvidenceRevision
     filterset_fields = ["evidence", "review_status"]
+    search_fields = ["observation", "original_filename", "evidence__name"]
     ordering = ["-version"]
 
     def get_queryset(self):
@@ -15389,6 +15411,13 @@ class PresetViewSet(BaseModelViewSet):
         # prevents UUID-guessing applies of presets the user can't view.
         preset = self.get_object()
 
+        if preset.for_projects:
+            # Without a project it has no tier: no step would ever fit.
+            return Response(
+                {"error": "Start it from the Security tab of a project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         from library.preset_executor import PresetExecutor
 
         folder_name = request.data.get("folder_name")
@@ -15444,6 +15473,12 @@ class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
     filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
+    PAGE_PERMISSIONS = (
+        "add_validationflow",
+        "change_presetjourneystep",
+        "change_folder",
+        "delete_presetjourney",
+    )
 
     def perform_destroy(self, instance):
         from core import gates
@@ -15476,6 +15511,17 @@ class JourneyViewSet(BaseModelViewSet):
                 "journey": journey_data,
                 "steps": steps,
                 "stats": stats,
+                # Told here: the page may not know the journey's folder, when it was
+                # just created or is out of the reader's sight.
+                "permissions": [
+                    codename
+                    for codename in self.PAGE_PERMISSIONS
+                    if RoleAssignment.is_access_allowed(
+                        user=request.user,
+                        perm=Permission.objects.get(codename=codename),
+                        folder=journey.folder,
+                    )
+                ],
             }
         )
 
@@ -17287,9 +17333,9 @@ class ComplianceAssessmentViewSet(
             pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
-        safe_name = slugify(audit.name) or "audit"
-        response["Content-Disposition"] = (
-            f'attachment; filename="{safe_name}_{profile}.pdf"'
+        today = timezone.now().astimezone(tz).date().isoformat()
+        response["Content-Disposition"] = safe_filename_header(
+            "attachment", f"{audit.name}-{profile}-{today}.pdf"
         )
         return response
 
@@ -19046,7 +19092,7 @@ class ComplianceAssessmentViewSet(
                     {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
                 )
             (index_content, evidences, archive_names) = generate_html(
-                compliance_assessment
+                compliance_assessment, request.user
             )
             zip_name = f"{sanitize_filename(compliance_assessment.name)}-{sanitize_filename(compliance_assessment.framework.name)}-{datetime.now():%Y-%m-%d-%H-%M}.zip"
 
@@ -21499,8 +21545,11 @@ def build_evidence_archive_names(evidences: Sequence[Evidence]) -> dict:
 
 def generate_html(
     compliance_assessment: ComplianceAssessment,
+    user: User,
 ) -> Tuple[str, list[Evidence], dict]:
+    """Build the audit report, limited to the controls and evidences `user` can view."""
     selected_evidences = []
+    viewable = ViewableFilter(user)
 
     requirement_nodes = (
         RequirementNode.objects.filter(framework=compliance_assessment.framework)
@@ -21578,6 +21627,7 @@ def generate_html(
             "assessment": None,
             "controls_count": 0,
             "evidences_count": 0,
+            "has_hidden": False,
         }
         toc.append(toc_entry)
         children_nodes = [
@@ -21608,25 +21658,38 @@ def generate_html(
                 node_data["answers"] = answer_rows(assessment, missing="")
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
-                direct_evidences = sorted_by_name(assessment.evidences.all())
+                linked_evidences = assessment.evidences.all()
+                direct_evidences = sorted_by_name(
+                    filter(viewable.allows, linked_evidences)
+                )
+                has_hidden = len(direct_evidences) < len(linked_evidences)
                 if direct_evidences:
                     selected_evidences += direct_evidences
                     node_data["direct_evidences"] = direct_evidences
 
-                measures = sorted_by_name(assessment.applied_controls.all())
+                linked_controls = assessment.applied_controls.all()
+                measures = sorted_by_name(filter(viewable.allows, linked_controls))
+                has_hidden |= len(measures) < len(linked_controls)
                 if measures:
                     applied_controls = []
                     for measure in measures:
-                        evidences = sorted_by_name(measure.evidences.all())
+                        control_evidences = measure.evidences.all()
+                        evidences = sorted_by_name(
+                            filter(viewable.allows, control_evidences)
+                        )
+                        control_has_hidden = len(evidences) < len(control_evidences)
+                        has_hidden |= control_has_hidden
                         applied_controls.append(
                             {
                                 "measure": measure,
                                 "evidences": evidences,
+                                "has_hidden": control_has_hidden,
                             }
                         )
                         selected_evidences += evidences
                     node_data["applied_controls"] = applied_controls
 
+                toc_entry["has_hidden"] = has_hidden
                 toc_entry["controls_count"] = len(measures)
                 toc_entry["evidences_count"] = len(
                     set(direct_evidences).union(
@@ -21664,6 +21727,7 @@ def generate_html(
         "compliance_assessment": compliance_assessment,
         "top_level_nodes": top_level_nodes_data,
         "toc": toc,
+        "has_hidden": any(entry["has_hidden"] for entry in toc),
         "assessments": assessments,
         "ancestors": ancestors,
         "archive_names": archive_names,
@@ -25604,11 +25668,12 @@ class QuickFormViewSet(BaseModelViewSet):
     # 405s the preview. Creating a quick form stays closed, below.
     http_method_names = ["get", "head", "options", "post"]
     filterset_fields = ["folder", "library"]
-    search_fields = ["name", "description", "ref_id"]
+    search_fields = ["name", "description", "use_when", "ref_id"]
 
     permission_overrides = {
         "always_review": "change_quickform",
         "enabled": "change_quickform",
+        "answering_mode": "change_quickform",
     }
 
     def get_queryset(self):
@@ -25673,6 +25738,47 @@ class QuickFormViewSet(BaseModelViewSet):
         quick_form.enabled = value
         quick_form.save(update_fields=["enabled", "updated_at"])
         return Response({"enabled": value})
+
+    @action(detail=True, methods=["post"], url_path="answering-mode")
+    def answering_mode(self, request, pk=None):
+        quick_form = self.get_object()
+        value = request.data.get("answering_mode")
+        if value not in ("", *QuickForm.AnsweringMode.values):
+            return Response(
+                {"error": "invalidAnsweringMode"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        quick_form.answering_mode = value
+        quick_form.save(update_fields=["answering_mode", "updated_at"])
+        return Response({"answering_mode": value})
+
+    @action(detail=False, name="Forms of the libraries not loaded yet")
+    def available(self, request):
+        """For who may load them; `library` is the stored library to load."""
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_loadedlibrary"),
+            folder=Folder.get_root_folder(),
+        ):
+            return Response([])
+        # The latest version of each, whatever the others say.
+        latest = {
+            stored.urn: stored
+            for stored in StoredLibrary.objects.filter(
+                content__quick_forms__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, StoredLibrary
+                ),
+            )
+            .exclude(urn__in=LoadedLibrary.objects.values("urn"))
+            .order_by("version")
+        }
+        forms = [
+            {"library": str(stored.id), **form}
+            for stored in latest.values()
+            for form in library_forms(stored.content)
+        ]
+        return Response(sorted(forms, key=lambda form: str(form["name"]).lower()))
 
     @action(detail=False, url_path="assess-options", name="Forms that assess an object")
     def assess_options(self, request):
@@ -25770,11 +25876,11 @@ class QuickFormViewSet(BaseModelViewSet):
         """
         from core.quick_form_preview import fill_preview, loaded_form_document
 
-        return Response(
-            fill_preview(
-                loaded_form_document(self.get_object()), request.data.get("answers")
-            )
+        quick_form = self.get_object()
+        view = fill_preview(
+            loaded_form_document(quick_form), request.data.get("answers")
         )
+        return Response({**view, "answering_mode": quick_form.effective_answering_mode})
 
     @action(detail=True, methods=["get"], name="Quick form pages")
     def pages(self, request, pk):
@@ -26044,9 +26150,11 @@ def quick_form_response_content(response, user=None):
                 "id": str(response.quick_form_id),
                 "name": response.quick_form.get_name_translated,
                 "description": response.quick_form.get_description_translated,
+                "guide": form_guide(response.quick_form, user),
                 "outcomes_definition": response.quick_form.outcomes_definition,
                 "scores_definition": response.quick_form.scores_definition,
                 "subject_question_urn": response.quick_form.subject_question_urn,
+                "answering_mode": response.quick_form.effective_answering_mode,
             },
             "pages": pages,
             "answers": answers,

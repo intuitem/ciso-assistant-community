@@ -12,6 +12,9 @@ version: 21
 publication_date: 2026-11-25
 provider: ISO/IEC
 packager: intuitem
+labels:
+- BASELINE
+- ISO
 translations:
   fr:
     name: Norme internationale ISO/IEC 27001:2022
