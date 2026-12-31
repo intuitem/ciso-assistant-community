@@ -6122,6 +6122,7 @@
 	"visibilityEdit": "Écriture",
 	"visibilityRead": "Lecture",
 	"answers": "Réponses",
+	"answersPrefillHint": "Objet JSON facultatif associant chaque URN de question à sa valeur. Les valeurs acceptent les gabarits ; une valeur rendue vide laisse la question sans réponse.",
 	"respondentAlignment": "Alignement du répondant",
 	"thresholds": "Seuils",
 	"thresholdsHint": "Colore la valeur lorsque les conditions sont remplies. La première ligne correspondante l'emporte.",

@@ -260,6 +260,7 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 | `task_template` | name, description, ref_id | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
 | `validation_flow` | request_notes | `approver` (actor), `requester`, `validation_deadline`, and what is being validated — links to `compliance_assessments`, `evidences`, `policies`, `findings_assessments`, `security_exceptions`. Opens with its submission event. Upsert not available |
 | `right_request` | name, **requested_on**, description, ref_id, due_date, request_type, observation | |
+| `quick_form_response` | name, description, due_date | `quick_form`, `subject` (an object id), `answers` (a table of question URN to value), `respondents` and `reviewers` (users or teams). Opens a draft only: never submits it. Upsert not available |
 
 **Bold** marks a field the object cannot be stored without: publishing refuses a step that leaves one empty, rather than letting the run write a blank. An object whose name the model requires needs one too, unless **Update when it already exists** is on — where the name is optional on the object itself (a managed document, a privacy record), the step may leave it empty.
 
@@ -272,6 +273,21 @@ Four of these are where a run files what an external system reported, and each i
 * **Task** (`task_template`) attaches work. A run creates a dated, assigned task and the occurrence that puts it on the board; recurrence stays something you set up by hand.
 * **Validation flow** (`validation_flow`) asks for sign-off. Name an `approver` and what is being validated — audits, evidences, policies, findings assessments or security exceptions. The requester is the run's own identity unless you name a `requester`. That user must be able to view and change validation flows in the domain, since only the requester can answer a request for changes.
 * **Right Request** (`right_request`) opens a request in **New**. Closing it stays with whoever handles it.
+
+**Quick form response** (`quick_form_response`) opens a draft of a quick form for someone to fill. `quick_form` names the form, `subject` fills and locks its subject question, and `respondents` / `reviewers` attach the people involved (users or teams, not third parties). Without `subject`, leave the subject question to the respondent.
+
+`answers` prefills answers as a table keyed by question URN, with values that accept the usual templates:
+
+```yaml
+fields:
+  quick_form: "urn:my-form:quick_form:review"
+  subject: "{{created_object_id}}"
+  answers:
+    "urn:my-form:question:notes": "Requested by {{requester}}"
+    "urn:my-form:question:risk": "urn:my-form:question:risk:choice:high"
+```
+
+Use a choice URN for a single choice, a list of choice URNs for a multiple choice, and the value type the API expects for other questions (text, number, boolean, date, object reference). A value whose template renders empty or null leaves that question unanswered. The subject question is set through `subject`, not `answers`; file questions, removed questions and object references outside the workflow's reach or the question's filter are refused before anything is written, with no draft created and no one notified. Prefilled answers are only suggestions: the respondent remains free to change them before submitting.
 
 ### Create or update in bulk
 

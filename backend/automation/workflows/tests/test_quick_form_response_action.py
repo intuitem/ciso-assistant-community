@@ -6,12 +6,18 @@ from datetime import date
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
 import core.tasks as core_tasks
 from automation.workflows import authz
-from automation.workflows.actions import required_permissions, validate_create_config
+from automation.workflows.actions import (
+    _validate_quick_form_answers,
+    required_permissions,
+    validate_create_config,
+)
 from automation.workflows.engine import run_identity, start_instance
 from automation.workflows.graph import save_graph
 from automation.workflows.models import Workflow, WorkflowInstance, WorkflowVersion
@@ -20,6 +26,7 @@ from core.models import (
     Actor,
     Answer,
     Question,
+    QuestionChoice,
     QuickForm,
     QuickFormPage,
     QuickFormResponse,
@@ -127,6 +134,40 @@ def create_config(form, **fields):
             **fields,
         },
     }
+
+
+def add_question(
+    form,
+    *,
+    type_="text",
+    config=None,
+    choices=0,
+    urn=None,
+    is_removed=False,
+    required=False,
+):
+    urn = urn or f"urn:test:quick_form:{uuid.uuid4()}:q"
+    question = Question.objects.create(
+        page=form.pages.first(),
+        urn=urn,
+        type=type_,
+        config=config or {},
+        folder=form.folder,
+        is_removed=is_removed,
+        required=required,
+    )
+    choice_urns = []
+    for index in range(choices):
+        choice_urn = f"{urn}:choice:{index}"
+        QuestionChoice.objects.create(
+            question=question,
+            urn=choice_urn,
+            value=f"Choice {index}",
+            add_score=index,
+            folder=form.folder,
+        )
+        choice_urns.append(choice_urn)
+    return question, choice_urns
 
 
 def client_for(user):
@@ -500,6 +541,523 @@ class TestQuickFormResponseCreation:
         instance = start_instance(version)
         assert instance.status == WorkflowInstanceStatus.FAILED
         assert not QuickFormResponse.objects.exists()
+
+
+class TestQuickFormAnswerPrefill:
+    def test_without_answers_the_response_is_unchanged(self):
+        domain = make_domain("Quick form no answers")
+        form, _subject_urn, note_urn = make_form(domain)
+        instance = start_instance(action_flow(domain, create_config(form)))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert response.name == form.name
+        assert (
+            Answer.objects.get(response=response, question__urn=note_urn).value is None
+        )
+
+    def test_answers_use_the_value_types_the_api_expects(self):
+        domain = make_domain("Quick form answer types")
+        form, _subject_urn, note_urn = make_form(domain)
+        unique, unique_choices = add_question(form, type_="unique_choice", choices=3)
+        multiple, multiple_choices = add_question(
+            form, type_="multiple_choice", choices=4
+        )
+        number, _ = add_question(form, type_="number")
+        boolean, _ = add_question(form, type_="boolean")
+        date_q, _ = add_question(form, type_="date")
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    answers={
+                        unique.urn: unique_choices[1],
+                        multiple.urn: [multiple_choices[0], multiple_choices[2]],
+                        note_urn: "Looks good",
+                        number.urn: 3.5,
+                        boolean.urn: True,
+                        date_q.urn: "2026-05-01",
+                    },
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        unique_answer = Answer.objects.get(response=response, question=unique)
+        multiple_answer = Answer.objects.get(response=response, question=multiple)
+        assert list(unique_answer.selected_choices.values_list("urn", flat=True)) == [
+            unique_choices[1]
+        ]
+        assert set(multiple_answer.selected_choices.values_list("urn", flat=True)) == {
+            multiple_choices[0],
+            multiple_choices[2],
+        }
+        assert Answer.objects.get(response=response, question__urn=note_urn).value == (
+            "Looks good"
+        )
+        assert Answer.objects.get(response=response, question=number).value == 3.5
+        assert Answer.objects.get(response=response, question=boolean).value is True
+        assert Answer.objects.get(response=response, question=date_q).value == (
+            "2026-05-01"
+        )
+
+    def test_templates_keep_the_type_they_resolve_to(self):
+        domain = make_domain("Quick form template answer types")
+        form, _subject_urn, _note_urn = make_form(domain)
+        number, _ = add_question(form, type_="number")
+        boolean, _ = add_question(form, type_="boolean")
+        multiple, choices = add_question(form, type_="multiple_choice", choices=3)
+        date_q, _ = add_question(form, type_="date")
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    answers={
+                        number.urn: "{{payload.n}}",
+                        boolean.urn: "{{payload.flag}}",
+                        multiple.urn: "{{payload.selected}}",
+                        date_q.urn: "{{payload.when}}",
+                    },
+                ),
+            ),
+            payload={
+                "n": 120,
+                "flag": True,
+                "selected": [choices[0], choices[2]],
+                "when": "2026-05-01",
+            },
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert Answer.objects.get(response=response, question=number).value == 120
+        assert Answer.objects.get(response=response, question=boolean).value is True
+        multiple_answer = Answer.objects.get(response=response, question=multiple)
+        assert set(multiple_answer.selected_choices.values_list("urn", flat=True)) == {
+            choices[0],
+            choices[2],
+        }
+        assert Answer.objects.get(response=response, question=date_q).value == (
+            "2026-05-01"
+        )
+
+    def test_wrong_answer_types_fail_without_draft(self):
+        domain = make_domain("Quick form wrong answer types")
+        form, _subject_urn, _note_urn = make_form(domain)
+        number, _ = add_question(form, type_="number")
+        boolean, _ = add_question(form, type_="boolean")
+        text, _ = add_question(form, type_="text")
+        date_q, _ = add_question(form, type_="date")
+        unique, _ = add_question(form, type_="unique_choice", choices=1)
+        multiple, _ = add_question(form, type_="multiple_choice", choices=1)
+        for answers in (
+            {number.urn: "120"},
+            {boolean.urn: "true"},
+            {text.urn: 7},
+            {date_q.urn: "1 May 2026"},
+            {unique.urn: [unique.urn]},
+            {multiple.urn: "not a list"},
+        ):
+            instance = start_instance(
+                action_flow(domain, create_config(form, answers=answers))
+            )
+            assert instance.status == WorkflowInstanceStatus.FAILED
+            assert not QuickFormResponse.objects.exists()
+
+    def test_unknown_question_or_choice_fails_without_draft_or_notice(
+        self, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        domain = make_domain("Quick form unknown answer")
+        form, _subject_urn, _note_urn = make_form(domain)
+        unique, _choices = add_question(form, type_="unique_choice", choices=2)
+        _user, respondent = make_respondent()
+        sent = []
+        monkeypatch.setattr(
+            core_tasks,
+            "send_quick_form_started_notification",
+            lambda pk: sent.append(pk),
+        )
+        for answers, expected in (
+            (
+                {"urn:test:unknown": "value"},
+                "an answer names a question the form does not hold",
+            ),
+            (
+                {unique.urn: "urn:test:unknown-choice"},
+                "an answer names a choice the question does not offer",
+            ),
+        ):
+            with django_capture_on_commit_callbacks(execute=True):
+                instance = start_instance(
+                    action_flow(
+                        domain,
+                        create_config(
+                            form,
+                            answers=answers,
+                            respondents=str(respondent.id),
+                        ),
+                    )
+                )
+            assert instance.status == WorkflowInstanceStatus.FAILED
+            assert not QuickFormResponse.objects.exists()
+            assert sent == []
+            messages = list(
+                instance.logs.filter(event_type="error").values_list(
+                    "message", flat=True
+                )
+            )
+            assert any(expected in message for message in messages)
+
+    def test_empty_template_rendering_leaves_questions_unanswered(self):
+        domain = make_domain("Quick form empty answers")
+        form, _subject_urn, note_urn = make_form(domain)
+        second, _ = add_question(form, type_="text")
+        unique, _choices = add_question(form, type_="unique_choice", choices=2)
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    answers={
+                        note_urn: "{{missing_value}}",
+                        second.urn: None,
+                        unique.urn: "{{missing_value}}",
+                    },
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert (
+            Answer.objects.get(response=response, question__urn=note_urn).value is None
+        )
+        assert Answer.objects.get(response=response, question=second).value is None
+        unique_answer = Answer.objects.get(response=response, question=unique)
+        assert not unique_answer.selected_choices.exists()
+
+    def test_subject_file_and_removed_questions_are_refused(self):
+        domain = make_domain("Quick form refused questions")
+        form, subject_urn, _note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        file_question, _ = add_question(form, type_="file")
+        removed, _ = add_question(form, type_="text", is_removed=True)
+        for answers in (
+            {subject_urn: [str(entity.id)]},
+            {file_question.urn: "attachment"},
+            {removed.urn: "old"},
+        ):
+            instance = start_instance(
+                action_flow(domain, create_config(form, answers=answers))
+            )
+            assert instance.status == WorkflowInstanceStatus.FAILED
+            assert not QuickFormResponse.objects.exists()
+
+    def test_object_reference_answers_follow_subject_reach_and_question_filter(self):
+        domain = make_domain("Quick form answer reference")
+        neighbour = make_domain("Quick form answer neighbour")
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        entity = Entity.objects.create(name="Local", folder=domain)
+        hidden = Entity.objects.create(name="Hidden Vendor", folder=neighbour)
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(form, answers={reference.urn: str(entity.id)}),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        answer = Answer.objects.get(response=response, question=reference)
+        assert answer.value == [str(entity.id)]
+
+        failed = start_instance(
+            action_flow(
+                domain,
+                create_config(form, answers={reference.urn: [str(hidden.id)]}),
+            )
+        )
+        assert failed.status == WorkflowInstanceStatus.FAILED
+        assert QuickFormResponse.objects.count() == 1
+
+        filtered, _ = add_question(
+            form,
+            type_="object_reference",
+            config={"model": "entity", "filters": {"folder": str(neighbour.id)}},
+        )
+        refused = start_instance(
+            action_flow(
+                domain,
+                create_config(form, answers={filtered.urn: [str(entity.id)]}),
+            )
+        )
+        assert refused.status == WorkflowInstanceStatus.FAILED
+        assert QuickFormResponse.objects.count() == 1
+
+    def test_prefilled_answers_drive_score_outcome_refs_and_title(self):
+        domain = make_domain("Quick form answers results")
+        form, _subject_urn, note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        choice, choice_urns = add_question(form, type_="unique_choice", choices=4)
+        form.title_question_urn = note_urn
+        form.scores_definition = {"aggregation": "sum", "min": 0, "max": 3}
+        form.outcomes_definition = [
+            {"ref_id": "high", "expression": "response.score >= 3"}
+        ]
+        form.save(
+            update_fields=[
+                "title_question_urn",
+                "scores_definition",
+                "outcomes_definition",
+            ]
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    subject=str(entity.id),
+                    answers={note_urn: "Prefilled title", choice.urn: choice_urns[3]},
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert response.name == "Prefilled title"
+        assert response.score == 3.0
+        assert response.outcome_refs == "high"
+
+    def test_explicit_name_wins_over_a_prefilled_title(self):
+        domain = make_domain("Quick form answers explicit name")
+        form, _subject_urn, note_urn = make_form(domain)
+        form.title_question_urn = note_urn
+        form.save(update_fields=["title_question_urn"])
+        config = create_config(form, answers={note_urn: "Prefilled title"})
+        config["fields"]["name"] = "Explicit name"
+        instance = start_instance(action_flow(domain, config))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        assert QuickFormResponse.objects.get().name == "Explicit name"
+
+    def test_draft_stays_draft_and_a_respondent_can_edit_then_submit(self):
+        domain = make_domain("Quick form answer draft")
+        form, _subject_urn, note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        respondent_user, respondent = make_respondent()
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    subject=str(entity.id),
+                    respondents=str(respondent.id),
+                    answers={note_urn: "Prefilled"},
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert response.status == QuickFormResponse.Status.DRAFT
+        assert response.started_at is not None
+        client = client_for(respondent_user)
+        updated = client.patch(
+            f"/api/my-requests/{response.id}/answers/",
+            {"answers": {note_urn: "Edited"}},
+            format="json",
+        )
+        assert updated.status_code == 200
+        submitted = client.post(f"/api/my-requests/{response.id}/submit/")
+        assert submitted.status_code == 200
+        response.refresh_from_db()
+        assert response.status == QuickFormResponse.Status.SUBMITTED
+        assert Answer.objects.get(response=response, question__urn=note_urn).value == (
+            "Edited"
+        )
+
+    def test_error_messages_reveal_no_object_name_or_answer_content(self):
+        domain = make_domain("Quick form answer messages")
+        neighbour = make_domain("Quick form answer messages neighbour")
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        unique, _choices = add_question(form, type_="unique_choice", choices=1)
+        hidden = Entity.objects.create(name="Hidden Vendor", folder=neighbour)
+        for answers in (
+            {reference.urn: [str(hidden.id)]},
+            {unique.urn: "ConfidentialChoice"},
+        ):
+            instance = start_instance(
+                action_flow(domain, create_config(form, answers=answers))
+            )
+            assert instance.status == WorkflowInstanceStatus.FAILED
+            messages = " ".join(
+                instance.logs.filter(event_type="error").values_list(
+                    "message", flat=True
+                )
+            )
+            assert "Hidden Vendor" not in messages
+            assert str(hidden.id) not in messages
+            assert "ConfidentialChoice" not in messages
+
+    def test_publish_checks_answers_table_and_known_question_urns(self):
+        domain = make_domain("Quick form answer publish")
+        form, _subject_urn, note_urn = make_form(domain)
+        bad_table = action_flow(
+            domain, create_config(form, answers="not a table")
+        ).nodes.get(type="action")
+        assert [code for code, _ in validate_create_config(bad_table)] == [
+            "action_create_bad_answers"
+        ]
+        unknown = action_flow(
+            domain,
+            create_config(form, answers={"urn:test:unknown-question": "value"}),
+        ).nodes.get(type="action")
+        assert [code for code, _ in validate_create_config(unknown)] == [
+            "action_create_unknown_answer_question"
+        ]
+        known = action_flow(
+            domain, create_config(form, answers={note_urn: "value"})
+        ).nodes.get(type="action")
+        assert validate_create_config(known) == []
+
+    def test_queries_do_not_grow_with_the_number_of_choices(self):
+        def queries_for(choice_count):
+            domain = make_domain(f"Quick form queries {choice_count}")
+            form, _subject_urn, _note_urn = make_form(domain)
+            question, choices = add_question(
+                form, type_="multiple_choice", choices=choice_count
+            )
+            config = create_config(form, answers={question.urn: choices})
+            with CaptureQueriesContext(connection) as captured:
+                instance = start_instance(action_flow(domain, config))
+            assert instance.status == WorkflowInstanceStatus.COMPLETED
+            return len(captured)
+
+        queries_for(3)  # warm the model and permission caches
+        assert queries_for(2) == queries_for(20)
+
+    def test_validation_queries_do_not_grow_with_the_number_of_choice_answers(self):
+        domain = make_domain("Quick form validation queries")
+        form, _subject_urn, _note_urn = make_form(domain)
+        questions = []
+        for _ in range(10):
+            question, choices = add_question(form, type_="unique_choice", choices=2)
+            questions.append((question, choices[0]))
+        instance = start_instance(action_flow(domain, create_config(form)))
+
+        def queries_for(count):
+            answers = {question.urn: choice for question, choice in questions[:count]}
+            with CaptureQueriesContext(connection) as captured:
+                _validate_quick_form_answers(
+                    form, answers, instance, None, instance.folder
+                )
+            return len(captured)
+
+        queries_for(1)  # warm the model and permission caches
+        assert queries_for(1) == queries_for(10)
+
+    def test_empty_list_elements_are_removed(self):
+        domain = make_domain("Quick form empty list elements")
+        form, _subject_urn, _note_urn = make_form(domain)
+        partial, partial_choices = add_question(
+            form, type_="multiple_choice", choices=3
+        )
+        emptied, _ = add_question(form, type_="multiple_choice", choices=2)
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    answers={
+                        partial.urn: [
+                            partial_choices[0],
+                            "{{missing_value}}",
+                            None,
+                        ],
+                        emptied.urn: ["{{missing_value}}", None],
+                    },
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        partial_answer = Answer.objects.get(response=response, question=partial)
+        assert list(partial_answer.selected_choices.values_list("urn", flat=True)) == [
+            partial_choices[0]
+        ]
+        emptied_answer = Answer.objects.get(response=response, question=emptied)
+        assert not emptied_answer.selected_choices.exists()
+
+    def test_object_reference_answer_obeys_response_domain_and_automation_scope(
+        self, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        domain = make_domain("Quick form parent domain")
+        subject_domain = Folder.objects.create(
+            name="Quick form subject domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        sibling_domain = Folder.objects.create(
+            name="Quick form sibling domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        subject = Entity.objects.create(name="Subject", folder=subject_domain)
+        local = Entity.objects.create(name="Local", folder=subject_domain)
+        sibling = Entity.objects.create(name="Sibling", folder=sibling_domain)
+
+        same_domain = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    subject=str(subject.id),
+                    answers={reference.urn: [str(local.id)]},
+                ),
+            )
+        )
+        assert same_domain.status == WorkflowInstanceStatus.COMPLETED, (
+            same_domain.variables
+        )
+        response = QuickFormResponse.objects.get()
+        assert Answer.objects.get(response=response, question=reference).value == [
+            str(local.id)
+        ]
+
+        _user, respondent = make_respondent()
+        sent = []
+        monkeypatch.setattr(
+            core_tasks,
+            "send_quick_form_started_notification",
+            lambda pk: sent.append(pk),
+        )
+        with django_capture_on_commit_callbacks(execute=True):
+            failed = start_instance(
+                action_flow(
+                    domain,
+                    create_config(
+                        form,
+                        subject=str(subject.id),
+                        respondents=str(respondent.id),
+                        answers={reference.urn: [str(sibling.id)]},
+                    ),
+                )
+            )
+        assert failed.status == WorkflowInstanceStatus.FAILED
+        assert QuickFormResponse.objects.count() == 1
+        assert sent == []
+        messages = list(
+            failed.logs.filter(event_type="error").values_list("message", flat=True)
+        )
+        assert any(
+            "an answer points at an object outside this workflow's reach" in message
+            for message in messages
+        )
 
 
 WorkflowInstanceStatus = WorkflowInstance.Status

@@ -680,6 +680,48 @@
 		}
 	}
 
+	// create_object answers table — raw JSON editing, same pattern as the
+	// filter editors above. The local text keeps invalid JSON on screen while
+	// the config keeps its last valid table.
+	let answersRawJson = $state('{}');
+	let answersRawError = $state(false);
+	let answersNodeId: string | null = null;
+	$effect(() => {
+		const nodeId =
+			nodeDomain?.type === 'action' &&
+			actionConfig?.type === 'create_object' &&
+			actionConfig?.model === 'quick_form_response'
+				? selectedNode.id
+				: null;
+		if (nodeId !== answersNodeId) {
+			answersNodeId = nodeId;
+			answersRawError = false;
+			answersRawJson = JSON.stringify(actionConfig?.fields?.answers ?? {}, null, 2);
+		}
+	});
+
+	function syncAnswersRaw() {
+		const text = answersRawJson.trim();
+		if (!text) {
+			delete actionConfig.fields.answers;
+			answersRawError = false;
+			onChange();
+			return;
+		}
+		try {
+			const parsed = JSON.parse(text);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				actionConfig.fields.answers = parsed;
+				answersRawError = false;
+				onChange();
+			} else {
+				answersRawError = true;
+			}
+		} catch {
+			answersRawError = true;
+		}
+	}
+
 	function resetReadModel() {
 		// Field whitelists differ per model: stale filters/ordering would fail
 		// publish validation. Includes are per-model too — the backend rejects
@@ -1875,7 +1917,21 @@
 					{#each Object.entries(creatableEntry?.params ?? {}) as [paramName, endpoint] (paramName)}
 						<label>
 							{@render fieldLabel(safeTranslate(paramName))}
-							{#if endpoint}
+							{#if paramName === 'answers'}
+								<div class="flex flex-col gap-1">
+									<textarea
+										class="input w-full text-sm font-mono"
+										rows="4"
+										placeholder={'{"urn:question:1": "value"}'}
+										bind:value={answersRawJson}
+										oninput={syncAnswersRaw}
+									></textarea>
+									{#if answersRawError}
+										<span class="text-[10px] text-error-500">{m.invalidJson()}</span>
+									{/if}
+									<span class="text-[10px] text-surface-500">{m.answersPrefillHint()}</span>
+								</div>
+							{:else if endpoint}
 								<select
 									class="select w-full text-sm"
 									bind:value={actionConfig.fields[paramName]}

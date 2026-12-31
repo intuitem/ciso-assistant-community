@@ -313,6 +313,99 @@ describe('Inspector create_object folder picker', () => {
 	});
 });
 
+const ANSWERS_MODEL = {
+	key: 'quick_form_response',
+	fields: ['name', 'description', 'due_date'],
+	fk_fields: {},
+	params: {
+		quick_form: 'quick-forms',
+		subject: null,
+		answers: null,
+		respondents: null,
+		reviewers: null
+	},
+	required_params: ['quick_form'],
+	required_fields: [],
+	allowed_values: {},
+	upsert: false,
+	folder_from: null,
+	match_on: []
+};
+
+function renderAnswers(answers: Record<string, unknown>) {
+	return renderAction(
+		{
+			type: 'create_object',
+			model: 'quick_form_response',
+			folder: '',
+			fields: {
+				quick_form: 'urn:my-form:quick_form:review',
+				answers
+			},
+			upsert: false
+		},
+		{ creatableModels: [ANSWERS_MODEL] }
+	);
+}
+
+function answersTextarea(): HTMLTextAreaElement {
+	const textarea = document.querySelector('textarea[placeholder*="urn:question"]');
+	if (!textarea) throw new Error('answers textarea not rendered');
+	return textarea as HTMLTextAreaElement;
+}
+
+describe('Inspector create_object answers', () => {
+	it('edits and reads back the answers table without losing templates', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		const textarea = answersTextarea();
+		expect(textarea.value).toContain('"urn:my-form:question:notes": "{{payload.note}}"');
+		await fireEvent.input(textarea, {
+			target: {
+				value: JSON.stringify({
+					'urn:my-form:question:notes': 'Updated {{payload.note}}',
+					'urn:my-form:question:risk': 'urn:my-form:choice:high'
+				})
+			}
+		});
+		expect(actionConfig().fields).toMatchObject({
+			answers: {
+				'urn:my-form:question:notes': 'Updated {{payload.note}}',
+				'urn:my-form:question:risk': 'urn:my-form:choice:high'
+			}
+		});
+	});
+
+	it('keeps the last valid table and flags invalid JSON', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		await fireEvent.input(answersTextarea(), {
+			target: { value: '{"urn:my-form:question:notes":' }
+		});
+		expect(actionConfig().fields.answers).toEqual({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		expect(document.body.textContent).toContain('Invalid JSON');
+	});
+
+	it('keeps a valid edit as typed and clears the table when emptied', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		const textarea = answersTextarea();
+		const compact = '{"urn:my-form:question:notes":"Updated"}';
+		await fireEvent.input(textarea, { target: { value: compact } });
+		expect(textarea.value).toBe(compact);
+		expect(actionConfig().fields.answers).toEqual({
+			'urn:my-form:question:notes': 'Updated'
+		});
+		await fireEvent.input(textarea, { target: { value: '' } });
+		expect(actionConfig().fields).not.toHaveProperty('answers');
+	});
+});
+
 describe('Inspector request_approval', () => {
 	it('opening a step keeps approvers its author cannot pick or see', async () => {
 		const LOST_ROLE = '11111111-1111-4111-8111-111111111111';

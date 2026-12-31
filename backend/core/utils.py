@@ -1303,6 +1303,40 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
     return False
 
 
+def answer_value_type_error(question, value) -> str | None:
+    """The type check ``AnswerWriteSerializer`` applies to a question's legacy
+    ``value``. Returns the message that rejects the value, or None when it fits
+    the question type. Shared so prefilled answers and the API agree."""
+    from core.models import Question
+
+    if value is None:
+        return None
+    q_type = question.type
+    if q_type == Question.Type.TEXT:
+        if not isinstance(value, str):
+            return "Text answers must be a string."
+    elif q_type == Question.Type.NUMBER:
+        if not isinstance(value, (int, float)):
+            return "Number answers must be numeric."
+    elif q_type == Question.Type.UNIQUE_CHOICE:
+        if isinstance(value, list):
+            return "Single choice answers must be a string, not a list."
+    elif q_type == Question.Type.MULTIPLE_CHOICE:
+        if not isinstance(value, list):
+            return "Multiple choice answers must be a list."
+    elif q_type == Question.Type.BOOLEAN:
+        if not isinstance(value, bool):
+            return "Boolean answers must be true or false."
+    elif q_type == Question.Type.DATE:
+        if not isinstance(value, str):
+            return "Date answers must be a string in YYYY-MM-DD format."
+        try:
+            datetime.strptime(value, "%Y-%m-%d")  # noqa: DTZ007
+        except ValueError:
+            return "Date answers must be in YYYY-MM-DD format."
+    return None
+
+
 def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=None):
     """Write a legacy `{question_urn: value}` dict onto the Answer rows of
     *owner*, a RequirementAssessment (owner_field="requirement_assessment")
