@@ -403,7 +403,11 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             controls = viewable(
                 with_mitigated_risks(
                     AppliedControl.objects.filter(
-                        Q(stakeholders__in=study.stakeholders.filter(is_selected=True))
+                        Q(
+                            stakeholders__in=viewable(
+                                study.stakeholders.filter(is_selected=True)
+                            )
+                        )
                         | link_q(scenarios, LINK_ADDITIONAL)
                     )
                     .distinct()
@@ -654,6 +658,32 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
                 s.get("str", ""),
             ),
         )
+
+        # Method fields name linked objects without the masking `read` applies.
+        for scenario in strategic_scenarios_data:
+            scenario["feared_events"] = viewable.serialized(
+                FearedEvent, scenario.get("feared_events")
+            )
+        modes_of = {}
+        for mode in operating_modes:
+            modes_of.setdefault(str(mode.operational_scenario_id), []).append(mode.name)
+        own = {
+            str(pk): text
+            for pk, text in operational_scenarios.values_list(
+                "id", "operating_modes_description"
+            )
+        }
+        for scenario in operational_scenarios_data:
+            parent = scenario.get("strategic_scenario")
+            if parent and not viewable.serialized(StrategicScenario, [parent]):
+                scenario["strategic_scenario"] = {}
+            likely = scenario.get("most_likely_operating_mode")
+            if likely and not viewable.serialized(OperatingMode, [likely]):
+                scenario["most_likely_operating_mode"] = None
+            if not own.get(str(scenario["id"])):
+                scenario["operating_modes_description"] = " | ".join(
+                    modes_of.get(str(scenario["id"]), [])
+                )
 
         # Sort study assets: primary before support, then alphabetical
         study_data = read(EbiosRMStudyReadSerializer(study))

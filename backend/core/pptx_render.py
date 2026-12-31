@@ -24,6 +24,7 @@ from collections.abc import Iterator
 from multiprocessing.connection import Connection
 
 from jinja2 import StrictUndefined
+from jinja2.filters import do_default
 from jinja2.exceptions import (
     SecurityError,
     TemplateError,
@@ -190,7 +191,7 @@ def _package_reasons(source: bytes, budget: list[int], charts: bool) -> set[str]
                         workbooks.append(
                             posixpath.normpath(
                                 posixpath.join(folder, rel.get("Target"))
-                            )
+                            ).lstrip("/")
                         )
                     else:
                         reasons |= _rejected_rel(rel)
@@ -256,12 +257,24 @@ def _xml_safe(value):
     return value
 
 
+# What a report lacks or hides is None: printed as nothing, replaced by default().
+def _none_as_empty(value):
+    return "" if value is None else value
+
+
+def _default(value, default_value="", boolean=False):
+    return default_value if value is None else do_default(value, default_value, boolean)
+
+
 def render_pptx(source: bytes, context: dict) -> bytes:
     """Render the template `source` with `context`, in this process."""
     context = _xml_safe(context)
     prs = Presentation(io.BytesIO(source))
     native = _NativeContent()
-    env = DocxReportSandbox(autoescape=True, undefined=StrictUndefined)
+    env = DocxReportSandbox(
+        autoescape=True, undefined=StrictUndefined, finalize=_none_as_empty
+    )
+    env.filters["default"] = env.filters["d"] = _default
     env.globals.update(
         chart=native.binder(_fill_chart),
         matrix=native.binder(_draw_matrix),

@@ -307,9 +307,9 @@ A floating workshop pad on the right-hand side jumps between sections. Click **E
 
 ### The presentation
 
-**Export** → **PowerPoint** on the study page downloads a short deck for a committee: overview, feared events, RO/TO couples, ecosystem radar (current and residual), strategic and operational scenarios, kill chains, and the risk matrices, main risks and treatment plan. It keeps selected items only, skips the workshops that have none, and shows the first 10 rows of long lists. The radars and the kill chains are drawn as PowerPoint shapes: you can move, recolour or delete each one. The treatment plan holds the controls of the ecosystem and the additional controls of the risk scenarios. It leaves out the existing controls of the scenarios, unless they are also controls of a selected stakeholder, and the controls of the audits.
+**Export** → **PowerPoint** on the study page downloads a short deck for a committee: overview, feared events, RO/TO couples, ecosystem radar (current and residual), strategic and operational scenarios, kill chains, and the risk matrices, main risks and treatment plan. It keeps selected items only, skips the workshops that have none, and shows the first 10 rows of long lists. The radars and the kill chains are drawn as PowerPoint shapes: you can move, recolour or delete each one. The treatment plan holds the controls of the selected stakeholders and the additional controls of the risk scenarios.
 
-In a kill chain, steps keep their attack stage and their height in the graph editor. Within a stage, a step stands to the right of those it follows.
+In a kill chain, steps keep their attack stage, and their height in the graph editor guides where they stand. Within a stage, a step stands to the right of those it follows.
 
 On the PRO plan, you can replace the deck with your own: see [PowerPoint templates](../configuration/settings/custom-templates.md#powerpoint-templates).
 

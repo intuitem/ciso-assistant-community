@@ -83,6 +83,17 @@ def test_tag_split_over_runs_and_autocorrected_quotes():
     assert _texts(render_pptx(_save(prs), {"x": "X", "y": "Y"})) == ["a X b Y"]
 
 
+def test_none_prints_nothing_and_takes_the_default():
+    """What a report lacks or hides is None, and behaves like a missing value."""
+    content = render_pptx(
+        _deck(
+            "[{{ a }}] [{{ a|default('-') }}] [{{ a|d('-')|truncate(3) }}] [{{ b|default('-') }}]"
+        ),
+        {"a": None, "b": 0},
+    )
+    assert _texts(content) == ["[] [-] [-] [0]"]
+
+
 def test_line_breaks_in_values():
     content = render_pptx(_deck("{{ x }}"), {"x": "one\ntwo"})
     assert _texts(content) == ["one\vtwo"]
@@ -401,20 +412,21 @@ def _chart_deck():
     return _save(prs)
 
 
+def rewritten(package, name, edit):
+    """`package` with its entry `name` passed through `edit`."""
+    out = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(package)) as old,
+        zipfile.ZipFile(out, "w") as new,
+    ):
+        for entry in old.namelist():
+            data = old.read(entry)
+            new.writestr(entry, edit(data) if entry == name else data)
+    return out.getvalue()
+
+
 def _with_workbook_rel(source, rel):
     """`source` whose chart workbook has a relationship `rel` more."""
-
-    def rewritten(package, name, edit):
-        out = io.BytesIO()
-        with (
-            zipfile.ZipFile(io.BytesIO(package)) as old,
-            zipfile.ZipFile(out, "w") as new,
-        ):
-            for entry in old.namelist():
-                data = old.read(entry)
-                new.writestr(entry, edit(data) if entry == name else data)
-        return out.getvalue()
-
     with zipfile.ZipFile(io.BytesIO(source)) as package:
         [workbook] = [n for n in package.namelist() if n.endswith(".xlsx")]
     extra = f'<Relationship Id="rId99" {rel}/></Relationships>'.encode()
@@ -449,3 +461,18 @@ def test_chart_workbooks_are_checked_too(rel, reason):
     with pytest.raises(PptxFileRejected) as error:
         check_pptx_file(_with_workbook_rel(source, rel))
     assert error.value.reasons == [reason]
+
+
+def test_absolute_workbook_targets_are_checked_too():
+    source = _chart_deck()
+    with zipfile.ZipFile(io.BytesIO(source)) as package:
+        [rels] = [n for n in package.namelist() if n.startswith("ppt/charts/_rels/")]
+    absolute = rewritten(
+        source, rels, lambda data: data.replace(b'Target="../', b'Target="/ppt/')
+    )
+    assert b'Target="/ppt/' in zipfile.ZipFile(io.BytesIO(absolute)).read(rels)
+    check_pptx_file(absolute)
+    hostile = _with_workbook_rel(absolute, f'Type="{REL}/package" Target="x.xlsx"')
+    with pytest.raises(PptxFileRejected) as error:
+        check_pptx_file(hostile)
+    assert error.value.reasons == ["embeddedObject"]

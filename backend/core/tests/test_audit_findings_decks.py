@@ -116,6 +116,23 @@ def test_audit_deck_leaves_hidden_results_out(admin_client, assessed):  # noqa: 
 
 
 @pytest.mark.django_db
+def test_audit_deck_with_controls_hidden_but_results_shown(admin_client, assessed):  # noqa: F811
+    """A hidden field is None, which the gap table's default() replaces."""
+    assessed.field_visibility = {
+        **(assessed.field_visibility or {}),
+        "applied_controls": {"auditor": "hidden", "respondent": "hidden"},
+    }
+    assessed.save()
+    slides = _audit_slides(admin_client, assessed)
+    assert _titles(slides)[-1] == "Main gaps"
+    assert [row[2] for row in _rows(slides[-1])] == [
+        "Non-compliant",
+        "Partially compliant",
+    ]
+    assert "None" not in _text(slides) and "Deploy MFA" not in _text(slides)
+
+
+@pytest.mark.django_db
 def test_audit_deck_hides_controls_the_user_cannot_view(assessed):
     from core.tests.test_scenario_selection import _hidden_domain, _reader
 

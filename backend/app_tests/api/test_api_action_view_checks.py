@@ -32,7 +32,16 @@ from core.models import (
     TaskTemplate,
     Terminology,
 )
-from ebios_rm.models import EbiosRMStudy, FearedEvent, Stakeholder
+from ebios_rm.models import (
+    AttackPath,
+    EbiosRMStudy,
+    FearedEvent,
+    OperatingMode,
+    OperationalScenario,
+    RoTo,
+    Stakeholder,
+    StrategicScenario,
+)
 from iam.models import Folder, Permission, Role, RoleCodename, User
 from privacy.models import Processing, RightRequest
 from test_api_requirements_list_masking import _analyst, _domain
@@ -366,19 +375,68 @@ def test_ebios_rm_report_leaves_out_objects_the_role_cannot_view(world):
             json_definition=RISK_MATRIX_JSON_DEFINITION,
         ),
     )
-    FearedEvent.objects.create(
+    event = FearedEvent.objects.create(
         name="concealed feared event", ebios_rm_study=study, is_selected=True
     )
-    Role.objects.get(name=RoleCodename.ANALYST.value).permissions.remove(
-        Permission.objects.get(codename="view_fearedevent")
+    couple = RoTo.objects.create(
+        ebios_rm_study=study,
+        risk_origin=Terminology.objects.filter(field_path="ro_to.risk_origin").first(),
+        target_objective="objective",
+        is_selected=True,
     )
+    couple.feared_events.add(event)
+    strategic = StrategicScenario.objects.create(
+        ebios_rm_study=study, ro_to_couple=couple, name="hush strategic"
+    )
+    path = AttackPath.objects.create(
+        ebios_rm_study=study,
+        strategic_scenario=strategic,
+        name="path",
+        is_selected=True,
+    )
+    operational = OperationalScenario.objects.create(
+        ebios_rm_study=study, attack_path=path, likelihood=1, is_selected=True
+    )
+    OperatingMode.objects.create(
+        operational_scenario=operational, name="concealed mode", likelihood=1
+    )
+    Stakeholder.objects.create(
+        ebios_rm_study=study,
+        entity=Entity.objects.create(name="supplier", folder=world.mine),
+        category=Terminology.objects.filter(field_path="entity.relationship").first(),
+        is_selected=True,
+    ).applied_controls.add(
+        AppliedControl.objects.create(
+            name="concealed stakeholder control", folder=world.mine
+        )
+    )
+    role = Role.objects.get(name=RoleCodename.ANALYST.value)
     url = f"/api/ebios-rm/studies/{study.id}"
 
-    assert _body(world.client.get(f"{url}/report-data/"))["feared_events"] == []
-    deck = world.client.get(f"{url}/pptx/")
-    assert deck.status_code == status.HTTP_200_OK
-    slides = Presentation(io.BytesIO(deck.content)).slides
-    assert "concealed" not in "".join(etree.tounicode(s._element) for s in slides)
+    def deck_text():
+        deck = world.client.get(f"{url}/pptx/")
+        assert deck.status_code == status.HTTP_200_OK
+        slides = Presentation(io.BytesIO(deck.content)).slides
+        return "".join(etree.tounicode(s._element) for s in slides)
+
+    role.permissions.remove(
+        *Permission.objects.filter(
+            codename__in=["view_fearedevent", "view_operatingmode", "view_stakeholder"]
+        )
+    )
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert report["feared_events"] == []
+    assert report["stakeholders"] == []
+    assert report["strategic_scenarios"][0]["feared_events"] == []
+    assert report["operational_scenarios"][0]["operating_modes_description"] == ""
+    text = deck_text()
+    assert "hush strategic" in text
+    assert "concealed" not in text
+
+    role.permissions.remove(Permission.objects.get(codename="view_strategicscenario"))
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert report["operational_scenarios"][0]["strategic_scenario"] == {}
+    assert "hush" not in deck_text()
 
 
 @pytest.mark.django_db

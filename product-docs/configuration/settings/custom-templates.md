@@ -95,7 +95,7 @@ Select **Download default template** and start from that file: restyle it with y
 
 **Available variables**, on the same screen, lists what each presentation can use. The defaults show the first 10 items of long lists; the full lists are available too. Tags in the slide master and in layouts are not read.
 
-A file is tested on sample reports when you upload it: one with everything in it, and one with as little as possible. Both have the same variables: what a report does not have, or hides from the reader, is empty or `none`. Test it before using it, for example `{%slide if charts.scores %}`. If it fails, the message names the slide and the problem. If it still fails on a real export, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default shows.
+A file is tested on sample reports when you upload it: one with everything in it, and one with as little as possible. Both have the same variables: what a report does not have, or hides from the reader, is empty or `none`. A `none` value prints as nothing and takes the value of `default()`, for example `{{ row.applied_controls|default('-') }}`. Test it before showing a slide, for example `{%slide if charts.scores %}`. If it fails, the message names the slide and the problem. If it still fails on a real export, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default shows.
 
 The choice of language follows the same rule as PDF report templates.
 
