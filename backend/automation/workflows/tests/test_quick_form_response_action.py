@@ -645,6 +645,21 @@ class TestQuickFormAnswerPrefill:
             "2026-05-01"
         )
 
+    def test_large_number_prefill_keeps_its_value(self):
+        domain = make_domain("Quick form large number prefill")
+        form, _subject_urn, _note_urn = make_form(domain)
+        number, _ = add_question(form, type_="number")
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(form, answers={number.urn: "{{payload.n}}"}),
+            ),
+            payload={"n": 1e30},
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert Answer.objects.get(response=response, question=number).value == 1e30
+
     def test_wrong_answer_types_fail_without_draft(self):
         domain = make_domain("Quick form wrong answer types")
         form, _subject_urn, _note_urn = make_form(domain)

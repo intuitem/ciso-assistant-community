@@ -1616,7 +1616,15 @@ class CreateObjectAction(BaseAction):
             raise ActionError(f"create_object: unknown model '{config.get('model')}'")
         if fields is None:
             raw_fields = config.get("fields", {})
-            fields = render(raw_fields, _render_context(instance))
+            raw_params = entry.get("raw_params") or ()
+            fields = render(
+                {
+                    key: value
+                    for key, value in raw_fields.items()
+                    if key not in raw_params
+                },
+                _render_context(instance),
+            )
         else:
             raw_fields = None
         kwargs = {
