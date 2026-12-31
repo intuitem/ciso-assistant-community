@@ -166,10 +166,10 @@ class ExcelUploadHandler:
             return self._error("Processing timeout - file may be too complex", 504)
         except FileNotFoundError as e:
             logger.error(f"Configuration error: {e}")
-            return self._error("Server configuration error", 500, detail=str(e))
-        except Exception as e:
+            return self._error("Server configuration error", 500)
+        except Exception:
             logger.exception("Conversion failed")
-            return self._error("Processing failed", 500, detail=str(e))
+            return self._error("Processing failed", 500)
 
     def _validate_excel(self, data: bytes):
         """Basic validation to prevent zip bombs"""

@@ -1,6 +1,7 @@
 import pytest
 import io
 import openpyxl
+import yaml
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch, ANY
@@ -272,3 +273,115 @@ def test_invalid_workbook_returns_400(workbook, expected):
 
     assert result["status"] == 400, result
     assert expected in result["detail"]
+
+
+def workbook_from_sheets(sheets):
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for title, rows in sheets.items():
+        ws = wb.create_sheet(title)
+        for row in rows:
+            ws.append(row)
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+def framework_sheets(node_id):
+    return {
+        "library_meta": list(META.items()),
+        "fw_meta": [
+            ("type", "framework"),
+            ("urn", "urn:test:risk:framework:demo"),
+            ("base_urn", "urn:test:risk:req_node:demo"),
+        ],
+        "fw_content": [
+            ("assessable", "depth", "node_id", "name"),
+            ("x", 1, node_id, "Node"),
+        ],
+    }
+
+
+def mapping_sheets(relationship, rationale=None, annotation=None):
+    return {
+        "library_meta": list(META.items()),
+        "map_meta": [
+            ("type", "requirement_mapping_set"),
+            ("urn", "urn:test:risk:req_mapping_set:demo"),
+            ("ref_id", "demo"),
+            ("source_framework_urn", "urn:test:risk:framework:a"),
+            ("target_framework_urn", "urn:test:risk:framework:b"),
+            ("source_node_base_urn", "urn:test:risk:req_node:a"),
+            ("target_node_base_urn", "urn:test:risk:req_node:b"),
+        ],
+        "map_content": [
+            (
+                "source_node_id",
+                "target_node_id",
+                "relationship",
+                "rationale",
+                "annotation",
+            ),
+            ("1", "1", relationship, rationale, annotation),
+        ],
+    }
+
+
+def convert(sheets, compat_mode=0):
+    return ExcelUploadHandler().process_upload(
+        SimpleUploadedFile("test.xlsx", workbook_from_sheets(sheets)),
+        compat_mode=compat_mode,
+    )
+
+
+def test_empty_dependencies_are_ignored():
+    result = convert({"library_meta": [*META.items(), ("dependencies", None)]})
+
+    assert result["status"] == 200, result
+    assert "dependencies" not in yaml.safe_load(result["yaml"])
+
+
+@pytest.mark.parametrize("compat_mode", [0, 1, 3])
+def test_numeric_node_id(compat_mode):
+    result = convert(framework_sheets(7), compat_mode)
+
+    assert result["status"] == 200, result
+    framework = yaml.safe_load(result["yaml"])["objects"]["frameworks"][0]
+    assert framework["requirement_nodes"][0]["urn"] == "urn:test:risk:req_node:demo:7"
+
+
+def test_numeric_rationale_and_annotation():
+    result = convert(mapping_sheets("equal", 1, 2))
+
+    assert result["status"] == 200, result
+    for mapping_set in yaml.safe_load(result["yaml"])["objects"][
+        "requirement_mapping_sets"
+    ]:
+        mapping = mapping_set["requirement_mappings"][0]
+        assert (mapping["rationale"], mapping["annotation"]) == ("1", "2")
+
+
+@pytest.mark.parametrize(
+    "sheets, expected",
+    [
+        (mapping_sheets(5), "Invalid relationship"),
+        ({"Controls V8": [("a",), ("b",)]}, "No controls were extracted"),
+        ({"CCM": [("a",), ("b",)]}, "No controls were extracted"),
+    ],
+    ids=["numeric-relationship", "cis", "ccm"],
+)
+def test_rejected_content_returns_400(sheets, expected):
+    result = convert(sheets)
+
+    assert result["status"] == 400, result
+    assert expected in result["detail"]
+
+
+def test_crash_detail_is_not_returned(excel_handler, valid_excel_content, mock_sandbox):
+    mock_sandbox.run_python.side_effect = RuntimeError("Script failed: /secret/path")
+
+    result = excel_handler.process_upload(
+        SimpleUploadedFile("test.xlsx", valid_excel_content)
+    )
+
+    assert result == {"error": "Processing failed", "status": 500}

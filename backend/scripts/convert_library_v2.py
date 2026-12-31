@@ -1417,6 +1417,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             ref_id = str(ref_id).strip() if ref_id is not None else None
             name = data.get("name")
             name = str(name).strip() if name is not None else None
+            node_id = str(data.get("node_id") or "").strip()
 
             if depth == previous_depth + 1:
                 parent_for_depth[depth] = previous_node_urn
@@ -1443,8 +1444,8 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     ref_id_urn = f"node{counter - counter_fix}-{counter_fix + 1}"
                 else:
                     # Adds the ability to use the "node_id" column despite compatibility mode set to "1"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     else:
                         ref_id_urn = (
                             ref_id.lower().replace(" ", "-")
@@ -1467,16 +1468,16 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     counter_fix += fix_count
 
                     # If "ref_id" is already defined, use the defined "ref_id"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     # Else if no "ref_id", use the custom node version
                     else:
                         ref_id_urn = f"node{counter + counter_fix}"
 
                 else:
                     # Adds the ability to use the "node_id" column despite compatibility mode set to "3"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     else:
                         ref_id_urn = (
                             ref_id.lower().replace(" ", "-")
@@ -1487,8 +1488,8 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 urn = f"{base_urn}:{ref_id_urn}"
 
             else:  # If compat mode = {0,2}
-                if data.get("node_id") and data.get("node_id").strip():
-                    urn = f"{base_urn}:{data.get('node_id').strip()}"
+                if node_id:
+                    urn = f"{base_urn}:{node_id}"
                 elif ref_id:
                     # [+] Compat check
                     ref_id_clean = clean_urn_suffix(ref_id, compat_mode=compat_mode)
@@ -1854,6 +1855,13 @@ def _handle_requirement_mapping_set(obj, library, wb, sheets, compat_mode, verbo
                 f"(requirement_mapping_set) Missing or empty required field{'s' if len(missing_fields) > 1 else ''} in row #{row[0].row}: {', '.join(quoted_fields)}"
             )
 
+        relationship = data["relationship"]
+        require(
+            isinstance(relationship, str),
+            f"(requirement_mapping_set) Invalid relationship in row #{row[0].row}: {relationship!r}. Must be text.",
+        )
+        relationship = relationship.strip()
+
         # [+] Compat mode set to "2" so it can be compatible with every version of mappings >=v2 without having to choose a specific compat mode
         source_node_id = clean_urn_suffix(source_node_id_raw, compat_mode=2)
         target_node_id = clean_urn_suffix(target_node_id_raw, compat_mode=2)
@@ -1868,19 +1876,19 @@ def _handle_requirement_mapping_set(obj, library, wb, sheets, compat_mode, verbo
         entry = {
             "source_requirement_urn": source_node_base_urn + ":" + source_node_id,
             "target_requirement_urn": target_node_base_urn + ":" + target_node_id,
-            "relationship": data.get("relationship").strip(),
+            "relationship": relationship,
         }
         entry_revert = {
             "source_requirement_urn": target_node_base_urn + ":" + target_node_id,
             "target_requirement_urn": source_node_base_urn + ":" + source_node_id,
-            "relationship": revert_relationship(data.get("relationship").strip()),
+            "relationship": revert_relationship(relationship),
         }
         if "rationale" in data and data["rationale"]:
-            entry["rationale"] = data.get("rationale").strip()
-            entry_revert["rationale"] = data.get("rationale").strip()
+            entry["rationale"] = str(data.get("rationale")).strip()
+            entry_revert["rationale"] = str(data.get("rationale")).strip()
         if "annotation" in data and data["annotation"]:
-            entry["annotation"] = data.get("annotation").strip()
-            entry_revert["annotation"] = data.get("annotation").strip()
+            entry["annotation"] = str(data.get("annotation")).strip()
+            entry_revert["annotation"] = str(data.get("annotation")).strip()
         if "strength_of_relationship" in data and data["strength_of_relationship"]:
             entry["strength_of_relationship"] = content_number(
                 data.get("strength_of_relationship"), "strength_of_relationship"
@@ -2147,7 +2155,7 @@ def create_library(
     translations = extract_translations_from_metadata(library_meta, "library")
     if translations:
         library["translations"] = translations
-    if "dependencies" in library_meta:
+    if library_meta.get("dependencies"):
         dependencies = [
             x.strip()
             for x in re.split(r"[\s,]+", library_meta["dependencies"])

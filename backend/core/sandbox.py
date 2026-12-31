@@ -390,9 +390,8 @@ class LinuxSandbox(Sandbox):
 
                 # Check for other common bwrap failures
                 if "bind" in stderr or "permissions" in stderr:
-                    raise SandboxViolationError(
-                        f"Security/Mount error: {result.stderr}"
-                    )
+                    logger.warning("Sandbox mount error", stderr=result.stderr)
+                    raise SandboxViolationError("Security/Mount error")
 
                 raise RuntimeError(f"Sandbox error: {result.stderr}")
 
