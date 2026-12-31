@@ -4343,6 +4343,7 @@
 	"builderReferenceHint": "A válaszadó egy meglévő objektumot választ; csak annak a tartománynak az objektumai közül, amelybe a kérelem kerül.",
 	"objectReferenceSearch": "Objektumok keresése…",
 	"objectReferenceNone": "Nincs kiválasztva semmi",
+	"subject": "Tárgy",
 	"subjectLockedHint": "Rögzített: ez az értékelés ebből az objektumból indult.",
 	"unknownAnswerOwner": "Ennek a válasznak nincs felelőse, ezért a hivatkozásai nem ellenőrizhetők.",
 	"unknownReferenceModel": "Ez a kérdés olyan objektumtípusra mutat, amelyet a platform nem tud feloldani.",
