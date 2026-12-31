@@ -685,6 +685,44 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
                     modes_of.get(str(scenario["id"]), [])
                 )
 
+        # Labels built from the parents' names keep only the names the user may view.
+        study_paths = {
+            str(path.id): path
+            for path in AttackPath.objects.filter(ebios_rm_study=study).select_related(
+                "strategic_scenario"
+            )
+        }
+
+        def strategic_name(path):
+            parent = path.strategic_scenario
+            return parent.name if parent and viewable.allows(parent) else ""
+
+        def relabel_path(row):
+            path = study_paths.get(str(row.get("id")))
+            if path is None:
+                return
+            parent = strategic_name(path)
+            base = path.name or f"Attack Path {str(path.id)[:8]}"
+            row["form_display_name"] = f"{base} ({parent})" if parent else base
+            if not parent and row.get("strategic_scenario"):
+                row["strategic_scenario"] = {}
+
+        attack_paths_data = read(AttackPathReadSerializer(attack_paths, many=True))
+        for row in attack_paths_data:
+            relabel_path(row)
+        path_of = {
+            str(pk): str(path_id)
+            for pk, path_id in operational_scenarios.values_list("id", "attack_path_id")
+        }
+        for scenario in operational_scenarios_data:
+            path = study_paths[path_of[str(scenario["id"])]]
+            shown = viewable.allows(path)
+            if shown:
+                relabel_path(scenario["attack_path"])
+            scenario["str"] = " - ".join(
+                filter(None, (strategic_name(path)[:95], shown and path.name[:95]))
+            )
+
         # Sort study assets: primary before support, then alphabetical
         study_data = read(EbiosRMStudyReadSerializer(study))
         if study_data.get("assets"):
@@ -726,7 +764,7 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             "ro_to_couples": read(RoToReadSerializer(ro_to_couples, many=True)),
             "stakeholders": stakeholders_data,
             "strategic_scenarios": strategic_scenarios_data,
-            "attack_paths": read(AttackPathReadSerializer(attack_paths, many=True)),
+            "attack_paths": attack_paths_data,
             "operational_scenarios": operational_scenarios_data,
             "operating_modes": operating_modes_data,
             "compliance_assessments": compliance_assessments_data,

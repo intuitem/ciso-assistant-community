@@ -391,7 +391,7 @@ def test_ebios_rm_report_leaves_out_objects_the_role_cannot_view(world):
     path = AttackPath.objects.create(
         ebios_rm_study=study,
         strategic_scenario=strategic,
-        name="path",
+        name="mute path",
         is_selected=True,
     )
     operational = OperationalScenario.objects.create(
@@ -436,7 +436,11 @@ def test_ebios_rm_report_leaves_out_objects_the_role_cannot_view(world):
     role.permissions.remove(Permission.objects.get(codename="view_strategicscenario"))
     report = _body(world.client.get(f"{url}/report-data/"))
     assert report["operational_scenarios"][0]["strategic_scenario"] == {}
-    assert "hush" not in deck_text()
+    assert "hush" not in str(report) and "hush" not in deck_text()
+
+    role.permissions.remove(Permission.objects.get(codename="view_attackpath"))
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert "mute" not in str(report) and "mute" not in deck_text()
 
 
 @pytest.mark.django_db
