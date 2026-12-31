@@ -257,7 +257,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "scenarios",
                 "type": "list",
-                "description": "Every scenario: {ref_id, name, description, treatment, treatment_key, justification, strength_of_knowledge, assets, threats, owners, qualifications, controls, existing_controls, current, residual, inherent}; current, residual and inherent are levels {name, hexcolor, value}, for badge()",
+                "description": "Every scenario: {ref_id, name, description, treatment, treatment_key, justification, strength_of_knowledge, assets, threats, owners, qualifications, controls, existing_controls, current, residual, inherent}; current, residual and inherent are levels {name, hexcolor, value}, for badge(); inherent is not rated (--) when inherent risk is off",
             },
             {
                 "name": "top_scenarios",
@@ -354,12 +354,12 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "req",
                 "type": "object",
-                "description": "Requirements by result: compliant, partially_compliant, non_compliant, not_applicable, not_assessed, total; absent when results are hidden",
+                "description": "Requirements by result: compliant, partially_compliant, non_compliant, not_applicable, not_assessed, total; none when results are hidden",
             },
             {
                 "name": "charts",
                 "type": "object",
-                "description": "Data for chart(): charts.results, charts.categories, charts.scores; each is absent when there is nothing to show, test with {%slide if 'scores' in charts %}",
+                "description": "Data for chart(): charts.results, charts.categories, charts.scores; each is none when there is nothing to show, test with {%slide if charts.scores %}",
             },
             {
                 "name": "categories",
@@ -384,7 +384,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "requirement_assessments",
                 "type": "list",
-                "description": "Every requirement: {ref_id, name, description, status, result, result_key, extended_result, score, max_score, observation, answers, evidences, task_templates, applied_controls}; hidden fields are absent",
+                "description": "Every requirement: {ref_id, name, description, status, result, result_key, extended_result, score, max_score, observation, answers, evidences, task_templates, applied_controls}; fields hidden from the reader are none",
             },
             {
                 "name": "ra_count",
@@ -399,12 +399,12 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "category_scores",
                 "type": "object",
-                "description": "Scores by category URN; absent when scores are hidden",
+                "description": "Scores by category URN; empty when scores are hidden",
             },
             {
                 "name": "overall_scores",
                 "type": "object",
-                "description": "Scores of the whole audit; absent when scores are hidden",
+                "description": "Scores of the whole audit; none when scores are hidden",
             },
             {
                 "name": "score_layers",

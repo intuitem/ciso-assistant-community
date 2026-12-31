@@ -9,6 +9,7 @@ from django.db.models import Prefetch
 
 from .generators import (
     _CLOSED_FINDING_STATUSES,
+    _RA_DERIVED_KEYS,
     DocxRenderCrash,
     DocxRenderTimeout,
     _all_readable,
@@ -28,6 +29,11 @@ TEMPLATES = Path(__file__).resolve().parent / "templates" / "core"
 # Slides are read by a committee: the deck names the most important rows and
 # counts the rest. Custom templates also get the full lists.
 DECK_TOP = 10
+
+# Deck data keeps the same keys whatever the settings: what is withheld or
+# missing is None (or empty), so a template checked at upload against the bare
+# sample cannot fail later on a key that is not there.
+NOT_RATED = {"name": "--", "value": -1, "hexcolor": "#A9A9A9"}
 
 # The deck is authored per locale, like the PDF; these are its data labels.
 _DECK_LABELS = {
@@ -303,11 +309,9 @@ def _control_rows(controls, labels, readable):
             "category": labels["category"].get(control.category, "-"),
             "priority": control.get_priority_display() or "-",
             "effort": labels["effort"].get(control.effort, "-"),
-            **(
-                {"risks": [scenario.ref_id for scenario in control.mitigated]}
-                if hasattr(control, "mitigated")
-                else {}
-            ),
+            "risks": [
+                scenario.ref_id for scenario in getattr(control, "mitigated", [])
+            ],
         }
         for control in sorted(
             controls,
@@ -330,7 +334,11 @@ def risk_deck_context(payload, controls, lang="en", readable=_all_readable):
     `controls`. `lang` is a `deck_language`."""
     labels = _DECK_LABELS[lang]
     scenarios = [
-        {**row, "treatment": labels["treatment"].get(row["treatment_key"], "-")}
+        {
+            "inherent": NOT_RATED,
+            **row,
+            "treatment": labels["treatment"].get(row["treatment_key"], "-"),
+        }
         for row in payload["scenarios"]
     ]
     levels = payload["risk_levels"]
@@ -415,6 +423,11 @@ def audit_deck_context(payload, controls, progress, lang="en", readable=_all_rea
     of the audit. What the payload withholds stays out of the slides too."""
     labels = _DECK_LABELS[lang]
     results, categories = payload.get("req"), payload.get("category_results") or []
+    hidden = set(payload["hidden_fields"])
+    withheld = hidden | {key for f in hidden for key in _RA_DERIVED_KEYS.get(f, ())}
+    requirements = [
+        {**dict.fromkeys(withheld), **row} for row in payload["requirement_assessments"]
+    ]
 
     def compliance(counts):
         """Share of the applicable requirements that comply, if any applies."""
@@ -446,7 +459,7 @@ def audit_deck_context(payload, controls, progress, lang="en", readable=_all_rea
             },
         }
         for key in ("non_compliant", "partially_compliant")
-        for row in payload["requirement_assessments"]
+        for row in requirements
         if row.get("result_key") == key
     ]
     rows = (
@@ -456,7 +469,7 @@ def audit_deck_context(payload, controls, progress, lang="en", readable=_all_rea
     )
     left = [row for row in rows if row["status_key"] not in _CONTROL_DONE]
 
-    charts = {}
+    charts = {"results": None, "categories": None, "scores": None}
     if results and results["total"]:
         charts["results"] = deck_chart(
             labels["result"].values(),
@@ -502,6 +515,10 @@ def audit_deck_context(payload, controls, progress, lang="en", readable=_all_rea
             "full_controls",
             "ac_count",
         ),
+        "req": results,
+        "category_scores": payload.get("category_scores") or {},
+        "overall_scores": payload.get("overall_scores"),
+        "requirement_assessments": requirements,
         "gaps": gaps,
         "top_gaps": gaps[:DECK_TOP],
         "controls": rows,

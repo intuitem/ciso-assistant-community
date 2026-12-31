@@ -5971,7 +5971,11 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
             )
         risk_assessment = self.get_object()
-        selection = resolve_selection(request, risk_assessment)
+        selection = resolve_selection(
+            request,
+            risk_assessment,
+            viewable_scenarios(request.user, risk_assessment),
+        )
         viewable = ViewableFilter(request.user)
         # The whole deck in one language: level names follow the active one.
         lang = deck_language(request.user.preferences.get("lang"))

@@ -2,14 +2,17 @@
 
 import io
 from datetime import date
+from unittest import mock
 
 import pytest
 from pptx import Presentation
 
 from core.models import AppliedControl, Asset
+from core.pptx_decks import risk_deck_context
 from core.pptx_render import check_pptx_file
 from core.tests.test_scenario_selection import (  # noqa: F401
     LOW,
+    _assessment_only_viewer,
     _client,
     _control,
     _hidden_domain,
@@ -21,7 +24,7 @@ from core.tests.test_scenario_selection import (  # noqa: F401
     setup,
 )
 from global_settings.models import GlobalSettings
-from iam.models import User
+from iam.models import Permission, Role, User
 
 
 def _deck(client, ra, query=""):
@@ -157,3 +160,18 @@ def test_deck_hides_what_the_user_cannot_view(setup, domain):  # noqa: F811
         f"/api/risk-assessments/{ra.id}/risk_assessment_pptx/"
     )
     assert response.status_code == 403
+
+
+@pytest.mark.django_db
+def test_plan_holds_only_controls_of_scenarios_the_user_can_view(setup, domain):  # noqa: F811
+    """A role can show the controls and not the scenarios they treat: none of
+    those scenarios, nor their controls, reach the deck."""
+    ra = setup["ra"]
+    setup["scenarios"]["R1"].applied_controls.add(_control(domain, "shared control"))
+    viewer = _assessment_only_viewer(domain)
+    Role.objects.get(name="assessment-only").permissions.add(
+        Permission.objects.get(codename="view_appliedcontrol")
+    )
+    with mock.patch("core.views.risk_deck_context", wraps=risk_deck_context) as context:
+        _deck(_client(viewer), ra)
+    assert list(context.call_args.args[1]) == []

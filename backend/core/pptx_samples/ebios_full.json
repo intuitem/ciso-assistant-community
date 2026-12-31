@@ -1,8 +1,8 @@
 {
- "date": "17/12/2026",
- "generated_at": "2026-12-17 09:49:04 (UTC)",
+ "date": "31/12/2026",
+ "generated_at": "2026-12-31 08:34:01 (UTC)",
  "timezone": "UTC",
- "id": "0998387b-03e0-40c9-b0a6-a93a1ae91e3d",
+ "id": "8fe0db00-c0d8-440f-a18b-98d1847baeea",
  "study": {
   "name": "Smart locks",
   "ref_id": "",
@@ -15,8 +15,12 @@
   "reference_entity": "Main",
   "matrix": "selection matrix",
   "status_key": "planned",
-  "authors": [],
-  "reviewers": []
+  "authors": [
+   "admin@scenario-selection-tests.com"
+  ],
+  "reviewers": [
+   "admin@scenario-selection-tests.com"
+  ]
  },
  "primary_assets": [
   "Door codes"
@@ -44,7 +48,9 @@
    "assets": [
     "Door codes"
    ],
-   "qualifications": []
+   "qualifications": [
+    "Confidentiality"
+   ]
   }
  ],
  "top_feared_events": [
@@ -60,7 +66,9 @@
    "assets": [
     "Door codes"
    ],
-   "qualifications": []
+   "qualifications": [
+    "Confidentiality"
+   ]
   }
  ],
  "ro_to_couples": [
@@ -347,7 +355,9 @@
     "hexcolor": "#FFFF00",
     "value": 1
    },
-   "threats": [],
+   "threats": [
+    "Phishing"
+   ],
    "operating_modes": [
     "Phish the installer"
    ]
@@ -373,7 +383,9 @@
     "hexcolor": "#FFFF00",
     "value": 1
    },
-   "threats": [],
+   "threats": [
+    "Phishing"
+   ],
    "operating_modes": [
     "Phish the installer"
    ]
@@ -549,20 +561,35 @@
    "eta": "-",
    "due_date": "-"
   },
-  "id": "06df7722-d1a9-47fb-9dc0-18dc1ab0d9df",
+  "id": "ede47668-8aeb-4e11-98e3-33b4475f691e",
   "include_inherent": false,
   "label_standard": "ISO",
   "use_risk_category_label": false,
   "scenarios": [
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R1",
     "name": "Scenario R1",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
-    "existing_controls": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
+    "existing_controls": [
+     "Backups (Undefined)"
+    ],
     "controls": [
      "only R1 (Undefined)",
      "R1 and R3 (Undefined)"
@@ -583,15 +610,29 @@
     "treatment": "Mitigate"
    },
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R2",
     "name": "Scenario R2",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
     "existing_controls": [
-     "existing on R2 (Undefined)"
+     "existing on R2 (Undefined)",
+     "Backups (Undefined)"
     ],
     "controls": [],
     "treatment_key": "accept",
@@ -610,17 +651,32 @@
     "treatment": "Accept"
    },
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R3",
     "name": "Scenario R3",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
-    "existing_controls": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
+    "existing_controls": [
+     "Backups (Undefined)"
+    ],
     "controls": [
-     "only R3 (Undefined)",
-     "R1 and R3 (Undefined)"
+     "R1 and R3 (Undefined)",
+     "only R3 (Undefined)"
     ],
     "treatment_key": "mitigate",
     "justification": "",
@@ -654,14 +710,29 @@
   ],
   "top_scenarios": [
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R1",
     "name": "Scenario R1",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
-    "existing_controls": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
+    "existing_controls": [
+     "Backups (Undefined)"
+    ],
     "controls": [
      "only R1 (Undefined)",
      "R1 and R3 (Undefined)"
@@ -682,15 +753,29 @@
     "treatment": "Mitigate"
    },
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R2",
     "name": "Scenario R2",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
     "existing_controls": [
-     "existing on R2 (Undefined)"
+     "existing on R2 (Undefined)",
+     "Backups (Undefined)"
     ],
     "controls": [],
     "treatment_key": "accept",
@@ -709,17 +794,32 @@
     "treatment": "Accept"
    },
    {
+    "inherent": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
     "ref_id": "R3",
     "name": "Scenario R3",
     "description": "",
-    "qualifications": [],
-    "assets": [],
-    "threats": [],
-    "owners": [],
-    "existing_controls": [],
+    "qualifications": [
+     "Confidentiality"
+    ],
+    "assets": [
+     "ERP"
+    ],
+    "threats": [
+     "Ransomware"
+    ],
+    "owners": [
+     "admin@scenario-selection-tests.com"
+    ],
+    "existing_controls": [
+     "Backups (Undefined)"
+    ],
     "controls": [
-     "only R3 (Undefined)",
-     "R1 and R3 (Undefined)"
+     "R1 and R3 (Undefined)",
+     "only R3 (Undefined)"
     ],
     "treatment_key": "mitigate",
     "justification": "",

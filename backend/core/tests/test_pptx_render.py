@@ -102,6 +102,25 @@ def test_slide_tags_drop_and_repeat_slides():
     assert len([n for n in names if n.startswith("ppt/slides/slide")]) == 4
 
 
+def test_sections_follow_dropped_and_repeated_slides():
+    prs = _open(_deck("{%slide if empty %}never", "{%slide for i in items %}{{ i }}"))
+    ids = "".join(f'<p14:sldId id="{s.id}"/>' for s in prs.slides._sldIdLst)
+    prs.part._element.append(
+        etree.fromstring(
+            '<p:extLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+            '<p:ext uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}">'
+            '<p14:sectionLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main">'
+            f'<p14:section name="All" id="{{00000000-0000-0000-0000-000000000001}}">'
+            f"<p14:sldIdLst>{ids}</p14:sldIdLst></p14:section></p14:sectionLst></p:ext></p:extLst>"
+        )
+    )
+    content = render_pptx(_save(prs), {"empty": [], "items": ["a", "b"]})
+    rendered = _open(content).part._element
+    listed = [e.get("id") for e in rendered.iter("{*}sldId") if "2010" in e.tag]
+    assert listed == [str(s.id) for s in _open(content).slides._sldIdLst]
+    assert len(listed) == 2
+
+
 def test_table_rows_loop_and_split_over_slides():
     prs = Presentation()
     table = _table(prs, [["Name"], ["{%tr for r in rows %}"], ["{{ r }}"], ["x"]])
@@ -370,3 +389,63 @@ def test_web_links_and_native_charts_are_accepted():
     data.add_series("s", [1])
     slide.shapes.add_chart(XL_CHART_TYPE.PIE, *BOX, data)
     check_pptx_file(_save(prs))
+
+
+def _chart_deck():
+    prs = Presentation()
+    data = CategoryChartData()
+    data.categories = ["a"]
+    data.add_series("s", [1])
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    slide.shapes.add_chart(XL_CHART_TYPE.PIE, *BOX, data)
+    return _save(prs)
+
+
+def _with_workbook_rel(source, rel):
+    """`source` whose chart workbook has a relationship `rel` more."""
+
+    def rewritten(package, name, edit):
+        out = io.BytesIO()
+        with (
+            zipfile.ZipFile(io.BytesIO(package)) as old,
+            zipfile.ZipFile(out, "w") as new,
+        ):
+            for entry in old.namelist():
+                data = old.read(entry)
+                new.writestr(entry, edit(data) if entry == name else data)
+        return out.getvalue()
+
+    with zipfile.ZipFile(io.BytesIO(source)) as package:
+        [workbook] = [n for n in package.namelist() if n.endswith(".xlsx")]
+    extra = f'<Relationship Id="rId99" {rel}/></Relationships>'.encode()
+    return rewritten(
+        source,
+        workbook,
+        lambda book: rewritten(
+            book,
+            "xl/_rels/workbook.xml.rels",
+            lambda rels: rels.replace(b"</Relationships>", extra),
+        ),
+    )
+
+
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+@pytest.mark.parametrize(
+    "rel, reason",
+    [
+        (
+            f'Type="{REL}/externalLink" Target="https://example.com/b.xlsx" '
+            'TargetMode="External"',
+            "externalContent",
+        ),
+        (f'Type="{REL}/package" Target="embeddings/other.xlsx"', "embeddedObject"),
+    ],
+)
+def test_chart_workbooks_are_checked_too(rel, reason):
+    source = _chart_deck()
+    check_pptx_file(source)
+    with pytest.raises(PptxFileRejected) as error:
+        check_pptx_file(_with_workbook_rel(source, rel))
+    assert error.value.reasons == [reason]

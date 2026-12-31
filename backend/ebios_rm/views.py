@@ -28,7 +28,12 @@ from core.pptx_decks import (
     risk_deck_context,
     with_mitigated_risks,
 )
-from core.scenario_selection import LINK_ADDITIONAL, link_q, resolve_selection
+from core.scenario_selection import (
+    LINK_ADDITIONAL,
+    link_q,
+    resolve_selection,
+    viewable_scenarios,
+)
 from core.utils import escape_excel_formula, get_report_timezone
 from openpyxl.styles import Alignment
 from openpyxl.workbook.child import INVALID_TITLE_REGEX
@@ -385,7 +390,9 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             risk, scenarios = None, RiskScenario.objects.none()
             assessment = study.last_risk_assessment
             if assessment and viewable.allows(assessment):
-                selection = resolve_selection(request, assessment)
+                selection = resolve_selection(
+                    request, assessment, viewable_scenarios(request.user, assessment)
+                )
                 scenarios = selection.scenarios
                 risk = risk_deck_context(
                     risk_report_payload(request, assessment, selection, lang),
@@ -458,23 +465,39 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         if risk_assessment and not viewable.allows(risk_assessment):
             risk_assessment = None
 
+        def only_viewable(queryset):
+            ids = viewable.ids(queryset.model)
+            return queryset if ids is None else queryset.filter(pk__in=ids)
+
         # Get all related data, sorted per issue #3715
-        feared_events = FearedEvent.objects.filter(
-            ebios_rm_study=study, is_selected=True
-        ).order_by("-gravity", "name")
-        ro_to_couples = RoTo.objects.filter(
-            ebios_rm_study=study, is_selected=True
-        ).order_by("-pertinence", "risk_origin__name", "target_objective")
-        stakeholders = Stakeholder.objects.filter(
-            ebios_rm_study=study, is_selected=True
-        ).order_by("entity__name")
-        strategic_scenarios = StrategicScenario.objects.filter(ebios_rm_study=study)
-        attack_paths = AttackPath.objects.filter(ebios_rm_study=study, is_selected=True)
-        operational_scenarios = OperationalScenario.objects.filter(ebios_rm_study=study)
+        feared_events = only_viewable(
+            FearedEvent.objects.filter(ebios_rm_study=study, is_selected=True).order_by(
+                "-gravity", "name"
+            )
+        )
+        ro_to_couples = only_viewable(
+            RoTo.objects.filter(ebios_rm_study=study, is_selected=True).order_by(
+                "-pertinence", "risk_origin__name", "target_objective"
+            )
+        )
+        stakeholders = only_viewable(
+            Stakeholder.objects.filter(ebios_rm_study=study, is_selected=True).order_by(
+                "entity__name"
+            )
+        )
+        strategic_scenarios = only_viewable(
+            StrategicScenario.objects.filter(ebios_rm_study=study)
+        )
+        attack_paths = only_viewable(
+            AttackPath.objects.filter(ebios_rm_study=study, is_selected=True)
+        )
+        operational_scenarios = only_viewable(
+            OperationalScenario.objects.filter(ebios_rm_study=study)
+        )
 
         # Get operating modes for all operational scenarios
-        operating_modes = OperatingMode.objects.filter(
-            operational_scenario__in=operational_scenarios
+        operating_modes = only_viewable(
+            OperatingMode.objects.filter(operational_scenario__in=operational_scenarios)
         )
 
         # Build graph data for each operating mode

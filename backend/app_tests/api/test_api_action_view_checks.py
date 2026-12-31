@@ -32,8 +32,8 @@ from core.models import (
     TaskTemplate,
     Terminology,
 )
-from ebios_rm.models import EbiosRMStudy, Stakeholder
-from iam.models import Folder, User
+from ebios_rm.models import EbiosRMStudy, FearedEvent, Stakeholder
+from iam.models import Folder, Permission, Role, RoleCodename, User
 from privacy.models import Processing, RightRequest
 from test_api_requirements_list_masking import _analyst, _domain
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
@@ -352,6 +352,33 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
         assert data["assets"] == [{}]
         assert {} in data["compliance_assessments"]
         assert data["last_risk_assessment"] == {}
+
+
+@pytest.mark.django_db
+def test_ebios_rm_report_leaves_out_objects_the_role_cannot_view(world):
+    """Study objects share the study's folder: only the role can hide them."""
+    study = EbiosRMStudy.objects.create(
+        name="study",
+        folder=world.mine,
+        risk_matrix=RiskMatrix.objects.create(
+            name="matrix",
+            folder=world.mine,
+            json_definition=RISK_MATRIX_JSON_DEFINITION,
+        ),
+    )
+    FearedEvent.objects.create(
+        name="concealed feared event", ebios_rm_study=study, is_selected=True
+    )
+    Role.objects.get(name=RoleCodename.ANALYST.value).permissions.remove(
+        Permission.objects.get(codename="view_fearedevent")
+    )
+    url = f"/api/ebios-rm/studies/{study.id}"
+
+    assert _body(world.client.get(f"{url}/report-data/"))["feared_events"] == []
+    deck = world.client.get(f"{url}/pptx/")
+    assert deck.status_code == status.HTTP_200_OK
+    slides = Presentation(io.BytesIO(deck.content)).slides
+    assert "concealed" not in "".join(etree.tounicode(s._element) for s in slides)
 
 
 @pytest.mark.django_db

@@ -1,6 +1,6 @@
 {
  "audit": {
-  "id": "d8072e4d-d172-4fc5-a95e-b6c71e5ccd16",
+  "id": "263b36cb-332d-45d9-a984-e72a1a8a6aad",
   "name": "Audit Word Export Regression",
   "description": "-",
   "ref_id": "-",
@@ -16,8 +16,8 @@
   },
   "selected_implementation_groups": []
  },
- "date": "30/12/2026",
- "generated_at": "2026-12-30 23:29:01 (UTC)",
+ "date": "31/12/2026",
+ "generated_at": "2026-12-31 08:34:00 (UTC)",
  "timezone": "UTC",
  "contributors": "",
  "req": {
@@ -528,7 +528,8 @@
    "category_key": "",
    "category": "-",
    "priority": "-",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   },
   {
    "ref_id": "",
@@ -540,7 +541,8 @@
    "category_key": "",
    "category": "-",
    "priority": "P1",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   }
  ],
  "controls_to_do": [
@@ -554,7 +556,8 @@
    "category_key": "",
    "category": "-",
    "priority": "-",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   },
   {
    "ref_id": "",
@@ -566,7 +569,8 @@
    "category_key": "",
    "category": "-",
    "priority": "P1",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   }
  ],
  "top_controls": [
@@ -580,7 +584,8 @@
    "category_key": "",
    "category": "-",
    "priority": "-",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   },
   {
    "ref_id": "",
@@ -592,7 +597,8 @@
    "category_key": "",
    "category": "-",
    "priority": "P1",
-   "effort": "-"
+   "effort": "-",
+   "risks": []
   }
  ],
  "shown_categories": [

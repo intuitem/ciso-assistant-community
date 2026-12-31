@@ -135,46 +135,8 @@ def check_pptx_file(source: bytes) -> None:
     The sandbox only governs tags: whatever else a template carries would reach
     everyone who exports with it.
     """
-    reasons = set()
-    strict = etree.XMLParser(resolve_entities=False, no_network=True)
     try:
-        with zipfile.ZipFile(io.BytesIO(source)) as package:
-            entries = package.infolist()
-            if sum(entry.file_size for entry in entries) > MAX_UNPACKED_SIZE:
-                raise PptxFileRejected({"tooLarge"})
-            names = [entry.filename for entry in entries]
-            if "ppt/presentation.xml" not in names or len(
-                {n.lower() for n in names}
-            ) != len(names):
-                raise PptxFileRejected({"invalidFile"})
-
-            # Parts are XML by their declared type, whatever their name ends with.
-            types = {}
-            for entry in etree.fromstring(package.read("[Content_Types].xml"), strict):
-                content_type = entry.get("ContentType", "").lower()
-                part = entry.get("PartName") or "." + entry.get("Extension", "")
-                types[part.lower()] = content_type
-                reasons |= {
-                    reason
-                    for marker, reason in REJECTED_CONTENT_TYPES.items()
-                    if marker in content_type
-                }
-            for name in names:
-                # PowerPoint ignores the case of part names.
-                lower = name.lower()
-                extension = posixpath.splitext(lower)[1]
-                declared = types.get("/" + lower) or types.get(extension, "")
-                if extension == ".rels":
-                    for rel in etree.fromstring(package.read(name), strict):
-                        reasons |= _rejected_rel(name, rel)
-                elif extension == ".xml" or (
-                    declared.endswith("xml") and "svg" not in declared
-                ):
-                    scan = etree.XMLParser(
-                        target=_ActionScan(), resolve_entities=False, no_network=True
-                    )
-                    if etree.fromstring(package.read(name), scan):
-                        reasons.add("macros")
+        reasons = _package_reasons(source, [MAX_UNPACKED_SIZE], charts=True)
     except (
         zipfile.BadZipFile,
         etree.XMLSyntaxError,
@@ -188,7 +150,73 @@ def check_pptx_file(source: bytes) -> None:
         raise PptxFileRejected(reasons)
 
 
-def _rejected_rel(name: str, rel) -> set[str]:
+def _package_reasons(source: bytes, budget: list[int], charts: bool) -> set[str]:
+    """What `source` carries that we refuse. A native chart keeps its data in a
+    workbook of its own, checked in turn (`charts`); `budget` is the unpacked size
+    left for the presentation and its workbooks together."""
+    reasons, workbooks = set(), []
+    strict = etree.XMLParser(resolve_entities=False, no_network=True)
+    with zipfile.ZipFile(io.BytesIO(source)) as package:
+        entries = package.infolist()
+        budget[0] -= sum(entry.file_size for entry in entries)
+        if budget[0] < 0:
+            raise PptxFileRejected({"tooLarge"})
+        names = [entry.filename for entry in entries]
+        if (charts and "ppt/presentation.xml" not in names) or len(
+            {n.lower() for n in names}
+        ) != len(names):
+            raise PptxFileRejected({"invalidFile"})
+
+        # Parts are XML by their declared type, whatever their name ends with.
+        types = {}
+        for entry in etree.fromstring(package.read("[Content_Types].xml"), strict):
+            content_type = entry.get("ContentType", "").lower()
+            part = entry.get("PartName") or "." + entry.get("Extension", "")
+            types[part.lower()] = content_type
+            reasons |= {
+                reason
+                for marker, reason in REJECTED_CONTENT_TYPES.items()
+                if marker in content_type
+            }
+        for name in names:
+            # PowerPoint ignores the case of part names.
+            lower = name.lower()
+            extension = posixpath.splitext(lower)[1]
+            declared = types.get("/" + lower) or types.get(extension, "")
+            if extension == ".rels":
+                for rel in etree.fromstring(package.read(name), strict):
+                    if charts and _is_chart_workbook(name, rel):
+                        folder = posixpath.dirname(posixpath.dirname(name))
+                        workbooks.append(
+                            posixpath.normpath(
+                                posixpath.join(folder, rel.get("Target"))
+                            )
+                        )
+                    else:
+                        reasons |= _rejected_rel(rel)
+            elif extension == ".xml" or (
+                declared.endswith("xml") and "svg" not in declared
+            ):
+                scan = etree.XMLParser(
+                    target=_ActionScan(), resolve_entities=False, no_network=True
+                )
+                if etree.fromstring(package.read(name), scan):
+                    reasons.add("macros")
+        for workbook in workbooks:
+            reasons |= _package_reasons(package.read(workbook), budget, charts=False)
+    return reasons
+
+
+def _is_chart_workbook(name: str, rel) -> bool:
+    return (
+        posixpath.basename(rel.get("Type", "")) == "package"
+        and rel.get("TargetMode") != "External"
+        and "/charts/" in name
+        and rel.get("Target", "").endswith(".xlsx")
+    )
+
+
+def _rejected_rel(rel) -> set[str]:
     kind = posixpath.basename(rel.get("Type", ""))
     target = rel.get("Target", "")
     if rel.get("TargetMode") == "External":
@@ -196,9 +224,6 @@ def _rejected_rel(name: str, rel) -> set[str]:
             return {"externalContent"}
         web = target.lower().startswith(("http://", "https://", "mailto:", "#"))
         return set() if web else {"unsupportedLink"}
-    # A native chart keeps its data in a workbook of its own.
-    if kind == "package" and "/charts/" in name and target.endswith(".xlsx"):
-        return set()
     return {REJECTED_RELS[kind]} if kind in REJECTED_RELS else set()
 
 
@@ -206,7 +231,7 @@ def _rejected_rel(name: str, rel) -> set[str]:
 
 
 # What XML 1.0 cannot hold. Text pasted from Word brings vertical tabs.
-NOT_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def _xml_safe(value):
@@ -246,21 +271,26 @@ def render_pptx(source: bytes, context: dict) -> bytes:
 
 
 def render_pptx_bounded(source: bytes, context: dict) -> bytes:
-    """Render an uploaded template: checked, then opened and rendered in a child
-    process bounded in time and memory, as `render_docx_report_bounded`."""
-    check_pptx_file(source)
+    """Render an uploaded template in a child process bounded in time and memory,
+    as `render_docx_report_bounded`: checked, rendered, and its output checked."""
     outcome = run_bounded(_render_pptx_in_child, source, context)
+    if isinstance(outcome, list):
+        raise PptxFileRejected(set(outcome))
     if isinstance(outcome, tuple):
         raise PptxTemplateError(*outcome)
-    # Tags can print XML: what the check refuses must not come out either.
-    check_pptx_file(outcome)
     return outcome
 
 
 def _render_pptx_in_child(source: bytes, context: dict, conn: Connection) -> None:
     def render():
         try:
-            return render_pptx(source, context)
+            check_pptx_file(source)
+            out = render_pptx(source, context)
+            # Tags can print XML: what the check refuses must not come out either.
+            check_pptx_file(out)
+            return out
+        except PptxFileRejected as e:
+            return e.reasons
         except PptxTemplateError as e:
             return e.code, e.message, e.slide
 
@@ -349,7 +379,9 @@ def _list_slides(prs_part, sld_ids, sld_id, copies: list[Part] | None) -> None:
     """List `copies` after their original, or drop the original when None.
     Sections list slides by id too: a stale one makes PowerPoint repair the file."""
     in_sections = [
-        e for e in prs_part._element.iter(SECTION_SLIDE_ID) if e.get("id") == sld_id.id
+        e
+        for e in prs_part._element.iter(SECTION_SLIDE_ID)
+        if e.get("id") == str(sld_id.id)
     ]
     if copies is None:
         prs_part.drop_rel(sld_id.rId)

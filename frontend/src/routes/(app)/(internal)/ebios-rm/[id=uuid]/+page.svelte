@@ -404,11 +404,18 @@
 						</button>
 					{/if}
 					<!-- Export dropdown -->
-					<div class="relative">
+					<!-- Closes once focus leaves the menu, so its links stay reachable by keyboard -->
+					<div
+						class="relative"
+						onfocusout={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+								setTimeout(() => (exportMenuOpen = false), 150);
+							}
+						}}
+					>
 						<button
 							class="bg-surface-600 hover:bg-purple-600 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 w-full cursor-pointer"
 							onclick={() => (exportMenuOpen = !exportMenuOpen)}
-							onblur={() => setTimeout(() => (exportMenuOpen = false), 150)}
 						>
 							<i class="fa-solid fa-download"></i>
 							<span>{m.exportButton()}</span>

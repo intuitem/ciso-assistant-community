@@ -95,7 +95,7 @@ Select **Download default template** and start from that file: restyle it with y
 
 **Available variables**, on the same screen, lists what each presentation can use. The defaults show the first 10 items of long lists; the full lists are available too. Tags in the slide master and in layouts are not read.
 
-A file is tested on sample reports when you upload it: one with everything in it, and one with as little as possible. If it fails, the message names the slide and the problem. If it still fails on a real export, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default shows.
+A file is tested on sample reports when you upload it: one with everything in it, and one with as little as possible. Both have the same variables: what a report does not have, or hides from the reader, is empty or `none`. Test it before using it, for example `{%slide if charts.scores %}`. If it fails, the message names the slide and the problem. If it still fails on a real export, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default shows.
 
 The choice of language follows the same rule as PDF report templates.
 
@@ -109,7 +109,7 @@ Word and PowerPoint templates use the same restricted Jinja2 engine. Anything an
 |---|---|---|
 | Value | `{{ audit.name }}` | Writes a value |
 | Filter | `{{ items\|join(", ") }}`, `{{ name\|upper }}`, `{{ value\|default("-") }}` | Formats a value. Jinja's built-in filters are available |
-| Condition | `{% if score %}` … `{% elif %}` … `{% else %}` … `{% endif %}` | Writes a part or not |
+| Condition | `{% if score %}` … `{% elif result %}` … `{% else %}` … `{% endif %}` | Writes a part or not |
 | Loop | `{% for item in items %}` … `{% endfor %}`, with `loop.index` and `loop.length` | Repeats a part |
 | Variable | `{% set total = items\|length %}`, `namespace()` to change it inside a loop | Keeps a value for later |
 | Macro | `{% macro row(v) %}` … `{% endmacro %}` | Reuses a piece of the template within the same file |

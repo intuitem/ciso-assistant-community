@@ -8,8 +8,13 @@ import pytest
 
 from core.models import (
     AppliedControl,
+    Asset,
     ComplianceAssessment,
+    Evidence,
+    FilteringLabel,
     RequirementNode,
+    Terminology,
+    Threat,
 )
 from core.pptx_decks import SAMPLES, TEMPLATES, check_deck_override, render_deck
 from core.pptx_render import PptxFileRejected, PptxTemplateError
@@ -28,7 +33,8 @@ from core.tests.test_scenario_selection import (  # noqa: F401
     domain,
     setup,
 )
-from ebios_rm.models import EbiosRMStudy
+from ebios_rm.models import EbiosRMStudy, FearedEvent, OperationalScenario
+from iam.models import User
 from ebios_rm.tests.test_ebios_deck import full_study
 from global_settings.models import GlobalSettings
 
@@ -78,11 +84,47 @@ def _full_audit():
 
 
 def _full_findings(binder):
-    _finding(binder, "F-1", 4, description="Seen twice.", recommendation="Patch.")
-    finding = _finding(binder, "F-2", 3, due_date=date(2027, 1, 1))
-    finding.applied_controls.add(
-        AppliedControl.objects.create(name="Deploy MFA", folder=binder.folder)
-    )
+    control = AppliedControl.objects.create(name="Deploy MFA", folder=binder.folder)
+    evidence = Evidence.objects.create(name="Scan report", folder=binder.folder)
+    label = FilteringLabel.objects.create(label="external", folder=binder.folder)
+    for finding in (
+        _finding(binder, "F-1", 4, description="Seen twice.", recommendation="Patch."),
+        _finding(binder, "F-2", 3, due_date=date(2027, 1, 1)),
+    ):
+        finding.applied_controls.add(control)
+        finding.evidences.add(evidence)
+        finding.filtering_labels.add(label)
+
+
+def _qualification():
+    return Terminology.objects.filter(
+        field_path=Terminology.FieldPath.QUALIFICATIONS
+    ).first()
+
+
+def _fill_scenarios(ra):
+    """Every list of every scenario, so the loops over them are checked too."""
+    asset = Asset.objects.create(name="ERP", folder=ra.folder)
+    threat = Threat.objects.create(name="Ransomware", folder=ra.folder)
+    owner = User.objects.get(email="admin@scenario-selection-tests.com")
+    existing = AppliedControl.objects.create(name="Backups", folder=ra.folder)
+    for scenario in ra.risk_scenarios.all():
+        scenario.assets.add(asset)
+        scenario.threats.add(threat)
+        scenario.owner.add(owner.actor)
+        scenario.qualifications.add(_qualification())
+        scenario.existing_applied_controls.add(existing)
+
+
+def _fill_study(study):
+    owner = User.objects.get(email="admin@scenario-selection-tests.com").actor
+    study.authors.add(owner)
+    study.reviewers.add(owner)
+    threat = Threat.objects.create(name="Phishing", folder=study.folder)
+    for event in FearedEvent.objects.filter(ebios_rm_study=study):
+        event.qualifications.add(_qualification())
+    for scenario in OperationalScenario.objects.filter(ebios_rm_study=study):
+        scenario.threats.add(threat)
 
 
 @pytest.fixture
@@ -104,6 +146,7 @@ def sample(admin_client, setup, assessment, monkeypatch):  # noqa: F811
                 )
                 flags.value = {**(flags.value or {}), "inherent_risk": True}
                 flags.save()
+                _fill_scenarios(setup["ra"])
                 path += "/?scenario__within_tolerance=NO"
             else:
                 setup["ra"].risk_scenarios.all().delete()
@@ -113,6 +156,11 @@ def sample(admin_client, setup, assessment, monkeypatch):  # noqa: F811
             else:
                 audit = _make_audit(_load_framework())
                 audit.create_requirement_assessments()
+                # Results withheld: what they feed is None in the bare sample.
+                audit.field_visibility = {
+                    "result": {"auditor": "hidden", "respondent": "hidden"}
+                }
+                audit.save()
             path = f"compliance-assessments/{audit.id}/pptx"
         elif name == "ebios":
             matrix = setup["ra"].risk_matrix
@@ -123,6 +171,8 @@ def sample(admin_client, setup, assessment, monkeypatch):  # noqa: F811
             )
             if full:
                 study.compliance_assessments.add(_make_audit(_load_framework()))
+                _fill_scenarios(setup["ra"])
+                _fill_study(study)
             path = f"ebios-rm/studies/{study.id}/pptx"
         else:
             if full:
@@ -147,6 +197,30 @@ def test_samples_match_the_context(sample, name, variant):
     assert _shape(json.loads(path.read_text())) == _shape(fresh)
 
 
+@pytest.mark.parametrize("name", DECKS)
+def test_samples_keep_the_same_keys(name):
+    """What is missing is None or empty, never absent: a template that passes
+    both samples cannot fail later on a key that is not there."""
+
+    def missing(full, bare, path=""):
+        if not (isinstance(full, dict) and isinstance(bare, dict)):
+            return set()
+        # Series are named after what they count, scores after the framework.
+        if path.endswith((".series", ".category_scores")):
+            return set()
+        return {f"{path}.{k}" for k in full.keys() ^ bare.keys()} | {
+            key
+            for k in full.keys() & bare.keys()
+            for key in missing(full[k], bare[k], f"{path}.{k}")
+        }
+
+    full, bare = (
+        json.loads((SAMPLES / f"{name}_{variant}.json").read_text())
+        for variant in VARIANTS
+    )
+    assert missing(full, bare) == set()
+
+
 @pytest.mark.parametrize("lang", ["en", "fr"])
 @pytest.mark.parametrize("name", DECKS)
 def test_shipped_decks_pass_the_upload_check(name, lang):
@@ -157,17 +231,28 @@ def test_shipped_decks_pass_the_upload_check(name, lang):
 
 @pytest.mark.parametrize("name", DECKS)
 def test_full_samples_fill_every_slide(name):
-    """Or the check would skip the slides behind a condition."""
+    """Or the check would skip the slides behind a condition. Counted per slide
+    of the template: a repeated slide must not make up for a skipped one."""
     import io
 
     from pptx import Presentation
 
-    from core.pptx_render import render_pptx
+    from jinja2 import StrictUndefined
+
+    from core.generators import DocxReportSandbox
+    from core.pptx_render import _expand_slides
 
     template = (TEMPLATES / f"{name}_deck_template_en.pptx").read_bytes()
     context = json.loads((SAMPLES / f"{name}_full.json").read_text())
-    count = lambda content: len(Presentation(io.BytesIO(content)).slides)  # noqa: E731
-    assert count(render_pptx(template, context)) >= count(template)
+    prs = Presentation(io.BytesIO(template))
+    count = len(prs.slides)
+    kept = {
+        number
+        for number, *_ in _expand_slides(
+            prs, DocxReportSandbox(undefined=StrictUndefined), context
+        )
+    }
+    assert kept == set(range(1, count + 1))
 
 
 @pytest.mark.parametrize("name", DECKS)
@@ -191,6 +276,7 @@ def test_pasted_control_characters_do_not_break_a_deck(name):
         ("risk", "{{ top_scenarios[0].name }}", "optionalData"),
         ("audit", "{{ ''.__class__ }}", "notAllowed"),
         ("audit", "{{ charts.scores.alt }}", "optionalData"),
+        ("audit", "{{ charts.results.alt }}", "optionalData"),
         ("findings", "{% if findings %}", "syntax"),
     ],
 )

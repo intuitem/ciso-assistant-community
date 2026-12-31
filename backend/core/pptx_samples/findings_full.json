@@ -10,9 +10,9 @@
   "authors": "-",
   "reviewers": "-"
  },
- "id": "1577a278-0e89-4375-b24e-e5ac85b367f6",
- "date": "17/12/2026",
- "generated_at": "2026-12-17 09:49:04 (UTC)",
+ "id": "2fdb7ae0-32a3-4dc6-bb4c-fc817af1941c",
+ "date": "31/12/2026",
+ "generated_at": "2026-12-31 08:34:00 (UTC)",
  "timezone": "UTC",
  "findings": [
   {
@@ -27,9 +27,15 @@
    "owners": "-",
    "eta": "-",
    "due_date": "-",
-   "controls": [],
-   "evidences": [],
-   "labels": [],
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "Critical",
     "hexcolor": "#b91c1c"
@@ -51,8 +57,12 @@
    "controls": [
     "Deploy MFA"
    ],
-   "evidences": [],
-   "labels": [],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "High",
     "hexcolor": "#f97316"
@@ -73,9 +83,15 @@
    "owners": "-",
    "eta": "-",
    "due_date": "-",
-   "controls": [],
-   "evidences": [],
-   "labels": [],
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "Critical",
     "hexcolor": "#b91c1c"
@@ -97,8 +113,12 @@
    "controls": [
     "Deploy MFA"
    ],
-   "evidences": [],
-   "labels": [],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "High",
     "hexcolor": "#f97316"
@@ -119,9 +139,15 @@
    "owners": "-",
    "eta": "-",
    "due_date": "-",
-   "controls": [],
-   "evidences": [],
-   "labels": [],
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "Critical",
     "hexcolor": "#b91c1c"
@@ -143,8 +169,12 @@
    "controls": [
     "Deploy MFA"
    ],
-   "evidences": [],
-   "labels": [],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "High",
     "hexcolor": "#f97316"
@@ -165,9 +195,15 @@
    "owners": "-",
    "eta": "-",
    "due_date": "-",
-   "controls": [],
-   "evidences": [],
-   "labels": [],
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "Critical",
     "hexcolor": "#b91c1c"
@@ -188,9 +224,15 @@
    "owners": "-",
    "eta": "-",
    "due_date": "-",
-   "controls": [],
-   "evidences": [],
-   "labels": [],
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [
+    "Scan report"
+   ],
+   "labels": [
+    "external"
+   ],
    "severity": {
     "name": "Critical",
     "hexcolor": "#b91c1c"
