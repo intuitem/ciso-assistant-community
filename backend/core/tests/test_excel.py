@@ -1,6 +1,7 @@
 import pytest
 import io
 import zipfile
+from pathlib import Path
 from unittest.mock import MagicMock, patch, ANY
 from django.core.files.uploadedfile import SimpleUploadedFile
 from core.excel import ExcelUploadHandler
@@ -213,3 +214,16 @@ class TestExcelUploadHandler:
 
         assert result["status"] == 400
         assert "failed security validation" in result["error"]
+
+
+def test_converter_rejects_non_numeric_values():
+    import importlib.util
+
+    script = Path(__file__).resolve().parents[2] / "scripts" / "convert_library_v2.py"
+    spec = importlib.util.spec_from_file_location("convert_library_v2", script)
+    converter = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(converter)
+
+    assert converter.content_number("3", "version") == 3
+    with pytest.raises(converter.LibraryContentError, match="Invalid version"):
+        converter.content_number("abc", "version")

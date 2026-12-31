@@ -65,6 +65,14 @@ class LibraryContentError(ValueError):
     """The workbook content breaks a library rule"""
 
 
+def content_number(value, field, kind=int):
+    """Convert a workbook value to a number, rejecting the file if it isn't one"""
+    try:
+        return kind(value)
+    except TypeError, ValueError, OverflowError:
+        raise LibraryContentError(f"Invalid {field}: {value!r}. Must be a number.")
+
+
 # --- Translation helpers ------------------------------------------------------
 
 
@@ -775,7 +783,7 @@ def parse_risk_matrix(meta, content_ws, wb):
         ctype = str(row[index["type"]].value).strip().lower()
         assert ctype in ("probability", "impact", "risk")
 
-        rid = int(row[index["id"]].value)
+        rid = content_number(row[index["id"]].value, "risk matrix id")
         abbrev = str(row[index["abbreviation"]].value or "").strip()
         name = str(row[index["name"]].value or "").strip()
         desc = str(row[index["description"]].value or "").strip()
@@ -802,7 +810,7 @@ def parse_risk_matrix(meta, content_ws, wb):
             grid_color[rid] = []
             for i in range(size_grid):
                 cell = row[index[f"grid{i}"]]
-                grid[rid].append(int(cell.value))
+                grid[rid].append(content_number(cell.value, "risk matrix grid value"))
                 grid_color[rid].append(get_color(wb, cell))
 
     # Build grid from sorted probability IDs
@@ -1250,9 +1258,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             print(f'💬 ℹ️  No "Translation" found')
 
     if "min_score" in meta:
-        framework["min_score"] = int(meta["min_score"])
+        framework["min_score"] = content_number(meta["min_score"], "min_score")
     if "max_score" in meta:
-        framework["max_score"] = int(meta["max_score"])
+        framework["max_score"] = content_number(meta["max_score"], "max_score")
 
     if meta.get("result_aggregation"):
         result_aggregation = str(meta["result_aggregation"]).strip().lower()
@@ -1298,7 +1306,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             meta["anchor_na_to_target"]
         ).strip().lower() in ("1", "true", "yes", "x")
     if meta.get("target_score") not in (None, ""):
-        framework["target_score"] = float(meta["target_score"])
+        framework["target_score"] = content_number(
+            meta["target_score"], "target_score", float
+        )
 
     score_name = meta.get("scores_definition")
     if score_name and score_name in object_blocks:
@@ -1308,7 +1318,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
         score_defs = []
         for row, data in score_rows_data:
             score_entry = {
-                "score": int(data.get("score")),
+                "score": content_number(data.get("score"), "score"),
                 "name": str(data.get("name", "")).strip(),
                 "description": (
                     str(data.get("description", "")).strip()
@@ -1349,7 +1359,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                         f"(framework) Implementation group {ig_entry['ref_id']!r} "
                         "sets a target_score: the framework needs one too"
                     )
-                ig_entry["target_score"] = float(data["target_score"])
+                ig_entry["target_score"] = content_number(
+                    data["target_score"], "target_score", float
+                )
 
             attach_translations_from_row(ig_entry, ig_header, row)
             ig_defs.append(ig_entry)
@@ -1392,7 +1404,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             if all(value is None or value == "" for value in data.values()):
                 print(f"empty line {counter}")
                 continue
-            depth = int(data.get("depth", 1))
+            depth = content_number(data.get("depth", 1), "depth")
             ref_id = data.get("ref_id")
             ref_id = str(ref_id).strip() if ref_id is not None else None
             name = data.get("name")
@@ -1583,7 +1595,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 node_score_defs = []
                 for n_row, n_data in node_score_rows:
                     entry = {
-                        "score": int(n_data.get("score")),
+                        "score": content_number(n_data.get("score"), "score"),
                         "name": str(n_data.get("name", "")).strip(),
                         "description": (
                             str(n_data.get("description", "")).strip()
@@ -1862,11 +1874,11 @@ def _handle_requirement_mapping_set(obj, library, wb, sheets, compat_mode, verbo
             entry["annotation"] = data.get("annotation").strip()
             entry_revert["annotation"] = data.get("annotation").strip()
         if "strength_of_relationship" in data and data["strength_of_relationship"]:
-            entry["strength_of_relationship"] = int(
-                data.get("strength_of_relationship")
+            entry["strength_of_relationship"] = content_number(
+                data.get("strength_of_relationship"), "strength_of_relationship"
             )
-            entry_revert["strength_of_relationship"] = int(
-                data.get("strength_of_relationship")
+            entry_revert["strength_of_relationship"] = content_number(
+                data.get("strength_of_relationship"), "strength_of_relationship"
             )
         requirement_mappings.append(entry)
         requirement_mappings_revert.append(entry_revert)
@@ -2099,7 +2111,7 @@ def create_library(
         "name": library_meta.get("name"),
         "description": library_meta.get("description"),
         "copyright": library_meta.get("copyright"),
-        "version": int(library_meta["version"]),
+        "version": content_number(library_meta["version"], "version"),
         "publication_date": lib_date,
         "provider": library_meta.get("provider"),
         "packager": library_meta.get("packager"),
