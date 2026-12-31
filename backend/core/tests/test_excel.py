@@ -1,5 +1,6 @@
 import pytest
 import io
+import openpyxl
 import zipfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch, ANY
@@ -227,3 +228,47 @@ def test_converter_rejects_non_numeric_values():
     assert converter.content_number("3", "version") == 3
     with pytest.raises(converter.LibraryContentError, match="Invalid version"):
         converter.content_number("abc", "version")
+
+
+META = {"type": "library", "urn": "urn:test:risk:library:demo", "version": "1"}
+COLUMNS = ["type", "id", "color", "abbreviation", "name", "description", "grid0"]
+
+
+def build_workbook(meta, columns=None, row_type=None):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "library_meta"
+    for item in meta.items():
+        ws.append(item)
+    if columns:
+        ws = wb.create_sheet("matrix_meta")
+        ws.append(["type", "risk_matrix"])
+        ws.append(["urn", "urn:test:risk:matrix:demo"])
+        ws = wb.create_sheet("matrix_content")
+        ws.append(columns)
+        ws.append([row_type, 1])
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize(
+    "workbook, expected",
+    [
+        (build_workbook({k: v for k, v in META.items() if k != "urn"}), "'urn'"),
+        (
+            build_workbook({k: v for k, v in META.items() if k != "version"}),
+            "'version'",
+        ),
+        (build_workbook(META, COLUMNS[:-1], "risk"), "grid0"),
+        (build_workbook(META, COLUMNS, "banana"), "row type 'banana'"),
+    ],
+    ids=["no-urn", "no-version", "missing-column", "bad-row-type"],
+)
+def test_invalid_workbook_returns_400(workbook, expected):
+    result = ExcelUploadHandler().process_upload(
+        SimpleUploadedFile("test.xlsx", workbook)
+    )
+
+    assert result["status"] == 400, result
+    assert expected in result["detail"]

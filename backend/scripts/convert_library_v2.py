@@ -65,6 +65,12 @@ class LibraryContentError(ValueError):
     """The workbook content breaks a library rule"""
 
 
+def require(condition, message):
+    """Reject the file if a workbook validation rule isn't met"""
+    if not condition:
+        raise LibraryContentError(message)
+
+
 def content_number(value, field, kind=int):
     """Convert a workbook value to a number, rejecting the file if it isn't one"""
     try:
@@ -748,10 +754,9 @@ def parse_risk_matrix(meta, content_ws, wb):
             grid_count += 1
         header[col] = i
 
-    assert all(
-        k in header
-        for k in ["type", "id", "color", "abbreviation", "name", "description", "grid0"]
-    )
+    required = ["type", "id", "color", "abbreviation", "name", "description", "grid0"]
+    missing = [column for column in required if column not in header]
+    require(not missing, f"Risk matrix is missing columns: {', '.join(missing)}")
     index = {k: i for i, k in enumerate(header)}
     size_grid = len([h for h in header if h.startswith("grid")])
 
@@ -781,7 +786,10 @@ def parse_risk_matrix(meta, content_ws, wb):
             continue
 
         ctype = str(row[index["type"]].value).strip().lower()
-        assert ctype in ("probability", "impact", "risk")
+        require(
+            ctype in ("probability", "impact", "risk"),
+            f"Invalid risk matrix row type '{ctype}'. Expected probability, impact or risk.",
+        )
 
         rid = content_number(row[index["id"]].value, "risk matrix id")
         abbrev = str(row[index["abbreviation"]].value or "").strip()
@@ -2073,6 +2081,12 @@ def create_library(
 
     if library_meta.get("type") != "library":
         raise LibraryContentError("'library_meta' must declare type = library")
+
+    for field in ("urn", "version"):
+        require(
+            library_meta.get(field) not in (None, ""),
+            f"'library_meta' is missing the required field '{field}'.",
+        )
 
     # Step 2: Format publication_date
     lib_date = library_meta.get("publication_date", datetime.datetime.now())
