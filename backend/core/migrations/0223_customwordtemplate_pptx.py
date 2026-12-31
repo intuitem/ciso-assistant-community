@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0221_perimeter_reference_link_and_decision_entry"),
+        ("core", "0222_quickform_answering_mode"),
     ]
 
     operations = [
