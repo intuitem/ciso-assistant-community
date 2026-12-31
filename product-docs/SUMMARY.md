@@ -248,6 +248,7 @@
 * [Universal search](features/search.md)
 * [My assignments](features/my-assignments.md)
 * [Notifications](features/notifications.md)
+* [Quick form answering modes](features/quick-form-answering-modes.md)
 * [Portals and trust center](features/portals.md)
 * [Framework-specific features](features/framework-specific/README.md)
   * [ISO 27001](features/framework-specific/iso.md)

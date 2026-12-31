@@ -8692,5 +8692,13 @@
 	"assetTierChanges": "Verlauf der Sicherheitsstufe",
 	"tierNoteRequiredHelpText": "Erforderlich. Wird im Stufenverlauf gespeichert.",
 	"moreFields": "Weitere Felder ({count})",
-	"fewerFields": "Weniger Felder"
+	"fewerFields": "Weniger Felder",
+	"targetType": "Zieltyp",
+	"isBreached": "Nicht eingehalten",
+	"committedEta": "Zugesagter Termin",
+	"committedAt": "Zusage erteilt am",
+	"isCurrent": "Aktuell",
+	"isDerived": "Berechnet",
+	"inputs": "Eingaben",
+	"assetRefId": "Asset-ID"
 }

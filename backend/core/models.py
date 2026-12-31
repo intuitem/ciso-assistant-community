@@ -88,6 +88,7 @@ from .base_models import (
     ActorSyncMixin,
     ETADueDateMixin,
     NameDescriptionMixin,
+    _general_settings,
 )
 from .utils import (
     aggregate_compute_results,
@@ -4830,6 +4831,31 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         verbose_name=_("Enabled"),
         help_text=_("Offer this form when assessing an object or publishing it."),
     )
+
+    class AnsweringMode(models.TextChoices):
+        CLASSIC = "classic", _("Classic")
+        MODERN = "modern", _("Modern")
+
+    answering_mode = models.CharField(
+        max_length=10,
+        choices=AnsweringMode.choices,
+        blank=True,
+        default="",
+        verbose_name=_("Answering mode"),
+        help_text=_(
+            "Classic shows a page at a time, modern one question at a time. "
+            "Blank follows the general settings."
+        ),
+    )
+
+    @property
+    def effective_answering_mode(self) -> str:
+        return (
+            self.answering_mode
+            or _general_settings().get("quick_form_answering_mode")
+            or self.AnsweringMode.CLASSIC
+        )
+
     ref_id_prefix = models.CharField(
         max_length=8,
         blank=True,

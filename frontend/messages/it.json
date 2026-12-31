@@ -1900,7 +1900,7 @@
 	"noWidgetsYet": "Non ci sono ancora componenti in questa dashboard",
 	"notExploitable": "Non sfruttabile",
 	"notImportedFrameworks": "Framework non importati",
-	"notes": "note",
+	"notes": "Note",
 	"number": "Numero",
 	"object": "Oggetto",
 	"objectRepr": "Oggetto",
@@ -6781,5 +6781,13 @@
 	"assetTierChanges": "Cronologia dei livelli di sicurezza",
 	"tierNoteRequiredHelpText": "Obbligatorio. Conservato nella cronologia dei livelli.",
 	"moreFields": "Altri campi ({count})",
-	"fewerFields": "Meno campi"
+	"fewerFields": "Meno campi",
+	"targetType": "Tipo di obiettivo",
+	"isBreached": "Non rispettato",
+	"committedEta": "Data dell'impegno",
+	"committedAt": "Impegno preso il",
+	"isCurrent": "Corrente",
+	"isDerived": "Calcolata",
+	"inputs": "Valori in ingresso",
+	"assetRefId": "ID asset"
 }
