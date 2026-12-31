@@ -160,6 +160,34 @@ class TestReadEntry:
 
 
 @pytest.mark.django_db
+def test_quick_form_subject_is_identity_without_label():
+    from django.contrib.contenttypes.models import ContentType
+
+    from core.models import QuickForm, QuickFormResponse
+    from iam.models import Folder
+    from tprm.models import Entity
+
+    entry = READABLE_MODELS["quick_form_response"]
+    folder = Folder.get_root_folder()
+    entity = Entity.objects.create(name="Acme", folder=folder)
+    form = QuickForm.objects.create(name="Form", folder=folder)
+    response = QuickFormResponse.objects.create(
+        name="r",
+        quick_form=form,
+        folder=folder,
+        subject_content_type=ContentType.objects.get_for_model(entity),
+        subject_object_id=entity.pk,
+    )
+    assert entry.computed["subject"](response) == {
+        "id": str(entity.id),
+        "model": "entity",
+    }
+    response.subject_content_type_id = None
+    response.subject_object_id = None
+    assert entry.computed["subject"](response) is None
+
+
+@pytest.mark.django_db
 class TestRequirementAssignmentEntry:
     def setup_assignment(self):
         from core.models import (
