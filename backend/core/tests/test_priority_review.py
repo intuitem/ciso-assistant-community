@@ -169,7 +169,7 @@ def test_unknown_folder_answers_like_an_invisible_one(setup):
 @pytest.mark.django_db
 def test_apply_goes_through_perform_update(setup):
     client, c, _ = setup
-    with mock.patch("core.views.dispatch_webhook_event") as dispatch:
+    with mock.patch("core.views.base.dispatch_webhook_event") as dispatch:
         res = client.post(
             "/api/applied-controls/apply_priority_suggestions/",
             {
@@ -312,7 +312,7 @@ def test_apply_rolls_back_a_failing_row_and_goes_on(setup):
         if len(calls) == 1:
             raise RuntimeError("webhook enqueue failed")
 
-    with mock.patch("core.views.dispatch_webhook_event", side_effect=flaky):
+    with mock.patch("core.views.base.dispatch_webhook_event", side_effect=flaky):
         res = client.post(
             "/api/applied-controls/apply_priority_suggestions/",
             {

@@ -760,7 +760,7 @@ class TestProcessingMultiSheetEndpoint:
         record = {"name": "P", "processing": str(processing.id)}
 
         with patch(
-            "data_wizard.views.RoleAssignment._get_accessible_ids",
+            "iam.models.RoleAssignment._get_accessible_ids",
             return_value=[],
         ):
             resolved, error = consumer._resolve_processing(record)
@@ -769,7 +769,7 @@ class TestProcessingMultiSheetEndpoint:
 
         accessible_consumer = PurposeRecordConsumer(base_context)
         with patch(
-            "data_wizard.views.RoleAssignment._get_accessible_ids",
+            "iam.models.RoleAssignment._get_accessible_ids",
             return_value=[processing.id],
         ):
             resolved, error = accessible_consumer._resolve_processing(record)

@@ -1027,7 +1027,7 @@ def test_custom_override_falls_back_when_the_logo_cannot_be_rendered(
 
 
 def test_logo_fallback_does_not_retry_on_timeout(monkeypatch):
-    from core import views
+    from core.views import base as views
 
     calls = []
 
@@ -1044,7 +1044,7 @@ def test_logo_fallback_does_not_retry_on_timeout(monkeypatch):
 
 
 def test_logo_fallback_retries_once_without_the_logo(monkeypatch):
-    from core import views
+    from core.views import base as views
 
     calls = []
 
