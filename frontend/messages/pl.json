@@ -294,7 +294,7 @@
 	"eventsHistory": "Historia zdarzeń",
 	"viewHistory": "Wyświetl historię",
 	"linkedModels": "Powiązane obiekty",
-	"notes": "uwagi",
+	"notes": "Uwagi",
 	"complianceAssessments": "Audyty",
 	"complianceAssessment": "Audyt",
 	"evidences": "Dowody",
@@ -7285,5 +7285,13 @@
 	"assetTierChanges": "Historia poziomów bezpieczeństwa",
 	"tierNoteRequiredHelpText": "Wymagane. Zapisywane w historii zmian poziomu.",
 	"moreFields": "Więcej pól ({count})",
-	"fewerFields": "Mniej pól"
+	"fewerFields": "Mniej pól",
+	"targetType": "Typ celu",
+	"isBreached": "Niedotrzymane",
+	"committedEta": "Zadeklarowana data",
+	"committedAt": "Data podjęcia zobowiązania",
+	"isCurrent": "Bieżące",
+	"isDerived": "Obliczane",
+	"inputs": "Dane wejściowe",
+	"assetRefId": "ID zasobu"
 }
