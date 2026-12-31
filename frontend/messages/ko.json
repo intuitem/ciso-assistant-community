@@ -4972,5 +4972,13 @@
 	"assetTierChanges": "보안 티어 이력",
 	"tierNoteRequiredHelpText": "필수. 티어 이력에 보관됩니다.",
 	"moreFields": "필드 더 보기 ({count})",
-	"fewerFields": "필드 접기"
+	"fewerFields": "필드 접기",
+	"targetType": "목표 유형",
+	"isBreached": "미준수",
+	"committedEta": "확약일",
+	"committedAt": "확약한 날짜",
+	"isCurrent": "현재",
+	"isDerived": "계산됨",
+	"inputs": "입력",
+	"assetRefId": "자산 ID"
 }

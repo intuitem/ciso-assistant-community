@@ -25673,6 +25673,7 @@ class QuickFormViewSet(BaseModelViewSet):
     permission_overrides = {
         "always_review": "change_quickform",
         "enabled": "change_quickform",
+        "answering_mode": "change_quickform",
     }
 
     def get_queryset(self):
@@ -25737,6 +25738,19 @@ class QuickFormViewSet(BaseModelViewSet):
         quick_form.enabled = value
         quick_form.save(update_fields=["enabled", "updated_at"])
         return Response({"enabled": value})
+
+    @action(detail=True, methods=["post"], url_path="answering-mode")
+    def answering_mode(self, request, pk=None):
+        quick_form = self.get_object()
+        value = request.data.get("answering_mode")
+        if value not in ("", *QuickForm.AnsweringMode.values):
+            return Response(
+                {"error": "invalidAnsweringMode"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        quick_form.answering_mode = value
+        quick_form.save(update_fields=["answering_mode", "updated_at"])
+        return Response({"answering_mode": value})
 
     @action(detail=False, name="Forms of the libraries not loaded yet")
     def available(self, request):
@@ -25862,11 +25876,11 @@ class QuickFormViewSet(BaseModelViewSet):
         """
         from core.quick_form_preview import fill_preview, loaded_form_document
 
-        return Response(
-            fill_preview(
-                loaded_form_document(self.get_object()), request.data.get("answers")
-            )
+        quick_form = self.get_object()
+        view = fill_preview(
+            loaded_form_document(quick_form), request.data.get("answers")
         )
+        return Response({**view, "answering_mode": quick_form.effective_answering_mode})
 
     @action(detail=True, methods=["get"], name="Quick form pages")
     def pages(self, request, pk):
@@ -26140,6 +26154,7 @@ def quick_form_response_content(response, user=None):
                 "outcomes_definition": response.quick_form.outcomes_definition,
                 "scores_definition": response.quick_form.scores_definition,
                 "subject_question_urn": response.quick_form.subject_question_urn,
+                "answering_mode": response.quick_form.effective_answering_mode,
             },
             "pages": pages,
             "answers": answers,
