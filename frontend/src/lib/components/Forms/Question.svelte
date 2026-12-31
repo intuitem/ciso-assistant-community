@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { isQuestionVisible } from '#lib/utils/helpers.js';
+	import { isDark, isQuestionVisible } from '#lib/utils/helpers.js';
 	import * as m from '#paraglide/messages.js';
 	import { Tooltip } from '@skeletonlabs/skeleton-svelte';
 	import SliderInput from './SliderInput.svelte';
@@ -14,6 +14,8 @@
 		form?: SuperForm<Record<string, any>>;
 		initialValue?: any;
 		questions?: any;
+		/** Every question of the form when `questions` is one page of it, for conditions across pages. */
+		allQuestions?: Record<string, any>;
 		field: string;
 		helpText?: string;
 		onChange?: (urn: string, newAnswer: any) => void;
@@ -32,6 +34,8 @@
 		lockedUrns?: string[];
 		/** Respondent wording: "Required" in words, no question type, saves on blur only. */
 		plain?: boolean;
+		/** Alone on screen: larger text, and the number key that picks each choice. */
+		single?: boolean;
 		/** Shown under each question, given its URN. */
 		note?: Snippet<[string]>;
 	}
@@ -42,6 +46,7 @@
 		shallow = false,
 		form,
 		questions = {},
+		allQuestions = questions,
 		initialValue = {},
 		field,
 		helpText,
@@ -55,6 +60,7 @@
 		onSearchReferences,
 		lockedUrns = [],
 		plain = false,
+		single = false,
 		note
 	}: Props = $props();
 
@@ -180,7 +186,59 @@
 		const validColorRegex = /^(#[0-9A-Fa-f]{3,6}|rgb\(|rgba\(|[a-z]+)$/;
 		return validColorRegex.test(color) ? color : '';
 	}
+
+	const choiceList = $derived(
+		single
+			? 'flex flex-col gap-2.5'
+			: 'flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5'
+	);
+	const choiceText = $derived(single ? 'min-w-0 flex-1' : '');
+	const fieldClass = $derived(
+		single
+			? 'not-focus:ring-surface-400-600! bg-white! dark:bg-surface-950! px-4! py-3! leading-normal!'
+			: ''
+	);
+
+	function choiceClass(selected: boolean) {
+		const off = disabled ? 'opacity-50 cursor-not-allowed' : '';
+		if (!single)
+			return `rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150 ${selected ? 'preset-filled-primary-500' : 'bg-surface-100-900 hover:bg-surface-300-700'} ${off}`;
+		return `flex min-h-14 w-full items-center gap-3.5 rounded-base border px-4 py-3 text-left transition-colors [--accent:var(--color-primary-500)] [--on-accent:white] dark:[--accent:var(--color-primary-400)] ${selected ? 'border-(--accent) bg-[color-mix(in_oklab,var(--accent)_12%,white)] font-semibold dark:bg-(--accent)/10 ring-1 ring-(--accent) ring-inset' : 'border-surface-300-700 bg-linear-to-b from-white to-surface-50 shadow-[inset_0_1px_0_white,0_1px_1px_rgb(15_23_42/0.08)] hover:border-(--accent) dark:from-white/7 dark:to-white/3 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]'} ${off}`;
+	}
+
+	function choiceStyle(selected: boolean, optionColor: string) {
+		if (!selected) return '';
+		const color = sanitizeColor(optionColor);
+		if (!single) return `background-color: ${color}; color: white;`;
+		return color ? `--accent: ${color}; --on-accent: ${isDark(color) ? 'white' : 'black'}` : '';
+	}
 </script>
+
+{#snippet choiceKey(n: number, selected: boolean)}
+	{#if single && n < 10}
+		<kbd
+			class="grid size-6.5 shrink-0 place-items-center rounded border font-sans text-[13px] font-semibold {selected
+				? 'border-(--accent) bg-(--accent) text-(--on-accent)'
+				: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-400/40 dark:bg-primary-400/15 dark:text-white'}"
+			aria-hidden="true">{(n + 1) % 10}</kbd
+		>
+	{/if}
+{/snippet}
+
+{#snippet choiceMark(selected: boolean, many = false)}
+	{#if single && (many || selected)}
+		<span
+			class="grid size-5.5 shrink-0 place-items-center text-xs {many
+				? 'rounded border-2'
+				: 'rounded-full'} {selected
+				? 'border-(--accent) bg-(--accent) text-(--on-accent)'
+				: 'border-surface-300-700'}"
+			aria-hidden="true"
+		>
+			{#if selected}<i class="fa-solid fa-check"></i>{/if}
+		</span>
+	{/if}
+{/snippet}
 
 <div>
 	{#if label}
@@ -200,31 +258,43 @@
 				</li>
 			{/if}
 			<!-- Only render if visible according to depends_on -->
-			{#if isQuestionVisible(question, internalAnswers, questions)}
+			{#if isQuestionVisible(question, internalAnswers, allQuestions)}
 				<li
-					class="flex flex-col justify-between gap-2 rounded-xl border border-surface-200-800 bg-surface-50-950 px-4 py-3"
+					class="flex flex-col justify-between {single
+						? 'gap-5'
+						: 'gap-2 rounded-xl border border-surface-200-800 bg-surface-50-950 px-4 py-3'}"
 					data-question-urn={urn}
 				>
-					<p class="flex flex-wrap items-baseline gap-x-2 font-semibold">
-						<span>{question.text}</span>
+					<p
+						class="flex flex-wrap items-baseline gap-x-2 font-semibold {single
+							? 'text-3xl leading-tight font-bold tracking-tight sm:text-4xl'
+							: ''}"
+					>
+						<span class={single ? 'text-balance' : ''}>{question.text}</span>
 						{#if question.required === false}
 							<span class="text-xs font-normal text-surface-400">{m.optional()}</span>
 						{:else if plain}
 							<span
-								class="text-xs font-semibold text-error-600-400 first-letter:uppercase inline-block"
-								>{m.required()}</span
+								class="text-xs font-semibold tracking-normal {single
+									? 'text-error-700-300'
+									: 'text-error-600-400'} first-letter:uppercase inline-block">{m.required()}</span
 							>
 						{:else}
-							<span class="text-sm font-bold text-error-500" title={m.required()}>*</span>
+							<span
+								class="text-sm font-bold {single ? 'text-error-700-300' : 'text-error-500'}"
+								title={m.required()}>*</span
+							>
 						{/if}
-						{#if !plain}
+						{#if !plain && !single}
 							<span class="text-[11px] font-normal uppercase tracking-wide text-surface-400"
 								>{safeTranslate(question.type)}</span
 							>
 						{/if}
 					</p>
 					{#if question.annotation && !shallow}
-						<p class="text-xs text-surface-600-400 whitespace-pre-line">{question.annotation}</p>
+						<p class="{single ? 'text-sm' : 'text-xs'} text-surface-600-400 whitespace-pre-line">
+							{question.annotation}
+						</p>
 					{/if}
 
 					{#if shallow}
@@ -254,6 +324,7 @@
 					{:else if question.type === 'unique_choice'}
 						{#if question.config?.widget === 'slider' && question.choices.length >= 2}
 							<SliderInput
+								large={single}
 								mode="choice"
 								choices={question.choices}
 								value={internalAnswers[urn] ?? null}
@@ -265,21 +336,16 @@
 								}}
 							/>
 						{:else}
-							<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-								{#each question.choices as option}
+							<div class={choiceList}>
+								{#each question.choices as option, n}
 									{@const selected = internalAnswers[urn] === option.urn}
 									<button
 										type="button"
 										name="question"
+										aria-pressed={selected}
 										{disabled}
-										class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
-											{selected
-											? 'preset-filled-primary-500 rounded-base'
-											: 'bg-surface-100-900 rounded-base hover:bg-surface-300-700'}
-											{disabled ? 'opacity-50 cursor-not-allowed' : ''}"
-										style={selected
-											? `background-color: ${sanitizeColor(option.color) ?? ''}; color: white;`
-											: ''}
+										class={choiceClass(selected)}
+										style={choiceStyle(selected, option.color)}
 										onclick={() => {
 											if (internalAnswers[urn] === option.urn) {
 												internalAnswers[urn] = null;
@@ -290,7 +356,7 @@
 											}
 										}}
 									>
-										{option.value}
+										{@render choiceKey(n, selected)}<span class={choiceText}>{option.value}</span>
 										{#if option.description}
 											<Tooltip positioning={{ placement: 'top' }} openDelay={50}>
 												<Tooltip.Trigger>
@@ -308,30 +374,27 @@
 												</Tooltip.Positioner>
 											</Tooltip>
 										{/if}
+										{@render choiceMark(selected)}
 									</button>
 								{/each}
 							</div>
 						{/if}
 					{:else if question.type === 'multiple_choice'}
-						<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-							{#each question.choices as option}
+						{#if single}<p class="text-sm text-surface-600-400">{m.quickFormSelectAll()}</p>{/if}
+						<div class={choiceList}>
+							{#each question.choices as option, n}
 								{@const selected =
 									Array.isArray(internalAnswers[urn]) && internalAnswers[urn].includes(option.urn)}
 								<button
 									type="button"
 									name="question"
+									aria-pressed={selected}
 									{disabled}
-									class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
-										{selected
-										? 'preset-filled-primary-500 rounded-base'
-										: 'bg-surface-100-900 rounded-base hover:bg-surface-300-700'}
-										{disabled ? 'opacity-50 cursor-not-allowed' : ''}"
-									style={selected
-										? `background-color: ${sanitizeColor(option.color) ?? ''}; color: white;`
-										: ''}
+									class={choiceClass(selected)}
+									style={choiceStyle(selected, option.color)}
 									onclick={() => toggleSelection(urn, option.urn)}
 								>
-									{option.value}
+									{@render choiceKey(n, selected)}<span class={choiceText}>{option.value}</span>
 									{#if option.description}
 										<Tooltip positioning={{ placement: 'top' }} openDelay={50}>
 											<Tooltip.Trigger>
@@ -349,44 +412,44 @@
 											</Tooltip.Positioner>
 										</Tooltip>
 									{/if}
+									{@render choiceMark(selected, true)}
 								</button>
 							{/each}
 						</div>
 					{:else if question.type === 'date'}
 						<input
 							type="date"
-							class="input {_class}"
+							class="input {_class} {fieldClass}"
 							{disabled}
 							autocomplete="off"
 							bind:value={internalAnswers[urn]}
 							onchange={(e) => onChange(urn, internalAnswers[urn])}
 						/>
 					{:else if question.type === 'boolean'}
-						<div class="flex flex-col gap-1.5 rounded-lg border border-surface-200-800 p-1.5">
-							{#each [{ value: true, label: m.yes() }, { value: false, label: m.no() }] as option}
+						<div class={choiceList}>
+							{#each [{ value: true, label: m.yes() }, { value: false, label: m.no() }] as option, n}
 								{@const selected = internalAnswers[urn] === option.value}
 								<button
 									type="button"
 									name="question"
+									aria-pressed={selected}
 									{disabled}
-									class="rounded-base border border-surface-300-700 px-3 py-2 text-left shadow-sm transition-all duration-150
-										{selected
-										? 'preset-filled-primary-500 rounded-base'
-										: 'bg-surface-100-900 rounded-base hover:bg-surface-300-700'}
-										{disabled ? 'opacity-50 cursor-not-allowed' : ''}"
+									class={choiceClass(selected)}
 									onclick={() => {
 										internalAnswers[urn] =
 											internalAnswers[urn] === option.value ? null : option.value;
 										onChange(urn, internalAnswers[urn]);
 									}}
 								>
-									{option.label}
+									{@render choiceKey(n, selected)}<span class={choiceText}>{option.label}</span>
+									{@render choiceMark(selected)}
 								</button>
 							{/each}
 						</div>
 					{:else if question.type === 'number'}
 						{#if question.config?.widget === 'slider'}
 							<SliderInput
+								large={single}
 								mode="number"
 								min={Number(question.config.min ?? 0)}
 								max={Number(question.config.max ?? 100)}
@@ -402,7 +465,7 @@
 						{:else if form}
 							<input
 								type="number"
-								class="input {_class}"
+								class="input {_class} {fieldClass}"
 								{disabled}
 								autocomplete="off"
 								bind:value={internalAnswers[urn]}
@@ -412,7 +475,7 @@
 							<div>
 								<input
 									type="number"
-									class="input {_class}"
+									class="input {_class} {fieldClass}"
 									{disabled}
 									autocomplete="off"
 									bind:value={questionBuffers[urn]}
@@ -428,7 +491,7 @@
 						{#if form}
 							<textarea
 								placeholder=""
-								class="input w-full min-h-20 max-h-96 resize-y [field-sizing:content] {_class}"
+								class="input w-full min-h-20 max-h-96 resize-y [field-sizing:content] {_class} {fieldClass}"
 								{disabled}
 								autocomplete="off"
 								bind:value={internalAnswers[urn]}
@@ -437,7 +500,7 @@
 							<div>
 								<textarea
 									placeholder=""
-									class="input w-full min-h-20 max-h-96 resize-y [field-sizing:content] {_class}"
+									class="input w-full min-h-20 max-h-96 resize-y [field-sizing:content] {_class} {fieldClass}"
 									{disabled}
 									autocomplete="off"
 									bind:value={questionBuffers[urn]}
@@ -506,7 +569,7 @@
 								<div class="flex items-center gap-2">
 									<input
 										type="text"
-										class="input text-sm"
+										class="input {single ? fieldClass : 'text-sm'}"
 										placeholder={m.objectReferenceSearch()}
 										autocomplete="off"
 										bind:value={refSearch[urn]}

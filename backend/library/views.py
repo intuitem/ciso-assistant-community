@@ -1891,7 +1891,16 @@ class LibraryDraftViewSet(BaseModelViewSet):
                 logger.warning("Builder rejected the draft", error=e)
                 return Response({"error": str(e)}, status=HTTP_400_BAD_REQUEST)
 
-        return Response(fill_preview(quick_form, request.data.get("answers")))
+        # Once published, a form keeps the answering mode chosen for it.
+        published = QuickForm.objects.filter(
+            urn=str(quick_form.get("urn")).lower()
+        ).first()
+        return Response(
+            {
+                **fill_preview(quick_form, request.data.get("answers")),
+                "answering_mode": (published or QuickForm()).effective_answering_mode,
+            }
+        )
 
     @action(detail=True, methods=["post"], url_path="quick-form-editor-preview")
     def quick_form_editor_preview(self, request, pk):
