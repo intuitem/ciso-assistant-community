@@ -231,13 +231,24 @@ def _rejected_rel(rel) -> set[str]:
 
 
 # What XML 1.0 cannot hold. Text pasted from Word brings vertical tabs.
-NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+NOT_XML = dict.fromkeys(
+    [
+        *range(0x09),
+        0x0B,
+        0x0C,
+        *range(0x0E, 0x20),
+        *range(0xD800, 0xE000),
+        0xFFFE,
+        0xFFFF,
+    ],
+    " ",
+)
 
 
 def _xml_safe(value):
     """`value` with a space for each character that would break the file."""
     if isinstance(value, str):
-        return NOT_XML.sub(" ", value)
+        return value.translate(NOT_XML)
     if isinstance(value, dict):
         return {key: _xml_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
