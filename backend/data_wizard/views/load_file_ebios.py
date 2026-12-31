@@ -213,7 +213,7 @@ class EbiosRMImportMixin:
                         )
                 except Exception as e:
                     results["errors"].append(
-                        {"asset": asset_data["name"], "error": str(e)}
+                        {"asset": asset_data["name"], "error": readable_error(e)}
                     )
 
             # Create primary assets and their linked supporting assets
@@ -329,7 +329,7 @@ class EbiosRMImportMixin:
                         )
                 except Exception as e:
                     results["errors"].append(
-                        {"asset": asset_data["name"], "error": str(e)}
+                        {"asset": asset_data["name"], "error": readable_error(e)}
                     )
 
             if stopped:
@@ -457,7 +457,7 @@ class EbiosRMImportMixin:
                         )
                 except Exception as e:
                     results["errors"].append(
-                        {"control": control_data["name"], "error": str(e)}
+                        {"control": control_data["name"], "error": readable_error(e)}
                     )
 
             if stopped:
@@ -572,7 +572,10 @@ class EbiosRMImportMixin:
 
                     except Exception as e:
                         results["errors"].append(
-                            {"feared_event": fe_data["name"], "error": str(e)}
+                            {
+                                "feared_event": fe_data["name"],
+                                "error": readable_error(e),
+                            }
                         )
 
                 # Mark step 3 (index 2) as done if we created or updated feared events
@@ -715,7 +718,7 @@ class EbiosRMImportMixin:
                         results["errors"].append(
                             {
                                 "roto_couple": f"{roto_data.get('risk_origin', 'unknown')} - {roto_data.get('target_objective', 'unknown')}",
-                                "error": str(e),
+                                "error": readable_error(e),
                             }
                         )
 
@@ -950,7 +953,7 @@ class EbiosRMImportMixin:
                         results["errors"].append(
                             {
                                 "stakeholder": stakeholder_data.get("name", "unknown"),
-                                "error": str(e),
+                                "error": readable_error(e),
                             }
                         )
 
@@ -1192,7 +1195,7 @@ class EbiosRMImportMixin:
                                 "strategic_scenario": scenario_data.get(
                                     "name", "unknown"
                                 ),
-                                "error": str(e),
+                                "error": readable_error(e),
                             }
                         )
 
@@ -1276,7 +1279,7 @@ class EbiosRMImportMixin:
                         results["errors"].append(
                             {
                                 "elementary_action": ea_data.get("name", "unknown"),
-                                "error": str(e),
+                                "error": readable_error(e),
                             }
                         )
 
@@ -1318,7 +1321,7 @@ class EbiosRMImportMixin:
         except Exception as e:
             logger.error(f"Error processing EBIOS RM Study: {str(e)}", exc_info=True)
             results["failed"] = 1
-            results["errors"].append({"error": str(e)})
+            results["errors"].append({"error": readable_error(e)})
 
         return results
 
@@ -2140,7 +2143,7 @@ class EbiosRMImportMixin:
                 f"Error processing EBIOS RM Study Excel: {str(e)}", exc_info=True
             )
             results["failed"] = 1
-            results["errors"].append({"error": str(e)})
+            results["errors"].append({"error": readable_error(e)})
 
         return results
 
@@ -2889,6 +2892,6 @@ class EbiosRMImportMixin:
         except Exception as e:
             logger.error(f"Error processing Egerie XML: {str(e)}", exc_info=True)
             results["failed"] = 1
-            results["errors"].append({"error": str(e)})
+            results["errors"].append({"error": readable_error(e)})
 
         return results
