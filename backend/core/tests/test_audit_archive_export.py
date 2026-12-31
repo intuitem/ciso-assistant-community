@@ -196,7 +196,8 @@ class TestAuditArchiveExport:
         ).first()
         ra.evidences.add(evidence)
 
-        monkeypatch.setattr(core.views, "build_evidence_archive_names", lambda ev: {})
+        for module in (core.views.base, core.views.library_evidence):
+            monkeypatch.setattr(module, "build_evidence_archive_names", lambda ev: {})
 
         with _archive(admin_client, audit) as archive:
             assert archive.namelist() == ["index.html"]

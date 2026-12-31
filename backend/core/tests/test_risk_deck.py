@@ -172,6 +172,8 @@ def test_plan_holds_only_controls_of_scenarios_the_user_can_view(setup, domain):
     Role.objects.get(name="assessment-only").permissions.add(
         Permission.objects.get(codename="view_appliedcontrol")
     )
-    with mock.patch("core.views.risk_deck_context", wraps=risk_deck_context) as context:
+    with mock.patch(
+        "core.views.assets_risk.risk_deck_context", wraps=risk_deck_context
+    ) as context:
         _deck(_client(viewer), ra)
     assert list(context.call_args.args[1]) == []
