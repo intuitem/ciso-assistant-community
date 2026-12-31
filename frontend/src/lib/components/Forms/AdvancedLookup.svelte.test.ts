@@ -501,9 +501,11 @@ describe('AdvancedLookup column widths', () => {
 
 	async function opened() {
 		const fetchMock = stubListEndpoint();
+		// jsdom rejects a capture for the synthetic events below, which carry no active pointer.
+		vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {});
 		const lookup = open();
 		await lookup.listed('Widget 01');
-		const handle = (column: string) =>
+		const handle =(column: string) =>
 			lookup.dialog.querySelector(`[data-testid="column-resizer-${column}"]`) as HTMLElement;
 		const table = () =>
 			lookup.dialog.querySelector('[data-testid="advanced-lookup-table"]') as HTMLElement;
