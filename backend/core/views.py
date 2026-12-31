@@ -26330,8 +26330,9 @@ def quick_form_response_content(response, user=None):
             "computed_values": evaluation["computed_values"],
             # Until then an unanswered page scores 0: values read as results.
             "scored_complete": evaluation["context"]["response"]["scored_complete"],
-            # Off on a publication by default (it may reach the vendor itself);
-            # always on for an assessment started from the object, filled in-house.
+            # Off on a publication by default (it may reach the vendor itself).
+            # Without one, only for who may view responses in the domain: a
+            # workflow can open a form for someone with no rights there.
             "projection": project(
                 response.quick_form.on_accept,
                 evaluation["computed_values"],
@@ -26342,7 +26343,16 @@ def quick_form_response_content(response, user=None):
                 user=user,
             )
             if response.quick_form.on_accept
-            and (response.publication is None or response.publication.show_projection)
+            and (
+                response.publication.show_projection
+                if response.publication
+                else user is None
+                or RoleAssignment.is_access_allowed(
+                    user=user,
+                    perm=Permission.objects.get(codename="view_quickformresponse"),
+                    folder=response.folder,
+                )
+            )
             else [],
             "subject": subject,
             # The subject's records the pages show: only to who may view it.
@@ -26420,21 +26430,24 @@ def entitled_quick_form_publications(user):
     )
 
 
-def start_quick_form_response(
+def create_quick_form_response(
     user,
+    *,
+    quick_form,
+    folder,
     publication=None,
     subject_id=None,
-    *,
-    quick_form=None,
-    folder=None,
-    references: dict | None = None,
+    references=None,
+    fields=None,
+    requester=None,
+    respondents=None,
+    reviewers=None,
+    started_at=None,
+    notify_respondents=False,
 ):
-    """Create `user`'s response for `publication`, or hand back the draft they
-    already have. Returns (response, resumed).
-
-    Without a publication, `quick_form` and `folder` say what is filled and where
-    it lands: an assessment started from the object itself, under the caller's
-    own rights on that folder (checked by the caller).
+    """Create a response (or resume the requester's draft), the single path used
+    by the API and workflows: seed the form's answers, lock the subject, attach
+    respondents and reviewers, and recompute.
 
     With `subject_id`, the form's subject question is pre-answered with it, checked
     like any answer the requester could give, and only a draft about that same
@@ -26451,10 +26464,10 @@ def start_quick_form_response(
     check before calling.
     """
     from core.object_references import ReferenceError_, validate_ids
+    from core.tasks import send_quick_form_started_notification
 
     if publication is not None:
         quick_form, folder = publication.quick_form, publication.target_folder
-    requester = Actor.objects.filter(user=user, entity__isnull=True).first()
     subject_question = None
     if subject_id is not None:
         probe = QuickFormResponse(quick_form=quick_form, folder=folder)
@@ -26502,22 +26515,29 @@ def start_quick_form_response(
         if subject_question is not None and subject_question.is_removed:
             raise ReferenceError_("formHasNoSubjectQuestion")
 
+        create_fields = dict(fields or {})
+        if not create_fields.get("name"):
+            create_fields["name"] = publication.name if publication else quick_form.name
         response = QuickFormResponse.objects.create(
-            name=publication.name if publication else quick_form.name,
             quick_form=quick_form,
             folder=folder,
             publication=publication,
             subject_locked=subject_question is not None,
-            # Self-service has no "not started yet": the requester is filling it now,
-            # and there are no respondents to notify — they are the respondent.
-            started_at=timezone.now(),
+            started_at=started_at,
+            **create_fields,
         )
         response.seed_answers()
         if requester is not None:
             response.respondents.set([requester])
-        reviewers = list(publication.default_reviewers.all()) if publication else []
-        if reviewers:
-            response.reviewers.set(reviewers)
+        if respondents:
+            response.respondents.set(respondents)
+        final_reviewers = (
+            reviewers
+            if reviewers is not None
+            else (list(publication.default_reviewers.all()) if publication else [])
+        )
+        if final_reviewers:
+            response.reviewers.set(final_reviewers)
         if subject_question is not None:
             Answer.objects.filter(response=response, question=subject_question).update(
                 value=[str(subject_id)]
@@ -26528,7 +26548,42 @@ def start_quick_form_response(
             )
         if subject_question is not None or references:
             response.recompute()
+        if notify_respondents and started_at is not None:
+            transaction.on_commit(
+                lambda pk=response.pk: send_quick_form_started_notification(pk)
+            )
     return response, False
+
+
+def start_quick_form_response(
+    user,
+    publication=None,
+    subject_id=None,
+    *,
+    quick_form=None,
+    folder=None,
+    references: dict | None = None,
+):
+    """Create `user`'s response for `publication`, or hand back the draft they
+    already have. Returns (response, resumed).
+
+    Without a publication, `quick_form` and `folder` say what is filled and where
+    it lands: an assessment started from the object itself, under the caller's
+    own rights on that folder (checked by the caller).
+    """
+    requester = Actor.objects.filter(user=user, entity__isnull=True).first()
+    return create_quick_form_response(
+        user,
+        quick_form=quick_form,
+        folder=folder,
+        publication=publication,
+        subject_id=subject_id,
+        references=references,
+        requester=requester,
+        # Self-service has no "not started yet": the requester is filling it now,
+        # and there are no respondents to notify — they are the respondent.
+        started_at=timezone.now(),
+    )
 
 
 class MyRequestViewSet(viewsets.ViewSet):
