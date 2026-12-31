@@ -98,6 +98,21 @@ describe('EvidenceForm attachment name proposal', () => {
 		expect(get(form.form).name).toBe('My typed name');
 	});
 
+	it('keeps a proposed name that was edited, then typed again', async () => {
+		const form = await renderForm('');
+		await chooseFile('report.pdf');
+		form.form.update((data) => ({ ...data, name: 'other' }));
+		form.form.update((data) => ({ ...data, name: 'report' }));
+		await chooseFile('archive.pdf');
+		expect(get(form.form).name).toBe('report');
+	});
+
+	it('proposes nothing for a blank filename stem', async () => {
+		const form = await renderForm('');
+		await chooseFile('   .pdf');
+		expect(get(form.form).name).toBe('');
+	});
+
 	it('follows the new file while the name is still the proposed one', async () => {
 		const form = await renderForm('');
 		await chooseFile('report.v2.pdf');

@@ -34,6 +34,13 @@
 
 	let proposedName: string | null = null;
 
+	// Any edit ends the proposal, even if the same name is typed again later.
+	onMount(() =>
+		(form as any).form.subscribe((data: Record<string, unknown> | undefined) => {
+			if (data?.name !== proposedName) proposedName = null;
+		})
+	);
+
 	function handleAttachmentChange(event: Event) {
 		const file = (event.currentTarget as HTMLInputElement | null)?.files?.[0];
 		if (!file) return;
@@ -43,10 +50,7 @@
 		const currentName = String((get(formStore) as Record<string, unknown> | undefined)?.name ?? '');
 		const isEmpty = currentName.trim() === '';
 		const isStillProposed = proposedName !== null && currentName === proposedName;
-		if (!isEmpty && !isStillProposed) {
-			proposedName = null;
-			return;
-		}
+		if (!isEmpty && !isStillProposed) return;
 
 		const nextName = evidenceNameFromFilename(file.name);
 		if (!nextName) return;
