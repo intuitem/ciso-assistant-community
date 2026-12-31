@@ -650,8 +650,12 @@ _QUICK_FORM_ANSWER_ERRORS = {
     "fileQuestion": "a file question cannot be prefilled",
     "invalidAnswerType": "an answer does not have the type its question expects",
     "invalidChoice": "an answer names a choice the question does not offer",
-    "invalidReference": "an answer points at an object outside this workflow's reach",
+    "invalidReference": "an answer is not an accepted object reference",
 }
+
+
+def _quick_form_answer_error(code, urn):
+    return f"create_object: answer '{urn}': {_QUICK_FORM_ANSWER_ERRORS[code]}"
 
 
 def _quick_form_reachable_objects(question, ids, instance, folders):
@@ -676,21 +680,20 @@ def _quick_form_reachable_objects(question, ids, instance, folders):
 
 
 def _quick_form_reference_answer_objects(question, ids, instance, folder, subject):
-    """An answer must be reachable like the subject and pass the question's
-    filter in the response's own domain as well as the workflow's scope."""
+    """An answer must pass the question's filter in the response's own domain
+    and stay reachable within both that domain and the workflow's scope."""
     from core.object_references import ReferenceError_, validate_ids
 
     from .engine import run_identity
 
     identity = run_identity(instance)
-    for scope in (instance.folder, folder):
-        validate_ids(
-            question,
-            scope,
-            ids,
-            user=identity,
-            subject=subject,
-        )
+    validate_ids(
+        question,
+        folder,
+        ids,
+        user=identity,
+        subject=subject,
+    )
     rows = _quick_form_reachable_objects(
         question, ids, instance, (instance.folder, folder)
     )
@@ -729,7 +732,10 @@ def _render_quick_form_answer(value, question, context):
         if question.type != Question.Type.TEXT:
             match = WHOLE_TEMPLATE_RE.match(value.strip())
             if match:
-                return dig(context, match.group(1))
+                resolved = dig(context, match.group(1))
+                if isinstance(resolved, list):
+                    return [item for item in resolved if item not in ("", None)]
+                return resolved
         return render(value, context)
     if isinstance(value, list):
         return [
@@ -749,9 +755,12 @@ def _render_quick_form_answer(value, question, context):
 def _validate_quick_form_answers(quick_form, answers, instance, subject, folder):
     """Check every prefilled answer before anything is written. Returns the
     questions by URN (prefetched with their choices) and the non-empty answers."""
+    import structlog
+
     from core.object_references import ReferenceError_
     from core.utils import answer_value_type_error
 
+    logger = structlog.get_logger(__name__)
     if not isinstance(answers, dict):
         raise FatalActionError(
             f"create_object: {_QUICK_FORM_ANSWER_ERRORS['answersMustBeTable']}"
@@ -768,46 +777,36 @@ def _validate_quick_form_answers(quick_form, answers, instance, subject, folder)
     for urn, value in answers.items():
         question = questions.get(urn)
         if question is None:
-            raise FatalActionError(
-                f"create_object: {_QUICK_FORM_ANSWER_ERRORS['unknownQuestion']}"
-            )
+            raise FatalActionError(_quick_form_answer_error("unknownQuestion", urn))
         if subject_question is not None and question.pk == subject_question.pk:
-            raise FatalActionError(
-                f"create_object: {_QUICK_FORM_ANSWER_ERRORS['subjectQuestion']}"
-            )
+            raise FatalActionError(_quick_form_answer_error("subjectQuestion", urn))
         if question.is_removed:
-            raise FatalActionError(
-                f"create_object: {_QUICK_FORM_ANSWER_ERRORS['removedQuestion']}"
-            )
+            raise FatalActionError(_quick_form_answer_error("removedQuestion", urn))
         if question.type == Question.Type.FILE:
-            raise FatalActionError(
-                f"create_object: {_QUICK_FORM_ANSWER_ERRORS['fileQuestion']}"
-            )
+            raise FatalActionError(_quick_form_answer_error("fileQuestion", urn))
         value = _render_quick_form_answer(value, question, context)
         if value in ("", None):
             continue
         type_error = answer_value_type_error(question, value)
+        if question.type == Question.Type.NUMBER and isinstance(value, bool):
+            raise FatalActionError(_quick_form_answer_error("invalidAnswerType", urn))
         if question.type == Question.Type.UNIQUE_CHOICE:
             if type_error or not isinstance(value, str):
                 raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidAnswerType']}"
+                    _quick_form_answer_error("invalidAnswerType", urn)
                 )
             if value not in {choice.urn for choice in question.choices.all()}:
-                raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidChoice']}"
-                )
+                raise FatalActionError(_quick_form_answer_error("invalidChoice", urn))
         elif question.type == Question.Type.MULTIPLE_CHOICE:
             if type_error or any(not isinstance(item, str) for item in value):
                 raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidAnswerType']}"
+                    _quick_form_answer_error("invalidAnswerType", urn)
                 )
             if not value:
                 continue
             offered = {choice.urn for choice in question.choices.all()}
             if any(item not in offered for item in value):
-                raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidChoice']}"
-                )
+                raise FatalActionError(_quick_form_answer_error("invalidChoice", urn))
         elif question.type == Question.Type.OBJECT_REFERENCE:
             if isinstance(value, str):
                 ids = [value]
@@ -817,7 +816,7 @@ def _validate_quick_form_answers(quick_form, answers, instance, subject, folder)
                 ids = value
             else:
                 raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidAnswerType']}"
+                    _quick_form_answer_error("invalidAnswerType", urn)
                 )
             if not ids:
                 continue
@@ -825,14 +824,17 @@ def _validate_quick_form_answers(quick_form, answers, instance, subject, folder)
                 _quick_form_reference_answer_objects(
                     question, ids, instance, folder, subject
                 )
-            except ReferenceError_:
+            except ReferenceError_ as e:
+                logger.warning(
+                    "quick_form_answer_refused", urn=urn, code=e.code, error=e
+                )
                 raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidReference']}"
+                    _quick_form_answer_error("invalidReference", urn)
                 ) from None
         else:
             if type_error:
                 raise FatalActionError(
-                    f"create_object: {_QUICK_FORM_ANSWER_ERRORS['invalidAnswerType']}"
+                    _quick_form_answer_error("invalidAnswerType", urn)
                 )
         validated[urn] = value
     return questions, validated

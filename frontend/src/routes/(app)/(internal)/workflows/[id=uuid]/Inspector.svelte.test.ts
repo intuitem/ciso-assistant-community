@@ -37,11 +37,26 @@ const UPDATABLE_MODELS = [
 
 type ActionConfig = Record<string, unknown>;
 
+interface SelectedNode {
+	id: string;
+	data: {
+		domain: {
+			type: string;
+			label: string;
+			action_config: ActionConfig;
+			input_mapping: Record<string, unknown>;
+			output_mapping: Record<string, unknown>;
+		};
+	};
+}
+
 function renderAction(
 	action_config: ActionConfig,
 	extra: Record<string, unknown> = {}
 ): {
 	actionConfig: () => ActionConfig;
+	selectedNode: SelectedNode;
+	rerender: (props: Record<string, unknown>) => Promise<void>;
 	threw: unknown;
 } {
 	vi.stubGlobal(
@@ -61,8 +76,9 @@ function renderAction(
 		}
 	});
 	let threw: unknown = null;
+	let rerender = async (_props: Record<string, unknown>) => {};
 	try {
-		render(Inspector, {
+		const result = render(Inspector, {
 			selectedNode,
 			selectedEdge: null,
 			variables: [],
@@ -73,11 +89,17 @@ function renderAction(
 			onChange: vi.fn(),
 			...extra
 		});
+		rerender = result.rerender;
 		flushSync();
 	} catch (error) {
 		threw = error;
 	}
-	return { actionConfig: () => selectedNode.data.domain.action_config, threw };
+	return {
+		actionConfig: () => selectedNode.data.domain.action_config,
+		selectedNode,
+		rerender,
+		threw
+	};
 }
 
 function actionTypeSelect(): HTMLSelectElement {
@@ -403,6 +425,33 @@ describe('Inspector create_object answers', () => {
 		});
 		await fireEvent.input(textarea, { target: { value: '' } });
 		expect(actionConfig().fields).not.toHaveProperty('answers');
+	});
+
+	it('reloads the answers table after undo/redo restores the same node', async () => {
+		const { selectedNode, rerender } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		await fireEvent.input(answersTextarea(), {
+			target: { value: '{"broken":' }
+		});
+		expect(answersTextarea().value).toBe('{"broken":');
+
+		// Undo swaps the config under the same node and bumps restoreCount.
+		selectedNode.data.domain.action_config = {
+			type: 'create_object',
+			model: 'quick_form_response',
+			folder: '',
+			fields: {
+				quick_form: 'urn:my-form:quick_form:review',
+				answers: { 'urn:my-form:question:notes': 'Restored' }
+			},
+			upsert: false
+		};
+		await rerender({ restoreCount: 1 });
+		flushSync();
+
+		expect(answersTextarea().value).toContain('"urn:my-form:question:notes": "Restored"');
+		expect(document.body.textContent).not.toContain('Invalid JSON');
 	});
 });
 

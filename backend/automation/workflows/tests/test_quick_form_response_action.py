@@ -3,6 +3,7 @@ in and locked, and respondents who can fill it without domain rights."""
 
 import uuid
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 from django.contrib.auth.models import Permission
@@ -10,10 +11,13 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from knox.models import AuthToken
 from rest_framework.test import APIClient
+from structlog.testing import capture_logs
 
 import core.tasks as core_tasks
 from automation.workflows import authz
 from automation.workflows.actions import (
+    FatalActionError,
+    _render_quick_form_answer,
     _validate_quick_form_answers,
     required_permissions,
     validate_create_config,
@@ -913,13 +917,21 @@ class TestQuickFormAnswerPrefill:
             domain,
             create_config(form, answers={"urn:test:unknown-question": "value"}),
         ).nodes.get(type="action")
-        assert [code for code, _ in validate_create_config(unknown)] == [
+        unknown_errors = validate_create_config(unknown)
+        assert [code for code, _ in unknown_errors] == [
             "action_create_unknown_answer_question"
         ]
+        assert "urn:test:unknown-question" in unknown_errors[0][1]
         known = action_flow(
             domain, create_config(form, answers={note_urn: "value"})
         ).nodes.get(type="action")
         assert validate_create_config(known) == []
+        # Values are only resolved at run time: publishing accepts a nested
+        # value or a template the run will check against the question type.
+        typed = action_flow(
+            domain, create_config(form, answers={note_urn: [["{{payload.value}}"]]})
+        ).nodes.get(type="action")
+        assert validate_create_config(typed) == []
 
     def test_queries_do_not_grow_with_the_number_of_choices(self):
         def queries_for(choice_count):
@@ -1055,9 +1067,240 @@ class TestQuickFormAnswerPrefill:
             failed.logs.filter(event_type="error").values_list("message", flat=True)
         )
         assert any(
-            "an answer points at an object outside this workflow's reach" in message
+            "an answer is not an accepted object reference" in message
             for message in messages
         )
+
+    def test_reference_outside_workflow_scope_is_refused_for_a_reaching_folder(self):
+        parent = make_domain("Quick form ancestor parent")
+        domain = Folder.objects.create(
+            name="Quick form ancestor workflow domain",
+            parent_folder=parent,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        sibling = Folder.objects.create(
+            name="Quick form ancestor sibling domain",
+            parent_folder=parent,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        outside = Entity.objects.create(name="Sibling object", folder=sibling)
+        instance = start_instance(action_flow(domain, create_config(form)))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        # A folder reach (parent) that contains the object still cannot widen
+        # the workflow's own scope.
+        with pytest.raises(FatalActionError):
+            _validate_quick_form_answers(
+                form,
+                {reference.urn: [str(outside.id)]},
+                instance,
+                None,
+                parent,
+            )
+
+    def test_subject_field_reference_in_response_child_domain_is_accepted(self):
+        domain = make_domain("Quick form subject field parent")
+        child = Folder.objects.create(
+            name="Quick form subject field child",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form,
+            type_="object_reference",
+            config={
+                "model": "entity",
+                "multiple": True,
+                "subject_field": "associated_controls",
+            },
+        )
+        first = Entity.objects.create(name="First local", folder=child)
+        second = Entity.objects.create(name="Second local", folder=child)
+        config = create_config(
+            form, answers={reference.urn: [str(first.id), str(second.id)]}
+        )
+        config["folder"] = str(child.id)
+        instance = start_instance(action_flow(domain, config))
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        assert response.folder == child
+        assert Answer.objects.get(response=response, question=reference).value == [
+            str(first.id),
+            str(second.id),
+        ]
+
+    def test_multiple_object_references_outside_reach_are_refused(self):
+        domain = make_domain("Quick form multiple reach")
+        neighbour = make_domain("Quick form multiple reach neighbour")
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form,
+            type_="object_reference",
+            config={"model": "entity", "multiple": True},
+        )
+        local = Entity.objects.create(name="Local", folder=domain)
+        hidden = Entity.objects.create(name="Hidden", folder=neighbour)
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form, answers={reference.urn: [str(local.id), str(hidden.id)]}
+                ),
+            )
+        )
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        assert not QuickFormResponse.objects.exists()
+
+    def test_whole_template_lists_drop_empty_items_without_rerendering(self):
+        question = SimpleNamespace(type=Question.Type.MULTIPLE_CHOICE)
+        context = {
+            "payload": {
+                "selected": ["choice-a", "", None, "{{payload.other}}"],
+                "other": "rendered",
+            }
+        }
+        assert _render_quick_form_answer("{{payload.selected}}", question, context) == [
+            "choice-a",
+            "{{payload.other}}",
+        ]
+
+    def test_nested_values_drop_empty_items(self):
+        question = SimpleNamespace(type=Question.Type.MULTIPLE_CHOICE)
+        context = {"payload": {"keep": "choice-a"}}
+        value = {
+            "choices": [
+                "{{payload.keep}}",
+                "{{missing_value}}",
+                None,
+                {"nested": ["{{payload.keep}}", None]},
+            ]
+        }
+        assert _render_quick_form_answer(value, question, context) == {
+            "choices": [
+                "choice-a",
+                {"nested": ["choice-a"]},
+            ]
+        }
+
+    def test_whole_template_list_answers_drop_empties_and_empty_lists_skip(self):
+        domain = make_domain("Quick form whole template lists")
+        form, _subject_urn, _note_urn = make_form(domain)
+        partial, partial_choices = add_question(
+            form, type_="multiple_choice", choices=2
+        )
+        emptied, _ = add_question(form, type_="multiple_choice", choices=2)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                create_config(
+                    form,
+                    answers={
+                        partial.urn: "{{payload.partial}}",
+                        emptied.urn: "{{payload.emptied}}",
+                        reference.urn: "{{payload.emptied}}",
+                    },
+                ),
+            ),
+            payload={
+                "partial": [partial_choices[0], "", None],
+                "emptied": ["", None],
+            },
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        response = QuickFormResponse.objects.get()
+        partial_answer = Answer.objects.get(response=response, question=partial)
+        assert list(partial_answer.selected_choices.values_list("urn", flat=True)) == [
+            partial_choices[0]
+        ]
+        emptied_answer = Answer.objects.get(response=response, question=emptied)
+        assert not emptied_answer.selected_choices.exists()
+        reference_answer = Answer.objects.get(response=response, question=reference)
+        assert reference_answer.value is None
+
+    def test_boolean_is_refused_for_a_number_question(self):
+        domain = make_domain("Quick form boolean number")
+        form, _subject_urn, _note_urn = make_form(domain)
+        number, _ = add_question(form, type_="number")
+        instance = start_instance(
+            action_flow(domain, create_config(form, answers={number.urn: True}))
+        )
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        assert not QuickFormResponse.objects.exists()
+        messages = " ".join(
+            instance.logs.filter(event_type="error").values_list("message", flat=True)
+        )
+        assert number.urn in messages
+
+    def test_answer_failures_name_the_question_urn(self):
+        domain = make_domain("Quick form answer urn messages")
+        form, subject_urn, _note_urn = make_form(domain)
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        file_question, _ = add_question(form, type_="file")
+        removed, _ = add_question(form, type_="text", is_removed=True)
+        number, _ = add_question(form, type_="number")
+        unique, _choices = add_question(form, type_="unique_choice", choices=1)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        cases = (
+            ({subject_urn: [str(entity.id)]}, subject_urn),
+            ({file_question.urn: "attachment"}, file_question.urn),
+            ({removed.urn: "old"}, removed.urn),
+            ({number.urn: True}, number.urn),
+            ({unique.urn: "not-offered"}, unique.urn),
+            ({reference.urn: ["not-a-uuid"]}, reference.urn),
+            ({"urn:test:unknown": "value"}, "urn:test:unknown"),
+        )
+        for answers, expected_urn in cases:
+            instance = start_instance(
+                action_flow(domain, create_config(form, answers=answers))
+            )
+            assert instance.status == WorkflowInstanceStatus.FAILED
+            messages = " ".join(
+                instance.logs.filter(event_type="error").values_list(
+                    "message", flat=True
+                )
+            )
+            assert expected_urn in messages, answers
+
+    def test_refused_reference_logs_warning_with_urn_and_code(self):
+        domain = make_domain("Quick form reference warning")
+        neighbour = make_domain("Quick form reference warning neighbour")
+        form, _subject_urn, _note_urn = make_form(domain)
+        reference, _ = add_question(
+            form, type_="object_reference", config={"model": "entity"}
+        )
+        hidden = Entity.objects.create(name="Hidden Vendor", folder=neighbour)
+        with capture_logs() as logs:
+            instance = start_instance(
+                action_flow(
+                    domain,
+                    create_config(form, answers={reference.urn: [str(hidden.id)]}),
+                )
+            )
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        refused = [
+            entry
+            for entry in logs
+            if entry.get("event") == "quick_form_answer_refused"
+            and entry.get("urn") == reference.urn
+        ]
+        assert refused
+        assert refused[-1]["code"] == "unreachableObjectReference"
+        message = " ".join(
+            instance.logs.filter(event_type="error").values_list("message", flat=True)
+        )
+        assert "outside this workflow" not in message
+        assert "reach" not in message
+        assert "Hidden Vendor" not in message
+        assert str(hidden.id) not in message
 
 
 WorkflowInstanceStatus = WorkflowInstance.Status

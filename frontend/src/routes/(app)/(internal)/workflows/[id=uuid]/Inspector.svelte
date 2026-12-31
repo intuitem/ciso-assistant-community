@@ -685,7 +685,7 @@
 	// the config keeps its last valid table.
 	let answersRawJson = $state('{}');
 	let answersRawError = $state(false);
-	let answersNodeId: string | null = null;
+	let answersReloadKey = '';
 	$effect(() => {
 		const nodeId =
 			nodeDomain?.type === 'action' &&
@@ -693,8 +693,9 @@
 			actionConfig?.model === 'quick_form_response'
 				? selectedNode.id
 				: null;
-		if (nodeId !== answersNodeId) {
-			answersNodeId = nodeId;
+		const key = nodeId ? `${nodeId}:${restoreCount}` : '';
+		if (key !== answersReloadKey) {
+			answersReloadKey = key;
 			answersRawError = false;
 			answersRawJson = JSON.stringify(actionConfig?.fields?.answers ?? {}, null, 2);
 		}
