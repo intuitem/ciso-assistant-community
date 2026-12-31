@@ -227,7 +227,7 @@ def test_paths_and_controls_carry_what_committees_ask_for(
     )
     seen = {}
     monkeypatch.setattr(
-        "core.views.render_deck", lambda name, lang, context: seen.update(context)
+        "core.views.base.render_deck", lambda name, lang, context: seen.update(context)
     )
     url = f"/api/ebios-rm/studies/{study.id}/pptx/"
     admin_client.get(url)
