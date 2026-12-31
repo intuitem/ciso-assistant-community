@@ -204,17 +204,28 @@ class TestCreatingATask:
         assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
         assert TaskTemplate.objects.get(folder=domain).link is None
 
-    def test_a_bad_link_is_caught_at_publish(self):
+    @pytest.mark.parametrize(
+        "link, expected",
+        [
+            ("ftp://example.com/ticket", ["action_create_bad_url"]),
+            ("ftp://{{payload.ticket}}", ["action_create_bad_url"]),
+            ("example.com/{{payload.ticket}}", ["action_create_bad_url"]),
+            ("https://example.com/{{payload.ticket}}", []),
+            ("http{{payload.rest}}", []),
+            ("{{payload.url}}", []),
+        ],
+    )
+    def test_a_bad_link_is_caught_at_publish(self, link, expected):
         errors = validate_create_config(
             WorkflowNode(
                 action_config={
                     "type": "create_object",
                     "model": "task_template",
-                    "fields": {"name": "Bad link", "link": "ftp://example.com/ticket"},
+                    "fields": {"name": "Bad link", "link": link},
                 }
             )
         )
-        assert [c for c, _ in errors] == ["action_create_bad_url"]
+        assert [c for c, _ in errors] == expected
 
     def test_an_unknown_assignee_is_refused(self, domain):
         instance = start_instance(

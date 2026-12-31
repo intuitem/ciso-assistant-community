@@ -138,6 +138,17 @@ def _url_field_error(model, name, value):
     return None
 
 
+def _templated_url_error(name, value):
+    """What is fixed before the first expression must be able to start an http(s) URL."""
+    prefix = value[: TEMPLATE_RE.search(value).start()].lower()
+    if any(
+        prefix.startswith(start) or start.startswith(prefix)
+        for start in ("http://", "https://")
+    ):
+        return None
+    return f"'{name}' is not a valid http or https URL"
+
+
 class DeferredTask:
     """Returned by an action's execute() instead of an output dict when its
     side effect must run outside the engine transaction (network I/O must not
@@ -3709,9 +3720,12 @@ def _validate_create(config):
             )
     for key in entry.get("url_fields") or []:
         value = fields.get(key)
-        if value in ("", None) or _is_templated(value):
+        if value in ("", None):
             continue
-        error = _url_field_error(entry["model"], key, value)
+        if _is_templated(value):
+            error = _templated_url_error(key, value)
+        else:
+            error = _url_field_error(entry["model"], key, value)
         if error:
             errors.append(("action_create_bad_url", error))
     # Columns the model cannot store empty (the FK loop below covers
