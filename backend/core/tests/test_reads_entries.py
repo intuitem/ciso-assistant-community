@@ -8,6 +8,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.db.models import IntegerField, Q
 from django.db.models.fields.related import ForeignObjectRel
+from iam.models import RoleAssignment
 
 from core.reads import BASE_READ_FIELDS, READABLE_MODELS, ReadEntry, get_model_field
 
@@ -62,7 +63,8 @@ class TestEveryEntry:
             )
 
     def test_the_model_is_folder_scoped(self, key, entry):
-        assert get_model_field(entry.model, "folder") is not None, key
+        # Raises for a model permissions cannot place in a folder.
+        assert RoleAssignment.get_iam_folder_field(entry.model), key
 
     def test_optional_values_do_not_shadow_always_on_ones(self, key, entry):
         assert not set(entry.optional_computed) & set(entry.computed), key
@@ -259,3 +261,76 @@ class TestRequirementAssignmentEntry:
         emails = {user["email"] for user in self.read(domain, viewable)["users"]}
         assert "leader@example.com" not in emails
         assert "member@example.com" in emails
+
+
+@pytest.mark.django_db
+class TestSolutionEntry:
+    def setup_domain(self, name):
+        from iam.models import Folder
+        from tprm.models import Entity, Solution
+
+        domain = Folder.objects.create(
+            name=name,
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        provider = Entity.objects.create(name=f"{name} provider", folder=domain)
+        solution = Solution.objects.create(
+            name=f"{name} solution", provider_entity=provider
+        )
+        return domain, provider, solution
+
+    def read(self, domain, filters=None):
+        from core.reads import (
+            ReadScope,
+            build_queryset,
+            serialize_row,
+            subtree_folder_ids,
+        )
+
+        config = {"model": "solution", "filters": filters or {}}
+        scope = ReadScope(folder_ids=subtree_folder_ids(domain))
+        _entry, fields, queryset = build_queryset(config, scope)
+        return [serialize_row(obj, fields) for obj in queryset]
+
+    def test_a_solution_is_scoped_by_its_provider(self):
+        domain, provider, solution = self.setup_domain("Mine")
+        self.setup_domain("Other")
+        rows = self.read(domain)
+        assert [row["id"] for row in rows] == [str(solution.id)]
+        assert rows[0]["provider_entity"] == {
+            "id": str(provider.id),
+            "str": str(provider),
+        }
+
+    def test_filters_on_the_provider(self):
+        from tprm.models import Entity, Solution
+
+        domain, provider, solution = self.setup_domain("Mine")
+        second = Entity.objects.create(name="Second provider", folder=domain)
+        Solution.objects.create(name="Second solution", provider_entity=second)
+        rows = self.read(
+            domain,
+            {
+                "operator": "and",
+                "conditions": [
+                    {"field": "provider_entity", "op": "eq", "value": str(provider.id)}
+                ],
+            },
+        )
+        assert [row["id"] for row in rows] == [str(solution.id)]
+
+    def test_providers_are_loaded_with_the_rows(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from tprm.models import Entity, Solution
+
+        domain, _provider, _solution = self.setup_domain("Mine")
+        with CaptureQueriesContext(connection) as one:
+            assert len(self.read(domain)) == 1
+        for index in range(3):
+            extra = Entity.objects.create(name=f"Provider {index}", folder=domain)
+            Solution.objects.create(name=f"Solution {index}", provider_entity=extra)
+        with CaptureQueriesContext(connection) as many:
+            assert len(self.read(domain)) == 4
+        assert len(many) == len(one)

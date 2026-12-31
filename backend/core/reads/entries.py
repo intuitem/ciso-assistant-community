@@ -50,7 +50,7 @@ from core.models import (
 )
 from doc_management.models import DocumentContainer, DocumentRevision, ManagedDocument
 from iam.models import User
-from tprm.models import Entity, EntityAssessment, Representative
+from tprm.models import Entity, EntityAssessment, Representative, Solution
 
 from .filters import get_model_field
 
@@ -388,6 +388,17 @@ READABLE_MODELS: dict[str, ReadEntry] = {
             "default_maturity",
             "default_trust",
         ],
+    ),
+    "solution": ReadEntry(
+        model=Solution,
+        fields=[
+            "description",
+            "ref_id",
+            "is_active",
+            "reference_link",
+            "provider_entity",
+        ],
+        select_related=["provider_entity"],
     ),
     "findings_assessment": ReadEntry(
         model=FindingsAssessment,
