@@ -26,27 +26,27 @@ LIBRARIES = Path(__file__).resolve().parents[1] / "libraries"
 FRAMEWORKS = {
     "pe-ley-29733": (
         235,
-        85,
+        93,
         "general",
-        {"general": 82, "entidades_publicas": 82, "encargado": 4, "voluntario": 3},
+        {"general": 90, "entidades_publicas": 90, "encargado": 20, "voluntario": 3},
     ),
     "pe-sbs-504-2021": (
-        40,
-        26,
+        41,
+        28,
         "general",
-        {"general": 24, "simplificado": 21, "reforzado": 25},
+        {"general": 25, "simplificado": 22, "reforzado": 26, "corredores": 1},
     ),
     "pe-ley-31814-ia": (
-        100,
-        31,
+        106,
+        37,
         "general",
-        {"general": 9, "publico": 29, "privado": 10, "voluntario": 1},
+        {"general": 15, "publico": 35, "privado": 16, "voluntario": 1},
     ),
     "pe-sector-publico-seguridad-digital": (
-        100,
-        31,
+        111,
+        42,
         "publico",
-        {"publico": 28, "proveedores": 11},
+        {"publico": 39, "proveedores": 18},
     ),
 }
 MAPPINGS = {
@@ -60,7 +60,16 @@ MAPPINGS = {
     ("pe-ley-31814-ia", "nist-ai-rmf-1.0"): 18,
 }
 # Page furniture and markup left by PDF extraction.
-EXTRACTION_NOISE = ("**", "##", "NORMAS LEGALES", "Fuente: Elaborado", "©", "| ---")
+EXTRACTION_NOISE = (
+    "**",
+    "##",
+    "NORMAS LEGALES",
+    "REGLAMENTO DE LA LEY",
+    "Logotipo",
+    "Fuente: Elaborado",
+    "©",
+    "| ---",
+)
 
 
 def _framework_urn(name):
@@ -128,6 +137,24 @@ class TestPeruLibraries(TestCase):
                     node.ref_id,
                 )
                 assert node.translations["en"]["name"], (name, node.ref_id)
+
+    def test_paragraph_nodes(self):
+        """A mixed article stays informative; its duties are assessable children."""
+        parents = {
+            "mcd-art-37.3": "mcd-art-37",
+            "mcd-art-35.3": "mcd-art-35",
+            "reg-art-7.h": "reg-art-7",
+            "dcf-cuarta-26.1": "dcf-cuarta",
+        }
+        for ref_id, parent_ref_id in parents.items():
+            node = RequirementNode.objects.get(ref_id=ref_id, urn__contains=":pe-")
+            parent = RequirementNode.objects.get(urn=node.parent_urn)
+            assert node.assessable and not parent.assessable, ref_id
+            assert parent.ref_id == parent_ref_id, ref_id
+        # Segment 1 insurance brokers are only assessed on paragraph 26.1.
+        broker = self._audit("pe-sbs-504-2021", ["corredores"])
+        assessed = broker.get_requirement_assessments(include_non_assessable=False)
+        assert [ra.requirement.ref_id for ra in assessed] == ["dcf-cuarta-26.1"]
 
     def test_mappings(self):
         engine = MappingEngine()

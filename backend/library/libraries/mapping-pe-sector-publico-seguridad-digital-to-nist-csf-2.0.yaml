@@ -15,10 +15,6 @@ version: 2
 publication_date: 2026-12-30
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- PERU
-- SECTOR-PUBLICO
-- CIBERSEGURIDAD
 translations:
   en:
     name: "Peru \xB7 Public sector, digital security -> NIST CSF 2.0"

@@ -11,12 +11,13 @@ description: "Ley N.\xB0 29733, Ley de Protecci\xF3n de Datos Personales, y su r
   \ sancionador y disposiciones complementarias son informativos.\nLas descripciones\
   \ reproducen el texto oficial; los t\xEDtulos breves, las anotaciones, la evidencia\
   \ t\xEDpica y los grupos son editoriales, igual que la introducci\xF3n de cada norma.\
-  \ Las tablas se presentan como listas y se omiten notas al pie, figuras y encabezados\
-  \ de p\xE1gina. \nPuntos abiertos al 30-12-2026: el reglamento entra en vigencia\
-  \ a los 120 d\xEDas calendario de su publicaci\xF3n y no imprime una fecha; el conteo\
-  \ termina el 30-03-2025 y el MINJUSDH indica el 31-03-2025, por lo que no se fija\
-  \ una. No se encontr\xF3 una derogaci\xF3n formal de la Directiva de Seguridad de\
-  \ 2013, que no se incluye.\nFuentes: https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23\
+  \ Cuando un art\xEDculo mezcla deberes con otras materias, sus p\xE1rrafos evaluables\
+  \ se repiten como nodos propios. Las tablas se presentan como listas y se omiten\
+  \ notas al pie, figuras y encabezados de p\xE1gina. \nPuntos abiertos al 30-12-2026:\
+  \ el reglamento entra en vigencia a los 120 d\xEDas calendario de su publicaci\xF3\
+  n y no imprime una fecha; el conteo termina el 30-03-2025 y el MINJUSDH indica el\
+  \ 31-03-2025, por lo que no se fija una. No se encontr\xF3 una derogaci\xF3n formal\
+  \ de la Directiva de Seguridad de 2013, que no se incluye.\nFuentes: https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23\
   \ y https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
   \ No constituye asesor\xEDa jur\xEDdica."
 copyright: "Textos legales oficiales de la Rep\xFAblica del Per\xFA, publicados en\
@@ -26,8 +27,7 @@ publication_date: 2026-12-30
 provider: "Rep\xFAblica del Per\xFA"
 packager: Athanor Tech
 labels:
-- PRIVACIDAD
-- DATOS-PERSONALES
+- PRIVACY
 - PERU
 translations:
   en:
@@ -38,14 +38,15 @@ translations:
       \ the processor are assessable. Definitions, scope, authority, sanctioning procedure\
       \ and complementary provisions are informative.\nThe Spanish descriptions reproduce\
       \ the official text; short titles, annotations, typical evidence and groups\
-      \ are editorial, as is the introduction of each instrument. Tables are shown\
-      \ as lists, and footnotes, figures and page headers are left out. Only titles\
-      \ and group texts are translated, and the English is unofficial. \nOpen points\
-      \ as of 30 December 2026: the regulation enters into force 120 calendar days\
-      \ after publication and prints no date; the count ends on 30 March 2025 and\
-      \ the Ministry of Justice states 31 March 2025, so no date is set here. No formal\
-      \ repeal of the 2013 Security Directive was found; it is not included.\nNot\
-      \ legal advice."
+      \ are editorial, as is the introduction of each instrument. When an article\
+      \ mixes duties with other matters, its assessable paragraphs are repeated as\
+      \ separate nodes. Tables are shown as lists, and footnotes, figures and page\
+      \ headers are left out. Only titles and group texts are translated, and the\
+      \ English is unofficial. \nOpen points as of 30 December 2026: the regulation\
+      \ enters into force 120 calendar days after publication and prints no date;\
+      \ the count ends on 30 March 2025 and the Ministry of Justice states 31 March\
+      \ 2025, so no date is set here. No formal repeal of the 2013 Security Directive\
+      \ was found; it is not included.\nNot legal advice."
 objects:
   frameworks:
   - urn: urn:athanor:risk:framework:pe-ley-29733
@@ -222,7 +223,7 @@ objects:
         n, modificaci\xF3n, extracci\xF3n, consulta, utilizaci\xF3n, bloqueo, supresi\xF3\
         n, comunicaci\xF3n por transferencia o por difusi\xF3n o cualquier otra forma\
         \ de procesamiento que facilite el acceso, correlaci\xF3n o interconexi\xF3\
-        n de los datos personales. () Art\xEDculo modificado por la tercera disposici\xF3\
+        n de los datos personales.\n(*) Art\xEDculo modificado por la tercera disposici\xF3\
         n complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
         \ el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -251,7 +252,7 @@ objects:
         \ resulte necesario para el estricto cumplimiento de las competencias asignadas\
         \ por ley a las respectivas entidades p\xFAblicas, para la defensa nacional,\
         \ seguridad p\xFAblica, y para el desarrollo de actividades en materia penal\
-        \ para la investigaci\xF3n y represi\xF3n del delito. () Art\xEDculo modificado\
+        \ para la investigaci\xF3n y represi\xF3n del delito.\n(*) Art\xEDculo modificado\
         \ por la tercera disposici\xF3n complementaria modificatoria del Decreto Legislativo\
         \ N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -407,6 +408,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 9: Principle of security'
@@ -464,7 +466,7 @@ objects:
         \ sirven tambi\xE9n de criterio interpretativo para resolver las cuestiones\
         \ que puedan suscitarse en la aplicaci\xF3n de esta Ley y de su reglamento,\
         \ as\xED como de par\xE1metro para la elaboraci\xF3n de otras disposiciones\
-        \ y para suplir vac\xEDos en la legislaci\xF3n sobre la materia. () Art\xED\
+        \ y para suplir vac\xEDos en la legislaci\xF3n sobre la materia.\n(*) Art\xED\
         culo modificado por la tercera disposici\xF3n complementaria modificatoria\
         \ del Decreto Legislativo N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -600,8 +602,8 @@ objects:
         \ adecuadas sobre la confidencialidad y uso de la informaci\xF3n intercambiada.\
         \ 12. Cuando el tratamiento se realiza en ejercicio constitucionalmente v\xE1\
         lido del derecho fundamental a la libertad de informaci\xF3n. 13. Otros que\
-        \ deriven del ejercicio de competencias expresamente establecidas por Ley.\
-        \ () Art\xEDculo modificado por la tercera disposici\xF3n complementaria modificatoria\
+        \ deriven del ejercicio de competencias expresamente establecidas por Ley.\n\
+        (*) Art\xEDculo modificado por la tercera disposici\xF3n complementaria modificatoria\
         \ del Decreto Legislativo N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
@@ -645,7 +647,7 @@ objects:
         \ apliquen procedimientos de disociaci\xF3n adecuados. 7. Cuando el titular\
         \ de los datos personales haya dado su consentimiento previo, informado, expreso\
         \ e inequ\xEDvoco. 8. Otros que establezca el reglamento de la presente Ley,\
-        \ con sujeci\xF3n a lo dispuesto en el art\xEDculo 12. () Art\xEDculo modificado\
+        \ con sujeci\xF3n a lo dispuesto en el art\xEDculo 12.\n(*) Art\xEDculo modificado\
         \ por la tercera disposici\xF3n complementaria modificatoria del Decreto Legislativo\
         \ N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -657,6 +659,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 15: Cross-border flow of personal data'
@@ -715,6 +718,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 17: Confidentiality of personal data'
@@ -762,7 +766,7 @@ objects:
         \ se produce la transferencia de datos personales por fusi\xF3n, adquisici\xF3\
         n de cartera, o supuestos similares, el nuevo titular del banco de datos debe\
         \ establecer un mecanismo de informaci\xF3n eficaz para el titular de los\
-        \ datos personales sobre dicho nuevo encargado de tratamiento. () Art\xED\
+        \ datos personales sobre dicho nuevo encargado de tratamiento.\n(*) Art\xED\
         culo modificado por la tercera disposici\xF3n complementaria modificatoria\
         \ del Decreto Legislativo N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -831,9 +835,9 @@ objects:
         \ datos personales contenidos en bancos de datos personales de administraci\xF3\
         n p\xFAblica se sujeta a lo dispuesto en el art\xEDculo 21 del Texto \xDA\
         nico Ordenado de la Ley 27806, Ley de Transparencia y Acceso a la Informaci\xF3\
-        n P\xFAblica, o la que haga sus veces. () Art\xEDculo modificado por la tercera\
-        \ disposici\xF3n complementaria modificatoria del Decreto Legislativo N\xB0\
-        \ 1353, publicado el 7 de enero de 2017."
+        n P\xFAblica, o la que haga sus veces.\n(*) Art\xEDculo modificado por la\
+        \ tercera disposici\xF3n complementaria modificatoria del Decreto Legislativo\
+        \ N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
         \ Ficha gob.pe: https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470-29733.\
@@ -843,6 +847,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 20: Right to update, include, rectify and erase'
@@ -857,7 +862,7 @@ objects:
         \ cuando ello afecte sus derechos fundamentales. El derecho a impedir el suministro\
         \ no aplica para la relaci\xF3n entre el titular del banco de datos personales\
         \ y el encargado de tratamiento de datos personales para los efectos del tratamiento\
-        \ de estos. () Art\xEDculo modificado por la tercera disposici\xF3n complementaria\
+        \ de estos.\n(*) Art\xEDculo modificado por la tercera disposici\xF3n complementaria\
         \ modificatoria del Decreto Legislativo N\xB0 1353, publicado el 7 de enero\
         \ de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -884,7 +889,7 @@ objects:
         \ motivos fundados y leg\xEDtimos relativos a una concreta situaci\xF3n personal.\
         \ En caso de oposici\xF3n justificada, el titular o el encargado de tratamiento\
         \ de datos personales, seg\xFAn corresponda, debe proceder a su supresi\xF3\
-        n, conforme a ley. () Art\xEDculo modificado por la tercera disposici\xF3\
+        n, conforme a ley.\n(*) Art\xEDculo modificado por la tercera disposici\xF3\
         n complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
         \ el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -896,6 +901,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 22: Right to object'
@@ -964,8 +970,8 @@ objects:
         \ personales que sea afectado a consecuencia del incumplimiento de la presente\
         \ Ley por el titular o por el encargado de tratamiento de datos personales\
         \ o por terceros, tiene derecho a obtener la indemnizaci\xF3n correspondiente,\
-        \ conforme a ley. () Art\xEDculo modificado por la tercera disposici\xF3n\
-        \ complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
+        \ conforme a ley.\n(*) Art\xEDculo modificado por la tercera disposici\xF3\
+        n complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
         \ el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
@@ -1010,7 +1016,7 @@ objects:
         \ tributarias o previsionales, a las investigaciones penales sobre la comisi\xF3\
         n de faltas o delitos, al desarrollo de funciones de control de la salud y\
         \ del medio ambiente, a la verificaci\xF3n de infracciones administrativas,\
-        \ o cuando as\xED lo disponga la ley. () Art\xEDculo modificado por la tercera\
+        \ o cuando as\xED lo disponga la ley.\n(*) Art\xEDculo modificado por la tercera\
         \ disposici\xF3n complementaria modificatoria del Decreto Legislativo N\xB0\
         \ 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -1066,9 +1072,9 @@ objects:
         \ el acceso a los bancos de datos personales que administra, para el ejercicio\
         \ de sus funciones, en el marco de un procedimiento administrativo en curso\
         \ solicitado por la parte afectada. 9. Otras establecidas en esta Ley y en\
-        \ su reglamento. () Art\xEDculo modificado por la cuarta disposici\xF3n complementaria\
-        \ modificatoria del Decreto Legislativo N\xB0 1353, publicado el 7 de enero\
-        \ de 2017."
+        \ su reglamento.\n(*) Art\xEDculo modificado por la cuarta disposici\xF3n\
+        \ complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
+        \ el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
         \ Ficha gob.pe: https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470-29733.\
@@ -1078,6 +1084,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 28: Obligations'
@@ -1137,11 +1144,11 @@ objects:
         \ aquel por cuenta de quien se prestan tales servicios cuando razonablemente\
         \ se presuma la posibilidad de ulteriores encargos, en cuyo caso se pueden\
         \ conservar con las debidas condiciones de seguridad, hasta por el plazo que\
-        \ determine el reglamento de esta Ley. () Art\xEDculo modificado por la cuarta\
-        \ disposici\xF3n complementaria modificatoria del Decreto Legislativo N\xB0\
-        \ 1353, publicado el 7 de enero de 2017, norma que entr\xF3 en vigencia al\
-        \ d\xEDa siguiente de la publicaci\xF3n del Decreto Supremo que aprueba su\
-        \ Reglamento y la modificaci\xF3n del Reglamento de Organizaci\xF3n y Funciones\
+        \ determine el reglamento de esta Ley.\n(*) Art\xEDculo modificado por la\
+        \ cuarta disposici\xF3n complementaria modificatoria del Decreto Legislativo\
+        \ N\xB0 1353, publicado el 7 de enero de 2017, norma que entr\xF3 en vigencia\
+        \ al d\xEDa siguiente de la publicaci\xF3n del Decreto Supremo que aprueba\
+        \ su Reglamento y la modificaci\xF3n del Reglamento de Organizaci\xF3n y Funciones\
         \ del Ministerio de Justicia y Derechos Humanos."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
@@ -1152,6 +1159,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 30: Provision of personal data processing services'
@@ -1162,16 +1170,18 @@ objects:
       ref_id: ley-art-31
       name: "Art\xEDculo 31: C\xF3digos de conducta"
       description: "Art\xEDculo 31. C\xF3digos de conducta\n31.1 Las entidades representativas\
-        \ de los entidades o encargados de tratamiento de datos personales administraci\xF3\
+        \ de los titulares o encargados de tratamiento de datos personales administraci\xF3\
         n privada pueden elaborar c\xF3digos de conducta que establezcan normas para\
         \ el tratamiento de datos personales que tiendan a asegurar y mejorar las\
         \ condiciones de operaci\xF3n de los sistemas de informaci\xF3n en funci\xF3\
-        n de los principios rectores establecidos en esta Ley. () Art\xEDculo modificado\
+        n de los principios rectores establecidos en esta Ley.\n(*) Art\xEDculo modificado\
         \ por la cuarta disposici\xF3n complementaria modificatoria del Decreto Legislativo\
         \ N\xB0 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
         \ Ficha gob.pe: https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470-29733.\
+        \ La compilaci\xF3n dice \xABlos entidades\xBB; se usa \xABlos titulares\xBB\
+        , como en el Decreto Legislativo N.\xB0 1353 publicado: https://busquedas.elperuano.pe/dispositivo/NL/1471551-5.\
         \ Consulta del 30-12-2026."
       translations:
         en:
@@ -1318,7 +1328,7 @@ objects:
         \ reglamento. Cualquier persona puede consultar en el Registro Nacional de\
         \ Protecci\xF3n de Datos Personales la existencia de bancos de datos personales,\
         \ sus finalidades, as\xED como la identidad y domicilio de sus titulares y,\
-        \ de ser el caso, de sus encargados. () Art\xEDculo modificado por la cuarta\
+        \ de ser el caso, de sus encargados.\n(*) Art\xEDculo modificado por la cuarta\
         \ disposici\xF3n complementaria modificatoria del Decreto Legislativo N\xB0\
         \ 1353, publicado el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -1423,7 +1433,7 @@ objects:
         \ efectos que la conducta infractora hubiere ocasionado o evitar que \xE9\
         sta se produzca nuevamente. Los administrados son responsables objetivamente\
         \ por el incumplimiento de obligaciones derivadas de las normas sobre protecci\xF3\
-        n de datos personales. () Art\xEDculo modificado por la cuarta disposici\xF3\
+        n de datos personales.\n(*) Art\xEDculo modificado por la cuarta disposici\xF3\
         n complementaria modificatoria del Decreto Legislativo N\xB0 1353, publicado\
         \ el 7 de enero de 2017."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
@@ -1673,8 +1683,8 @@ objects:
         \ Ley. Igualmente, prec\xEDsase que la informaci\xF3n confidencial a que se\
         \ refiere el numeral 5) del art\xEDculo 17 del Texto \xDAnico Ordenado de\
         \ la Ley 28706 Sic, Ley de Transparencia y Acceso a la Informaci\xF3n P\xFA\
-        blica, constituye dato sensible conforme a los alcances de esta Ley. () En\
-        \ la edici\xF3n del Diario Oficial El Peruano dice: Ley N\xB0 28706 debiendo\
+        blica, constituye dato sensible conforme a los alcances de esta Ley.\n(*)\
+        \ En la edici\xF3n del Diario Oficial El Peruano dice: Ley N\xB0 28706 debiendo\
         \ ser Ley N\xB0 27806."
       annotation: "Fuente: compilaci\xF3n de Normas Legales Actualizadas de El Peruano,\
         \ Ley 29733, marcada como actualizada al 30-11-2024, https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=23.\
@@ -1876,8 +1886,7 @@ objects:
         \ de datos personales: Se denomina flujo transfronterizo o transferencia internacional\
         \ de datos personales a la transferencia de datos personales a un destinatario\
         \ situado en un pa\xEDs distinto al pa\xEDs de origen de los datos personales,\
-        \ sin importar el soporte\nREGLAMENTO DE LA LEY N\xBA 29733, LEY DE PROTECCI\xD3\
-        N DE DATOS PERSONALES\nen que estos se encuentren, los medios por los cuales\
+        \ sin importar el soporte en que estos se encuentren, los medios por los cuales\
         \ se efectu\xF3 la transferencia ni el tratamiento que reciban.\n16. Incidente\
         \ de seguridad de datos personales: Es toda vulneraci\xF3n de la seguridad\
         \ que ocasione la destrucci\xF3n, p\xE9rdida, alteraci\xF3n il\xEDcita de\
@@ -2439,6 +2448,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 10: Refusal, withdrawal and scope of consent'
@@ -2455,7 +2465,7 @@ objects:
         en:
           name: 'Chapter II: Limitations to consent'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-11
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t1-c2
       ref_id: reg-art-11
@@ -2500,6 +2510,12 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Registro de los datos tomados de fuentes accesibles para\
+        \ el p\xFAblico, con su finalidad y la revisi\xF3n de los principios de la\
+        \ ley."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 11: Processing of personal data obtained from publicly accessible
@@ -2843,7 +2859,7 @@ objects:
         en:
           name: 'Article 23: Prohibition on collecting data through children and adolescents'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-24
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t1-c4
       ref_id: reg-art-24
@@ -2858,6 +2874,11 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Acciones de difusi\xF3n sobre la protecci\xF3n de datos de\
+        \ ni\xF1os, ni\xF1as y adolescentes."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 24: Promotion of the protection of children''s and adolescents''
@@ -3343,6 +3364,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 37: Designation of the Personal Data Officer'
@@ -3407,6 +3429,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 39: Functions of the Personal Data Officer'
@@ -3448,7 +3471,7 @@ objects:
         en:
           name: 'Article 40: Personal data protection impact assessment'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-41
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t1-c5
       ref_id: reg-art-41
@@ -3468,6 +3491,12 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Registro de la t\xE9cnica de disociaci\xF3n elegida y de\
+        \ los criterios del p\xE1rrafo 41.2."
+      implementation_groups:
+      - general
+      - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 41: Dissociation procedure'
@@ -3966,6 +3995,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 57: Provision of services without access to personal data'
@@ -4248,6 +4278,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 66: Receipt and correction of the request'
@@ -4287,6 +4318,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 67: Facilities for the exercise of the right'
@@ -4318,6 +4350,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 68: Form of the response to the exercise of the right'
@@ -4349,6 +4382,7 @@ objects:
       implementation_groups:
       - general
       - entidades_publicas
+      - encargado
       translations:
         en:
           name: 'Article 69: Response deadlines for the exercise of the right'
@@ -4378,7 +4412,7 @@ objects:
         en:
           name: 'Article 70: Request for additional information or documentation'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-71
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t2-c1
       ref_id: reg-art-71
@@ -4393,6 +4427,11 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Comunicaci\xF3n de la ampliaci\xF3n del plazo, con su justificaci\xF3\
+        n y fecha."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 71: Extension of deadlines'
@@ -4554,7 +4593,7 @@ objects:
         en:
           name: 'Article 76: Portability of personal data'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-77
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t2-c2
       ref_id: reg-art-77
@@ -4583,11 +4622,16 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Muestra de respuestas de acceso en formato claro y por el\
+        \ medio que eligi\xF3 el titular."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 77: Means of complying with the right of access'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-78
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t2-c2
       ref_id: reg-art-78
@@ -4601,6 +4645,11 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Muestra de respuestas de acceso con el contenido del art\xED\
+        culo 75 y sin datos de terceros."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 78: Content of the information'
@@ -4735,7 +4784,7 @@ objects:
         en:
           name: 'Article 84: Inadmissibility of erasure or cancellation'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-85
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t2-c2
       ref_id: reg-art-85
@@ -4749,6 +4798,11 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: "Registro de denegatorias de supresi\xF3n y de la disociaci\xF3\
+        n o anonimizaci\xF3n aplicada, o la raz\xF3n por la que no fue posible."
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 85: Protection in case of denial of erasure or cancellation'
@@ -4834,7 +4888,7 @@ objects:
         en:
           name: 'Chapter III: Protection procedure'
     - urn: urn:athanor:risk:req_node:pe-ley-29733:reg-art-88
-      assessable: false
+      assessable: true
       depth: 4
       parent_urn: urn:athanor:risk:req_node:pe-ley-29733:reg-t2-c3
       ref_id: reg-art-88
@@ -4853,6 +4907,11 @@ objects:
       annotation: "Fuente: separata especial de El Peruano del 30-11-2024, Decreto\
         \ Supremo N.\xB0 016-2024-JUS, PDF publicado en gob.pe: https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf.\
         \ Consulta del 30-12-2026."
+      typical_evidence: Registro de solicitudes con fecha de ingreso, fecha de respuesta
+        y pronunciamiento sobre cada extremo.
+      implementation_groups:
+      - general
+      - entidades_publicas
       translations:
         en:
           name: 'Article 88: Direct protection procedure'

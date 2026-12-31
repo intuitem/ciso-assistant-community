@@ -10,13 +10,14 @@ description: "Ley N.\xB0 31814, su reglamento aprobado por el D.S. N.\xB0 115-20
   \ La evaluaci\xF3n de impacto de riesgo alto es obligatoria en el sector p\xFAblico\
   \ y voluntaria en el privado.\nLas descripciones reproducen el texto oficial; los\
   \ t\xEDtulos breves, las anotaciones, la evidencia t\xEDpica y los grupos son editoriales,\
-  \ igual que la introducci\xF3n de cada norma. Las tablas se presentan como listas\
-  \ y se omiten notas al pie, figuras y encabezados de p\xE1gina. \nPunto abierto\
-  \ al 30-12-2026: el decreto, publicado el 09-09-2025, entra en vigencia a los 90\
-  \ d\xEDas h\xE1biles de su publicaci\xF3n (salvo cuatro disposiciones, que rigen\
-  \ al d\xEDa siguiente) y no imprime una fecha; no se fija una.\nFuentes: https://busquedas.elperuano.pe/dispositivo/NL/2436426-1\
-  \ y https://busquedas.elperuano.pe/dispositivo/NL/2566694-1. No constituye asesor\xED\
-  a jur\xEDdica."
+  \ igual que la introducci\xF3n de cada norma. Cuando un art\xEDculo mezcla deberes\
+  \ con otras materias, sus p\xE1rrafos evaluables se repiten como nodos propios.\
+  \ Las tablas se presentan como listas y se omiten notas al pie, figuras y encabezados\
+  \ de p\xE1gina. \nPunto abierto al 30-12-2026: el decreto, publicado el 09-09-2025,\
+  \ entra en vigencia a los 90 d\xEDas h\xE1biles de su publicaci\xF3n (salvo cuatro\
+  \ disposiciones, que rigen al d\xEDa siguiente) y no imprime una fecha; no se fija\
+  \ una.\nFuentes: https://busquedas.elperuano.pe/dispositivo/NL/2436426-1 y https://busquedas.elperuano.pe/dispositivo/NL/2566694-1.\
+  \ No constituye asesor\xEDa jur\xEDdica."
 copyright: "Textos legales oficiales de la Rep\xFAblica del Per\xFA, publicados en\
   \ El Peruano y en gob.pe. Estructura de la biblioteca: Athanor Tech."
 version: 4
@@ -24,9 +25,8 @@ publication_date: 2026-12-30
 provider: "Rep\xFAblica del Per\xFA"
 packager: Athanor Tech
 labels:
-- GOBERNANZA-IA
 - PERU
-- IA
+- AI
 translations:
   en:
     name: "Peru \xB7 Law 31814 and Supreme Decree 115-2025-PCM: artificial intelligence"
@@ -36,12 +36,14 @@ translations:
       \ The high-risk impact assessment is mandatory in the public sector and voluntary\
       \ in the private sector.\nThe Spanish descriptions reproduce the official text;\
       \ short titles, annotations, typical evidence and groups are editorial, as is\
-      \ the introduction of each instrument. Tables are shown as lists, and footnotes,\
-      \ figures and page headers are left out. Only titles and group texts are translated,\
-      \ and the English is unofficial. \nOpen point as of 30 December 2026: the decree,\
-      \ published on 9 September 2025, enters into force 90 business days after publication\
-      \ (except four provisions, in force the following day) and prints no date; none\
-      \ is set here.\nNot legal advice."
+      \ the introduction of each instrument. When an article mixes duties with other\
+      \ matters, its assessable paragraphs are repeated as separate nodes. Tables\
+      \ are shown as lists, and footnotes, figures and page headers are left out.\
+      \ Only titles and group texts are translated, and the English is unofficial.\
+      \ \nOpen point as of 30 December 2026: the decree, published on 9 September\
+      \ 2025, enters into force 90 business days after publication (except four provisions,\
+      \ in force the following day) and prints no date; none is set here.\nNot legal\
+      \ advice."
 objects:
   frameworks:
   - urn: urn:athanor:risk:framework:pe-ley-31814-ia
@@ -749,6 +751,171 @@ objects:
       translations:
         en:
           name: 'Article 7: Guiding principles'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.a
+      name: "Literal a): no discriminaci\xF3n"
+      description: "a) No discriminaci\xF3n: En las fases del desarrollo, implementaci\xF3\
+        n y uso de un sistema basado en IA, se implementan medidas para prevenir,\
+        \ mitigar y corregir la generaci\xF3n, el reforzamiento o la perpetuaci\xF3\
+        n de resultados discriminatorios o sesgados. En consecuencia, se busca evitar\
+        \ cualquier forma de discriminaci\xF3n conforme lo establece la Constituci\xF3\
+        n Pol\xEDtica del Per\xFA, en las normas y tratados o acuerdos nacionales\
+        \ e internacionales, asegurando que los sistemas basados en IA se usen de\
+        \ manera segura, responsable, \xE9tica, justa, transparente, equitativa y\
+        \ respetuosa de los derechos humanos."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: Pruebas de sesgo y medidas para prevenir, mitigar y corregir
+        resultados discriminatorios.
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item a): non-discrimination'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.d
+      name: 'Literal d): derecho de autor y derechos conexos'
+      description: "d) Respeto del derecho de autor y derechos conexos: En las fases\
+        \ del desarrollo, implementaci\xF3n y uso de un sistema basado en IA, se deben\
+        \ respetar los derechos de autor, tanto morales como patrimoniales, y de los\
+        \ creadores respecto de sus obras originales de acuerdo con la normativa nacional\
+        \ y los tratados internacionales en la materia."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Revisi\xF3n de licencias y permisos de las obras usadas en\
+        \ el sistema."
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item d): copyright and related rights'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.e
+      name: 'Literal e): seguridad, proporcionalidad y fiabilidad'
+      description: "e) Seguridad, proporcionalidad y fiabilidad: Los sistemas basados\
+        \ en IA deben ser fiables y seguros durante todo su desarrollo implementaci\xF3\
+        n y uso para que, en condiciones de uso, seg\xFAn su finalidad prevista, funcionen\
+        \ adecuadamente y minimicen los riesgos del uso indebido u otras condiciones\
+        \ adversas vinculados a dichos sistemas. La aplicaci\xF3n de las salvaguardias\
+        \ y medidas de fiabilidad y seguridad debe ser proporcional al nivel de riesgo\
+        \ que el sistema basado en IA pueda generar."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: Pruebas de fiabilidad y seguridad durante el ciclo de vida,
+        proporcionales al riesgo del sistema.
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item e): safety, proportionality and reliability'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.g
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.g
+      name: 'Literal g): sostenibilidad'
+      description: "g) Sostenibilidad: En las fases del desarrollo, implementaci\xF3\
+        n y uso de un sistema basado en IA, se analizan y eval\xFAan de manera integral\
+        \ sus repercusiones humanas, sociales, econ\xF3micas, culturales y ambientales,\
+        \ asegurando que est\xE9n alineadas con los objetivos de las Pol\xEDticas\
+        \ Nacionales y los Objetivos de Desarrollo Sostenible (ODS) de las Naciones\
+        \ Unidas. Asimismo, se promueve la adopci\xF3n de pr\xE1cticas sostenibles\
+        \ que minimicen el consumo de energ\xEDa y recursos, fomentando soluciones\
+        \ tecnol\xF3gicas responsables con el ambiente, as\xED como sus componentes,\
+        \ y comprometidas con el desarrollo sostenible."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "An\xE1lisis de las repercusiones humanas, sociales, econ\xF3\
+        micas, culturales y ambientales del sistema."
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item g): sustainability'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.h
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.h
+      name: "Literal h): supervisi\xF3n humana"
+      description: "h) Supervisi\xF3n Humana: Los sistemas basados en IA, deben estar\
+        \ sujetos a una supervisi\xF3n humana, asegurando que sus decisiones sean\
+        \ \xE9ticas, justas y respetuosas de los derechos fundamentales, as\xED como,\
+        \ garantizando la validaci\xF3n de la calidad de los datos utilizados para\
+        \ asegurar su precisi\xF3n, integridad y representatividad. La intervenci\xF3\
+        n humana es necesaria para corregir, modificar o detener el funcionamiento\
+        \ de estos sistemas, con el fin de prevenir abusos, fortalecer la transparencia\
+        \ y rendici\xF3n de cuentas y salvaguardar el bienestar colectivo, en cumplimiento\
+        \ de los principios jur\xEDdicos, \xE9ticos y morales vigentes."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Responsables y procedimiento para corregir, modificar o detener\
+        \ el sistema, y validaci\xF3n de la calidad de los datos."
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item h): human oversight'
+    - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7.j
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-art-7
+      ref_id: reg-art-7.j
+      name: "Literal j): rendici\xF3n de cuentas"
+      description: "j) Rendici\xF3n de Cuentas: Los actores involucrados en el desarrollo,\
+        \ implementaci\xF3n y uso de sistemas basados en IA, asumen responsabilidad\
+        \ por sus acciones y decisiones, debiendo garantizar mediante mecanismos que\
+        \ permitan identificar, evaluar y responder por los impactos generados por\
+        \ la IA, ya sean positivos o negativos, en \xE1mbitos como los derechos humanos,\
+        \ la equidad, confianza, la seguridad y el medio ambiente."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 115-2025-PCM,\
+        \ publicado el 09-09-2025, https://busquedas.elperuano.pe/dispositivo/NL/2436426-1.\
+        \ PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8619777/7133522-decreto-supremo-n-115-2025-pcm.PDF.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: Mecanismo para identificar, evaluar y responder por los impactos
+        del sistema, con responsables.
+      implementation_groups:
+      - general
+      - publico
+      - privado
+      translations:
+        en:
+          name: 'Item j): accountability'
     - urn: urn:athanor:risk:req_node:pe-ley-31814-ia:reg-tit-ii
       assessable: false
       depth: 2

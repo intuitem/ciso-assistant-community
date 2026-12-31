@@ -11,14 +11,15 @@ description: "Seguridad digital del sector p\xFAblico peruano: D. Leg. 1412, D.S
   \ y proveedores digitales. Solo son evaluables las obligaciones de seguridad y confianza\
   \ digital.\nLas descripciones reproducen el texto oficial; los t\xEDtulos breves,\
   \ las anotaciones, la evidencia t\xEDpica y los grupos son editoriales, igual que\
-  \ la introducci\xF3n de cada norma. Las tablas se presentan como listas y se omiten\
-  \ notas al pie, figuras y encabezados de p\xE1gina. \nPuntos abiertos al 30-12-2026:\
-  \ el D.S. 126-2025-PCM entra en vigencia a los 90 d\xEDas calendario contados desde\
-  \ el d\xEDa siguiente de su publicaci\xF3n (04-11-2025) y no imprime una fecha;\
-  \ no se fija una. La Ley 32743 delega facultades para legislar sobre seguridad de\
-  \ plataformas p\xFAblicas; el decreto legislativo no se encontr\xF3 publicado.\n\
-  La fuente de cada norma est\xE1 en la anotaci\xF3n de sus nodos. No constituye asesor\xED\
-  a jur\xEDdica."
+  \ la introducci\xF3n de cada norma. Cuando un art\xEDculo mezcla deberes con otras\
+  \ materias, sus p\xE1rrafos evaluables se repiten como nodos propios. Las tablas\
+  \ se presentan como listas y se omiten notas al pie, figuras y encabezados de p\xE1\
+  gina. \nPuntos abiertos al 30-12-2026: el D.S. 126-2025-PCM entra en vigencia a\
+  \ los 90 d\xEDas calendario contados desde el d\xEDa siguiente de su publicaci\xF3\
+  n (04-11-2025) y no imprime una fecha; no se fija una. La Ley 32743 delega facultades\
+  \ para legislar sobre seguridad de plataformas p\xFAblicas; el decreto legislativo\
+  \ no se encontr\xF3 publicado.\nLa fuente de cada norma est\xE1 en la anotaci\xF3\
+  n de sus nodos. No constituye asesor\xEDa jur\xEDdica."
 copyright: "Textos legales oficiales de la Rep\xFAblica del Per\xFA, publicados en\
   \ El Peruano y en gob.pe. Estructura de la biblioteca: Athanor Tech."
 version: 4
@@ -26,9 +27,9 @@ publication_date: 2026-12-30
 provider: "Rep\xFAblica del Per\xFA"
 packager: Athanor Tech
 labels:
-- SECTOR-PUBLICO
 - PERU
-- CIBERSEGURIDAD
+- GOVERNMENT
+- BASELINE
 translations:
   en:
     name: "Peru \xB7 Public sector: digital security and digital trust"
@@ -39,14 +40,15 @@ translations:
       \ Only the digital security and digital trust obligations are assessable.\n\
       The Spanish descriptions reproduce the official text; short titles, annotations,\
       \ typical evidence and groups are editorial, as is the introduction of each\
-      \ instrument. Tables are shown as lists, and footnotes, figures and page headers\
-      \ are left out. Only titles and group texts are translated, and the English\
-      \ is unofficial. \nOpen points as of 30 December 2026: Supreme Decree 126-2025-PCM\
-      \ enters into force 90 calendar days counted from the day after its publication\
-      \ (4 November 2025) and prints no date; none is set here. Law 32743 delegates\
-      \ powers to legislate on the security of public platforms; the resulting legislative\
-      \ decree was not found published.\nThe source of each instrument is in the annotation\
-      \ of its nodes. Not legal advice."
+      \ instrument. When an article mixes duties with other matters, its assessable\
+      \ paragraphs are repeated as separate nodes. Tables are shown as lists, and\
+      \ footnotes, figures and page headers are left out. Only titles and group texts\
+      \ are translated, and the English is unofficial. \nOpen points as of 30 December\
+      \ 2026: Supreme Decree 126-2025-PCM enters into force 90 calendar days counted\
+      \ from the day after its publication (4 November 2025) and prints no date; none\
+      \ is set here. Law 32743 delegates powers to legislate on the security of public\
+      \ platforms; the resulting legislative decree was not found published.\nThe\
+      \ source of each instrument is in the annotation of its nodes. Not legal advice."
 objects:
   frameworks:
   - urn: urn:athanor:risk:framework:pe-sector-publico-seguridad-digital
@@ -333,6 +335,41 @@ objects:
       translations:
         en:
           name: 'Article 68: Governance and management roles'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-68.6
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-68
+      ref_id: ds029-art-68.6
+      name: "P\xE1rrafo 68.6: Oficial de Datos Personales"
+      description: "68.6 El Oficial de Datos Personales es el rol responsable de velar\
+        \ por el cumplimiento de las normas en materia de protecci\xF3n de datos personales\
+        \ en su entidad. Dicho rol es ejercido por un funcionario o servidor p\xFA\
+        blico designado por la m\xE1xima autoridad administrativa de la entidad, el\
+        \ mismo que puede recaer en el titular de la oficina de asesor\xEDa jur\xED\
+        dica de la entidad o en el titular de la oficina de tecnolog\xEDas de la informaci\xF3\
+        n de la misma, o quienes hagan sus veces. El Oficial de Datos Personales act\xFA\
+        a como enlace con la Autoridad Nacional de Protecci\xF3n de Datos Personales,\
+        \ coopera y sigue los lineamientos y directivas que emita dicha Autoridad\
+        \ en los \xE1mbitos de su competencia, as\xED como aquellos establecidos en\
+        \ el Decreto de Urgencia N\xBA 007-2020, Decreto de Urgencia que aprueba el\
+        \ Marco de Confianza Digital y dispone medidas para su fortalecimiento. Su\
+        \ designaci\xF3n se realiza en un plazo m\xE1ximo diez (10) d\xEDas h\xE1\
+        biles posterior a la publicaci\xF3n del presente Reglamento y se comunica\
+        \ de manera inmediata a la Autoridad Nacional de Protecci\xF3n de Datos Personales."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: PDF de gob.pe del D.S. N.\xB0 029-2021-PCM, publicado\
+        \ el 19-02-2021, https://cdn.www.gob.pe/uploads/document/file/4764531/DS%20029-2021-PCM%20-%20Reglamento%20de%20la%20ley%20de%20Gobierno%20Digital.pdf.\
+        \ Consulta del 30-12-2026. El D.S. N.\xB0 098-2025-PCM modific\xF3 otros art\xED\
+        culos del reglamento; no modific\xF3 los art\xEDculos 104 a 112. El numeral\
+        \ 68.6 regula el Oficial de Datos Personales. No se marca evaluable en esta\
+        \ biblioteca de seguridad digital."
+      typical_evidence: "Acto de designaci\xF3n del Oficial de Datos Personales y\
+        \ su comunicaci\xF3n a la autoridad."
+      implementation_groups:
+      - publico
+      translations:
+        en:
+          name: 'Paragraph 68.6: Personal Data Officer'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:ds029-art-104
       assessable: true
       depth: 2
@@ -1623,6 +1660,28 @@ objects:
       translations:
         en:
           name: 'Article 5: Digital service providers (PSD)'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-5.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-5
+      ref_id: mcd-art-5.2
+      name: "P\xE1rrafo 5.2: contratos con terceros"
+      description: 5.2. Los PSD aseguran el cumplimiento de las obligaciones establecidas
+        en el DU 007-2020 y en el presente Reglamento, en los contratos o acuerdos
+        contractuales que suscriban con terceros.
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: Contratos con terceros que recogen las obligaciones del D.U.
+        007-2020 y del reglamento.
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 5.2: contracts with third parties'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-6
       assessable: false
       depth: 3
@@ -2337,6 +2396,32 @@ objects:
       translations:
         en:
           name: 'Article 25: Digital security alerts, notices and awareness campaigns'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-25.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-25
+      ref_id: mcd-art-25.5
+      name: "P\xE1rrafo 25.5: campa\xF1as concertadas con el ente rector"
+      description: "25.5. Estas acciones de sensibilizaci\xF3n y capacitaci\xF3n tienen\
+        \ por finalidad prevenir amenazas en el entorno digital que afecten la seguridad\
+        \ y bienestar de las personas a nivel nacional. Las campa\xF1as o iniciativas\
+        \ referidas a la materia de confianza digital, que realicen las entidades\
+        \ p\xFAblicas en m\xE9rito a competencias relacionadas con dicha materia deben\
+        \ ser concertadas previamente con la SGTD-PCM, a trav\xE9s del CNSD, seg\xFA\
+        n corresponda, a fin de articular esfuerzos y optimizar el uso de recursos\
+        \ p\xFAblicos."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Constancia de concertaci\xF3n previa de las campa\xF1as de\
+        \ confianza digital con la SGTD-PCM."
+      implementation_groups:
+      - publico
+      translations:
+        en:
+          name: 'Paragraph 25.5: campaigns agreed with the governing body'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-26
       assessable: false
       depth: 3
@@ -2666,6 +2751,30 @@ objects:
       translations:
         en:
           name: 'Article 35: Management of digital security incidents'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-35.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-35
+      ref_id: mcd-art-35.3
+      name: "P\xE1rrafo 35.3: colaboraci\xF3n con el CNSD"
+      description: "35.3. Los PSD vinculados con la prestaci\xF3n de los servicios\
+        \ se\xF1alados en el art\xEDculo 9 del DU 007-2020 colaboran con el CNSD de\
+        \ forma c\xE9lere y oportuna para que, en la medida de sus capacidades t\xE9\
+        cnicas, puedan apoyar en la gesti\xF3n de los incidentes de seguridad digital\
+        \ que afecten a los servicios prestados."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: Procedimiento y contactos para colaborar con el CNSD, y registro
+        de las colaboraciones.
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 35.3: cooperation with the CNSD'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-36
       assessable: false
       depth: 3
@@ -2717,6 +2826,52 @@ objects:
       translations:
         en:
           name: 'Article 37: Digital trust of domain names'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-37.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-37
+      ref_id: mcd-art-37.2
+      name: "P\xE1rrafo 37.2: nombres de dominio"
+      description: "37.2. Las entidades p\xFAblicas y empresas del Estado comprendidas\
+        \ en el alcance del presente Reglamento deben registrar, \xFAnicamente, nombres\
+        \ de dominio de tercer nivel \u201C*.gob.pe\u201D, \u201C*.edu.pe\u201D, \u201C\
+        *.mil.pe\u201D y \u201C*.com.pe\u201D, seg\xFAn corresponda. Los nombres de\
+        \ dominio definidos por las entidades p\xFAblicas son validados por la SGTD-PCM,\
+        \ siguiendo las reglas de nomenclatura (tipolog\xEDa) y procedimientos emitidos\
+        \ para tales efectos."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Inventario de nombres de dominio de la entidad y su validaci\xF3\
+        n por la SGTD-PCM."
+      implementation_groups:
+      - publico
+      translations:
+        en:
+          name: 'Paragraph 37.2: domain names'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-37.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-37
+      ref_id: mcd-art-37.3
+      name: "P\xE1rrafo 37.3: cifrado del tr\xE1fico web"
+      description: "37.3. Las entidades p\xFAblicas implementan obligatoriamente protocolos\
+        \ de seguridad que permitan cifrar el tr\xE1fico de datos entre los usuarios\
+        \ y el servidor web."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Configuraci\xF3n o prueba del cifrado del tr\xE1fico en los\
+        \ servidores web de la entidad."
+      implementation_groups:
+      - publico
+      translations:
+        en:
+          name: 'Paragraph 37.3: encryption of web traffic'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-38
       assessable: false
       depth: 3
@@ -2788,6 +2943,69 @@ objects:
       translations:
         en:
           name: 'Article 39: Ethical use of digital technologies and data'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-39.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-39
+      ref_id: mcd-art-39.2
+      name: "P\xE1rrafo 39.2: uso \xE9tico y responsable"
+      description: "39.2. Los PSD promueven y gestionan el uso \xE9tico y responsable\
+        \ de los datos y tecnolog\xEDas digitales, incluyendo las tecnolog\xEDas emergentes.\
+        \ Para tal efecto, los PSD act\xFAan respetando lo siguiente:\na) Sus acciones\
+        \ se encuentran al servicio de las personas y del medio ambiente, a fin de\
+        \ impulsar el crecimiento inclusivo, el desarrollo sostenible, y el bienestar\
+        \ econ\xF3mico y social.\nb) Dise\xF1an e implementan sus acciones observando\
+        \ el marco normativo vigente.\nc) Se rigen por la transparencia, privacidad\
+        \ y seguridad de los datos.\nd) Garantizan la calidad e integridad de los\
+        \ datos que contribuyan a la creaci\xF3n de valor p\xFAblico en la sociedad,\
+        \ en el marco de la normativa vigente.\ne) Funcionan con robustez, de manera\
+        \ fiable y segura durante todo su ciclo de vida, evaluando los potenciales\
+        \ riesgos en la protecci\xF3n de datos, a fin de gestionarlos adecuadamente.\n\
+        f) Fomentan el uso de los datos abiertos y tecnolog\xEDas digitales en sectores\
+        \ de inter\xE9s p\xFAblico como educaci\xF3n, salud, transporte, entre otros;\
+        \ asimismo, coadyuvan a que los datos y tecnolog\xEDas puedan ser comprendidos\
+        \ por los ciudadanos, a fin de generar un entorno confiable.\ng) Incluyen\
+        \ acciones para prevenir situaciones de discriminaci\xF3n, exclusi\xF3n, prejuicios,\
+        \ desigualdades y brechas, as\xED como, permiten responder ante situaciones\
+        \ de vulneraci\xF3n a los derechos humanos.\nh) Aseguran la privacidad desde\
+        \ el dise\xF1o y, por defecto, desde las primeras etapas de su dise\xF1o y\
+        \ a lo largo de todos sus procesos involucrados."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Pol\xEDtica o registro de las medidas de uso \xE9tico de\
+        \ los datos y tecnolog\xEDas, seg\xFAn los literales a) a h)."
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 39.2: ethical and responsible use'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-39.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-39
+      ref_id: mcd-art-39.3
+      name: "P\xE1rrafo 39.3: privacidad en cada medida"
+      description: "39.3. La protecci\xF3n de la privacidad es un elemento que se\
+        \ incorpora en cada acci\xF3n y medida implementada por los PSD, siendo de\
+        \ obligatorio cumplimiento la normativa vigente en materia de protecci\xF3\
+        n de datos personales."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Revisi\xF3n de privacidad de las medidas implementadas, conforme\
+        \ a la Ley 29733."
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 39.3: privacy in every measure'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-40
       assessable: false
       depth: 3
@@ -2822,6 +3040,59 @@ objects:
       translations:
         en:
           name: 'Article 40: Transparency in the algorithms of digital services'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-40.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-40
+      ref_id: mcd-art-40.1
+      name: "P\xE1rrafo 40.1: evaluaci\xF3n de algoritmos"
+      description: "40.1. Los proveedores de servicios digitales se\xF1alados en el\
+        \ numeral 9.1 del art\xEDculo 9 del DU 007-2020, eval\xFAan los algoritmos\
+        \ implementados en sus servicios digitales, asegurando la privacidad, el uso\
+        \ \xE9tico y el respeto a los derechos humanos. Asimismo, verifican si los\
+        \ algoritmos gestionan adecuadamente los atributos de identidad digital obtenidos\
+        \ y si estos son destinados \xFAnicamente para los fines para los cuales fueron\
+        \ consentidos."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Evaluaci\xF3n de los algoritmos usados en los servicios digitales\
+        \ y del uso de los atributos de identidad."
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 40.1: assessment of algorithms'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-40.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-40
+      ref_id: mcd-art-40.2
+      name: "P\xE1rrafo 40.2: canal sobre decisiones automatizadas"
+      description: "40.2. Los proveedores de servicios digitales se\xF1alados en el\
+        \ numeral 9.1 del art\xEDculo 9 del DU 007-2020, implementan un canal que\
+        \ permita informar a las personas naturales cuando existan decisiones automatizadas\
+        \ basadas en algoritmos o cuando se afecte su seguridad o sus derechos y libertades;\
+        \ as\xED como, el mecanismo a seguir, en caso se vean afectados por alguna\
+        \ decisi\xF3n, a fin de que esta pueda ser corregida, siempre que no existan\
+        \ restricciones legales. La SGTD-PCM y la ANPD, seg\xFAn corresponda, establecen\
+        \ lineamientos a tener en cuenta para el cumplimiento de esta medida."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Canal que informa sobre decisiones automatizadas y mecanismo\
+        \ para pedir su correcci\xF3n."
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 40.2: channel on automated decisions'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-41
       assessable: false
       depth: 3
@@ -2856,6 +3127,36 @@ objects:
       translations:
         en:
           name: 'Article 41: Criteria for data quality'
+    - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-41.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-41
+      ref_id: mcd-art-41.2
+      name: "P\xE1rrafo 41.2: criterios de calidad de los datos"
+      description: "41.2. Los PSD, sean entidades p\xFAblicas u organizaciones del\
+        \ sector privado que forman parte del SNTD, promueven la calidad de los datos\
+        \ teniendo en cuenta los siguientes criterios:\na) Completitud: contienen\
+        \ toda la informaci\xF3n que se requiere de ellos.\nb) Conformidad: cuentan\
+        \ con el formato esperado y asociado con ellos.\nc) Consistencia: no son contradictorios\
+        \ con otras versiones de s\xED mismos o en combinaci\xF3n con otros datos.\n\
+        d) No duplicidad: no se ha duplicado su almacenamiento en un mismo contexto.\n\
+        e) Integridad: los datos no han sido alterados de forma incongruente, inv\xE1\
+        lida o que lleve al repudio, o a incumplir el criterio de consistencia y normas\
+        \ de propiedad intelectual o licencias.\nf) Precisi\xF3n o exactitud: los\
+        \ datos contienen los detalles precisos y exactos sobre la realidad que representan."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: visor de El Peruano del D.S. N.\xB0 126-2025-PCM,\
+        \ publicado el 04-11-2025, https://busquedas.elperuano.pe/dispositivo/EX/2455024-1.\
+        \ Reglamento PDF gob.pe: https://cdn.www.gob.pe/uploads/document/file/8993787/7370829-2-reglamento.pdf.\
+        \ Consulta del 30-12-2026."
+      typical_evidence: "Criterios de calidad definidos para los datos y resultados\
+        \ de su revisi\xF3n."
+      implementation_groups:
+      - publico
+      - proveedores
+      translations:
+        en:
+          name: 'Paragraph 41.2: data quality criteria'
     - urn: urn:athanor:risk:req_node:pe-sector-publico-seguridad-digital:mcd-art-42
       assessable: false
       depth: 3

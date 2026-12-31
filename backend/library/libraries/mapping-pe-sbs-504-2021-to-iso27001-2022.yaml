@@ -15,10 +15,6 @@ version: 2
 publication_date: 2026-12-30
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- SBS
-- PERU
-- CIBERSEGURIDAD
 translations:
   en:
     name: "Peru \xB7 SBS 504-2021 -> ISO/IEC 27001:2022"

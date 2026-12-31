@@ -15,10 +15,6 @@ version: 2
 publication_date: 2026-12-30
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- GOBERNANZA-IA
-- IA
-- PERU
 translations:
   en:
     name: "Peru \xB7 Law 31814 -> NIST AI RMF 1.0"

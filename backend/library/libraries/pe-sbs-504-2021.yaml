@@ -8,14 +8,16 @@ description: "Resoluci\xF3n SBS N.\xB0 504-2021, Reglamento para la Gesti\xF3n d
   \ la Seguridad de la Informaci\xF3n y la Ciberseguridad, seg\xFAn el texto actualizado\
   \ de la SBS versi\xF3n 5.0, que incorpora las modificatorias 1515-2021, 3240-2023,\
   \ 3797-2023, 2286-2024 y 2840-2026 (publicada en El Peruano como 02840-2026). Grupos:\
-  \ r\xE9gimen general, simplificado y reforzado.\nLas descripciones reproducen el\
-  \ texto oficial; los t\xEDtulos breves, las anotaciones, la evidencia t\xEDpica\
-  \ y los grupos son editoriales, igual que la introducci\xF3n de cada norma. Las\
-  \ tablas se presentan como listas y se omiten notas al pie, figuras y encabezados\
-  \ de p\xE1gina. \nPuntos abiertos al 30-12-2026: no se encontr\xF3 publicada la\
-  \ norma de car\xE1cter general del art\xEDculo 15.3 sobre contenido, formato y protocolos\
-  \ del reporte de incidentes; el art\xEDculo 15 no fija un plazo en horas. La revisi\xF3\
-  n de modificatorias se limit\xF3 a las cinco que muestra El Peruano.\nFuente: https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+  \ r\xE9gimen general, simplificado y reforzado, y corredoras de seguros del segmento\
+  \ 1.\nLas descripciones reproducen el texto oficial; los t\xEDtulos breves, las\
+  \ anotaciones, la evidencia t\xEDpica y los grupos son editoriales, igual que la\
+  \ introducci\xF3n de cada norma. Cuando un art\xEDculo mezcla deberes con otras\
+  \ materias, sus p\xE1rrafos evaluables se repiten como nodos propios. Las tablas\
+  \ se presentan como listas y se omiten notas al pie, figuras y encabezados de p\xE1\
+  gina. \nPuntos abiertos al 30-12-2026: no se encontr\xF3 publicada la norma de car\xE1\
+  cter general del art\xEDculo 15.3 sobre contenido, formato y protocolos del reporte\
+  \ de incidentes; el art\xEDculo 15 no fija un plazo en horas. La revisi\xF3n de\
+  \ modificatorias se limit\xF3 a las cinco que muestra El Peruano.\nFuente: https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
   \ No constituye asesor\xEDa jur\xEDdica."
 copyright: 'Texto oficial de la Superintendencia de Banca, Seguros y AFP. Estructura
   de la biblioteca: Athanor Tech.'
@@ -24,9 +26,9 @@ publication_date: 2026-12-30
 provider: Superintendencia de Banca, Seguros y AFP
 packager: Athanor Tech
 labels:
+- FINANCE
 - PERU
-- SBS
-- CIBERSEGURIDAD
+- BASELINE
 translations:
   en:
     name: "Peru \xB7 SBS 504-2021: Information security and cybersecurity"
@@ -34,12 +36,14 @@ translations:
       \ Security and Cybersecurity, following the SBS consolidated text version 5.0,\
       \ which includes amendments 1515-2021, 3240-2023, 3797-2023, 2286-2024 and 2840-2026\
       \ (published in El Peruano as 02840-2026). Groups: general, simplified and reinforced\
-      \ regimes.\nThe Spanish descriptions reproduce the official text; short titles,\
-      \ annotations, typical evidence and groups are editorial, as is the introduction\
-      \ of each instrument. Tables are shown as lists, and footnotes, figures and\
-      \ page headers are left out. Only titles and group texts are translated, and\
-      \ the English is unofficial. \nOpen points as of 30 December 2026: the general\
-      \ rule announced in Article 15.3 on the content, format and protocols of incident\
+      \ regimes, and segment 1 insurance brokers.\nThe Spanish descriptions reproduce\
+      \ the official text; short titles, annotations, typical evidence and groups\
+      \ are editorial, as is the introduction of each instrument. When an article\
+      \ mixes duties with other matters, its assessable paragraphs are repeated as\
+      \ separate nodes. Tables are shown as lists, and footnotes, figures and page\
+      \ headers are left out. Only titles and group texts are translated, and the\
+      \ English is unofficial. \nOpen points as of 30 December 2026: the general rule\
+      \ announced in Article 15.3 on the content, format and protocols of incident\
       \ reports was not found published; Article 15 sets no deadline in hours. The\
       \ review of amendments was limited to the five shown by El Peruano.\nNot legal\
       \ advice."
@@ -49,12 +53,14 @@ objects:
     ref_id: pe-sbs-504-2021
     name: "Per\xFA \xB7 SBS 504-2021: Seguridad de la informaci\xF3n y ciberseguridad"
     description: "Seleccione r\xE9gimen general, simplificado o reforzado seg\xFA\
-      n el art\xEDculo 4. El reforzado incluye el general."
+      n el art\xEDculo 4. El reforzado incluye el general. Las corredoras de seguros\
+      \ del segmento 1 usan solo su grupo."
     translations:
       en:
         name: "Peru \xB7 SBS 504-2021: Information security and cybersecurity"
         description: Select the general, simplified or reinforced regime according
-          to Article 4. The reinforced regime includes the general one.
+          to Article 4. The reinforced regime includes the general one. Segment 1
+          insurance brokers use only their own group.
     implementation_groups_definition:
     - ref_id: general
       name: "R\xE9gimen general"
@@ -84,6 +90,15 @@ objects:
           name: Reinforced regime
           description: Companies of paragraph 4.7. Includes the general regime and
             Article 27.
+    - ref_id: corredores
+      name: Corredoras de seguros del segmento 1
+      description: "Cuarta disposici\xF3n complementaria final: solo les es exigible\
+        \ el p\xE1rrafo 26.1 del art\xEDculo 26. Selecci\xF3nelo sin otros grupos."
+      translations:
+        en:
+          name: Segment 1 insurance brokers
+          description: 'Fourth final complementary provision: only paragraph 26.1
+            of Article 26 applies to them. Select it without other groups.'
     requirement_nodes:
     - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:cap-i
       assessable: false
@@ -191,12 +206,11 @@ objects:
         \ productos ofrecidos por las empresas.\nv) Vulnerabilidad: Debilidad que\
         \ expone a los activos de informaci\xF3n ante amenazas que pueden originar\
         \ incidentes con afectaci\xF3n a los mismos activos de informaci\xF3n, y a\
-        \ otros de los que forma parte o con los que interact\xFAa. Logotipo de Superintendencia\
-        \ de Banca, Seguros y AFP, con un emblema geom\xE9trico y el texto \u201C\
-        Rep\xFAblica del Per\xFA\u201D.\nw) Autoridad Competente: Consid\xE9rese al\
-        \ Banco Central de Reserva del Per\xFA (BCRP) como la autoridad competente\
-        \ en el marco del Sistema de Pagos Interoperables conforme a la Ley de los\
-        \ Sistemas de Pagos y de Liquidaci\xF3n de Valores, Ley N\xB0 29440."
+        \ otros de los que forma parte o con los que interact\xFAa.\nw) Autoridad\
+        \ Competente: Consid\xE9rese al Banco Central de Reserva del Per\xFA (BCRP)\
+        \ como la autoridad competente en el marco del Sistema de Pagos Interoperables\
+        \ conforme a la Ley de los Sistemas de Pagos y de Liquidaci\xF3n de Valores,\
+        \ Ley N\xB0 29440."
       annotation: "Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0 504-2021\
         \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
         \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
@@ -652,7 +666,7 @@ objects:
         n o modificaci\xF3n no autorizada.\nc) Establecer medidas para evitar la divulgaci\xF3\
         n, modificaci\xF3n, eliminaci\xF3n o destrucci\xF3n no autorizadas de informaci\xF3\
         n, en el uso de dispositivos removibles. 10.Monitoreo de transacciones y notificaci\xF3\
-        n de operaciones:4 a) La empresa debe contar con herramientas y procedimientos\
+        n de operaciones:\na) La empresa debe contar con herramientas y procedimientos\
         \ para implementar el monitoreo de transacciones que permita tomar medidas\
         \ de reducci\xF3n de la posibilidad de operaciones fraudulentas, que incorpore\
         \ los escenarios de fraude ya conocidos, y el robo o compromiso de los elementos\
@@ -1375,7 +1389,7 @@ objects:
         en:
           name: First final complementary provision
     - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-segunda
-      assessable: false
+      assessable: true
       depth: 2
       parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf
       ref_id: dcf-segunda
@@ -1388,6 +1402,12 @@ objects:
         \ publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
         \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
         \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Informes citados en la disposici\xF3n, con la evaluaci\xF3\
+        n de los riesgos de seguridad de la informaci\xF3n."
+      implementation_groups:
+      - general
+      - simplificado
+      - reforzado
       translations:
         en:
           name: Second final complementary provision
@@ -1436,3 +1456,43 @@ objects:
       translations:
         en:
           name: Fourth final complementary provision
+    - urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-cuarta-26.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:athanor:risk:req_node:pe-sbs-504-2021:dcf-cuarta
+      ref_id: dcf-cuarta-26.1
+      name: "P\xE1rrafo 26.1: actividades m\xEDnimas para corredoras de seguros del\
+        \ segmento 1"
+      description: "26.1 El r\xE9gimen simplificado de gesti\xF3n de seguridad de\
+        \ la informaci\xF3n requiere la planificaci\xF3n y ejecuci\xF3n de las siguientes\
+        \ actividades m\xEDnimas, cuya periodicidad por lo menos debe ser anual:\n\
+        a) Identificar con las unidades de negocio y de apoyo, cu\xE1l es la informaci\xF3\
+        n de mayor importancia, por las obligaciones normativas o contractuales existentes,\
+        \ y por la necesidad de operar.\nb) Identificar los dispositivos que se conectan\
+        \ a la red interna y todo software que se encuentre instalado en la infraestructura\
+        \ tecnol\xF3gica, y asegurar que se encuentren acorde a una configuraci\xF3\
+        n segura previamente establecida.\nc) Identificar las cuentas de usuario con\
+        \ permisos de acceso habilitados y en particular las que poseen privilegios\
+        \ administrativos con posibilidad de adicionar software a la infraestructura,\
+        \ y mantener el principio de m\xEDnimos privilegios otorgados.\nd) Implementar\
+        \ y mantener una l\xEDnea base de seguridad en sistemas operativos y aplicaciones\
+        \ utilizadas, incluidos los correspondientes a dispositivos m\xF3viles, estaciones\
+        \ de trabajo, servidores y dispositivos de comunicaciones. Identificar y evaluar\
+        \ la habilitaci\xF3n de las funciones de seguridad integradas en los sistemas\
+        \ operativos.\ne) Priorizar y gestionar las vulnerabilidades de seguridad\
+        \ identificadas, para cuya identificaci\xF3n oportuna debe contar con los\
+        \ servicios de informaci\xF3n necesarios.\nf) Desarrollar una campa\xF1a de\
+        \ orientaci\xF3n para la adopci\xF3n de pr\xE1cticas seguras dirigida a los\
+        \ empleados, plana gerencial y de direcci\xF3n."
+      annotation: "Texto evaluable tomado del art\xEDculo completo, que se conserva\
+        \ como referencia. Fuente: texto actualizado de la Resoluci\xF3n SBS N.\xB0\
+        \ 504-2021 publicado por la SBS, versi\xF3n 5.0, https://intranet2.sbs.gob.pe/dv_int_cn/2046/v5.0/Adjuntos/504-2021.R%20.pdf.\
+        \ Consulta del 30-12-2026. Las notas al pie de ese texto citan las modificatorias\
+        \ 1515-2021, 3240-2023, 3797-2023, 2286-2024 y 2840-2026."
+      typical_evidence: "Registro anual de las actividades de los literales a) a f)\
+        \ del p\xE1rrafo 26.1."
+      implementation_groups:
+      - corredores
+      translations:
+        en:
+          name: 'Paragraph 26.1: minimum activities for segment 1 insurance brokers'

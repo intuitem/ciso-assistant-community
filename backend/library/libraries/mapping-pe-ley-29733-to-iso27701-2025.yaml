@@ -15,10 +15,6 @@ version: 2
 publication_date: 2026-12-30
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- PRIVACIDAD
-- DATOS-PERSONALES
-- PERU
 translations:
   en:
     name: "Peru \xB7 Law 29733 -> ISO/IEC 27701:2025"
