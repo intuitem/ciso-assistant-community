@@ -9,6 +9,8 @@
 	import { onMount } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
+	import { get } from 'svelte/store';
+	import { evidenceNameFromFilename } from '#lib/utils/evidenceName.js';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -29,6 +31,31 @@
 		object = {},
 		context
 	}: Props = $props();
+
+	let proposedName: string | null = null;
+
+	function handleAttachmentChange(event: Event) {
+		const file = (event.currentTarget as HTMLInputElement | null)?.files?.[0];
+		if (!file) return;
+
+		// ModelForm passes the superForm object at runtime despite the prop type.
+		const formStore = (form as any).form;
+		const currentName = String((get(formStore) as Record<string, unknown> | undefined)?.name ?? '');
+		const isEmpty = currentName.trim() === '';
+		const isStillProposed = proposedName !== null && currentName === proposedName;
+		if (!isEmpty && !isStillProposed) {
+			proposedName = null;
+			return;
+		}
+
+		const nextName = evidenceNameFromFilename(file.name);
+		if (!nextName) return;
+		proposedName = nextName;
+		formStore.update((currentData: Record<string, unknown>) => ({
+			...currentData,
+			name: nextName
+		}));
+	}
 
 	onMount(async () => {
 		if (!model.selectOptions) {
@@ -59,6 +86,7 @@
 		field="attachment"
 		label={m.attachment()}
 		allowedExtensions={'*'}
+		onchange={handleAttachmentChange}
 	/>
 {/if}
 {#if context !== 'edit'}
