@@ -17,7 +17,7 @@
 		REFERENCEABLE_MODELS
 	} from './builder-utils.svelte';
 	import ConfirmAction from './ConfirmAction.svelte';
-	import { loadObjectReferenceFilterOptions } from './object-reference-filters';
+	import ObjectReferenceFilters from './ObjectReferenceFilters.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 
@@ -105,20 +105,6 @@
 		return typeof raw === 'string' && raw ? [raw] : [];
 	});
 	const refFolder = $derived(String(refFilters.folder ?? ''));
-
-	let refFolders = $state<{ id: string; label: string }[]>([]);
-	let refLabels = $state<{ id: string; label: string }[]>([]);
-	let referenceOptionsRequested = false;
-	$effect(() => {
-		if ((question.type as string) !== 'object_reference' || referenceOptionsRequested) return;
-		referenceOptionsRequested = true;
-		loadObjectReferenceFilterOptions()
-			.then(({ folders, labels }) => {
-				refFolders = folders;
-				refLabels = labels;
-			})
-			.catch(() => {});
-	});
 
 	function patchReferenceFilters(patch: Record<string, unknown>) {
 		const currentConfig = (question.config as Record<string, unknown> | null) ?? {};
@@ -400,39 +386,13 @@
 							</select>
 						</label>
 					{/if}
-					{#if refModel !== 'perimeter'}
-						<label class="flex items-center gap-1.5">
-							<span class="text-xs text-surface-600-400">{safeTranslate('labels')}</span>
-							<select
-								class="select text-xs"
-								multiple
-								value={refFilteringLabels}
-								onchange={(e) =>
-									patchReferenceFilters({
-										filtering_labels: Array.from(e.currentTarget.selectedOptions).map(
-											(option) => option.value
-										)
-									})}
-							>
-								{#each refLabels as label (label.id)}
-									<option value={label.label}>{label.label}</option>
-								{/each}
-							</select>
-						</label>
-					{/if}
-					<label class="flex items-center gap-1.5">
-						<span class="text-xs text-surface-600-400">{safeTranslate('folder')}</span>
-						<select
-							class="select text-xs"
-							value={refFolder}
-							onchange={(e) => patchReferenceFilters({ folder: e.currentTarget.value })}
-						>
-							<option value={''}>—</option>
-							{#each refFolders as folder (folder.id)}
-								<option value={folder.id}>{folder.label}</option>
-							{/each}
-						</select>
-					</label>
+					<ObjectReferenceFilters
+						id={question.id}
+						labels={refFilteringLabels}
+						folder={refFolder}
+						showLabels={refModel !== 'perimeter'}
+						onChange={patchReferenceFilters}
+					/>
 				</div>
 				<p class="text-[10px] text-surface-500">{m.builderReferenceHint()}</p>
 			{/if}
