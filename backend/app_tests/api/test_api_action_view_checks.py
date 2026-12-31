@@ -2,11 +2,14 @@
 endpoints do: no object the caller cannot view, no actor the caller cannot view,
 and the linked objects the caller cannot view masked."""
 
+import io
 import uuid
 from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
+from lxml import etree
+from pptx import Presentation
 from rest_framework import status
 
 from core.models import (
@@ -27,12 +30,23 @@ from core.models import (
     RiskScenario,
     TaskNode,
     TaskTemplate,
+    Terminology,
 )
-from ebios_rm.models import EbiosRMStudy
-from iam.models import Folder, User
+from ebios_rm.models import (
+    AttackPath,
+    EbiosRMStudy,
+    FearedEvent,
+    OperatingMode,
+    OperationalScenario,
+    RoTo,
+    Stakeholder,
+    StrategicScenario,
+)
+from iam.models import Folder, Permission, Role, RoleCodename, User
 from privacy.models import Processing, RightRequest
 from test_api_requirements_list_masking import _analyst, _domain
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
+from tprm.models import Entity
 
 
 @pytest.fixture
@@ -307,6 +321,18 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
         [audit, _audit("concealed audit", world.hidden, world.perimeter)]
     )
     study.assets.set([_concealed(Asset, world)])
+    stakeholder = Stakeholder.objects.create(
+        ebios_rm_study=study,
+        entity=Entity.objects.create(name="supplier", folder=world.mine),
+        category=Terminology.objects.filter(field_path="entity.relationship").first(),
+        is_selected=True,
+    )
+    stakeholder.applied_controls.set(
+        [
+            _concealed(AppliedControl, world),
+            AppliedControl.objects.create(name="shared control", folder=world.mine),
+        ]
+    )
     RiskAssessment.objects.create(
         name="concealed risk assessment",
         folder=world.hidden,
@@ -326,10 +352,95 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
     assert [item["id"] for item in report["compliance_assessments"]] == [str(audit.id)]
     assert report["risk_matrix_data"] is None
     assert report["risk_action_plan"] is None
+    deck = world.client.get(f"{url}/pptx/")
+    assert deck.status_code == status.HTTP_200_OK
+    slides = Presentation(io.BytesIO(deck.content)).slides
+    text = "".join(etree.tounicode(s._element) for s in slides)
+    assert "shared control" in text and "concealed" not in text
     for data in (report["study"], step):
         assert data["assets"] == [{}]
         assert {} in data["compliance_assessments"]
         assert data["last_risk_assessment"] == {}
+
+
+@pytest.mark.django_db
+def test_ebios_rm_report_leaves_out_objects_the_role_cannot_view(world):
+    """Study objects share the study's folder: only the role can hide them."""
+    study = EbiosRMStudy.objects.create(
+        name="study",
+        folder=world.mine,
+        risk_matrix=RiskMatrix.objects.create(
+            name="matrix",
+            folder=world.mine,
+            json_definition=RISK_MATRIX_JSON_DEFINITION,
+        ),
+    )
+    event = FearedEvent.objects.create(
+        name="concealed feared event", ebios_rm_study=study, is_selected=True
+    )
+    couple = RoTo.objects.create(
+        ebios_rm_study=study,
+        risk_origin=Terminology.objects.filter(field_path="ro_to.risk_origin").first(),
+        target_objective="objective",
+        is_selected=True,
+    )
+    couple.feared_events.add(event)
+    strategic = StrategicScenario.objects.create(
+        ebios_rm_study=study, ro_to_couple=couple, name="hush strategic"
+    )
+    path = AttackPath.objects.create(
+        ebios_rm_study=study,
+        strategic_scenario=strategic,
+        name="mute path",
+        is_selected=True,
+    )
+    operational = OperationalScenario.objects.create(
+        ebios_rm_study=study, attack_path=path, likelihood=1, is_selected=True
+    )
+    OperatingMode.objects.create(
+        operational_scenario=operational, name="concealed mode", likelihood=1
+    )
+    Stakeholder.objects.create(
+        ebios_rm_study=study,
+        entity=Entity.objects.create(name="supplier", folder=world.mine),
+        category=Terminology.objects.filter(field_path="entity.relationship").first(),
+        is_selected=True,
+    ).applied_controls.add(
+        AppliedControl.objects.create(
+            name="concealed stakeholder control", folder=world.mine
+        )
+    )
+    role = Role.objects.get(name=RoleCodename.ANALYST.value)
+    url = f"/api/ebios-rm/studies/{study.id}"
+
+    def deck_text():
+        deck = world.client.get(f"{url}/pptx/")
+        assert deck.status_code == status.HTTP_200_OK
+        slides = Presentation(io.BytesIO(deck.content)).slides
+        return "".join(etree.tounicode(s._element) for s in slides)
+
+    role.permissions.remove(
+        *Permission.objects.filter(
+            codename__in=["view_fearedevent", "view_operatingmode", "view_stakeholder"]
+        )
+    )
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert report["feared_events"] == []
+    assert report["stakeholders"] == []
+    assert report["strategic_scenarios"][0]["feared_events"] == []
+    assert report["operational_scenarios"][0]["operating_modes_description"] == ""
+    text = deck_text()
+    assert "hush strategic" in text
+    assert "concealed" not in text
+
+    role.permissions.remove(Permission.objects.get(codename="view_strategicscenario"))
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert report["operational_scenarios"][0]["strategic_scenario"] == {}
+    assert "hush" not in str(report) and "hush" not in deck_text()
+
+    role.permissions.remove(Permission.objects.get(codename="view_attackpath"))
+    report = _body(world.client.get(f"{url}/report-data/"))
+    assert "mute" not in str(report) and "mute" not in deck_text()
 
 
 @pytest.mark.django_db
