@@ -163,6 +163,7 @@
 		[class*='fa-caret-right']
 	):is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)):not(
 		.rotate-90,
+		.rotate-90 > *,
 		details[open] > summary [class*='group-open']
 	) {
 	scale: -1 1;

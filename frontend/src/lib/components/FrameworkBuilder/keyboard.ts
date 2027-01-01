@@ -47,12 +47,15 @@ export function installKeyboardHandlers(builder: BuilderStore): () => void {
 		// keys into alternate symbols. e.code stays stable: 'Enter',
 		// 'ArrowLeft', 'ArrowRight'.
 		if (e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
+			// Even when the node cannot move: Alt+arrow is the browser's Back / Forward.
 			if (logicalKey(e.code) === 'ArrowRight') {
-				if (builder.indentNode(focused.nodeId)) e.preventDefault();
+				builder.indentNode(focused.nodeId);
+				e.preventDefault();
 				return;
 			}
 			if (logicalKey(e.code) === 'ArrowLeft') {
-				if (builder.outdentNode(focused.nodeId)) e.preventDefault();
+				builder.outdentNode(focused.nodeId);
+				e.preventDefault();
 				return;
 			}
 			if (e.code === 'Enter' || e.code === 'NumpadEnter') {

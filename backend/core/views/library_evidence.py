@@ -546,7 +546,7 @@ class FrameworkViewSet(BaseModelViewSet):
                     "requirement_urn": req.urn,
                     "requirement_parent_urn": req.parent_urn,
                     "requirement_ref_id": req.ref_id,
-                    "requirement_name": req.name,
+                    "requirement_name": req.get_name_translated,
                     "requirement_description": req.get_description_translated,
                     "assessable": req.assessable,
                     "implementation_groups": ig_list,
