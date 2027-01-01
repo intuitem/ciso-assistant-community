@@ -17,6 +17,8 @@ A manual trigger declares what it applies to:
 select which sequences are worth offering, and the reviewer chooses.
 """
 
+from django.db.models import OuterRef, Subquery
+
 from .models import WorkflowNode, WorkflowVersion
 
 
@@ -78,30 +80,36 @@ def _last_runs(obj, model_key, workflow_ids):
     """Most recent manual run of each workflow against `obj`, in one query."""
     if not workflow_ids:
         return {}
-    from .models import WorkflowInstance
+    from .models import Workflow, WorkflowInstance
 
-    runs = {}
-    instances = (
+    # The database keeps the newest run per workflow: a long history is not loaded.
+    newest = (
         WorkflowInstance.objects.filter(
+            workflow_id=OuterRef("pk"),
             trigger=WorkflowInstance.Trigger.MANUAL,
-            workflow_id__in=workflow_ids,
             payload__model=model_key,
             payload__id=str(obj.id),
         )
+        .order_by("-created_at")
+        .values("pk")[:1]
+    )
+    instances = (
+        WorkflowInstance.objects.filter(
+            pk__in=Workflow.objects.filter(pk__in=workflow_ids)
+            .annotate(newest_run=Subquery(newest))
+            .values("newest_run")
+        )
         .select_related("initiated_by")
         .defer("variables", "node_outputs")
-        .order_by("-created_at")
     )
-    for instance in instances:
-        key = str(instance.workflow_id)
-        if key in runs:
-            continue
-        runs[key] = {
+    return {
+        str(instance.workflow_id): {
             "at": instance.created_at.isoformat(),
             "by": _display_name(instance.initiated_by),
             "status": instance.status,
         }
-    return runs
+        for instance in instances
+    }
 
 
 def suggested_actions(obj, model_key, folder_ids, include_last_run=False):

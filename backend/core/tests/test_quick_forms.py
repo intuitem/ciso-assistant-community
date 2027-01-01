@@ -2977,6 +2977,47 @@ def test_suggested_action_last_run_keeps_the_most_recent_run(app_config):
 
 
 @pytest.mark.django_db
+def test_suggested_action_last_run_loads_one_run_per_workflow(app_config):
+    """A long history stays in the database: only the newest run is loaded."""
+    from datetime import UTC, datetime
+
+    from automation.workflows.models import WorkflowInstance
+    from django.db.models.signals import post_init
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    for day in range(1, 6):
+        _last_run_instance(
+            version,
+            response,
+            requester,
+            created_at=datetime(2026, 12, day, 10, 0, tzinfo=UTC),
+        )
+
+    loaded = []
+
+    def count(**kwargs):
+        loaded.append(kwargs["instance"])
+
+    post_init.connect(count, sender=WorkflowInstance)
+    try:
+        offers = _last_run_offers(response, folder, include_last_run=True)
+    finally:
+        post_init.disconnect(count, sender=WorkflowInstance)
+
+    assert offers[0]["last_run"]["at"].startswith("2026-12-05")
+    assert len(loaded) == 1
+
+
+@pytest.mark.django_db
 def test_suggested_action_last_run_counts_a_previous_version(app_config):
     from automation.workflows.models import WorkflowVersion
     from iam.models import Folder
