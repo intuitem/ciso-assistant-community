@@ -2,7 +2,7 @@ import base64
 import io
 import json
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 import multiprocessing
 import resource
 import traceback
@@ -1047,6 +1047,13 @@ def risk_assessment_context(
         "use_risk_category_label": bool(use_risk_category_label),
         "scenarios": scenario_rows,
         "matrix_views": views,
+        "risk_levels": [
+            {
+                "name": str(level.get("name", "-")),
+                "hexcolor": level.get("hexcolor", "#f1f5f9"),
+            }
+            for level in definition.get("risk", [])
+        ],
     }
 
 
@@ -1061,9 +1068,10 @@ _EMPTY = _EmptyRelation()
 
 def _risk_level(level):
     if not level:
-        return {"name": "-", "hexcolor": "#f1f5f9"}
+        return {"name": "-", "hexcolor": "#f1f5f9", "value": -1}
     return {
         "name": str(level.get("name", "-")),
+        "value": level.get("value", -1),
         "hexcolor": level.get("hexcolor", "#f1f5f9"),
     }
 
@@ -1308,6 +1316,13 @@ def gen_audit_context(
 
     spider_data = list()
     result_counts = count_category_results(tree)
+    category_results = [
+        {
+            "name": content["node_content"].split(":")[0],
+            "counts": result_counts[content["urn"]],
+        }
+        for content in tree.values()
+    ]
 
     agg_drifts = list()
 
@@ -1688,6 +1703,7 @@ def gen_audit_context(
         "completion_bar": completion_bar_buffer,
         "compliance_radar": spider_chart_buffer,
         "drifts_per_domain": agg_drifts,
+        "category_results": category_results,
         "chart_controls": hbar_buffer,
         "p1_controls": p1_controls,
         "full_controls": full_controls,
@@ -1808,7 +1824,8 @@ class DocxRenderCrash(DocxRenderError):
     """The process rendering a custom Word template died, likely out of memory."""
 
 
-def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) -> None:
+def send_render(conn: Connection, render: Callable[[], bytes]) -> None:
+    """In a `run_bounded` child: cap the memory, render, send the outcome."""
     try:
         with open("/proc/self/statm") as statm:
             used = int(statm.read().split()[0]) * resource.getpagesize()
@@ -1816,9 +1833,7 @@ def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) ->
     except OSError, ValueError:
         pass
     try:
-        render_docx_report(doc, context)
-        out = io.BytesIO()
-        doc.save(out)
+        report = render()
     except TemplateError as e:
         conn.send(("template_error", str(e) or type(e).__name__))
     except MemoryError:
@@ -1827,21 +1842,36 @@ def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) ->
     except Exception:
         conn.send(("error", traceback.format_exc()))
     else:
-        conn.send(("report", out.getvalue()))
+        conn.send(("report", report))
+
+
+def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) -> None:
+    def render() -> bytes:
+        render_docx_report(doc, context)
+        out = io.BytesIO()
+        doc.save(out)
+        return out.getvalue()
+
+    send_render(conn, render)
 
 
 def render_docx_report_bounded(doc: DocxTemplate, context: dict) -> bytes:
-    """Render `doc` with `context` in a forked child bounded in time and memory,
+    """Render `doc` with `context` in a child process, see `run_bounded`."""
+    return run_bounded(_render_docx_in_child, doc, context)
+
+
+def run_bounded(target: Callable[..., None], *args) -> bytes:
+    """Run `target(*args, conn)` in a forked child bounded in time and memory,
     since a custom template can loop or allocate without limit.
 
-    Returns the rendered .docx; raises `DocxRenderTimeout` past
+    Returns the rendered file; raises `DocxRenderTimeout` past
     `DOCX_RENDER_TIMEOUT` seconds, `DocxRenderCrash` when the child dies,
     `DocxTemplateError` when Jinja rejects the template, and `DocxRenderError`
     carrying the child's traceback for any other failure.
     """
     recv, send = multiprocessing.Pipe(duplex=False)
     child = multiprocessing.get_context("fork").Process(
-        target=_render_docx_in_child, args=(doc, context, send)
+        target=target, args=(*args, send)
     )
     child.start()
     send.close()
@@ -1895,7 +1925,7 @@ _FIELD_DERIVED_CHARTS = {
 }
 _FIELD_DERIVED_KEYS = {
     "score": ("category_scores", "overall_scores"),
-    "result": ("req", "drifts_per_domain"),
+    "result": ("req", "drifts_per_domain", "category_results"),
     "applied_controls": ("p1_controls", "full_controls", "ac_count"),
 }
 

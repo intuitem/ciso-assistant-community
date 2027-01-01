@@ -72,7 +72,7 @@ def _run(consumer_cls, context, records):
         return ids
 
     with patch(
-        "data_wizard.views.RoleAssignment._get_accessible_ids",
+        "iam.models.RoleAssignment._get_accessible_ids",
         side_effect=_all_ids,
     ):
         return consumer_cls(context).process_records(records)
@@ -1818,7 +1818,7 @@ class TestFindingsAssessmentConsumer:
         fa = FindingsAssessment.objects.create(name="Locked", folder=domain_folder)
         ctx = self._findings_context(domain_folder, admin_user, target_id=fa.id)
         with patch(
-            "data_wizard.views.RoleAssignment._get_accessible_ids",
+            "iam.models.RoleAssignment._get_accessible_ids",
             return_value=[],
         ):
             result = FindingsAssessmentRecordConsumer(ctx).process_records(
@@ -2147,7 +2147,7 @@ class TestResolveThreats:
             return model.objects.exclude(id=hidden.id).values_list("id", flat=True)
 
         with patch(
-            "data_wizard.views.RoleAssignment._get_accessible_ids",
+            "iam.models.RoleAssignment._get_accessible_ids",
             side_effect=_all_but_hidden,
         ):
             resolved = self._resolve("ICT-001", admin_user, domain_folder)

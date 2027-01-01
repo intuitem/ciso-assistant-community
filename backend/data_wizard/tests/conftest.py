@@ -165,7 +165,7 @@ def all_accessible():
         return ids
 
     with patch(
-        "data_wizard.views.RoleAssignment._get_accessible_ids",
+        "iam.models.RoleAssignment._get_accessible_ids",
         side_effect=_all_ids,
     ):
         yield

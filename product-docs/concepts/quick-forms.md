@@ -73,6 +73,8 @@ The same form can be published more than once — to different audiences, landin
 
 Publishing is necessary but not sufficient: a publication becomes reachable when a **portal tile** points at it. **My requests** lists the portals you can ask from, not the publications themselves.
 
+People answer a form a page at a time or one question at a time. See [Quick form answering modes](../features/quick-form-answering-modes.md).
+
 {% hint style="info" %}
 A portal tile does not have to point at a publication. It can be wired straight to a quick form — the **inline** wiring — and then it carries the domain, reviewers and drafts policy itself instead of inheriting them. What it cannot carry is an audience, so it authorises on domain permissions instead: whoever clicks it must be allowed to create a request in the domain the tile names.
 

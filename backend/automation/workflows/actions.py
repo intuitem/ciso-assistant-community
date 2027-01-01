@@ -24,6 +24,7 @@ from django.db.models import (
     Model,
     Q,
 )
+from django.utils import timezone
 from django.utils.text import Truncator
 
 from iam.models import User
@@ -43,6 +44,7 @@ from core.models import (
     Incident,
     Policy,
     Perimeter,
+    QuickForm,
     QuickFormResponse,
     RiskAssessment,
     RiskMatrix,
@@ -420,8 +422,11 @@ def _construct_entity_assessment(kwargs, params, instance):
     """With a framework, the questionnaire comes too: the audit in its enclave,
     its requirements, and the representatives' assignments — through the same
     service the API uses."""
-    assessment = EntityAssessment.objects.create(**kwargs)
     framework = params.get("framework")
+    if framework is not None and kwargs.get("folder") is not None:
+        # The audit's own create right, where a configured folder sends it.
+        _authorize_creation_folder(ComplianceAssessment, kwargs["folder"], instance)
+    assessment = EntityAssessment.objects.create(**kwargs)
     if framework is not None:
         from tprm.services import create_enclave_audit, grant_respondent_access
 
@@ -625,6 +630,134 @@ def _construct_task_template(kwargs, params, instance):
     # is not assigned.
     _notify_assignees(template, assignees)
     return template
+
+
+_QUICK_FORM_REFERENCE_ERRORS = {
+    "formHasNoSubjectQuestion": "the quick form has no usable subject question",
+    "unreachableObjectReference": "the subject object is outside this workflow's reach",
+    "referenceMustBeListOfIds": "'subject' must be an object id",
+    "onlyOneObjectAllowed": "the subject question accepts a single object",
+    "unknownReferenceModel": "the quick form asks for an unknown object model",
+    "invalidReferenceFilter": "the subject question has an invalid filter",
+}
+
+
+def _reachable_quick_form_subject(quick_form, subject_id, instance):
+    """The subject must be viewable by the run identity and live where the
+    workflow may reach it; create_quick_form_response alone accepts anything
+    the identity can view, even in a neighbouring domain."""
+    from django.apps import apps
+
+    from core.object_references import config_for
+    from . import authz
+    from .engine import run_identity
+
+    question = QuickFormResponse(quick_form=quick_form).subject_question()
+    # No usable subject question or a malformed id keeps its own message.
+    if question is None or not UUID_RE.match(subject_id):
+        return None
+    _key, entry, _multiple = config_for(question)
+    model = apps.get_model(entry["model"])
+    path = entry.get("folder", "folder")
+    subject = (
+        model.objects.filter(
+            id=subject_id,
+            id__in=authz.viewable_ids(run_identity(instance), model),
+        )
+        .filter(**{f"{path}__in": accessible_folder_ids(instance.folder)})
+        .first()
+    )
+    if subject is None:
+        raise ActionError(
+            f"create_object: {_QUICK_FORM_REFERENCE_ERRORS['unreachableObjectReference']}"
+        )
+    return subject
+
+
+def _quick_form_subject_folder(fields, instance):
+    """The subject's domain, as when an assessment is started from the object.
+    None for a subject above the workflow's folder: runs only create below it."""
+    from iam.models import Folder
+
+    subject_id = str(fields.get("subject") or "").strip()
+    if not subject_id or not fields.get("quick_form"):
+        return None
+    quick_form = _resolve_reference(
+        QuickForm, fields["quick_form"], instance, "create_object: quick_form"
+    )
+    subject = _reachable_quick_form_subject(quick_form, subject_id, instance)
+    folder = Folder.get_folder(subject) if subject is not None else None
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        return None
+    return folder
+
+
+def _quick_form_actors(params, name, instance):
+    actors = _rows_for(Actor, params.get(name), instance, name)
+    if any(actor.entity_id for actor in actors):
+        raise FatalActionError(
+            f"create_object: {name} must be users or teams, not third parties"
+        )
+    return actors
+
+
+def _construct_quick_form_response(kwargs, params, instance):
+    """Open a response for someone to fill: the draft inherits the form's name,
+    the subject question is answered and locked, and the named respondents and
+    reviewers are attached. A response with respondents is started, and they
+    are notified like the viewset's start action."""
+    from rest_framework.exceptions import ValidationError as APIValidationError
+
+    import structlog
+
+    from core.object_references import ReferenceError_
+    from core.views import create_quick_form_response
+    from .engine import run_identity
+
+    logger = structlog.get_logger(__name__)
+    quick_form = params["quick_form"]
+    subject = params.get("subject")
+    subject_id = str(subject).strip() if subject not in (None, "") else None
+    if subject_id is not None:
+        _reachable_quick_form_subject(quick_form, subject_id, instance)
+    respondents = _quick_form_actors(params, "respondents", instance)
+    # Someone has to hear about the submission, as in the API.
+    reviewers = _quick_form_actors(params, "reviewers", instance) or list(
+        Actor.objects.filter(user=run_identity(instance))
+    )
+    response_fields = {
+        key: value
+        for key, value in kwargs.items()
+        if key in ("name", "description", "due_date")
+    }
+    started = bool(respondents)
+    try:
+        response, _ = create_quick_form_response(
+            run_identity(instance),
+            quick_form=quick_form,
+            folder=kwargs["folder"],
+            subject_id=subject_id,
+            fields=response_fields,
+            respondents=respondents,
+            reviewers=reviewers,
+            started_at=timezone.now() if started else None,
+            notify_respondents=started,
+        )
+    except ReferenceError_ as e:
+        logger.warning("quick_form_subject_refused", code=e.code, error=e)
+        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, "the subject was refused")
+        raise ActionError(f"create_object: {message}") from None
+    except APIValidationError as e:
+        code = e.detail.get("error") if isinstance(e.detail, dict) else None
+        if code == "quickFormDisabled":
+            raise FatalActionError(
+                "create_object: the quick form is disabled"
+            ) from None
+        logger.warning("quick_form_response_refused", error=e)
+        raise ActionError(
+            "create_object: the quick form response was refused"
+        ) from None
+    return response
 
 
 def _update_task_template(template, kwargs, params, instance):
@@ -1176,6 +1309,22 @@ CREATABLE_MODELS = {
         "updater": _update_task_template,
         "match_filter": Q(is_recurrent=False),
     },
+    "quick_form_response": {
+        "model": QuickFormResponse,
+        # `name` defaults to the form's name in the constructor.
+        "fields": ["name", "description", "due_date"],
+        "fk_fields": {},
+        "params": {
+            "quick_form": (QuickForm, "quick-forms"),
+            "subject": None,
+            "respondents": None,
+            "reviewers": None,
+        },
+        "required_params": ["quick_form"],
+        "default_folder": _quick_form_subject_folder,
+        "optional_name": True,
+        "constructor": _construct_quick_form_response,
+    },
     "right_request": {
         "model": RightRequest,
         # No status: a run opens the request, the DPO closes it.
@@ -1316,7 +1465,12 @@ class CreateObjectAction(BaseAction):
         # container carries the one that matters, a control's is not. Checked
         # after `prepare`, which may supply a default.
         named = name_field is not None and not name_field.blank
-        if named and not kwargs.get("name") and not config.get("upsert"):
+        if (
+            named
+            and not kwargs.get("name")
+            and not config.get("upsert")
+            and not entry.get("optional_name")
+        ):
             raise ActionError("create_object: 'name' is required")
 
         # save() may take the folder from a parent; an upsert matching on the
@@ -1327,6 +1481,14 @@ class CreateObjectAction(BaseAction):
         )
         if folder_from and kwargs.get(folder_from) is not None:
             folder = kwargs[folder_from].folder
+        elif (resolved := getattr(instance, "_upsert_folder", MISSING)) is not MISSING:
+            folder = resolved
+        elif not folder_from:
+            configured = _configured_folder(config, instance)
+            if configured is None and entry.get("default_folder"):
+                configured = entry["default_folder"](fields, instance)
+            if configured is not None:
+                folder = configured
         folder_field = get_model_field(entry["model"], "folder")
         # authorize_action cleared the workflow's own folder; the row lands
         # where the trigger or the parent puts it, which a non-recursive grant
@@ -1419,8 +1581,18 @@ class UpsertObjectsAction(BaseAction):
         items = _resolve_list(config.get("items"), context, "upsert_objects: 'items'")
         limit = upsert_max_items()
         truncated = len(items) > limit
+        entry = CREATABLE_MODELS[model]
+        folder_from = entry.get("folder_from") or getattr(
+            entry["model"], "folder_from", None
+        )
+        folder = MISSING
+        if not folder_from:
+            configured = _configured_folder(config, instance, context)
+            if configured is not None:
+                folder = configured
         instance._authz_memo = set()
         instance._creation_folder_memo = _creation_folder(instance)
+        instance._upsert_folder = folder
         try:
             return self._upsert_all(
                 config, instance, model, context, items[:limit], truncated, len(items)
@@ -1428,6 +1600,7 @@ class UpsertObjectsAction(BaseAction):
         finally:
             del instance._authz_memo
             del instance._creation_folder_memo
+            del instance._upsert_folder
 
     def _upsert_all(self, config, instance, model, context, items, truncated, received):
         from decimal import InvalidOperation
@@ -2178,6 +2351,36 @@ def _relation_folder_id(row):
     if isinstance(row, Solution):
         return row.provider_entity.folder_id
     return getattr(row, "folder_id", None)
+
+
+def _configured_folder(config, instance, context=None):
+    """The folder chosen by the action config, or None when unset. A template
+    that renders empty falls back to the workflow's folder, as an empty parent
+    does for provision_folder; it does not fall back to the trigger's folder."""
+    raw = config.get("folder")
+    if not raw:
+        return None
+    value = render(raw, context if context is not None else _render_context(instance))
+    value = str(value or "").strip()
+    if not value:
+        return instance.folder
+    return _resolve_folder_reference(value, instance)
+
+
+def _resolve_folder_reference(value, instance):
+    """A folder the run may create into, by id only (names are ambiguous and
+    could escape through a variable). The folder must be the workflow's folder
+    or one below it, as provision_folder's parent."""
+    from iam.models import Folder
+
+    if not UUID_RE.match(value):
+        raise ActionError(f"create_object: folder '{value}' is not a folder id")
+    folder = Folder.objects.filter(id=value).first()
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        raise ActionError(
+            f"create_object: folder '{value}' does not exist or is outside this workflow's scope"
+        )
+    return folder
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):
@@ -3641,6 +3844,19 @@ def validate_upsert_objects_config(node):
     errors = []
     if not config.get("items"):
         errors.append(("action_upsert_missing_items", "A list of items is required"))
+    folder = config.get("folder")
+    if isinstance(folder, str):
+        for expression in TEMPLATE_RE.findall(folder):
+            if expression.split(".", 1)[0] in ("item", "index"):
+                errors.append(
+                    (
+                        "action_upsert_bad_folder",
+                        (
+                            f"'folder' cannot reference '{expression}': it is "
+                            "resolved once per run, not per item"
+                        ),
+                    )
+                )
     return errors + _validate_create(
         {**config, "type": "create_object", "upsert": True}
     )
@@ -3666,6 +3882,16 @@ def _validate_create(config):
         ]
     fields = config.get("fields") or {}
     errors = []
+    folder = config.get("folder")
+    if folder not in (None, "") and not _is_templated(folder):
+        text = str(folder).strip()
+        if not UUID_RE.match(text):
+            errors.append(
+                (
+                    "action_create_bad_folder",
+                    f"'folder' must be a folder id, not '{text}'",
+                )
+            )
     if entry.get("constructor") and config.get("upsert") and not entry.get("updater"):
         errors.append(
             (
