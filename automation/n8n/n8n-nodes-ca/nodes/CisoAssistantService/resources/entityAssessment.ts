@@ -181,4 +181,18 @@ export const fields: INodeProperties[] = [
     default: "",
     description: "Conclusion of the entity assessment",
   },
+  {
+    displayName: "Entity UUID Filter",
+    name: "entityIdFilter",
+    type: "string",
+    displayOptions: {
+      show: {
+        resource: ["entityAssessment"],
+        operation: ["list"],
+      },
+    },
+    default: "",
+    placeholder: "entity-uuid-here",
+    description: "Only return assessments of this entity",
+  },
 ];

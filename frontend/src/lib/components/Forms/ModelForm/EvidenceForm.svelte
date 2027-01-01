@@ -9,6 +9,8 @@
 	import { onMount } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
+	import { get } from 'svelte/store';
+	import { evidenceNameFromFilename } from '#lib/utils/evidenceName.js';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -30,6 +32,35 @@
 		context
 	}: Props = $props();
 
+	let proposedName: string | null = null;
+
+	// Any edit ends the proposal, even if the same name is typed again later.
+	onMount(() =>
+		(form as any).form.subscribe((data: Record<string, unknown> | undefined) => {
+			if (data?.name !== proposedName) proposedName = null;
+		})
+	);
+
+	function handleAttachmentChange(event: Event) {
+		const file = (event.currentTarget as HTMLInputElement | null)?.files?.[0];
+		if (!file) return;
+
+		// ModelForm passes the superForm object at runtime despite the prop type.
+		const formStore = (form as any).form;
+		const currentName = String((get(formStore) as Record<string, unknown> | undefined)?.name ?? '');
+		const isEmpty = currentName.trim() === '';
+		const isStillProposed = proposedName !== null && currentName === proposedName;
+		if (!isEmpty && !isStillProposed) return;
+
+		const nextName = evidenceNameFromFilename(file.name);
+		if (!nextName) return;
+		proposedName = nextName;
+		formStore.update((currentData: Record<string, unknown>) => ({
+			...currentData,
+			name: nextName
+		}));
+	}
+
 	onMount(async () => {
 		if (!model.selectOptions) {
 			const selectOptions = {
@@ -38,19 +69,6 @@
 			model.selectOptions = selectOptions;
 		}
 	});
-
-	function getFilename(path) {
-		if (!path) return '';
-
-		try {
-			// If it's a URL with query parameters
-			const withoutQuery = path.split('?')[0];
-			// Get the last part after the final slash (if any)
-			return decodeURIComponent(withoutQuery.split('/').pop());
-		} catch (e) {
-			return path; // Fallback to original string if anything fails
-		}
-	}
 </script>
 
 <HiddenInput {form} field="applied_controls" />
@@ -67,11 +85,12 @@
 		{form}
 		allowPaste={true}
 		helpText={object.attachment
-			? `${m.attachmentWarningText()}: ${getFilename(object.attachment)}`
+			? `${m.attachmentWarningText()}: ${object.attachment}`
 			: m.attachmentHelpText()}
 		field="attachment"
 		label={m.attachment()}
 		allowedExtensions={'*'}
+		onchange={handleAttachmentChange}
 	/>
 {/if}
 {#if context !== 'edit'}

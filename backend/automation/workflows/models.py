@@ -635,6 +635,9 @@ class WorkflowInstance(AbstractBaseModel, FolderMixin):
     # event dispatcher coalesces on it (events.COALESCE_WINDOW). Set there
     # only — a webhook payload must never reach it.
     trigger_cid = models.CharField(max_length=255, blank=True, default="")
+    # The run's time limit stops counting while an approval is awaited.
+    waiting_since = models.DateTimeField(null=True, blank=True, editable=False)
+    waited_seconds = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         ordering = ["-created_at"]

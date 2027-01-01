@@ -1,12 +1,17 @@
+import io
 import os
+import pytest
+import requests
 import sys
 import tempfile
+import zipfile
 from click.testing import CliRunner
 from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
-from clica import ensure_identifier, import_risk_assessment  # noqa: E402
+import clica  # noqa: E402
+from clica import cli, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
 def response(payload):
@@ -170,3 +175,264 @@ class TestImportRiskAssessmentCommand:
             assert "Missing option '--matrix'" in result.output
         finally:
             os.unlink(file_path)
+
+
+def test_import_assets_fails_when_the_server_error_is_not_json(tmp_path):
+    source = tmp_path / "assets.csv"
+    source.write_text("name\nServer\n")
+
+    refused = MagicMock()
+    refused.status_code = 500
+    refused.reason = "Internal Server Error"
+    refused.url = "https://example.test/api/data-wizard/load-file/"
+    refused.text = "<html><body>500 Internal Server Error [/foo]</body></html>"
+    refused.json.side_effect = ValueError("not json")
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.resolve_folder_id",
+            return_value="11111111-1111-1111-1111-111111111111",
+        ),
+        patch("clica.requests.post", return_value=refused),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            ["import-assets", "--file", str(source), "--folder", "Default"],
+        )
+
+    assert result.exit_code == 1, result.output
+    # Exit 1 on its own would also be an uncaught exception; the command is
+    # meant to report the failure and exit.
+    assert isinstance(result.exception, SystemExit)
+    assert "Internal Server Error" in result.output
+
+
+def test_import_assets_succeeds_when_the_server_accepts_the_file(tmp_path):
+    source = tmp_path / "assets.csv"
+    source.write_text("name\nServer\n")
+
+    accepted = MagicMock()
+    accepted.status_code = 200
+    accepted.reason = "OK"
+    accepted.url = "https://example.test/api/data-wizard/load-file/"
+    accepted.json.return_value = {"results": []}
+    accepted.text = '{"results": []}'
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.resolve_folder_id",
+            return_value="11111111-1111-1111-1111-111111111111",
+        ),
+        patch("clica.requests.post", return_value=accepted),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            ["import-assets", "--file", str(source), "--folder", "Default"],
+        )
+
+    assert result.exit_code == 0, result.output
+
+
+def _zip_body():
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("dump.json", "{}")
+    return buffer.getvalue()
+
+
+ZIP_BODY = _zip_body()
+
+
+def _export(target, chunks, *options, get=None):
+    res = MagicMock(status_code=200)
+    res.__enter__.return_value = res
+    res.__exit__.return_value = False
+    res.iter_content.return_value = chunks
+    get = get or MagicMock()
+    get.return_value = res
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", get),
+    ):
+        return CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+                *options,
+            ],
+        )
+
+
+def _dropped_connection():
+    yield ZIP_BODY[:20]
+    raise requests.exceptions.ChunkedEncodingError("connection lost")
+
+
+@pytest.mark.parametrize(
+    "options, params",
+    [([], {}), (["--include-assignments"], {"include_assignments": "true"})],
+    ids=["default", "opted-in"],
+)
+def test_export_domain_sends_assignments_only_on_request(tmp_path, options, params):
+    get = MagicMock()
+
+    result = _export(tmp_path / "domain.zip", [ZIP_BODY], *options, get=get)
+
+    assert result.exit_code == 0, result.output
+    assert get.call_args.kwargs["params"] == params
+
+
+def test_export_domain_writes_into_the_existing_file(tmp_path):
+    real = tmp_path / "real.zip"
+    real.write_bytes(b"old export")
+    real.chmod(0o640)
+    before = real.stat()
+    target = tmp_path / "latest.zip"
+    target.symlink_to(real)
+
+    result = _export(target, [ZIP_BODY])
+
+    assert result.exit_code == 0, result.output
+    assert target.is_symlink()
+    assert real.read_bytes() == ZIP_BODY
+    assert (real.stat().st_ino, real.stat().st_mode) == (before.st_ino, before.st_mode)
+
+
+@pytest.mark.parametrize(
+    "chunks",
+    [_dropped_connection(), [ZIP_BODY[:20]], [], [b"<html>login</html>"]],
+    ids=["dropped", "truncated", "empty", "not-a-zip"],
+)
+def test_export_domain_keeps_the_old_archive_when_the_download_is_bad(tmp_path, chunks):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+
+    result = _export(target, chunks)
+
+    assert result.exit_code == 1
+    assert "Export failed" in result.output
+    assert target.read_bytes() == b"old export"
+
+
+def test_export_domain_reports_a_failed_save(tmp_path):
+    result = _export(tmp_path / "missing" / "[prod].zip", [ZIP_BODY])
+
+    assert result.exit_code == 1
+    assert "Export failed" in result.output
+    assert "[prod].zip" in result.output.replace("\n", "")
+
+
+def test_get_global_folder_id_reports_a_reply_that_is_not_json(capsys, monkeypatch):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with patch("clica.requests.get", return_value=not_json):
+        assert clica.get_global_folder_id() is None
+
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_get_global_folder_id_reports_a_reply_without_a_global_folder(
+    capsys, monkeypatch
+):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+
+    with patch("clica.requests.get", return_value=response({"count": 0})):
+        assert clica.get_global_folder_id() is None
+
+    assert "without a global folder" in capsys.readouterr().err
+
+
+def test_get_global_folder_id_keeps_the_id_it_resolved(capsys, monkeypatch):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    payload = {
+        "results": [
+            {"id": "other", "content_type": "CL"},
+            {"id": "root-id", "content_type": "GLOBAL"},
+        ]
+    }
+
+    with patch("clica.requests.get", return_value=response(payload)):
+        assert clica.get_global_folder_id() == "root-id"
+
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("payload", [None, [], "ok"])
+def test_get_global_folder_id_reports_a_reply_that_is_not_an_object(
+    capsys, monkeypatch, payload
+):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    not_an_object = response(payload)
+    not_an_object.text = "not an object"
+
+    with patch("clica.requests.get", return_value=not_an_object):
+        assert clica.get_global_folder_id() is None
+
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_ids_map_reports_a_reply_that_is_not_json(capsys):
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        with pytest.raises(SystemExit) as exit_info:
+            clica.ids_map("folders")
+
+    assert exit_info.value.code == 1
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_ids_map_reports_a_failed_lookup_on_stderr(capsys):
+    bad_gateway = MagicMock()
+    bad_gateway.status_code = 502
+    bad_gateway.reason = "Bad Gateway"
+    bad_gateway.text = "upstream down"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=bad_gateway),
+    ):
+        with pytest.raises(SystemExit) as exit_info:
+            clica.ids_map("folders")
+
+    captured = capsys.readouterr()
+    assert exit_info.value.code == 1
+    assert captured.out == ""
+    assert "502 Bad Gateway" in captured.err
+
+
+def test_get_folders_exits_non_zero_when_the_reply_is_not_json():
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        result = CliRunner().invoke(cli, ["get-folders"])
+
+    assert result.exit_code == 1
+    assert "didn't reply with a JSON object" in result.output

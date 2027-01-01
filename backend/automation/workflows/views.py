@@ -30,6 +30,7 @@ from iam.models import Folder, RoleAssignment
 
 from .actions import authorization_folder, required_permissions
 from .engine import (
+    LIVE_TOKEN_STATUSES,
     EngineError,
     abort_token,
     coerce_variable_value,
@@ -186,6 +187,10 @@ class WorkflowViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     },
                     # A built model is assembled, not matched.
                     "upsert": not entry.get("constructor"),
+                    # Where the model takes its folder from a parent, the
+                    # folder picker is ignored and stays hidden.
+                    "folder_from": entry.get("folder_from")
+                    or getattr(entry["model"], "folder_from", None),
                     # The builder shows what an upsert matches on: its parents too.
                     "match_on": [
                         *_match_fields(entry),
@@ -393,6 +398,13 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                 {"error": "onlyDraftVersionsAreEditable"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if WorkflowToken.objects.filter(
+            instance__version=version, status=WorkflowToken.Status.ACTIVE
+        ).exists():
+            return Response(
+                {"error": "draftHasRunningSteps"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # Subprocess, event and task handling are cut from v1 (DISABLED_NODE_TYPES
         # / DISABLED_ACTION_TYPES): the engine still runs nodes that seeded/legacy
         # graphs carry, but users may not create or edit them through the API.
@@ -425,8 +437,24 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     {"error": "eventNodesUnavailable"},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        unfinished = WorkflowToken.objects.filter(
+            instance__version=version,
+            status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
+        )
+        if unfinished.exists() and not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_workflowtoken"),
+            folder=version.folder,
+        ):
+            return Response(
+                {"error": "draftHasUnfinishedRuns"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
-            document = save_graph(version, request.data)
+            with transaction.atomic():
+                for token in {t.instance_id: t for t in unfinished}.values():
+                    abort_token(token)
+                document = save_graph(version, request.data)
         except GraphValidationError as e:
             return Response({"error": e.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(document)
@@ -734,9 +762,11 @@ class WorkflowInstanceViewSet(WorkflowsFeatureGate, BaseModelViewSet):
         queryset = super().get_queryset()
         if queryset is None:
             return queryset
-        active_tokens = WorkflowToken.objects.filter(
-            status__in=ACTIVE_TOKEN_STATUSES
-        ).select_related("current_node")
+        active_tokens = (
+            WorkflowToken.objects.filter(status__in=ACTIVE_TOKEN_STATUSES)
+            .select_related("current_node")
+            .prefetch_related("validation_flows")
+        )
         queryset = queryset.select_related(
             "version__run_as", "initiated_by", "workflow", "folder"
         ).prefetch_related(

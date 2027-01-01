@@ -33,7 +33,7 @@ export class SystemHandler extends BaseResourceHandler {
   }
 
   private async getBuildInfo(): Promise<IDataObject> {
-    return this.request("GET", "/build");
+    return this.request("GET", "/build/");
   }
 
   private async getUserByEmail(): Promise<IDataObject> {

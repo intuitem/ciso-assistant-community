@@ -8,7 +8,7 @@ const loginPageRegex = /^[a-zA-Z0-9]+:\/\/[^\/]+\/login\/?.*$/;
 export const load = loadFlash(async ({ fetch, locals, url, cookies, request }) => {
 	const user = await locals.getUser();
 	if (!user && !url.pathname.includes('/login')) {
-		redirect(302, `/login?next=${url.pathname}`);
+		redirect(302, `/login?next=${encodeURIComponent(url.pathname + url.search)}`);
 	}
 
 	const [settings, featureflags] = await Promise.all([

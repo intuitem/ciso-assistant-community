@@ -35,6 +35,9 @@
 		...rest
 	}: Props = $props();
 
+	// Generated: the same field can be on the page twice (a modal over a form)
+	const inputId = $props.id();
+
 	label = label ?? field;
 
 	const { value, errors, constraints } = formFieldProxy(form, valuePath);
@@ -53,16 +56,17 @@
 	>
 		{#if label !== undefined}
 			{#if $constraints?.required}
-				<label class="text-sm font-semibold" for={field}
+				<label class="text-sm font-semibold" for={inputId}
 					>{label} <span class="text-red-500">*</span></label
 				>
 			{:else}
-				<label class="text-sm font-semibold" for={field}>{label}</label>
+				<label class="text-sm font-semibold" for={inputId}>{label}</label>
 			{/if}
 		{/if}
 		<div class="control">
 			{#if checkboxComponent === 'checkbox'}
 				<input
+					id={inputId}
 					name={field}
 					type="checkbox"
 					class="checkbox"
@@ -75,6 +79,7 @@
 				/>
 			{:else if checkboxComponent === 'switch'}
 				<Switch
+					ids={{ hiddenInput: inputId }}
 					name={field}
 					class={classes}
 					data-testid="form-input-{field.replaceAll('_', '-')}"

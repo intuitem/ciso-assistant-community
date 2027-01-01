@@ -9,6 +9,9 @@ version: 2
 publication_date: 2024-05-11
 provider: ANS
 packager: Ackwa.fr
+labels:
+- HEALTH
+- FRANCE
 translations:
   de:
     name: 4x4-Risikomatrix PGSSI-S v1.0

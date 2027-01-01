@@ -10,6 +10,8 @@ version: 1
 publication_date: 2025-12-16
 provider: CIS
 packager: intuitem
+labels:
+- HARDENING
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cis-benchmark-debian-13

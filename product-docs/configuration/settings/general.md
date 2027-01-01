@@ -9,6 +9,7 @@ Instance-wide settings that don't belong to a more specific category. Grouped he
 - **Aggregated scenario matrix** — toggles the aggregated view of scenarios on the risk-matrix display.
 - **Risk matrix axis options** — `swap axes`, `flip vertical`, custom axis labels. Cosmetic adjustments to how every risk matrix is rendered.
 - **Display qualifications as risk categories** — swaps the term _qualification_ for _risk category_ throughout the interface: field labels on risk scenarios, incidents, feared events, escalation thresholds and quantitative risk scenarios, plus the matching filters and analytics charts. The values themselves (confidentiality, integrity, …) are managed as [terminology](../../concepts/terminology.md) either way.
+- **Quick forms: default answering mode**: how quick forms are answered, **Classic** (a page at a time) or **Modern** (one question at a time). Defaults to **Classic**, and each form can pick its own. See [Quick form answering modes](../../features/quick-form-answering-modes.md).
 
 ## Language
 
@@ -33,6 +34,7 @@ Instance-wide settings that don't belong to a more specific category. Grouped he
 ## Behaviour
 
 - **Allow self-validation** — whether a user can validate workflows they themselves created. Off by default for separation-of-duty reasons.
+- **Allow the same approver on several stages** — whether one person can approve more than one stage of the same [validation](../../concepts/validation-flows.md#approvers-and-stages). Off by default.
 - **Four-eyes review of evidences** — when on, whoever uploaded an evidence file cannot approve or reject it in the [evidence review](../../concepts/evidence.md#review). Next to **Allow self-validation**, under **Workflows**.
 - **Auto-lock overdue assessments**: when on, audits that belong to a campaign or a third-party assessment are locked and moved to **In review** the night after their due date passes. Audits already **Done** or **Deprecated** are left as they are. Off by default, under **Workflows**.
 - **Show warning on external links** — interstitial prompt before opening links that leave the platform.

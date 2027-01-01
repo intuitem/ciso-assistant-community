@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Termen limită pentru cererea de validare în ${days} zi/zile"
+body: |
+  Bună ziua,
+
+  Vă reamintim că ${validation_count} cerere/cereri de validare se apropie de termenul limită în ${days} zi/zile:
+
+  ${validation_list}
+
+  Vă rugăm să le analizați și să acționați înainte de termen: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

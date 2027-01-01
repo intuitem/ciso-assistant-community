@@ -530,7 +530,10 @@
 		background: linear-gradient(135deg, #7c3aed, #a855f7);
 		border: none;
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			background 0.15s ease,
+			transform 0.15s ease,
+			box-shadow 0.15s ease;
 		letter-spacing: 0.01em;
 	}
 
@@ -605,7 +608,11 @@
 		background: white;
 		border: 1px solid #e2e8f0;
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.filter-chip:hover {
@@ -705,7 +712,10 @@
 		border-radius: 10px;
 		background: white;
 		border: 1px solid transparent;
-		transition: all 0.15s ease;
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease,
+			transform 0.15s ease;
 		overflow: hidden;
 		text-decoration: none;
 		animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -718,7 +728,7 @@
 		box-shadow:
 			0 2px 12px color-mix(in srgb, var(--accent) 8%, transparent),
 			0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
-		transform: translateX(3px);
+		transform: translateX(calc(3px * var(--inline-sign)));
 	}
 
 	.result-score-bar {
@@ -816,8 +826,11 @@
 		color: #cbd5e1;
 		font-size: 11px;
 		opacity: 0;
-		transform: translateX(-4px);
-		transition: all 0.15s ease;
+		transform: translateX(calc(-4px * var(--inline-sign)));
+		transition:
+			opacity 0.15s ease,
+			transform 0.15s ease,
+			color 0.15s ease;
 	}
 
 	.result-item:hover .result-arrow,

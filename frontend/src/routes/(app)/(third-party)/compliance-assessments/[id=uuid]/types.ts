@@ -3,6 +3,7 @@ export interface Node {
 	description?: string;
 	urn: string;
 	parent_urn?: string;
+	implementation_groups?: string[] | null;
 	node_content: string;
 	assessable: boolean;
 	style: string;

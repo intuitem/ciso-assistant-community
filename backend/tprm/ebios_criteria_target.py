@@ -64,6 +64,7 @@ class EntityEbiosCriteriaTarget(Target):
     subject_model = "tprm.Entity"
     permission = "change_entity"
     label = "ebiosRmDefaults"
+    effect = "effectEntityEbiosCriteria"
     needs_required_answers = True
 
     def validate_config(self, config, quick_form) -> list[str]:

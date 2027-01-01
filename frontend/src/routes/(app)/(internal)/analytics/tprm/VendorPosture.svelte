@@ -192,7 +192,7 @@
 			: vendor.gap < 0
 				? 'bg-error-500'
 				: 'border-[3px] border-success-600-400 bg-surface-50-950'}"
-		style="left: calc({vendor.value}% - 8px); top: calc(50% - 8px + {offset}px)"
+		style="inset-inline-start: calc({vendor.value}% - 8px); top: calc(50% - 8px + {offset}px)"
 		aria-label="{vendor.name} {vendor.value}%"
 		data-testid="posture-dot"
 	>
@@ -419,20 +419,21 @@
 									{#if act}
 										<div
 											class="absolute inset-y-0 right-0 bg-success-500/10"
-											style="left: {row.target}%"
+											style="inset-inline-start: {row.target}%"
 										></div>
 									{/if}
 									<div
 										class="absolute inset-y-0 border-l-2 border-dashed border-surface-500"
-										style="left: {row.target}%"
+										style="inset-inline-start: {row.target}%"
 									></div>
 									<!-- Staircase step joining this tier's target to the previous one. -->
 									{#if previous != null && index !== cutIndex + 1}
 										<div
 											class="absolute top-0 border-t-2 border-dashed border-surface-500"
-											style="left: {Math.min(previous, row.target)}%; width: {Math.abs(
-												previous - row.target
-											)}%"
+											style="inset-inline-start: {Math.min(
+												previous,
+												row.target
+											)}%; width: {Math.abs(previous - row.target)}%"
 										></div>
 									{/if}
 								{/if}
@@ -531,11 +532,11 @@
 								{#if row.target != null}
 									<div
 										class="absolute inset-y-3 right-0 rounded-md bg-success-500/10"
-										style="left: {row.target}%"
+										style="inset-inline-start: {row.target}%"
 									></div>
 									<div
 										class="absolute inset-y-1.5 border-l-2 border-dashed border-surface-500"
-										style="left: {row.target}%"
+										style="inset-inline-start: {row.target}%"
 									></div>
 								{/if}
 								<div class="absolute inset-x-0 top-1/2 h-px bg-surface-200-800"></div>

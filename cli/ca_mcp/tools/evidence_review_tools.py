@@ -169,8 +169,57 @@ def _download_dir() -> Path:
     return _DOWNLOAD_DIR
 
 
-def _file_content(revision_id: str, filename: str, budget: int):
-    """The latest file as (note, extra content block or None, delivered in full).
+def _file_content(
+    path: str,
+    revision_id: str,
+    filename: str,
+    budget: int,
+    *,
+    setting: str,
+    uri_prefix: str,
+    if_unreadable: str,
+):
+    """A revision's file as (note, extra content block or None, delivered in full).
+
+    `path` is the backend route serving the file: pass it first and as an
+    f-string, the backend's test of its MCP inventory reads it from the source.
+    `setting` is the config switch that allows reading this kind of file.
+    """
+    if not getattr(config, setting):
+        return (
+            f"\n(File reading is off on this server, CA_MCP_{setting}.)\n",
+            None,
+            False,
+        )
+    status, content = fetch_bytes(path, MAX_FILE_BYTES)
+    if status != 200:
+        return f"\n(File could not be fetched: HTTP {status}.)\n", None, False
+    if content is None:
+        mb = MAX_FILE_BYTES // (1024 * 1024)
+        return f"\n(File is over {mb} MB.)\n", None, False
+    return _deliver(
+        revision_id,
+        filename,
+        content,
+        budget,
+        uri_prefix=uri_prefix,
+        if_unreadable=if_unreadable,
+    )
+
+
+def _deliver(
+    revision_id: str,
+    filename: str,
+    content: bytes,
+    budget: int,
+    *,
+    uri_prefix: str,
+    if_unreadable: str,
+):
+    """Content already in hand, as _file_content returns it.
+
+    `uri_prefix` names the kind of revision in the attached resource's URI,
+    `if_unreadable` tells the agent what to do when its client cannot open it.
 
     Text inline when it fits the response budget, images as images. Anything
     else, and text too long to inline, is left to the client to read: saved to
@@ -183,20 +232,6 @@ def _file_content(revision_id: str, filename: str, budget: int):
         or mime in TEXT_TYPES
         or (filename or "").lower().endswith(TEXT_SUFFIXES)
     )
-    if not config.READ_EVIDENCE_FILES:
-        return (
-            "\n(File reading is off on this server, CA_MCP_READ_EVIDENCE_FILES.)\n",
-            None,
-            False,
-        )
-    status, content = fetch_bytes(
-        f"/evidence-revisions/{revision_id}/attachment/", MAX_FILE_BYTES
-    )
-    if status != 200:
-        return f"\n(File could not be fetched: HTTP {status}.)\n", None, False
-    if content is None:
-        mb = MAX_FILE_BYTES // (1024 * 1024)
-        return f"\n(File is over {mb} MB.)\n", None, False
     if mime in IMAGE_TYPES:
         return "", Image(data=content, format=mime.split("/")[1]), True
     if is_text:
@@ -210,13 +245,12 @@ def _file_content(revision_id: str, filename: str, budget: int):
         path.write_bytes(content)
         return f"\nFile saved locally, read all of it from: {path}\n", None, True
     resource = BlobResourceContents(
-        uri=f"ciso-assistant://evidence-revisions/{revision_id}/{quote(name)}",
+        uri=f"ciso-assistant://{uri_prefix}/{revision_id}/{quote(name)}",
         mime_type=mime or "application/octet-stream",
         blob=base64.b64encode(content).decode(),
     )
     return (
-        "\nFile attached to this result. If you cannot read all of it, do not "
-        "decide: a human has to open it in the UI.\n",
+        f"\nFile attached to this result. If you cannot read all of it, {if_unreadable}\n",
         EmbeddedResource(resource=resource),
         True,
     )
@@ -287,7 +321,13 @@ async def read_evidence(evidence_id: str):
         if current.get("attachment"):
             budget = config.MAX_RESPONSE_CHARS - _HEADROOM - len(out)
             note, extra, delivered = _file_content(
-                current["id"], current.get("attachment"), budget
+                f"/evidence-revisions/{current['id']}/attachment/",
+                current["id"],
+                current.get("attachment"),
+                budget,
+                setting="READ_EVIDENCE_FILES",
+                uri_prefix="evidence-revisions",
+                if_unreadable="do not decide: a human has to open it in the UI.",
             )
         else:
             note, extra, delivered = (

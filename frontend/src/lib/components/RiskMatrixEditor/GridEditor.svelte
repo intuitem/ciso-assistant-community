@@ -186,7 +186,7 @@
 		</div>
 	</div>
 	<div class="flex justify-center text-sm font-semibold text-surface-600-400 mt-1">
-		{xAxisLabel} →
+		{xAxisLabel} <span class="inline-block rtl:-scale-x-100">→</span>
 	</div>
 	<p class="text-xs text-surface-500 text-center mt-2">
 		<i class="fa-solid fa-circle-info mr-1"></i>{m.clickToCycle()}

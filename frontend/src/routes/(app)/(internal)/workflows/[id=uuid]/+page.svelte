@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import WorkflowCanvas from './WorkflowCanvas.svelte';
 	import type { PageData } from './$types';
 
@@ -19,6 +20,21 @@
 	// wouldn't change and the stale canvas would keep editing a deleted version.
 	// The canvas bumps this epoch after a discard to force its own remount.
 	let canvasEpoch = $state(0);
+
+	// Picker options stream in after the canvas renders (see +page.server.ts).
+	let fkOptions = $state<Record<string, any[]>>({});
+	$effect(() => {
+		let current = true;
+		// New data (e.g. a Focus Mode switch) may scope options differently: never
+		// offer the old ones meanwhile. Saved values stay, selects only write on change.
+		fkOptions = {};
+		data.fkOptions.then((options) => {
+			if (current) fkOptions = options;
+		});
+		return () => {
+			current = false;
+		};
+	});
 
 	// The appbar height varies (breadcrumbs, optional description lines), so a
 	// hardcoded calc() either overflows or leaves a gap. Measure the space left
@@ -54,6 +70,8 @@
 			initialVersionNumber={data.activeVersion.version_number}
 			graph={data.graph}
 			workflowId={data.workflow.id}
+			workflowFolderId={data.workflow.folder?.id ?? null}
+			rootFolderId={page.data.user?.root_folder_id ?? null}
 			versionId={data.activeVersion.id}
 			versionStatus={data.activeVersion.status}
 			{readonly}
@@ -67,7 +85,7 @@
 			workflowTimeoutSeconds={data.workflow.timeout_seconds}
 			versions={data.versions}
 			versionPinned={data.versionPinned}
-			fkOptions={data.fkOptions}
+			{fkOptions}
 			onDiscarded={() => (canvasEpoch += 1)}
 		/>
 	{/key}

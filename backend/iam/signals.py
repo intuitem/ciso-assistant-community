@@ -13,6 +13,8 @@ logger = structlog.get_logger(__name__)
 
 # Audit log action of a failed login, after django-auditlog's own (0 to 3).
 LOGIN_FAILED_ACTION = 4
+# A file export (backup, table, report), logged by core.custom_middleware.
+EXPORT_ACTION = 5
 
 
 @receiver(user_login_failed)

@@ -23,6 +23,8 @@ const POLARITY_MAP: Map<string, BooleanPolarity> = new Map([
 	['is_active', 'warning_when_false'],
 	['is_visible', 'warning_when_false'],
 	['is_business_function', 'warning'],
+	['is_internet_facing', 'warning'],
+	['is_crown_jewel', 'warning'],
 	['is_intragroup', 'warning'],
 	['dpia_required', 'warning'],
 	['has_sensitive_personal_data', 'warning'],
@@ -30,6 +32,7 @@ const POLARITY_MAP: Map<string, BooleanPolarity> = new Map([
 	['storage_of_data', 'warning'],
 	['is_locked', 'warning'],
 	['is_actively_exploited', 'warning'],
+	['is_breached', 'warning'],
 	['is_enabled', 'warning_when_false'],
 	['recovery_documented', 'warning_when_false'],
 	['recovery_tested', 'warning_when_false'],
@@ -79,4 +82,22 @@ export function booleanDisplay(
 		return { icon: 'fa-solid fa-circle', colorClass: 'text-orange-500' };
 	}
 	return { icon: 'fa-regular fa-circle', colorClass: 'text-gray-400' };
+}
+
+/**
+ * Fields whose value has no effect on some rows: shown greyed out there.
+ * Keyed like POLARITY_MAP entries, "urlmodel:field".
+ */
+const INEFFECTIVE_MAP: Map<string, (row: Record<string, any>) => boolean> = new Map([
+	// Third parties can never use personal access tokens, whatever the flag says.
+	['users:can_use_pat', (row) => row.is_third_party === true]
+]);
+
+export function isBooleanIneffective(
+	fieldName: string,
+	urlModel: string | undefined,
+	row: Record<string, any> | undefined
+): boolean {
+	if (!urlModel || !row) return false;
+	return INEFFECTIVE_MAP.get(`${urlModel}:${fieldName}`)?.(row) ?? false;
 }

@@ -1,11 +1,14 @@
 <script lang="ts" module>
-	export type ExportFormat = 'CSV' | 'XLSX' | 'DOCX' | 'PDF' | 'ZIP' | 'HTML' | 'MD' | 'JSON';
+	export type ExportFormat =
+		'CSV' | 'XLSX' | 'DOCX' | 'PPTX' | 'PDF' | 'ZIP' | 'HTML' | 'MD' | 'JSON';
 
 	export interface ExportOption {
 		titleKey: string;
 		descriptionKey?: string;
 		format: ExportFormat;
-		href: string;
+		href?: string;
+		/** Runs in the page instead of following a link (e.g. printing the current view). */
+		onclick?: () => void;
 		kind?: 'download' | 'navigate';
 		testId?: string;
 	}
@@ -49,6 +52,7 @@
 		CSV: 'fa-file-csv',
 		XLSX: 'fa-file-excel',
 		DOCX: 'fa-file-word',
+		PPTX: 'fa-file-powerpoint',
 		PDF: 'fa-file-pdf',
 		ZIP: 'fa-file-zipper',
 		HTML: 'fa-file-code',
@@ -60,6 +64,7 @@
 		CSV: 'text-emerald-600',
 		XLSX: 'text-green-700',
 		DOCX: 'text-blue-700',
+		PPTX: 'text-orange-600',
 		PDF: 'text-red-600',
 		ZIP: 'text-amber-600',
 		HTML: 'text-purple-600',
@@ -67,8 +72,9 @@
 		JSON: 'text-cyan-700'
 	};
 
-	function handleClick() {
+	function handleClick(option: ExportOption) {
 		modalStore.close();
+		option.onclick?.();
 	}
 </script>
 
@@ -123,13 +129,16 @@
 						{/if}
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 							{#each group.options as option}
-								<a
+								<svelte:element
+									this={option.onclick ? 'button' : 'a'}
+									type={option.onclick ? 'button' : undefined}
+									role={option.onclick ? 'button' : 'link'}
 									href={option.href}
 									data-sveltekit-reload={option.kind === 'navigate' ? undefined : true}
-									onclick={handleClick}
+									onclick={() => handleClick(option)}
 									data-testid={option.testId}
 									aria-label={`${safeTranslate(option.titleKey)} — ${option.format}`}
-									class="group flex flex-col p-3 rounded-container border border-surface-300 bg-surface-50-950 hover:border-primary-500 hover:bg-primary-50/40 hover:shadow-sm transition-colors"
+									class="group flex flex-col text-left p-3 rounded-container border border-surface-300 bg-surface-50-950 hover:border-primary-500 hover:bg-primary-50/40 hover:shadow-sm transition-colors"
 								>
 									<div class="flex items-center gap-2 mb-1">
 										<i
@@ -155,7 +164,7 @@
 											{safeTranslate(option.descriptionKey)}
 										</div>
 									{/if}
-								</a>
+								</svelte:element>
 							{/each}
 						</div>
 					</section>

@@ -32,7 +32,7 @@ A **document container** is the language-independent identity of a document: it 
 
 ## Document types
 
-Every document has a **Document type**, used to group the reading catalogue and to scope the template picker. The built-in types are **Policy**, **Procedure**, **Charter**, **Record**, **Meeting minutes**, and **Other**.
+Every document has a **Document type**, used to group the reading catalogue and to scope the template picker. The built-in types are **Policy**, **Procedure**, **Charter**, **Record**, **Meeting minutes**, **Standard**, **Plan**, **Manual**, and **Other**.
 
 ## Content sources
 

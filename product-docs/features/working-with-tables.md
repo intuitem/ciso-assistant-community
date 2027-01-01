@@ -1,5 +1,5 @@
 ---
-description: One toolbar, everywhere — search, filter, sort, choose columns, and act on rows (single or in bulk) on every model table in CISO Assistant
+description: One toolbar, everywhere — search, filter, sort, choose columns, group rows, and act on rows (single or in bulk) on every model table in CISO Assistant
 ---
 
 # Working with tables
@@ -74,6 +74,37 @@ Two kinds of columns appear:
 
 This keeps default tables clean while putting the less-common fields one click away. Feature-flagged columns switched off for your instance never appear in the list.
 
+### Resizing columns
+
+Each column header has a handle on its right edge. Nothing marks it at rest: move the pointer over the edge, and the cursor turns into a resize arrow while a coloured line appears down the table, showing where the column ends as you drag.
+
+- **Drag the handle** to make the column wider or narrower. The other columns keep their width, and the table scrolls sideways when it no longer fits. When the columns are narrower than the table, the last column widens to the right edge, so the table always fills its width.
+- **Double-click the handle** to give the column back its original width.
+- With the keyboard, focus the handle and press the **left** or **right arrow**.
+
+A table keeps its automatic layout until you resize a first column. **Reset to default** in the column selector also puts every width back. Widths are **remembered per table, in your browser**.
+
+## Grouping rows
+
+Long lists are easier to read in sections. On the tables below, the **Group by** button (a layers icon in the table toolbar) nests the rows under the values of a field:
+
+| Table | Group by |
+|---|---|
+| **Risk scenarios** | domain, perimeter, risk assessment, treatment, assignee |
+| **Risk assessments** | domain, perimeter, status, authors, locked |
+| **Audits** | domain, perimeter, framework, status, authors, locked |
+| **Findings binders** | domain, perimeter, category, status, authors, locked |
+| **Findings** | findings binder, domain, severity, status, priority, assignee |
+| **Applied controls** | domain, status, category, priority, CSF function, assignee |
+| **Assets** | domain, type, asset class, lifecycle stage, security tier, crown jewel |
+
+- **Group by** picks the first level. A yes/no field such as locked or crown jewel gives a **Yes** and a **No** group; locked assessments also show a padlock.
+- **Then by** adds an optional second level.
+
+Each group shows how many rows it holds and loads them when you open it. Long lists come in steps: 50 groups and 10 rows at a time, with **More** to show the next ones. Search, filters and sorting still apply. Pick **None** to return to the flat list.
+
+A row with several assignees or authors appears under each of them, so those group counts can add up to more than the total. People you aren't allowed to see are gathered in a single **Hidden** group.
+
 ## Acting on rows
 
 The same table surfaces two ways to change data without leaving the list: a **context menu** for one row, and **batch actions** for many.
@@ -128,6 +159,8 @@ Your table preferences are stored **locally, per browser and per device** — th
 |---|---|
 | Active **filters** | Yes, per table (a filter-carrying link overrides) |
 | **Columns** shown and their order | Yes, per table |
+| Column **widths** | Yes, per table |
+| **Group by** fields | Yes, per table |
 | **Rows per page** and current page | Yes, per table |
 | **Search** text | No — clears each visit |
 | **Sort** column | Yes, per table |
@@ -135,6 +168,7 @@ Your table preferences are stored **locally, per browser and per device** — th
 ## Related
 
 - [Universal search](search.md) — search across the whole platform, not just one table
+- [Advanced lookup](advanced-lookup.md) — the same filters, sorting and paging when picking objects in a form field
 - [Action plans](action-plans.md) — a table view that leans on these affordances
 - [Applied controls](../concepts/applied-controls.md) — the model with the richest row actions and optional columns
 - [Domains](../concepts/domains.md) — the target of the **Change folder** batch action

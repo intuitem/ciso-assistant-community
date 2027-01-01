@@ -10,6 +10,7 @@ import {
 	urlParamModelSelectFields
 } from '#lib/utils/crud.js';
 import { formatSelectFieldData } from '#lib/utils/load.js';
+import { discardBody } from '#lib/utils/responses.js';
 import { modelSchema, WorkflowImportSchema } from '#lib/utils/schemas.js';
 import type { ModelInfo } from '#lib/utils/types.js';
 import { type Actions, redirect } from '@sveltejs/kit';
@@ -21,12 +22,20 @@ import { setFlash } from 'sveltekit-flash-message/server';
 import { m } from '#paraglide/messages.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
 
-export const load: PageServerLoad = async ({ params, fetch, url }) => {
+export const load: PageServerLoad = async ({ params, fetch, url, locals }) => {
 	const schema = z.object({ id: z.string().uuid() });
 	const deleteForm = await superValidate(zod(schema));
 	const URLModel = params.model!;
 	const createSchema = modelSchema(params.model!);
-	const createForm = await superValidate(zod(createSchema));
+	// The PAT checkbox of a new user starts from the organisation default.
+	const createForm =
+		params.model === 'users'
+			? await superValidate(
+					{ can_use_pat: (await locals.getSettings())?.default_can_use_pat !== false },
+					zod(createSchema),
+					{ errors: false }
+				)
+			: await superValidate(zod(createSchema));
 	const model: ModelInfo = getModelInfo(params.model!);
 	const selectFields = urlParamModelSelectFields(params.model);
 
@@ -63,12 +72,32 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
 		});
 	}
 
+	let availableForms: any[] = [];
+	if (model.urlModel === 'quick-forms') {
+		const response = await fetch(`${BASE_API_URL}/quick-forms/available/`);
+		if (response.ok) availableForms = await response.json();
+		else await discardBody(response);
+	}
+
 	// Reading `url` re-runs this load on query change; the table is keyed on it
 	// because its filter state is seeded once at creation.
-	return { createForm, deleteForm, model, URLModel, urlSearch: url.search };
+	return { createForm, deleteForm, model, URLModel, availableForms, urlSearch: url.search };
 };
 
 export const actions: Actions = {
+	loadLibrary: async (event) => {
+		const library = z.uuid().safeParse((await event.request.formData()).get('library'));
+		if (!library.success) return fail(400);
+		const response = await event.fetch(`${BASE_API_URL}/stored-libraries/${library.data}/import/`, {
+			method: 'POST'
+		});
+		await discardBody(response);
+		if (!response.ok) {
+			setFlash({ type: 'error', message: m.errorLoadingLibrary() }, event);
+			return fail(400);
+		}
+		setFlash({ type: 'success', message: m.librarySuccessfullyLoaded() }, event);
+	},
 	create: async (event) => {
 		const redirectToWrittenObject = REDIRECT_AFTER_CREATE.has(event.params.model!);
 		return defaultWriteFormAction({
@@ -131,11 +160,29 @@ export const actions: Actions = {
 			return fail(400, withFiles({ form }));
 		}
 
+		// Accounts are never created on import: say whose assignments were dropped.
+		const unresolved: string[] = res.unresolved_actors ?? [];
+		// The flash travels in one cookie, which the browser drops past ~4 KB: keep it short.
+		const more = unresolved.length - 10;
+		const actors = unresolved.slice(0, 10).join(', ') + (more > 0 ? ` (+${more})` : '');
+		// Left out of the file by an exporter who could not see them.
+		const hiddenActors: number = res.hidden_actors ?? 0;
+		const warnings = [
+			unresolved.length ? m.importedFolderWithUnresolvedActors({ actors }) : '',
+			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : ''
+		].filter(Boolean);
 		setFlash(
-			{
-				type: 'success',
-				message: m.successfullyImportedFolder()
-			},
+			warnings.length
+				? {
+						type: 'warning',
+						message: warnings.join(' '),
+						// Stays until dismissed: it is the only report of what to reassign.
+						autohide: false
+					}
+				: {
+						type: 'success',
+						message: m.successfullyImportedFolder()
+					},
 			event
 		);
 

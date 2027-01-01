@@ -17,7 +17,12 @@ from core.models import (
     StoredLibrary,
     User,
 )
-from core.quick_form_apply import on_accept_health, plan, project
+from core.quick_form_apply import (
+    can_apply_on_submit,
+    on_accept_health,
+    plan,
+    project,
+)
 from core.utils import apply_answers_dict
 from iam.models import Folder, RoleAssignment, UserGroup
 from tprm.ebios_criteria import criteria_of, criticality, record_change
@@ -287,6 +292,14 @@ class TestOnAccept:
             "maturity": 3,
             "trust": 1,
         }
+
+    def test_a_submitter_who_may_change_the_vendor_needs_no_review(self, setup):
+        user, _ = _admin()
+        assert can_apply_on_submit(_submitted(setup), user)
+
+    def test_respondents_are_told_what_accepting_does(self):
+        [effect] = EntityEbiosCriteriaTarget().effects({})
+        assert effect["text"] == "effectEntityEbiosCriteria"
 
     def test_accepting_writes_the_rated_criteria_only(self, setup):
         _, client = _admin()

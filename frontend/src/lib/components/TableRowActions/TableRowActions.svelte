@@ -50,7 +50,7 @@
 		identifierField = 'id',
 		preventDelete = false,
 		preventEdit = false,
-		baseClass = 'space-x-2 whitespace-nowrap flex flex-row items-center text-xl text-surface-700-300 justify-end',
+		baseClass = 'space-x-2 compact:space-x-0 whitespace-nowrap flex flex-row items-center text-xl text-surface-700-300 justify-end',
 		hasBody = false,
 		head,
 		body,
@@ -160,7 +160,7 @@
 				breadcrumbAction="push"
 				aria-label={m.view()}
 				href={detailURL}
-				class="unstyled cursor-pointer hover:text-primary-500"
+				class="unstyled cursor-pointer hover:text-primary-500 compact:inline-flex compact:min-h-11 compact:min-w-11 compact:items-center compact:justify-center"
 				data-testid="tablerow-detail-button"><i class="fa-solid fa-eye"></i></Anchor
 			>
 		{/if}
@@ -170,7 +170,7 @@
 				label={m.edit()}
 				href={editURL}
 				stopPropagation
-				class="unstyled cursor-pointer hover:text-primary-500"
+				class="unstyled cursor-pointer hover:text-primary-500 compact:inline-flex compact:min-h-11 compact:min-w-11 compact:items-center compact:justify-center"
 				data-testid="tablerow-edit-button"><i class="fa-solid fa-pen-to-square"></i></Anchor
 			>
 		{/if}
@@ -181,12 +181,7 @@
 						promptModalConfirmDelete(row.meta[identifierField], row);
 						stopPropagation(e);
 					}}
-					onkeydown={(e) => {
-						if (e.key === 'Tab') return;
-						modalConfirmDelete(row.meta.id, row);
-						stopPropagation(e);
-					}}
-					class="cursor-pointer hover:text-primary-500"
+					class="cursor-pointer hover:text-primary-500 compact:inline-flex compact:min-h-11 compact:min-w-11 compact:items-center compact:justify-center"
 					aria-label={m.delete()}
 					data-testid="tablerow-delete-button"><i class="fa-solid fa-trash"></i></button
 				>
@@ -196,12 +191,7 @@
 						modalConfirmDelete(row.meta[identifierField], row);
 						stopPropagation(e);
 					}}
-					onkeydown={(e) => {
-						if (e.key === 'Tab') return;
-						modalConfirmDelete(row.meta.id, row);
-						stopPropagation(e);
-					}}
-					class="cursor-pointer hover:text-primary-500"
+					class="cursor-pointer hover:text-primary-500 compact:inline-flex compact:min-h-11 compact:min-w-11 compact:items-center compact:justify-center"
 					aria-label={m.delete()}
 					data-testid="tablerow-delete-button"><i class="fa-solid fa-trash"></i></button
 				>

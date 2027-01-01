@@ -4,6 +4,7 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
+import { logicalCss } from './src/lib/utils/logical-css';
 
 export default defineConfig({
 	plugins: [
@@ -11,10 +12,11 @@ export default defineConfig({
 			project: './project.inlang',
 			outdir: './src/paraglide',
 			outputStructure: 'locale-modules',
-			cookieName: 'LOCALE',
+			cookieName: 'CISO_LOCALE',
 			strategy: ['custom-userPreference', 'cookie', 'custom-fallback', 'baseLocale']
 		}),
 		tailwindcss(),
+		logicalCss(),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			adapter: adapter()
@@ -31,6 +33,10 @@ export default defineConfig({
 				rolldownOptions: { output: { minify: { compress: true, mangle: false } } }
 			}
 		}
+	},
+	build: {
+		// unzipper (via exceljs) lazily requires this optional dep only for S3 sources, which we never use.
+		rolldownOptions: { external: ['@aws-sdk/client-s3'] }
 	},
 	optimizeDeps: {
 		// @svelte-put/qr exports ./svg/QR.svelte under the "svelte" condition only.

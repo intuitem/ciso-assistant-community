@@ -1,0 +1,1625 @@
+urn: urn:intuitem:risk:library:cobac-r-2024-01
+locale: fr
+ref_id: cobac-r-2024-01
+name: Règlement COBAC R-2024/01 relatif à la gestion du risque informatique dans les établissements assujettis
+  à la COBAC
+description: 'Règlement de la Commission bancaire de l''Afrique centrale (COBAC), adopté à Libreville
+  le 13 décembre 2024 et en vigueur depuis le 1er janvier 2025. Il fixe les exigences minimales de gestion
+  du risque informatique pour les établissements de crédit, de microfinance et de paiement et les holdings
+  financières de la CEMAC.
+
+
+  Le texte français a été contrôlé sur la copie numérisée du règlement signé, annexée au rapport annuel
+  2024 de la COBAC ; seul le texte publié par la COBAC fait foi. La traduction anglaise n''est pas officielle.
+
+
+  Source : rapport annuel 2024 de la COBAC, pages 107 à 122 du PDF, https://www.beac.int/wp-content/uploads/2016/10/Rapport-annuel-de-la-COBAC-2024-PDF-14.8-Mo_compressed-1.pdf'
+copyright: Commission bancaire de l'Afrique centrale (COBAC)
+version: 1
+publication_date: '2026-12-27'
+provider: COBAC
+packager: intuitem
+labels:
+- FINANCE
+- CEMAC
+translations:
+  en:
+    name: COBAC Regulation R-2024/01 on IT risk management in institutions supervised by COBAC
+    description: 'Regulation of the Central African Banking Commission (COBAC), adopted in Libreville
+      on 13 December 2024 and in force since 1 January 2025. It sets minimum IT risk management requirements
+      for credit, microfinance and payment institutions and financial holding companies in the CEMAC.
+
+
+      The French text was checked against the scanned copy of the signed regulation annexed to COBAC''s
+      2024 annual report; only the text published by COBAC is authoritative. The English translation is
+      unofficial.
+
+
+      Source: COBAC annual report 2024, PDF pages 107 to 122, https://www.beac.int/wp-content/uploads/2016/10/Rapport-annuel-de-la-COBAC-2024-PDF-14.8-Mo_compressed-1.pdf'
+objects:
+  framework:
+    urn: urn:intuitem:risk:framework:cobac-r-2024-01
+    ref_id: cobac-r-2024-01
+    name: COBAC R-2024/01 - Gestion du risque informatique
+    description: Règlement COBAC R-2024/01 relatif à la gestion du risque informatique dans les établissements
+      assujettis à la COBAC. Le texte français a été contrôlé sur la copie numérisée du règlement signé,
+      annexée au rapport annuel 2024 de la COBAC ; seul le texte publié par la COBAC fait foi. La traduction
+      anglaise n'est pas officielle.
+    translations:
+      en:
+        name: COBAC R-2024/01 - IT risk management
+        description: COBAC Regulation R-2024/01 on IT risk management in institutions supervised by COBAC.
+          The French text was checked against the scanned copy of the signed regulation annexed to COBAC's
+          2024 annual report; only the text published by COBAC is authoritative. The English translation
+          is unofficial.
+    implementation_groups_definition:
+    - ref_id: complet
+      name: Règlement complet (titres 2 à 5)
+      description: Établissements de crédit, établissements de paiement, holdings financières, organes
+        faîtiers des réseaux de microfinance de première catégorie, et établissements de microfinance
+        des deuxième et troisième catégories dont le total des dépôts dépasse 10 milliards de francs CFA
+        sur deux années consécutives (article 2)
+      translations:
+        en:
+          name: Full regulation (Titles 2 to 5)
+          description: Credit institutions, payment institutions, financial holding companies, apex bodies
+            of first-category microfinance networks, and second- and third-category microfinance institutions
+            whose total deposits exceed 10 billion CFA francs over two consecutive years (Article 2)
+    - ref_id: titres-2-4
+      name: Titres 2 et 4 uniquement
+      description: Établissements affiliés à un réseau de microfinance de première catégorie et autres
+        établissements de microfinance des deuxième et troisième catégories. Ils doivent aussi faire converger
+        leur dispositif vers les titres 3 et 5, selon leur taille et leur profil de risque (article 2)
+      translations:
+        en:
+          name: Titles 2 and 4 only
+          description: Institutions affiliated to a first-category microfinance network and other second-
+            and third-category microfinance institutions. They must also bring their framework into line
+            with Titles 3 and 5, according to their size and risk profile (Article 2)
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-1
+      assessable: false
+      depth: 1
+      ref_id: Titre 1
+      name: Dispositions générales
+      translations:
+        en:
+          name: General provisions
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-1
+      ref_id: Article 1
+      description: Le présent règlement fixe les exigences minimales applicables aux établissements assujettis
+        à la COBAC au titre de la gestion de leurs risques informatiques, notamment de la sécurisation
+        de leurs systèmes d'information. Ces exigences viennent en sus de celles prescrites par le règlement
+        COBAC R-2016/04 relatif au contrôle interne dans les établissements de crédit et les holdings
+        financières et le règlement COBAC EMF R-2017/06 relatif au contrôle interne dans les établissements
+        de microfinance.
+      translations:
+        en:
+          description: This Regulation sets the minimum requirements applicable to institutions supervised
+            by COBAC for the management of their IT risks, in particular the security of their information
+            systems. These requirements are in addition to those laid down by Regulation COBAC R-2016/04
+            on internal control in credit institutions and financial holding companies and Regulation
+            COBAC EMF R-2017/06 on internal control in microfinance institutions.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-1
+      ref_id: Article 2
+      description: 'Le présent règlement est applicable aux établissements de crédit, aux établissements
+        de microfinance, aux établissements de paiement de la CEMAC et aux holdings financières assujetties
+        à la COBAC.
+
+        Dans les réseaux d''établissements de microfinance de première catégorie :
+
+        - l''organe faîtier se conforme à l''ensemble des dispositions du présent règlement ;
+
+        - l''organe faîtier est chargé de l''organisation et de la mise en œuvre du dispositif de gestion
+        du risque informatique des établissements affiliés ;
+
+        - les établissements affiliés se conforment aux exigences des titres 2 et 4 du présent règlement.
+        Ils prennent les mesures les plus appropriées, tenant compte de leur taille et profil de risque,
+        pour faire converger leur dispositif vers les exigences des titres 3 et 5 du présent règlement.
+
+        Les établissements de microfinance des deuxième et troisième catégories dont le total des dépôts
+        est supérieur à dix (10) milliards de francs CFA sur une période de deux années consécutives se
+        conforment à toutes les dispositions du présent règlement.
+
+        Les autres établissements de microfinance des deuxième et troisième catégories se conforment aux
+        exigences des titres 2 et 4 du présent règlement. Ils prennent les mesures les plus appropriées,
+        tenant compte de leur taille et profil de risque, pour faire converger leur dispositif vers les
+        exigences des titres 3 et 5 du présent règlement.'
+      translations:
+        en:
+          description: 'This Regulation applies to credit institutions, microfinance institutions, CEMAC
+            payment institutions and financial holding companies supervised by COBAC.
+
+            In networks of first-category microfinance institutions:
+
+            - the apex body complies with all the provisions of this Regulation;
+
+            - the apex body is responsible for organising and implementing the IT risk management framework
+            of the affiliated institutions;
+
+            - the affiliated institutions comply with the requirements of Titles 2 and 4 of this Regulation.
+            They take the most appropriate measures, taking into account their size and risk profile,
+            to bring their framework into line with the requirements of Titles 3 and 5 of this Regulation.
+
+            Second- and third-category microfinance institutions whose total deposits exceed ten (10)
+            billion CFA francs over a period of two consecutive years comply with all the provisions of
+            this Regulation.
+
+            Other second- and third-category microfinance institutions comply with the requirements of
+            Titles 2 and 4 of this Regulation. They take the most appropriate measures, taking into account
+            their size and risk profile, to bring their framework into line with the requirements of Titles
+            3 and 5 of this Regulation.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-1
+      ref_id: Article 3
+      description: 'Au sens du présent règlement, on entend par :
+
+        - actif informationnel : ensemble d''informations, matérielles ou immatérielles, qui justifie
+        une protection ;
+
+        - actif informatique : matériel informatique et de télécommunication ou logiciel utilisés par
+        un établissement assujetti ;
+
+        - appétence ou tolérance au risque : le niveau et les types agrégés de risque que les établissements
+        sont prêts à assumer dans le cadre de leur capacité à prendre des risques, conformément à leur
+        modèle d''entreprise et leurs objectifs stratégiques, dans le respect des conditions prudentielles
+        et de contrôle interne applicables à leur activité ;
+
+        - cloud computing (aussi appelé informatique « en nuage » ou informatique « nébuleuse ») : modèle
+        d''organisation des services informatiques permettant à l''utilisateur d''accéder à distance,
+        via un réseau de télécommunication, à des actifs informatiques généralement partagés, pour disposer
+        autant que de besoin de services comme le calcul, le stockage ou la sauvegarde de données (cloud
+        public). Les mêmes techniques peuvent être mises en œuvre de manière dédiée (cloud privé) ;
+
+        - cyber-attaque : tout type de piratage conduisant à une tentative offensive et/ou malveillante
+        de détruire, exposer, modifier, désactiver, voler ou obtenir un accès non autorisé à un système
+        d''information ou d''en faire un usage non autorisé ;
+
+        - fonction critique : fonction dont la perturbation est susceptible de nuire sérieusement à la
+        performance financière d''une entité financière, ou à la solidité ou à la continuité de ses services
+        et activités, ou une interruption, une anomalie ou une défaillance de l''exécution de cette fonction
+        est susceptible de nuire sérieusement à la capacité d''une entité financière de respecter en permanence
+        les conditions et obligations de son agrément, ou ses autres obligations découlant des dispositions
+        applicables du droit relatif aux services financiers ;
+
+        - gestion du risque informatique : ensemble des mesures conduisant à identifier, évaluer, traiter,
+        suivre et rendre compte des risques liés aux technologies de l''information et de la communication
+        et à leur sécurité. La gestion du risque informatique implique tous les membres de l''organisation
+        et couvre les activités qui sont externalisées ;
+
+        - incident informatique : évènement ou une série d''événements imprévus qui, soit dégrade ou peut
+        dégrader le bon fonctionnement du système d''information, soit altère ou peut altérer la sécurité
+        des systèmes d''information ;
+
+        - intégrité : qualité de données n''ayant subi aucune altération ou manipulation non autorisée
+        de nature à compromettre leur exactitude, leur exhaustivité et leur fiabilité ;
+
+        - risque informatique ou risque lié aux technologies de l''information et de la communication
+        (TIC) et à leur sécurité : le risque de perte découlant d''une violation de la confidentialité,
+        d''une défaillance de l''intégrité des systèmes et des données, de l''inadéquation ou de l''indisponibilité
+        des systèmes et des données, ou de l''impossibilité de modifier les technologies de l''information
+        dans un délai et pour des coûts raisonnables, lorsque l''environnement ou les exigences « métiers
+        » changent. Cela inclut les risques de sécurité découlant de processus internes insuffisants ou
+        de défaillance de ces processus, ou bien d''événements externes, tels que des cyberattaques ou
+        une sécurité physique insuffisante ;
+
+        - sécurité des systèmes d''information (SSI) : préservation de la confidentialité, de l''intégrité
+        et de la disponibilité des systèmes d''informations et de l''information. En outre, d''autres
+        propriétés, telles que l''authenticité, la responsabilité, la non-répudiation, la traçabilité
+        et la fiabilité, peuvent également être prises en compte ;
+
+        - sécurité logique : mesures de protection informatiques destinées à prévenir toute compromission
+        du système d''information ;
+
+        - sécurité physique : mesures visant à protéger les personnes, les biens matériels et les infrastructures
+        d''une entreprise contre les risques d''intrusion, de vol, de vandalisme ou de sabotage. Cela
+        inclut notamment la mise en place de dispositifs de contrôle d''accès, de vidéosurveillance, d''alarmes
+        et de dispositifs anti-incendie, ainsi que la formation et l''information du personnel à la prévention
+        des risques et la mise en place de procédures d''urgence ;
+
+        - système d''information : ensemble des ressources (humaines, équipements matériels, systèmes
+        et réseaux, logiciels et données) qui interagissent pour collecter, traiter, stocker et diffuser
+        des informations ;
+
+        - technologies de l''information et de la communication (TIC) : désigne l''ensemble des outils
+        et ressources technologiques permettant de traiter des informations numériques et de les transmettre.'
+      translations:
+        en:
+          description: 'For the purposes of this Regulation:
+
+            - information asset: a set of information, tangible or intangible, that warrants protection;
+
+            - IT asset: IT and telecommunications hardware or software used by a supervised institution;
+
+            - risk appetite or risk tolerance: the aggregate level and types of risk that institutions
+            are prepared to assume within their risk capacity, in line with their business model and strategic
+            objectives, and in compliance with the prudential and internal control conditions applicable
+            to their activity;
+
+            - cloud computing (also called "informatique en nuage" or "informatique nébuleuse" in French):
+            a model for organising IT services that allows users to access remotely, over a telecommunications
+            network, IT assets that are generally shared, in order to have services such as computing,
+            storage or data backup available as needed (public cloud). The same techniques may be implemented
+            on a dedicated basis (private cloud);
+
+            - cyber attack: any type of hacking leading to an offensive and/or malicious attempt to destroy,
+            expose, alter, disable, steal or gain unauthorised access to an information system, or to
+            make unauthorised use of it;
+
+            - critical function: a function whose disruption is likely to seriously impair the financial
+            performance of a financial entity, or the soundness or continuity of its services and activities,
+            or where an interruption, anomaly or failure in the performance of that function is likely
+            to seriously impair the ability of a financial entity to meet at all times the conditions
+            and obligations of its authorisation, or its other obligations under the applicable provisions
+            of financial services law;
+
+            - IT risk management: the set of measures for identifying, assessing, treating, monitoring
+            and reporting risks related to information and communication technologies and their security.
+            IT risk management involves all members of the organisation and covers outsourced activities;
+
+            - IT incident: an unforeseen event or series of events that either degrades or may degrade
+            the proper functioning of the information system, or impairs or may impair the security of
+            information systems;
+
+            - integrity: the quality of data that has not undergone any unauthorised alteration or manipulation
+            liable to compromise its accuracy, completeness and reliability;
+
+            - IT risk, or risk related to information and communication technologies (ICT) and their security:
+            the risk of loss arising from a breach of confidentiality, a failure of the integrity of systems
+            and data, the inadequacy or unavailability of systems and data, or the inability to change
+            information technology within a reasonable time and at reasonable cost when the environment
+            or business requirements change. This includes security risks arising from inadequate or failed
+            internal processes, or from external events such as cyber attacks or inadequate physical security;
+
+            - information system security (ISS): preservation of the confidentiality, integrity and availability
+            of information systems and information. Other properties, such as authenticity, accountability,
+            non-repudiation, traceability and reliability, may also be taken into account;
+
+            - logical security: IT protection measures intended to prevent any compromise of the information
+            system;
+
+            - physical security: measures to protect a company''s people, tangible property and infrastructure
+            against the risks of intrusion, theft, vandalism or sabotage. This includes in particular
+            putting in place access control, video surveillance, alarm and fire protection systems, as
+            well as staff training and information on risk prevention and the introduction of emergency
+            procedures;
+
+            - information system: the set of resources (human resources, hardware, systems and networks,
+            software and data) that interact to collect, process, store and disseminate information;
+
+            - information and communication technologies (ICT): the set of technological tools and resources
+            used to process digital information and transmit it.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-2
+      assessable: false
+      depth: 1
+      ref_id: Titre 2
+      name: Gouvernance du système d'information
+      translations:
+        en:
+          name: Information system governance
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-2
+      ref_id: Chapitre 1
+      name: L'organe délibérant
+      translations:
+        en:
+          name: The deliberative body
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-4
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-1
+      ref_id: Article 4
+      description: 'L''organe délibérant s''assure de la mise en place par l''organe exécutif d''un dispositif
+        de gestion du risque informatique.
+
+        A ce titre, l''organe délibérant :
+
+        - revoit au moins une fois par an, par délibération spéciale, la stratégie et l''ensemble des
+        politiques significatives concernant la gestion du risque informatique de l''établissement assujetti
+        ;
+
+        - veille à la bonne gestion du risque informatique ;
+
+        - valide l''appétence ou la tolérance au risque informatique et surveille les indicateurs de risque
+        associés ;
+
+        - approuve le schéma directeur des systèmes d''information ou tout autre document en tenant lieu.
+
+        Pour mener à bien sa mission de surveillance du risque informatique, l''organe délibérant comprend
+        un ou plusieurs administrateurs disposant d''une compétence ou d''une expérience dans le domaine
+        de la gestion du risque informatique.
+
+        Il s''assure de la formation de ses membres dans ce domaine.
+
+        L''organe délibérant se fait aider dans cette mission par un comité spécialisé, notamment le comité
+        des risques lorsqu''il en existe un. Il peut également faire appel en tant que de besoin à une
+        expertise extérieure.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'The deliberative body ensures that the executive body puts in place an IT risk
+            management framework.
+
+            To this end, the deliberative body:
+
+            - reviews at least once a year, by special resolution, the strategy and all significant policies
+            concerning the management of the supervised institution''s IT risk;
+
+            - ensures that IT risk is properly managed;
+
+            - validates the IT risk appetite or tolerance and monitors the associated risk indicators;
+
+            - approves the information systems master plan or any other document serving that purpose.
+
+            To carry out its IT risk oversight role, the deliberative body includes one or more directors
+            with competence or experience in the field of IT risk management.
+
+            It ensures that its members are trained in this field.
+
+            The deliberative body is assisted in this role by a specialised committee, in particular the
+            risk committee where one exists. It may also call on external expertise as needed.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-2
+      ref_id: Chapitre 2
+      name: L'organe exécutif
+      translations:
+        en:
+          name: The executive body
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-5
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      ref_id: Article 5
+      description: L'organe exécutif est responsable du bon fonctionnement et de la sécurité des systèmes
+        d'information, ainsi que de la bonne gestion du risque informatique.
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: The executive body is responsible for the proper functioning and security of information
+            systems, and for the proper management of IT risk.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-6
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      ref_id: Article 6
+      description: 'L''organe exécutif s''assure que les rôles et responsabilités relatifs tant aux activités
+        opérationnelles liées aux systèmes d''information, y compris à sa sécurité, qu''à la gestion du
+        risque informatique, soient clairement établis au sein de l''établissement et portés à la connaissance
+        du personnel.
+
+        Il veille à ce que les personnes en charge de ces missions disposent des compétences, notamment
+        par une formation continue, et des ressources suffisantes leur permettant d''exercer convenablement
+        leurs responsabilités.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'The executive body ensures that the roles and responsibilities relating both to
+            operational activities connected with information systems, including their security, and to
+            IT risk management are clearly established within the institution and made known to staff.
+
+            It ensures that the persons in charge of these duties have the skills, in particular through
+            continuing training, and sufficient resources to discharge their responsibilities properly.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-7
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      ref_id: Article 7
+      description: L'organe exécutif, sous la surveillance de l'organe délibérant, s'assure que la ou
+        les personnes en charge de la gestion du risque informatique sont indépendantes du ou des responsable(s)
+        des activités opérationnelles liées aux systèmes d'information, y compris à sa sécurité, et rapportent
+        à un responsable d'une fonction réalisant des contrôles permanents de deuxième échelon visée à
+        l'article 17 du présent règlement.
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: The executive body, under the oversight of the deliberative body, ensures that
+            the person or persons in charge of IT risk management are independent of the person or persons
+            responsible for operational activities connected with information systems, including their
+            security, and report to the head of a function carrying out second-level permanent controls
+            referred to in Article 17 of this Regulation.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-8
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      ref_id: Article 8
+      description: 'L''organe exécutif définit le schéma directeur des systèmes d''information, ou tout
+        autre document en tenant lieu, qui décrit les évolutions stratégiques à court et moyen termes
+        des fonctionnalités et de l''architecture du système d''information, ainsi que des mesures de
+        sécurité des systèmes d''information.
+
+        Le schéma directeur :
+
+        - vise à satisfaire les besoins de développement des activités de l''établissement, ainsi qu''à
+        améliorer ou à maintenir les capacités techniques du système d''information, notamment en termes
+        de rationalisation, de lutte contre l''obsolescence, de développement de nouvelles technologies
+        et de sécurité ;
+
+        - prend en compte l''état de la dépendance de l''établissement à l''égard de ses fournisseurs
+        de prestations informatiques ;
+
+        - comporte des objectifs mesurables afin d''en faciliter le suivi ;
+
+        - fait l''objet d''une feuille de route pour la bonne mise en œuvre des évolutions prévues sur
+        le système d''information ;
+
+        - sert à établir le budget des dépenses de fonctionnement et d''investissement que l''établissement
+        va consacrer à son système d''information et à sa sécurité. Les dépenses liées à la sécurité informatique
+        sont clairement identifiées dans le budget.
+
+        Le schéma directeur fait l''objet d''une évaluation annuelle et, le cas échéant, d''une révision
+        sur la base :
+
+        - des travaux du comité spécialisé sur le domaine, notamment le comité des risques lorsqu''il
+        en existe un, qui doit notamment dresser un état des lieux de sa mise en œuvre ;
+
+        - des risques significatifs associés au système d''information de l''établissement.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'The executive body defines the information systems master plan, or any other document
+            serving that purpose, which describes the short- and medium-term strategic developments in
+            the functionality and architecture of the information system, as well as information system
+            security measures.
+
+            The master plan:
+
+            - aims to meet the needs of developing the institution''s activities, and to improve or maintain
+            the technical capabilities of the information system, in particular in terms of rationalisation,
+            combating obsolescence, developing new technologies and security;
+
+            - takes into account the extent of the institution''s dependence on its IT service providers;
+
+            - includes measurable objectives to facilitate its monitoring;
+
+            - is accompanied by a roadmap for the proper implementation of the planned developments to
+            the information system;
+
+            - is used to establish the budget for the operating and capital expenditure that the institution
+            will devote to its information system and its security. Expenditure related to IT security
+            is clearly identified in the budget.
+
+            The master plan is assessed annually and, where necessary, revised on the basis of:
+
+            - the work of the committee specialised in the field, in particular the risk committee where
+            one exists, which must in particular take stock of its implementation;
+
+            - the significant risks associated with the institution''s information system.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-9
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-2
+      ref_id: Article 9
+      description: 'Les établissements assujettis apprécient si les prestations de services informatiques
+        auxquelles ils recourent remplissent les conditions des activités ou des prestations essentielles
+        ou opérationnelles externalisées au sens des articles 63 du règlement COBAC R-2016/04 et 69 du
+        règlement COBAC EMF R-2017/06.
+
+        Le cas échéant, ils leur appliquent les dispositions relatives à l''externalisation prévues par
+        ces règlements.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions assess whether the IT services they use meet the conditions
+            for outsourced essential or operational activities or services within the meaning of Article
+            63 of Regulation COBAC R-2016/04 and Article 69 of Regulation COBAC EMF R-2017/06.
+
+            Where applicable, they apply to them the outsourcing provisions laid down in those regulations.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3
+      assessable: false
+      depth: 1
+      ref_id: Titre 3
+      name: Gestion du risque informatique et contrôle interne
+      translations:
+        en:
+          name: IT risk management and internal control
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-10
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3
+      ref_id: Article 10
+      description: Le risque informatique fait partie du risque opérationnel, défini par le règlement
+        COBAC R-2016/04 et le règlement COBAC EMF R-2017/06.
+      translations:
+        en:
+          description: IT risk is part of operational risk, as defined by Regulation COBAC R-2016/04 and
+            Regulation COBAC EMF R-2017/06.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3
+      ref_id: Article 11
+      description: 'L''organe délibérant et l''organe exécutif s''assurent de la prise en compte du risque
+        informatique dans la diffusion de la culture de contrôle interne au sein de l''établissement.
+        Ils donnent les orientations à suivre pour une bonne gestion du risque informatique.
+
+        La gestion du risque informatique incombe principalement aux personnes appartenant aux services
+        opérationnels chargés des différents travaux informatiques et de sécurité, et à la fonction de
+        gestion des risques.
+
+        Toutefois, chaque membre du personnel de l''établissement doit comprendre son rôle dans le dispositif
+        de gestion du risque informatique et y être totalement impliqué.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'The deliberative body and the executive body ensure that IT risk is taken into
+            account when spreading the internal control culture within the institution. They set the direction
+            to be followed for the proper management of IT risk.
+
+            IT risk management is primarily the responsibility of the persons belonging to the operational
+            departments in charge of the various IT and security tasks, and of the risk management function.
+
+            However, every member of the institution''s staff must understand their role in the IT risk
+            management framework and be fully involved in it.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3
+      ref_id: Chapitre 3
+      name: Gestion du risque informatique
+      translations:
+        en:
+          name: IT risk management
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-12
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      ref_id: Article 12
+      description: 'Les établissements assujettis mettent en œuvre un processus de gestion du risque informatique.
+        Celui-ci est encadré par une politique de gestion du risque informatique validée par l''organe
+        exécutif et approuvée par l''organe délibérant. Cette politique s''inscrit dans le cadre de l''appétence
+        ou la tolérance pour les risques informatiques de l''établissement et sur les principaux objectifs
+        de gestion de ces risques poursuivis ainsi que les seuils de tolérance qui y sont appliqués.
+
+        La politique de gestion du risque informatique intègre les éléments suivants :
+
+        - l''évaluation des risques, qui comprend l''identification et l''analyse des risques, afin de
+        comprendre les risques auxquels l''établissement est confronté ;
+
+        - le traitement des risques, par la mise en œuvre de mesures d''atténuation des risques qui protègent
+        la confidentialité, l''intégrité et la disponibilité des actifs informatiques et informationnels
+        ; et
+
+        - la surveillance, l''examen et le rapport des risques, permettant aux services opérationnels
+        chargés des travaux informatiques et de sécurité, et à la fonction de gestion des risques d''identifier
+        et de communiquer rapidement les changements dans les risques.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions implement an IT risk management process. It is governed
+            by an IT risk management policy validated by the executive body and approved by the deliberative
+            body. This policy falls within the institution''s IT risk appetite or tolerance and the main
+            IT risk management objectives pursued, as well as the tolerance thresholds applied to them.
+
+            The IT risk management policy includes the following elements:
+
+            - risk assessment, which comprises risk identification and analysis, in order to understand
+            the risks to which the institution is exposed;
+
+            - risk treatment, through the implementation of risk mitigation measures that protect the
+            confidentiality, integrity and availability of IT and information assets; and
+
+            - risk monitoring, review and reporting, enabling the operational departments in charge of
+            IT and security work, and the risk management function, to identify and communicate changes
+            in risks quickly.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-13
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      ref_id: Article 13
+      description: 'Les établissements assujettis procèdent à l''identification de leurs facteurs de risque
+        informatique en prenant en compte l''ensemble de leurs activités et processus et leur niveau d''importance
+        pour la réalisation de leurs activités. Ils établissent leur cartographie des risques en la matière
+        et la tiennent à jour en fonction de l''évolution de leurs activités et processus ainsi que des
+        menaces qui peuvent les affecter.
+
+        Cette cartographie des facteurs de risque informatique fait partie intégrante de la cartographie
+        globale des risques prescrite dans les conditions de l''article 10 du règlement COBAC R-2016/04
+        et de l''article 43 du règlement COBAC EMF R-2017/06.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions identify their IT risk factors, taking into account all
+            their activities and processes and their level of importance for carrying out their activities.
+            They draw up their risk map in this area and keep it up to date as their activities and processes
+            change, and as the threats that may affect them change.
+
+            This map of IT risk factors forms an integral part of the overall risk map required under
+            the conditions of Article 10 of Regulation COBAC R-2016/04 and Article 43 of Regulation COBAC
+            EMF R-2017/06.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-14
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      ref_id: Article 14
+      description: 'Les établissements assujettis procèdent à l''évaluation annuelle de leur risque informatique
+        aux fins notamment d''apprécier l''efficacité du dispositif de contrôle destiné à limiter ce risque.
+        Ils apprécient les conséquences qu''auraient les facteurs de risques s''ils n''étaient pas correctement
+        prévenus par les mesures de réduction et contrôles mis en œuvre. Ils adaptent en conséquence ces
+        mesures de réduction et contrôles pour maintenir le niveau de leur risque dans les limites de
+        l''appétence ou la tolérance pour le risque informatique.
+
+        Les résultats de cette évaluation font partie intégrante du rapport sur le contrôle interne transmis
+        au Secrétariat Général de la COBAC.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions assess their IT risk annually, in particular to gauge
+            the effectiveness of the control framework intended to limit this risk. They assess the consequences
+            that the risk factors would have if they were not properly prevented by the mitigation measures
+            and controls in place. They adapt these mitigation measures and controls accordingly to keep
+            their level of risk within the limits of the IT risk appetite or tolerance.
+
+            The results of this assessment form an integral part of the internal control report sent to
+            the General Secretariat of COBAC.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-15
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      ref_id: Article 15
+      description: 'Les établissements assujettis mettent en place un processus d''évaluation et de suivi
+        de l''évolution des risques.
+
+        Ils définissent à cette fin des indicateurs de risque qui sont repris dans un tableau de bord
+        suivi par l''organe exécutif et reporté semestriellement à l''organe délibérant.
+
+        Les franchissements des limites prévues par le cadre d''appétence ou de tolérance au risque, de
+        même que les risques importants, font l''objet d''un rapport au conseil d''administration.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions put in place a process for assessing and monitoring changes
+            in risks.
+
+            To this end, they define risk indicators, which are included in a dashboard monitored by the
+            executive body and reported every six months to the deliberative body.
+
+            Breaches of the limits set by the risk appetite or tolerance framework, as well as major risks,
+            are reported to the board of directors.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-16
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-3
+      ref_id: Article 16
+      description: 'Toutes les données de l''établissement assujetti doivent être disponibles sur le territoire
+        de l''Etat de son siège principal dans la CEMAC, nonobstant toutes les autres dispositions prises
+        par l''établissement dans le cadre de ses plans de secours et de continuité d''activité.
+
+        A cet effet, les dossiers physiques relatifs au personnel, au patrimoine, aux opérations bancaires
+        et connexes, aux autres transactions réalisées par l''établissement assujetti, ainsi que l''ensemble
+        des procédures, archives et documents divers doivent être conservés, accessibles et exploitables
+        en permanence sur le territoire de l''Etat du siège social de l''établissement dans la CEMAC.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'All the supervised institution''s data must be available in the territory of the
+            State of its main seat in the CEMAC, notwithstanding any other arrangements made by the institution
+            under its recovery and business continuity plans.
+
+            To this end, physical files relating to staff, assets, banking and related operations and
+            other transactions carried out by the supervised institution, together with all procedures,
+            archives and miscellaneous documents, must be kept, accessible and usable at all times in
+            the territory of the State of the institution''s registered office in the CEMAC.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3-chapitre-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3
+      ref_id: Chapitre 2
+      name: Contrôles permanent et périodique
+      annotation: 'Note de l''éditeur : numéroté « Chapitre 2 » dans le règlement signé, bien que placé
+        entre les chapitres 3 et 5.'
+      translations:
+        en:
+          name: Permanent and periodic controls
+          annotation: 'Editor''s note: numbered "Chapter 2" in the signed regulation, although it sits
+            between Chapters 3 and 5.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-17
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3-chapitre-2
+      ref_id: Article 17
+      description: "Les établissements assujettis mettent en œuvre pour le contrôle interne du risque\
+        \ informatique :\n- au titre du contrôle permanent :\n  - un premier échelon constitué des personnes\
+        \ appartenant aux services opérationnels chargés des différents travaux informatiques et de sécurité\
+        \ des systèmes d'information, ainsi que du contrôle hiérarchique de ces activités ;\n  - un deuxième\
+        \ échelon assuré par la ou les fonctions de contrôle interne des opérations proprement dit, de\
+        \ la conformité et de la gestion des risques. Celle-ci doit disposer d'une expertise et de ressources\
+        \ suffisantes pour contrôler les sujets de risque informatique ;\n- au titre du contrôle périodique\
+        \ : la fonction d'audit interne doit être capable d'intervenir sur les sujets de risque informatique.\
+        \ Elle doit disposer d'équipes suffisamment dimensionnées et compétentes sur le sujet et doit\
+        \ inclure le risque informatique dans ses revues.\nPour les établissements assujettis appartenant\
+        \ à un groupe bancaire ou à un réseau d'établissements de microfinance de première catégorie,\
+        \ les activités relatives au contrôle interne des opérations, au contrôle de la conformité et\
+        \ à la gestion des risques peuvent être réalisées par la maison mère ou une autre entité du groupe\
+        \ ou l'organe faîtier du réseau, après accord du Secrétaire Général de la COBAC."
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: "For the internal control of IT risk, supervised institutions implement:\n- for\
+            \ permanent control:\n  - a first level made up of the persons belonging to the operational\
+            \ departments in charge of the various IT and information system security tasks, together\
+            \ with the management supervision of these activities;\n  - a second level provided by the\
+            \ function or functions responsible for the internal control of operations proper, compliance\
+            \ and risk management. The latter must have sufficient expertise and resources to control\
+            \ IT risk matters;\n- for periodic control: the internal audit function must be able to work\
+            \ on IT risk matters. It must have teams that are adequately sized and competent in the subject\
+            \ and must include IT risk in its reviews.\nFor supervised institutions belonging to a banking\
+            \ group or to a network of first-category microfinance institutions, activities relating to\
+            \ the internal control of operations, compliance control and risk management may be carried\
+            \ out by the parent company or another entity of the group, or by the apex body of the network,\
+            \ with the agreement of the Secretary General of COBAC."
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-18
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-3-chapitre-2
+      ref_id: Article 18
+      description: 'L''établissement assujetti s''assure que des procédures encadrent ses différentes
+        opérations informatiques, à la fois pour la gestion de la production et la sécurité informatique,
+        et que les règles posées par ces procédures sont assorties de contrôles. Cela s''applique notamment
+        aux bases de données, terminaux de paiement, composants logiciels de base qui gèrent les services
+        fournis par l''établissement et aux équipements de télécommunication.
+
+        L''établissement assujetti s''assure que les prestations de services informatiques externalisées
+        répondent aux mêmes conditions.
+
+        L''établissement assujetti veille à ce que ces contrôles répondent efficacement à la gestion du
+        risque informatique.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'The supervised institution ensures that procedures govern its various IT operations,
+            for both production management and IT security, and that the rules set by these procedures
+            are accompanied by controls. This applies in particular to databases, payment terminals, the
+            core software components that manage the services provided by the institution, and telecommunications
+            equipment.
+
+            The supervised institution ensures that outsourced IT services meet the same conditions.
+
+            The supervised institution ensures that these controls are effective for managing IT risk.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-4
+      assessable: false
+      depth: 1
+      ref_id: Titre 4
+      name: Sécurité du système d'information
+      translations:
+        en:
+          name: Information system security
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-19
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-4
+      ref_id: Article 19
+      description: 'Les établissements se dotent d''une politique de sécurité des systèmes d''information,
+        approuvée par l''organe délibérant, qui vise à protéger l''ensemble de leur système d''information
+        contre les atteintes à sa confidentialité, à son intégrité et à sa disponibilité, ainsi qu''à
+        sa capacité de tracer les différentes actions qui y sont réalisées.
+
+        La politique de sécurité est déclinée en des procédures opérationnelles décrivant les mesures
+        de protection de la confidentialité, de l''intégrité et de la disponibilité du système d''information,
+        les mesures de détection des opérations non autorisées, les mesures de réponse aux attaques et
+        de rétablissement du système d''information, ainsi que les mesures relatives à la gestion des
+        droits d''accès.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Institutions adopt an information system security policy, approved by the deliberative
+            body, which aims to protect their entire information system against breaches of its confidentiality,
+            integrity and availability, and of its ability to trace the various actions carried out on
+            it.
+
+            The security policy is broken down into operational procedures describing the measures protecting
+            the confidentiality, integrity and availability of the information system, the measures for
+            detecting unauthorised operations, the measures for responding to attacks and restoring the
+            information system, and the measures relating to the management of access rights.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-5
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-4
+      ref_id: Chapitre 5
+      name: Sécurité physique
+      translations:
+        en:
+          name: Physical security
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-20
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-5
+      ref_id: Article 20
+      description: 'Les établissements assujettis s''assurent que leurs locaux sont correctement protégés
+        contre les accidents et les risques environnementaux.
+
+        Ils mettent en place des mesures de protection de leurs installations et de leurs locaux contre
+        les intrusions ou les tentatives d''intrusion, notamment ceux dédiés à l''exploitation informatique.
+        Ils assurent également le filtrage des accès à ces locaux afin de n''y autoriser que les seules
+        personnes ayant un besoin reconnu d''y accéder. Ces mesures de filtrage tiennent compte de la
+        sensibilité des activités qui sont exercées dans ces locaux. Les droits d''accès sont mis à jour
+        régulièrement.
+
+        Les dispositions en termes de conditions physiques de la salle des serveurs doivent être optimales.
+        Ces exigences sont également valables pour les sites de réplication et, le cas échéant, les sites
+        de sauvegarde.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions ensure that their premises are properly protected against
+            accidents and environmental risks.
+
+            They put in place measures to protect their facilities and premises, in particular those dedicated
+            to IT operations, against intrusions or attempted intrusions. They also filter access to these
+            premises so as to admit only persons with a recognised need to access them. These filtering
+            measures take into account the sensitivity of the activities carried out in these premises.
+            Access rights are updated regularly.
+
+            The physical conditions of the server room must be optimal. These requirements also apply
+            to replication sites and, where applicable, backup sites.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-21
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-5
+      ref_id: Article 21
+      description: 'Les établissements assujettis tiennent un inventaire de leurs différents actifs informatiques,
+        notamment les équipements des systèmes et réseaux, les applicatifs et les équipements de sauvegarde
+        et impression. Ils mettent à jour ces actifs afin qu''ils soient fonctionnels en permanence. Ils
+        veillent à ne pas laisser leurs matériels et logiciels dans des versions non supportées par leurs
+        éditeurs.
+
+        Les établissements assujettis font le lien entre les actifs matériels et les applications et données
+        qui les utilisent. Ils établissent une classification de ces actifs selon leur niveau de sensibilité
+        et en tenant compte des dépendances qui existent entre eux. Les mesures de sécurité logique et
+        physique des actifs informatiques sont adaptées à leur niveau de sensibilité.
+
+        Les établissements assujettis doivent définir une politique de gestion du cycle de vie des actifs
+        prévoyant notamment les correctifs, le traitement et l''évaluation des risques liés à l''obsolescence.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions keep an inventory of their various IT assets, in particular
+            system and network equipment, applications, and backup and printing equipment. They update
+            these assets so that they are operational at all times. They take care not to leave their
+            hardware and software in versions no longer supported by their vendors.
+
+            Supervised institutions link hardware assets with the applications and data that use them.
+            They classify these assets according to their level of sensitivity, taking into account the
+            dependencies between them. The logical and physical security measures for IT assets are appropriate
+            to their level of sensitivity.
+
+            Supervised institutions must define an asset life cycle management policy covering in particular
+            patches and the treatment and assessment of risks related to obsolescence.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-6
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-4
+      ref_id: Chapitre 6
+      name: Sécurité logique
+      translations:
+        en:
+          name: Logical security
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-22
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-6
+      ref_id: Article 22
+      description: 'Les établissements assujettis adoptent et mettent en œuvre des mesures de gestion
+        des droits d''accès aux différents environnements matériels, réseaux et logiciels. Ces mesures
+        couvrent le cycle de vie des droits, à savoir l''attribution, la vérification et le retrait. Les
+        droits sont mis à jour lors des mouvements de personnels tels que l''entrée en fonction, le changement
+        de fonction ou l''arrêt des fonctions.
+
+        Les établissements assujettis veillent à n''accorder des droits qu''aux utilisateurs strictement
+        requis pour exécuter leurs fonctions (principe du moindre privilège), afin de prévenir tout accès
+        non justifié à un large ensemble de données ou les combinaisons de droits pouvant servir à contourner
+        les contrôles (principe de séparation des fonctions). Ils limitent les comptes d''administrateurs
+        disposant de hauts privilèges.
+
+        Afin de pouvoir identifier le mieux possible les utilisateurs intervenant sur le système d''information,
+        les établissements assujettis limitent l''attribution de comptes génériques à ce qui est indispensable
+        pour l''administration du système. Les comptes à hauts privilèges et les comptes génériques font
+        l''objet d''une surveillance renforcée.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions adopt and implement measures for managing access rights
+            to the various hardware, network and software environments. These measures cover the life
+            cycle of rights, namely their granting, verification and withdrawal. Rights are updated when
+            staff changes occur, such as taking up a post, changing post or leaving a post.
+
+            Supervised institutions take care to grant users only the rights strictly required to perform
+            their duties (principle of least privilege), in order to prevent any unjustified access to
+            a large set of data or combinations of rights that could be used to circumvent controls (principle
+            of segregation of duties). They limit the number of administrator accounts with high privileges.
+
+            In order to identify as closely as possible the users working on the information system, supervised
+            institutions limit the allocation of generic accounts to what is essential for system administration.
+            High-privilege accounts and generic accounts are subject to enhanced monitoring.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-23
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-6
+      ref_id: Article 23
+      description: 'Les établissements assujettis adoptent et mettent en œuvre des mesures de protection
+        des mots de passe des utilisateurs de leur système d''information comprenant, notamment des règles
+        de gestion. Ces règles doivent être suffisamment complexes pour garantir la protection des accès.
+
+        Les droits d''accès aux environnements systèmes, réseaux et logiciels les plus sensibles font
+        l''objet de règles de complexité et de mise à jour renforcées, ou de solutions d''authentification
+        forte.
+
+        Les accès à distance des employés et des prestataires externes font l''objet de mesures d''authentification
+        renforcée et de filtrage.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions adopt and implement measures to protect the passwords
+            of users of their information system, including in particular management rules. These rules
+            must be complex enough to ensure that access is protected.
+
+            Access rights to the most sensitive system, network and software environments are subject
+            to stricter complexity and update rules, or to strong authentication solutions.
+
+            Remote access by employees and external service providers is subject to enhanced authentication
+            and filtering measures.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-24
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-6
+      ref_id: Article 24
+      description: 'Les établissements assujettis adoptent et mettent en œuvre des mesures de cloisonnement
+        de leurs environnements systèmes (développement, test, production) et réseaux.
+
+        Les éléments systèmes et réseaux communiquant avec l''extérieur du système d''information de l''établissement
+        doivent être isolés de l''extérieur par des solutions de filtrage et d''authentification des flux.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions adopt and implement measures to segregate their system
+            environments (development, test, production) and networks.
+
+            System and network components that communicate with the outside of the institution''s information
+            system must be isolated from the outside by flow filtering and authentication solutions.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-25
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-6
+      ref_id: Article 25
+      description: Sur la base de la classification des actifs informatiques, les établissements assujettis
+        adoptent et mettent en œuvre des mesures de protection renforcée pour les données les plus sensibles,
+        lors de leur échange et leur stockage (chiffrement, offuscation, etc.), ainsi que lors de transmission
+        des différents rapports règlementaires par la messagerie électronique.
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: On the basis of the classification of IT assets, supervised institutions adopt
+            and implement enhanced protection measures for the most sensitive data when it is exchanged
+            and stored (encryption, obfuscation, etc.), and when the various regulatory reports are sent
+            by email.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-4
+      ref_id: Chapitre 7
+      name: Prévention et gestion des incidents de sécurité
+      translations:
+        en:
+          name: Security incident prevention and management
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-26
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      ref_id: Article 26
+      description: 'Les établissements assujettis veillent à disposer de mesures de détection des attaques
+        informatiques et des comportements anormaux sur leur système d''information.
+
+        En particulier, ils disposent des traces enregistrées par les applications ainsi que les équipements
+        systèmes et réseaux et les exploitent afin de détecter ces comportements anormaux.
+
+        Ils effectuent un suivi des accès externes à leur système.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions ensure that they have measures to detect IT attacks and
+            abnormal behaviour on their information system.
+
+            In particular, they have logs recorded by applications and by system and network equipment,
+            and use them to detect such abnormal behaviour.
+
+            They monitor external access to their system.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-27
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      ref_id: Article 27
+      description: 'Les établissements assujettis veillent à détecter rapidement les incidents affectant
+        le fonctionnement normal du système d''information, puis à les résoudre dans les meilleurs délais.
+        Ils en analysent les causes ou les problèmes sous-jacents pour y remédier et éviter la survenance
+        de nouveaux incidents.
+
+        De même, ils se dotent d''un processus de gestion, notamment, des incidents récurrents ou à fort
+        impact (avec établissement d''un post mortem) et qui permet d''éviter que ceux-ci ne se reproduisent
+        à l''avenir.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions ensure that incidents affecting the normal functioning
+            of the information system are detected quickly and then resolved as soon as possible. They
+            analyse the causes or underlying problems in order to remedy them and prevent new incidents.
+
+            They likewise adopt a process for managing, in particular, recurring or high-impact incidents
+            (with a post-mortem) that prevents them from happening again in the future.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-28
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      ref_id: Article 28
+      description: 'Les établissements assujettis développent leur capacité à répondre aux attaques informatiques
+        de manière d''abord à les contingenter, puis à éradiquer les éléments corrompus, avant de redémarrer
+        le service en mode normal.
+
+        Afin de préparer leur intervention, ils élaborent les scénarios que des atteintes à la confidentialité,
+        à l''intégrité et à la disponibilité pourraient causer sur leurs actifs informatiques.
+
+        Les établissements assujettis conçoivent et préparent les modes de gestion de crise qu''il serait
+        nécessaire d''activer pour conduire les actions de réponse aux attaques puis pour rétablir le
+        fonctionnement d''un service. Ces modes de gestion de crise sont testés au moins une fois par
+        an et aussi souvent que nécessaire pour maintenir leur caractère opérationnel.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions develop their ability to respond to IT attacks so as first
+            to contain them, then to eradicate the corrupted elements, before restarting the service in
+            normal mode.
+
+            To prepare their response, they draw up the scenarios that breaches of confidentiality, integrity
+            and availability could cause on their IT assets.
+
+            Supervised institutions design and prepare the crisis management arrangements that would need
+            to be activated to conduct attack response actions and then restore a service to operation.
+            These crisis management arrangements are tested at least once a year and as often as necessary
+            to keep them operational.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-29
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      ref_id: Article 29
+      description: 'Les établissements assujettis procèdent au moins une fois par an à des tests de vulnérabilité
+        et à des tests d''intrusion sur tout ou partie de leur système d''information, en veillant à ce
+        que ces tests portent sur les activités essentielles ou sur les éléments pertinents et sensibles.
+
+        Ils peuvent y procéder par des équipes spécialisées internes ou par des sociétés spécialisées
+        disposant d''une expertise reconnue.
+
+        Ils font une synthèse circonstanciée de ces tests (décrivant les références de l''entreprise ayant
+        procédé aux tests, la nature de ceux-ci, les éléments ciblés, le mode opératoire, les principales
+        constatations, les mesures à mettre en œuvre) à l''organe délibérant et lui rendent compte de
+        la correction rapide des déficiences identifiées.
+
+        Ils transmettent les principaux résultats des tests, comprenant les mesures identifiées ou prises
+        pour la correction rapide des déficiences, dans le cadre du rapport sur le contrôle interne communiqué
+        au Secrétariat Général de la COBAC.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions carry out vulnerability tests and penetration tests on
+            all or part of their information system at least once a year, ensuring that these tests cover
+            essential activities or relevant and sensitive components.
+
+            They may use specialised internal teams or specialised companies with recognised expertise.
+
+            They provide the deliberative body with a detailed summary of these tests (describing the
+            references of the company that carried out the tests, the nature of the tests, the components
+            targeted, the method used, the main findings and the measures to be implemented) and report
+            to it on the prompt correction of the deficiencies identified.
+
+            They send the main results of the tests, including the measures identified or taken to correct
+            the deficiencies promptly, as part of the internal control report submitted to the General
+            Secretariat of COBAC.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-30
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-7
+      ref_id: Article 30
+      description: 'Les établissements assujettis informent la COBAC, sans délai, par tout moyen laissant
+        trace écrite, de tout incident informatique significatif susceptible d''affecter la sécurité de
+        leurs systèmes d''information ou des solutions techniques utilisées pour la fourniture de services
+        de paiement.
+
+        Est réputé significatif tout incident susceptible d''affecter :
+
+        - les fonctions critiques de l''établissement ;
+
+        - au moins 10 % du nombre de ses clients ou contreparties ;
+
+        - au moins 10 % du nombre de ses opérations ;
+
+        - ou de causer une indisponibilité supérieure à 24h de tout ou partie du système d''information
+        ;
+
+        - ou de causer la perte ou la fuite de données sensibles ou classifiées ;
+
+        - ou d''entraîner une perte ou un gain d''un montant brut dépassant 0,5 % des fonds propres de
+        base, sans pouvoir être inférieure à cinq millions de francs CFA ;
+
+        - ou de donner lieu à des fuites d''informations dans le public, susceptibles de porter atteinte
+        à la réputation de l''établissement.
+
+        Le Président de la COBAC peut ajuster par voie d''instruction la liste figurant à l''alinéa précédent.
+
+        Les établissements mettent à jour ces informations par un rapport intermédiaire, une semaine après
+        leur déclaration, et un rapport de synthèse après un mois.'
+      implementation_groups:
+      - complet
+      - titres-2-4
+      translations:
+        en:
+          description: 'Supervised institutions inform COBAC without delay, by any means leaving a written
+            record, of any significant IT incident likely to affect the security of their information
+            systems or of the technical solutions used to provide payment services.
+
+            An incident is deemed significant if it is likely to affect:
+
+            - the institution''s critical functions;
+
+            - at least 10% of the number of its customers or counterparties;
+
+            - at least 10% of the number of its transactions;
+
+            - or to cause all or part of the information system to be unavailable for more than 24 hours;
+
+            - or to cause the loss or leakage of sensitive or classified data;
+
+            - or to result in a loss or gain of a gross amount exceeding 0.5% of core own funds, with
+            a minimum of five million CFA francs;
+
+            - or to give rise to leaks of information to the public likely to damage the institution''s
+            reputation.
+
+            The President of COBAC may adjust the list in the preceding paragraph by way of instruction.
+
+            Institutions update this information with an interim report one week after their notification,
+            and a summary report after one month.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-5
+      assessable: false
+      depth: 1
+      ref_id: Titre 5
+      name: Fonctionnement du système d'information
+      translations:
+        en:
+          name: Operation of the information system
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-8
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-5
+      ref_id: Chapitre 8
+      name: Gestion de l'exploitation (systèmes et réseaux)
+      translations:
+        en:
+          name: Operations management (systems and networks)
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-31
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-8
+      ref_id: Article 31
+      description: 'Les établissements assujettis veillent à disposer d''équipements matériels informatiques
+        de qualité et de capacité adéquate pour répondre à leurs besoins fonctionnels et satisfaire de
+        manière convenable les usages des utilisateurs.
+
+        Ils tiennent compte de l''évolution constante des besoins pour adapter les capacités de leurs
+        équipements matériels et prévenir leur obsolescence.
+
+        Ils veillent également à disposer d''un support fournisseurs de ces équipements matériels afin
+        de pouvoir faire appel à eux en cas d''anomalie ou de panne.
+
+        Les établissements assujettis veillent à disposer de collaborateurs dotés d''une formation appropriée,
+        compétents et en nombre suffisant pour réaliser les opérations d''administration des systèmes,
+        réseaux et bases de données.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions ensure that they have IT hardware of adequate quality
+            and capacity to meet their functional needs and satisfactorily support users'' needs.
+
+            They take into account constantly changing needs in order to adapt the capacity of their hardware
+            and prevent its obsolescence.
+
+            They also ensure that they have vendor support for this hardware so that they can call on
+            vendors in the event of a malfunction or breakdown.
+
+            Supervised institutions ensure that they have appropriately trained, competent staff in sufficient
+            numbers to carry out system, network and database administration.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-32
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-8
+      ref_id: Article 32
+      description: 'Les établissements assujettis veillent à maintenir un haut niveau de qualité de fonctionnement
+        de leur système d''information en ayant des indicateurs de qualité du service fourni aux utilisateurs.
+
+        Lorsque les services informatiques font l''objet de prestations externalisées, les niveaux de
+        service attendus par les établissements sont formalisés dans des contrats signés avec les prestataires
+        et font l''objet d''un suivi régulier.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions ensure that they maintain a high quality of operation
+            of their information system by having indicators of the quality of the service provided to
+            users.
+
+            Where IT services are outsourced, the service levels expected by institutions are formalised
+            in contracts signed with the providers and are monitored regularly.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-33
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-8
+      ref_id: Article 33
+      description: 'Les établissements assujettis adoptent des mesures renforcées pour garantir l''alimentation
+        électrique et l''accès aux réseaux de communication de leurs sites de production informatique
+        (salles informatiques et centres informatiques).
+
+        Ces sites sont équipés de solutions de surveillance de température, de détection et d''extinction
+        d''incendie, de contrôle d''accès et de vidéosurveillance en état de marche et régulièrement testés.
+        Ils font l''objet d''une surveillance permanente.
+
+        Les établissements veillent à ce que les sites de production informatique qu''ils utilisent soient
+        bien entretenus, protégés contre la poussière, et ne soient pas encombrés de matières inflammables.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions adopt enhanced measures to guarantee the power supply
+            and access to communication networks of their IT production sites (server rooms and data centres).
+
+            These sites are equipped with temperature monitoring, fire detection and extinguishing, access
+            control and video surveillance solutions that are in working order and regularly tested. They
+            are monitored permanently.
+
+            Institutions ensure that the IT production sites they use are well maintained, protected against
+            dust, and not cluttered with flammable materials.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-9
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-5
+      ref_id: Chapitre 9
+      name: Plan de secours informatique
+      translations:
+        en:
+          name: IT disaster recovery plan
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-34
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-9
+      ref_id: Article 34
+      description: 'Les établissements assujettis prévoient un plan de secours informatique dans leur
+        plan de continuité des activités.
+
+        Le plan de secours informatique doit répondre aux besoins exprimés par les utilisateurs dans les
+        plans de continuité. Ce plan présente les besoins des utilisateurs pour maintenir la continuité
+        de leurs activités les plus critiques dans différentes situations de perturbation, y compris celles
+        correspondant à des cas extrêmes mais plausibles. Les établissements intègrent dans leur plan
+        les besoins de continuité destinés à faire face à différents scénarios de cyberattaques.
+
+        Les besoins des utilisateurs figurant dans le plan de secours informatique sont récapitulés, pour
+        les différentes activités critiques, sous forme notamment de « durée maximale d''interruption
+        admissible » et de durée de « perte de données maximale admissible ».
+
+        Le plan de secours informatique fixe les objectifs correspondant notamment pour le redémarrage
+        du service et les fréquences de sauvegarde des données. Ils indiquent les moyens mis en œuvre
+        pour respecter ces besoins pour chaque application et équipement matériel supportant ces activités
+        critiques.
+
+        Les données sauvegardées sur bandes et/ou sur disques doivent faire l''objet d''une conservation
+        dans un autre site que celui de production.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions include an IT disaster recovery plan in their business
+            continuity plan.
+
+            The IT disaster recovery plan must meet the needs expressed by users in the continuity plans.
+            This plan sets out users'' needs for maintaining the continuity of their most critical activities
+            in various disruption situations, including those corresponding to extreme but plausible cases.
+            Institutions include in their plan the continuity needs for dealing with various cyber attack
+            scenarios.
+
+            The user needs set out in the IT disaster recovery plan are summarised, for the various critical
+            activities, in particular in the form of a "maximum tolerable period of disruption" and a
+            "maximum tolerable data loss" period.
+
+            The IT disaster recovery plan sets the corresponding objectives, in particular for restarting
+            the service and for the frequency of data backups. They indicate the means used to meet these
+            needs for each application and item of hardware supporting these critical activities.
+
+            Data backed up on tape and/or disk must be stored at a site other than the production site.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-35
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-9
+      ref_id: Article 35
+      description: Lorsque des activités sont exercées au moyen de prestations de service informatique
+        externalisées, les dispositifs de continuité des prestataires doivent être mis en œuvre conformément
+        aux dispositions de l'article 65 (ii) du règlement COBAC R-2016/04 sur le contrôle interne et
+        de l'article 71 (ii) du règlement COBAC EMF R-2017/06. Ces dispositifs sont formalisés dans le
+        contrat signé entre l'établissement et le prestataire.
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: Where activities are carried out using outsourced IT services, the providers' continuity
+            arrangements must be implemented in accordance with the provisions of Article 65 (ii) of Regulation
+            COBAC R-2016/04 on internal control and Article 71 (ii) of Regulation COBAC EMF R-2017/06.
+            These arrangements are formalised in the contract signed between the institution and the provider.
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-36
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-9
+      ref_id: Article 36
+      description: 'Les établissements assujettis testent leur plan de secours informatique, au moins
+        une fois par an. Les résultats de ces tests doivent permettre aux établissements d''améliorer
+        les processus mis en œuvre. Ces résultats font partie intégrante du rapport sur le contrôle interne
+        transmis au Secrétariat Général de la COBAC.
+
+        Le test du plan de secours informatique implique de basculer la production informatique des activités
+        critiques sur le site ou le matériel de secours et de s''en servir pour réaliser ces activités
+        pendant une période suffisamment longue et représentative. Le test implique également de restaurer
+        ensuite la production sur le site ou le matériel principal sans dégrader la production ni perdre
+        de données.
+
+        Les dispositions de sécurisation du site de repli doivent également être prises par les établissements
+        au même titre que celles du site principal.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions test their IT disaster recovery plan at least once a year.
+            The results of these tests must enable institutions to improve the processes in place. These
+            results form an integral part of the internal control report sent to the General Secretariat
+            of COBAC.
+
+            Testing the IT disaster recovery plan involves switching IT production for critical activities
+            to the backup site or hardware and using it to carry out these activities for a sufficiently
+            long and representative period. The test also involves then restoring production to the main
+            site or hardware without degrading production or losing data.
+
+            Institutions must also take security measures for the backup site in the same way as for the
+            main site.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-10
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-5
+      ref_id: Chapitre 10
+      name: Gestion des changements
+      translations:
+        en:
+          name: Change management
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-37
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-10
+      ref_id: Article 37
+      description: 'Les établissements assujettis veillent à adopter des processus d''approbation efficaces
+        pour assurer la bonne conduite des projets informatiques. Ils utilisent des méthodes de conduite
+        de projets permettant notamment le recueil des besoins des utilisateurs, le choix des solutions
+        techniques les mieux adaptées à ces besoins, la réalisation de tests fonctionnels et techniques
+        préalablement à la mise en service des nouveaux logiciels ou équipements, ainsi que le suivi des
+        risques d''exécution.
+
+        Les établissements assujettis veillent à disposer de ressources humaines et financières suffisantes
+        pour la réalisation de leurs projets informatiques.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions ensure that they adopt effective approval processes for
+            the proper conduct of IT projects. They use project management methods that allow in particular
+            for gathering user needs, choosing the technical solutions best suited to those needs, carrying
+            out functional and technical tests before new software or equipment goes into service, and
+            monitoring execution risks.
+
+            Supervised institutions ensure that they have sufficient human and financial resources to
+            carry out their IT projects.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-38
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-10
+      ref_id: Article 38
+      description: 'Les établissements assujettis se dotent de procédures relatives à la gestion des changements
+        informatiques. Ces procédures veillent à limiter les risques de perturbation susceptibles de résulter
+        de la mise en œuvre de nouveaux logiciels, de nouvelles versions de logiciels ou de nouveaux équipements
+        matériels.
+
+        Les procédures relatives à la gestion des changements prévoient que ceux-ci doivent être précédés
+        de tests avant leur mise en production. Elles prévoient également les capacités de retour et de
+        restauration des données.
+
+        L''établissement dispose d''environnements distincts entre le développement, la recette et la
+        production.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions adopt procedures for managing IT changes. These procedures
+            seek to limit the risks of disruption that may result from implementing new software, new
+            software versions or new hardware.
+
+            The change management procedures provide that changes must be tested before they go into production.
+            They also provide for rollback and data restoration capabilities.
+
+            The institution has separate environments for development, acceptance testing and production.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-11
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-5
+      ref_id: Chapitre 11
+      name: Qualité des données
+      translations:
+        en:
+          name: Data quality
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-39
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-11
+      ref_id: Article 39
+      description: 'Les établissements assujettis veillent à assurer la qualité et l''intégrité des données
+        gérées par leur système d''information.
+
+        Ils procèdent à la classification de ces données pour en dégager les niveaux de sensibilité et
+        s''assurent de la mise en œuvre de dispositifs de protection contre leur fuite.
+
+        Ils mettent en place des contrôles réguliers et approfondis de cohérence de ces données par les
+        fonctions de contrôle.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions ensure the quality and integrity of the data managed by
+            their information system.
+
+            They classify this data to determine its sensitivity levels and ensure that measures to protect
+            against its leakage are implemented.
+
+            They put in place regular, in-depth consistency checks of this data by the control functions.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-40
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:chapitre-11
+      ref_id: Article 40
+      description: 'Les données des établissements assujettis doivent être justes, c''est-à-dire que les
+        données attendues en entrée et/ou que leurs transformations tout au long des calculs réalisés
+        par le système d''information ne doivent pas créer d''erreurs.
+
+        Ces données doivent être normalisées afin de faciliter leur comparaison ou leur agrégation. Cette
+        normalisation concerne aussi bien les métiers que la fonction informatique.
+
+        Les établissements assujettis disposent à cet effet d''un dictionnaire de données donnant leur
+        définition et leur syntaxe, et s''imposant à l''ensemble des entités utilisatrices.'
+      implementation_groups:
+      - complet
+      translations:
+        en:
+          description: 'Supervised institutions'' data must be accurate, meaning that the data expected
+            as input and/or its transformations throughout the calculations performed by the information
+            system must not create errors.
+
+            This data must be standardised to make it easier to compare or aggregate. This standardisation
+            concerns both the business lines and the IT function.
+
+            To this end, supervised institutions have a data dictionary that gives the definition and
+            syntax of the data and is binding on all user entities.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-6
+      assessable: false
+      depth: 1
+      ref_id: Titre 6
+      name: Dispositions finales
+      translations:
+        en:
+          name: Final provisions
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-41
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-6
+      ref_id: Article 41
+      description: 'Le présent règlement entre en vigueur à compter du 1er janvier 2025.
+
+        Les établissements assujettis en activité à la date d''entrée en vigueur du présent règlement
+        bénéficient d''une période transitoire, pour se conformer aux dispositions du présent texte. Cette
+        période est de douze mois pour les établissements de crédit et les établissements de paiement
+        et de dix-huit mois pour les établissements de microfinance.
+
+        Il abroge toute disposition antérieure contraire, notamment :
+
+        - les articles 42, 43 et 44 du règlement COBAC R-2008/01 du 29 septembre 2008 portant obligation
+        d''élaboration par les établissements de crédit d''un plan de continuité des activités ;
+
+        - le point (iii) de l''article 65 du règlement COBAC R-2016/04 du 08 mars 2016 relatif au contrôle
+        interne dans les établissements de crédit et les holdings financières ;
+
+        - le point (iii) de l''article 71 du règlement COBAC EMF R-2017/06 du 24 octobre 2017 relatif
+        au contrôle interne dans les établissements de microfinance.'
+      translations:
+        en:
+          description: 'This Regulation enters into force on 1 January 2025.
+
+            Supervised institutions operating on the date of entry into force of this Regulation benefit
+            from a transitional period to comply with its provisions. This period is twelve months for
+            credit institutions and payment institutions and eighteen months for microfinance institutions.
+
+            It repeals any earlier provision to the contrary, in particular:
+
+            - Articles 42, 43 and 44 of Regulation COBAC R-2008/01 of 29 September 2008 requiring credit
+            institutions to draw up a business continuity plan;
+
+            - point (iii) of Article 65 of Regulation COBAC R-2016/04 of 8 March 2016 on internal control
+            in credit institutions and financial holding companies;
+
+            - point (iii) of Article 71 of Regulation COBAC EMF R-2017/06 of 24 October 2017 on internal
+            control in microfinance institutions.'
+    - urn: urn:intuitem:risk:req_node:cobac-r-2024-01:article-42
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:cobac-r-2024-01:titre-6
+      ref_id: Article 42
+      description: Le Secrétaire Général de la COBAC est chargé de la publication du présent règlement
+        et de sa notification aux Autorités monétaires nationales, aux Directions Nationales de la Banque
+        des Etats de l'Afrique Centrale, aux Associations professionnelles des établissements de crédit
+        et aux Associations professionnelles des établissements de microfinance de la Communauté Economique
+        et Monétaire de l'Afrique Centrale.
+      translations:
+        en:
+          description: The Secretary General of COBAC is responsible for publishing this Regulation and
+            notifying it to the national monetary authorities, the National Directorates of the Bank of
+            Central African States, the professional associations of credit institutions and the professional
+            associations of microfinance institutions of the Central African Economic and Monetary Community.

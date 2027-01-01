@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Przesłano przypisanie dla '${assessment_name}'"
+body: |
+  Dzień dobry,
+
+  Przesłano do przeglądu przypisanie dla następującego audytu:
+
+  - Audyt: ${assessment_name}
+  - Przesłane przez: ${actor_names}
+  - Ocenione wymagania: ${requirement_count}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć przesłane dane: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

@@ -11,6 +11,7 @@
 		reason: string;
 		proposed: string | null;
 		value: number | null;
+		affects?: string;
 		extra?: { hexcolor?: string; band?: string; outcomes?: string[] };
 	};
 	type Rule = { ref_id: string; label?: string; annotation?: string };
@@ -79,6 +80,13 @@
 							...(row.extra?.outcomes ?? []).map(ruleLabel)
 						].join(' · ')}
 					</p>
+					{#if row.affects}
+						<p class="text-xs text-warning-700 dark:text-warning-400">
+							<i class="fa-solid fa-circle-info mr-1"></i>{m.onAcceptAffectsProjects({
+								projects: row.affects
+							})}
+						</p>
+					{/if}
 				{:else}
 					<p class="text-xs text-surface-500">
 						{PENDING.has(row.reason) ? m.projectionPending() : safeTranslate(row.reason)}

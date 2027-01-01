@@ -29,11 +29,12 @@ from library.views import (
     LoadedLibraryViewSet,
 )
 from custom_fields.views import CustomFieldDefinitionViewSet
+from iam.views import headless_account_not_served, headless_password_reset_not_served
 from notifications.views import NotificationChannelsView, NotificationViewSet
 import importlib
 
 
-from django.urls import include, path
+from django.urls import include, path, re_path
 from rest_framework import routers
 
 from django.conf import settings
@@ -92,6 +93,9 @@ router.register(
 )
 router.register(
     r"asset-capabilities", AssetCapabilityViewSet, basename="asset-capabilities"
+)
+router.register(
+    r"asset-tier-changes", AssetTierChangeViewSet, basename="asset-tier-changes"
 )
 router.register(r"assets", AssetViewSet, basename="assets")
 router.register(r"asset-class", AssetClassViewSet, basename="asset-class")
@@ -287,6 +291,14 @@ urlpatterns = [
         "accounts/saml/", include("iam.sso.saml.urls")
     ),  # NOTE: This has to be placed before the allauth urls, otherwise our ACS implementation will not be used
     path("accounts/", include("allauth.urls")),
+    path(
+        "_allauth/<str:client>/v1/auth/password/<str:action>",
+        headless_password_reset_not_served,
+    ),  # NOTE: This has to be placed before the allauth urls, otherwise allauth's own password reset will be served
+    re_path(
+        r"^_allauth/(?P<client>[^/]+)/v1/account/(?:password/change|email|phone)$",
+        headless_account_not_served,
+    ),
     path("_allauth/", include("allauth.headless.urls")),
     path(
         "requirement-assessments/<uuid:pk>/suggestions/applied-controls/",

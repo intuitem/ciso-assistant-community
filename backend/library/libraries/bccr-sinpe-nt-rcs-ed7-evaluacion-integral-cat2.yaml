@@ -11,6 +11,9 @@ version: 1
 publication_date: '2026-10-14'
 provider: Banco Central de Costa Rica
 packager: ARG INNOVA — https://www.arginnova.com
+labels:
+- FINANCE
+- COSTA-RICA
 translations:
   en:
     name: BCCR–SINPE NT-RCS edition 7 — category 2 — comprehensive assessment

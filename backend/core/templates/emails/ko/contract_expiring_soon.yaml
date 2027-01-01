@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining}일 후 만료되는 계약 ${contract_count}건"
+body: |
+  안녕하세요,
+
+  다음 계약이 ${days_remaining}일 후 만료됩니다:
+
+  ${contract_list}
+
+  갱신 여부와 공급업체의 규정 준수 상태를 검토해 주세요: [CISO Assistant 열기](${ciso_assistant_url})
+
+  감사합니다.

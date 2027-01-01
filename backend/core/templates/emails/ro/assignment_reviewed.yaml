@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Sarcina dvs. pentru '${assessment_name}' a primit decizia: ${decision}"
+body: |
+  Bună ziua,
+
+  Sarcina dvs. pentru următorul audit a fost revizuită:
+
+  - Audit: ${assessment_name}
+  - Decizie: ${decision}
+  ${reviewer_observation}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru mai multe detalii: [Accesați CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Vă mulțumim.

@@ -438,6 +438,17 @@
 					label={m.settingsUseRiskCategoryLabel()}
 					helpText={m.settingsUseRiskCategoryLabelHelpText()}
 				/>
+				<Select
+					{form}
+					field="quick_form_answering_mode"
+					disableDoubleDash
+					options={[
+						{ label: m.answeringModeClassic(), value: 'classic' },
+						{ label: m.answeringModeModern(), value: 'modern' }
+					]}
+					label={m.quickFormAnsweringMode()}
+					helpText={m.quickFormAnsweringModeHelpText()}
+				/>
 				<Checkbox
 					{form}
 					field="auto_ref_id"
@@ -659,6 +670,7 @@
 						key="value"
 						labelKey="label"
 						field="risk_matrix_labels"
+						ariaLabel={m.settingsRiskMatrixLabels()}
 					/>
 				</div>
 				<div class="flex-1">
@@ -789,6 +801,7 @@
 						{ label: 'Taiwan Dollar (NT$)', value: 'NT$' },
 						{ label: 'Thai Baht (฿)', value: '฿' },
 						{ label: 'Malaysian Ringgit (MYR)', value: 'MYR' },
+						{ label: 'Ukrainian Hryvnia (₴)', value: '₴' },
 						{ label: 'CFP Franc (XPF)', value: 'XPF' }
 					]}
 					label={m.currency()}
@@ -860,6 +873,12 @@
 				/>
 				<Checkbox
 					{form}
+					field="allow_same_validation_approver"
+					label={m.allowSameValidationApprover()}
+					helpText={m.allowSameValidationApproverHelpText()}
+				/>
+				<Checkbox
+					{form}
 					field="evidence_four_eyes"
 					label={m.evidenceFourEyes()}
 					helpText={m.evidenceFourEyesHelpText()}
@@ -901,6 +920,12 @@
 					field="enforce_mfa"
 					label={m.enforceMfa()}
 					helpText={m.enforceMfaHelpText()}
+				/>
+				<Checkbox
+					{form}
+					field="default_can_use_pat"
+					label={m.defaultCanUsePat()}
+					helpText={m.defaultCanUsePatHelpText()}
 				/>
 			</div>
 		</Accordion.ItemContent>

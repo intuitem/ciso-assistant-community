@@ -2,6 +2,8 @@
 	import type { PageData } from './$types';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
+	import { getLocale } from '#paraglide/runtime.js';
+	import { formatDate } from '#lib/utils/datetime.js';
 
 	interface Props {
 		data: PageData;
@@ -56,6 +58,14 @@
 		return audit.assignment_status === 'submitted' || audit.assignment_status === 'closed';
 	}
 
+	const relative = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' });
+	function dueIn(date: string): { days: number; label: string } {
+		const now = new Date();
+		const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+		const days = Math.round((Date.parse(date) - today) / 86_400_000);
+		return { days, label: relative.format(days, 'day') };
+	}
+
 	// Group audits by folder (domain)
 	const auditsByFolder = $derived.by(() => {
 		const groups: Record<string, typeof data.dashboard> = {};
@@ -86,7 +96,7 @@
 						: ''}"
 				>
 					<i class="fa-solid fa-folder-open"></i>
-					{folderName}
+					<bdi>{folderName}</bdi>
 				</h3>
 				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 					{#each audits as audit, ai}
@@ -103,13 +113,17 @@
 										{audit.name}
 									</h4>
 									{#if audit.framework}
-										<p class="text-xs text-surface-500-500 mt-1 truncate">
-											<i class="fa-solid fa-book mr-1 text-surface-400-600"></i>{audit.framework}
+										<p class="flex items-center text-xs text-surface-500-500 mt-1">
+											<i class="fa-solid fa-book mr-1 text-surface-400-600"></i><span
+												class="truncate">{audit.framework}</span
+											>
 										</p>
 									{/if}
 									{#if audit.actor}
-										<p class="text-xs text-surface-500-500 mt-0.5 truncate">
-											<i class="fa-solid fa-user mr-1 text-surface-400-600"></i>{audit.actor}
+										<p class="flex items-center text-xs text-surface-500-500 mt-0.5">
+											<i class="fa-solid fa-user mr-1 text-surface-400-600"></i><span
+												class="truncate">{audit.actor}</span
+											>
 										</p>
 									{/if}
 								</div>
@@ -129,7 +143,8 @@
 								>
 									<span>{m.progress()}</span>
 									<span class="font-semibold text-surface-700-300 tabular-nums"
-										>{audit.assessed_requirements}/{audit.total_requirements}</span
+										>{#if audit.total_questions}{audit.answered_questions}/{audit.total_questions}
+											{m.questions()}{:else}{audit.assessed_requirements}/{audit.total_requirements}{/if}</span
 									>
 								</div>
 								<div class="w-full bg-surface-100-900 rounded-full h-2 overflow-hidden">
@@ -142,6 +157,32 @@
 									{audit.progress_percent}%
 								</p>
 							</div>
+
+							{#if isCtaReadOnly(audit)}
+								{#if audit.submitted_at}
+									<p class="text-sm text-surface-600-400">
+										<i class="fa-solid fa-check mr-1"></i>{m.submittedOnDate({
+											date: formatDate(new Date(audit.submitted_at), false, getLocale())
+										})}
+									</p>
+								{/if}
+							{:else if audit.due_date}
+								{@const due = dueIn(audit.due_date)}
+								<p
+									class="text-sm {due.days < 0
+										? 'font-semibold text-error-700-300'
+										: 'text-surface-600-400'}"
+									data-testid="due-date"
+								>
+									<i
+										class="fa-solid {due.days < 0 ? 'fa-triangle-exclamation' : 'fa-calendar'} mr-1"
+									></i>{due.days < 0 ? m.overdue() : m.dueDate()}: {formatDate(
+										new Date(`${audit.due_date}T00:00`),
+										false,
+										getLocale()
+									)} ({due.label})
+								</p>
+							{/if}
 
 							{#if isCtaDisabled(audit)}
 								<button

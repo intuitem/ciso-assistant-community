@@ -8,24 +8,28 @@ per-SIEM field mapping; per-destination auth/wrapper still lives in the transpor
 
 from auditlog.models import LogEntry
 
+from iam.signals import EXPORT_ACTION
+
 OCSF_VERSION = "1.8.0"
 _PRODUCT = {"name": "CISO Assistant", "vendor_name": "intuitem"}
 _API_ACTIVITY_CLASS_UID = 6003
 _APPLICATION_ACTIVITY_CATEGORY_UID = 6
 
 # auditlog.Action → OCSF API Activity activity_id (1=Create, 2=Read, 3=Update, 4=Delete).
-# Note the remap: auditlog uses 0=CREATE, 1=UPDATE, 2=DELETE, 3=ACCESS.
+# Note the remap: auditlog uses 0=CREATE, 1=UPDATE, 2=DELETE, 3=ACCESS; ours 5=EXPORT.
 _OCSF_ACTIVITY_BY_ACTION = {
     LogEntry.Action.CREATE: 1,
     LogEntry.Action.UPDATE: 3,
     LogEntry.Action.DELETE: 4,
     LogEntry.Action.ACCESS: 2,
+    EXPORT_ACTION: 2,
 }
 _ACTION_VERB = {
     LogEntry.Action.CREATE: "create",
     LogEntry.Action.UPDATE: "update",
     LogEntry.Action.DELETE: "delete",
     LogEntry.Action.ACCESS: "read",
+    EXPORT_ACTION: "export",
 }
 
 

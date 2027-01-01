@@ -93,3 +93,72 @@ def test_the_questionnaire_opens_for_the_representative_it_was_sent_to(setup):
     assert (
         client.get(f"/api/requirement-assignments/{assignment.id}/").status_code == 200
     )
+
+
+def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
+    def unassigned_on_dashboard():
+        dashboard = setup["admin"].get(f"/api/campaigns/{campaign.id}/dashboard/")
+        return dashboard.json()["assignments"]["unassigned"]
+
+    campaign = launch(setup)
+    assessment = EntityAssessment.objects.get(entity=setup["entity"])
+    audit = assessment.compliance_assessment
+    setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+    assert unassigned_on_dashboard() == 0
+    # The entity loses its only representative while the work is under way.
+    Representative.objects.filter(entity=setup["entity"]).delete()
+    assessment.representatives.clear()
+    assignment = RequirementAssignment.objects.get(compliance_assessment=audit)
+    assignment.actor.clear()
+    assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    # An assignment nobody holds is no better than none: reported either way.
+    assert started.json()["unassigned"] == [audit.name]
+    assert unassigned_on_dashboard() == 1
+
+    # And wired the same way: once the entity has a representative again, Start
+    # puts them on the retained assignment, which keeps its status.
+    respondent = setup["respondent"]
+    Representative.objects.create(
+        entity=setup["entity"], email=respondent.email, user=respondent
+    )
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    assert started.json()["unassigned"] == []
+    assert unassigned_on_dashboard() == 0
+    assignment.refresh_from_db()
+    assert list(assignment.actor.all()) == [respondent.actor]
+    assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+
+
+def test_an_internal_campaign_cannot_put_an_audit_in_a_workspace(setup):
+    from core.models import ComplianceAssessment, Perimeter
+
+    launch(setup)
+    workspace = EntityAssessment.objects.get(
+        entity=setup["entity"]
+    ).compliance_assessment.folder
+    assert workspace.content_type == Folder.ContentType.ENCLAVE
+    perimeter = Perimeter.objects.create(name="In the workspace", folder=workspace)
+
+    # An internal campaign creates its audits in the folder of each perimeter:
+    # that would be an audit in the workspace with no entity assessment.
+    response = setup["admin"].post(
+        "/api/campaigns/",
+        {
+            "name": "Internal round",
+            "folder": str(setup["domain"].id),
+            "kind": "internal",
+            "frameworks": [str(setup["framework"].id)],
+            "perimeters": [str(perimeter.id)],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400, response.data
+    assert "auditCannotEnterThirdPartyWorkspace" in str(response.json())
+    assert not Campaign.objects.filter(name="Internal round").exists()
+    assert ComplianceAssessment.objects.filter(folder=workspace).count() == 1

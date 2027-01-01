@@ -9,14 +9,16 @@ from core.constants import (
     NON_MAPPABLE_COUNTRY_CODES,
     PRIVACY_COUNTRY_CHOICES,
 )
-from core.models import Terminology, ValidationFlow
+from core.models import Terminology
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
     ExportMixin,
+    GenericFilterSet,
     actor_prefetch,
     escape_excel_formula,
 )
 from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.widgets import CSVWidget
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponse
@@ -25,7 +27,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db import transaction
-from django.db.models import Case, Count, Exists, F, OuterRef, Prefetch, Q, When
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, When
 from itertools import chain
 from collections import defaultdict
 
@@ -35,7 +37,6 @@ from core.typst_render import render_pdf
 from django.utils.text import slugify
 from iam.models import Folder, RoleAssignment
 from iam.utils import ViewableFilter
-from tprm.models import Entity
 
 from .models import (
     Purpose,
@@ -78,13 +79,33 @@ class PurposeViewSet(BaseModelViewSet):
         return Response(dict(ART9_SPECIAL_CATEGORY_CONDITION_CHOICES))
 
 
+class RepeatedCSVWidget(CSVWidget):
+    """Read a filter value sent as repeated params (``a=1&a=2``) or comma-joined
+    (``a=1,2``); CSVWidget alone keeps only the last repeated value."""
+
+    def value_from_datadict(self, data, files, name):
+        if hasattr(data, "getlist") and len(data.getlist(name)) > 1:
+            return data.getlist(name)
+        return super().value_from_datadict(data, files, name)
+
+
+class PersonalDataFilter(GenericFilterSet):
+    processing = GenericFilterSet.UUIDInFilter(
+        field_name="processing", lookup_expr="in", widget=RepeatedCSVWidget()
+    )
+
+    class Meta(GenericFilterSet.Meta):
+        model = PersonalData
+        fields = ["processing", "category", "assets"]
+
+
 class PersonalDataViewSet(BaseModelViewSet):
     """
     API endpoint that allows personal data to be viewed or edited.
     """
 
     model = PersonalData
-    filterset_fields = ["processing", "category", "assets"]
+    filterset_class = PersonalDataFilter
 
     @action(detail=False, name="Get deletion policy choices")
     def deletion_policy(self, request):
@@ -334,8 +355,30 @@ def agg_countries(viewable_data_transfers, viewable_data_contractors):
     return countries, regions
 
 
+def _assignee_lines(actors) -> str:
+    """What the import matches them by: emails, names of teams and entities. One per
+    line, as a name may hold commas."""
+    return "\n".join(
+        escape_excel_formula(actor.user.email if actor.user else str(actor))
+        for actor in actors
+    )
+
+
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     model = Processing
+    usage_relations = (
+        ("privacy.PersonalData", "processing"),
+        ("privacy.DataSubject", "processing"),
+        ("privacy.Purpose", "processing"),
+        ("privacy.DataRecipient", "processing"),
+        ("privacy.DataContractor", "processing"),
+        ("privacy.DataTransfer", "processing"),
+        ("privacy.DpiaRequirementChange", "processing"),
+        ("privacy.RightRequest", "processings"),
+        ("core.AppliedControl", "processings"),
+        ("core.Evidence", "processings"),
+    )
+    search_fields = ["ref_id", "name", "description"]
     permission_overrides = {"import_pia": "add_quickformresponse"}
 
     filterset_fields = [
@@ -370,10 +413,6 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "evidences",
                 "purposes",
                 "perimeters",
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related("approver"),
-                ),
             )
         )
         if "has_sensitive_personal_data" in self.request.query_params.get(
@@ -418,9 +457,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             "assigned_to": {
                 "source": "assigned_to",
                 "label": "assigned_to",
-                "format": lambda qs: ",".join(
-                    escape_excel_formula(str(actor)) for actor in qs.all()
-                ),
+                "format": lambda qs: _assignee_lines(qs.all()),
             },
             "labels": {
                 "source": "filtering_labels",
@@ -462,9 +499,19 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     )
     def export_record_xlsx(self, request, pk):
         processing = self.get_object()
+        viewable = self._viewable
 
         def txt(value):
             return escape_excel_formula(value) if isinstance(value, str) else value
+
+        def entity_name(entity):
+            return txt(entity.name) if entity and viewable.allows(entity) else ""
+
+        def blank_entity_first(rows):
+            # A row without entity is refused once the processing has a similar one,
+            # not the other way round: this order lets the import recreate the most.
+            rows = rows.select_related("entity").order_by("created_at", "id")
+            return sorted(rows, key=lambda row: bool(entity_name(row.entity)))
 
         processing_rows = [
             {
@@ -481,26 +528,19 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "usage_channel": txt(processing.usage_channel),
                 "dpia_required": processing.dpia_required,
                 "dpia_reference": txt(processing.dpia_reference),
-                "assigned_to": ",".join(
-                    txt(a.user.email if a.user else str(a))
-                    for a in processing.assigned_to.all()
-                ),
+                "assigned_to": _assignee_lines(viewable(processing.assigned_to.all())),
                 "labels": ",".join(
                     txt(label.label) for label in processing.filtering_labels.all()
                 ),
             }
         ]
 
-        # Contacts only for entities the reader can see; names come with the link
-        viewable_entities = {
-            str(pk)
-            for pk in RoleAssignment.get_viewable_object_ids(request.user, Entity)
-        }
-
         def contacts(entity):
-            if str(entity.id) not in viewable_entities:
-                return ""
-            emails = {r.email.strip() for r in entity.representatives.all() if r.email}
+            emails = {
+                r.email.strip()
+                for r in viewable(entity.representatives.all())
+                if r.email
+            }
             return ",".join(txt(e) for e in sorted(emails))
 
         sheets = [
@@ -514,20 +554,27 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "country": entity.country or "",
                         "contacts": contacts(entity),
                     }
-                    for entity in processing.controllers.prefetch_related(
-                        "representatives"
+                    for entity in viewable(
+                        processing.controllers.prefetch_related("representatives")
                     )
                 ],
             ),
             (
                 "Purposes",
-                ["name", "description", "legal_basis", "article_9_condition"],
+                [
+                    "name",
+                    "description",
+                    "legal_basis",
+                    "article_9_condition",
+                    "is_main",
+                ],
                 [
                     {
                         "name": txt(purpose.name or ""),
                         "description": txt(purpose.description or ""),
                         "legal_basis": purpose.legal_basis,
                         "article_9_condition": purpose.article_9_condition or "",
+                        "is_main": purpose.is_main,
                     }
                     for purpose in processing.purposes.all()
                 ],
@@ -551,8 +598,8 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "retention": txt(item.retention),
                         "deletion_policy": item.deletion_policy,
                         "is_sensitive": item.is_sensitive,
-                        "assets": ",".join(
-                            txt(asset.name) for asset in item.assets.all()
+                        "assets": "\n".join(
+                            txt(asset.name) for asset in viewable(item.assets.all())
                         ),
                     }
                     for item in processing.personal_data.select_related(
@@ -598,15 +645,13 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                     {
                         "name": txt(contractor.name or ""),
                         "description": txt(contractor.description or ""),
-                        "entity": txt(contractor.entity.name)
-                        if contractor.entity
-                        else "",
+                        "entity": entity_name(contractor.entity),
                         "relationship_type": contractor.relationship_type,
                         "country": contractor.country,
                         "documentation_link": txt(contractor.documentation_link),
                     }
-                    for contractor in processing.contractors_involved.select_related(
-                        "entity"
+                    for contractor in blank_entity_first(
+                        processing.contractors_involved
                     )
                 ],
             ),
@@ -625,26 +670,27 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                     {
                         "name": txt(transfer.name or ""),
                         "description": txt(transfer.description or ""),
-                        "entity": txt(transfer.entity.name) if transfer.entity else "",
+                        "entity": entity_name(transfer.entity),
                         "country": transfer.country,
                         "transfer_mechanism": transfer.transfer_mechanism,
                         "guarantees": txt(transfer.guarantees),
                         "documentation_link": txt(transfer.documentation_link),
                     }
-                    for transfer in processing.data_transfers.select_related("entity")
+                    for transfer in blank_entity_first(processing.data_transfers)
                 ],
             ),
             (
                 "Security measures",
-                ["name", "description", "category", "status"],
+                ["ref_id", "name", "description", "category", "status"],
                 [
                     {
+                        "ref_id": txt(control.ref_id or ""),
                         "name": txt(control.name),
                         "description": txt(control.description or ""),
                         "category": control.get_category_display() or "",
                         "status": control.get_status_display() or "",
                     }
-                    for control in processing.associated_controls.all()
+                    for control in viewable(processing.associated_controls.all())
                 ],
             ),
         ]
@@ -748,6 +794,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             form_id = None
         quick_form = QuickForm.objects.filter(
             pk=form_id,
+            enabled=True,
             id__in=RoleAssignment.get_viewable_object_ids(request.user, QuickForm),
         ).first()
         if quick_form is None or "processing.dpia" not in targets_of(quick_form):

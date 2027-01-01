@@ -284,7 +284,7 @@ class TestHealth:
 class TestPlan:
     def test_ready(self, setup):
         user, _ = _admin()
-        rows = serialize_plan(plan(_submitted_response(setup), user))
+        rows = serialize_plan(plan(_submitted_response(setup), user), user)
         assert rows == [
             {
                 "target": MissionTarget.key,
@@ -667,3 +667,78 @@ class TestMalformedSetup:
         result = client.get(f"/api/quick-forms/{setup['form'].id}/")
         assert result.status_code == 200
         assert all(row["problems"] for row in result.json()["on_accept_health"])
+
+
+@pytest.mark.django_db
+class TestEventSubject:
+    """Workflow events carry the subject's identity, never its label: the run
+    identity may not be allowed to see the object."""
+
+    @pytest.fixture
+    def events(self, monkeypatch):
+        sent = []
+        monkeypatch.setattr(
+            "automation.workflows.events.dispatch_named_event",
+            lambda key, payload, folder_id: sent.append((key, payload)),
+        )
+        return sent
+
+    def _subjects(self, events):
+        return [(key, p["subject"], p["subject_model"]) for key, p in events]
+
+    def test_on_submit_and_on_close(self, setup, events):
+        user, client = _admin()
+        response = _draft_of(setup, user)
+        result = client.post(
+            f"/api/my-requests/{response.id}/submit/", {}, format="json"
+        )
+        assert result.status_code == 200, result.json()
+        acme = str(setup["acme"].id)
+        assert self._subjects(events) == [
+            ("quickformresponse.submitted", acme, "entity"),
+            ("quickformresponse.closed", acme, "entity"),
+        ]
+        assert all("Acme" not in p.values() for _, p in events)
+
+    def test_on_a_reviewers_decision(self, setup, events):
+        _, client = _admin()
+        result = _decide(client, _submitted_response(setup), "rejected")
+        assert result.status_code == 200, result.json()
+        assert self._subjects(events) == [
+            ("quickformresponse.closed", str(setup["acme"].id), "entity")
+        ]
+
+    def test_without_a_subject(self, setup, events):
+        _, client = _admin()
+        response = _submitted_response(setup)
+        QuickFormResponse.objects.filter(pk=response.pk).update(
+            subject_content_type=None, subject_object_id=None
+        )
+        result = _decide(client, response, "rejected")
+        assert result.status_code == 200, result.json()
+        assert self._subjects(events) == [("quickformresponse.closed", None, None)]
+
+    def test_a_subject_created_on_accept(self, setup, events, monkeypatch):
+        monkeypatch.setattr(
+            MissionTarget,
+            "new_subject",
+            lambda self, response, config: Proposal(ok=True, value={"name": "New"}),
+        )
+        monkeypatch.setattr(
+            MissionTarget,
+            "create_subject",
+            lambda self, fields, response, user: Entity.objects.create(
+                folder=response.folder, **fields
+            ),
+        )
+        _, client = _admin()
+        response = _submitted_response(setup)
+        QuickFormResponse.objects.filter(pk=response.pk).update(
+            subject_content_type=None, subject_object_id=None
+        )
+        result = _decide(client, response, "accepted")
+        assert result.status_code == 200, result.json()
+        created = Entity.objects.get(name="New")
+        assert self._subjects(events) == [
+            ("quickformresponse.closed", str(created.id), "entity")
+        ]

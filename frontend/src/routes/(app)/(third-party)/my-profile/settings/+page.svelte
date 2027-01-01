@@ -148,10 +148,9 @@
 		const previous = landing;
 		landing = value;
 		try {
-			const currentUi = page.data.user?.preferences?.ui ?? {};
 			const response = await fetch('/fe-api/user-preferences', {
 				method: 'PATCH',
-				body: JSON.stringify({ ui: { ...currentUi, landing: value } })
+				body: JSON.stringify({ ui: { landing: value } })
 			});
 			if (!response.ok) {
 				landing = previous;
@@ -548,6 +547,21 @@
 										</button>
 									</div>
 								</div>
+							</dd>
+						</div>
+					</dl>
+				{:else if data.patBlocked}
+					<dl class="-my-3 divide-y divide-surface-100-900 text-sm">
+						<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+							<dt class="font-medium">{m.personalAccessTokens()}</dt>
+							<dd class="text-surface-900-100 sm:col-span-2">
+								<p
+									class="card preset-tonal-surface p-3 text-sm flex gap-2 max-w-[65ch]"
+									data-testid="personal-access-tokens-not-allowed"
+								>
+									<i class="fa-solid fa-circle-info mt-0.5"></i>
+									<span>{m.errorPatNotAllowed()}</span>
+								</p>
 							</dd>
 						</div>
 					</dl>

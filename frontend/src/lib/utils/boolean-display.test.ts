@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { booleanDisplay, getBooleanPolarity } from './boolean-display';
+import { booleanDisplay, getBooleanPolarity, isBooleanIneffective } from './boolean-display';
 
 const SOLID = 'fa-solid fa-circle';
 const HOLLOW = 'fa-regular fa-circle';
@@ -38,5 +38,16 @@ describe('booleanDisplay', () => {
 			icon: SOLID,
 			colorClass: 'text-orange-500'
 		});
+	});
+});
+
+describe('isBooleanIneffective', () => {
+	it('greys the PAT flag of a third-party user only', () => {
+		expect(isBooleanIneffective('can_use_pat', 'users', { is_third_party: true })).toBe(true);
+		expect(isBooleanIneffective('keep_local_login', 'users', { is_third_party: true })).toBe(false);
+		expect(isBooleanIneffective('can_use_pat', 'users', { is_third_party: false })).toBe(false);
+		expect(isBooleanIneffective('is_active', 'users', { is_third_party: true })).toBe(false);
+		expect(isBooleanIneffective('can_use_pat', undefined, { is_third_party: true })).toBe(false);
+		expect(isBooleanIneffective('can_use_pat', 'users', undefined)).toBe(false);
 	});
 });

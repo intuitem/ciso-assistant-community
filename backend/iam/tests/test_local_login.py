@@ -143,3 +143,14 @@ def test_sso_user_keeps_its_session():
     get_adapter(request).login(request, user)
 
     assert get_user(request) == user
+
+
+def test_saving_a_non_local_user_keeps_its_auth_hash():
+    # allauth's OIDC provider revokes OAuth tokens when this hash changes
+    user = make_user(is_scim_managed=True)
+    user.save()
+    assert not user.has_usable_password()
+    auth_hash = user.get_session_auth_hash()
+    user.save()
+    User.objects.get(pk=user.pk).save()
+    assert User.objects.get(pk=user.pk).get_session_auth_hash() == auth_hash

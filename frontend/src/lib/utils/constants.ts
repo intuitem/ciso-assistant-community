@@ -150,10 +150,10 @@ export const VULNERABILITY_STATUS_COLORS: Record<
 			'bg-teal-50 text-teal-800 border-teal-400 dark:bg-teal-950 dark:text-teal-200 dark:border-teal-600'
 	},
 	unaffected: {
-		solid: 'bg-emerald-500 dark:bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-600',
-		soft: 'bg-emerald-50 text-emerald-400 border-emerald-200 hover:bg-emerald-100',
+		solid: 'bg-slate-500 dark:bg-slate-600 text-white border-slate-600 hover:bg-slate-600',
+		soft: 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100',
 		outline:
-			'bg-emerald-50 text-emerald-800 border-emerald-400 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-600'
+			'bg-slate-50 text-slate-800 border-slate-400 dark:bg-slate-950 dark:text-slate-200 dark:border-slate-600'
 	},
 	'--': {
 		solid: 'bg-surface-950-50 text-surface-50-950 border-surface-600-400 hover:bg-surface-800-200',
@@ -209,32 +209,32 @@ export const UUID_REGEX = '([0-9a-f]{8}\\-[0-9a-f]{4}\\-[0-9a-f]{4}\\-[0-9a-f]{4
 export const UUID_LIST_REGEX = new RegExp(`^${UUID_REGEX}(,${UUID_REGEX})*$`);
 
 export const LOCALE_DISPLAY_MAP = {
-	en: '🇬🇧 English',
-	fr: '🇫🇷 Français',
-	de: '🇩🇪 Deutsch',
-	es: '🇪🇸 Español',
-	it: '🇮🇹 Italiano',
-	nl: '🇳🇱 Nederlands',
-	pt: '🇵🇹 Português',
-	pl: '🇵🇱 Polski',
-	ro: '🇷🇴 Română',
-	ar: '🇸🇦 العربية',
-	cs: '🇨🇿 Český',
-	sv: '🇸🇪 Svenska',
-	id: '🇮🇩 Bahasa Indonesia',
-	da: '🇩🇰 Dansk',
-	uk: '🇺🇦 Українська',
-	el: '🇬🇷 Ελληνικά',
-	tr: '🇹🇷 Türkçe',
-	hr: '🇭🇷 Hrvatski',
-	zh: '🇨🇳 简体中文',
-	lt: '🇱🇹 Lietuvių',
-	ko: '🇰🇷 한국어',
-	et: '🇪🇪 Eesti',
-	sk: '🇸🇰 Slovenčina',
-	sl: '🇸🇮 Slovenščina',
-	nb: '🇳🇴 Norsk bokmål',
-	hu: '🇭🇺 Magyar'
+	en: 'English',
+	fr: 'Français',
+	de: 'Deutsch',
+	es: 'Español',
+	it: 'Italiano',
+	nl: 'Nederlands',
+	pt: 'Português',
+	pl: 'Polski',
+	ro: 'Română',
+	ar: 'العربية',
+	cs: 'Český',
+	sv: 'Svenska',
+	id: 'Bahasa Indonesia',
+	da: 'Dansk',
+	uk: 'Українська',
+	el: 'Ελληνικά',
+	tr: 'Türkçe',
+	hr: 'Hrvatski',
+	zh: '简体中文',
+	lt: 'Lietuvių',
+	ko: '한국어',
+	et: 'Eesti',
+	sk: 'Slovenčina',
+	sl: 'Slovenščina',
+	nb: 'Norsk bokmål',
+	hu: 'Magyar'
 };
 
 export const ISO_8601_REGEX =
@@ -252,7 +252,10 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'closed_at',
 	'closing_date',
 	'commission_date',
+	'committed_at',
+	'committed_eta',
 	'created_at',
+	'date_joined',
 	'detected_at',
 	'discovered_on',
 	'due_date',
@@ -263,6 +266,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'exploited_date_added',
 	'last_assessment_date',
 	'last_refresh',
+	'last_update',
 	'nis2_early_warning_at',
 	'nis2_final_report_at',
 	'nis2_notification_at',

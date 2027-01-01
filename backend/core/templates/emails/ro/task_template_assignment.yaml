@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Ați fost desemnat(ă) pentru '${task_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) pentru următoarea sarcină:
+
+  - Nume: ${task_name}
+  - Descriere: ${task_description}
+  - ID de referință: ${task_ref_id}
+  - Data sarcinii: ${task_date}
+  - Recurentă: ${is_recurrent}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza și gestiona această sarcină: [Accesați CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Vă mulțumim.

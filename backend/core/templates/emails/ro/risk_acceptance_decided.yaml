@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Acceptarea riscului '${acceptance_name}': ${decision}"
+body: |
+  Bună ziua,
+
+  O acceptare a riscului care acoperă scenarii de risc pe care le dețineți are o stare nouă:
+
+  - Nume: ${acceptance_name}
+  - Stare: ${decision}
+  - Decis de: ${actor_name}
+  - Justificare: ${justification}
+  - Scenarii de risc: ${risk_scenarios}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a o vizualiza: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

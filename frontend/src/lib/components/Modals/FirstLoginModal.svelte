@@ -107,7 +107,7 @@
 								{/if}
 							</div>
 							<i
-								class="fa-solid fa-chevron-right text-xs transition-transform duration-200 group-hover:translate-x-0.5
+								class="fa-solid fa-chevron-right text-xs transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5
 								{isPreset ? 'text-violet-400' : 'text-gray-300'}"
 							></i>
 						</div>

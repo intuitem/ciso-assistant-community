@@ -1,10 +1,19 @@
 import { getModelInfo } from '#lib/utils/crud.js';
 import { loadDetail } from '#lib/utils/load.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import type { FormGuide } from '#lib/utils/quickForms.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import type { PageServerLoad } from './$types';
-import { error, type Actions } from '@sveltejs/kit';
+import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { nestedDeleteFormAction } from '#lib/utils/actions.js';
+
+interface TerminologyTerm {
+	id: string;
+	name: string;
+	translated_name?: string;
+	hexcolor?: string;
+	is_visible: boolean;
+}
 
 export const load: PageServerLoad = async (event) => {
 	const detail = await loadDetail({
@@ -17,13 +26,13 @@ export const load: PageServerLoad = async (event) => {
 		event.fetch(`${BASE_API_URL}/pmbok/projects/priority/`),
 		event.fetch(`${BASE_API_URL}/pmbok/projects/kind/`),
 		event.fetch(`${BASE_API_URL}/pmbok/projects/currencies/`),
-		fetchAllPages(
+		fetchAllPages<TerminologyTerm>(
 			event.fetch,
-			`${BASE_API_URL}/terminologies/?field_path=project.status&is_visible=true`
+			`${BASE_API_URL}/terminologies/?field_path=project.status`
 		).catch(() => []),
-		fetchAllPages(
+		fetchAllPages<TerminologyTerm>(
 			event.fetch,
-			`${BASE_API_URL}/terminologies/?field_path=project.health&is_visible=true`
+			`${BASE_API_URL}/terminologies/?field_path=project.health`
 		).catch(() => [])
 	]);
 
@@ -31,11 +40,18 @@ export const load: PageServerLoad = async (event) => {
 	const kindOptions = kindRes.ok ? await kindRes.json() : [];
 	const currencyOptions = currenciesRes.ok ? await currenciesRes.json() : [];
 
-	function toEnumOptions(items: any[]): { value: string; label: string }[] {
-		return items.map((t: any) => ({ value: t.id, label: t.translated_name ?? t.name }));
+	function toEnumOptions(items: TerminologyTerm[]): { value: string; label: string }[] {
+		return items
+			.filter((t) => t.is_visible)
+			.map((t) => ({ value: t.id, label: t.translated_name ?? t.name }));
 	}
 	const statusOptions = toEnumOptions(statusTerms);
 	const healthOptions = toEnumOptions(healthTerms);
+	// Keyed by the user-typed name: a Map keeps names like `__proto__` serializable.
+	const toColors = (items: TerminologyTerm[]): Map<string, string> =>
+		new Map(items.map((t) => [t.name, t.hexcolor ?? '']));
+	const statusColors = toColors(statusTerms);
+	const healthColors = toColors(healthTerms);
 
 	const [snapshotsRes, objectRes] = await Promise.all([
 		event.fetch(
@@ -62,18 +78,38 @@ export const load: PageServerLoad = async (event) => {
 			'responsibility_matrices',
 			'filtering_labels',
 			'owner',
-			'sponsor'
+			'sponsor',
+			'main_asset'
 		].map((field) => [field, rawObject[field]])
 	);
 
+	const [formsRes, journeys] = await Promise.all([
+		event.fetch(`${BASE_API_URL}/pmbok/projects/${event.params.id}/security-forms/`),
+		fetchAllPages(event.fetch, `${BASE_API_URL}/journeys/?project=${event.params.id}`).catch(
+			() => []
+		)
+	]);
+	const securityForms: {
+		id: string;
+		name: string;
+		description: string | null;
+		guide: FormGuide;
+		open_response?: string | null;
+	}[] = formsRes.ok ? await formsRes.json() : [];
+
 	return {
 		...detail,
+		securityForms,
+		openQualification: securityForms.find((f) => f.open_response),
+		securityJourney: journeys[0],
 		linkedIds,
 		priorityOptions,
 		kindOptions,
 		currencyOptions,
 		statusOptions,
 		healthOptions,
+		statusColors,
+		healthColors,
 		snapshots
 	};
 };
@@ -81,5 +117,21 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	delete: async (event) => {
 		return nestedDeleteFormAction({ event });
+	},
+	qualify: async ({ request, fetch, params }) => {
+		const data = await request.formData();
+		const res = await fetch(`${BASE_API_URL}/pmbok/projects/${params.id}/qualify/`, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				quick_form: data.get('quick_form'),
+				start_journey: data.has('start_journey')
+			})
+		});
+		const body = await res.json().catch(() => ({}));
+		if (!res.ok || !body.redirect) {
+			return fail(res.ok ? 500 : res.status, { error: body.error ?? 'anErrorOccurred' });
+		}
+		redirect(303, body.redirect);
 	}
 };

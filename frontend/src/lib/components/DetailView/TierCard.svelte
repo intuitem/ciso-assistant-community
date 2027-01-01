@@ -18,8 +18,9 @@
 
 	let { object, urlModel }: Props = $props();
 
-	const model = $derived(urlModel === 'entities' ? 'entity' : 'solution');
-	const isEntity = $derived(model === 'entity');
+	const isAsset = $derived(urlModel === 'assets');
+	const isEntity = $derived(urlModel === 'entities');
+	const tier = $derived(isAsset ? object.security_tier : object.tier);
 
 	const toastStore = getToastStore();
 
@@ -27,8 +28,8 @@
 		!object.builtin &&
 			canPerformActionOnObject({
 				user: page.data.user,
-				action: 'change',
-				model,
+				action: isAsset ? 'add' : 'change',
+				model: isAsset ? 'assettierchange' : urlModel === 'entities' ? 'entity' : 'solution',
 				object
 			})
 	);
@@ -104,10 +105,14 @@
 	async function startEditing() {
 		// Visible tiers plus the current one even when hidden, so Save without a
 		// change keeps it.
-		const res = await fetch(`/tiers?selectable=${object.tier?.id ?? ''}`);
+		const res = await fetch(
+			isAsset
+				? '/terminologies?field_path=asset.security_tier&is_visible=true'
+				: `/tiers?selectable=${tier?.id ?? ''}`
+		);
 		const data = res.ok ? await res.json() : {};
 		options = data.results ?? data ?? [];
-		selected = object.tier?.id ?? '';
+		selected = tier?.id ?? '';
 		note = '';
 		editing = true;
 	}
@@ -115,10 +120,10 @@
 	async function save(body: Record<string, unknown> = { tier: selected || null, tier_note: note }) {
 		saving = true;
 		try {
-			const res = await fetch(`/${urlModel}/${object.id}`, {
-				method: 'PATCH',
+			const res = await fetch(`/${urlModel}/${object.id}${isAsset ? '/security-tier' : ''}`, {
+				method: isAsset ? 'POST' : 'PATCH',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(body)
+				body: JSON.stringify(isAsset ? { tier: selected, note } : body)
 			});
 			if (!res.ok) {
 				toastStore.trigger({
@@ -135,149 +140,152 @@
 	}
 </script>
 
-<div
-	class="card p-4 bg-surface-50-950 border border-surface-200-800 flex flex-col gap-3"
-	data-testid="tier-card"
->
-	<div class="flex items-center justify-between">
-		<h3 class="font-semibold text-surface-950-50">
-			{#if isEntity}
-				<i class="fa-solid fa-gauge-high mr-2"></i>{m.criticality()}
-			{:else}
-				<i class="fa-solid fa-layer-group mr-2"></i>{m.tier()}
+<!-- Most assets are never qualified: no card until one has a tier or can get one. -->
+{#if !isAsset || tier?.id || assessments?.length}
+	<div
+		class="card p-4 bg-surface-50-950 border border-surface-200-800 flex flex-col gap-3"
+		data-testid="tier-card"
+	>
+		<div class="flex items-center justify-between">
+			<h3 class="font-semibold text-surface-950-50">
+				{#if isEntity}
+					<i class="fa-solid fa-gauge-high mr-2"></i>{m.criticality()}
+				{:else}
+					<i class="fa-solid fa-layer-group mr-2"></i>{isAsset ? m.securityTier() : m.tier()}
+				{/if}
+			</h3>
+			{#if !editing}
+				<div class="flex flex-wrap justify-end gap-2">
+					{#if assessments?.length}
+						<button
+							type="button"
+							class="btn btn-sm preset-filled-primary-500"
+							onclick={startAssessing}
+							disabled={starting}
+							aria-expanded={assessments.length > 1 ? choosing : undefined}
+							data-testid="assess-tier-button"
+						>
+							<i class="fa-solid fa-clipboard-check mr-1"></i>{isEntity
+								? m.assess()
+								: m.assessTier()}
+							{#if assessments.length > 1}<i class="fa-solid fa-caret-down ml-1"></i>{/if}
+						</button>
+					{/if}
+					{#if canChange}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-primary"
+							onclick={startEditing}
+							data-testid="change-tier-button"
+						>
+							<i class="fa-solid fa-hand-point-up mr-1"></i>{m.changeTier()}
+						</button>
+					{/if}
+				</div>
 			{/if}
-		</h3>
-		{#if !editing}
-			<div class="flex flex-wrap justify-end gap-2">
-				{#if assessments?.length}
-					<button
-						type="button"
-						class="btn btn-sm preset-filled-primary-500"
-						onclick={startAssessing}
-						disabled={starting}
-						aria-expanded={assessments.length > 1 ? choosing : undefined}
-						data-testid="assess-tier-button"
-					>
-						<i class="fa-solid fa-clipboard-check mr-1"></i>{isEntity ? m.assess() : m.assessTier()}
-						{#if assessments.length > 1}<i class="fa-solid fa-caret-down ml-1"></i>{/if}
-					</button>
-				{/if}
-				{#if canChange}
-					<button
-						type="button"
-						class="btn btn-sm preset-tonal-primary"
-						onclick={startEditing}
-						data-testid="change-tier-button"
-					>
-						<i class="fa-solid fa-hand-point-up mr-1"></i>{m.changeTier()}
-					</button>
-				{/if}
-			</div>
-		{/if}
-	</div>
-
-	{#if choosing && !editing && assessments}
-		<ul class="flex flex-col gap-1 rounded-base border border-surface-200-800 p-1">
-			{#each assessments as option (option.id)}
-				<li>
-					<button
-						type="button"
-						class="btn btn-sm w-full justify-start hover:preset-tonal"
-						onclick={() => assess(option)}
-						disabled={starting}
-						data-testid="assess-tier-option">{option.name}</button
-					>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-
-	{#if editing}
-		<label class="label">
-			<span class="text-sm font-semibold">{m.tier()}</span>
-			<select class="select" bind:value={selected} disabled={saving}>
-				<option value="">--</option>
-				{#each options as option (option.id)}
-					<option value={option.id}>{safeTranslate(option.name)}</option>
-				{/each}
-			</select>
-		</label>
-		<label class="label">
-			<span class="text-sm font-semibold">{m.tierNote()}</span>
-			<input class="input" bind:value={note} disabled={saving} />
-			<span class="text-xs text-surface-500">{m.tierNoteHelpText()}</span>
-		</label>
-		<div class="flex gap-2 justify-end">
-			<button
-				type="button"
-				class="btn btn-sm preset-tonal"
-				disabled={saving}
-				onclick={() => (editing = false)}>{m.cancel()}</button
-			>
-			<button
-				type="button"
-				class="btn btn-sm preset-filled-primary-500"
-				disabled={saving}
-				onclick={() => save()}
-				data-testid="save-tier-button">{m.save()}</button
-			>
 		</div>
-	{:else}
-		<div class="flex flex-col gap-2">
+
+		{#if choosing && !editing && assessments}
+			<ul class="flex flex-col gap-1 rounded-base border border-surface-200-800 p-1">
+				{#each assessments as option (option.id)}
+					<li>
+						<button
+							type="button"
+							class="btn btn-sm w-full justify-start hover:preset-tonal"
+							onclick={() => assess(option)}
+							disabled={starting}
+							data-testid="assess-tier-option">{option.name}</button
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
+		{#if editing}
+			<label class="label">
+				<span class="text-sm font-semibold">{m.tier()}</span>
+				<select class="select" bind:value={selected} disabled={saving}>
+					<option value="">--</option>
+					{#each options as option (option.id)}
+						<option value={option.id}>{safeTranslate(option.name)}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="label">
+				<span class="text-sm font-semibold">{m.tierNote()}</span>
+				<input class="input" bind:value={note} disabled={saving} />
+				<span class="text-xs text-surface-500"
+					>{isAsset ? m.tierNoteRequiredHelpText() : m.tierNoteHelpText()}</span
+				>
+			</label>
+			<div class="flex gap-2 justify-end">
+				<button
+					type="button"
+					class="btn btn-sm preset-tonal"
+					disabled={saving}
+					onclick={() => (editing = false)}>{m.cancel()}</button
+				>
+				<button
+					type="button"
+					class="btn btn-sm preset-filled-primary-500"
+					disabled={saving || (isAsset && !(selected && note.trim()))}
+					onclick={() => save()}
+					data-testid="save-tier-button">{m.save()}</button
+				>
+			</div>
+		{:else if tier?.id}
 			{#if isEntity}
 				<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
 					>{m.tier()}</span
 				>
 			{/if}
 			<div class="flex flex-wrap items-center gap-3">
-				{#if object.tier}
-					<TierBadge cell={object.tier} />
-					<span class="text-sm text-surface-600-400">
+				<TierBadge cell={tier} />
+				{#if !isAsset}<span class="text-sm text-surface-600-400">
 						{tierOrigin(object)}
 						{#if object.tier_response?.id}
 							· <a class="anchor" href={`/quick-form-responses/${object.tier_response.id}`}
 								>{object.tier_response.ref_id ?? m.tierAssessment()}</a
 							>
 						{/if}
-					</span>
-				{:else}
-					<p class="text-sm text-surface-600-400">{m.noTierYet()}</p>
-				{/if}
+					</span>{/if}
 			</div>
-		</div>
-		{#if isEntity}
+		{:else}
+			<p class="text-sm text-surface-600-400">{m.noTierYet()}</p>
+		{/if}
+		{#if isEntity && !editing}
 			<EbiosCriticality {object} />
 		{/if}
-	{/if}
 
-	{#if !editing && object.tier_floor}
-		<div
-			class="flex flex-wrap items-center gap-2 border-t border-surface-200-800 pt-3 text-sm text-surface-600-400"
-			data-testid="tier-floor"
-		>
-			{m.tierFloorHint()}
-			<TierBadge cell={object.tier_floor.tier} />
-			<a class="anchor" href={`/solutions/${object.tier_floor.solution.id}`}
-				>{object.tier_floor.solution.str}</a
+		{#if !editing && object.tier_floor}
+			<div
+				class="flex flex-wrap items-center gap-2 border-t border-surface-200-800 pt-3 text-sm text-surface-600-400"
+				data-testid="tier-floor"
 			>
-			{#if canChange}
-				<button
-					type="button"
-					class="btn btn-sm preset-tonal-primary ml-auto"
-					disabled={saving}
-					onclick={() => save({ apply_tier_floor: true })}
-					data-testid="apply-tier-floor">{m.apply()}</button
+				{m.tierFloorHint()}
+				<TierBadge cell={object.tier_floor.tier} />
+				<a class="anchor" href={`/solutions/${object.tier_floor.solution.id}`}
+					>{object.tier_floor.solution.str}</a
 				>
-			{/if}
-		</div>
-	{/if}
+				{#if canChange}
+					<button
+						type="button"
+						class="btn btn-sm preset-tonal-primary ml-auto"
+						disabled={saving}
+						onclick={() => save({ apply_tier_floor: true })}
+						data-testid="apply-tier-floor">{m.apply()}</button
+					>
+				{/if}
+			</div>
+		{/if}
 
-	{#if !editing && assessments?.length === 0}
-		<p class="border-t border-surface-200-800 pt-3 text-xs text-surface-500">
-			{m.noTierFormPublished()}
-			{#if canPublish}
-				<a class="anchor" href="/entities/tiers">{m.setOneUp()}</a>
-			{/if}
-		</p>
-	{/if}
-</div>
+		{#if !isAsset && !editing && assessments?.length === 0}
+			<p class="border-t border-surface-200-800 pt-3 text-xs text-surface-500">
+				{m.noTierFormPublished()}
+				{#if canPublish}
+					<a class="anchor" href="/entities/tiers">{m.setOneUp()}</a>
+				{/if}
+			</p>
+		{/if}
+	</div>
+{/if}

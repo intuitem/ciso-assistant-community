@@ -27,7 +27,7 @@ from ebios_rm.models import (
     StrategicScenario,
     get_initial_meta,
 )
-from iam.models import Folder, User, UserGroup, UserGroupCodename
+from iam.models import Folder, Permission, Role, User, UserGroup, UserGroupCodename
 from pmbok.models import ResponsibilityMatrix
 from tprm.models import Entity
 
@@ -506,8 +506,11 @@ class TestCloneStudyAcrossDomains:
         url = f"/api/ebios-rm/studies/{source.id}/duplicate/"
         payload = {"name": "test study (copy)", "folder": str(domain_b.id)}
 
-        # analysts may not add entities, and the stakeholder's entity is only
-        # visible in domain A: copying it into domain B is refused, all rolled back
+        Role.objects.get(name="BI-RL-ANA").permissions.remove(
+            Permission.objects.get(codename="add_entity")
+        )
+        # the stakeholder's entity is only visible in domain A: copying it into
+        # domain B is refused, all rolled back
         response = client.post(url, payload, format="json")
         assert response.status_code == 403, response.content
         assert not EbiosRMStudy.objects.filter(name="test study (copy)").exists()
@@ -518,6 +521,24 @@ class TestCloneStudyAcrossDomains:
         response = client.post(url, payload, format="json")
         assert response.status_code == 200, response.content
         assert Asset.objects.filter(folder=domain_b).exists()
+
+        # an asset of a domain the analyst cannot see is never copied
+        hidden = Folder.objects.create(
+            name="hidden", parent_folder=Folder.get_root_folder()
+        )
+        source.assets.add(Asset.objects.create(name="secret asset", folder=hidden))
+        response = client.post(url, {**payload, "name": "copy 2"}, format="json")
+        assert response.status_code == 403, response.content
+        assert b"secret" not in response.content
+        assert Asset.objects.filter(name="secret asset").count() == 1
+
+        # in the source's own domain nothing is copied: the link stays, masked
+        payload = {"name": "copy 3", "folder": str(domain_a.id)}
+        response = client.post(url, payload, format="json")
+        assert response.status_code == 200, response.content
+        assert b"secret" not in response.content
+        copy = EbiosRMStudy.objects.get(name="copy 3")
+        assert copy.assets.filter(name="secret asset").exists()
 
 
 @pytest.mark.django_db

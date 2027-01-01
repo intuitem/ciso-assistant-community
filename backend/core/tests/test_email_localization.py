@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.email_utils import (
+    _is_rtl_language,
     format_control_list,
     format_email_date,
     format_task_node_list,
@@ -12,6 +13,7 @@ from core.email_utils import (
     load_email_template,
     localize_assignment_decision,
     localize_day_unit,
+    render_email_template,
 )
 from global_settings.models import GlobalSettings
 from iam.models import User
@@ -34,6 +36,45 @@ from iam.models import User
 )
 def test_localize_day_unit(days, locale, expected):
     assert localize_day_unit(days, locale) == expected
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("ar", True),
+        ("he", True),
+        ("fa", True),
+        ("ur", True),
+        ("en", False),
+        ("fr", False),
+    ],
+)
+def test_is_rtl_language(language: str, expected: bool) -> None:
+    assert _is_rtl_language(language) is expected
+
+
+@pytest.mark.django_db
+def test_render_wraps_html_body_in_rtl_div_for_rtl_locale():
+    rendered_ar = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale="ar"
+    )
+    rendered_en = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale="en"
+    )
+    assert rendered_ar["html_body"].startswith('<div dir="rtl">')
+    assert rendered_ar["html_body"].endswith("</div>")
+    assert "dir=" not in rendered_en["html_body"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("locale", ["ur", "he", "fa"])
+def test_render_does_not_wrap_rtl_div_when_falling_back_to_english(locale: str) -> None:
+    # These RTL locales have no template, so the body is served in English and
+    # must not be flipped right-to-left.
+    rendered = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale=locale
+    )
+    assert "dir=" not in rendered["html_body"]
 
 
 @pytest.mark.parametrize(
@@ -154,6 +195,36 @@ def test_email_date_honors_recipient_preference(preference, expected):
     assert format_email_date(date(2026, 9, 30), "de", preference) == expected
 
 
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("cs", "5 prosince 2026"),
+        ("pl", "5 grudnia 2026"),
+        ("uk", "5 грудня 2026"),
+        ("hr", "5 prosinca 2026"),
+        ("lt", "5 gruodžio 2026"),
+        ("el", "5 Δεκεμβρίου 2026"),
+    ],
+)
+def test_long_dmy_date_uses_genitive_month(locale: str, expected: str) -> None:
+    assert format_email_date(date(2026, 12, 5), locale, "long_dmy") == expected
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("fr", "5 décembre 2026"),
+        ("nb", "5 desember 2026"),
+    ],
+)
+def test_long_dmy_date_keeps_nominative_month_elsewhere(
+    locale: str, expected: str
+) -> None:
+    # The genitive form (Django "E") capitalizes the month wrongly here, so these
+    # locales must keep the nominative "F".
+    assert format_email_date(date(2026, 12, 5), locale, "long_dmy") == expected
+
+
 def test_task_list_falls_back_to_english_for_unsupported_locale():
     task_template = SimpleNamespace(
         id="template-id",
@@ -167,7 +238,7 @@ def test_task_list_falls_back_to_english_for_unsupported_locale():
         status="pending",
     )
 
-    task_list = format_task_node_list([task_node], locale="es", date_format="long_dmy")
+    task_list = format_task_node_list([task_node], locale="xx", date_format="long_dmy")
 
     assert "Due: 30 September 2026" in task_list
     assert "Status: Pending" in task_list
@@ -342,3 +413,155 @@ def test_control_email_senders_forward_recipient_preferences(
     assert recipient == user.email
     assert "Zugangssteuerung (ETA: 5 Oktober 2026)" in body
     assert "Zugangssteuerung (ETA: 5 Oktober 2026)" in html_body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("due_date", "expected_due"),
+    [
+        (date(2026, 9, 30), "Date d'échéance : 30 septembre 2026"),
+        (None, "Date d'échéance : Non définie"),
+    ],
+)
+def test_quick_form_started_email_uses_recipient_preferences(
+    monkeypatch, due_date, expected_due
+):
+    import uuid
+
+    from core import tasks as core_tasks
+
+    email = "respondent@tests.com"
+    user = User.objects.create_user(email=email)
+    user.preferences = {"lang": "fr", "date_format": "long_dmy"}
+    user.save(update_fields=["preferences"])
+    actor = SimpleNamespace(get_emails=lambda: [email])
+    response = SimpleNamespace(
+        id=uuid.uuid4(),
+        name="Vendor screening",
+        quick_form=SimpleNamespace(name="Vendor form"),
+        due_date=due_date,
+        observation="",
+        respondents=SimpleNamespace(all=lambda: [actor]),
+    )
+    sent_messages = []
+
+    monkeypatch.setattr(core_tasks, "_load_quick_form_response", lambda *_: response)
+    monkeypatch.setattr(core_tasks, "notify", lambda *a, **k: None)
+    monkeypatch.setattr(core_tasks, "check_email_configuration", lambda *_: True)
+    monkeypatch.setattr(
+        core_tasks,
+        "send_notification_email",
+        lambda subject, body, recipient, html_body=None: sent_messages.append(
+            (subject, body, recipient, html_body)
+        ),
+    )
+
+    core_tasks.send_quick_form_started_notification.call_local(response.id)
+
+    assert len(sent_messages) == 1
+    subject, body, recipient, html_body = sent_messages[0]
+    assert "attend votre contribution" in subject
+    assert recipient == email
+    assert expected_due in body
+    assert expected_due in html_body
+    assert "Not set" not in body
+
+
+@pytest.mark.django_db
+def test_quick_form_started_localizes_each_recipient(monkeypatch):
+    import uuid
+
+    from core import tasks as core_tasks
+
+    preferences = {
+        "french@tests.com": ("fr", "long_dmy", "Date d'échéance : 30 septembre 2026"),
+        "english@tests.com": ("en", "iso", "Due Date: 2026-09-30"),
+    }
+    for email, (lang, date_format, _) in preferences.items():
+        user = User.objects.create_user(email=email)
+        user.preferences = {"lang": lang, "date_format": date_format}
+        user.save(update_fields=["preferences"])
+    actors = [
+        SimpleNamespace(get_emails=lambda email=email: [email]) for email in preferences
+    ]
+    response = SimpleNamespace(
+        id=uuid.uuid4(),
+        name="Vendor screening",
+        quick_form=SimpleNamespace(name="Vendor form"),
+        due_date=date(2026, 9, 30),
+        observation="",
+        respondents=SimpleNamespace(all=lambda: actors),
+    )
+    sent_messages = {}
+
+    monkeypatch.setattr(core_tasks, "_load_quick_form_response", lambda *_: response)
+    monkeypatch.setattr(core_tasks, "notify", lambda *a, **k: None)
+    monkeypatch.setattr(core_tasks, "check_email_configuration", lambda *_: True)
+
+    def capture(subject, body, recipient, html_body=None):
+        sent_messages[recipient] = body
+
+    monkeypatch.setattr(core_tasks, "send_notification_email", capture)
+
+    core_tasks.send_quick_form_started_notification.call_local(response.id)
+
+    assert set(sent_messages) == set(preferences)
+    for email, (_, _, expected_due) in preferences.items():
+        assert expected_due in sent_messages[email]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("lang", "date_format", "due_date", "expected_due"),
+    [
+        ("fr", "ddmmyyyy", date(2026, 9, 30), "Date d'échéance : 30/09/2026"),
+        ("fr", "long_dmy", None, "Date d'échéance : Non définie"),
+        ("en", "long_mdy", date(2026, 9, 30), "Due Date: September 30, 2026"),
+        ("en", "iso", date(2026, 9, 30), "Due Date: 2026-09-30"),
+        ("en", "long_mdy", None, "Due Date: Not set"),
+    ],
+)
+def test_quick_form_started_formats_dates_in_french_and_english(
+    monkeypatch, lang, date_format, due_date, expected_due
+):
+    import uuid
+
+    from core import tasks as core_tasks
+
+    email = "respondent@tests.com"
+    user = User.objects.create_user(email=email)
+    user.preferences = {"lang": lang, "date_format": date_format}
+    user.save(update_fields=["preferences"])
+    actor = SimpleNamespace(get_emails=lambda: [email])
+    response = SimpleNamespace(
+        id=uuid.uuid4(),
+        name="Vendor screening",
+        quick_form=SimpleNamespace(name="Vendor form"),
+        due_date=due_date,
+        observation="",
+        respondents=SimpleNamespace(all=lambda: [actor]),
+    )
+    sent_messages = []
+
+    monkeypatch.setattr(core_tasks, "_load_quick_form_response", lambda *_: response)
+    monkeypatch.setattr(core_tasks, "notify", lambda *a, **k: None)
+    monkeypatch.setattr(core_tasks, "check_email_configuration", lambda *_: True)
+    monkeypatch.setattr(
+        core_tasks,
+        "send_notification_email",
+        lambda subject, body, recipient, html_body=None: sent_messages.append(
+            (subject, body, recipient, html_body)
+        ),
+    )
+
+    core_tasks.send_quick_form_started_notification.call_local(response.id)
+
+    assert len(sent_messages) == 1
+    _, body, recipient, html_body = sent_messages[0]
+    assert recipient == email
+    assert expected_due in body
+    assert expected_due in html_body
+    if lang == "fr":
+        assert "Due Date:" not in body
+    else:
+        assert "Date d'échéance" not in body

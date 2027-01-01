@@ -1,4 +1,5 @@
 import { writable, derived } from 'svelte/store';
+import type { ColumnWidthState } from './column-resize';
 import { browser } from '$app/env';
 import { persisted, type Persisted } from 'svelte-persisted-store';
 import type { Driver } from 'driver.js';
@@ -56,7 +57,7 @@ export const showAllEvents = persisted('showAllEvents', true, {
 export const lastAccordionItem = persisted('lastAccordionItem', ['']);
 
 // Whether the framework report's filter panel is unfolded, remembered per browser.
-export const frameworkReportFiltersOpen = persisted('frameworkReportFiltersOpen', true);
+export const frameworkReportFiltersOpen = persisted('frameworkReportFiltersOpen', false);
 
 const expandedNodes: string[] = [];
 
@@ -90,6 +91,15 @@ export const createModalCache = {
 
 export const driverInstance = writable<Driver | null>(null);
 
+/** How the domains page shows its folders: the paginated table or the hierarchy. */
+export const domainsView: Persisted<'list' | 'tree'> = persisted('domainsView', 'list');
+
+/** Whether a domain page also lists the objects living in its sub-domains. */
+export const domainIncludeSubdomains: Persisted<boolean> = persisted(
+	'domainIncludeSubdomains',
+	false
+);
+
 export const tableHandlers = writable<Record<string, DataHandler>>({});
 // Promise-returning refetch per table endpoint: DataHandler.invalidate() itself
 // returns void, so callers that need to wait for the rows use this instead.
@@ -106,9 +116,20 @@ export const tableSortStates: Persisted<
 	Record<string, { orderBy: string; direction: 'asc' | 'desc' }>
 > = persisted('tableSortStates', {});
 
-// Persisted visible columns per URLModel, in display order (e.g. "applied-controls" -> ["ref_id", "name"]). Absent = defaults.
+/** Persisted visible columns per URLModel, in display order (e.g. "applied-controls" -> ["ref_id", "name"]). Absent = defaults. */
 export const tableColumnStates: Persisted<Record<string, string[]>> = persisted(
 	'tableColumnStates',
+	{}
+);
+
+/** Persisted column widths per table, once its columns were resized by hand. Absent = automatic layout. */
+export const tableColumnWidths: Persisted<Record<string, ColumnWidthState>> = persisted(
+	'tableColumnWidths',
+	{}
+);
+
+export const tableGroupStates: Persisted<Record<string, string[]>> = persisted(
+	'tableGroupStates',
 	{}
 );
 
@@ -163,6 +184,13 @@ function createPersistedAuditFilters() {
 				return filters;
 			});
 		},
+		setImplementationGroups(id, groupsArray) {
+			update((filters) => {
+				if (!filters[id]) filters[id] = {};
+				filters[id].selectedImplementationGroups = groupsArray;
+				return filters;
+			});
+		},
 		setDisplayOnlyAssessableNodes(id, displayOnlyAssessableNodes) {
 			update((filters) => {
 				if (!filters[id]) filters[id] = {};
@@ -188,3 +216,8 @@ export function applyUnreadCount(payload: unknown): void {
 	const count = (payload as { unread_count?: unknown } | null)?.unread_count;
 	if (typeof count === 'number') unreadNotificationCount.set(count);
 }
+
+// Hides the app shell around the page.
+export const fullScreen = writable(false);
+// Whether one-question-at-a-time forms open that way, remembered per browser.
+export const formFullScreen: Persisted<boolean> = persisted('formFullScreen', true);

@@ -101,6 +101,21 @@ def remember_sample_timestamp(sender, instance, **kwargs):
 
 @receiver(post_save, sender=CustomMetricSample)
 @receiver(post_delete, sender=CustomMetricSample)
+def sample_settles_status(sender, instance, raw=False, **kwargs):
+    """An entered value added, changed or removed settles the metric's
+    active/stale status now. A formula's own samples are left to the
+    periodic check: a recomputation writes many at once."""
+    if raw or instance.source == CustomMetricSample.Source.DERIVED:
+        return
+    if instance.metric_instance_id in _deleting():
+        return
+    metric = MetricInstance.objects.filter(id=instance.metric_instance_id).first()
+    if metric is not None:
+        metric.refresh_stale_status()
+
+
+@receiver(post_save, sender=CustomMetricSample)
+@receiver(post_delete, sender=CustomMetricSample)
 def sample_changed(sender, instance, **kwargs):
     if instance.metric_instance_id in _deleting():
         return
@@ -126,6 +141,7 @@ def remember_instance_scope(sender, instance, **kwargs):
     instance._previous_scope = None
     instance._previous_choices = None
     instance._previous_status = None
+    instance._previous_due = None
     if not instance._state.adding:
         row = (
             MetricInstance.objects.filter(pk=instance.pk)
@@ -135,6 +151,7 @@ def remember_instance_scope(sender, instance, **kwargs):
                 "collection_frequency",
                 "input_choices",
                 "status",
+                "collection_grace_days",
             )
             .first()
         )
@@ -142,6 +159,17 @@ def remember_instance_scope(sender, instance, **kwargs):
             instance._previous_scope = row[:3]
             instance._previous_choices = row[3]
             instance._previous_status = row[4]
+            instance._previous_due = (row[2], row[5])
+
+
+@receiver(post_save, sender=MetricInstance)
+def due_date_settles_status(sender, instance, raw=False, **kwargs):
+    """Another frequency or grace moves the day a value is due, so the
+    metric's active/stale status is settled now, as when a value changes."""
+    previous = getattr(instance, "_previous_due", None)
+    due = (instance.collection_frequency, instance.collection_grace_days)
+    if not raw and previous is not None and previous != due:
+        instance.refresh_stale_status()
 
 
 def _deprecation_flipped(instance):

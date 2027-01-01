@@ -97,7 +97,7 @@ total        = total + item
 
 A `number` variable holds an int or a double depending on what wrote it, so unlike canonical CEL the two mix: when one side of an operator is a double, the other is promoted (`3 * 2.5` is `7.5`). An expression with only ints stays int, so dividing two ints drops the remainder as in CEL (`7 / 2` is `3`, `7 / 2.0` is `3.5`). A number and a string do not mix. The step fails with a message that names the row and the problem.
 
-On top of CEL's own `size`, `has`, `int`, `double`, `string`, `timestamp` and the `map`, `filter`, `exists`, `all` macros, these functions are available: `sum` and `avg` over a list of numbers; `min` and `max` over a list of numbers, of strings (ISO dates sort correctly) or of timestamps; `round(x)`, `round(x, digits)` (half up: `round(2.5)` is `3`), `floor`, `ceil`, `abs`. `%` takes two ints. The macros nest at most two deep: `a.map(x, b.filter(y, y > x))` is fine, a third level inside is refused, because each level multiplies the work.
+On top of CEL's own `size`, `has`, `int`, `double`, `string`, `timestamp` and the `map`, `filter`, `exists`, `all` macros, these functions are available: `sum` and `avg` over a list of numbers; `min` and `max` over a list of numbers, of strings (ISO dates sort correctly) or of timestamps; `round(x)`, `round(x, digits)` (half up: `round(2.5)` is `3`), `floor`, `ceil`, `abs`; `upper(text)`, `lower(text)`, `replace(text, old, new)` and `substring(text, start, length)` for text. `substring` counts from 0 and its third argument is a length, not an end position: `substring('Acme corp', 5, 2)` is `co`. Leave it out to read to the end. `%` takes two ints. The macros nest at most two deep: `a.map(x, b.filter(y, y > x))` is fine, a third level inside is refused, because each level multiplies the work.
 
 In the editor, each row shows its result as you type, `= 16` with the type, evaluated against the reference run shown under **Available data** or, before any run, against the variables' defaults. A row that cannot be evaluated shows the same error the run would log. Typing opens suggestions: variables with their current value, `nodes.<ref>.` paths, `item` and `index` inside a loop, functions, and list or string methods after a dot. Clicking a value under **Available data** inserts its path.
 
@@ -132,10 +132,12 @@ Each row carries `id`, `name`, `created_at`, `updated_at` plus the fields below.
 | `vulnerability` | description, ref_id, status, severity, eta, due_date |
 | `security_exception` | description, ref_id, status, severity, expiration_date |
 | `entity` | description, ref_id, mission, reference_link, is_active, default_dependency, default_penetration, default_maturity, default_trust |
+| `solution` | description, ref_id, is_active, reference_link, provider_entity. Lives in its provider's domain |
 | `findings_assessment` | description, ref_id, status, eta, due_date |
 | `finding` | description, ref_id, status, severity, eta, due_date, priority |
 | `compliance_assessment` | description, ref_id, status, eta, due_date, framework, perimeter, plus computed `computed_outcome`, `progress`, `scores`, `requirements` (total and count per result) |
 | `risk_assessment` | description, ref_id, status, eta, due_date |
+| `quick_form_response` | description, status, eta, due_date, quick_form, outcome_refs, plus computed `computed_outcome`, `computed_values`, `score`, `answers` and `subject` (id and model of the object the response is about) |
 | `entity_assessment` | description, status, eta, due_date |
 | `document_container` | description, ref_id, document_type |
 | `managed_document` | description, locale, default_locale, container, plus `document_type` and `current_revision` (id, version number, status). A locale variant with no title of its own reads under the document's name |
@@ -223,7 +225,7 @@ Permission: `add_<model>`, plus `change_<model>` when **Update when it already e
 
 Reference fields accept an id, a urn, or a name. Names resolve in the workflow's subtree and the root only.
 
-Some objects live in their parent's domain rather than the workflow's: a purpose belongs to its processing, a risk scenario to its risk assessment, an external rating to its entity. **Update when it already exists** matches in the domain the object will land in, so a workflow in a parent domain still finds the object it created last time.
+Some objects live in their parent's domain rather than the workflow's: a purpose belongs to its processing, a risk scenario to its risk assessment, an external rating to its entity, a contract to its provider. **Update when it already exists** matches in the domain the object will land in, so a workflow in a parent domain still finds the object it created last time.
 
 | Model | Fields | References |
 |---|---|---|
@@ -234,6 +236,9 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 | `vulnerability` | name, description, ref_id, status, severity | |
 | `security_exception` | name, description, ref_id, severity, expiration_date | |
 | `entity` | name, description, ref_id, mission, reference_link | |
+| `solution` | name, description, ref_id, reference_link | **provider_entity**, recipient_entity |
+| `representative` | **email**, ref_id, first_name, last_name, phone, role, description | **entity**. Matched by entity and email. An email already used by another entity's representative fails the step |
+| `contract` | name, description, ref_id, status, start_date, end_date | **provider_entity**, beneficiary_entity. Names are unique per domain: a name already used by another provider's contract fails the step |
 | `findings_assessment` | name, description, ref_id | |
 | `finding` | name, description, ref_id, severity, status | findings_assessment |
 | `compliance_assessment` | name, description, ref_id | perimeter, framework, implementation_groups. With a framework, the audit is built with its requirements. Upsert not available |
@@ -254,13 +259,14 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 | `entity_assessment` | name, description | entity, perimeter, framework, implementation_groups. With a framework, the questionnaire and its enclave are built too. Upsert not available |
 | `entity_score` | **score**, **as_of**, scale_max, grade, url, observation | entity, provider |
 | `timeline_entry` | **entry**, entry_type, timestamp, observation | incident |
-| `task_template` | name, description, ref_id | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
+| `task_template` | name, description, ref_id, link (http or https) | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
 | `validation_flow` | request_notes | `approver` (actor), `requester`, `validation_deadline`, and what is being validated — links to `compliance_assessments`, `evidences`, `policies`, `findings_assessments`, `security_exceptions`. Opens with its submission event. Upsert not available |
 | `right_request` | name, **requested_on**, description, ref_id, due_date, request_type, observation | |
+| `quick_form_response` | name, description, due_date | `quick_form`, `subject` (an object id), `answers` (a table of question URN to value), `respondents` and `reviewers` (users or teams). Opens a draft only: never submits it. Upsert not available |
 
 **Bold** marks a field the object cannot be stored without: publishing refuses a step that leaves one empty, rather than letting the run write a blank. An object whose name the model requires needs one too, unless **Update when it already exists** is on — where the name is optional on the object itself (a managed document, a privacy record), the step may leave it empty.
 
-Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation` and `observation` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
+Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation`, `observation` and `decision` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
 
 Four of these are where a run files what an external system reported, and each is worth knowing about:
 
@@ -269,6 +275,29 @@ Four of these are where a run files what an external system reported, and each i
 * **Task** (`task_template`) attaches work. A run creates a dated, assigned task and the occurrence that puts it on the board; recurrence stays something you set up by hand.
 * **Validation flow** (`validation_flow`) asks for sign-off. Name an `approver` and what is being validated — audits, evidences, policies, findings assessments or security exceptions. The requester is the run's own identity unless you name a `requester`. That user must be able to view and change validation flows in the domain, since only the requester can answer a request for changes.
 * **Right Request** (`right_request`) opens a request in **New**. Closing it stays with whoever handles it.
+
+**Quick form response** (`quick_form_response`) opens a draft of a quick form for someone to fill. `quick_form` names the form, `subject` fills and locks its subject question, and `respondents` / `reviewers` attach the people involved (users or teams, not third parties). Without `subject`, leave the subject question to the respondent.
+
+`answers` prefills answers as a table keyed by question URN, with values that accept the usual templates:
+
+```yaml
+fields:
+  quick_form: "urn:my-form:quick_form:review"
+  subject: "{{created_object_id}}"
+  answers:
+    "urn:my-form:question:notes": "Requested by {{requester}}"
+    "urn:my-form:question:risk": "urn:my-form:question:risk:choice:high"
+```
+
+Use a choice URN for a single choice, a list of choice URNs for a multiple choice, and the value type the API expects for other questions (text, number, boolean, date, object reference). A value whose template renders empty or null leaves that question unanswered. The subject question is set through `subject`, not `answers`; file questions, removed questions and object references outside the workflow's reach or the question's filter are refused before anything is written, with no draft created and no one notified. Prefilled answers are only suggestions: the respondent remains free to change them before submitting.
+
+Three limits to keep in mind:
+
+* **Object references stay inside the response's domain.** An object answer must sit in the domain of the response or below it, which is narrower than what a person filling the form can pick.
+* **Text stays text.** A value that is a single template keeps the type it resolves to, so `{{payload.count}}` fills a number question when the payload holds a number. A variable set from a template, or a payload that holds `"3"`, is text: a number or yes/no question refuses it. Compute the value first when it needs a type.
+* **A template path takes letters, digits, underscores and dots only.** A key that holds a colon or a hyphen, such as a question URN, cannot be read by a template, and publishing refuses the answer. Read it in a compute step with brackets, `payload.answers["request:question:scope"]`, then use the variable: `{{scope}}`.
+
+Publishing also refuses what a run would always refuse on a form named by id or URN: the subject question, a file or removed question, and a choice the question does not offer.
 
 ### Create or update in bulk
 
@@ -324,7 +353,7 @@ The object must be inside the workflow's subtree and changeable by the run ident
 
 Planning states are `planned`, `in_progress`, `in_review`, `done`, `deprecated`. Names are never writable. Results, scores, levels and decisions are never writable. Moving evidence off `approved` or `rejected` puts its latest file back in the review queue, as changing the status by hand does.
 
-A document revision's status is not writable either, and a submitted, validated or published revision's markdown cannot be touched at all — the same rule the document editor applies. Publishing deprecates the revision it replaces and repoints the document at the new one, which a field write would not do. A workflow writes the draft; someone publishes it, and the rewrite is recorded in the document's edit history under the identity the workflow runs as.
+A document revision's status is not writable either, and a submitted, validated or published revision's markdown cannot be touched at all — the same rule the document editor applies. Publishing deprecates the revision it replaces and repoints the document at the new one, which a field write would not do. A workflow can only open a new draft when the document has no other revision in progress. A workflow writes the draft; someone publishes it, and the rewrite is recorded in the document's edit history under the identity the workflow runs as.
 
 **Replace** replaces the whole relation. It refuses to detach objects outside the workflow's scope, so a workflow cannot silently unlink a parent-domain object.
 
@@ -407,7 +436,7 @@ Files a batch of results against a technical posture, for one asset. Each result
 
 Output: `run_id`, `created`, `updated`, `unknown_count`, `unknown_ref_ids` (the first 20), `enrolled_asset`. Permission: `change_postureassessment`.
 
-Each row's `ref_id` is matched against the requirements of the posture's framework, so a scanner that reports benchmark numbers needs no mapping table. `result` must be one of `pass`, `fail`, `not_applicable`, `error` or `not_checked`; anything else fails the step. Rows whose `ref_id` matches nothing are counted and reported rather than failing the run, which is what you want when a scanner covers more than the framework does.
+Each row's `ref_id` is matched against the requirements of the posture's framework, so a scanner that reports benchmark numbers needs no mapping table. `result` must be one of `pass`, `fail`, `not_applicable`, `error` or `not_checked`; anything else fails the step. The results cannot come from an AI step, for the reason given in [What the model is and is not allowed to do](#what-the-model-is-and-is-not-allowed-to-do): publishing refuses it. Rows whose `ref_id` matches nothing are counted and reported rather than failing the run, which is what you want when a scanner covers more than the framework does.
 
 {% hint style="info" %}
 Set **Run id** to a value the step can compute the same way twice, and a retried or re-delivered batch patches the same run instead of stacking duplicates. Leave it empty and every run starts a new one, which is what a nightly scan wants.
@@ -514,6 +543,52 @@ Adds a user to a group or removes them.
 | Operation | **Add** or **Remove** |
 
 Output: `user_id`, `group_id`, `group_name`, `operation`. Permission: `change_usergroup`. The domain must be inside the workflow's subtree. Removing the last global administrator is refused.
+
+## Request approval
+
+Asks people for a decision and holds the run until they answer. In the palette, it is under **People**. The request is a [validation](../../concepts/validation-flows.md): approvers find it under **Validations** and are told by email and in the app, as for any other.
+
+| Setting | |
+|---|---|
+| Message to the approvers *expr* | What needs a decision, and why |
+| Stages | Decided in order. Each names **Approvers**, **Approver teams**, or both. With several, choose **One approver is enough** or **Every approver must approve**, which needs a different person for each |
+| Also ask someone named by the run | Adds an approver read from the run, for example `{{nodes.<ref>.object.owner}}`. **If the value is empty, ask** is required: that user or team is asked when nobody is named, when the person named cannot decide or view the objects, or when an earlier stage already needs them |
+| Objects to approve *expr* | A type and an id per object. Approvers must be able to view them to approve |
+| Days to answer | Covers the whole request, all stages included. Empty means no deadline |
+| Lock the approved assessments | Off by default. Locks the linked assessments once approved, as a manual validation does. The run identity needs the right to edit them, or the step fails before asking anyone |
+
+The step has four outputs. Connect the ones you need: an output left unconnected ends its path.
+
+| Output | When |
+|---|---|
+| **Approved** | Every stage approved |
+| **Rejected** | Someone rejected it |
+| **Changes requested** | Someone asked for changes. The request closes, and the workflow decides what comes next. To ask again, lead this path back to the step |
+| **Expired** | The deadline passed without an answer |
+
+Output: `decision` (`approved`, `rejected`, `changes_requested`, `expired`), `decided_by` (email), `decided_at`, `comment`, `ref_id`, `flow_id`, `stages`.
+
+Permission: add validation flows.
+
+Approvers decide, the run acts. They need access to the objects to approve, but not the right to edit them: a manager with read access to an audit can approve it. The steps that follow make their changes with the run identity, which needs the rights, as for any other step.
+
+The person who started the run cannot approve it, nor can the person whose change or form submission triggered it, unless **Allow self-validation** is on in the [general settings](../../configuration/settings/general.md). If the request is dropped or deleted before an answer, the step fails.
+
+### Stages or separate steps
+
+* **Several stages in one step** are signatures on the same decision. Any refusal refuses the whole request, and one person cannot sign two stages, unless **Allow the same approver on several stages** is on.
+* **Several Request approval steps** are separate decisions, each with its own outputs. Other steps and other teams can work in between, and the same person can be asked again: approve the scope, let a team do the work, then approve the result.
+
+What a refusal leads to is yours to draw:
+
+| To | Connect **Rejected** or **Changes requested** to |
+|---|---|
+| Ask an earlier approver again | That earlier step. It sends a new request, and the previous one stays in the history |
+| Have something fixed first | The steps that fix it, then back to the approval |
+| Stop the whole run | A **Stop run** step. Parallel paths stop and their pending requests are withdrawn |
+| End this path only | Nothing |
+
+Going back does not undo what the run already changed or locked. Place changes after the last approval they depend on.
 
 ## AI steps
 

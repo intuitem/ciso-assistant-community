@@ -76,7 +76,7 @@
 {#snippet tree(entries: [string, unknown][], basePath: string, depth: number)}
 	{#each entries as [key, value] (key)}
 		{@const path = basePath ? `${basePath}.${key}` : key}
-		<div style="padding-left: {depth * 12}px">
+		<div style="padding-inline-start: {depth * 12}px">
 			{#if isExpandable(value)}
 				<!-- Rows are divs (not buttons): rowActions renders real <button>
 				     controls inside, and buttons must not nest. -->

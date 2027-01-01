@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getModalStore, confirmModal } from '#lib/components/Modals/stores.js';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/components/utils/transitions.js';
 	import {
 		getBuilderContext,
 		getTranslation,
@@ -17,6 +17,7 @@
 		REFERENCEABLE_MODELS
 	} from './builder-utils.svelte';
 	import ConfirmAction from './ConfirmAction.svelte';
+	import ObjectReferenceFilters from './ObjectReferenceFilters.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 
@@ -92,6 +93,36 @@
 
 	const refModel = $derived(String(fileConfig.model ?? 'applied_control'));
 	const refMultiple = $derived(!!fileConfig.multiple);
+	const refFilters = $derived(
+		(fileConfig.filters && typeof fileConfig.filters === 'object'
+			? (fileConfig.filters as Record<string, unknown>)
+			: {}) as Record<string, unknown>
+	);
+	const refAssetType = $derived(String(refFilters.asset_type ?? ''));
+	const refFilteringLabels = $derived.by(() => {
+		const raw = refFilters.filtering_labels;
+		if (Array.isArray(raw)) return raw.map(String);
+		return typeof raw === 'string' && raw ? [raw] : [];
+	});
+	const refFolder = $derived(String(refFilters.folder ?? ''));
+
+	function patchReferenceFilters(patch: Record<string, unknown>) {
+		const currentConfig = (question.config as Record<string, unknown> | null) ?? {};
+		const filters = { ...refFilters, ...patch };
+		for (const key of Object.keys(filters)) {
+			const value = filters[key];
+			if (
+				value === '' ||
+				value === null ||
+				value === undefined ||
+				(Array.isArray(value) && value.length === 0)
+			) {
+				delete filters[key];
+			}
+		}
+		const { filters: _filters, ...rest } = currentConfig;
+		saveField('config', Object.keys(filters).length ? { ...rest, filters } : rest);
+	}
 
 	// Real-time mirror of the publish-time slider validation in `builder-state.ts`,
 	// so authors see the problem while editing instead of only when they click
@@ -323,7 +354,7 @@
 						<select
 							class="select text-xs"
 							value={refModel}
-							onchange={(e) => patchConfig({ model: e.currentTarget.value })}
+							onchange={(e) => patchConfig({ model: e.currentTarget.value, filters: null })}
 						>
 							{#each REFERENCEABLE_MODELS as model}
 								<option value={model}>{safeTranslate(model)}</option>
@@ -339,6 +370,29 @@
 						/>
 						<span class="text-xs text-surface-600-400">{m.builderReferenceMultiple()}</span>
 					</label>
+				</div>
+				<div class="mt-2 flex flex-wrap items-center gap-3">
+					{#if refModel === 'asset'}
+						<label class="flex items-center gap-1.5">
+							<span class="text-xs text-surface-600-400">{safeTranslate('type')}</span>
+							<select
+								class="select text-xs"
+								value={refAssetType}
+								onchange={(e) => patchReferenceFilters({ asset_type: e.currentTarget.value })}
+							>
+								<option value={''}>—</option>
+								<option value="PR">{safeTranslate('primary')}</option>
+								<option value="SP">{safeTranslate('support')}</option>
+							</select>
+						</label>
+					{/if}
+					<ObjectReferenceFilters
+						id={question.id}
+						labels={refFilteringLabels}
+						folder={refFolder}
+						showLabels={refModel !== 'perimeter'}
+						onChange={patchReferenceFilters}
+					/>
 				</div>
 				<p class="text-[10px] text-surface-500">{m.builderReferenceHint()}</p>
 			{/if}

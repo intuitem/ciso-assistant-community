@@ -4,6 +4,8 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import TierCard from '#lib/components/DetailView/TierCard.svelte';
+	import AnsweringModeCard from '#lib/components/QuickForms/AnsweringModeCard.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import VulnerabilitySummaryCard from '#lib/components/DetailView/VulnerabilitySummaryCard.svelte';
 	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -43,23 +45,37 @@
 
 	function addMembers(): void {
 		const groupId = data.data.id;
+		const scopeFilters = { exclude_user_groups: groupId };
 		openEntityPicker(modalStore, {
-			endpoint: 'users',
 			title: m.addMembers(),
 			subtitle: data.data.name ?? data.data.str,
-			labelField: 'email',
-			secondaryField: 'str',
-			activeField: 'is_active',
-			// Add-only: exclude users already in the group so the picker only ever
-			// lists candidates to add. Removal is a batch action on the Users tab.
-			scopeFilters: { exclude_user_groups: groupId },
 			confirmLabel: m.addMembers(),
-			async onConfirm(ids: string[]) {
+			kinds: [
+				{
+					key: 'users',
+					label: m.users(),
+					endpoint: 'users',
+					labelField: 'email',
+					secondaryField: 'str',
+					activeField: 'is_active',
+					scopeFilters
+				},
+				{
+					key: 'teams',
+					label: m.teams(),
+					icon: 'fa-solid fa-people-group',
+					endpoint: 'teams',
+					secondaryField: 'folder.str',
+					scopeFilters: { ...scopeFilters, editable: 'true' }
+				}
+			],
+			async onConfirm(ids: string[], kind?: string) {
 				if (!ids.length) return;
+				const teams = kind === 'teams';
 				const res = await fetch(`/user-groups/${groupId}/add-members`, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ users: ids })
+					body: JSON.stringify(teams ? { teams: ids } : { users: ids })
 				});
 				if (!res.ok) {
 					const body = await res.json().catch(() => ({}));
@@ -74,7 +90,7 @@
 				}
 				await refreshAll();
 				toastStore.trigger({
-					message: m.membersAdded(),
+					message: teams ? m.teamsAdded() : m.membersAdded(),
 					background: 'preset-filled-success-500'
 				});
 			}
@@ -108,6 +124,17 @@
 	</div>
 {/if}
 
+{#if data.urlModel === 'users' && data.data?.is_third_party}
+	<!-- Same notice as on the edit page: the flag itself sits behind "view more". -->
+	<p
+		class="card preset-tonal-warning p-3 mb-2 text-sm flex gap-2"
+		data-testid="third-party-user-notice"
+	>
+		<i class="fa-solid fa-handshake mt-0.5"></i>
+		<span>{m.userIsThirdPartyNotice()}</span>
+	</p>
+{/if}
+
 {#if data.urlModel === 'stakeholders'}
 	<DetailView {data}>
 		{#snippet widgets()}
@@ -118,6 +145,15 @@
 	<DetailView {data}>
 		{#snippet widgets()}
 			<TierCard object={data.data} urlModel={data.urlModel} />
+		{/snippet}
+	</DetailView>
+{:else if data.urlModel === 'quick-forms'}
+	<DetailView {data}>
+		{#snippet widgets()}
+			<div class="space-y-4">
+				<FormGuide guide={data.data.guide} />
+				<AnsweringModeCard quickForm={data.data} />
+			</div>
 		{/snippet}
 	</DetailView>
 {:else if data.urlModel === 'vulnerabilities'}
@@ -140,6 +176,11 @@
 			<VulnerabilitySummaryCard vulnerability={data.data} />
 		{/snippet}
 	</DetailView>
+{:else if data.urlModel === 'users' && data.data?.is_third_party}
+	<!-- A third party is never created by just-in-time provisioning nor made a
+	     superuser. IdP groups and SCIM status stay shown: SSO is a possible
+	     configuration, and leftovers from before the no-sync rule must be visible. -->
+	<DetailView {data} exclude={['is_jit_provisioned', 'is_superuser']} />
 {:else}
 	<DetailView {data} />
 {/if}

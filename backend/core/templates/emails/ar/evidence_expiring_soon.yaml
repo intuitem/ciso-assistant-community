@@ -1,0 +1,11 @@
+subject: "CISO Assistant: دليل تنتهي صلاحيته خلال ${days_remaining} يوم"
+body: |
+  مرحبًا،
+
+  عدد الأدلة التي تنتهي صلاحيتها خلال ${days_remaining} يوم: ${evidence_count}
+
+  ${evidence_list}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة هذه الأدلة وتحديثها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

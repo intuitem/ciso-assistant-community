@@ -84,6 +84,29 @@ def error_messages(instance):
 
 @pytest.mark.django_db
 class TestComputeAction:
+    def test_text_functions_in_compute_expressions(self):
+        version = flow(
+            [
+                {
+                    "type": "compute",
+                    "expressions": [
+                        {"key": "slug", "expression": "lower(replace(name, ' ', '-'))"},
+                        {
+                            "key": "short",
+                            "expression": "substring(upper(name), 0, 4)",
+                        },
+                    ],
+                }
+            ],
+            variables=[var("name", "string", "Acme Corp")],
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED, error_messages(
+            instance
+        )
+        assert instance.variables["slug"] == "acme-corp"
+        assert instance.variables["short"] == "ACME"
+
     def test_writes_variables_and_node_output(self):
         # `label` reads `score`, and sorts before it: PostgreSQL's jsonb
         # reorders object keys, which is why rows are a list and not a dict.

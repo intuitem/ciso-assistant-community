@@ -143,7 +143,11 @@ export const loadDetail = async ({ event, model, id }) => {
 		]);
 		// The (app) layout redirect runs concurrently with this load, so it cannot be
 		// relied on to have happened before the folder-permission filter reads `user`.
-		if (!user) throw redirect(302, `/login?next=${event.url.pathname}`);
+		if (!user)
+			throw redirect(
+				302,
+				`/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`
+			);
 		await Promise.all(
 			model.reverseForeignKeyFields
 				// Flag from the reverse FK when it declares one, else from the model.
@@ -175,15 +179,10 @@ export const loadDetail = async ({ event, model, id }) => {
 					const tableFieldsRef = listViewFields[e.urlModel];
 					// A table offering the column picker needs the optional columns in its head:
 					// that head is the universe the picker chooses from.
-					const tableFields = e.columnSelector
-						? {
-								head: [...tableFieldsRef.head, ...(tableFieldsRef.optionalFields?.head ?? [])],
-								body: [...tableFieldsRef.body, ...(tableFieldsRef.optionalFields?.body ?? [])]
-							}
-						: {
-								head: [...tableFieldsRef.head],
-								body: [...tableFieldsRef.body]
-							};
+					const tableFields = {
+						head: [...tableFieldsRef.head, ...(tableFieldsRef.optionalFields?.head ?? [])],
+						body: [...tableFieldsRef.body, ...(tableFieldsRef.optionalFields?.body ?? [])]
+					};
 					const index = tableFields.body.indexOf(e.field);
 					if (index > -1) {
 						tableFields.head.splice(index, 1);
@@ -267,19 +266,18 @@ export const loadDetail = async ({ event, model, id }) => {
 				})
 		);
 	}
-	// Fetch counts for each reverse FK tab in parallel
-	if (model.reverseForeignKeyFields && reverseCounts) {
-		for (const e of model.reverseForeignKeyFields) {
-			const count = reverseCounts[getModelInfo(e.urlModel).name];
-			if (relatedModels[e.urlModel] && typeof count === 'number') {
-				relatedModels[e.urlModel].count = count;
-			}
-		}
-	} else if (model.reverseForeignKeyFields) {
+	// Counts for each reverse FK tab. A model with a counts endpoint got them in
+	// one request; a tab that endpoint leaves out asks its own list, in parallel.
+	if (model.reverseForeignKeyFields) {
 		await Promise.all(
 			model.reverseForeignKeyFields
 				.filter((e) => relatedModels[e.urlModel])
 				.map(async (e) => {
+					const known = reverseCounts?.[getModelInfo(e.urlModel).name];
+					if (typeof known === 'number') {
+						relatedModels[e.urlModel].count = known;
+						return;
+					}
 					try {
 						let countUrl: string;
 						if (e.endpointUrl?.startsWith('./')) {
@@ -312,6 +310,10 @@ export const loadDetail = async ({ event, model, id }) => {
 	}
 
 	let title = data.str || data.name || data.email || data.label || data.id;
+	// A commitment has no name: it goes by the object it is about.
+	if (model.urlModel === 'commitments' && data.target?.str) {
+		title = data.target.str;
+	}
 	if (model.urlModel === 'reference-controls') {
 		const hasName = typeof data.name === 'string' && data.name.trim().length > 0;
 		title = hasName ? data.name : data.ref_id || title;

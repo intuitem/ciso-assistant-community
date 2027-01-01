@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isRtl } from '#lib/utils/direction.js';
 	import { m } from '#paraglide/messages.js';
 	import { getBuilderContext } from './builder-state';
 
@@ -31,8 +32,8 @@
 						{ keys: [altKey, 'Enter'], label: m.builderKbAddPageAtEnd() }
 					]
 				: [
-						{ keys: [altKey, '→'], label: m.builderKbIndentNode() },
-						{ keys: [altKey, '←'], label: m.builderKbOutdentNode() },
+						{ keys: [altKey, isRtl() ? '←' : '→'], label: m.builderKbIndentNode() },
+						{ keys: [altKey, isRtl() ? '→' : '←'], label: m.builderKbOutdentNode() },
 						{ keys: [altKey, 'Enter'], label: m.builderKbAddChild() },
 						{ keys: [altKey, shiftKey, 'Enter'], label: m.builderKbAddSiblingBelow() },
 						{ keys: [cmdKey, '.'], label: m.builderKbToggleAssessable() }

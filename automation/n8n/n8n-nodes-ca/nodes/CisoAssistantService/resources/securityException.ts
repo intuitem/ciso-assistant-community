@@ -164,6 +164,10 @@ export const fields: INodeProperties[] = [
         value: "in_review",
       },
       {
+        name: "Rejected",
+        value: "rejected",
+      },
+      {
         name: "Resolved",
         value: "resolved",
       },
@@ -230,6 +234,10 @@ export const fields: INodeProperties[] = [
       {
         name: "In Review",
         value: "in_review",
+      },
+      {
+        name: "Rejected",
+        value: "rejected",
       },
       {
         name: "Resolved",

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Il modulo rapido '${response_name}' è pronto per il tuo contributo"
+body: |
+  Salve,
+
+  Sei stato scelto come rispondente al seguente modulo rapido:
+
+  - Risposta: ${response_name}
+  - Modulo: ${quick_form_name}
+  - Data di scadenza: ${due_date}
+
+  Accedi a CISO Assistant per compilarlo: [Apri il modulo](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Grazie.

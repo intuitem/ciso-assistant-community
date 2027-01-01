@@ -181,6 +181,7 @@ See [Steps](steps.md).
 | Post scan results | `run_id`, `created`, `updated`, `unknown_count`, `unknown_ref_ids`, `enrolled_asset` | `change_postureassessment` |
 | Send email | `recipients`, `subject` | None |
 | HTTP request | `status`, `body`, `items`, `count`, `pages`, `truncated`, `unreachable`, `host`, `reason` | None |
+| Request approval | `decision`, `decided_by`, `decided_at`, `comment`, `ref_id`, `flow_id`, `stages` | `add_validationflow` |
 | Ask AI for values | One key per value, `_input_truncated` | None |
 | Ask AI for text | `text`, `_input_truncated` | None |
 | Provision domain | `folder_id`, `folder_name`, `created` | `add_folder`, `change_folder` |
@@ -211,16 +212,19 @@ See [Read objects](actions.md#read-objects).
 
 ### Create object
 
-- Created in the workflow's domain. Some objects live in their parent's domain: purpose, risk scenario, external rating.
+- Created in the workflow's domain. Some objects live in their parent's domain: purpose, risk scenario, external rating, contract.
 - References accept an id, a urn or a name. Names resolve in the workflow's subtree and the root only, never in intermediate parents.
 - **Update when it already exists** matches by name in the landing domain. Not available for audits, entity assessments, managed documents, document revisions, validation flows.
 - Bold fields in the [action reference](actions.md#create-object) are mandatory and checked at publish.
 - Choice fields must receive an accepted value, otherwise the step fails permanently.
 - `timeline_entry` type: only `detection`, `mitigation`, `observation`.
 - `entity_score`: one reading per provider per day. Turn upsert on to correct same-day re-runs.
+- `solution`, `contract`: matched by name within the same provider.
+- `representative`: matched by entity and email. It never takes over another entity's contact.
 - `task_template`: creates the occurrence too. Upsert re-dates it.
 - `validation_flow`: the requester is the run identity, unless `requester` names a user who can view and change validation flows in the domain.
 - `right_request`: opens in **New**.
+- `quick_form_response`: opens a draft quick form. `subject` fills and locks the subject question; `answers` prefills answers by question URN (empty templates leave a question blank), and respondents can change them before submitting. A key with a colon or a hyphen is read in a compute step first, not in a template.
 
 See [Create object](actions.md#create-object).
 
@@ -304,6 +308,17 @@ See [HTTP request](actions.md#http-request).
 | Manage group membership | Reader, Approver, Analyst, Domain manager, Respondent. User by email or id. Domain in the subtree. Removing the last global admin is refused |
 
 See [Identity steps](actions.md#identity-steps).
+
+### Request approval
+
+- Four outputs: **Approved**, **Rejected**, **Changes requested**, **Expired**. Unconnected = that path ends. Inside a Loop, all four must return to it.
+- Approvers: users, teams, or someone named by the run with a required fallback. Several stages, decided in order.
+- Approvers need access to the objects, not edit rights. Changes are made with the run identity.
+- Stages = signatures on one decision. Separate steps = separate decisions, and the same person can answer both.
+- A refusal can lead back to an earlier step, to **Stop run** (cancels everything), or nowhere (ends that path).
+- Waiting does not count in the **Time limit**.
+
+See [Request approval](actions.md#request-approval).
 
 ### AI steps
 
@@ -393,7 +408,7 @@ See [Variables and secrets](variables-and-secrets.md).
 - No braces: `A * B`, not `{{A}} * {{B}}`.
 - Int and double mix (`3 * 2.5` = `7.5`), but int / int truncates (`7 / 2` = `3`). Number and string do not mix.
 - Reading a missing field fails the step. Guard with `has(...)`.
-- Functions: `size`, `has`, `int`, `double`, `string`, `timestamp`, `map`, `filter`, `exists`, `all`, `sum`, `avg`, `min`, `max`, `round(x[, digits])` (half up), `floor`, `ceil`, `abs`. `%` takes two ints. Macros nest two levels max.
+- Functions: `size`, `has`, `int`, `double`, `string`, `timestamp`, `map`, `filter`, `exists`, `all`, `sum`, `avg`, `min`, `max`, `round(x[, digits])` (half up), `floor`, `ceil`, `abs`, `upper`, `lower`, `replace(text, old, new)`, `substring(text, start[, length])`. `%` takes two ints. Macros nest two levels max.
 - Syntax errors fail at publish. Type errors, missing fields, division by zero fail at run time, no retry.
 - Each row previews its result against the reference run, or the defaults before any run.
 
@@ -427,7 +442,7 @@ See [Permissions and security](permissions-and-security.md).
 
 - **Execute** starts from Manual. Without one, a picker asks which trigger.
 - **Run with variables** overrides values for one run, type-checked.
-- Statuses: Active (running or waiting on email), Completed, Failed.
+- Statuses: Active (running, or waiting on an email or an approval), Completed, Failed. **Stop this run** ends a run waiting for an approval.
 - Buttons: **Use as reference data** (real values everywhere in the builder), **Show on canvas**, **Replay**.
 - Runs are history: never edited, resumed or deleted. Fix and run again.
 - Safety nets: 5000 step executions per run, email waiting more than 15 minutes fails (`deferred action was never delivered`).

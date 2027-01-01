@@ -1,5 +1,6 @@
 from collections import Counter
 from itertools import chain
+import copy
 import difflib
 import json
 import re
@@ -52,13 +53,14 @@ from core.cel_service import (
     validate_framework_expressions,
     validate_quick_form_expressions,
 )
-from core.quick_form_apply import validate_on_accept_document
+from core.quick_form_apply import library_forms, validate_on_accept_document
 from core.excel import ExcelUploadHandler
 from core.helpers import get_sorted_requirement_nodes
 from core.models import (
     ComplianceAssessment,
     Framework,
     LibraryDraft,
+    LibraryFilteringLabel,
     LibraryUpdater,
     LoadedLibrary,
     Question,
@@ -133,6 +135,10 @@ class StoredLibraryFilterSet(LibraryMixinFilterSet):
             )
         ),
         method="filter_object_type",
+    )
+    # Several labels narrow the list: "FRANCE" and "HEALTH" means both.
+    filtering_labels = df.ModelMultipleChoiceFilter(
+        queryset=LibraryFilteringLabel.objects.all(), conjoined=True
     )
     is_loaded = df.BooleanFilter(
         method="filter_is_loaded",
@@ -240,7 +246,7 @@ class StoredLibraryViewSet(BaseModelViewSet):
         if lib is None:
             return Response(data="Library not found.", status=HTTP_404_NOT_FOUND)
         data = StoredLibrarySerializer(lib).data
-        return Response(data)
+        return Response({**data, "quick_forms": library_forms(lib.content)})
 
     @action(detail=True, methods=["get"])
     def content(self, request, pk):
@@ -458,7 +464,7 @@ class StoredLibraryViewSet(BaseModelViewSet):
                             )
 
                             # Log security violations specifically
-                            if result["status"] == 400:
+                            if result.get("error") == "File failed security validation":
                                 logger.warning(
                                     "Excel security violation detected",
                                     filename=attachment.name,
@@ -1089,6 +1095,7 @@ class LibraryDraftViewSet(BaseModelViewSet):
         "framework_editor_preview": "view_librarydraft",
         "add_framework": "change_librarydraft",
         "add_quick_form": "change_librarydraft",
+        "convert_object": "change_librarydraft",
         "quick_form_editor_preview": "view_librarydraft",
         "upsert_object": "change_librarydraft",
         "delete_object": "change_librarydraft",
@@ -1202,9 +1209,11 @@ class LibraryDraftViewSet(BaseModelViewSet):
         the canonical artifact; anything else is a working copy whose URNs may
         still change, so the filename says so."""
         draft = self.get_object()
-        library_yaml = yaml.safe_dump(
-            draft.to_library_dict(), sort_keys=False, allow_unicode=True
-        )
+        from core.object_references import strip_export_folder_filters
+
+        document = copy.deepcopy(draft.to_library_dict())
+        strip_export_folder_filters(document["objects"])
+        library_yaml = yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
         response = HttpResponse(library_yaml, content_type="application/yaml")
         safe_ref = re.sub(r"[^A-Za-z0-9._-]+", "-", draft.ref_id or "library")
         clean = draft.identity_locked and not draft.has_unpublished_changes
@@ -1715,6 +1724,69 @@ class LibraryDraftViewSet(BaseModelViewSet):
             status=HTTP_201_CREATED,
         )
 
+    @action(detail=True, methods=["post"], url_path="convert-object")
+    @transaction.atomic
+    def convert_object(self, request, pk):
+        """Convert the draft's quick form into a framework (pages become
+        requirements) or its framework into a quick form, next to the source."""
+        draft = self._locked_draft()
+        target = request.data.get("to")
+        if target not in ("frameworks", "quick_forms"):
+            return Response(
+                {"error": "invalidConversionTarget"}, status=HTTP_400_BAD_REQUEST
+            )
+        if not (
+            re.match(LibraryDraft.IDENTITY_REGEX, draft.packager)
+            and re.match(LibraryDraft.IDENTITY_REGEX, draft.ref_id)
+        ):
+            return Response(
+                {"error": "identityNotMintable"}, status=HTTP_400_BAD_REQUEST
+            )
+        content = builder.normalize_objects(draft.content or {})
+        if content.get(target):
+            return Response(
+                {"error": "singleObjectOfKindPerLibrary", "field": target},
+                status=HTTP_400_BAD_REQUEST,
+            )
+        source_urn = request.data.get("source_urn")
+        if target == "frameworks":
+            source, error = self._pick_quick_form(content, source_urn)
+        else:
+            source, error = self._pick_framework(content, source_urn)
+        if error is not None:
+            return error
+        if target == "quick_forms" and not any(
+            node.get("assessable") and node.get("questions")
+            for node in source.get("requirement_nodes") or []
+        ):
+            return Response(
+                {"error": "noQuestionToConvert"}, status=HTTP_400_BAD_REQUEST
+            )
+        urn = builder.object_urn_base(draft.packager, draft.ref_id, target)
+        try:
+            converted, dropped_conditions = (
+                qf_editor.quick_form_to_framework_object(source, framework_urn=urn)
+                if target == "frameworks"
+                else qf_editor.framework_to_quick_form_object(
+                    source, quick_form_urn=urn
+                )
+            )
+        except builder.BuilderError as e:
+            logger.warning("Builder rejected the conversion", error=e)
+            return Response({"error": "conversionFailed"}, status=HTTP_400_BAD_REQUEST)
+        content[target] = [converted]
+        if shape_errors := builder.check_document_shape(content):
+            return Response(
+                {"error": "draftShapeInvalid", "details": shape_errors},
+                status=HTTP_400_BAD_REQUEST,
+            )
+        draft.content = content
+        draft.save(update_fields=["content", "updated_at"])
+        return Response(
+            {"status": "ok", "urn": urn, "dropped_conditions": dropped_conditions},
+            status=HTTP_201_CREATED,
+        )
+
     @action(detail=True, methods=["get", "put"], url_path="quick-form-editor")
     def quick_form_editor(self, request, pk):
         """Bridge to the visual editor for the quick form of the draft.
@@ -1822,7 +1894,16 @@ class LibraryDraftViewSet(BaseModelViewSet):
                 logger.warning("Builder rejected the draft", error=e)
                 return Response({"error": str(e)}, status=HTTP_400_BAD_REQUEST)
 
-        return Response(fill_preview(quick_form, request.data.get("answers")))
+        # Once published, a form keeps the answering mode chosen for it.
+        published = QuickForm.objects.filter(
+            urn=str(quick_form.get("urn")).lower()
+        ).first()
+        return Response(
+            {
+                **fill_preview(quick_form, request.data.get("answers")),
+                "answering_mode": (published or QuickForm()).effective_answering_mode,
+            }
+        )
 
     @action(detail=True, methods=["post"], url_path="quick-form-editor-preview")
     def quick_form_editor_preview(self, request, pk):
@@ -1849,7 +1930,12 @@ class LibraryDraftViewSet(BaseModelViewSet):
         quick_form_urn = str(quick_form.get("urn", "")).lower()
         live = QuickForm.objects.filter(urn=quick_form_urn).first()
         live_pages = (
-            {page.urn: page for page in QuickFormPage.objects.filter(quick_form=live)}
+            {
+                page.urn: page
+                for page in QuickFormPage.objects.filter(
+                    quick_form=live, is_removed=False
+                )
+            }
             if live
             else {}
         )
@@ -1870,9 +1956,9 @@ class LibraryDraftViewSet(BaseModelViewSet):
                         doc_choice_urns.add(str(choice["urn"]).lower())
         live_question_urns = (
             set(
-                Question.objects.filter(page__quick_form=live).values_list(
-                    "urn", flat=True
-                )
+                Question.objects.filter(
+                    page__quick_form=live, is_removed=False
+                ).values_list("urn", flat=True)
             )
             if live
             else set()
@@ -1880,7 +1966,7 @@ class LibraryDraftViewSet(BaseModelViewSet):
         live_choice_urns = (
             set(
                 QuestionChoice.objects.filter(
-                    question__page__quick_form=live
+                    question__page__quick_form=live, question__is_removed=False
                 ).values_list("urn", flat=True)
             )
             if live

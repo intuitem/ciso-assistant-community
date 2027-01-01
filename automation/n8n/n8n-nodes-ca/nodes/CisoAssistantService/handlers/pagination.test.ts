@@ -29,7 +29,7 @@ function run(params: Record<string, unknown>, serverMax = 200) {
   } as unknown as IExecuteFunctions;
   const context = {
     executeFunctions,
-    credentials: { baseUrl: "http://ca/api", patKey: "t", skipTLS: false },
+    credentials: { baseUrl: "http://ca/api", patToken: "t", skipTLS: false },
     itemIndex: 0,
   };
   return new DomainHandler()

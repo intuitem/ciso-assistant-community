@@ -24,9 +24,15 @@ from core.models import (
     ValidationFlow,
 )
 from iam.models import Folder, User
+from automation.workflows.actions import validate_create_config
 from automation.workflows.engine import start_instance
 from automation.workflows.graph import save_graph
-from automation.workflows.models import Workflow, WorkflowInstance, WorkflowVersion
+from automation.workflows.models import (
+    Workflow,
+    WorkflowInstance,
+    WorkflowNode,
+    WorkflowVersion,
+)
 from automation.workflows.tests.helpers import publisher_user
 from automation.workflows.tests.test_run_authz import grant
 
@@ -145,6 +151,82 @@ class TestCreatingATask:
         assert list(template.assigned_to.all()) == []
         assert TaskNode.objects.filter(task_template=template).count() == 1
 
+    def test_it_can_carry_a_rendered_link(self, domain):
+        version = action_flow(
+            domain,
+            {
+                "type": "create_object",
+                "model": "task_template",
+                "fields": {
+                    "name": "Open the ticket",
+                    "link": "https://localhost:8443/tickets/{{payload.ticket}}",
+                },
+            },
+        )
+        instance = start_instance(version, payload={"ticket": "T-42"})
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        template = TaskTemplate.objects.get(folder=domain)
+        assert template.link == "https://localhost:8443/tickets/T-42"
+
+    @pytest.mark.parametrize(
+        "link",
+        [
+            "ftp://example.com/ticket",
+            "example.com/ticket",
+            "https://example.com/" + "a" * 2048,
+        ],
+    )
+    def test_a_bad_link_is_refused_without_creating_anything(self, domain, link):
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "task_template",
+                    "fields": {"name": "Bad link", "link": link},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not TaskTemplate.objects.filter(folder=domain).exists()
+
+    def test_an_empty_link_leaves_no_link(self, domain):
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "task_template",
+                    "fields": {"name": "No link", "link": ""},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert TaskTemplate.objects.get(folder=domain).link is None
+
+    @pytest.mark.parametrize(
+        "link, expected",
+        [
+            ("ftp://example.com/ticket", ["action_create_bad_url"]),
+            ("ftp://{{payload.ticket}}", ["action_create_bad_url"]),
+            ("example.com/{{payload.ticket}}", ["action_create_bad_url"]),
+            ("https://example.com/{{payload.ticket}}", []),
+            ("http{{payload.rest}}", []),
+            ("{{payload.url}}", []),
+        ],
+    )
+    def test_a_bad_link_is_caught_at_publish(self, link, expected):
+        errors = validate_create_config(
+            WorkflowNode(
+                action_config={
+                    "type": "create_object",
+                    "model": "task_template",
+                    "fields": {"name": "Bad link", "link": link},
+                }
+            )
+        )
+        assert [c for c, _ in errors] == expected
+
     def test_an_unknown_assignee_is_refused(self, domain):
         instance = start_instance(
             action_flow(
@@ -200,7 +282,7 @@ class TestCreatingAValidationFlow:
         assert flow.approver == approver
         # The run's identity asked, the same one its reads and writes use.
         assert flow.requester == publisher_user()
-        assert list(flow.compliance_assessments.all()) == [audit]
+        assert list(flow.get_items("compliance_assessments")) == [audit]
         assert flow.validation_deadline == deadline
         assert flow.status == ValidationFlow.Status.SUBMITTED
         assert flow.ref_id.startswith("VAL.")
@@ -470,6 +552,32 @@ class TestTheSideEffectsTheEditorHas:
         occurrence = TaskNode.objects.get(task_template=template)
         assert occurrence.due_date == later
         assert list(template.assigned_to.all()) == [assignee]
+
+    def test_an_upsert_updates_the_link_and_refuses_a_bad_one(self, domain):
+        def run(fields):
+            return start_instance(
+                action_flow(
+                    domain,
+                    {
+                        "type": "create_object",
+                        "model": "task_template",
+                        "upsert": True,
+                        "fields": {"name": "Linked task", **fields},
+                    },
+                )
+            )
+
+        first = run({"link": "https://example.com/first"})
+        assert first.status == WorkflowInstance.Status.COMPLETED, first.variables
+        second = run({"link": "https://example.com/second"})
+        assert second.status == WorkflowInstance.Status.COMPLETED, second.variables
+        template = TaskTemplate.objects.get(folder=domain)
+        assert template.link == "https://example.com/second"
+
+        bad = run({"link": "ftp://example.com/ticket"})
+        assert bad.status == WorkflowInstance.Status.FAILED
+        template.refresh_from_db()
+        assert template.link == "https://example.com/second"
 
     def test_a_recurring_task_of_the_same_name_is_left_alone(self, domain):
         """Matching one would re-date every occurrence it has ever had."""

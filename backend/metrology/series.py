@@ -98,6 +98,32 @@ def shift_period(start, frequency, count=1):
     return start + _STEPS.get(frequency, datetime.timedelta(days=1)) * count
 
 
+# Days after a period ends before its value is late, when the metric sets
+# none. Under 28 so a monthly due date never drifts into the next period.
+DEFAULT_GRACE_DAYS = {
+    "daily": 1,
+    "weekly": 2,
+    "monthly": 5,
+    "quarterly": 15,
+    "yearly": 31,
+}
+
+
+def due_date(start, frequency, grace):
+    """The moment the value of the period at ``start`` turns late: the grace
+    counts whole days from the period's last one, so a month ending on the
+    31st with five days of grace is in time through the 5th."""
+    return shift_period(start, frequency) + datetime.timedelta(days=grace)
+
+
+def last_due_period(now, frequency, grace):
+    """The latest period whose value is no longer in time at ``now``: the
+    newest one with due_date() behind it."""
+    return shift_period(
+        period_start(now - datetime.timedelta(days=grace), frequency), frequency, -1
+    )
+
+
 # ---------- inputs ----------
 
 

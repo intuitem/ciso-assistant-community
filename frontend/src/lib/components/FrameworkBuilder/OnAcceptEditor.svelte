@@ -300,7 +300,7 @@
 									{/if}
 								</select>
 								{#if !row.thresholds}
-									<span class="text-surface-500">→</span>
+									<span class="inline-block rtl:-scale-x-100 text-surface-500">→</span>
 									{@render tierSelect(row.tier ?? '', (tier) => updateRow(index, { ...row, tier }))}
 								{/if}
 								<button

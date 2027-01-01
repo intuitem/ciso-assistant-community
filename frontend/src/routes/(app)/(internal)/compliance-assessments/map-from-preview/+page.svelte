@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import UsedMappingSets from '#lib/components/Mapping/UsedMappingSets.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { getFlash } from 'sveltekit-flash-message';
@@ -106,7 +107,7 @@
 				<div class="text-sm text-surface-600-400 mt-1">
 					<span class="font-medium">{m.source()}:</span>
 					{preview.source_audit.name} ({preview.source_audit.framework})
-					<span class="mx-2">→</span>
+					<span class="inline-block rtl:-scale-x-100 mx-2">→</span>
 					<span class="font-medium">{m.target()}:</span>
 					{preview.target_audit.name} ({preview.target_audit.framework})
 				</div>
@@ -140,6 +141,8 @@
 			<span class="font-semibold">{preview.updated_count}</span>
 			{m.requirementsUpdated()}
 		</div>
+
+		<UsedMappingSets mappingSets={preview.used_mapping_sets} class="mt-4" />
 	</div>
 
 	<!-- Compliance Distribution Comparison -->
