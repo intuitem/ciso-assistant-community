@@ -596,12 +596,13 @@
 			return (await res.json()).results;
 		} catch (error) {
 			notifyLoadError(error);
-			return [];
+			return null;
 		}
 	}
 
 	async function loadGroupRows(query: string, offset: number, limit: number) {
 		let total = 0;
+		let failed = false;
 		const rows = await loadTableData({
 			state: {
 				offset,
@@ -613,9 +614,12 @@
 			fields: { head: allColumnKeys, body: allColumnKeys },
 			featureFlags: page.data?.featureflags,
 			customFields,
-			onError: notifyLoadError
+			onError: (error) => {
+				failed = true;
+				notifyLoadError(error);
+			}
 		});
-		return { rows, total };
+		return { rows: rows ?? [], total, failed };
 	}
 
 	let currentLoad: Promise<any[]> = Promise.resolve([]);
@@ -1344,7 +1348,7 @@
 	// Clear selection when rows change (page/filter change)
 	let previousRowSignature = '';
 	$effect(() => {
-		const sig = [groupBy, groupQuery, ...$rows.map((r: any) => r.meta?.id)].join(',');
+		const sig = [groupBy, groupQuery, groupVersion, ...$rows.map((r: any) => r.meta?.id)].join(',');
 		if (previousRowSignature && sig !== previousRowSignature) {
 			selectedIds = new Set();
 			expandedCards = new Set();

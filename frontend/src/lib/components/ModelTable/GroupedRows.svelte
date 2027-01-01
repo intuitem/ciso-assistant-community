@@ -20,12 +20,12 @@
 		version: number;
 		colspan: number;
 		depth?: number;
-		loadGroups: (field: string, query: string) => Promise<Group[]>;
+		loadGroups: (field: string, query: string) => Promise<Group[] | null>;
 		loadRows: (
 			query: string,
 			offset: number,
 			limit: number
-		) => Promise<{ rows: TableSource[]; total: number }>;
+		) => Promise<{ rows: TableSource[]; total: number; failed: boolean }>;
 		dataRow: Snippet<[TableSource]>;
 		/** Rows of a closed group leave the screen, so they must leave the selection too. */
 		onCollapse?: () => void;
@@ -55,38 +55,48 @@
 	let shownGroups = $state(GROUP_PAGE_SIZE);
 	let loading = $state(true);
 	let loadingMore = $state(false);
+	let reloading = $state(false);
+	// Server offset of the next page: dropped duplicates still count as read.
+	let offset = $state(0);
 	let open: Record<string, boolean> = $state({});
 	// Bumped by each reload, so answers to older requests are dropped.
 	let request = 0;
 
 	async function load(field: string | undefined, query: string, limit: number) {
-		if (field) return { groups: await loadGroups(field, query), rows: [], total: 0 };
+		if (field) {
+			const groups = await loadGroups(field, query);
+			return { groups: groups ?? [], rows: [], total: 0, failed: groups === null };
+		}
 		return { groups: [], ...(await loadRows(query, 0, limit)) };
 	}
 
 	$effect(() => {
 		void version;
 		const token = ++request;
+		reloading = true;
 		// A reload keeps the rows already shown, in one request.
 		const args = [field, query, untrack(() => Math.max(rows.length, PAGE_SIZE))] as const;
 		untrack(() => load(...args)).then((result) => {
 			if (token !== request) return;
-			({ groups, rows, total } = result);
+			reloading = false;
 			loading = false;
+			if (result.failed) return;
+			({ groups, rows, total } = result);
+			offset = rows.length;
 		});
 	});
 
 	async function loadMore() {
 		const token = request;
 		loadingMore = true;
-		const next = await loadRows(query, rows.length, PAGE_SIZE);
+		const next = await loadRows(query, offset, PAGE_SIZE);
 		loadingMore = false;
-		if (token !== request) return;
+		if (token !== request || next.failed) return;
+		offset += next.rows.length;
 		// Rows shifted by an edit in between would come twice.
 		const shown = new Set(rows.map((row) => row.meta.id));
 		rows = [...rows, ...next.rows.filter((row) => !shown.has(row.meta.id))];
-		// A failed request reports 0: keep More so it can be retried.
-		if (next.total) total = next.total;
+		total = next.total;
 	}
 </script>
 
@@ -177,13 +187,13 @@
 	{@render dataRow(row)}
 {/each}
 
-{#if rows.length < total}
+{#if rows.length < total && offset < total}
 	{#snippet more()}
 		<button
 			type="button"
 			class="flex items-center gap-2 py-2 text-xs text-primary-700-300 hover:underline disabled:opacity-50"
 			style={indent}
-			disabled={loadingMore}
+			disabled={loadingMore || reloading}
 			onclick={loadMore}
 		>
 			<i class="fa-solid {loadingMore ? 'fa-spinner fa-spin' : 'fa-chevron-down'} w-3"></i>
