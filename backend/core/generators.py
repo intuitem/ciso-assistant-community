@@ -1812,8 +1812,9 @@ class DocxRenderError(Exception):
     """A custom Word template failed to render; the message says why."""
 
 
-class DocxTemplateError(DocxRenderError):
-    """The Jinja template itself is wrong; the message is meant for its author."""
+class DocxTemplateProblem(str):
+    """Jinja's message for a wrong template, meant for its author. Returned, not
+    raised: the text of a caught exception never goes into a response."""
 
 
 class DocxRenderTimeout(DocxRenderError):
@@ -1855,19 +1856,21 @@ def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) ->
     send_render(conn, render)
 
 
-def render_docx_report_bounded(doc: DocxTemplate, context: dict) -> bytes:
+def render_docx_report_bounded(
+    doc: DocxTemplate, context: dict
+) -> bytes | DocxTemplateProblem:
     """Render `doc` with `context` in a child process, see `run_bounded`."""
     return run_bounded(_render_docx_in_child, doc, context)
 
 
-def run_bounded(target: Callable[..., None], *args) -> bytes:
+def run_bounded(target: Callable[..., None], *args) -> bytes | DocxTemplateProblem:
     """Run `target(*args, conn)` in a forked child bounded in time and memory,
     since a custom template can loop or allocate without limit.
 
-    Returns the rendered file; raises `DocxRenderTimeout` past
-    `DOCX_RENDER_TIMEOUT` seconds, `DocxRenderCrash` when the child dies,
-    `DocxTemplateError` when Jinja rejects the template, and `DocxRenderError`
-    carrying the child's traceback for any other failure.
+    Returns the rendered file, or a `DocxTemplateProblem` when Jinja rejects the
+    template; raises `DocxRenderTimeout` past `DOCX_RENDER_TIMEOUT` seconds,
+    `DocxRenderCrash` when the child dies, and `DocxRenderError` carrying the
+    child's traceback for any other failure.
     """
     recv, send = multiprocessing.Pipe(duplex=False)
     child = multiprocessing.get_context("fork").Process(
@@ -1883,7 +1886,7 @@ def run_bounded(target: Callable[..., None], *args) -> bytes:
         except EOFError, OSError:
             raise DocxRenderCrash from None
         if outcome == "template_error":
-            raise DocxTemplateError(payload)
+            return DocxTemplateProblem(payload)
         if outcome == "error":
             raise DocxRenderError(payload)
         return payload

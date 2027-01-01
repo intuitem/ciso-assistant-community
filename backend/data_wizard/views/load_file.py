@@ -1351,7 +1351,7 @@ class LoadFileView(TprmImportMixin, EbiosRMImportMixin, APIView):
                 row_controls = []
                 logger.warning(f"Error updating requirement assessment: {str(e)}")
                 results["failed"] += 1
-                results["errors"].append({"record": record, "error": str(e)})
+                results["errors"].append({"record": record, "error": readable_error(e)})
             finally:
                 # Also after a row's early `continue`, which keeps its savepoint.
                 controls_created.extend(row_controls)
@@ -1513,9 +1513,7 @@ class LoadFileView(TprmImportMixin, EbiosRMImportMixin, APIView):
                 "bia": {
                     "successful": 0,
                     "failed": 1,
-                    "errors": [
-                        {"error": f"Failed to process BIA Excel file: {str(e)}"}
-                    ],
+                    "errors": [{"error": "Failed to process BIA Excel file"}],
                 },
                 "asset_assessments": {"successful": 0, "failed": 0, "errors": []},
                 "escalation_thresholds": {"successful": 0, "failed": 0, "errors": []},

@@ -3266,3 +3266,14 @@ class TestEvidenceImport:
             existing
         ]
         assert Evidence.objects.filter(name__iexact="panorama export").count() == 1
+
+
+@pytest.mark.django_db
+def test_egerie_import_names_malformed_xml(domain_folder):
+    from data_wizard.views.load_file_ebios import EbiosRMImportMixin
+
+    results = EbiosRMImportMixin()._process_ebios_rm_study_egerie_xml(
+        None, io.BytesIO(b"<study"), domain_folder.id, None
+    )
+
+    assert results["errors"] == [{"error": "The file is not valid XML"}]

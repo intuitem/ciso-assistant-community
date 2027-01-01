@@ -855,6 +855,14 @@ class UserGroupWriteSerializer(BaseModelSerializer):
         model = UserGroup
         fields = "__all__"
 
+    def validate_name(self, name):
+        # User.is_admin() finds the administrators group by name.
+        if name.startswith("BI-") and (
+            self.instance is None or self.instance.name != name
+        ):
+            raise serializers.ValidationError("roleNameReserved")
+        return name
+
 
 class IdPGroupReadSerializer(BaseModelSerializer):
     user_groups = FieldsRelatedField(many=True)
