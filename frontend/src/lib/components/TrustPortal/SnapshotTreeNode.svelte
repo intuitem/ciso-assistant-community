@@ -28,7 +28,7 @@
 
 <div
 	class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-surface-100-900 py-1.5 text-sm"
-	style="padding-left: calc({depth} * min(1.5rem, 3vw))"
+	style="padding-inline-start: calc({depth} * min(1.5rem, 3vw))"
 >
 	{#if hasChildren}
 		<button

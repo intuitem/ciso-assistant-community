@@ -198,7 +198,7 @@
 			<div class="relative">
 				<div
 					class="rail absolute top-[1.375rem] bottom-[1.375rem] w-1.5 rounded-full"
-					style="left: -2.8125rem; background: {railGradient}"
+					style="inset-inline-start: -2.8125rem; background: {railGradient}"
 					aria-hidden="true"
 				></div>
 				<ol class="flex flex-col gap-2.5" data-testid="tier-scale">

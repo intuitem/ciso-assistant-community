@@ -47,7 +47,7 @@
 	const GROUP_PAGE_SIZE = 50;
 
 	const field = $derived(groupBy[0]);
-	const indent = $derived(`padding-left: ${depth * 1.5 + 0.75}rem`);
+	const indent = $derived(`padding-inline-start: ${depth * 1.5 + 0.75}rem`);
 
 	let groups: Group[] = $state.raw([]);
 	let rows: TableSource[] = $state.raw([]);

@@ -335,7 +335,7 @@
 							>
 								{m.continueJourney()}
 								<i
-									class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"
+									class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform"
 								></i>
 							</span>
 						</div>

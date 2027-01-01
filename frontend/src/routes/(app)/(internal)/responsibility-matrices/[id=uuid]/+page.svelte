@@ -749,7 +749,7 @@
 						<div class="drawer-eyebrow">
 							<i class="fa-solid fa-table-cells-large"></i>
 							<span>{matrix.name}</span>
-							<span class="drawer-eyebrow-sep">›</span>
+							<span class="drawer-eyebrow-sep" aria-hidden="true">›</span>
 							<span class="drawer-eyebrow-current">{m.responsibilityActivity()}</span>
 						</div>
 						<h3 class="drawer-name">{drawerActivity.name}</h3>
@@ -1728,7 +1728,7 @@
 	}
 	@keyframes drawer-slide {
 		from {
-			transform: translateX(100%);
+			transform: translateX(calc(100% * var(--inline-sign)));
 		}
 		to {
 			transform: translateX(0);

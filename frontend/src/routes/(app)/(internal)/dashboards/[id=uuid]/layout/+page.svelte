@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isRtl } from '#lib/utils/direction.js';
 	import type { PageData, ActionData } from './$types';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import DeleteConfirmModal from '#lib/components/Modals/DeleteConfirmModal.svelte';
@@ -196,6 +197,7 @@
 
 	// Drag and drop handlers
 	let dragOffset = { x: 0, y: 0 };
+	let draggedWidth = 0;
 
 	function handleDragStart(event: DragEvent, widget: any) {
 		isDragging = true;
@@ -204,6 +206,7 @@
 		// Calculate offset from widget top-left to mouse position
 		const target = event.currentTarget as HTMLElement;
 		const rect = target.getBoundingClientRect();
+		draggedWidth = rect.width;
 		dragOffset = {
 			x: event.clientX - rect.left,
 			y: event.clientY - rect.top
@@ -235,7 +238,9 @@
 
 		const gridRect = gridElement.getBoundingClientRect();
 		// Calculate position accounting for drag offset
-		const relativeX = event.clientX - gridRect.left - dragOffset.x;
+		const relativeX = isRtl()
+			? gridRect.right - event.clientX - (draggedWidth - dragOffset.x)
+			: event.clientX - gridRect.left - dragOffset.x;
 		const relativeY = event.clientY - gridRect.top - dragOffset.y;
 
 		const { gridX, gridY } = pixelToGrid(relativeX, relativeY);
@@ -495,7 +500,7 @@
 
 							<!-- Resize handle -->
 							<div
-								class="absolute bottom-0 right-0 w-5 h-5 cursor-se-resize opacity-0 group-hover:opacity-100 flex items-center justify-center"
+								class="absolute bottom-0 right-0 w-5 h-5 cursor-se-resize rtl:cursor-sw-resize opacity-0 group-hover:opacity-100 flex items-center justify-center"
 								onmousedown={(e) => {
 									e.preventDefault();
 									e.stopPropagation();
@@ -513,7 +518,7 @@
 
 									const onMouseMove = (moveEvent: MouseEvent) => {
 										moveEvent.preventDefault();
-										const deltaX = moveEvent.clientX - startX;
+										const deltaX = (moveEvent.clientX - startX) * (isRtl() ? -1 : 1);
 										const deltaY = moveEvent.clientY - startY;
 
 										// Calculate new size based on pixel delta
@@ -530,7 +535,7 @@
 										document.body.style.userSelect = '';
 									};
 
-									document.body.style.cursor = 'se-resize';
+									document.body.style.cursor = isRtl() ? 'sw-resize' : 'se-resize';
 									document.body.style.userSelect = 'none';
 									document.addEventListener('mousemove', onMouseMove);
 									document.addEventListener('mouseup', onMouseUp);
@@ -540,7 +545,7 @@
 								tabindex="0"
 							>
 								<i
-									class="fa-solid fa-up-right-and-down-left-from-center text-xs text-surface-400-600 rotate-90"
+									class="fa-solid fa-up-right-and-down-left-from-center text-xs text-surface-400-600 rotate-90 rtl:rotate-0"
 								></i>
 							</div>
 						</div>
