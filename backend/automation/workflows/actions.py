@@ -651,6 +651,7 @@ _QUICK_FORM_ANSWER_ERRORS = {
     "invalidAnswerType": "an answer does not have the type its question expects",
     "invalidChoice": "an answer names a choice the question does not offer",
     "invalidReference": "an answer is not an accepted object reference",
+    "unreadableTemplate": "an answer holds a template that cannot be read",
 }
 
 
@@ -724,6 +725,18 @@ def _reachable_quick_form_subject(quick_form, subject_id, instance):
     return rows[0]
 
 
+def _has_unreadable_template(value):
+    """True when braces remain that render() would leave as they are, such as
+    a path holding a colon or a hyphen."""
+    if isinstance(value, str):
+        return "{{" in TEMPLATE_RE.sub("", value)
+    if isinstance(value, dict):
+        return any(_has_unreadable_template(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_unreadable_template(item) for item in value)
+    return False
+
+
 def _render_quick_form_answer(value, question, context):
     """Render a prefilled answer. A whole-template value keeps the type it
     resolves to, so numbers, booleans and lists reach the API's type check as
@@ -784,12 +797,12 @@ def _validate_quick_form_answers(quick_form, answers, instance, subject, folder)
             raise FatalActionError(_quick_form_answer_error("removedQuestion", urn))
         if question.type == Question.Type.FILE:
             raise FatalActionError(_quick_form_answer_error("fileQuestion", urn))
+        if _has_unreadable_template(value):
+            raise FatalActionError(_quick_form_answer_error("unreadableTemplate", urn))
         value = _render_quick_form_answer(value, question, context)
         if value in ("", None):
             continue
         type_error = answer_value_type_error(question, value)
-        if question.type == Question.Type.NUMBER and isinstance(value, bool):
-            raise FatalActionError(_quick_form_answer_error("invalidAnswerType", urn))
         if question.type == Question.Type.UNIQUE_CHOICE:
             if type_error or not isinstance(value, str):
                 raise FatalActionError(
@@ -4166,20 +4179,66 @@ def _validate_create(config):
                         form = QuickForm.objects.filter(id=form_ref).first()
                     elif form_ref.lower().startswith("urn:"):
                         form = QuickForm.objects.filter(urn__iexact=form_ref).first()
+                questions = {}
+                subject_question = None
                 if form is not None:
-                    known = set(
-                        Question.objects.filter(page__quick_form=form).values_list(
-                            "urn", flat=True
-                        )
-                    )
-                    for urn in sorted(answers):
-                        if urn not in known:
-                            errors.append(
-                                (
-                                    "action_create_unknown_answer_question",
-                                    f"'answers' names a question the form does not hold: '{urn}'",
-                                )
+                    questions = {
+                        q.urn: q
+                        for q in Question.objects.filter(
+                            page__quick_form=form
+                        ).prefetch_related("choices")
+                    }
+                    subject_question = QuickFormResponse(
+                        quick_form=form
+                    ).subject_question()
+                for urn in sorted(answers):
+                    value = answers[urn]
+                    if _has_unreadable_template(value):
+                        errors.append(
+                            (
+                                "action_create_bad_answer_template",
+                                _quick_form_answer_error("unreadableTemplate", urn),
                             )
+                        )
+                    if form is None:
+                        continue
+                    question = questions.get(urn)
+                    if question is None:
+                        errors.append(
+                            (
+                                "action_create_unknown_answer_question",
+                                f"'answers' names a question the form does not hold: '{urn}'",
+                            )
+                        )
+                        continue
+                    refused = None
+                    if subject_question is not None and question == subject_question:
+                        refused = "subjectQuestion"
+                    elif question.is_removed:
+                        refused = "removedQuestion"
+                    elif question.type == Question.Type.FILE:
+                        refused = "fileQuestion"
+                    elif question.type in (
+                        Question.Type.UNIQUE_CHOICE,
+                        Question.Type.MULTIPLE_CHOICE,
+                    ):
+                        offered = {choice.urn for choice in question.choices.all()}
+                        literals = value if isinstance(value, list) else [value]
+                        if any(
+                            isinstance(item, str)
+                            and item
+                            and not _is_templated(item)
+                            and item not in offered
+                            for item in literals
+                        ):
+                            refused = "invalidChoice"
+                    if refused:
+                        errors.append(
+                            (
+                                "action_create_bad_answer",
+                                _quick_form_answer_error(refused, urn),
+                            )
+                        )
     for fk_name in entry.get("fk_fields") or {}:
         value = fields.get(fk_name)
         if value and not _is_templated(value):

@@ -1317,5 +1317,93 @@ class TestQuickFormAnswerPrefill:
         assert "Hidden Vendor" not in message
         assert str(hidden.id) not in message
 
+    def test_unreadable_template_is_refused_at_publish_and_run(self):
+        domain = make_domain("Quick form unreadable template")
+        form, _subject_urn, note_urn = make_form(domain)
+        version = action_flow(
+            domain,
+            create_config(
+                form,
+                answers={note_urn: "{{nodes.read.object.answers.request:question:q}}"},
+            ),
+        )
+        errors = validate_create_config(version.nodes.get(type="action"))
+        assert [code for code, _ in errors] == ["action_create_bad_answer_template"]
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstanceStatus.FAILED
+        assert not QuickFormResponse.objects.exists()
+
+    def test_publish_refuses_questions_and_choices_the_run_would_refuse(self):
+        domain = make_domain("Quick form static answer checks")
+        form, subject_urn, _note_urn = make_form(domain)
+        file_question, _ = add_question(form, type_="file")
+        removed, _ = add_question(form, type_="text", is_removed=True)
+        unique, choices = add_question(form, type_="unique_choice", choices=2)
+        multiple, _ = add_question(form, type_="multiple_choice", choices=2)
+        for answers in (
+            {subject_urn: "x"},
+            {file_question.urn: "attachment"},
+            {removed.urn: "old"},
+            {unique.urn: "urn:test:typo"},
+            {multiple.urn: ["urn:test:typo"]},
+        ):
+            step = action_flow(domain, create_config(form, answers=answers)).nodes.get(
+                type="action"
+            )
+            assert [code for code, _ in validate_create_config(step)] == [
+                "action_create_bad_answer"
+            ]
+        accepted = action_flow(
+            domain,
+            create_config(
+                form,
+                answers={unique.urn: choices[0], multiple.urn: ["{{picked}}"]},
+            ),
+        ).nodes.get(type="action")
+        assert validate_create_config(accepted) == []
+
+    def test_compute_step_carries_an_answer_keyed_by_urn(self):
+        domain = make_domain("Quick form compute carry")
+        form, _subject_urn, note_urn = make_form(domain)
+        workflow = Workflow.objects.create(name="Carry", folder=domain)
+        version = WorkflowVersion.objects.create(
+            workflow=workflow, run_as=publisher_user()
+        )
+        start = node("trigger", trigger_config={"type": "manual"})
+        compute = node(
+            "action",
+            label="Pick",
+            action_config={
+                "type": "compute",
+                "expressions": [
+                    {
+                        "key": "scope",
+                        "expression": 'payload.answers["request:question:scope"]',
+                    }
+                ],
+            },
+        )
+        act = node(
+            "action",
+            label="Open it",
+            action_config=create_config(form, answers={note_urn: "{{scope}}"}),
+        )
+        end = node("end")
+        save_graph(
+            version,
+            {
+                "nodes": [start, compute, act, end],
+                "edges": [edge(start, compute), edge(compute, act), edge(act, end)],
+            },
+        )
+        instance = start_instance(
+            version, payload={"answers": {"request:question:scope": "Plant A"}}
+        )
+        assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
+        answer = Answer.objects.get(
+            response=QuickFormResponse.objects.get(), question__urn=note_urn
+        )
+        assert answer.value == "Plant A"
+
 
 WorkflowInstanceStatus = WorkflowInstance.Status

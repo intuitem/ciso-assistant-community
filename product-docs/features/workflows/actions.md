@@ -289,6 +289,14 @@ fields:
 
 Use a choice URN for a single choice, a list of choice URNs for a multiple choice, and the value type the API expects for other questions (text, number, boolean, date, object reference). A value whose template renders empty or null leaves that question unanswered. The subject question is set through `subject`, not `answers`; file questions, removed questions and object references outside the workflow's reach or the question's filter are refused before anything is written, with no draft created and no one notified. Prefilled answers are only suggestions: the respondent remains free to change them before submitting.
 
+Three limits to keep in mind:
+
+* **Object references stay inside the response's domain.** An object answer must sit in the domain of the response or below it, which is narrower than what a person filling the form can pick.
+* **Text stays text.** A value that is a single template keeps the type it resolves to, so `{{payload.count}}` fills a number question when the payload holds a number. A variable set from a template, or a payload that holds `"3"`, is text: a number or yes/no question refuses it. Compute the value first when it needs a type.
+* **A template path takes letters, digits, underscores and dots only.** A key that holds a colon or a hyphen, such as a question URN, cannot be read by a template, and publishing refuses the answer. Read it in a compute step with brackets, `payload.answers["request:question:scope"]`, then use the variable: `{{scope}}`.
+
+Publishing also refuses what a run would always refuse on a form named by id or URN: the subject question, a file or removed question, and a choice the question does not offer.
+
 ### Create or update in bulk
 
 Creates or updates one object per entry of a list, in a single step. Use it after an HTTP request that follows pages: a loop around Create object costs two steps per entry, so a few thousand devices run out of steps, while this step takes them all at once.

@@ -1316,7 +1316,7 @@ def answer_value_type_error(question, value) -> str | None:
         if not isinstance(value, str):
             return "Text answers must be a string."
     elif q_type == Question.Type.NUMBER:
-        if not isinstance(value, (int, float)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
             return "Number answers must be numeric."
     elif q_type == Question.Type.UNIQUE_CHOICE:
         if isinstance(value, list):
