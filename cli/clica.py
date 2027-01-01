@@ -61,13 +61,16 @@ def _reply_json(res: requests.Response) -> Optional[dict]:
     ``res.json()`` then raises a JSONDecodeError the caller never explains.
     """
     try:
-        return res.json()
+        data = res.json()
     except ValueError:
+        data = None
+    if not isinstance(data, dict):
         print(
-            f"The server didn't reply with JSON: {res.text[:200]}",
+            f"The server didn't reply with a JSON object: {res.text[:200]}",
             file=sys.stderr,
         )
         return None
+    return data
 
 
 def ids_map(model, folder=None, url_parameters=None):
@@ -88,7 +91,10 @@ def ids_map(model, folder=None, url_parameters=None):
     headers = {"Authorization": f"Token {TOKEN}"}
     res = requests.get(url, headers=headers, verify=VERIFY_CERTIFICATE)
     if res.status_code != 200:
-        print("something went wrong. check authentication.")
+        print(
+            f"The server didn't reply as expected: {res.status_code} {res.reason}: {res.text[:200]}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     data = _reply_json(res)
     if data is None:
@@ -1121,7 +1127,13 @@ def backup_full(dest_dir, batch_size, resume):
             rprint(Text(res.text), file=sys.stderr)
             sys.exit(1)
 
-        data = res.json()
+        data = _reply_json(res)
+        if data is None or "results" not in data:
+            rprint(
+                "[bold red]Error fetching metadata: unexpected reply from the server[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         all_metadata.extend(data["results"])
         url = data.get("next")
         if url and not url.startswith("http"):
@@ -1561,7 +1573,13 @@ def restore_full(src_dir, verify_hashes):
             rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
-    result = res.json()
+    result = _reply_json(res)
+    if result is None:
+        rprint(
+            "[bold red]The restore request was sent but its outcome is unknown: check the instance before retrying[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     rprint(f"[green]✓ Database restored successfully[/green]")
 
