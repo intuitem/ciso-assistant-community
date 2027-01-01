@@ -10,6 +10,7 @@ from django.db import transaction
 from core.cel_service import (
     _add_scores,
     build_cel_context,
+    checks_missing_scores,
     evaluate_outcomes,
     validate_framework_expressions,
 )
@@ -201,11 +202,13 @@ class TestScoresInTheContext:
             anchor_na_to_target=True, target_score=3
         )
         _, context = self._context(levels, "true")
+        assert context["assessment"]["anchor_na_to_target"] is True
         assert context["requirements"]["r1"]["maturity_score"] == 3.0
         ComplianceAssessment.objects.filter(pk=levels["ca"].pk).update(
             anchor_na_to_target=False
         )
         _, context = self._context(levels, "true")
+        assert context["assessment"]["anchor_na_to_target"] is False
         assert context["requirements"]["r1"]["maturity_score"] == -1.0
 
     def test_the_audit_scores_are_the_ones_it_shows(self, levels):
@@ -354,6 +357,14 @@ class TestScoresInTheContext:
         )
         assert response.status_code == 200, response.json()
         assert _ra(levels, "r1").documentation_score == stored
+
+    def test_missing_score_check_ignores_malformed_legacy_entries(self):
+        framework = Framework(outcomes_definition=["invalid", None])
+        assert not checks_missing_scores(framework)
+        framework.outcomes_definition.append(
+            {"expression": 'groups["B"].missing_score_count == 0'}
+        )
+        assert checks_missing_scores(framework)
 
     def test_rules_read_the_score_calculation_method(self, levels):
         _rules(
@@ -703,6 +714,7 @@ class TestValidation:
         [
             "assessment.maturity_score > 1.0",
             'assessment.score_calculation_method == "sum"',
+            "assessment.anchor_na_to_target",
             'sections["one"].depth == 1',
         ],
     )

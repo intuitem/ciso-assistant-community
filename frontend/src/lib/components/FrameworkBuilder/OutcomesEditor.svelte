@@ -304,6 +304,10 @@
 							['assessment.maturity_score', m.builderCelAssessmentMaturityScore()],
 							['assessment.target_score', m.builderCelAssessmentTargetScore()],
 							[
+								'assessment.anchor_na_to_target',
+								m.builderCelAssessmentAnchorNaToTarget()
+							],
+							[
 								'assessment.score_calculation_method',
 								m.builderCelAssessmentScoreCalculationMethod()
 							]

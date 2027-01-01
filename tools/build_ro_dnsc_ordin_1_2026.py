@@ -21,8 +21,6 @@ from pathlib import Path
 
 import yaml
 
-from convert_library_v2 import create_library
-
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = "ro-dnsc-ordin-1-2026"
 SOURCE = ROOT / "tools/excel/romania" / f"{SLUG}.xlsx"
@@ -92,7 +90,7 @@ def level_rules(group, prefix, name_ro, name_en, total, target, limit):
         f" && {key_measures}.not_applicable_count == 0"
         + (f' && groups["{group}G"].not_applicable_count == 0' if essential else "")
         + f" && ({level}.not_applicable_count == 0"
-        f" || assessment.target_score == {target})",
+        f" || (assessment.anchor_na_to_target && assessment.target_score == {target}))",
         (
             "cel mult 1 excludere, socotită cu "
             if limit == 1
@@ -122,6 +120,13 @@ def level_rules(group, prefix, name_ro, name_en, total, target, limit):
 
 
 def build() -> str:
+    # Use the actual converter even on checkouts without Git symlink support.
+    sys.path.insert(0, str(ROOT / "backend" / "scripts"))
+    try:
+        from convert_library_v2 import create_library
+    finally:
+        sys.path.pop(0)
+
     with tempfile.TemporaryDirectory() as folder:
         converted = Path(folder) / "library.yaml"
         with contextlib.redirect_stdout(io.StringIO()):

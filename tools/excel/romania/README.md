@@ -18,6 +18,8 @@ The cybersecurity risk-management measures that essential and important entities
 
 Official texts are excluded from copyright protection (Law No 8/1996, Art. 9(b)). The text was taken from the extraction published in [Ratio1/edge_node](https://github.com/Ratio1/edge_node) (Apache-2.0), then compared with the [Official Gazette](https://monitoruloficial.ro/e-monitor/): every word of the texts, and every mark in the table of levels, key measures and management aspects. Where the Legislative Portal's transcription differs, such as "(R)" for "®", the Gazette's text is kept.
 
+Issue [#5447](https://github.com/intuitem/ciso-assistant-community/issues/5447) links to B v1.1 and I/E v3.1. The regression tests use B v2 and I/E v4 as the newer calculation reference for the amended methodology. The control text and applicability table come from the order. The tests do not establish parity with the older workbooks.
+
 ### Structure
 
 | Level | Node | Count | `ref_id` |
@@ -36,6 +38,8 @@ Official texts are excluded from copyright protection (Law No 8/1996, Art. 9(b))
 Identifiers, levels, key measures, management aspects and scoring settings are the same as in CyFun 2025 (`ccb/cyfun2025.xlsx`). Audits also show the auditor each control's **Status**, which the rules read.
 
 ### Building the library
+
+Run from the repository root with Python 3.14 (as required by the backend), PyYAML and openpyxl. The builder imports the converter directly from `backend/scripts` so Git symlink support is optional.
 
 ```bash
 python tools/build_ro_dnsc_ordin_1_2026.py          # writes the library
@@ -61,11 +65,11 @@ A key measure is checked on the average of its documentation and implementation 
 
 EVAL_MMS_B v2 and EVAL_MMS_I v4 also colour each category against the level's target. The order sets a category target only at Essential, and so does the table in DNSC's [guide on remediation plans](https://www.dnsc.ro/vezi/document/dnsc-ghid-plan-de-masuri-v2026), so there is no such rule at Basic and Important.
 
-In the averages, a score left empty counts as 1, as in the EVAL_MMS workbooks, where every score starts at 1. The criteria tell the two apart: a documentation score of 1 counts as entered, an empty one makes `complete` fail (`missing_score_count`). Excluded controls need no scores. Editing an audit's settings fills in empty documentation scores for other frameworks, but not for this one.
+For an applicable control with an implementation score, a blank documentation score counts as 1 in the averages. With no implementation score, both averages omit that control. Either missing score makes `complete` fail (`missing_score_count`), while an explicit 1 is valid. Excluded controls need no scores. Editing an audit's settings fills in empty documentation scores for other frameworks, but not for this one.
 
 A new audit assigns an implementation score of 1 to each control. The rules cannot distinguish that default from a score of 1 entered by the auditor. Review both scores before marking a control **Done**. If the table shows `--` for documentation, open the control form to enter and save a score of 1.
 
-Audits keep the settings proposed when they are created. Another calculation method, a hidden documentation score, or N/A not counted at the level's value makes the criteria fail instead of giving a verdict that DNSC's method wouldn't.
+When at least one control is excluded, the exclusions rule requires **Anchor N/A to target score** and the prescribed target. With no exclusions, the switch has no effect. Another calculation method, a hidden documentation score, or N/A not counted at the level's value makes the criteria fail instead of giving a verdict that DNSC's method wouldn't.
 
 ### Limits
 

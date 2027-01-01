@@ -408,9 +408,13 @@ def _lacks_a_score(ra, with_documentation: bool) -> bool:
 def checks_missing_scores(framework) -> bool:
     """Whether the framework has a rule on the scores left empty. Filling them in
     for the user would then give a wrong answer."""
+    rules = framework.outcomes_definition if framework else None
+    if not isinstance(rules, list):
+        return False
     return any(
-        "missing_score_count" in str((rule or {}).get("expression") or "")
-        for rule in (framework.outcomes_definition if framework else None) or []
+        "missing_score_count" in str(rule.get("expression") or "")
+        for rule in rules
+        if isinstance(rule, dict)
     )
 
 
@@ -524,6 +528,7 @@ def _add_scores(context: dict, ca, framework, rules) -> None:
                 ca.target_score if ca.target_score is not None else ca.max_score or 0
             ),
             "score_calculation_method": ca.score_calculation_method,
+            "anchor_na_to_target": ca.anchor_na_to_target,
         }
     )
     expressions = " ".join(str(rule.get("expression") or "") for rule in rules)
@@ -1086,6 +1091,7 @@ RULE_ONLY_ASSESSMENT_FIELDS = (
     *_SCORE_LAYERS,
     "target_score",
     "score_calculation_method",
+    "anchor_na_to_target",
 )
 
 
@@ -1142,6 +1148,7 @@ def _framework_probe(framework: dict) -> dict:
             "selected_implementation_groups": [],
             **{field: 0.0 for field in RULE_ONLY_ASSESSMENT_FIELDS},
             "score_calculation_method": "average",
+            "anchor_na_to_target": False,
         },
         "requirements": requirements,
         "sections": sections,

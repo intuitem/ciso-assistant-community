@@ -100,30 +100,31 @@ objects:
       \ sunt subseturi folosite la verificarea criteriilor.\n\nNotare (Metodologia,\
       \ art. 2): fiecare control prime\u0219te dou\u0103 scoruri de la 1 la 5, pentru\
       \ documenta\u021Bie \u0219i pentru implementare. Scorurile se mediaz\u0103 pe\
-      \ subcategorii, apoi pe categorii, iar totalul este media categoriilor. Un scor\
-      \ necompletat conteaz\u0103 1 \xEEn medii, ca \xEEn instrumentele EVAL_MMS ale\
-      \ DNSC, dar criteriile nu sunt \xEEndeplinite p\xE2n\u0103 nu e completat.\n\
-      \nScoruri-\u021Bint\u0103:\n- Baz\u0103: fiecare m\u0103sur\u0103-cheie \u0219\
-      i totalul, cel pu\u021Bin 2,5\n- Important: fiecare m\u0103sur\u0103-cheie \u0219\
-      i totalul, cel pu\u021Bin 3\n- Esen\u021Bial: fiecare m\u0103sur\u0103-cheie\
-      \ \u0219i fiecare categorie, cel pu\u021Bin 3; totalul, cel pu\u021Bin 3,5\n\
-      \nExcluderi, \u201EN/A\u201D (Metodologia, art. 4): cel mult 1 control la Baz\u0103\
-      , 3 la Important \u0219i 5 la Esen\u021Bial. M\u0103surile-cheie nu se pot exclude,\
-      \ iar la Esen\u021Bial nici aspectele de management. Un control exclus conteaz\u0103\
-      \ 2,5 la Baz\u0103 \u0219i 3 la celelalte niveluri.\n\nJustific\u0103ri (Metodologia,\
-      \ art. 2 alin. (5) \u0219i art. 4 alin. (4)): fiecare scor \u0219i fiecare excludere\
-      \ se justific\u0103 \xEEn scris. C\xE2mpul \u201EObserva\u021Bie\u201D al controlului\
-      \ e locul potrivit: de acolo ajunge \u0219i \xEEn declara\u021Bia de aplicabilitate,\
-      \ care se genereaz\u0103 din audit (Rapoarte \u2192 Declara\u021Bie de aplicabilitate).\n\
-      \nCriteriile afi\u0219ate \xEEn audit verific\u0103 scorurile-\u021Bint\u0103\
-      \ \u0219i limitele de excludere. Pentru a fi \xEEndeplinite, fiecare control\
-      \ trebuie s\u0103 aib\u0103 starea \u201EFinalizat\u201D \u0219i, dac\u0103\
-      \ nu e exclus, ambele scoruri completate, iar auditul s\u0103 p\u0103streze\
-      \ set\u0103rile propuse la creare: metoda de calcul \u201EMedia mediilor\u201D\
-      \ \u0219i scorul-\u021Bint\u0103 (\u201ETarget score\u201D) 2,5 la Baz\u0103\
-      \ sau 3 la celelalte niveluri. Criteriile nu verific\u0103 dac\u0103 scorurile\
-      \ \u0219i justific\u0103rile sunt corecte; asta r\u0103m\xE2ne \xEEn seama unui\
-      \ om."
+      \ subcategorii, apoi pe categorii, iar totalul este media categoriilor. Dac\u0103\
+      \ un control aplicabil are scor de implementare, lipsa scorului de documenta\u021B\
+      ie se contabilizeaz\u0103 ca 1 \xEEn medii. F\u0103r\u0103 scor de implementare,\
+      \ controlul nu intr\u0103 \xEEn niciuna dintre medii. \xCEn ambele cazuri, evaluarea\
+      \ este incomplet\u0103.\n\nScoruri-\u021Bint\u0103:\n- Baz\u0103: fiecare m\u0103\
+      sur\u0103-cheie \u0219i totalul, cel pu\u021Bin 2,5\n- Important: fiecare m\u0103\
+      sur\u0103-cheie \u0219i totalul, cel pu\u021Bin 3\n- Esen\u021Bial: fiecare\
+      \ m\u0103sur\u0103-cheie \u0219i fiecare categorie, cel pu\u021Bin 3; totalul,\
+      \ cel pu\u021Bin 3,5\n\nExcluderi, \u201EN/A\u201D (Metodologia, art. 4): cel\
+      \ mult 1 control la Baz\u0103, 3 la Important \u0219i 5 la Esen\u021Bial. M\u0103\
+      surile-cheie nu se pot exclude, iar la Esen\u021Bial nici aspectele de management.\
+      \ Un control exclus conteaz\u0103 2,5 la Baz\u0103 \u0219i 3 la celelalte niveluri.\n\
+      \nJustific\u0103ri (Metodologia, art. 2 alin. (5) \u0219i art. 4 alin. (4)):\
+      \ fiecare scor \u0219i fiecare excludere se justific\u0103 \xEEn scris. C\xE2\
+      mpul \u201EObserva\u021Bie\u201D al controlului e locul potrivit: de acolo ajunge\
+      \ \u0219i \xEEn declara\u021Bia de aplicabilitate, care se genereaz\u0103 din\
+      \ audit (Rapoarte \u2192 Declara\u021Bie de aplicabilitate).\n\nCriteriile afi\u0219\
+      ate \xEEn audit verific\u0103 scorurile-\u021Bint\u0103 \u0219i limitele de\
+      \ excludere. Pentru a fi \xEEndeplinite, fiecare control trebuie s\u0103 aib\u0103\
+      \ starea \u201EFinalizat\u201D \u0219i, dac\u0103 nu e exclus, ambele scoruri\
+      \ completate, iar auditul s\u0103 p\u0103streze set\u0103rile propuse la creare:\
+      \ metoda de calcul \u201EMedia mediilor\u201D \u0219i scorul-\u021Bint\u0103\
+      \ (\u201ETarget score\u201D) 2,5 la Baz\u0103 sau 3 la celelalte niveluri. Criteriile\
+      \ nu verific\u0103 dac\u0103 scorurile \u0219i justific\u0103rile sunt corecte;\
+      \ asta r\u0103m\xE2ne \xEEn seama unui om."
     translations:
       en:
         name: "DNSC Order No 1/2026 \u2013 Cybersecurity risk-management measures\
@@ -137,25 +138,27 @@ objects:
           \ used to check the criteria.\n\nScoring (Methodology, Art. 2): each control\
           \ gets two scores from 1 to 5, for documentation and for implementation.\
           \ Scores are averaged per subcategory, then per category; the total is the\
-          \ average of the categories. A score left empty counts as 1 in the averages,\
-          \ as in DNSC's EVAL_MMS tools, but the criteria aren't met until it is filled\
-          \ in.\n\nTarget scores:\n- Basic: every key measure and the total at least\
-          \ 2.5\n- Important: every key measure and the total at least 3\n- Essential:\
-          \ every key measure and every category at least 3; the total at least 3.5\n\
-          \nExclusions, \"N/A\" (Methodology, Art. 4): at most 1 control at Basic,\
-          \ 3 at Important and 5 at Essential. Key measures can never be excluded,\
-          \ nor can management aspects at Essential. An excluded control counts as\
-          \ 2.5 at Basic and 3 at the other levels.\n\nJustifications (Methodology,\
-          \ Art. 2(5) and 4(4)): each score and each exclusion must be justified in\
-          \ writing. The control's \"Observation\" field is the place for it: the\
-          \ statement of applicability, generated from the audit (Reports \u2192 Statement\
-          \ of Applicability), takes it from there.\n\nThe criteria shown in the audit\
-          \ check the target scores and the exclusion limits. To meet them, every\
-          \ control must have the status \"Done\" and, unless it is excluded, both\
-          \ scores filled in, and the audit must keep the settings proposed when it\
-          \ is created: the \"Average of averages\" calculation method and a target\
-          \ score of 2.5 at Basic or 3 at the other levels. The criteria don't check\
-          \ that scores and justifications are right; that is for a person to do."
+          \ average of the categories. For an applicable control with an implementation\
+          \ score, a blank documentation score counts as 1 in the averages. With no\
+          \ implementation score, both averages omit that control. Either missing\
+          \ score makes the assessment incomplete.\n\nTarget scores:\n- Basic: every\
+          \ key measure and the total at least 2.5\n- Important: every key measure\
+          \ and the total at least 3\n- Essential: every key measure and every category\
+          \ at least 3; the total at least 3.5\n\nExclusions, \"N/A\" (Methodology,\
+          \ Art. 4): at most 1 control at Basic, 3 at Important and 5 at Essential.\
+          \ Key measures can never be excluded, nor can management aspects at Essential.\
+          \ An excluded control counts as 2.5 at Basic and 3 at the other levels.\n\
+          \nJustifications (Methodology, Art. 2(5) and 4(4)): each score and each\
+          \ exclusion must be justified in writing. The control's \"Observation\"\
+          \ field is the place for it: the statement of applicability, generated from\
+          \ the audit (Reports \u2192 Statement of Applicability), takes it from there.\n\
+          \nThe criteria shown in the audit check the target scores and the exclusion\
+          \ limits. To meet them, every control must have the status \"Done\" and,\
+          \ unless it is excluded, both scores filled in, and the audit must keep\
+          \ the settings proposed when it is created: the \"Average of averages\"\
+          \ calculation method and a target score of 2.5 at Basic or 3 at the other\
+          \ levels. The criteria don't check that scores and justifications are right;\
+          \ that is for a person to do."
     min_score: 1
     max_score: 5
     field_visibility:
@@ -329,8 +332,8 @@ objects:
       implementation_groups:
       - B
       expression: groups["B"].not_applicable_count <= 1 && groups["BK"].not_applicable_count
-        == 0 && (groups["B"].not_applicable_count == 0 || assessment.target_score
-        == 2.5)
+        == 0 && (groups["B"].not_applicable_count == 0 || (assessment.anchor_na_to_target
+        && assessment.target_score == 2.5))
       annotation: "Baz\u0103: cel mult 1 excludere, socotit\u0103 cu 2,5, niciuna\
         \ la o m\u0103sur\u0103-cheie"
       translations:
@@ -382,8 +385,8 @@ objects:
       implementation_groups:
       - I
       expression: groups["I"].not_applicable_count <= 3 && groups["IK"].not_applicable_count
-        == 0 && (groups["I"].not_applicable_count == 0 || assessment.target_score
-        == 3.0)
+        == 0 && (groups["I"].not_applicable_count == 0 || (assessment.anchor_na_to_target
+        && assessment.target_score == 3.0))
       annotation: "Important: cel mult 3 excluderi, socotite cu 3, niciuna la o m\u0103\
         sur\u0103-cheie"
       translations:
@@ -448,7 +451,7 @@ objects:
       - E
       expression: groups["E"].not_applicable_count <= 5 && groups["EK"].not_applicable_count
         == 0 && groups["EG"].not_applicable_count == 0 && (groups["E"].not_applicable_count
-        == 0 || assessment.target_score == 3.0)
+        == 0 || (assessment.anchor_na_to_target && assessment.target_score == 3.0))
       annotation: "Esen\u021Bial: cel mult 5 excluderi, socotite cu 3, niciuna la\
         \ o m\u0103sur\u0103-cheie sau la un aspect de management"
       translations:

@@ -183,7 +183,8 @@ function fieldDetails(mode: CelMode): Record<string, Record<string, string>> {
 			documentation_score: m.builderCelAssessmentDocumentationScore(),
 			maturity_score: m.builderCelAssessmentMaturityScore(),
 			target_score: m.builderCelAssessmentTargetScore(),
-			score_calculation_method: m.builderCelAssessmentScoreCalculationMethod()
+			score_calculation_method: m.builderCelAssessmentScoreCalculationMethod(),
+			anchor_na_to_target: m.builderCelAssessmentAnchorNaToTarget()
 		},
 		requirements: {
 			score: m.builderCelReqScore(),

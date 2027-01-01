@@ -314,6 +314,12 @@ class TestRomanianMeasures(TestCase):
                     assert {"maturity", "key_measures", "exclusions"} <= rules
                     assert not {"complete", "criteria_met"} & rules
 
+    def test_anchoring_is_optional_without_exclusions(self):
+        for level in LEVELS:
+            with self.subTest(level=level):
+                ca = self.audit(level, 4, 4, anchor_na_to_target=False)
+                assert {"exclusions", "criteria_met"} <= met(ca)
+
     def test_settings_that_change_the_scores_fail(self):
         """Users can edit an audit's settings. N/A, for instance, counts as its target."""
         for level in LEVELS:
@@ -321,7 +327,7 @@ class TestRomanianMeasures(TestCase):
             target_of_other_levels = 3 if level == "B" else 2.5
             for rules, settings in [
                 ({"complete"}, {"hide_documentation": True}),
-                ({"complete"}, {"anchor_na_to_target": False}),
+                ({"complete", "exclusions"}, {"anchor_na_to_target": False}),
                 (scores, {"score_calculation_method": "average"}),
                 (scores, {"score_calculation_method": "sum"}),
                 ({"exclusions"}, {"target_score": 5}),

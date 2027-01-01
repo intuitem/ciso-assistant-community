@@ -48,7 +48,8 @@
 			"documentation_score",
 			"maturity_score",
 			"target_score",
-			"score_calculation_method"
+			"score_calculation_method",
+			"anchor_na_to_target"
 		],
 		"requirements": [
 			"score",

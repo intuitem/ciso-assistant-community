@@ -199,6 +199,8 @@ describe('framework scores', () => {
 		expect(at('assessment.maturity', visibility)).toEqual([]);
 		expect(at('assessment.score_c')).toEqual(['score_calculation_method']);
 		expect(at('assessment.score_c', visibility)).toEqual([]);
+		expect(at('assessment.anchor')).toEqual(['anchor_na_to_target']);
+		expect(at('assessment.anchor', visibility)).toEqual([]);
 		expect(at('sections["', visibility)).toEqual([]);
 		expect(at('sec', visibility)).toEqual([]);
 		expect(at('sec')).toEqual(['sections']);
