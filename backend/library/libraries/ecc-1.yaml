@@ -7,7 +7,7 @@ description: "The Saudi National Cybersecurity Authority developed the essential
   \ national\nand international cybersecurity frameworks and standards.\nReference:\
   \ https://nca.gov.sa/en/legislation?item=191&slug=controls-list"
 copyright: "\xA9 NCA"
-version: 1
+version: 2
 publication_date: 2024-04-19
 provider: NCA
 packager: intuitem
@@ -1224,19 +1224,19 @@ objects:
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ecc-1:4-2
       ref_id: 4-2-2
-      description: 'The cybersecurity requirements related to the use of hosting and
+      description: The cybersecurity requirements related to the use of hosting and
         cloud computing services must be implemented.
-
-        In line with related and applicable laws and regulations, and in addition
-        to the applicable ECC controls from main domains (1), (2), (3) and subdomain
-        (4-1), the cybersecurity requirements related to the use of hosting and cloud
-        computing services must include at least the following:'
     - urn: urn:intuitem:risk:req_node:ecc-1:4-2-3
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ecc-1:4-2
       ref_id: 4-2-3
-      description: '4-2-3-1 Classification of data prior to hosting on cloud or hosting
+      description: 'In line with related and applicable laws and regulations, and in addition
+        to the applicable ECC controls from main domains (1), (2), (3) and subdomain
+        (4-1), the cybersecurity requirements related to the use of hosting and cloud
+        computing services must include at least the following:
+
+        4-2-3-1 Classification of data prior to hosting on cloud or hosting
         services and returning data (in a usable format) upon service completion.
 
         4-2-3-2 Separation of organization''s environments (specifically virtual servers)
