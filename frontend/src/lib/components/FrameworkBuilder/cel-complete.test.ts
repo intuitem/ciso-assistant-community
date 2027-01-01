@@ -189,12 +189,16 @@ describe('framework scores', () => {
 		expect(at('sections["')).toEqual(['gv']);
 		expect(at('groups["')).toEqual(['B']);
 		expect(at('groups["B"].mat')).toEqual(['maturity_score', 'min_maturity_score']);
+		expect(at('groups["B"].done')).toEqual(['done_count']);
+		expect(at('groups["B"].miss')).toEqual(['missing_score_count']);
 		expect(at('sections["gv"].de')).toEqual(['depth']);
 	});
 
 	test('the audit scores are for rules only', () => {
 		expect(at('assessment.maturity')).toEqual(['maturity_score']);
 		expect(at('assessment.maturity', visibility)).toEqual([]);
+		expect(at('assessment.score_c')).toEqual(['score_calculation_method']);
+		expect(at('assessment.score_c', visibility)).toEqual([]);
 		expect(at('sections["', visibility)).toEqual([]);
 		expect(at('sec', visibility)).toEqual([]);
 		expect(at('sec')).toEqual(['sections']);

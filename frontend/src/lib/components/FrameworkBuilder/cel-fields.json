@@ -47,7 +47,8 @@
 			"implementation_score",
 			"documentation_score",
 			"maturity_score",
-			"target_score"
+			"target_score",
+			"score_calculation_method"
 		],
 		"requirements": [
 			"score",
@@ -65,6 +66,8 @@
 			"scored_count",
 			"total_count",
 			"not_applicable_count",
+			"done_count",
+			"missing_score_count",
 			"min_maturity_score",
 			"depth",
 			"ref_id"
@@ -76,6 +79,8 @@
 			"scored_count",
 			"total_count",
 			"not_applicable_count",
+			"done_count",
+			"missing_score_count",
 			"min_maturity_score"
 		],
 		"answers": ["value", "score", "selected_choices", "weight", "type"]

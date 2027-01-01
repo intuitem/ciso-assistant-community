@@ -394,17 +394,42 @@ def _requirement_maturity(ca, ra) -> float:
     )["maturity_score"]
 
 
+def _lacks_a_score(ra, with_documentation: bool) -> bool:
+    """An applicable requirement with a score left empty. The averages count an
+    empty documentation score as the bottom of the scale, so the scores can't
+    tell it from one entered there."""
+    return ra.result != "not_applicable" and (
+        not ra.is_scored
+        or ra.score is None
+        or (with_documentation and ra.documentation_score is None)
+    )
+
+
+def checks_missing_scores(framework) -> bool:
+    """Whether the framework has a rule on the scores left empty. Filling them in
+    for the user would then give a wrong answer."""
+    return any(
+        "missing_score_count" in str((rule or {}).get("expression") or "")
+        for rule in (framework.outcomes_definition if framework else None) or []
+    )
+
+
 def _subset_scores(ca, ras) -> dict:
     """A subset's scores, and what level criteria check on its requirements:
-    its N/A count and its lowest requirement maturity (-1 when one does not
-    count, or when it has none). Rules read them instead of looping over
-    `requirements`, which is slow in CEL."""
+    its N/A and Done counts, how many lack a score, and its lowest requirement
+    maturity (-1 when one does not count, or when it has none). Rules read them
+    instead of looping over `requirements`, which is slow in CEL."""
     scores = ca.get_scores_for(ras)
+    with_documentation = ca.show_documentation_score
     return {
         **_layers(scores),
         "scored_count": scores["scored_count"],
         "total_count": len(ras),
         "not_applicable_count": sum(ra.result == "not_applicable" for ra in ras),
+        "done_count": sum(ra.status == "done" for ra in ras),
+        "missing_score_count": sum(
+            _lacks_a_score(ra, with_documentation) for ra in ras
+        ),
         "min_maturity_score": min(
             (_requirement_maturity(ca, ra) for ra in ras), default=-1.0
         ),
@@ -479,10 +504,10 @@ def _section_scores(ca, framework, ras) -> dict:
 
 
 def _add_scores(context: dict, ca, framework, rules) -> None:
-    """The audit's scores, unrounded, as its page computes them. Section and
-    group scores only when a rule reads them, over the same requirements: those
-    in the audit's scope. Every group and section is present; one without
-    requirements in scope scores -1."""
+    """The audit's scores, unrounded, as its page computes them, and the method
+    that computes them. Section and group scores only when a rule reads them,
+    over the same requirements: those in the audit's scope. Every group and
+    section is present; one without requirements in scope scores -1."""
     from core.models import RequirementAssessment
 
     ras = list(
@@ -498,6 +523,7 @@ def _add_scores(context: dict, ca, framework, rules) -> None:
             "target_score": float(
                 ca.target_score if ca.target_score is not None else ca.max_score or 0
             ),
+            "score_calculation_method": ca.score_calculation_method,
         }
     )
     expressions = " ".join(str(rule.get("expression") or "") for rule in rules)
@@ -1050,11 +1076,17 @@ _SUBSET_PROBE = {
     "scored_count": 0,
     "total_count": 0,
     "not_applicable_count": 0,
+    "done_count": 0,
+    "missing_score_count": 0,
     "min_maturity_score": 0.0,
 }
 
 # Computed only when outcome rules run, never for visibility.
-RULE_ONLY_ASSESSMENT_FIELDS = (*_SCORE_LAYERS, "target_score")
+RULE_ONLY_ASSESSMENT_FIELDS = (
+    *_SCORE_LAYERS,
+    "target_score",
+    "score_calculation_method",
+)
 
 
 def _framework_probe(framework: dict) -> dict:
@@ -1109,6 +1141,7 @@ def _framework_probe(framework: dict) -> dict:
             "total_count": 0,
             "selected_implementation_groups": [],
             **{field: 0.0 for field in RULE_ONLY_ASSESSMENT_FIELDS},
+            "score_calculation_method": "average",
         },
         "requirements": requirements,
         "sections": sections,

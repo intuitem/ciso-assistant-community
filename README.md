@@ -430,6 +430,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 46. Marco de Ciberseguridad (MCU) v5.0, Agesic Uruguay 🇺🇾
 47. Modelo de Seguridad y Privacidad de la Información (MSPI) v5.0, MinTIC Colombia 🇨🇴
 48. Ley 21.663 - Ley Marco de Ciberseguridad 🇨🇱
+49. Romanian NIS2 cybersecurity measures (Ordinul DNSC nr. 1/2026) 🇷🇴
 
 ### Threat and TTP catalogs
 

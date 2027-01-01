@@ -1992,8 +1992,12 @@ class ComplianceAssessmentViewSet(
                 update_selected_implementation_groups(instance)
 
     def perform_update(self, serializer):
+        from core.cel_service import checks_missing_scores
+
         compliance_assessment = serializer.save()
-        if compliance_assessment.show_documentation_score:
+        if compliance_assessment.show_documentation_score and not checks_missing_scores(
+            compliance_assessment.framework
+        ):
             ras_to_init = list(
                 RequirementAssessment.objects.filter(
                     compliance_assessment=compliance_assessment,

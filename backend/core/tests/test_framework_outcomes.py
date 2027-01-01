@@ -24,6 +24,8 @@ from core.models import (
 )
 from iam.models import Folder
 
+from core.tests.test_cyfun_export import admin_client  # noqa: F401  (fixture)
+
 FIELDS = (
     Path(__file__).resolve().parents[3]
     / "frontend/src/lib/components/FrameworkBuilder/cel-fields.json"
@@ -282,12 +284,101 @@ class TestScoresInTheContext:
                 requirements[key]["maturity_score"] for key in keys
             )
 
+    def test_groups_and_sections_count_the_requirements_done(self, levels):
+        RequirementAssessment.objects.filter(
+            pk__in=[_ra(levels, "r1").pk, _ra(levels, "r3").pk]
+        ).update(status="done")
+        _, context = self._context(levels, "sections.size() + groups.size()")
+        assert context["groups"]["A"]["done_count"] == 1
+        assert context["groups"]["B"]["done_count"] == 1
+        assert context["sections"]["one"]["done_count"] == 1
+        assert context["sections"]["two"]["done_count"] == 1
+
+    def test_groups_and_sections_count_the_scores_left_empty(self, levels):
+        _score(levels, "r1", 4, 1)  # entered, at the bottom of the scale
+        _score(levels, "r2", 4)  # no documentation score
+        _score(levels, "r3", 4, 4)
+
+        def missing():
+            _, context = self._context(levels, "sections.size() + groups.size()")
+            groups, sections = context["groups"], context["sections"]
+            return [
+                subset["missing_score_count"]
+                for subset in (
+                    groups["A"],
+                    groups["B"],
+                    sections["one"],
+                    sections["two"],
+                )
+            ]
+
+        assert missing() == [1, 1, 1, 0]
+        _score(levels, "r2", None, result="not_applicable")
+        assert missing() == [0, 0, 0, 0]  # N/A needs no scores
+        _score(levels, "r3", None, 4)
+        assert missing() == [0, 1, 0, 1]
+        _score(levels, "r3", 4, 4)
+        RequirementAssessment.objects.filter(pk=_ra(levels, "r3").pk).update(
+            is_scored=False
+        )
+        assert missing() == [0, 1, 0, 1]
+        # An audit without documentation scores only needs the others.
+        _score(levels, "r2", 4)
+        _score(levels, "r3", 4)
+        ca = ComplianceAssessment.objects.get(pk=levels["ca"].pk)
+        ca.show_documentation_score = False
+        ca.save()
+        assert missing() == [0, 0, 0, 0]
+
+    @pytest.mark.parametrize(
+        "expression, stored",
+        [
+            ('groups["A"].missing_score_count == 0', None),
+            ('groups["A"].maturity_score >= 2.0', 1),  # every other framework
+        ],
+    )
+    def test_editing_an_audit_keeps_the_scores_a_rule_looks_for(
+        self,
+        levels,
+        admin_client,  # noqa: F811
+        expression,
+        stored,
+    ):
+        """An edit fills in the empty documentation scores, unless a rule checks them."""
+        _rules(levels, [{"ref_id": "scored", "expression": expression}])
+        _score(levels, "r1", 4)
+        response = admin_client.patch(
+            f"/api/compliance-assessments/{levels['ca'].pk}/",
+            {"name": "Renamed"},
+            format="json",
+        )
+        assert response.status_code == 200, response.json()
+        assert _ra(levels, "r1").documentation_score == stored
+
+    def test_rules_read_the_score_calculation_method(self, levels):
+        _rules(
+            levels,
+            [
+                {
+                    "ref_id": "averages",
+                    "expression": 'assessment.score_calculation_method == "average_of_averages"',
+                }
+            ],
+        )
+        assert not _evaluate(levels).computed_outcome
+        ComplianceAssessment.objects.filter(pk=levels["ca"].pk).update(
+            score_calculation_method="average_of_averages"
+        )
+        assert _evaluate(levels).computed_outcome == {"averages": {}}
+
     def test_an_empty_subset_counts_nothing(self, levels):
         ComplianceAssessment.objects.filter(pk=levels["ca"].pk).update(
             selected_implementation_groups=["A"]
         )
         _, context = self._context(levels, "sections.size()")
         assert context["sections"]["two"]["not_applicable_count"] == 0
+        assert context["sections"]["two"]["done_count"] == 0
+        assert context["sections"]["two"]["missing_score_count"] == 0
         assert context["sections"]["two"]["min_maturity_score"] == -1.0
 
     def test_sections_and_groups_only_when_a_rule_reads_them(self, levels):
@@ -359,6 +450,24 @@ class TestReEvaluation:
             ra.save(update_fields=["documentation_score"])
         levels["ca"].refresh_from_db()
         assert "documented" in levels["ca"].computed_outcome
+
+    def test_a_status_change(self, levels, django_capture_on_commit_callbacks):
+        _rules(
+            levels,
+            [
+                {
+                    "ref_id": "finished",
+                    "expression": 'groups["A"].done_count == groups["A"].total_count',
+                }
+            ],
+        )
+        for key, finished in (("r1", False), ("r2", True)):
+            ra = _ra(levels, key)
+            ra.status = "done"
+            with django_capture_on_commit_callbacks(execute=True):
+                ra.save(update_fields=["status"])
+            levels["ca"].refresh_from_db()
+            assert ("finished" in levels["ca"].computed_outcome) is finished
 
     def test_a_sync_from_applied_controls(
         self, levels, django_capture_on_commit_callbacks
@@ -590,7 +699,12 @@ class TestValidation:
         assert errors[1].startswith("No section 'nope' in this framework")
 
     @pytest.mark.parametrize(
-        "expression", ["assessment.maturity_score > 1.0", 'sections["one"].depth == 1']
+        "expression",
+        [
+            "assessment.maturity_score > 1.0",
+            'assessment.score_calculation_method == "sum"',
+            'sections["one"].depth == 1',
+        ],
     )
     def test_visibility_cannot_read_the_scores(self, expression):
         assert len(self._errors(visibility=expression)) == 1

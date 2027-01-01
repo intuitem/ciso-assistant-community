@@ -302,7 +302,11 @@
 							['assessment.implementation_score', m.builderCelAssessmentImplementationScore()],
 							['assessment.documentation_score', m.builderCelAssessmentDocumentationScore()],
 							['assessment.maturity_score', m.builderCelAssessmentMaturityScore()],
-							['assessment.target_score', m.builderCelAssessmentTargetScore()]
+							['assessment.target_score', m.builderCelAssessmentTargetScore()],
+							[
+								'assessment.score_calculation_method',
+								m.builderCelAssessmentScoreCalculationMethod()
+							]
 						],
 						hint: m.builderCelScoresHint()
 					},
@@ -328,6 +332,8 @@
 							['sections["NODE_ID"].scored_count', m.builderCelSubsetScoredCount()],
 							['sections["NODE_ID"].total_count', m.builderCelSubsetTotalCount()],
 							['sections["NODE_ID"].not_applicable_count', m.builderCelSubsetNotApplicableCount()],
+							['sections["NODE_ID"].done_count', m.builderCelSubsetDoneCount()],
+							['sections["NODE_ID"].missing_score_count', m.builderCelSubsetMissingScoreCount()],
 							['sections["NODE_ID"].min_maturity_score', m.builderCelSubsetMinMaturityScore()],
 							['sections["NODE_ID"].depth', m.builderCelSectionDepth()],
 							['sections["NODE_ID"].ref_id', m.builderCelSectionRefId()]
@@ -342,6 +348,8 @@
 							['groups["GROUP_ID"].scored_count', m.builderCelSubsetScoredCount()],
 							['groups["GROUP_ID"].total_count', m.builderCelSubsetTotalCount()],
 							['groups["GROUP_ID"].not_applicable_count', m.builderCelSubsetNotApplicableCount()],
+							['groups["GROUP_ID"].done_count', m.builderCelSubsetDoneCount()],
+							['groups["GROUP_ID"].missing_score_count', m.builderCelSubsetMissingScoreCount()],
 							['groups["GROUP_ID"].min_maturity_score', m.builderCelSubsetMinMaturityScore()]
 						]
 					},
