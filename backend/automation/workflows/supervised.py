@@ -68,7 +68,43 @@ def _manual_entry_nodes(version):
     ]
 
 
-def suggested_actions(obj, model_key, folder_ids):
+def _display_name(user):
+    if user is None:
+        return None
+    return f"{user.first_name} {user.last_name}".strip() or user.email
+
+
+def _last_runs(obj, model_key, workflow_ids):
+    """Most recent manual run of each workflow against `obj`, in one query."""
+    if not workflow_ids:
+        return {}
+    from .models import WorkflowInstance
+
+    runs = {}
+    instances = (
+        WorkflowInstance.objects.filter(
+            trigger=WorkflowInstance.Trigger.MANUAL,
+            workflow_id__in=workflow_ids,
+            payload__model=model_key,
+            payload__id=str(obj.id),
+        )
+        .select_related("initiated_by")
+        .defer("variables", "node_outputs")
+        .order_by("-created_at")
+    )
+    for instance in instances:
+        key = str(instance.workflow_id)
+        if key in runs:
+            continue
+        runs[key] = {
+            "at": instance.created_at.isoformat(),
+            "by": _display_name(instance.initiated_by),
+            "status": instance.status,
+        }
+    return runs
+
+
+def suggested_actions(obj, model_key, folder_ids, include_last_run=False):
     """Published manual workflows offered for `obj`, newest first.
 
     Narrowed three ways: the trigger must name this object kind, the workflow must
@@ -111,6 +147,10 @@ def suggested_actions(obj, model_key, folder_ids):
                     "because": wanted or None,
                 }
             )
+    if include_last_run and offered:
+        runs = _last_runs(obj, model_key, {action["workflow"] for action in offered})
+        for action in offered:
+            action["last_run"] = runs.get(action["workflow"])
     return offered
 
 

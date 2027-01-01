@@ -179,7 +179,7 @@ When the result cannot be written — no subject, a tier missing from the scale,
 
 A ticketing tool stops at "approved". The point of filing a derogation request here is that an accepted one can become a **security exception** — a governed object with an expiry, an approver and a place in the register.
 
-That conversion is done by a **supervised action**: a workflow the reviewer runs deliberately on a request they have read, rather than something that fires on its own. The outcomes decide which actions are offered; the reviewer chooses whether to run one.
+That conversion is done by a **supervised action**: a workflow the reviewer runs deliberately on a request they have read, rather than something that fires on its own. The outcomes decide which actions are offered; the reviewer chooses whether to run one. An action already run on the request says when, and by whom. It can still be run again.
 
 Whatever is produced keeps a link back to the request that caused it, visible from both ends — the request shows what it produced, and the produced object shows where it came from.
 

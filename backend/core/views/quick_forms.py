@@ -1739,7 +1739,16 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         folder_ids = [f.id for f in response.folder.get_parent_folders()] + [
             response.folder_id
         ]
-        return Response(suggested_actions(response, "quick_form_response", folder_ids))
+        # Same gate as run_action: only someone who may decide sees run history.
+        include_last_run = self._deciding_denied(request, response) is None
+        return Response(
+            suggested_actions(
+                response,
+                "quick_form_response",
+                folder_ids,
+                include_last_run=include_last_run,
+            )
+        )
 
     @action(detail=True, methods=["post"], url_path="run-action", name="Run an action")
     def run_action(self, request, pk):

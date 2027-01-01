@@ -16,6 +16,7 @@
 	import { formFullScreen, fullScreen } from '#lib/utils/stores.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { isDark } from '#lib/utils/helpers.js';
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
@@ -110,6 +111,12 @@
 	// The server decides; offering a button it will refuse is worse than hiding it.
 	const canReview = $derived(!!content.can_review);
 	const suggestedActions = $derived((data.suggestedActions ?? []) as any[]);
+	function runStatusLabel(status: string): string | null {
+		if (status === 'failed') return m.failed();
+		if (status === 'active') return m.inProgress();
+		if (status === 'abandoned') return m.quickFormActionAbandoned();
+		return null;
+	}
 	const acceptPreview = $derived((data.acceptPreview ?? []) as any[]);
 
 	// Override at accept, per target: what the reviewer may pick, the refusals
@@ -747,17 +754,35 @@
 						{m.quickFormSuggestedActions()}
 					</span>
 					{#each suggestedActions as sa (sa.version)}
-						<button
-							type="button"
-							class="btn btn-sm preset-tonal-primary"
-							disabled={busy}
-							title={sa.because
-								? m.quickFormActionBecause({ outcome: sa.because })
-								: (sa.description ?? '')}
-							onclick={() => post('runAction', { version: sa.version })}
-						>
-							<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>{sa.label}
-						</button>
+						<div class="flex flex-col items-start gap-0.5">
+							<button
+								type="button"
+								class="btn btn-sm preset-tonal-primary"
+								disabled={busy}
+								title={sa.because
+									? m.quickFormActionBecause({ outcome: sa.because })
+									: (sa.description ?? '')}
+								onclick={() => post('runAction', { version: sa.version })}
+							>
+								<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>{sa.label}
+							</button>
+							{#if sa.last_run}
+								{@const status = runStatusLabel(sa.last_run.status)}
+								<span class="text-xs text-surface-500" data-testid="suggested-action-last-run">
+									{sa.last_run.by
+										? m.quickFormActionLastRun({
+												date: formatDateOrDateTime(sa.last_run.at, getLocale()) ?? sa.last_run.at,
+												name: sa.last_run.by
+											})
+										: m.quickFormActionLastRunNoName({
+												date: formatDateOrDateTime(sa.last_run.at, getLocale()) ?? sa.last_run.at
+											})}
+									{#if status}
+										<span class="ml-1 font-medium">{status}</span>
+									{/if}
+								</span>
+							{/if}
+						</div>
 					{/each}
 				</div>
 			{/if}

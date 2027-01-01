@@ -2,6 +2,7 @@
 lifecycle, CEL outcomes and page visibility, XOR parent constraints."""
 
 import json
+import uuid
 from pathlib import Path
 
 import pytest
@@ -2814,3 +2815,426 @@ def test_the_word_export_hides_a_question_whose_parent_is_on_a_hidden_page(app_c
 
     assert "Child" in exported(True)
     assert "Child" not in exported(False)
+
+
+def _last_run_workflow(
+    folder, *, version_number=1, name=None, applies_to_model="quick_form_response"
+):
+    from automation.workflows.models import Workflow, WorkflowNode, WorkflowVersion
+
+    workflow = Workflow.objects.create(name=name or f"wf-{uuid.uuid4()}", folder=folder)
+    version = WorkflowVersion.objects.create(
+        workflow=workflow,
+        version_number=version_number,
+        status=WorkflowVersion.Status.PUBLISHED,
+    )
+    WorkflowNode.objects.create(
+        version=version,
+        type=WorkflowNode.Type.TRIGGER,
+        trigger_config={
+            "type": "manual",
+            "applies_to": {"model": applies_to_model},
+        },
+    )
+    return workflow, version
+
+
+def _last_run_response(form, folder, requester):
+    return QuickFormResponse.objects.create(
+        name=f"req-{uuid.uuid4()}",
+        quick_form=form,
+        folder=folder,
+        status=QuickFormResponse.Status.SUBMITTED,
+        submitted_by=requester,
+    )
+
+
+def _last_run_instance(
+    version,
+    response,
+    user,
+    *,
+    trigger="manual",
+    created_at=None,
+    status="completed",
+):
+    from automation.workflows.models import WorkflowInstance
+
+    instance = WorkflowInstance.objects.create(
+        workflow=version.workflow,
+        version=version,
+        trigger=trigger,
+        initiated_by=user,
+        payload={"model": "quick_form_response", "id": str(response.id)},
+        status=status,
+    )
+    if created_at is not None:
+        WorkflowInstance.objects.filter(pk=instance.pk).update(created_at=created_at)
+        instance.refresh_from_db()
+    return instance
+
+
+def _last_run_offers(response, folder, **kwargs):
+    from automation.workflows.supervised import suggested_actions
+
+    return suggested_actions(response, "quick_form_response", [folder.id], **kwargs)
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_is_none_when_never_run(app_config):
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    _last_run_workflow(folder)
+
+    offered = _last_run_offers(response, folder, include_last_run=True)
+
+    assert len(offered) == 1
+    assert "last_run" in offered[0]
+    assert offered[0]["last_run"] is None
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_reports_one_run(app_config):
+    from datetime import UTC, datetime
+
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local",
+        first_name="Ada",
+        last_name="Lovelace",
+        is_published=True,
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    at = datetime(2026, 12, 31, 15, 30, tzinfo=UTC)
+    _last_run_instance(version, response, runner, created_at=at)
+
+    last_run = _last_run_offers(response, folder, include_last_run=True)[0]["last_run"]
+
+    assert last_run == {
+        "at": at.isoformat(),
+        "by": "Ada Lovelace",
+        "status": "completed",
+    }
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_keeps_the_most_recent_run(app_config):
+    from datetime import UTC, datetime
+
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    first = User.objects.create_user(
+        email=f"first-{uuid.uuid4()}@test.local",
+        first_name="First",
+        last_name="Runner",
+        is_published=True,
+    )
+    second = User.objects.create_user(
+        email=f"second-{uuid.uuid4()}@test.local",
+        first_name="Second",
+        last_name="Runner",
+        is_published=True,
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    _last_run_instance(
+        version,
+        response,
+        first,
+        created_at=datetime(2026, 12, 30, 10, 0, tzinfo=UTC),
+    )
+    newest = datetime(2026, 12, 31, 10, 0, tzinfo=UTC)
+    _last_run_instance(version, response, second, created_at=newest)
+
+    last_run = _last_run_offers(response, folder, include_last_run=True)[0]["last_run"]
+
+    assert last_run["at"] == newest.isoformat()
+    assert last_run["by"] == "Second Runner"
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_counts_a_previous_version(app_config):
+    from automation.workflows.models import WorkflowVersion
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local",
+        first_name="Ada",
+        last_name="Lovelace",
+        is_published=True,
+    )
+    response = _last_run_response(form, folder, requester)
+    workflow, old_version = _last_run_workflow(folder)
+    _last_run_instance(old_version, response, runner)
+    WorkflowVersion.objects.filter(pk=old_version.pk).update(
+        status=WorkflowVersion.Status.ARCHIVED
+    )
+    new_version = WorkflowVersion.objects.create(
+        workflow=workflow,
+        version_number=2,
+        status=WorkflowVersion.Status.PUBLISHED,
+    )
+    from automation.workflows.models import WorkflowNode
+
+    WorkflowNode.objects.create(
+        version=new_version,
+        type=WorkflowNode.Type.TRIGGER,
+        trigger_config={
+            "type": "manual",
+            "applies_to": {"model": "quick_form_response"},
+        },
+    )
+
+    offered = _last_run_offers(response, folder, include_last_run=True)
+
+    assert offered[0]["version"] == str(new_version.id)
+    assert offered[0]["last_run"]["by"] == "Ada Lovelace"
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_ignores_another_response(app_config):
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    other = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    _last_run_instance(version, other, runner)
+    from automation.workflows.models import WorkflowInstance
+
+    WorkflowInstance.objects.create(
+        workflow=version.workflow,
+        version=version,
+        trigger="manual",
+        initiated_by=runner,
+        payload={"model": "entity", "id": str(response.id)},
+        status="completed",
+    )
+
+    last_run = _last_run_offers(response, folder, include_last_run=True)[0]["last_run"]
+
+    assert last_run is None
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_ignores_non_manual_triggers(app_config):
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    _last_run_instance(version, response, runner, trigger="subprocess")
+
+    last_run = _last_run_offers(response, folder, include_last_run=True)[0]["last_run"]
+
+    assert last_run is None
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_without_a_run_user_has_no_name(app_config):
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local",
+        first_name="Gone",
+        last_name="Runner",
+        is_published=True,
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    instance = _last_run_instance(version, response, runner)
+    runner.delete()
+    instance.refresh_from_db()
+    assert instance.initiated_by_id is None
+
+    last_run = _last_run_offers(response, folder, include_last_run=True)[0]["last_run"]
+
+    assert last_run["by"] is None
+    assert last_run["at"]
+    assert last_run["status"] == "completed"
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_is_hidden_from_a_requester_who_cannot_decide(
+    app_config,
+):
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester, requester_client = _role_client(
+        f"requester-{uuid.uuid4()}@test.local", "BI-RL-AUD", folder
+    )
+    approver, approver_client = _role_client(
+        f"approver-{uuid.uuid4()}@test.local", "BI-RL-APP", folder
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    _last_run_instance(version, response, approver)
+    url = f"/api/quick-form-responses/{response.id}/suggested-actions/"
+
+    res = requester_client.get(url)
+    assert res.status_code == 200, res.json()
+    assert res.json()
+    assert "last_run" not in res.json()[0]
+
+    res = approver_client.get(url)
+    assert res.status_code == 200, res.json()
+    assert res.json()[0]["last_run"]["by"]
+
+
+@pytest.mark.django_db
+def test_suggested_action_last_run_queries_do_not_grow_with_actions(app_config):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    runner = User.objects.create_user(
+        email=f"runner-{uuid.uuid4()}@test.local",
+        first_name="Ada",
+        last_name="Lovelace",
+        is_published=True,
+    )
+    _workflow, version = _last_run_workflow(folder)
+    _last_run_instance(version, response, runner)
+
+    with CaptureQueriesContext(connection) as one_action:
+        one = _last_run_offers(response, folder, include_last_run=True)
+    assert len(one) == 1
+    instance_queries = [
+        q["sql"]
+        for q in one_action.captured_queries
+        if "workflowinstance" in q["sql"].lower()
+    ]
+    assert len(instance_queries) == 1
+    assert "variables" not in instance_queries[0]
+    assert "node_outputs" not in instance_queries[0].lower()
+
+    for _ in range(2):
+        _workflow, extra = _last_run_workflow(folder)
+        _last_run_instance(extra, response, runner)
+
+    with CaptureQueriesContext(connection) as three_actions:
+        three = _last_run_offers(response, folder, include_last_run=True)
+    assert len(three) == 3
+    assert len(three_actions) == len(one_action)
+
+    with CaptureQueriesContext(connection) as without_history:
+        default = _last_run_offers(response, folder)
+    assert len(default) == 3
+    assert not any(
+        "workflowinstance" in q["sql"].lower() for q in without_history.captured_queries
+    )
+
+    empty_folder = Folder.objects.create(
+        name=f"qf-last-run-empty-{uuid.uuid4()}",
+        parent_folder=Folder.get_root_folder(),
+    )
+    _last_run_workflow(empty_folder, applies_to_model="entity")
+    with CaptureQueriesContext(connection) as offered_nothing:
+        assert _last_run_offers(response, empty_folder, include_last_run=True) == []
+    assert not any(
+        "workflowinstance" in q["sql"].lower() for q in offered_nothing.captured_queries
+    )
+
+
+@pytest.mark.django_db
+def test_running_a_suggested_action_records_its_last_run(app_config, monkeypatch):
+    from automation.workflows import supervised
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    manager, client = _role_client(
+        f"manager-{uuid.uuid4()}@test.local", "BI-RL-DMA", folder
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    url = f"/api/quick-form-responses/{response.id}"
+    assert client.get(f"{url}/suggested-actions/").json()[0]["last_run"] is None
+
+    # Running an action has no use for the history, so it must not read it.
+    with monkeypatch.context() as patched:
+        patched.setattr(
+            supervised, "_last_runs", lambda *args: pytest.fail("history was read")
+        )
+        res = client.post(
+            f"{url}/run-action/", {"version": str(version.id)}, format="json"
+        )
+    assert res.status_code == 200, res.json()
+
+    last_run = client.get(f"{url}/suggested-actions/").json()[0]["last_run"]
+    assert last_run["by"] == manager.email
+    assert last_run["status"] == res.json()["status"]
