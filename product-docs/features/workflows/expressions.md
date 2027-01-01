@@ -93,6 +93,17 @@ A webhook run's payload is the JSON body the caller posted. An internal event ru
 
 `{{payload.new_values.status}}` is the idiom for "the status it just changed to". `{{payload.object_repr}}` is the idiom for naming the object in an email.
 
+Submitting or closing a form response emits `quickformresponse.submitted` or `quickformresponse.closed`, with a payload of its own:
+
+| Key | Meaning |
+|---|---|
+| `id`, `ref_id`, `name` | The response |
+| `quick_form`, `quick_form_ref`, `quick_form_urn`, `publication` | The form it answers, and the publication it came through |
+| `subject`, `subject_model` | The id and kind of the object the response is about, for example an `entity`. Empty while the response has no subject: the form has none, or it is only created when the response is accepted. The name is not included |
+| `status`, `resolution` | Where the response stands, and how it was closed: `accepted`, `rejected`, `dropped` or `auto` |
+| `outcome_refs`, `computed_values`, `score` | What the form's rules computed |
+| `submitted_by`, `decided_by` | User ids |
+
 ## Limits worth knowing
 
 - A step's stored output is capped so runs stay inspectable: text longer than 1000 characters is cut, lists and objects keep their first 100 entries, and a run's outputs share a budget of about 32 KB. Paths into a capped structure keep working. If you need to iterate over more than 100 rows, let a loop read its own pages instead of referencing a Read objects result.

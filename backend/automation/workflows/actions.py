@@ -17,13 +17,14 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
+from django.core.validators import URLValidator, validate_email
 from django.db import transaction
 from django.db.models import (
     Max,
     Model,
     Q,
 )
+from django.utils import timezone
 from django.utils.text import Truncator
 
 from iam.models import User
@@ -43,6 +44,7 @@ from core.models import (
     Incident,
     Policy,
     Perimeter,
+    QuickForm,
     QuickFormResponse,
     RiskAssessment,
     RiskMatrix,
@@ -120,6 +122,33 @@ class FatalActionError(ActionError):
 
 class PermissionDeniedError(FatalActionError):
     """The run identity lacks a permission an action needs."""
+
+
+_HTTP_URL_VALIDATOR = URLValidator(schemes=["http", "https"])
+
+
+def _url_field_error(model, name, value):
+    """objects.create() skips the field validators, so the value is checked here."""
+    field = model._meta.get_field(name)
+    text = str(value)
+    if field.max_length is not None and len(text) > field.max_length:
+        return f"'{name}' is longer than {field.max_length} characters"
+    try:
+        _HTTP_URL_VALIDATOR(text)
+    except ValidationError:
+        return f"'{name}' is not a valid http or https URL"
+    return None
+
+
+def _templated_url_error(name, value):
+    """What is fixed before the first expression must be able to start an http(s) URL."""
+    prefix = value[: TEMPLATE_RE.search(value).start()].lower()
+    if any(
+        prefix.startswith(start) or start.startswith(prefix)
+        for start in ("http://", "https://")
+    ):
+        return None
+    return f"'{name}' is not a valid http or https URL"
 
 
 class DeferredTask:
@@ -628,6 +657,134 @@ def _construct_task_template(kwargs, params, instance):
     # is not assigned.
     _notify_assignees(template, assignees)
     return template
+
+
+_QUICK_FORM_REFERENCE_ERRORS = {
+    "formHasNoSubjectQuestion": "the quick form has no usable subject question",
+    "unreachableObjectReference": "the subject object is outside this workflow's reach",
+    "referenceMustBeListOfIds": "'subject' must be an object id",
+    "onlyOneObjectAllowed": "the subject question accepts a single object",
+    "unknownReferenceModel": "the quick form asks for an unknown object model",
+    "invalidReferenceFilter": "the subject question has an invalid filter",
+}
+
+
+def _reachable_quick_form_subject(quick_form, subject_id, instance):
+    """The subject must be viewable by the run identity and live where the
+    workflow may reach it; create_quick_form_response alone accepts anything
+    the identity can view, even in a neighbouring domain."""
+    from django.apps import apps
+
+    from core.object_references import config_for
+    from . import authz
+    from .engine import run_identity
+
+    question = QuickFormResponse(quick_form=quick_form).subject_question()
+    # No usable subject question or a malformed id keeps its own message.
+    if question is None or not UUID_RE.match(subject_id):
+        return None
+    _key, entry, _multiple = config_for(question)
+    model = apps.get_model(entry["model"])
+    path = entry.get("folder", "folder")
+    subject = (
+        model.objects.filter(
+            id=subject_id,
+            id__in=authz.viewable_ids(run_identity(instance), model),
+        )
+        .filter(**{f"{path}__in": accessible_folder_ids(instance.folder)})
+        .first()
+    )
+    if subject is None:
+        raise ActionError(
+            f"create_object: {_QUICK_FORM_REFERENCE_ERRORS['unreachableObjectReference']}"
+        )
+    return subject
+
+
+def _quick_form_subject_folder(fields, instance):
+    """The subject's domain, as when an assessment is started from the object.
+    None for a subject above the workflow's folder: runs only create below it."""
+    from iam.models import Folder
+
+    subject_id = str(fields.get("subject") or "").strip()
+    if not subject_id or not fields.get("quick_form"):
+        return None
+    quick_form = _resolve_reference(
+        QuickForm, fields["quick_form"], instance, "create_object: quick_form"
+    )
+    subject = _reachable_quick_form_subject(quick_form, subject_id, instance)
+    folder = Folder.get_folder(subject) if subject is not None else None
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        return None
+    return folder
+
+
+def _quick_form_actors(params, name, instance):
+    actors = _rows_for(Actor, params.get(name), instance, name)
+    if any(actor.entity_id for actor in actors):
+        raise FatalActionError(
+            f"create_object: {name} must be users or teams, not third parties"
+        )
+    return actors
+
+
+def _construct_quick_form_response(kwargs, params, instance):
+    """Open a response for someone to fill: the draft inherits the form's name,
+    the subject question is answered and locked, and the named respondents and
+    reviewers are attached. A response with respondents is started, and they
+    are notified like the viewset's start action."""
+    from rest_framework.exceptions import ValidationError as APIValidationError
+
+    import structlog
+
+    from core.object_references import ReferenceError_
+    from core.views import create_quick_form_response
+    from .engine import run_identity
+
+    logger = structlog.get_logger(__name__)
+    quick_form = params["quick_form"]
+    subject = params.get("subject")
+    subject_id = str(subject).strip() if subject not in (None, "") else None
+    if subject_id is not None:
+        _reachable_quick_form_subject(quick_form, subject_id, instance)
+    respondents = _quick_form_actors(params, "respondents", instance)
+    # Someone has to hear about the submission, as in the API.
+    reviewers = _quick_form_actors(params, "reviewers", instance) or list(
+        Actor.objects.filter(user=run_identity(instance))
+    )
+    response_fields = {
+        key: value
+        for key, value in kwargs.items()
+        if key in ("name", "description", "due_date")
+    }
+    started = bool(respondents)
+    try:
+        response, _ = create_quick_form_response(
+            run_identity(instance),
+            quick_form=quick_form,
+            folder=kwargs["folder"],
+            subject_id=subject_id,
+            fields=response_fields,
+            respondents=respondents,
+            reviewers=reviewers,
+            started_at=timezone.now() if started else None,
+            notify_respondents=started,
+        )
+    except ReferenceError_ as e:
+        logger.warning("quick_form_subject_refused", code=e.code, error=e)
+        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, "the subject was refused")
+        raise ActionError(f"create_object: {message}") from None
+    except APIValidationError as e:
+        code = e.detail.get("error") if isinstance(e.detail, dict) else None
+        if code == "quickFormDisabled":
+            raise FatalActionError(
+                "create_object: the quick form is disabled"
+            ) from None
+        logger.warning("quick_form_response_refused", error=e)
+        raise ActionError(
+            "create_object: the quick form response was refused"
+        ) from None
+    return response
 
 
 def _update_task_template(template, kwargs, params, instance):
@@ -1163,7 +1320,8 @@ CREATABLE_MODELS = {
         "model": TaskTemplate,
         # No `schedule`: objects.create() skips field validators and that
         # column's shape is enforced by one.
-        "fields": ["name", "description", "ref_id"],
+        "fields": ["name", "description", "ref_id", "link"],
+        "url_fields": ["link"],
         "fk_fields": {},
         "params": {
             "assigned_to": None,
@@ -1178,6 +1336,22 @@ CREATABLE_MODELS = {
         # recurring one: re-dating its occurrences rewrites past ones.
         "updater": _update_task_template,
         "match_filter": Q(is_recurrent=False),
+    },
+    "quick_form_response": {
+        "model": QuickFormResponse,
+        # `name` defaults to the form's name in the constructor.
+        "fields": ["name", "description", "due_date"],
+        "fk_fields": {},
+        "params": {
+            "quick_form": (QuickForm, "quick-forms"),
+            "subject": None,
+            "respondents": None,
+            "reviewers": None,
+        },
+        "required_params": ["quick_form"],
+        "default_folder": _quick_form_subject_folder,
+        "optional_name": True,
+        "constructor": _construct_quick_form_response,
     },
     "right_request": {
         "model": RightRequest,
@@ -1285,6 +1459,12 @@ class CreateObjectAction(BaseAction):
                     f"create_object: '{value}' is not an accepted "
                     f"{config.get('model')}.{key}"
                 )
+        for key in entry.get("url_fields") or []:
+            if key not in kwargs:
+                continue
+            error = _url_field_error(entry["model"], key, kwargs[key])
+            if error:
+                raise FatalActionError(f"create_object: {error}")
         for key in entry.get("required_fields") or []:
             if not kwargs.get(key):
                 raise ActionError(f"create_object: '{key}' is required")
@@ -1319,7 +1499,12 @@ class CreateObjectAction(BaseAction):
         # container carries the one that matters, a control's is not. Checked
         # after `prepare`, which may supply a default.
         named = name_field is not None and not name_field.blank
-        if named and not kwargs.get("name") and not config.get("upsert"):
+        if (
+            named
+            and not kwargs.get("name")
+            and not config.get("upsert")
+            and not entry.get("optional_name")
+        ):
             raise ActionError("create_object: 'name' is required")
 
         # save() may take the folder from a parent; an upsert matching on the
@@ -1334,6 +1519,8 @@ class CreateObjectAction(BaseAction):
             folder = resolved
         elif not folder_from:
             configured = _configured_folder(config, instance)
+            if configured is None and entry.get("default_folder"):
+                configured = entry["default_folder"](fields, instance)
             if configured is not None:
                 folder = configured
         folder_field = get_model_field(entry["model"], "folder")
@@ -3757,6 +3944,16 @@ def _validate_create(config):
                     f"'{key}' may only be set to {', '.join(sorted(allowed))}",
                 )
             )
+    for key in entry.get("url_fields") or []:
+        value = fields.get(key)
+        if value in ("", None):
+            continue
+        if _is_templated(value):
+            error = _templated_url_error(key, value)
+        else:
+            error = _url_field_error(entry["model"], key, value)
+        if error:
+            errors.append(("action_create_bad_url", error))
     # Columns the model cannot store empty (the FK loop below covers
     # relations). Without this a row saves with a blank required value.
     for key in entry.get("required_fields") or []:

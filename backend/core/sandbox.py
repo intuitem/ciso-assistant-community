@@ -27,6 +27,14 @@ class SandboxTimeoutError(Exception):
     pass
 
 
+class ScriptRejectedError(RuntimeError):
+    """Raised when a script reports that its input file is invalid"""
+
+
+# Must match EXIT_INVALID_CONTENT in scripts/convert_library_v2.py
+EXIT_INVALID_CONTENT = 3
+
+
 class Sandbox(ABC):
     """Abstract base for sandbox implementations"""
 
@@ -181,6 +189,9 @@ class PassthroughSandbox(Sandbox):
                     cwd=tmpdir,
                     env=env,
                 )
+
+                if result.returncode == EXIT_INVALID_CONTENT:
+                    raise ScriptRejectedError(result.stderr)
 
                 if result.returncode != 0:
                     raise RuntimeError(f"Script failed: {result.stderr}")
@@ -369,6 +380,9 @@ class LinuxSandbox(Sandbox):
                 cwd=cwd,
             )
 
+            if result.returncode == EXIT_INVALID_CONTENT:
+                raise ScriptRejectedError(result.stderr)
+
             if result.returncode != 0:
                 stderr = result.stderr.lower()
                 if result.returncode == 137 or "memory" in stderr:
@@ -376,9 +390,8 @@ class LinuxSandbox(Sandbox):
 
                 # Check for other common bwrap failures
                 if "bind" in stderr or "permissions" in stderr:
-                    raise SandboxViolationError(
-                        f"Security/Mount error: {result.stderr}"
-                    )
+                    logger.warning("Sandbox mount error", stderr=result.stderr)
+                    raise SandboxViolationError("Security/Mount error")
 
                 raise RuntimeError(f"Sandbox error: {result.stderr}")
 

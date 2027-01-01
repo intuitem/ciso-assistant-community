@@ -23,7 +23,7 @@ from core.generators import (
     DocxRenderCrash,
     DocxRenderError,
     DocxRenderTimeout,
-    DocxTemplateError,
+    DocxTemplateProblem,
     DocxReportSandbox,
     gen_audit_context,
     inline_charts_for_docx,
@@ -139,8 +139,9 @@ def test_bounded_render_returns_the_report() -> None:
 
 
 def test_bounded_render_reports_template_errors() -> None:
-    with pytest.raises(DocxTemplateError, match="unsafe"):
-        render_docx_report_bounded(DocxTemplate(_docx_with(_SSTI_PAYLOAD)), {})
+    problem = render_docx_report_bounded(DocxTemplate(_docx_with(_SSTI_PAYLOAD)), {})
+    assert isinstance(problem, DocxTemplateProblem)
+    assert "unsafe" in problem
 
 
 class _Unprintable:
@@ -161,11 +162,10 @@ def test_bounded_render_reports_running_out_of_memory_as_a_crash() -> None:
 
 
 def test_bounded_render_keeps_other_errors_apart_from_template_errors() -> None:
-    with pytest.raises(DocxRenderError, match="ValueError") as failure:
+    with pytest.raises(DocxRenderError, match="ValueError"):
         render_docx_report_bounded(
             DocxTemplate(_docx_with("{{ value }}")), {"value": _Unprintable()}
         )
-    assert not isinstance(failure.value, DocxTemplateError)
 
 
 def test_bounded_render_stops_runaway_templates(

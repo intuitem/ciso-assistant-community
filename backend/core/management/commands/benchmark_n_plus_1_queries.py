@@ -51,7 +51,14 @@ def _monkeypatch_every_flag_enabled(feature_flag: str) -> bool:
 # Make sure an unset feature flag prevent the GET HTTP requests to DRF list views get in the way.
 global_settings.utils.ff_is_enabled = _monkeypatch_every_flag_enabled
 core.permissions.ff_is_enabled = _monkeypatch_every_flag_enabled
-core.views.ff_is_enabled = _monkeypatch_every_flag_enabled
+for _views_module in (
+    core.views.assets_risk,
+    core.views.base,
+    core.views.controls,
+    core.views.requirements_findings,
+    core.views.tasks,
+):
+    _views_module.ff_is_enabled = _monkeypatch_every_flag_enabled
 
 for app_config in apps.get_app_configs():
     try:
@@ -703,7 +710,7 @@ class DependencyTree:
         `Hashmap(model => list of models it depends on)`.
 
         A `model` Model depends on a `DependencyModel` model IF:
-        
+
         - `model` has a field `some_field = ForeignKey(DependencyModel, ...)`
         - OR `model` has a field `some_field = ManyToManyField(DependencyModel, ...)`
         - OR `model` has any other kind of `ForeignKey` field (like `OneToOneField`)
