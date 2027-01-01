@@ -297,6 +297,11 @@
           spec: ciso-assistant
     ```
 
+## Resources
+
+* [Official resources](resources/README.md)
+* [Community resources](resources/community.md)
+
 ## Contributing
 
 * [Overview](contributing/README.md)
