@@ -249,11 +249,12 @@ def _zip_body():
 ZIP_BODY = _zip_body()
 
 
-def _export(target, chunks, *options, get=None):
+def _export(target, chunks, *options, get=None, headers=None):
     res = MagicMock(status_code=200)
     res.__enter__.return_value = res
     res.__exit__.return_value = False
     res.iter_content.return_value = chunks
+    res.headers = headers or {}
     get = get or MagicMock()
     get.return_value = res
     with (
@@ -291,6 +292,15 @@ def test_export_domain_sends_assignments_only_on_request(tmp_path, options, para
 
     assert result.exit_code == 0, result.output
     assert get.call_args.kwargs["params"] == params
+
+
+def test_export_domain_warns_about_left_out_objects(tmp_path):
+    result = _export(
+        tmp_path / "domain.zip", [ZIP_BODY], headers={"X-Hidden-Objects": "7"}
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "view them: 7" in result.output.replace("\n", " ")
 
 
 def test_export_domain_writes_into_the_existing_file(tmp_path):
