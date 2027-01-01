@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:dora
 locale: en
 ref_id: comply-wiki-dora
 name: DORA checklist for SaaS
-description: 'The work behind DORA for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind DORA for a small SaaS company. Each item names its clause,
+  or says that it is advice.
 
 
   Source: https://comply.wiki/dora
@@ -13,23 +13,23 @@ description: 'The work behind DORA for a small SaaS company, with the clause tha
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
+- SMB
+- RESILIENCE
 - DORA
 - EU
-- SMB
 - FINANCE
-- RESILIENCE
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:dora
     ref_id: comply-wiki-dora
     name: DORA checklist for SaaS
-    description: 'The work behind DORA for a small SaaS company, with the clause that
-      asks for each item.
+    description: 'The work behind DORA for a small SaaS company. Each item names its
+      clause, or says that it is advice.
 
 
       Source: https://comply.wiki/dora
@@ -43,9 +43,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:dora:section.dora-position
       assessable: false
@@ -63,7 +63,10 @@ objects:
 
 
         Include prospects, and the financial entities your own customers serve.'
-      annotation: '[EU financial entity customers identified on comply.wiki](https://comply.wiki/dora#dora--dora-customers)'
+      annotation: 'Clause: Art. 2(1)
+
+
+        [EU financial entity customers identified on comply.wiki](https://comply.wiki/dora#dora--dora-customers)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:dora:dora-criticality
@@ -140,7 +143,9 @@ objects:
 
         Your customer must send its regulator an initial notification within 4 hours
         of classifying an incident major, and no later than 24 hours after becoming
-        aware of it. Banks get no weekend extension. Agree a window on-call can meet.'
+        aware of it. If it classifies the incident after those 24 hours, it has 4
+        hours from then. Banks get no weekend extension. Agree a window on-call can
+        meet.'
       annotation: 'Clause: Art. 30(3)(b); 2025/301 Art. 5
 
 
@@ -304,7 +309,10 @@ objects:
 
 
         Tested out of hours against the window you signed.'
-      annotation: '[Incident detection and notification process on comply.wiki](https://comply.wiki/dora#dora--dora-ir)'
+      annotation: 'Clause: Art. 30(3)(b)
+
+
+        [Incident detection and notification process on comply.wiki](https://comply.wiki/dora#dora--dora-ir)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:dora:dora-bcp
@@ -334,7 +342,10 @@ objects:
 
 
         Who they are, what they do, where they operate, and what happens if one fails.'
-      annotation: '[Subcontractor register on comply.wiki](https://comply.wiki/dora#dora--dora-subregister)'
+      annotation: 'Clause: 2025/532 Arts. 3(1)(b), 4(1)
+
+
+        [Subcontractor register on comply.wiki](https://comply.wiki/dora#dora--dora-subregister)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-tested
@@ -347,7 +358,10 @@ objects:
 
 
         Test that a customer can extract its data in a usable format.'
-      annotation: '[Data export path on comply.wiki](https://comply.wiki/dora#dora--dora-exit-tested)'
+      annotation: 'Clause: Arts. 28(8), 30(2)(d)
+
+
+        [Data export path on comply.wiki](https://comply.wiki/dora#dora--dora-exit-tested)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:dora:dora-audit-pack
@@ -361,13 +375,16 @@ objects:
 
         SOC 2 or ISO 27001 report, penetration test summary, architecture and data
         flow documents, subcontractor list.'
-      annotation: '[Audit response pack on comply.wiki](https://comply.wiki/dora#dora--dora-audit-pack)'
+      annotation: 'Clause: Art. 30(3)(e)
+
+
+        [Audit response pack on comply.wiki](https://comply.wiki/dora#dora--dora-audit-pack)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:dora:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:section.dora-incident-live
@@ -388,7 +405,10 @@ objects:
 
         Before the investigation ends. Late notice can make the customer miss its
         regulatory deadline.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: Art. 30(3)(b); 2025/301 Art. 5
+
+
+        Warning: legal or financial exposure
 
 
         [Customer notified inside the contractual window on comply.wiki](https://comply.wiki/dora#dora--dora-notify-fast)'
@@ -405,7 +425,10 @@ objects:
 
         Scope, affected services, data, timeline, and status. The customer needs them
         to classify the incident.'
-      annotation: '[Information they need to classify it on comply.wiki](https://comply.wiki/dora#dora--dora-info)'
+      annotation: 'Clause: Art. 18(1); 2025/301 Arts. 2, 3
+
+
+        [Information they need to classify it on comply.wiki](https://comply.wiki/dora#dora--dora-info)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:dora-assist
@@ -418,7 +441,10 @@ objects:
 
 
         The support you agreed under Article 30(2)(f) applies now.'
-      annotation: '[Assistance provided on comply.wiki](https://comply.wiki/dora#dora--dora-assist)'
+      annotation: 'Clause: Art. 30(2)(f)
+
+
+        [Assistance provided on comply.wiki](https://comply.wiki/dora#dora--dora-assist)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:dora-postmortem
@@ -433,7 +459,10 @@ objects:
         The customer owes its regulator an intermediate report within 72 hours of
         the initial notification, and a final report within a month of the last one.
         It needs your root cause.'
-      annotation: '[Post-incident report on comply.wiki](https://comply.wiki/dora#dora--dora-postmortem)'
+      annotation: 'Clause: 2025/301 Arts. 4(a), 5(1)
+
+
+        [Post-incident report on comply.wiki](https://comply.wiki/dora#dora--dora-postmortem)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:section.dora-exit-invoked
@@ -453,7 +482,10 @@ objects:
 
 
         Within the agreed period. An export nobody can load does not meet the term.'
-      annotation: '[Data extracted in a usable format on comply.wiki](https://comply.wiki/dora#dora--dora-exit-exec)'
+      annotation: 'Clause: Art. 30(2)(d)
+
+
+        [Data extracted in a usable format on comply.wiki](https://comply.wiki/dora#dora--dora-exit-exec)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-support
@@ -466,7 +498,10 @@ objects:
 
 
         You keep providing the service through the transition period.'
-      annotation: '[Transition support on comply.wiki](https://comply.wiki/dora#dora--dora-exit-support)'
+      annotation: 'Clause: Art. 30(3)(f)
+
+
+        [Transition support on comply.wiki](https://comply.wiki/dora#dora--dora-exit-support)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:dora:dora-exit-delete
@@ -479,6 +514,9 @@ objects:
 
 
         Subject to any retention you must keep separately.'
-      annotation: '[Deletion after transition on comply.wiki](https://comply.wiki/dora#dora--dora-exit-delete)'
+      annotation: 'Clause: GDPR Art. 28(3)(g)
+
+
+        [Deletion after transition on comply.wiki](https://comply.wiki/dora#dora--dora-exit-delete)'
       implementation_groups:
       - incident

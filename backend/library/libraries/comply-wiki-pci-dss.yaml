@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:pci-dss
 locale: en
 ref_id: comply-wiki-pci-dss
 name: PCI DSS checklist for SaaS
-description: 'The work behind PCI DSS for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind PCI DSS for a small SaaS company. Each item names its
+  clause, or says that it is advice.
 
 
   Source: https://comply.wiki/pci-dss
@@ -13,20 +13,20 @@ description: 'The work behind PCI DSS for a small SaaS company, with the clause 
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- FINANCE
 - SMB
+- FINANCE
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:pci-dss
     ref_id: comply-wiki-pci-dss
     name: PCI DSS checklist for SaaS
-    description: 'The work behind PCI DSS for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind PCI DSS for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/pci-dss
@@ -40,9 +40,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:pci-dss:section.scoping
       assessable: false
@@ -61,7 +61,10 @@ objects:
 
         Decide which you are for each payment flow. Many SaaS companies are both,
         and each role validates on a different form to a different party.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: Appendix G, FAQ 1602
+
+
+        Warning: legal or financial exposure
 
 
         [Merchant and service provider roles on comply.wiki](https://comply.wiki/pci-dss#pci-dss--roles)'
@@ -79,7 +82,10 @@ objects:
         Every system that stores, processes, or transmits account data, plus every
         system connected to it or able to affect its security. Draw a data flow for
         each payment channel.'
-      annotation: '[Cardholder data environment on comply.wiki](https://comply.wiki/pci-dss#pci-dss--cde)'
+      annotation: 'Clause: Req 1.2.4, 12.5.2
+
+
+        [Cardholder data environment on comply.wiki](https://comply.wiki/pci-dss#pci-dss--cde)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:pci-dss:integration
@@ -113,7 +119,10 @@ objects:
 
         Each card brand sets levels by annual transaction volume, with its own thresholds.
         Ask your acquirer which level and evidence apply.'
-      annotation: '[Merchant or service provider level on comply.wiki](https://comply.wiki/pci-dss#pci-dss--level)'
+      annotation: 'Clause: FAQ 1436
+
+
+        [Merchant or service provider level on comply.wiki](https://comply.wiki/pci-dss#pci-dss--level)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:pci-dss:saq-type
@@ -125,9 +134,13 @@ objects:
       description: 'Required state: Agreed
 
 
-        SAQ A, SAQ A-EP, SAQ D for Service Providers, or a Report on Compliance by
-        a QSA. Agree it with your acquirer or card brand before you start.'
-      annotation: '[Validation instrument on comply.wiki](https://comply.wiki/pci-dss#pci-dss--saq-type)'
+        SAQ A, SAQ A-EP, SAQ D for Merchants, SAQ D for Service Providers, or a Report
+        on Compliance by a QSA. Agree it with your acquirer or card brand before you
+        start.'
+      annotation: 'Clause: SAQ eligibility, FAQ 1602
+
+
+        [Validation instrument on comply.wiki](https://comply.wiki/pci-dss#pci-dss--saq-type)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:pci-dss:tpsp
@@ -358,8 +371,10 @@ objects:
       description: "Required state: Maintained and justified\n\nEvery script on a\
         \ payment page must be authorised, integrity-checked, and listed with a written\
         \ justification. This covers scripts on your page that hosts a provider iframe.\
-        \ Scripts inside the iframe are the provider\u2019s job."
-      annotation: 'Clause: 6.4.3
+        \ Scripts inside the iframe are the provider\u2019s job. An SAQ A merchant\
+        \ with an iframe can instead get its provider\u2019s confirmation that the\
+        \ solution, set up as instructed, protects the page from script attacks."
+      annotation: 'Clause: 6.4.3, FAQ 1588
 
 
         Warning: legal or financial exposure
@@ -379,8 +394,9 @@ objects:
 
         Alerts on unauthorised changes to the HTTP headers and content of payment
         pages as the browser receives them. Run it at least weekly, or as often as
-        a targeted risk analysis sets.'
-      annotation: 'Clause: 11.6.1
+        a targeted risk analysis sets. The same provider confirmation can replace
+        it for an SAQ A merchant with an iframe.'
+      annotation: 'Clause: 11.6.1, FAQ 1588
 
 
         Warning: legal or financial exposure
@@ -443,7 +459,10 @@ objects:
 
         Implement each requirement as written. Compensating controls remain available
         where a documented legitimate constraint exists.'
-      annotation: '[Defined approach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--defined)'
+      annotation: 'Clause: Section 8, Appendix B
+
+
+        [Defined approach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--defined)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:pci-dss:customized
@@ -467,7 +486,7 @@ objects:
     - urn: urn:comply-wiki:risk:req_node:pci-dss:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:pci-dss:section.suspected-breach
@@ -489,7 +508,7 @@ objects:
         Visa requires a report within 3 calendar days of evidence that raises a reasonable
         suspicion, then an incident report within 3 more. Tell your acquirer at once.
         Your merchant agreement may be stricter.'
-      annotation: 'Clause: Visa WTDIC
+      annotation: 'Clause: Visa WTDIC, A.1 to A.3
 
 
         Warning: legal or financial exposure
@@ -509,7 +528,10 @@ objects:
 
         Isolate compromised systems from the network. Do not power them off, reboot
         them, log in, or change passwords on them, and keep every log.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: Visa WTDIC, A.7
+
+
+        Warning: legal or financial exposure
 
 
         [Evidence preserved on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-preserve)'
@@ -526,7 +548,10 @@ objects:
 
         If Visa requires a PCI Forensic Investigator, you have 5 business days to
         contract one from the Council list. The investigator reports directly to Visa.'
-      annotation: '[PCI Forensic Investigator on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-pfi)'
+      annotation: 'Clause: Visa WTDIC, A.5
+
+
+        [PCI Forensic Investigator on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-pfi)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:pci-dss:breach-compliance-state
@@ -541,7 +566,10 @@ objects:
         Visa may waive assessments if the forensic investigation finds no evidence
         of non-compliance before and at the time of the breach. Only continuous evidence
         makes that case.'
-      annotation: '[Compliance at time of breach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-compliance-state)'
+      annotation: 'Clause: Visa Core Rules, ID 0001054
+
+
+        [Compliance at time of breach on comply.wiki](https://comply.wiki/pci-dss#pci-dss--breach-compliance-state)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:pci-dss:section.scope-change
@@ -562,7 +590,10 @@ objects:
 
         A new integration can change your questionnaire. Review payment page changes
         before they ship.'
-      annotation: '[Eligibility re-checked on comply.wiki](https://comply.wiki/pci-dss#pci-dss--change-reassess)'
+      annotation: 'Clause: Req 6.5.2, 12.5.2
+
+
+        [Eligibility re-checked on comply.wiki](https://comply.wiki/pci-dss#pci-dss--change-reassess)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:pci-dss:change-scripts

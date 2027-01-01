@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:hipaa
 locale: en
 ref_id: comply-wiki-hipaa
 name: HIPAA checklist for SaaS
-description: 'The work behind HIPAA for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind HIPAA for a small SaaS company. Each item names its
+  clause, or says that it is advice.
 
 
   Source: https://comply.wiki/hipaa
@@ -13,22 +13,22 @@ description: 'The work behind HIPAA for a small SaaS company, with the clause th
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
+- US
+- PRIVACY
 - HEALTH
 - SMB
-- PRIVACY
-- US
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:hipaa
     ref_id: comply-wiki-hipaa
     name: HIPAA checklist for SaaS
-    description: 'The work behind HIPAA for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind HIPAA for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/hipaa
@@ -42,9 +42,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:hipaa:section.scoping-hipaa
       assessable: false
@@ -80,7 +80,10 @@ objects:
 
         Not just the primary datastore: logs, backups, error tracking, analytics,
         warehouses, support tickets, and staging copied from production.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 164.308(a)(1)(ii)(A)
+
+
+        Warning: legal or financial exposure
 
 
         [Everywhere PHI can land on comply.wiki](https://comply.wiki/hipaa#hipaa--phi-map)'
@@ -116,7 +119,10 @@ objects:
         If you convert non-standard data to standard transactions or back, as claims-scrubbing,
         eligibility and EDI vendors do, you may be a clearinghouse and so a covered
         entity.'
-      annotation: '[Clearinghouse check on comply.wiki](https://comply.wiki/hipaa#hipaa--clearinghouse)'
+      annotation: 'Clause: 160.103
+
+
+        [Clearinghouse check on comply.wiki](https://comply.wiki/hipaa#hipaa--clearinghouse)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hipaa:section.administrative
@@ -565,7 +571,7 @@ objects:
     - urn: urn:comply-wiki:risk:req_node:hipaa:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
@@ -640,12 +646,13 @@ objects:
       parent_urn: urn:comply-wiki:risk:req_node:hipaa:section.breach-hipaa
       ref_id: breach-notify-ce
       name: Covered entity notified
-      description: 'Required state: Per your BAA
+      description: 'Required state: Without unreasonable delay
 
 
-        The rule allows up to 60 calendar days from discovery. BAAs commonly set 24
-        hours to 15 days. If you act as agent of the customer, your discovery is its
-        discovery, so taking your full 60 days leaves it none.'
+        60 calendar days from discovery is the outer limit, and a delay without a
+        reason breaks the rule before that. BAAs commonly set 24 hours to 15 days,
+        and then that is your deadline. If you act as agent of the customer, your
+        discovery is its discovery, so each day you take comes off its own 60.'
       annotation: 'Clause: 164.410(b)
 
 
@@ -683,7 +690,10 @@ objects:
 
         Include incidents you assessed as not breaches. The assessment proves your
         judgement. Keep it six years.'
-      annotation: '[Internal breach log on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-log)'
+      annotation: 'Clause: 164.414(b), 164.316(b)(2)(i)
+
+
+        [Internal breach log on comply.wiki](https://comply.wiki/hipaa#hipaa--breach-log)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hipaa:section.ocr-contact
@@ -704,7 +714,10 @@ objects:
 
         The opening request in almost every investigation. Have the dated, scoped
         document ready.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 160.310(c), 164.308(a)(1)(ii)(A)
+
+
+        Warning: legal or financial exposure
 
 
         [Risk analysis produced on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-risk-analysis)'
@@ -738,6 +751,9 @@ objects:
 
 
         Failing to cooperate with an investigation is itself a direct liability.'
-      annotation: '[Records made available on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-cooperate)'
+      annotation: 'Clause: 160.310(b)
+
+
+        [Records made available on comply.wiki](https://comply.wiki/hipaa#hipaa--ocr-cooperate)'
       implementation_groups:
       - incident

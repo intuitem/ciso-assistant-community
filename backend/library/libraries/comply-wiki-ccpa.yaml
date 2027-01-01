@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:ccpa
 locale: en
 ref_id: comply-wiki-ccpa
 name: CCPA checklist for SaaS
-description: 'The work behind CCPA for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind CCPA for a small SaaS company. Each item names its clause,
+  or says that it is advice.
 
 
   Source: https://comply.wiki/ccpa
@@ -13,21 +13,21 @@ description: 'The work behind CCPA for a small SaaS company, with the clause tha
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
 - US
-- SMB
 - PRIVACY
+- SMB
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:ccpa
     ref_id: comply-wiki-ccpa
     name: CCPA checklist for SaaS
-    description: 'The work behind CCPA for a small SaaS company, with the clause that
-      asks for each item.
+    description: 'The work behind CCPA for a small SaaS company. Each item names its
+      clause, or says that it is advice.
 
 
       Source: https://comply.wiki/ccpa
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.inventory
       assessable: false
@@ -61,8 +61,12 @@ objects:
 
 
         Every property: marketing site, docs, blog, status page, microsites, apps.
-        Tractor Supply must now scan for trackers at least quarterly.'
-      annotation: 'Warning: legal or financial exposure
+        Scan them again at least quarterly, the interval that the CPPA set in its
+        order against Tractor Supply.'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        Warning: legal or financial exposure
 
 
         [Tracker and pixel inventory on comply.wiki](https://comply.wiki/ccpa#ccpa--tracker-inventory)'
@@ -79,7 +83,10 @@ objects:
 
         Per recipient: service provider, contractor or third party; and sale, share
         or neither.'
-      annotation: '[Sale and share determination on comply.wiki](https://comply.wiki/ccpa#ccpa--sale-share-determination)'
+      annotation: 'Clause: 1798.140(j), (ad), (ag) to (ai)
+
+
+        [Sale and share determination on comply.wiki](https://comply.wiki/ccpa#ccpa--sale-share-determination)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:sensitive-data
@@ -94,7 +101,10 @@ objects:
         Precise geolocation, government IDs, account credentials, racial or ethnic
         origin, religion, union membership, message contents, genetic, biometric,
         neural and health data, sex life and sexual orientation.'
-      annotation: '[Sensitive personal information identified on comply.wiki](https://comply.wiki/ccpa#ccpa--sensitive-data)'
+      annotation: 'Clause: 1798.140(ae)
+
+
+        [Sensitive personal information identified on comply.wiki](https://comply.wiki/ccpa#ccpa--sensitive-data)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:minors
@@ -109,7 +119,10 @@ objects:
         Selling or sharing data of a consumer you know is under 16 needs opt-in: from
         the consumer at 13 to 15, from a parent under 13. Wilful disregard of age
         counts as knowing.'
-      annotation: '[Under-16 handling on comply.wiki](https://comply.wiki/ccpa#ccpa--minors)'
+      annotation: 'Clause: 1798.120(c), (d); CCR 7070, 7071
+
+
+        [Under-16 handling on comply.wiki](https://comply.wiki/ccpa#ccpa--minors)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.notices-links
@@ -129,7 +142,10 @@ objects:
 
         Separate from the privacy policy: categories, purposes, whether sold or shared,
         retention. Applicants and employees need one too.'
-      annotation: '[Notice at collection on comply.wiki](https://comply.wiki/ccpa#ccpa--notice-at-collection)'
+      annotation: 'Clause: 1798.100(a); CCR 7012
+
+
+        [Notice at collection on comply.wiki](https://comply.wiki/ccpa#ccpa--notice-at-collection)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:privacy-policy
@@ -142,7 +158,10 @@ objects:
 
 
         Full disclosures, and how to exercise each right.'
-      annotation: '[Privacy policy on comply.wiki](https://comply.wiki/ccpa#ccpa--privacy-policy)'
+      annotation: 'Clause: 1798.130(a)(5); CCR 7011
+
+
+        [Privacy policy on comply.wiki](https://comply.wiki/ccpa#ccpa--privacy-policy)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:dnss-link
@@ -157,7 +176,10 @@ objects:
         "Do Not Sell or Share My Personal Information", plus "Limit the Use of My
         Sensitive Personal Information" if needed, or one "Your Privacy Choices" link
         with the prescribed icon.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 1798.135(a); CCR 7013 to 7015
+
+
+        Warning: legal or financial exposure
 
 
         [Do Not Sell or Share link on comply.wiki](https://comply.wiki/ccpa#ccpa--dnss-link)'
@@ -174,7 +196,10 @@ objects:
 
         Required before using automated decisionmaking technology (ADMT) for a significant
         decision. It may sit in the notice at collection.'
-      annotation: '[ADMT pre-use notice on comply.wiki](https://comply.wiki/ccpa#ccpa--admt-notice)'
+      annotation: 'Clause: CCR 7220
+
+
+        [ADMT pre-use notice on comply.wiki](https://comply.wiki/ccpa#ccpa--admt-notice)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.rights-mechanics
@@ -195,7 +220,10 @@ objects:
         Treat it as an opt-out of sale and sharing for that browser or device, any
         linked profile, and the consumer if known. It overrides a conflicting account
         setting. Since 2026, show on your site that you honoured it.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 1798.135(e); CCR 7025(c)
+
+
+        Warning: legal or financial exposure
 
 
         [Global Privacy Control honoured on comply.wiki](https://comply.wiki/ccpa#ccpa--gpc)'
@@ -212,7 +240,10 @@ objects:
 
         Not a verifiable consumer request: never ask for identity proof. Act as soon
         as feasible, within 15 business days.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: CCR 7026(d), 7026(f)
+
+
+        Warning: legal or financial exposure
 
 
         [Opt-out without identity verification on comply.wiki](https://comply.wiki/ccpa#ccpa--optout-no-verification)'
@@ -230,7 +261,10 @@ objects:
         Verification time counts; you may extend once by 45 days with notice. From
         1 January 2027, deletion covers data about the consumer from any source, and
         online-only businesses must offer a web form.'
-      annotation: '[Know, delete, and correct requests on comply.wiki](https://comply.wiki/ccpa#ccpa--know-delete-correct)'
+      annotation: 'Clause: 1798.130(a)(1), (2); CCR 7021
+
+
+        [Know, delete, and correct requests on comply.wiki](https://comply.wiki/ccpa#ccpa--know-delete-correct)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:limit-sensitive
@@ -244,7 +278,10 @@ objects:
 
         Tell your service providers and contractors to stop the non-permitted uses
         too.'
-      annotation: '[Limit use of sensitive information on comply.wiki](https://comply.wiki/ccpa#ccpa--limit-sensitive)'
+      annotation: 'Clause: 1798.121; CCR 7027(g)
+
+
+        [Limit use of sensitive information on comply.wiki](https://comply.wiki/ccpa#ccpa--limit-sensitive)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:agents
@@ -257,7 +294,10 @@ objects:
 
 
         Do not obstruct agents acting for consumers.'
-      annotation: '[Authorized agent requests on comply.wiki](https://comply.wiki/ccpa#ccpa--agents)'
+      annotation: 'Clause: 1798.135(e); CCR 7063
+
+
+        [Authorized agent requests on comply.wiki](https://comply.wiki/ccpa#ccpa--agents)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:symmetry
@@ -270,7 +310,10 @@ objects:
 
 
         Opting out must be no harder than opting in.'
-      annotation: '[Symmetrical choices on comply.wiki](https://comply.wiki/ccpa#ccpa--symmetry)'
+      annotation: 'Clause: CCR 7004(a)(2)
+
+
+        [Symmetrical choices on comply.wiki](https://comply.wiki/ccpa#ccpa--symmetry)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.contracts
@@ -290,7 +333,10 @@ objects:
 
         Bar selling or sharing, use outside the direct relationship, and combining
         your data with other data. Name the specific business purposes.'
-      annotation: '[Service provider contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--sp-contracts)'
+      annotation: 'Clause: 1798.100(d); CCR 7051(a)
+
+
+        [Service provider contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--sp-contracts)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:third-party-contracts
@@ -304,7 +350,10 @@ objects:
 
         Required whenever you sell or share: limited purposes, equal protection, your
         right to stop misuse, and notice if the recipient can no longer comply.'
-      annotation: '[Third-party contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--third-party-contracts)'
+      annotation: 'Clause: 1798.100(d); CCR 7053(a)
+
+
+        [Third-party contracts on comply.wiki](https://comply.wiki/ccpa#ccpa--third-party-contracts)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:diligence
@@ -318,7 +367,10 @@ objects:
 
         Never checking compliance can cost you the defence that you had no reason
         to suspect misuse.'
-      annotation: '[Due diligence performed on comply.wiki](https://comply.wiki/ccpa#ccpa--diligence)'
+      annotation: 'Clause: CCR 7051(c), 7053(b)
+
+
+        [Due diligence performed on comply.wiki](https://comply.wiki/ccpa#ccpa--diligence)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.new-obligations
@@ -339,7 +391,10 @@ objects:
         Required before selling or sharing, processing sensitive data, using ADMT
         for a significant decision, profiling workers or students, or training certain
         AI. Review every three years; update within 45 days of a material change.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: CCR 7150, 7155(a)
+
+
+        Caution: an expensive mistake
 
 
         [Risk assessments on comply.wiki](https://comply.wiki/ccpa#ccpa--risk-assessments)'
@@ -355,7 +410,10 @@ objects:
 
 
         Processing begun before 2026 that continues needs an assessment by this date.'
-      annotation: '[Assessments for pre-existing processing on comply.wiki](https://comply.wiki/ccpa#ccpa--legacy-assessments)'
+      annotation: 'Clause: CCR 7155(b)
+
+
+        [Assessments for pre-existing processing on comply.wiki](https://comply.wiki/ccpa#ccpa--legacy-assessments)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:assessment-submission
@@ -370,7 +428,10 @@ objects:
         Summary information and an executive attestation under penalty of perjury,
         not the assessments. 2026 and 2027 assessments are due together; later years
         by 1 April. Full reports on demand within 30 days.'
-      annotation: '[Submission to the Agency on comply.wiki](https://comply.wiki/ccpa#ccpa--assessment-submission)'
+      annotation: 'Clause: CCR 7157
+
+
+        [Submission to the Agency on comply.wiki](https://comply.wiki/ccpa#ccpa--assessment-submission)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:cyber-audit
@@ -386,7 +447,10 @@ objects:
         threshold and process data of 250,000+ consumers or sensitive data of 50,000+.
         First report by 1 April 2028, 2029 or 2030 for revenue over $100m, $50m to
         $100m, or less.'
-      annotation: '[Independent cybersecurity audit on comply.wiki](https://comply.wiki/ccpa#ccpa--cyber-audit)'
+      annotation: 'Clause: CCR 7120, 7121
+
+
+        [Independent cybersecurity audit on comply.wiki](https://comply.wiki/ccpa#ccpa--cyber-audit)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:admt
@@ -401,13 +465,16 @@ objects:
         Only where ADMT makes a significant decision on lending, housing, education,
         employment or pay, or healthcare. HR tech, fintech, proptech, edtech and health
         tech are exposed; most B2B SaaS is not.'
-      annotation: '[ADMT obligations on comply.wiki](https://comply.wiki/ccpa#ccpa--admt)'
+      annotation: 'Clause: CCR 7200
+
+
+        [ADMT obligations on comply.wiki](https://comply.wiki/ccpa#ccpa--admt)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:ccpa:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:ccpa:section.breach-pra
@@ -462,9 +529,13 @@ objects:
       description: 'Required state: Calculated
 
 
-        $107 to $799 per consumer per incident, or actual damages if greater. Across
-        a breached user table, this usually exceeds any fine.'
-      annotation: 'Warning: legal or financial exposure
+        $114 to $855 per consumer per incident, or actual damages if greater. For
+        2025 and 2026 the range is $107 to $799. Across a breached user table, this
+        usually exceeds any fine.'
+      annotation: 'Clause: 1798.150(a)(1)(A)
+
+
+        Warning: legal or financial exposure
 
 
         [Statutory damages exposure on comply.wiki](https://comply.wiki/ccpa#ccpa--pra-damages)'
@@ -506,7 +577,10 @@ objects:
 
         The CPRA removed the 30-day cure period. Good-faith cooperation can reduce
         a fine, but you have no right to fix the violation first.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: 1798.199.45(a), 1798.199.100
+
+
+        Caution: an expensive mistake
 
 
         [Cure expectations on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-no-cure)'
@@ -523,7 +597,10 @@ objects:
 
         Screenshots and logs proving opt-outs worked, signals were honoured and requests
         were answered on time.'
-      annotation: '[Evidence of working mechanisms on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-evidence)'
+      annotation: 'Clause: CCR 7101, 7304
+
+
+        [Evidence of working mechanisms on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-evidence)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:ccpa:ccpa-contracts
@@ -536,6 +613,9 @@ objects:
 
 
         Have every recipient contract ready, with the required terms.'
-      annotation: '[Third-party contracts produced on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-contracts)'
+      annotation: 'Clause: 1798.100(d); CCR 7304
+
+
+        [Third-party contracts produced on comply.wiki](https://comply.wiki/ccpa#ccpa--ccpa-contracts)'
       implementation_groups:
       - incident

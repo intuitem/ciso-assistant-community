@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:soc-2
 locale: en
 ref_id: comply-wiki-soc-2
 name: SOC 2 checklist for SaaS
-description: 'The work behind SOC 2 for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind SOC 2 for a small SaaS company. Each item names its
+  clause, or says that it is advice.
 
 
   Source: https://comply.wiki/soc-2
@@ -13,8 +13,8 @@ description: 'The work behind SOC 2 for a small SaaS company, with the clause th
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
@@ -25,8 +25,8 @@ objects:
   - urn: urn:comply-wiki:risk:framework:soc-2
     ref_id: comply-wiki-soc-2
     name: SOC 2 checklist for SaaS
-    description: 'The work behind SOC 2 for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind SOC 2 for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/soc-2
@@ -40,9 +40,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:soc-2:section.before-the-window
       assessable: false
@@ -98,7 +98,10 @@ objects:
         Ask three things before you sign: their minimum window (a house policy, usually
         three to six months), whether readiness and audit are separate teams, and
         their real average time from period end to report.'
-      annotation: '[CPA firm engaged on comply.wiki](https://comply.wiki/soc-2#soc-2--auditor)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [CPA firm engaged on comply.wiki](https://comply.wiki/soc-2#soc-2--auditor)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:risk-assessment
@@ -515,7 +518,10 @@ objects:
 
         Name your cloud provider and other carved-out services in the report, with
         the controls you assume they operate.'
-      annotation: '[Subservice organisations identified on comply.wiki](https://comply.wiki/soc-2#soc-2--subservice)'
+      annotation: 'Clause: DC 7
+
+
+        [Subservice organisations identified on comply.wiki](https://comply.wiki/soc-2#soc-2--subservice)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:complementary-controls
@@ -529,7 +535,10 @@ objects:
 
         What your customers must do for your controls to work, such as managing their
         own users. Write them down before fieldwork.'
-      annotation: '[Complementary user entity controls on comply.wiki](https://comply.wiki/soc-2#soc-2--complementary-controls)'
+      annotation: 'Clause: DC 6
+
+
+        [Complementary user entity controls on comply.wiki](https://comply.wiki/soc-2#soc-2--complementary-controls)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:section.running-the-window
@@ -550,7 +559,10 @@ objects:
         Three months is the shortest most firms accept and the usual first choice.
         Six months catches quarterly controls a short window can miss. Later reports
         usually cover twelve. Pick three only if a deal waits on it.'
-      annotation: '[Window length on comply.wiki](https://comply.wiki/soc-2#soc-2--window-length)'
+      annotation: 'Clause: SOC 2 guide, 2.54
+
+
+        [Window length on comply.wiki](https://comply.wiki/soc-2#soc-2--window-length)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:evidence-collection
@@ -564,7 +576,10 @@ objects:
 
         Heavy at the start, then a couple of hours a week. Automating this is most
         of what a compliance platform does.'
-      annotation: '[Evidence collection on comply.wiki](https://comply.wiki/soc-2#soc-2--evidence-collection)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [Evidence collection on comply.wiki](https://comply.wiki/soc-2#soc-2--evidence-collection)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:controls-operating
@@ -578,7 +593,10 @@ objects:
 
         A control that starts in month two of a three-month window is tested on two
         months of evidence. A thin sample produces exceptions.'
-      annotation: '[Every control operating on comply.wiki](https://comply.wiki/soc-2#soc-2--controls-operating)'
+      annotation: 'Clause: SOC 2 guide, 3.150
+
+
+        [Every control operating on comply.wiki](https://comply.wiki/soc-2#soc-2--controls-operating)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:bridge-letter
@@ -593,13 +611,16 @@ objects:
         A bridge letter covers the gap from period end to today. Your management signs
         it, not the auditor, so it carries no assurance. No AICPA guidance defines
         it; most cover three months at most.'
-      annotation: '[Bridge letter plan on comply.wiki](https://comply.wiki/soc-2#soc-2--bridge-letter)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [Bridge letter plan on comply.wiki](https://comply.wiki/soc-2#soc-2--bridge-letter)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:soc-2:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:section.incident-in-window
@@ -620,7 +641,10 @@ objects:
 
         Follow your written plan, including the inconvenient parts. Departing from
         it is a bigger finding than the incident.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: CC7.4
+
+
+        Warning: legal or financial exposure
 
 
         [Your documented plan on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-follow-plan)'
@@ -637,7 +661,10 @@ objects:
 
         Detection time, who was told, decisions, actions and close time. This record
         is the evidence that the control operated.'
-      annotation: '[Timeline and decisions on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-record)'
+      annotation: 'Clause: CC7.3, CC7.4
+
+
+        [Timeline and decisions on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-record)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:ir-notify-auditor
@@ -650,8 +677,13 @@ objects:
 
 
         Tell them during the window. A handled incident disclosed early is a working
-        control; one found in fieldwork is a credibility problem.'
-      annotation: '[Auditor informed on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-notify-auditor)'
+        control; one found in fieldwork is a credibility problem. If a failed control
+        caused it, or it broke a commitment to customers, it also goes in the system
+        description.'
+      annotation: 'Clause: DC 4
+
+
+        [Auditor informed on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-notify-auditor)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:ir-customer-obligations
@@ -666,7 +698,10 @@ objects:
         Your contracts likely set notification deadlines shorter than anything SOC
         2 asks for, and privacy law adds its own if personal data is involved. Those
         clocks run regardless of the audit.'
-      annotation: '[Customer notification obligations on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-customer-obligations)'
+      annotation: 'Clause: CC2.3, CC7.4
+
+
+        [Customer notification obligations on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-customer-obligations)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:ir-post-mortem
@@ -680,7 +715,10 @@ objects:
 
         A written review with corrective actions and owners. This turns the incident
         into evidence that CC7.4 and CC7.5 work.'
-      annotation: '[Post-incident review on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-post-mortem)'
+      annotation: 'Clause: CC7.5
+
+
+        [Post-incident review on comply.wiki](https://comply.wiki/soc-2#soc-2--ir-post-mortem)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:section.exception-found
@@ -701,7 +739,10 @@ objects:
 
         How many instances failed out of how many tested, and over what part of the
         period. One missed quarterly review differs from a control that never ran.'
-      annotation: '[Scope of the exception on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-understand)'
+      annotation: 'Clause: SOC 2 guide, 4.20
+
+
+        [Scope of the exception on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-understand)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:exc-response
@@ -715,7 +756,10 @@ objects:
 
         You can include a management response in the report. State what happened,
         why, what you fixed and when. Buyers read these.'
-      annotation: '[Management response on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-response)'
+      annotation: 'Clause: SOC 2 guide, 4.21, 4.103
+
+
+        [Management response on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-response)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:exc-remediate
@@ -729,7 +773,10 @@ objects:
 
         Fix it and keep the proof, so the next period tests a working control. Repeat
         exceptions across reports are what hurt in procurement.'
-      annotation: '[Remediation on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-remediate)'
+      annotation: 'Clause: CC4.2
+
+
+        [Remediation on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-remediate)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:soc-2:exc-qualified
@@ -744,7 +791,10 @@ objects:
         Ask whether the exception changes the opinion. A clean opinion with disclosed
         exceptions sells. A qualified one needs explaining; know which you have before
         a customer reads it.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: SOC 2 guide, 4.50
+
+
+        Caution: an expensive mistake
 
 
         [Opinion type on comply.wiki](https://comply.wiki/soc-2#soc-2--exc-qualified)'

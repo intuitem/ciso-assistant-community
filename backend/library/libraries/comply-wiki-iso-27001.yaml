@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:iso-27001
 locale: en
 ref_id: comply-wiki-iso-27001
 name: ISO 27001 checklist for SaaS
-description: 'The work behind ISO 27001 for a small SaaS company, with the clause
-  that asks for each item.
+description: 'The work behind ISO 27001 for a small SaaS company. Each item names
+  its clause, or says that it is advice.
 
 
   Source: https://comply.wiki/iso-27001
@@ -13,8 +13,8 @@ description: 'The work behind ISO 27001 for a small SaaS company, with the claus
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
@@ -26,8 +26,8 @@ objects:
   - urn: urn:comply-wiki:risk:framework:iso-27001
     ref_id: comply-wiki-iso-27001
     name: ISO 27001 checklist for SaaS
-    description: 'The work behind ISO 27001 for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind ISO 27001 for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/iso-27001
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:iso-27001:section.scope-and-context
       assessable: false
@@ -471,7 +471,10 @@ objects:
         Before you sign, check that its accreditation covers ISO/IEC 27001 and comes
         from a body in the international recognition arrangement. Some firms name
         no accreditation body at all. Buyers check.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        Caution: an expensive mistake
 
 
         [Accredited certification body on comply.wiki](https://comply.wiki/iso-27001#iso-27001--select-cb)'
@@ -488,7 +491,10 @@ objects:
 
         A documentation and readiness review: scope, SoA, risk assessment, internal
         audit and management review records. Ends with a gap list and a Stage 2 date.'
-      annotation: '[Stage 1 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-1)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.3.1.2
+
+
+        [Stage 1 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-1)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27001:stage-2
@@ -502,7 +508,10 @@ objects:
 
         A full audit of clauses 4 to 10 and your SoA controls. Findings are major
         or minor. No certificate until every major is closed.'
-      annotation: '[Stage 2 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-2)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.3.1.3
+
+
+        [Stage 2 audit on comply.wiki](https://comply.wiki/iso-27001#iso-27001--stage-2)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27001:surveillance
@@ -543,7 +552,7 @@ objects:
     - urn: urn:comply-wiki:risk:req_node:iso-27001:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:iso-27001:section.major-nonconformity
@@ -565,7 +574,10 @@ objects:
         A major affects the ISMS''s ability to achieve its intended results; one missing
         record is usually minor. Find the clause, and whether design or operation
         failed.'
-      annotation: '[The clause that failed on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-understand)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.4.5.3
+
+
+        [The clause that failed on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-understand)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:iso-27001:mnc-root-cause
@@ -579,7 +591,10 @@ objects:
 
         Certification bodies will not accept a correction without a root cause. Fixing
         the instance but not the cause brings the same finding at surveillance.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 10.2; ISO/IEC 17021-1, 9.4.9
+
+
+        Warning: legal or financial exposure
 
 
         [Root cause analysis on comply.wiki](https://comply.wiki/iso-27001#iso-27001--mnc-root-cause)'
@@ -649,6 +664,9 @@ objects:
 
         A scope change may need a special audit. Do not sell under a certificate whose
         scope no longer matches what you do.'
-      annotation: '[Certification body notified on comply.wiki](https://comply.wiki/iso-27001#iso-27001--change-notify)'
+      annotation: 'Clause: ISO/IEC 17021-1, 8.5.3
+
+
+        [Certification body notified on comply.wiki](https://comply.wiki/iso-27001#iso-27001--change-notify)'
       implementation_groups:
       - incident

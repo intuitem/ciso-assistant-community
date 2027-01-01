@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:hitrust
 locale: en
 ref_id: comply-wiki-hitrust
 name: HITRUST checklist for SaaS
-description: 'The work behind HITRUST for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind HITRUST for a small SaaS company. Each item names its
+  clause, or says that it is advice.
 
 
   Source: https://comply.wiki/hitrust
@@ -13,20 +13,20 @@ description: 'The work behind HITRUST for a small SaaS company, with the clause 
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- SMB
 - HEALTH
+- SMB
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:hitrust
     ref_id: comply-wiki-hitrust
     name: HITRUST checklist for SaaS
-    description: 'The work behind HITRUST for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind HITRUST for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/hitrust
@@ -40,9 +40,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-decide
       assessable: false
@@ -61,7 +61,10 @@ objects:
 
         Find the clause and the tier it names. Companies often scope an r2 when an
         i1 would do. Ask if the clause is ambiguous.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        Warning: legal or financial exposure
 
 
         [Contractual requirement on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-contract)'
@@ -77,7 +80,10 @@ objects:
 
 
         The lowest tier the contract accepts. A higher tier later reuses this work.'
-      annotation: '[Tier selected on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-tier)'
+      annotation: 'Clause: Assessment Handbook v1.2, 4
+
+
+        [Tier selected on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-tier)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-assessor
@@ -91,7 +97,10 @@ objects:
 
         Only HITRUST-authorised firms may do a validated assessment. Ask about their
         queue and their rework rate at quality review.'
-      annotation: '[Authorized External Assessor engaged on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-assessor)'
+      annotation: 'Clause: Assessment Handbook v1.2, 3.2.2
+
+
+        [Authorized External Assessor engaged on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-assessor)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-mycsf
@@ -105,7 +114,10 @@ objects:
 
         Assessments run in the HITRUST MyCSF platform; submitting needs a report credit
         from HITRUST. Both are extra to the assessor fee.'
-      annotation: '[MyCSF access and report credit on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-mycsf)'
+      annotation: 'Clause: Assessment Handbook v1.2, 13.1.2
+
+
+        [MyCSF access and report credit on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-mycsf)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-scope
@@ -118,7 +130,10 @@ objects:
 
 
         On r2 these decide how many requirements you face. They are set at the start.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: Assessment Handbook v1.2, 6.7, 7.2
+
+
+        Caution: an expensive mistake
 
 
         [Scope and scoping factors on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-scope)'
@@ -140,7 +155,10 @@ objects:
 
 
         A self-assessment in MyCSF to find gaps while they are cheap to fix.'
-      annotation: '[Readiness assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-readiness)'
+      annotation: 'Clause: Assessment Handbook v1.2, 4.1
+
+
+        [Readiness assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-readiness)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-remediate
@@ -172,7 +190,10 @@ objects:
         e1 and i1 score implementation only; each domain must average 83. r2 also
         scores policy and procedure, so undocumented controls score poorly; each domain
         must average 62.'
-      annotation: '[Maturity levels scored on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-maturity)'
+      annotation: 'Clause: Assessment Handbook v1.2, 9.1 to 9.3, 15.1.2
+
+
+        [Maturity levels scored on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-maturity)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-validated
@@ -186,7 +207,10 @@ objects:
 
         Your assessor tests within a 90-day fieldwork window. Submission needs a quality
         review reservation, bookable a year ahead.'
-      annotation: '[Validated assessment performed on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-validated)'
+      annotation: 'Clause: Assessment Handbook v1.2, 11.2.5, 13.1
+
+
+        [Validated assessment performed on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-validated)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa
@@ -200,7 +224,10 @@ objects:
 
         HITRUST reviews and certifies. Rework here is the usual cause of slips. Share
         the report through HITRUST Report Center.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: Assessment Handbook v1.2, 14.1
+
+
+        Caution: an expensive mistake
 
 
         [HITRUST quality review on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa)'
@@ -215,9 +242,15 @@ objects:
       description: 'Required state: Year one, r2 only
 
 
-        Submit in the 90 days before the first anniversary, or face suspension. An
-        e1 or i1 on the same scope can replace it if nothing significant changed.'
-      annotation: '[Interim assessment scheduled on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim)'
+        Submit in the 90 days before the first anniversary, or face suspension. By
+        then, at least half of the corrective action plans that your report requires
+        must be started or done. An e1 or i1 on the same scope can replace the interim
+        if it is certified in those 90 days and there was no significant change or
+        security event. Ask HITRUST Support to confirm that first.'
+      annotation: 'Clause: Assessment Handbook v1.2, 15.4.8 to 15.4.10, 15.4.24
+
+
+        [Interim assessment scheduled on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-adjacent
@@ -237,7 +270,10 @@ objects:
 
         For deployed AI systems: up to 44 AI-specific requirements, now with an agentic
         AI factor. Valid as long as the e1, i1 or r2 it joins.'
-      annotation: '[AI Security Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-security)'
+      annotation: 'Clause: Assessment Handbook v1.2, 15.1.12, 15.1.13
+
+
+        [AI Security Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-security)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-ai-risk
@@ -250,7 +286,10 @@ objects:
 
 
         51 controls aligned to ISO/IEC 23894 and the NIST AI RMF.'
-      annotation: '[AI Risk Management Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-risk)'
+      annotation: 'Clause: Assessment Handbook v1.2, 4
+
+
+        [AI Risk Management Assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-ai-risk)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-nist-csf
@@ -263,13 +302,16 @@ objects:
 
 
         An r2 add-on that yields a NIST CSF 2.0 certification report.'
-      annotation: '[NIST CSF 2.0 certification on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-nist-csf)'
+      annotation: 'Clause: Assessment Handbook v1.2, 15.1.9 to 15.1.11
+
+
+        [NIST CSF 2.0 certification on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-nist-csf)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-qa-fail
@@ -290,7 +332,10 @@ objects:
 
         Separate evidence gaps, usually quick to fix, from control failures, which
         are not.'
-      annotation: '[Nature of the findings on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-scope)'
+      annotation: 'Clause: Assessment Handbook v1.2, 14.2
+
+
+        [Nature of the findings on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-scope)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa-rework
@@ -303,7 +348,10 @@ objects:
 
 
         It goes back through the assessor and the queue, costing time and fees.'
-      annotation: '[Rework with the assessor on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-rework)'
+      annotation: 'Clause: Assessment Handbook v1.2, 14.1.1 to 14.1.3
+
+
+        [Rework with the assessor on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-rework)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa-customer
@@ -316,7 +364,10 @@ objects:
 
 
         If a deal waits on the certificate, tell the customer early.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        Caution: an expensive mistake
 
 
         [Customer expectations reset on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-qa-customer)'
@@ -361,7 +412,10 @@ objects:
 
         Track gaps as corrective action plans in MyCSF. Fixed controls again need
         90 days before retesting.'
-      annotation: '[Corrective action plan on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-capa)'
+      annotation: 'Clause: Assessment Handbook v1.2, 13.9.5, 15.4.21
+
+
+        [Corrective action plan on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-capa)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-interim-impact
@@ -373,8 +427,12 @@ objects:
       description: 'Required state: Assessed
 
 
-        By the r2 interim, at least half of required corrective action plans must
-        be started or done, or HITRUST may suspend or revoke.'
-      annotation: '[Impact on the interim assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim-impact)'
+        If the interim finds a control worse than at certification, your assessor
+        must contact HITRUST, which may suspend the certificate until you fix it,
+        or revoke it.'
+      annotation: 'Clause: Assessment Handbook v1.2, 15.4.5, 15.4.6
+
+
+        [Impact on the interim assessment on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-interim-impact)'
       implementation_groups:
       - incident

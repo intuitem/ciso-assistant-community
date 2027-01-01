@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:eu-ai-act
 locale: en
 ref_id: comply-wiki-eu-ai-act
 name: EU AI Act checklist for SaaS
-description: 'The work behind EU AI Act for a small SaaS company, with the clause
-  that asks for each item.
+description: 'The work behind EU AI Act for a small SaaS company. Each item names
+  its clause, or says that it is advice.
 
 
   Source: https://comply.wiki/eu-ai-act
@@ -13,8 +13,8 @@ description: 'The work behind EU AI Act for a small SaaS company, with the claus
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
@@ -26,8 +26,8 @@ objects:
   - urn: urn:comply-wiki:risk:framework:eu-ai-act
     ref_id: comply-wiki-eu-ai-act
     name: EU AI Act checklist for SaaS
-    description: 'The work behind EU AI Act for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind EU AI Act for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/eu-ai-act
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-inventory
       assessable: false
@@ -62,7 +62,10 @@ objects:
 
         Every feature that uses a model, including vendor components. Buyers ask for
         it regardless of scope.'
-      annotation: '[AI system inventory on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-systems)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [AI system inventory on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-systems)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:role
@@ -297,7 +300,7 @@ objects:
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
@@ -330,20 +333,23 @@ objects:
       depth: 3
       parent_urn: urn:comply-wiki:risk:req_node:eu-ai-act:section.ai-serious-incident
       ref_id: ai-incident-report
-      name: Market surveillance authority notified
-      description: 'Required state: Within 15 days
+      name: Serious incident reported
+      description: 'Required state: Immediately, 15 days at most
 
 
-        Report once a causal link is established or reasonably likely, and within
-        15 days of awareness. Two days for a widespread infringement or critical infrastructure
-        disruption; ten days after a death. An incomplete first report is allowed.'
-      annotation: 'Clause: Art. 73
+        As provider, tell the market surveillance authority as soon as a causal link
+        is established or reasonably likely, and within 15 days of awareness. Two
+        days for a widespread infringement or critical infrastructure disruption;
+        ten days after a death. An incomplete first report is allowed. As deployer,
+        immediately tell the provider first, then the importer or distributor and
+        the authority. If you cannot reach the provider, its deadlines apply to you.'
+      annotation: 'Clause: Arts. 26(5), 73
 
 
         Warning: legal or financial exposure
 
 
-        [Market surveillance authority notified on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-report)'
+        [Serious incident reported on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-report)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-corrective
@@ -355,9 +361,13 @@ objects:
       description: 'Required state: Taken
 
 
-        Do not alter the system before telling the authority. Withdraw, disable or
-        recall a non-conforming system and inform deployers.'
-      annotation: '[Corrective action on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-corrective)'
+        Tell the authority before you change the system in a way that could affect
+        finding the cause. Withdraw, disable or recall a non-conforming system and
+        inform deployers.'
+      annotation: 'Clause: Arts. 20(1), 73(6)
+
+
+        [Corrective action on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-corrective)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:eu-ai-act:ai-incident-record
@@ -369,7 +379,11 @@ objects:
       description: 'Required state: Retained
 
 
-        The automatic logs are your evidence of what the system did.'
-      annotation: '[Logs preserved on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-record)'
+        The automatic logs are your evidence of what the system did. Provider and
+        deployer each keep the logs they control for at least six months.'
+      annotation: 'Clause: Arts. 19(1), 26(6)
+
+
+        [Logs preserved on comply.wiki](https://comply.wiki/eu-ai-act#eu-ai-act--ai-incident-record)'
       implementation_groups:
       - incident

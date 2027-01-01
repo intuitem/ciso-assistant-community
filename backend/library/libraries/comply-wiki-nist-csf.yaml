@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:nist-csf
 locale: en
 ref_id: comply-wiki-nist-csf
 name: NIST CSF 2.0 checklist for SaaS
-description: 'The work behind NIST CSF 2.0 for a small SaaS company, with the clause
-  that asks for each item.
+description: 'The work behind NIST CSF 2.0 for a small SaaS company. Each item names
+  its clause, or says that it is advice.
 
 
   Source: https://comply.wiki/nist-csf
@@ -13,8 +13,8 @@ description: 'The work behind NIST CSF 2.0 for a small SaaS company, with the cl
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
@@ -26,8 +26,8 @@ objects:
   - urn: urn:comply-wiki:risk:framework:nist-csf
     ref_id: comply-wiki-nist-csf
     name: NIST CSF 2.0 checklist for SaaS
-    description: 'The work behind NIST CSF 2.0 for a small SaaS company, with the
-      clause that asks for each item.
+    description: 'The work behind NIST CSF 2.0 for a small SaaS company. Each item
+      names its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/nist-csf
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-scope
       assessable: false
@@ -62,7 +62,10 @@ objects:
 
         Which systems, products and business units. One profile for the whole company
         is normal at small scale.'
-      annotation: '[Scope of the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-scope-set)'
+      annotation: 'Clause: CSWP 29, 3.1, step 1
+
+
+        [Scope of the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-scope-set)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-current
@@ -74,7 +77,10 @@ objects:
       description: "Required state: Documented\n\nWhat you do today against each relevant\
         \ subcategory, rated honestly. NIST\u2019s draft AI Quick-Start Guide (SP\
         \ 1353) offers prompts for a first draft; review every AI mapping by hand."
-      annotation: '[Current Organizational Profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-current)'
+      annotation: 'Clause: CSWP 29, 3.1, step 3
+
+
+        [Current Organizational Profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-current)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-evidence-reuse
@@ -88,7 +94,10 @@ objects:
 
         If you hold SOC 2 or ISO 27001, build most of the current profile from evidence
         you already keep.'
-      annotation: '[Existing evidence mapped in on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-evidence-reuse)'
+      annotation: 'Clause: CSWP 29, 3.1, step 2
+
+
+        [Existing evidence mapped in on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-evidence-reuse)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-functions
@@ -217,7 +226,10 @@ objects:
 
         Where you intend to be, set by risk appetite and commercial obligations. Do
         not set every subcategory to the maximum.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: CSWP 29, 3.1, step 3
+
+
+        Warning: legal or financial exposure
 
 
         [Target Organizational Profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-target)'
@@ -233,7 +245,10 @@ objects:
 
 
         The prioritised difference between the current and target profiles.'
-      annotation: '[Gap analysis and prioritised action plan on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-gap)'
+      annotation: 'Clause: CSWP 29, 3.1, step 4
+
+
+        [Gap analysis and prioritised action plan on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-gap)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-tiers
@@ -247,7 +262,10 @@ objects:
 
         Optional. Tiers 1 to 4 (Partial, Risk Informed, Repeatable, Adaptive) rate
         the rigour of your risk governance and management.'
-      annotation: '[Tiers applied to the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-tiers)'
+      annotation: 'Clause: CSWP 29, 3.2
+
+
+        [Tiers applied to the profile on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-tiers)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-crosswalk
@@ -262,7 +280,10 @@ objects:
         Map each control to its subcategory, then to the SOC 2, ISO 27001 and HIPAA
         requirements that rely on it. NIST hosts mappings to SP 800-53, ISO/IEC 27001:2022
         and others, but does not test the correctness of ones it did not write.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Clause: CSWP 29, 4
+
+
+        Caution: an expensive mistake
 
 
         [Crosswalk to your other frameworks on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-crosswalk)'
@@ -279,7 +300,10 @@ objects:
 
         Vendor risk is a governance outcome in 2.0. The same work covers vendor management
         in SOC 2, ISO 27001 and DORA contract terms.'
-      annotation: '[Supply chain risk under GV.SC on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-supply-chain)'
+      annotation: 'Clause: GV.SC
+
+
+        [Supply chain risk under GV.SC on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-supply-chain)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-review
@@ -293,13 +317,16 @@ objects:
 
         No mandated cycle. Revisit when the business, the estate or the threats change,
         and at least yearly.'
-      annotation: '[Profile reviewed on change on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-review)'
+      annotation: 'Clause: CSWP 29, 3.1, step 5
+
+
+        [Profile reviewed on change on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-review)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:nist-csf:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-incident
@@ -351,7 +378,10 @@ objects:
 
 
         Change every rating the incident disproved.'
-      annotation: '[Current profile corrected on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-profile)'
+      annotation: 'Clause: ID.IM-03; CSWP 29, 3.1, step 5
+
+
+        [Current profile corrected on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-profile)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-inc-crosswalk
@@ -365,7 +395,10 @@ objects:
 
         Use the crosswalk in reverse: find the SOC 2, ISO 27001 and HIPAA obligations
         tied to the failed control. Each has its own reporting or evidence consequence.'
-      annotation: '[Downstream frameworks notified on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-crosswalk)'
+      annotation: 'Clause: GV.OC-03, RS.CO-02
+
+
+        [Downstream frameworks notified on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-inc-crosswalk)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:nist-csf:section.csf-audit-fail
@@ -386,7 +419,10 @@ objects:
 
         Find the subcategory the failed control served, then every framework mapped
         to that control.'
-      annotation: '[Traced back through the crosswalk on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-trace)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [Traced back through the crosswalk on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-trace)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:nist-csf:csf-fail-fix-once
@@ -399,6 +435,9 @@ objects:
 
 
         Repair the control once instead of patching each framework.'
-      annotation: '[Fixed once, at the control on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-fix-once)'
+      annotation: 'Clause: ID.IM-01
+
+
+        [Fixed once, at the control on comply.wiki](https://comply.wiki/nist-csf#nist-csf--csf-fail-fix-once)'
       implementation_groups:
       - incident

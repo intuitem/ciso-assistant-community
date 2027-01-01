@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:iso-27701
 locale: en
 ref_id: comply-wiki-iso-27701
 name: ISO 27701 checklist for SaaS
-description: 'The work behind ISO 27701 for a small SaaS company, with the clause
-  that asks for each item.
+description: 'The work behind ISO 27701 for a small SaaS company. Each item names
+  its clause, or says that it is advice.
 
 
   Source: https://comply.wiki/iso-27701
@@ -13,21 +13,21 @@ description: 'The work behind ISO 27701 for a small SaaS company, with the claus
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- ISO
 - PRIVACY
+- ISO
 - SMB
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:iso-27701
     ref_id: comply-wiki-iso-27701
     name: ISO 27701 checklist for SaaS
-    description: 'The work behind ISO 27701 for a small SaaS company, with the clause
-      that asks for each item.
+    description: 'The work behind ISO 27701 for a small SaaS company. Each item names
+      its clause, or says that it is advice.
 
 
       Source: https://comply.wiki/iso-27701
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:iso-27701:section.pims-foundation
       assessable: false
@@ -62,7 +62,10 @@ objects:
 
         Which processing, which personal data, which parts of the organisation. It
         goes on the certificate, and buyers read it first.'
-      annotation: '[PIMS scope on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-scope)'
+      annotation: 'Clause: 4.3
+
+
+        [PIMS scope on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-scope)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-role
@@ -76,7 +79,10 @@ objects:
 
         Most SaaS companies are both: processor for tenant data, controller for account,
         billing and marketing data. The standard sets separate controls for each role.'
-      annotation: 'Warning: legal or financial exposure
+      annotation: 'Clause: 4.1
+
+
+        Warning: legal or financial exposure
 
 
         [Controller or processor role on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-role)'
@@ -93,7 +99,10 @@ objects:
 
         Assess risk to individuals, not only to the company. Auditors catch a security
         risk register reused unchanged.'
-      annotation: '[Privacy risk assessment on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-risk)'
+      annotation: 'Clause: 6.1.2, 8.2
+
+
+        [Privacy risk assessment on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-risk)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-soa
@@ -107,7 +116,10 @@ objects:
 
         Justify inclusions and exclusions across Annex A. The 2025 edition restructured
         and renumbered the controls, so a 2019 statement needs rework.'
-      annotation: '[Statement of applicability on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-soa)'
+      annotation: 'Clause: 6.1.3
+
+
+        [Statement of applicability on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-soa)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-integration
@@ -121,7 +133,10 @@ objects:
 
         Optional, and usually worth it: one audit programme, management review and
         corrective action process costs less than two.'
-      annotation: '[Integration with an existing ISMS on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-integration)'
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        [Integration with an existing ISMS on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-integration)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:section.pims-controls
@@ -140,7 +155,10 @@ objects:
 
 
         For controller processing: the basis, the reasoning, and where you tell individuals.'
-      annotation: '[Lawful basis identified and recorded on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-basis)'
+      annotation: 'Clause: A.1.2.3
+
+
+        [Lawful basis identified and recorded on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-basis)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-notice
@@ -153,7 +171,10 @@ objects:
 
 
         Purposes, recipients, retention, and how to exercise rights.'
-      annotation: '[Notices to individuals on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-notice)'
+      annotation: 'Clause: A.1.3.3, A.1.3.4
+
+
+        [Notices to individuals on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-notice)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-rights
@@ -167,7 +188,10 @@ objects:
 
         Access, correction, erasure, objection and portability, with evidence you
         met your own deadlines.'
-      annotation: '[Individual rights process on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-rights)'
+      annotation: 'Clause: A.1.3.2, A.1.3.6 to A.1.3.10
+
+
+        [Individual rights process on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-rights)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-minimisation
@@ -181,7 +205,10 @@ objects:
 
         Documented decisions on what you collect and why, not a policy line saying
         you minimise.'
-      annotation: '[Collection limitation and minimisation on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-minimisation)'
+      annotation: 'Clause: A.1.4.2, A.1.4.5
+
+
+        [Collection limitation and minimisation on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-minimisation)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-retention
@@ -194,7 +221,10 @@ objects:
 
 
         A schedule you run. Auditors compare the oldest record of a type against it.'
-      annotation: '[Retention and disposal on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-retention)'
+      annotation: 'Clause: A.1.4.8, A.1.4.9
+
+
+        [Retention and disposal on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-retention)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-processors
@@ -208,7 +238,10 @@ objects:
 
         Instructions, confidentiality, subprocessor approval, rights assistance, and
         return or deletion at the end. Your GDPR DPAs usually cover this.'
-      annotation: '[Processor and subprocessor obligations on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-processors)'
+      annotation: 'Clause: A.1.2.7, A.2.2.2, A.2.4.3, A.2.5.8
+
+
+        [Processor and subprocessor obligations on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-processors)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-transfers
@@ -221,7 +254,10 @@ objects:
 
 
         The mechanism, the assessment behind it, and the countries involved.'
-      annotation: '[International transfers on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-transfers)'
+      annotation: 'Clause: A.1.5.2, A.1.5.3, A.2.5.2, A.2.5.3
+
+
+        [International transfers on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-transfers)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-pia
@@ -234,7 +270,10 @@ objects:
 
 
         Current GDPR DPIAs that cover the processing in scope usually satisfy this.'
-      annotation: '[Privacy impact assessments on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-pia)'
+      annotation: 'Clause: A.1.2.6
+
+
+        [Privacy impact assessments on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-pia)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:section.pims-certification
@@ -254,7 +293,10 @@ objects:
 
         Confirm accreditation for ISO/IEC 27701:2025 and ask its transition cut-off.
         After it transitions, ANAB requires all its initial audits on the 2025 edition.'
-      annotation: 'Caution: an expensive mistake
+      annotation: 'Advice from comply.wiki. No clause is behind this item.
+
+
+        Caution: an expensive mistake
 
 
         [Accredited certification body engaged on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-cb)'
@@ -271,7 +313,10 @@ objects:
 
         Documentation review: scope, statement of applicability, and evidence that
         internal audit and management review have happened.'
-      annotation: '[Stage 1 audit on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-stage1)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.3.1.2
+
+
+        [Stage 1 audit on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-stage1)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-stage2
@@ -284,7 +329,10 @@ objects:
 
 
         Full conformity audit. ISO/IEC 27706 sets the audit time.'
-      annotation: '[Stage 2 audit on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-stage2)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.3.1.3
+
+
+        [Stage 2 audit on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-stage2)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-surveillance
@@ -298,13 +346,16 @@ objects:
 
         Surveillance in years one and two, recertification before the three-year certificate
         lapses.'
-      annotation: '[Surveillance and recertification on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-surveillance)'
+      annotation: 'Clause: ISO/IEC 17021-1, 9.1.3.3, 9.6.3
+
+
+        [Surveillance and recertification on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-surveillance)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:iso-27701:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:iso-27701:section.pims-incident
@@ -345,7 +396,10 @@ objects:
 
 
         The next surveillance audit tests the record and the corrective action.'
-      annotation: '[Incident recorded in the PIMS on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-inc-record)'
+      annotation: 'Clause: 10.2, A.3.12
+
+
+        [Incident recorded in the PIMS on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-inc-record)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:iso-27701:pims-inc-cb
@@ -359,6 +413,9 @@ objects:
 
         Check your certification agreement for a duty to report incidents or changes
         that affect the scope.'
-      annotation: '[Certification body informed if required on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-inc-cb)'
+      annotation: 'Clause: ISO/IEC 17021-1, 8.5.3
+
+
+        [Certification body informed if required on comply.wiki](https://comply.wiki/iso-27701#iso-27701--pims-inc-cb)'
       implementation_groups:
       - incident

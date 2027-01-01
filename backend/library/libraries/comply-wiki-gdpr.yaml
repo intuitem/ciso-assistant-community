@@ -4,8 +4,8 @@ urn: urn:comply-wiki:risk:library:gdpr
 locale: en
 ref_id: comply-wiki-gdpr
 name: GDPR checklist for SaaS
-description: 'The work behind GDPR for a small SaaS company, with the clause that
-  asks for each item.
+description: 'The work behind GDPR for a small SaaS company. Each item names its clause,
+  or says that it is advice.
 
 
   Source: https://comply.wiki/gdpr
@@ -13,21 +13,21 @@ description: 'The work behind GDPR for a small SaaS company, with the clause tha
 
   A reference, not legal advice. A finished checklist does not make a company compliant.'
 copyright: "\xA9 comply.wiki. Shipped with CISO Assistant under its licenses: https://comply.wiki/terms"
-version: 1
-publication_date: 2026-12-31
+version: 2
+publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- EU
-- SMB
 - PRIVACY
+- SMB
+- EU
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:gdpr
     ref_id: comply-wiki-gdpr
     name: GDPR checklist for SaaS
-    description: 'The work behind GDPR for a small SaaS company, with the clause that
-      asks for each item.
+    description: 'The work behind GDPR for a small SaaS company. Each item names its
+      clause, or says that it is advice.
 
 
       Source: https://comply.wiki/gdpr
@@ -41,9 +41,9 @@ objects:
       description: The standing work.
       default_selected: true
     - ref_id: incident
-      name: When something goes wrong
-      description: The steps for an incident. Add this group to an audit when you
-        need them.
+      name: Incidents and changes
+      description: The steps for an incident, a failed audit or a significant change.
+        Add this group to an audit when you need them.
     requirement_nodes:
     - urn: urn:comply-wiki:risk:req_node:gdpr:section.foundation
       assessable: false
@@ -235,7 +235,10 @@ objects:
         Required by SCC Clause 14. Record data categories, the importing country''s
         surveillance laws and whether they reach the importer, supplementary measures,
         and your conclusion. Update it when law or data flows change.'
-      annotation: '[Transfer impact assessment on comply.wiki](https://comply.wiki/gdpr#gdpr--tia)'
+      annotation: 'Clause: SCC Clause 14
+
+
+        [Transfer impact assessment on comply.wiki](https://comply.wiki/gdpr#gdpr--tia)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:gdpr:uk
@@ -244,13 +247,18 @@ objects:
       parent_urn: urn:comply-wiki:risk:req_node:gdpr:section.contracts-transfers
       ref_id: uk
       name: UK transfers
-      description: 'Required state: Addendum in place
+      description: 'Required state: Mechanism in place
 
 
-        EU SCCs alone do not cover UK transfers: use the UK IDTA, or the SCCs with
-        the UK Addendum, plus a transfer risk assessment. The Data (Use and Access)
-        Act 2025 changed the UK test on 5 February 2026.'
-      annotation: '[UK transfers on comply.wiki](https://comply.wiki/gdpr#gdpr--uk)'
+        EU SCCs alone do not cover UK transfers. First check UK adequacy: a country
+        the UK has approved, or a US company with an active certification under the
+        UK Extension to the Data Privacy Framework, needs no further safeguard. Otherwise
+        use the UK IDTA, or the SCCs with the UK Addendum, plus a transfer risk assessment.
+        The Data (Use and Access) Act 2025 changed the UK test on 5 February 2026.'
+      annotation: 'Clause: UK GDPR Arts. 45A, 46
+
+
+        [UK transfers on comply.wiki](https://comply.wiki/gdpr#gdpr--uk)'
       implementation_groups:
       - checklist
     - urn: urn:comply-wiki:risk:req_node:gdpr:representative
@@ -489,7 +497,7 @@ objects:
     - urn: urn:comply-wiki:risk:req_node:gdpr:branch.incident
       assessable: false
       depth: 1
-      name: When something goes wrong
+      name: Incidents and changes
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:gdpr:section.breach
@@ -623,7 +631,10 @@ objects:
 
 
         Authorities set short deadlines. Missing one is a separate problem.'
-      annotation: '[Response deadline on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-deadline)'
+      annotation: 'Clause: Arts. 31, 58(1)(a), 83(5)(e)
+
+
+        [Response deadline on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-deadline)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:gdpr:reg-scope
@@ -638,6 +649,9 @@ objects:
         A single complaint, a sweep and a breach follow-up need different responses.
         In cross-border cases opened after 2 April 2027, Regulation (EU) 2025/2518
         gives you preliminary findings, file access and a right to be heard.'
-      annotation: '[Scope of the enquiry on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-scope)'
+      annotation: 'Clause: Reg. (EU) 2025/2518 Arts. 19, 24
+
+
+        [Scope of the enquiry on comply.wiki](https://comply.wiki/gdpr#gdpr--reg-scope)'
       implementation_groups:
       - incident
