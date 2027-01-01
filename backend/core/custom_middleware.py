@@ -120,7 +120,7 @@ class AuditlogMiddleware(middleware.AuditlogMiddleware):
             response = self.get_response(request)
             if _is_export(request, response):
                 try:
-                    _log_export(request)
+                    _log_export(request, response)
                 except Exception as e:
                     # A missing trail must not cost the user the file.
                     logger.error("Export audit logging failed", error=e, exc_info=True)
@@ -178,7 +178,7 @@ def _is_export(request, response) -> bool:
     return user is not None and user.is_authenticated
 
 
-def _log_export(request):
+def _log_export(request, response):
     from auditlog.models import LogEntry
     from django.contrib.contenttypes.models import ContentType
 
@@ -203,6 +203,13 @@ def _log_export(request):
         target = folder = Folder.get_root_folder()
         model, label = Folder, str(target)
 
+    additional_data = {
+        "folder_id": str(folder.id) if folder else None,
+        "query": request.GET.urlencode()[:QUERY_MAX_LENGTH],
+    }
+    if archive_sha256 := getattr(response, "archive_sha256", None):
+        additional_data["sha256sums_hash"] = archive_sha256
+
     LogEntry.objects.create(
         action=EXPORT_ACTION,
         content_type=ContentType.objects.get_for_model(model),
@@ -211,8 +218,5 @@ def _log_export(request):
         cid=get_cid(),
         actor=request.user,
         actor_email=request.user.email,
-        additional_data={
-            "folder_id": str(folder.id) if folder else None,
-            "query": request.GET.urlencode()[:QUERY_MAX_LENGTH],
-        },
+        additional_data=additional_data,
     )

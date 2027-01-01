@@ -774,6 +774,7 @@ export const GeneralSettingsSchema = z.object({
 	allow_self_validation: z.boolean().default(false).optional(),
 	allow_same_validation_approver: z.boolean().default(false).optional(),
 	evidence_four_eyes: z.boolean().default(false).optional(),
+	tsa_url: z.string().default('').optional(),
 	auto_lock_overdue_assessments: z.boolean().default(false).optional(),
 	auto_ref_id: z.boolean().default(false).optional(),
 	auto_ref_id_prefixes: z.record(z.string(), z.string()).default({}).optional(),

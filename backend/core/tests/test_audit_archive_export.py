@@ -200,7 +200,7 @@ class TestAuditArchiveExport:
             monkeypatch.setattr(module, "build_evidence_archive_names", lambda ev: {})
 
         with _archive(admin_client, audit) as archive:
-            assert archive.namelist() == ["index.html"]
+            assert archive.namelist() == ["index.html", "VERIFY.txt", "SHA256SUMS"]
 
 
 def _index(admin_client: APIClient, audit: ComplianceAssessment) -> str:
@@ -506,7 +506,13 @@ class TestAuditArchiveFollowsVisibility:
         )
 
         with _archive(reader_client, audit) as archive:
-            assert set(archive.namelist()) == {"index.html", "evidences/own.pdf"}
+            assert set(archive.namelist()) == {
+                "index.html",
+                "evidences/own.pdf",
+                "VERIFY.txt",
+                "SHA256SUMS",
+            }
+            assert "Other review" not in archive.read("VERIFY.txt").decode()
             index = archive.read("index.html").decode("utf-8")
         assert "Own review" in index
         assert "Other review" not in index
@@ -531,7 +537,7 @@ class TestAuditArchiveFollowsVisibility:
         _first_requirement(audit).applied_controls.add(shared, local)
 
         with _archive(reader_client, audit) as archive:
-            assert archive.namelist() == ["index.html"]
+            assert archive.namelist() == ["index.html", "VERIFY.txt", "SHA256SUMS"]
             index = archive.read("index.html").decode("utf-8")
 
         blocks = _control_blocks(index)
