@@ -11,6 +11,7 @@ description: 'NCA Critical Systems Cybersecurity Controls (CSCC-1:2019), the Nat
   4 main domains / 21 subdomains / 32 controls. Each subdomain carries its official
   objective; each subcontrol is a separate assessable requirement under its parent
   control. Source: https://cdn.nca.gov.sa/api/public/cms/files/f15af01c-dc59-4281-95e2-03a770655937_Critical-Systems-Cybersecurity-Controls.pdf
+
   The Arabic text of the document is included for the Arabic locale. Arabic source:
   https://nca.gov.sa/cscc-ar.pdf (archived: https://web.archive.org/web/20260113182846/https://nca.gov.sa/cscc-ar.pdf)'
 copyright: "\xA9 NCA"
@@ -19,8 +20,8 @@ publication_date: 2026-06-24
 provider: NCA
 packager: community
 labels:
-- SAUDI-ARABIA
 - CRITICAL-INFRASTRUCTURE
+- SAUDI-ARABIA
 translations:
   ar:
     name: "\u0636\u0648\u0627\u0628\u0637 \u0627\u0644\u0623\u0645\u0646 \u0627\u0644\
@@ -49,9 +50,10 @@ objects:
     name: Critical Systems Cybersecurity Controls (CSCC-1:2019)
     description: 'NCA Critical Systems Cybersecurity Controls (CSCC-1:2019). 4 main
       domains, 21 subdomains, 32 controls. An elevated extension of the ECC for the
-      organization''s critical systems. The Arabic text of the document is included
-      for the Arabic locale. Arabic source: https://nca.gov.sa/cscc-ar.pdf (archived:
-      https://web.archive.org/web/20260113182846/https://nca.gov.sa/cscc-ar.pdf)'
+      organization''s critical systems.
+
+      The Arabic text of the document is included for the Arabic locale. Arabic source:
+      https://nca.gov.sa/cscc-ar.pdf (archived: https://web.archive.org/web/20260113182846/https://nca.gov.sa/cscc-ar.pdf)'
     translations:
       ar:
         name: "\u0636\u0648\u0627\u0628\u0637 \u0627\u0644\u0623\u0645\u0646 \u0627\
