@@ -10,7 +10,7 @@ description: "The Saudi National Cybersecurity Authority developed the essential
   \ https://nca.gov.sa/en/legislation?item=191&slug=controls-list\nThe Arabic text\
   \ of the document is included for the Arabic locale. Arabic source: https://nca.gov.sa/ar/ecc-ar.pdf"
 copyright: "\xA9 NCA"
-version: 3
+version: 2
 publication_date: 2024-04-19
 provider: NCA
 packager: intuitem
