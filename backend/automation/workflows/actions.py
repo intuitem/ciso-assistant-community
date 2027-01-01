@@ -44,6 +44,7 @@ from core.models import (
     Incident,
     Policy,
     Perimeter,
+    Question,
     QuickForm,
     QuickFormResponse,
     RiskAssessment,
@@ -668,37 +669,215 @@ _QUICK_FORM_REFERENCE_ERRORS = {
     "invalidReferenceFilter": "the subject question has an invalid filter",
 }
 
+_QUICK_FORM_ANSWER_ERRORS = {
+    "answersMustBeTable": "answers must be a table of question URNs to values",
+    "unknownQuestion": "an answer names a question the form does not hold",
+    "subjectQuestion": "the subject question is answered through 'subject', not 'answers'",
+    "removedQuestion": "an answer names a question that was removed from the form",
+    "fileQuestion": "a file question cannot be prefilled",
+    "invalidAnswerType": "an answer does not have the type its question expects",
+    "invalidChoice": "an answer names a choice the question does not offer",
+    "invalidReference": "an answer is not an accepted object reference",
+    "unreadableTemplate": "an answer holds a template that cannot be read",
+}
+
+
+def _quick_form_answer_error(code, urn):
+    return f"create_object: answer '{urn}': {_QUICK_FORM_ANSWER_ERRORS[code]}"
+
+
+def _quick_form_reachable_objects(question, ids, instance, folders):
+    """Objects a question may point at: viewable by the run identity and inside
+    each given folder's reachable scope."""
+    from core.object_references import config_for
+    from django.apps import apps
+
+    from . import authz
+    from .engine import run_identity
+
+    identity = run_identity(instance)
+    _key, entry, _multiple = config_for(question)
+    model = apps.get_model(entry["model"])
+    path = entry.get("folder", "folder")
+    qs = model.objects.filter(id__in=ids).filter(
+        id__in=authz.viewable_ids(identity, model)
+    )
+    for folder in folders:
+        qs = qs.filter(**{f"{path}__in": accessible_folder_ids(folder)})
+    return list(qs)
+
+
+def _quick_form_reference_answer_objects(question, ids, instance, folder, subject):
+    """An answer must pass the question's filter in the response's own domain
+    and stay reachable within both that domain and the workflow's scope."""
+    from core.object_references import ReferenceError_, validate_ids
+
+    from .engine import run_identity
+
+    identity = run_identity(instance)
+    validate_ids(
+        question,
+        folder,
+        ids,
+        user=identity,
+        subject=subject,
+    )
+    rows = _quick_form_reachable_objects(
+        question, ids, instance, (instance.folder, folder)
+    )
+    found = {str(row.pk) for row in rows}
+    missing = [str(i) for i in ids if str(i) not in found]
+    if missing:
+        raise ReferenceError_(
+            "unreachableObjectReference", f"unreachable object reference: {missing[0]}"
+        )
+    return rows
+
 
 def _reachable_quick_form_subject(quick_form, subject_id, instance):
     """The subject must be viewable by the run identity and live where the
     workflow may reach it; create_quick_form_response alone accepts anything
     the identity can view, even in a neighbouring domain."""
-    from django.apps import apps
-
-    from core.object_references import config_for
-    from . import authz
-    from .engine import run_identity
-
     question = QuickFormResponse(quick_form=quick_form).subject_question()
     # No usable subject question or a malformed id keeps its own message.
     if question is None or not UUID_RE.match(subject_id):
         return None
-    _key, entry, _multiple = config_for(question)
-    model = apps.get_model(entry["model"])
-    path = entry.get("folder", "folder")
-    subject = (
-        model.objects.filter(
-            id=subject_id,
-            id__in=authz.viewable_ids(run_identity(instance), model),
-        )
-        .filter(**{f"{path}__in": accessible_folder_ids(instance.folder)})
-        .first()
+    rows = _quick_form_reachable_objects(
+        question, [subject_id], instance, (instance.folder,)
     )
-    if subject is None:
+    if not rows:
         raise ActionError(
             f"create_object: {_QUICK_FORM_REFERENCE_ERRORS['unreachableObjectReference']}"
         )
-    return subject
+    return rows[0]
+
+
+def _has_unreadable_template(value):
+    """True when braces remain that render() would leave as they are, such as
+    a path holding a colon or a hyphen."""
+    if isinstance(value, str):
+        return "{{" in TEMPLATE_RE.sub("", value)
+    if isinstance(value, dict):
+        return any(_has_unreadable_template(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_unreadable_template(item) for item in value)
+    return False
+
+
+def _render_quick_form_answer(value, question, context):
+    """Render a prefilled answer. A whole-template value keeps the type it
+    resolves to, so numbers, booleans and lists reach the API's type check as
+    themselves; a template embedded in text stays text."""
+    if isinstance(value, str):
+        if question.type != Question.Type.TEXT:
+            match = WHOLE_TEMPLATE_RE.match(value.strip())
+            if match:
+                resolved = dig(context, match.group(1))
+                if isinstance(resolved, list):
+                    return [item for item in resolved if item not in ("", None)]
+                return resolved
+        return render(value, context)
+    if isinstance(value, list):
+        return [
+            rendered
+            for item in value
+            if (rendered := _render_quick_form_answer(item, question, context))
+            not in ("", None)
+        ]
+    if isinstance(value, dict):
+        return {
+            key: _render_quick_form_answer(item, question, context)
+            for key, item in value.items()
+        }
+    return value
+
+
+def _validate_quick_form_answers(quick_form, answers, instance, subject, folder):
+    """Check every prefilled answer before anything is written. Returns the
+    questions by URN (prefetched with their choices) and the non-empty answers."""
+    import structlog
+
+    from core.object_references import ReferenceError_
+    from core.utils import answer_value_type_error
+
+    logger = structlog.get_logger(__name__)
+    if not isinstance(answers, dict):
+        raise FatalActionError(
+            f"create_object: {_QUICK_FORM_ANSWER_ERRORS['answersMustBeTable']}"
+        )
+    questions = {
+        q.urn: q
+        for q in Question.objects.filter(page__quick_form=quick_form).prefetch_related(
+            "choices"
+        )
+    }
+    subject_question = QuickFormResponse(quick_form=quick_form).subject_question()
+    context = _render_context(instance)
+    validated = {}
+    for urn, value in answers.items():
+        question = questions.get(urn)
+        if question is None:
+            raise FatalActionError(_quick_form_answer_error("unknownQuestion", urn))
+        if subject_question is not None and question.pk == subject_question.pk:
+            raise FatalActionError(_quick_form_answer_error("subjectQuestion", urn))
+        if question.is_removed:
+            raise FatalActionError(_quick_form_answer_error("removedQuestion", urn))
+        if question.type == Question.Type.FILE:
+            raise FatalActionError(_quick_form_answer_error("fileQuestion", urn))
+        if _has_unreadable_template(value):
+            raise FatalActionError(_quick_form_answer_error("unreadableTemplate", urn))
+        value = _render_quick_form_answer(value, question, context)
+        if value in ("", None):
+            continue
+        type_error = answer_value_type_error(question, value)
+        if question.type == Question.Type.UNIQUE_CHOICE:
+            if type_error or not isinstance(value, str):
+                raise FatalActionError(
+                    _quick_form_answer_error("invalidAnswerType", urn)
+                )
+            if value not in {choice.urn for choice in question.choices.all()}:
+                raise FatalActionError(_quick_form_answer_error("invalidChoice", urn))
+        elif question.type == Question.Type.MULTIPLE_CHOICE:
+            if type_error or any(not isinstance(item, str) for item in value):
+                raise FatalActionError(
+                    _quick_form_answer_error("invalidAnswerType", urn)
+                )
+            if not value:
+                continue
+            offered = {choice.urn for choice in question.choices.all()}
+            if any(item not in offered for item in value):
+                raise FatalActionError(_quick_form_answer_error("invalidChoice", urn))
+        elif question.type == Question.Type.OBJECT_REFERENCE:
+            if isinstance(value, str):
+                ids = [value]
+            elif isinstance(value, list) and all(
+                isinstance(item, str) for item in value
+            ):
+                ids = value
+            else:
+                raise FatalActionError(
+                    _quick_form_answer_error("invalidAnswerType", urn)
+                )
+            if not ids:
+                continue
+            try:
+                _quick_form_reference_answer_objects(
+                    question, ids, instance, folder, subject
+                )
+            except ReferenceError_ as e:
+                logger.warning(
+                    "quick_form_answer_refused", urn=urn, code=e.code, error=e
+                )
+                raise FatalActionError(
+                    _quick_form_answer_error("invalidReference", urn)
+                ) from None
+        else:
+            if type_error:
+                raise FatalActionError(
+                    _quick_form_answer_error("invalidAnswerType", urn)
+                )
+        validated[urn] = value
+    return questions, validated
 
 
 def _quick_form_subject_folder(fields, instance):
@@ -738,15 +917,18 @@ def _construct_quick_form_response(kwargs, params, instance):
     import structlog
 
     from core.object_references import ReferenceError_
+    from core.utils import apply_answers_dict
     from core.views import create_quick_form_response
     from .engine import run_identity
 
     logger = structlog.get_logger(__name__)
     quick_form = params["quick_form"]
     subject = params.get("subject")
+    answers = params.get("answers")
     subject_id = str(subject).strip() if subject not in (None, "") else None
+    subject_obj = None
     if subject_id is not None:
-        _reachable_quick_form_subject(quick_form, subject_id, instance)
+        subject_obj = _reachable_quick_form_subject(quick_form, subject_id, instance)
     respondents = _quick_form_actors(params, "respondents", instance)
     # Someone has to hear about the submission, as in the API.
     reviewers = _quick_form_actors(params, "reviewers", instance) or list(
@@ -758,32 +940,54 @@ def _construct_quick_form_response(kwargs, params, instance):
         if key in ("name", "description", "due_date")
     }
     started = bool(respondents)
-    try:
-        response, _ = create_quick_form_response(
-            run_identity(instance),
-            quick_form=quick_form,
-            folder=kwargs["folder"],
-            subject_id=subject_id,
-            fields=response_fields,
-            respondents=respondents,
-            reviewers=reviewers,
-            started_at=timezone.now() if started else None,
-            notify_respondents=started,
-        )
-    except ReferenceError_ as e:
-        logger.warning("quick_form_subject_refused", code=e.code, error=e)
-        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, "the subject was refused")
-        raise ActionError(f"create_object: {message}") from None
-    except APIValidationError as e:
-        code = e.detail.get("error") if isinstance(e.detail, dict) else None
-        if code == "quickFormDisabled":
-            raise FatalActionError(
-                "create_object: the quick form is disabled"
+    with transaction.atomic():
+        answers_questions = None
+        validated_answers = None
+        if answers is not None:
+            answers_questions, validated_answers = _validate_quick_form_answers(
+                quick_form, answers, instance, subject_obj, kwargs["folder"]
+            )
+        try:
+            response, _ = create_quick_form_response(
+                run_identity(instance),
+                quick_form=quick_form,
+                folder=kwargs["folder"],
+                subject_id=subject_id,
+                fields=response_fields,
+                respondents=respondents,
+                reviewers=reviewers,
+                started_at=timezone.now() if started else None,
+                notify_respondents=started,
+            )
+        except ReferenceError_ as e:
+            logger.warning("quick_form_subject_refused", code=e.code, error=e)
+            message = _QUICK_FORM_REFERENCE_ERRORS.get(
+                e.code, "the subject was refused"
+            )
+            raise ActionError(f"create_object: {message}") from None
+        except APIValidationError as e:
+            code = e.detail.get("error") if isinstance(e.detail, dict) else None
+            if code == "quickFormDisabled":
+                raise FatalActionError(
+                    "create_object: the quick form is disabled"
+                ) from None
+            logger.warning("quick_form_response_refused", error=e)
+            raise ActionError(
+                "create_object: the quick form response was refused"
             ) from None
-        logger.warning("quick_form_response_refused", error=e)
-        raise ActionError(
-            "create_object: the quick form response was refused"
-        ) from None
+        if answers is not None:
+            if validated_answers:
+                apply_answers_dict(
+                    "response",
+                    response,
+                    answers_questions,
+                    validated_answers,
+                    user=run_identity(instance),
+                )
+            # A name set on the action wins over the title question.
+            if not response_fields.get("name"):
+                response.refresh_title_from_answers()
+            response.recompute()
     return response
 
 
@@ -1345,9 +1549,11 @@ CREATABLE_MODELS = {
         "params": {
             "quick_form": (QuickForm, "quick-forms"),
             "subject": None,
+            "answers": None,
             "respondents": None,
             "reviewers": None,
         },
+        "raw_params": ("answers",),
         "required_params": ["quick_form"],
         "default_folder": _quick_form_subject_folder,
         "optional_name": True,
@@ -1418,12 +1624,16 @@ CREATABLE_MODELS = {
 }
 
 
-def _construction_params(entry, fields, instance):
+def _construction_params(entry, fields, instance, raw_fields=None):
     """Resolve an entry's construction parameters: references by urn or id,
-    everything else rendered as-is."""
+    everything else rendered as-is. Parameters named in `raw_params` stay
+    unrendered so the constructor can resolve templates with their target type."""
     params = {}
+    raw_params = entry.get("raw_params") or ()
     for name, target in (entry.get("params") or {}).items():
-        raw = fields.get(name)
+        raw = (
+            (raw_fields or fields).get(name) if name in raw_params else fields.get(name)
+        )
         if raw in ("", None):
             continue
         params[name] = (
@@ -1446,7 +1656,18 @@ class CreateObjectAction(BaseAction):
         if entry is None:
             raise ActionError(f"create_object: unknown model '{config.get('model')}'")
         if fields is None:
-            fields = render(config.get("fields", {}), _render_context(instance))
+            raw_fields = config.get("fields", {})
+            raw_params = entry.get("raw_params") or ()
+            fields = render(
+                {
+                    key: value
+                    for key, value in raw_fields.items()
+                    if key not in raw_params
+                },
+                _render_context(instance),
+            )
+        else:
+            raw_fields = None
         kwargs = {
             key: value
             for key, value in fields.items()
@@ -1549,7 +1770,7 @@ class CreateObjectAction(BaseAction):
                 )
 
         if constructor:
-            params = _construction_params(entry, fields, instance)
+            params = _construction_params(entry, fields, instance, raw_fields)
             try:
                 if obj is None:
                     obj = constructor({"folder": folder, **kwargs}, params, instance)
@@ -3892,7 +4113,8 @@ def validate_upsert_objects_config(node):
                     )
                 )
     return errors + _validate_create(
-        {**config, "type": "create_object", "upsert": True}
+        {**config, "type": "create_object", "upsert": True},
+        getattr(node, "folder", None),
     )
 
 
@@ -3902,10 +4124,10 @@ def validate_create_config(node):
     config = node.action_config or {}
     if config.get("type") != "create_object":
         return []
-    return _validate_create(config)
+    return _validate_create(config, getattr(node, "folder", None))
 
 
-def _validate_create(config):
+def _validate_create(config, workflow_folder=None):
     entry = CREATABLE_MODELS.get(config.get("model"))
     if entry is None:
         return [
@@ -3984,6 +4206,89 @@ def _validate_create(config):
                     f"'{param}' must be a urn or an id, not '{text}'",
                 )
             )
+    if config.get("model") == "quick_form_response":
+        answers = fields.get("answers")
+        if answers not in (None, ""):
+            if not isinstance(answers, dict):
+                errors.append(
+                    (
+                        "action_create_bad_answers",
+                        "'answers' must be a table of question URNs to values",
+                    )
+                )
+            else:
+                form_ref = str(fields.get("quick_form") or "").strip()
+                form = None
+                if form_ref and not _is_templated(form_ref) and workflow_folder:
+                    # Publishing has no identity to check: only forms a run
+                    # could reach are inspected, the others are left to the run.
+                    forms = QuickForm.objects.filter(
+                        folder_id__in=accessible_folder_ids(workflow_folder)
+                    )
+                    if UUID_RE.match(form_ref):
+                        form = forms.filter(id=form_ref).first()
+                    elif form_ref.lower().startswith("urn:"):
+                        form = forms.filter(urn__iexact=form_ref).first()
+                questions = {}
+                subject_question = None
+                if form is not None:
+                    questions = {
+                        q.urn: q
+                        for q in Question.objects.filter(
+                            page__quick_form=form
+                        ).prefetch_related("choices")
+                    }
+                    subject_question = QuickFormResponse(
+                        quick_form=form
+                    ).subject_question()
+                for urn in sorted(answers):
+                    value = answers[urn]
+                    if _has_unreadable_template(value):
+                        errors.append(
+                            (
+                                "action_create_bad_answer_template",
+                                _quick_form_answer_error("unreadableTemplate", urn),
+                            )
+                        )
+                    if form is None:
+                        continue
+                    question = questions.get(urn)
+                    if question is None:
+                        errors.append(
+                            (
+                                "action_create_unknown_answer_question",
+                                f"'answers' names a question the form does not hold: '{urn}'",
+                            )
+                        )
+                        continue
+                    refused = None
+                    if subject_question is not None and question == subject_question:
+                        refused = "subjectQuestion"
+                    elif question.is_removed:
+                        refused = "removedQuestion"
+                    elif question.type == Question.Type.FILE:
+                        refused = "fileQuestion"
+                    elif question.type in (
+                        Question.Type.UNIQUE_CHOICE,
+                        Question.Type.MULTIPLE_CHOICE,
+                    ):
+                        offered = {choice.urn for choice in question.choices.all()}
+                        literals = value if isinstance(value, list) else [value]
+                        if any(
+                            isinstance(item, str)
+                            and item
+                            and not _is_templated(item)
+                            and item not in offered
+                            for item in literals
+                        ):
+                            refused = "invalidChoice"
+                    if refused:
+                        errors.append(
+                            (
+                                "action_create_bad_answer",
+                                _quick_form_answer_error(refused, urn),
+                            )
+                        )
     for fk_name in entry.get("fk_fields") or {}:
         value = fields.get(fk_name)
         if value and not _is_templated(value):
