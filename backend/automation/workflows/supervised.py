@@ -90,7 +90,7 @@ def _last_runs(obj, model_key, workflow_ids):
             payload__model=model_key,
             payload__id=str(obj.id),
         )
-        .order_by("-created_at")
+        .order_by("-created_at", "-pk")
         .values("pk")[:1]
     )
     instances = (

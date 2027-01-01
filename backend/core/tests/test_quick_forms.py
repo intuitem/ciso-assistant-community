@@ -3018,6 +3018,45 @@ def test_suggested_action_last_run_loads_one_run_per_workflow(app_config):
 
 
 @pytest.mark.django_db
+def test_suggested_action_last_run_breaks_a_tie_on_the_date(app_config):
+    """Runs sharing a timestamp always yield the same one."""
+    from datetime import UTC, datetime
+
+    from automation.workflows.models import WorkflowInstance
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    runners = {}
+    for index in range(6):
+        runner = User.objects.create_user(
+            email=f"runner-{uuid.uuid4()}@test.local",
+            first_name="Runner",
+            last_name=str(index),
+            is_published=True,
+        )
+        _last_run_instance(
+            version,
+            response,
+            runner,
+            created_at=datetime(2026, 12, 1, 10, 0, tzinfo=UTC),
+        )
+        runners[WorkflowInstance.objects.get(initiated_by=runner).pk] = runner
+
+    offers = _last_run_offers(response, folder, include_last_run=True)
+
+    expected = runners[max(runners)]
+    assert offers[0]["last_run"]["by"] == f"Runner {expected.last_name}"
+
+
+@pytest.mark.django_db
 def test_suggested_action_last_run_counts_a_previous_version(app_config):
     from automation.workflows.models import WorkflowVersion
     from iam.models import Folder
