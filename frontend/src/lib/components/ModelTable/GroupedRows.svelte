@@ -106,10 +106,10 @@
 
 {#snippet fullRow(content: Snippet)}
 	<tr
-		class="border-t border-surface-200-800 first:border-t-0"
+		class="border-t border-surface-200-800 first:border-t-0 compact:block"
 		oncontextmenu={(e) => e.stopPropagation()}
 	>
-		<td {colspan} class="p-0!">{@render content()}</td>
+		<td {colspan} class="p-0! compact:block">{@render content()}</td>
 	</tr>
 {/snippet}
 

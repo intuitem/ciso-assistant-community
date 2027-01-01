@@ -2164,7 +2164,8 @@
 			class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky compact:static bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
 		>
 			{#if groupBy.length > 0}
-				<span class="text-sm" data-testid="row-count">{$tableRowCount?.total} {m.items()}</span>
+				<span class="text-sm" data-testid="row-count">{$tableRowCount?.total ?? 0} {m.items()}</span
+				>
 			{:else if rowCount && pagination}
 				<RowCount {handler} />
 			{/if}
