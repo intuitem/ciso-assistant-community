@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.conf import settings
 from knox.models import AuthToken
 
+from global_settings.models import GlobalSettings
 from iam.models import ConnectedAppUse, User
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("mcp_on")]
@@ -146,6 +147,17 @@ def test_logged_in_user_gets_code_and_iss(client, oauth_client, knox_token):
     assert "code" in query
     assert query["state"] == ["xyz"]
     assert query["iss"] == [ISSUER]
+
+
+def test_no_code_before_an_enforced_mfa_is_set_up(client, oauth_client, knox_token):
+    GlobalSettings.objects.update_or_create(
+        name="general", defaults={"value": {"enforce_mfa": True}}
+    )
+    client.cookies["token"] = knox_token
+    response = client.get(AUTHORIZE_URL, _params(oauth_client))
+    assert response.status_code == 302
+    assert response["Location"].endswith("/setup-mfa")
+    assert not Token.objects.exists()
 
 
 def test_consent_page_when_client_does_not_skip_consent(

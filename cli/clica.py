@@ -1659,6 +1659,7 @@ def export_domain(folder, output, include_assignments):
     params = {"include_assignments": "true"} if include_assignments else {}
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
 
+    hidden_objects = "0"
     try:
         with (
             tempfile.TemporaryFile() as tmp,
@@ -1679,6 +1680,7 @@ def export_domain(folder, output, include_assignments):
                 rprint(Text(res.text), file=sys.stderr)
                 sys.exit(1)
 
+            hidden_objects = res.headers.get("X-Hidden-Objects", "0")
             for chunk in res.iter_content(chunk_size=1024 * 1024):
                 tmp.write(chunk)
             if not zipfile.is_zipfile(tmp):
@@ -1696,6 +1698,12 @@ def export_domain(folder, output, include_assignments):
         )
         sys.exit(1)
     rprint(f"[green]✓ Domain exported to {escape(str(out_path))}[/green]")
+    if hidden_objects != "0":
+        rprint(
+            "[yellow]The export is incomplete. Objects left out because you don't "
+            f"have permission to view them: {escape(hidden_objects)}[/yellow]",
+            file=sys.stderr,
+        )
 
 
 @cli.command(name="import-domain")

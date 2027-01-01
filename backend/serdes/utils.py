@@ -8,7 +8,7 @@ from django.db.models import Model, Q
 from django.db.models.deletion import Collector
 from collections import defaultdict
 
-from iam.models import Folder, User
+from iam.models import Folder, RoleAssignment, User
 from rest_framework.exceptions import ValidationError
 
 from core.models import (
@@ -794,3 +794,102 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         "tasktemplate": task_templates,
         "tasknode": task_nodes,
     }
+
+
+# Shared definitions: the import fails on an audit without its framework, or an
+# assessment without its matrix, so one that exported work needs always travels.
+_DEFINITIONS = ("framework", "riskmatrix", "quickform")
+
+
+def _required_links(model: type[models.Model], objects: dict) -> dict[str, str]:
+    """{fk column: target} of the links `model` cannot be imported without."""
+    links = {
+        field.attname: field.related_model._meta.model_name
+        for field in model._meta.concrete_fields
+        if field.many_to_one
+        # An answer has one parent out of two, hence nullable columns.
+        and (not field.null or model is Answer)
+    }
+    # The import puts an object whose folder stayed behind in the new domain.
+    return {
+        column: target
+        for column, target in links.items()
+        if target in objects and target not in ("folder", "loadedlibrary")
+    }
+
+
+def leave_out_hidden_objects(
+    objects: dict[str, models.QuerySet], user: User
+) -> tuple[dict[str, models.QuerySet], dict[str, set]]:
+    """Drop from `get_domain_export_objects` what `user` cannot view.
+
+    The scope follows links out of the domain, so a right on the domain says
+    nothing about them. What cannot be imported without a dropped object is
+    dropped too. Returns the remaining querysets and the dropped ids, per model.
+    """
+    hidden = {}
+    for name, queryset in objects.items():
+        model = queryset.model
+        # Libraries are instance-wide. A subcontractor row has no folder: it
+        # follows its solution and its entity, below.
+        if model in (LoadedLibrary, SolutionSubcontractor):
+            hidden[name] = set()
+            continue
+        if any(field.name == "library" for field in model._meta.concrete_fields):
+            queryset = queryset.filter(library__isnull=True)
+        hidden[name] = set(
+            queryset.exclude(
+                pk__in=RoleAssignment.get_viewable_object_ids(user, model)
+            ).values_list("pk", flat=True)
+        )
+    if not any(hidden.values()):
+        return objects, hidden
+
+    # Kept if exported work needs them. The main entity is the default reference
+    # of every EBIOS RM study.
+    spared = {name: hidden[name] for name in _DEFINITIONS}
+    spared["entity"] = set(
+        Entity.objects.filter(builtin=True, pk__in=hidden["entity"]).values_list(
+            "pk", flat=True
+        )
+    )
+    rows = {}
+    for name, queryset in objects.items():
+        if links := _required_links(queryset.model, objects):
+            rows[name] = (
+                list(links.values()),
+                list(queryset.values_list("pk", *links)),
+            )
+
+    changed = True
+    while changed:
+        changed = False
+        for name, (targets, links) in rows.items():
+            orphans = {
+                pk
+                for pk, *ids in links
+                if pk not in hidden[name]
+                and any(
+                    id in hidden[target] and id not in spared.get(target, ())
+                    for target, id in zip(targets, ids)
+                )
+            }
+            if orphans:
+                hidden[name] |= orphans
+                changed = True
+
+    needed = {name: set() for name in spared}
+    for name, (targets, links) in rows.items():
+        for pk, *ids in links:
+            if pk in hidden[name]:
+                continue
+            for target, id in zip(targets, ids):
+                if target in spared and id in spared[target]:
+                    needed[target].add(id)
+    for name, ids in needed.items():
+        hidden[name] = hidden[name] - ids
+
+    return {
+        name: queryset.exclude(pk__in=hidden[name]) if hidden[name] else queryset
+        for name, queryset in objects.items()
+    }, hidden

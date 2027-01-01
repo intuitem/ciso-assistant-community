@@ -230,6 +230,11 @@ class CISOAuthorizationView(AuthorizationView):
         # before allauth: prompt=none and skip-consent clients get a code without
         # ever showing the consent page
         if request.user.is_authenticated:
+            # Otherwise the app's token would work without the second factor.
+            if request.user.must_set_up_mfa():
+                return HttpResponseRedirect(
+                    settings.CISO_ASSISTANT_URL.rstrip("/") + "/setup-mfa"
+                )
             pending = _pending_request(request)
             if pending is not None:
                 refusal = self._refusal(request, *pending)
