@@ -154,9 +154,9 @@ Hosted providers are reached over the public internet, so the platform's protect
 
 | Field | Value |
 | --- | --- |
-| **Base URL** | `https://bettertoken.ai/v1` |
+| **API base URL** | `https://bettertoken.ai/v1` |
 | **API key** | Your BetterToken API key |
-| **Model** | Any supported model ID (for example `deepseek-pro`) |
+| **Model name** | A chat model supporting tool calling and streamed responses (verify with [Checking it works](#checking-it-works); specific model IDs such as `deepseek-pro` have not been tested against the assistant) |
 
 ## Checking it works
 
