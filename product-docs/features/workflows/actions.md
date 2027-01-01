@@ -136,6 +136,7 @@ Each row carries `id`, `name`, `created_at`, `updated_at` plus the fields below.
 | `finding` | description, ref_id, status, severity, eta, due_date, priority |
 | `compliance_assessment` | description, ref_id, status, eta, due_date, framework, perimeter, plus computed `computed_outcome`, `progress`, `scores`, `requirements` (total and count per result) |
 | `risk_assessment` | description, ref_id, status, eta, due_date |
+| `quick_form_response` | description, status, eta, due_date, quick_form, outcome_refs, plus computed `computed_outcome`, `computed_values`, `score`, `answers` and `subject` (id and model of the object the response is about) |
 | `entity_assessment` | description, status, eta, due_date |
 | `document_container` | description, ref_id, document_type |
 | `managed_document` | description, locale, default_locale, container, plus `document_type` and `current_revision` (id, version number, status). A locale variant with no title of its own reads under the document's name |
