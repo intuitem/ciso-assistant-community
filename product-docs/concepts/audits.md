@@ -186,8 +186,9 @@ These tiles show to whoever sees the audit's **Result**. When the audit has thre
 | Entry | Format | Content |
 |---|---|---|
 | **Requirements data** | CSV | Flat list of requirements with scores, observations and answers |
-| **Requirements workbook** | XLSX | Full data including answers, scoring and progress |
+| **Requirements workbook** | XLSX | Full data including answers, scoring and progress. A **Questions** sheet lists one question per row with its answer and the requirement's result, or no result when you cannot see the results. It omits the conditional questions that do not apply, and is only added when the export has questions to show and you can see the answers. The import wizard lists this sheet as not imported: keep its name and headers unchanged |
 | **Executive summary** | DOCX | Cover page, spider chart, category scores, framework tree, scored requirements |
+| **Audit presentation** | PPTX | Short deck for a committee: progress, results, scores, main gaps and planned controls |
 | **Audit posture** | PDF | Full detail: results, scores, charts and observations per requirement |
 | **Attestation to countersign** | PDF | Compliance status, commitments and tasks with a signature block, no scores or ratings |
 | **Bundle with evidences** | ZIP | HTML snapshot bundled with all attached evidence files |

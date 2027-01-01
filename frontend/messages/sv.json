@@ -9049,5 +9049,59 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Inkludera underdomäner"
+	"domainDetailIncludeSubdomains": "Inkludera underdomäner",
+	"advancedLookup": "Avancerad sökning",
+	"advancedLookupSelection": "Markering",
+	"advancedLookupEmptySelection": "Inget markerat ännu.",
+	"iamGroupsCleanUnused": "Rensa oanvända grupper",
+	"iamGroupsCleanUnusedHelp": "Ta bort IAM-grupperna för de domäner där ingen av dem används, och stäng av IAM-grupper där.",
+	"iamGroupsCleanUnusedNothing": "Det finns ingen oanvänd grupp att ta bort.",
+	"iamGroupsCleanUnusedDone": "{groups} grupper borttagna från {domains} domäner.",
+	"iamGroupsCleanUnusedFailed": "De oanvända grupperna kunde inte tas bort.",
+	"cascadeBlockedHidden": "{count} av dem kan inte visas för dig.",
+	"questionnaireLastSent": "Senast skickat: {date}",
+	"importedFolderWithUnresolvedActors": "Mappen har importerats, men följande ansvariga kunde inte matchas i den här instansen och utelämnades: {actors}",
+	"importedFolderWithHiddenActors": "{count} ansvariga utelämnades ur exportfilen: kontot som exporterade domänen kunde inte se dem.",
+	"toggleSidebar": "Visa/dölj sidofältet",
+	"quickFormEnabledHelpText": "När det är avstängt kan ingen starta en ny begäran med det här formuläret, inte heller via dess publiceringar och portalrutor. Befintliga begäranden behålls.",
+	"approvers": "Godkännare",
+	"submittedOnDate": "Inskickat {date}",
+	"loginToOpenQuestionnaire": "Logga in för att öppna ditt frågeformulär.",
+	"trackAcrossDomains": "Följ upp över domäner",
+	"collectionLatePill": "{count} försenade",
+	"collectionDueOn": "Förfaller {date}",
+	"collectionStandingLate": "{period} försenad",
+	"collectionStandingRecordedLate": "{period} registrerad för sent",
+	"collectionStandingRecorded": "{period} registrerad",
+	"collectionStandingDue": "{period} förfaller {date}",
+	"collectionSummaryOnTime": "{count}/{total} i tid",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} mått",
+				"countPlural=other": "{count} mått"
+			}
+		}
+	],
+	"securityTier": "Säkerhetsnivå",
+	"assetSecurityTier": "Tillgångens säkerhetsnivå",
+	"isInternetFacing": "Exponerad mot internet",
+	"isCrownJewel": "Kronjuvel",
+	"mainAsset": "Huvudtillgång",
+	"securityPath": "Säkerhetssteg",
+	"assetTierChange": "Ändring av säkerhetsnivå",
+	"assetTierChanges": "Historik för säkerhetsnivå",
+	"tierNoteRequiredHelpText": "Obligatoriskt. Sparas i nivåhistoriken.",
+	"moreFields": "Fler fält ({count})",
+	"fewerFields": "Färre fält",
+	"targetType": "Måltyp",
+	"isBreached": "Ej uppfyllt",
+	"committedEta": "Åtagandedatum",
+	"committedAt": "Åtagande lämnat den",
+	"isCurrent": "Aktuell",
+	"isDerived": "Beräknat",
+	"inputs": "Indata",
+	"assetRefId": "Tillgångs-ID"
 }

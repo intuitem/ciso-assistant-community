@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import WorkflowCanvas from './WorkflowCanvas.svelte';
 	import type { PageData } from './$types';
 
@@ -69,6 +70,8 @@
 			initialVersionNumber={data.activeVersion.version_number}
 			graph={data.graph}
 			workflowId={data.workflow.id}
+			workflowFolderId={data.workflow.folder?.id ?? null}
+			rootFolderId={page.data.user?.root_folder_id ?? null}
 			versionId={data.activeVersion.id}
 			versionStatus={data.activeVersion.status}
 			{readonly}

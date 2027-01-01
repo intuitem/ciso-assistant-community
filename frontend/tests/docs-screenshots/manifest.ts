@@ -152,6 +152,53 @@ async function openSelection(page: Page) {
 	await pickScenarios(page, 'current_level', '4 - high');
 }
 
+/** Leave no focus ring and no hovered row behind the last click of a shot. */
+async function settlePointer(page: Page) {
+	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	await page.mouse.move(0, 0);
+}
+
+/**
+ * The Add incident form with its Assets field in view: a multi-select over a
+ * list long enough to offer the advanced lookup. Returns the lookup button.
+ */
+async function openIncidentAssets(page: Page) {
+	await page.getByRole('button', { name: 'Add incident' }).click();
+	const form = page.getByRole('dialog').last();
+	await form.getByText('More', { exact: true }).click();
+	const lookup = page.getByTestId('form-input-assets-advanced-lookup');
+	await lookup.waitFor();
+	await lookup.scrollIntoViewIfNeeded();
+	return lookup;
+}
+
+/** Answer the vendor review form one question at a time, or back to the instance default with ''. */
+async function setAnsweringMode(page: Page, mode: 'modern' | '') {
+	const status = await page.evaluate(async (mode) => {
+		const forms = await (await fetch('/quick-forms?search=vendor')).json();
+		const form = forms.results.find((f: any) => f.ref_id === 'vendor-review-request');
+		const res = await fetch(`/quick-forms/${form.id}/answering-mode`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ answering_mode: mode })
+		});
+		return res.status;
+	}, mode);
+	if (status !== 200) throw new Error(`answering mode not saved (${status})`);
+}
+
+/** The seeded vendor review draft, in Modern mode. No list shows a draft filed by someone else. */
+async function openModernDraft(page: Page) {
+	await setAnsweringMode(page, 'modern');
+	const id = await page.evaluate(async () => {
+		const drafts = await (await fetch('/quick-form-responses?status=draft')).json();
+		return drafts.results.find((r: any) => r.name === 'Morava Robotics').id;
+	});
+	await page.goto(`/quick-form-responses/${id}`);
+	await page.locator('body[data-hydrated="true"]').waitFor();
+	await page.getByTestId('one-by-one').waitFor();
+}
+
 export const shots: Shot[] = [
 	{
 		slug: 'analytics-overview',
@@ -395,6 +442,48 @@ export const shots: Shot[] = [
 				.getByRole('button', { name: 'Processor register' })
 				.locator('xpath=ancestor::div[contains(@class,"card")][1]')
 	},
+	// ---- quick forms: Classic / Modern answering mode ----
+	{
+		slug: 'quick-form-answering-mode',
+		url: '/quick-forms',
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openDetail('quick-forms', 'Vendor review request')(page);
+			await fitUnderHeader(page, page.getByTestId('answering-mode'));
+		},
+		clip: (page) => page.getByTestId('answering-mode')
+	},
+	{
+		slug: 'quick-form-modern-question',
+		url: '/quick-forms',
+		viewport: { width: 1280, height: 800 },
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openModernDraft(page);
+			await page.getByRole('button', { name: 'What they would touch' }).click();
+			await page.getByText('Where would the data sit?').waitFor();
+			await settlePointer(page);
+		},
+		cleanup: (page) => setAnsweringMode(page, '')
+	},
+	{
+		slug: 'quick-form-modern-summary',
+		url: '/quick-forms',
+		// Tall enough to show the sticky footer below the last answer.
+		viewport: { width: 1280, height: 1140 },
+		usedBy: ['features/quick-form-answering-modes.md'],
+		act: async (page) => {
+			await openModernDraft(page);
+			const summary = page.getByRole('heading', { name: 'Check your answers' });
+			for (let i = 0; i < 30 && !(await summary.isVisible()); i++) {
+				await page.locator('[data-testid="one-by-one-next"]:enabled').click();
+				await page.waitForTimeout(100);
+			}
+			await summary.waitFor();
+			await settlePointer(page);
+		},
+		cleanup: (page) => setAnsweringMode(page, '')
+	},
 	// ---- metrics: one-step creation, recording, merge, widgets (attach mode, dev data) ----
 	{
 		slug: 'metrics-new-metric',
@@ -567,5 +656,50 @@ export const shots: Shot[] = [
 			{ at: page.locator('input[name="openai_api_key"]'), label: '7', badgeRight: true },
 			{ at: page.getByRole('button', { name: 'Save', exact: true }), label: '8' }
 		]
+	},
+	// ---- advanced lookup: the large picker behind a long select field ----
+	{
+		slug: 'advanced-lookup-button',
+		url: '/incidents',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await openIncidentAssets(page);
+		},
+		annotate: (page) => [
+			{ at: page.getByTestId('form-input-assets-advanced-lookup'), label: '1', badgeRight: true }
+		],
+		// The outer dialog: the inner one re-renders as the form settles.
+		clip: (page) => page.getByRole('dialog').first()
+	},
+	{
+		slug: 'advanced-lookup-multi',
+		url: '/incidents',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await (await openIncidentAssets(page)).click();
+			const lookup = page.getByTestId('advanced-lookup');
+			await lookup.locator('tbody tr').first().waitFor();
+			for (const row of [0, 2, 3]) {
+				await lookup.locator('tbody input[type="checkbox"]').nth(row).check();
+			}
+			await settlePointer(page);
+		},
+		// No callouts here: the lookup sits in the browser's top layer, above any overlay.
+		clip: (page) => page.getByTestId('advanced-lookup')
+	},
+	{
+		slug: 'advanced-lookup-single',
+		url: '/applied-controls',
+		usedBy: ['features/advanced-lookup.md'],
+		act: async (page) => {
+			await page.getByRole('button', { name: 'Add applied control' }).click();
+			await page.getByTestId('form-input-reference-control-advanced-lookup').click();
+			const lookup = page.getByTestId('advanced-lookup');
+			await lookup.locator('tbody tr').first().waitFor();
+			await lookup.locator('tbody input[type="radio"]').nth(4).check();
+			await page.getByTestId('advanced-lookup-pick').waitFor();
+			await settlePointer(page);
+		},
+		clip: (page) => page.getByTestId('advanced-lookup')
 	}
 ];

@@ -3,13 +3,17 @@
 	import { deserialize } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
+	import { allQuestions } from '#lib/components/QuickForms/form-steps.js';
+	import OneByOne from '#lib/components/QuickForms/OneByOne.svelte';
 	import RatingOutcomes from '#lib/components/QuickForms/RatingOutcomes.svelte';
 	import SubjectFacts from '#lib/components/QuickForms/SubjectFacts.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import ProjectionCard from '#lib/components/QuickForms/ProjectionCard.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { formFullScreen, fullScreen } from '#lib/utils/stores.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { isDark } from '#lib/utils/helpers.js';
 	import { m } from '#paraglide/messages.js';
@@ -37,6 +41,7 @@
 	const response = $derived(data.response);
 	const content = $derived(data.content);
 	const visiblePages = $derived((content.pages ?? []).filter((p: any) => !p.hidden));
+	const formQuestions = $derived(allQuestions(content.pages ?? []));
 
 	// Rating outcomes get a last "Results" step after the pages.
 	const ratings = $derived((content.ratings ?? []) as any[]);
@@ -211,6 +216,35 @@
 
 	// A requester edits their own draft; a reviewer edits by folder permission.
 	const canEditAnswers = $derived(!!content.can_edit_answers);
+	const modern = $derived(
+		canEditAnswers && content.quick_form?.answering_mode === 'modern' && visiblePages.length > 0
+	);
+	$effect(() => {
+		$fullScreen = modern && $formFullScreen;
+	});
+	onDestroy(() => ($fullScreen = false));
+
+	function toggleFullScreen() {
+		$formFullScreen = !$formFullScreen;
+		// Back to the question, so its keyboard shortcuts work.
+		const question = document.querySelector<HTMLElement>(
+			'[data-testid="one-by-one"] [role="group"]'
+		);
+		(question?.querySelector('textarea') ?? question)?.focus();
+	}
+
+	function onkeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || e.defaultPrevented || !$fullScreen) return;
+		// Escape first closes a dropdown or a dialog.
+		if (
+			(e.target as HTMLElement).matches(
+				'input:not([type="number"], [type="range"], [type="date"])'
+			) ||
+			document.querySelector('[role="dialog"]')
+		)
+			return;
+		$formFullScreen = false;
+	}
 
 	let busy = $state(false);
 	let reopenObservation = $state('');
@@ -229,7 +263,7 @@
 			: safeTranslate(code);
 	}
 
-	async function post(action: string, body: Record<string, unknown>) {
+	async function post(action: string, body: Record<string, unknown>): Promise<boolean> {
 		busy = true;
 		try {
 			const res = await fetch(`?/${action}`, {
@@ -245,6 +279,7 @@
 				});
 			}
 			await refreshAll();
+			return res.ok && !failure;
 		} finally {
 			busy = false;
 		}
@@ -254,7 +289,7 @@
 	// flight, so two edits can overlap and the older reply would land last.
 	const saveChain: Record<string, Promise<unknown>> = {};
 
-	async function saveAnswer(urn: string, value: unknown) {
+	async function saveAnswer(urn: string, value: unknown): Promise<boolean> {
 		const previous = saveChain[urn] ?? Promise.resolve();
 		const next = previous
 			.catch(() => {})
@@ -272,7 +307,11 @@
 		const res = await fetch('?/uploadAttachment', { method: 'POST', body });
 		const result: any = deserialize(await res.text());
 		const failure = actionError(result);
-		if (failure) throw new Error(failure);
+		if (failure) {
+			// The question may have left the screen since.
+			toastStore.trigger({ message: failure, background: 'preset-filled-error-500' });
+			throw new Error(failure);
+		}
 		await refreshAll();
 	}
 
@@ -295,24 +334,193 @@
 	};
 </script>
 
-<div class="max-w-4xl mx-auto space-y-4 p-4">
-	<div class="card bg-surface-50-950 shadow-sm p-4 space-y-3">
+{#snippet outcomes()}
+	{#if content.computed_outcome && Object.keys(content.computed_outcome).length > 0}
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
+				>{m.computedOutcomes()}</span
+			>
+			{#each Object.entries(content.computed_outcome) as [refId, payload]}
+				{@const color = (payload as any)?.color}
+				<span
+					class="badge preset-tonal"
+					style={color ? `background:${color};color:${isDark(color) ? 'white' : 'black'}` : ''}
+				>
+					{ruleLabel(payload as any, refId)}
+				</span>
+			{/each}
+		</div>
+	{/if}
+
+	{#if numberValues.length && content.scored_complete !== false}
+		{@const rules = (content.quick_form?.outcomes_definition ?? []) as any[]}
+		<div class="flex flex-wrap items-center gap-3" data-testid="computed-values">
+			<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
+				>{m.computedValues()}</span
+			>
+			{#each numberValues as [refId, value]}
+				{@const rule = rules.find((r) => r.ref_id === refId)}
+				<span class="text-sm">
+					<span class="text-surface-600-400">{ruleLabel(rule, refId)}</span>
+					<span class="font-mono font-semibold ml-1"
+						>{Number.isInteger(value) ? value : (value as number).toFixed(2)}</span
+					>
+				</span>
+			{/each}
+		</div>
+	{/if}
+
+	{#if content.projection?.length && !content.applications?.length}
+		<ProjectionCard
+			rows={acceptPreview.length
+				? content.projection.map((row: any) => ({ ...row, affects: undefined }))
+				: content.projection}
+			rules={content.quick_form?.outcomes_definition ?? []}
+			nested
+		/>
+	{/if}
+{/snippet}
+
+{#snippet onSubmitHint()}
+	{#if content.on_submit && content.progress?.complete}
+		<span class="text-xs text-surface-500" data-testid="on-submit-hint">
+			<i class="fa-solid {content.on_submit === 'apply' ? 'fa-bolt' : 'fa-user-check'} mr-1"
+			></i>{content.on_submit === 'apply' ? m.onSubmitApplies() : m.onSubmitGoesToReview()}
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet submitButton()}
+	<button
+		type="button"
+		class="btn preset-filled-success-500"
+		disabled={busy || !content.progress?.complete}
+		title={content.progress?.complete ? m.quickFormComplete() : m.quickFormIncomplete()}
+		onclick={async () => {
+			if (await post('setStatus', { status: 'submitted' })) window.scrollTo({ top: 0 });
+		}}
+	>
+		<i class="fa-solid fa-paper-plane mr-1"></i>{m.quickFormSubmit()}
+	</button>
+{/snippet}
+
+{#snippet about()}
+	{#if content.quick_form?.description}
+		<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
+	{/if}
+	{#if content.quick_form?.guide && response.status !== 'closed'}
+		{#if modern}
+			<details>
+				<summary class="w-fit cursor-pointer anchor text-sm">{m.aboutThisForm()}</summary>
+				<div class="mt-3"><FormGuide guide={content.quick_form.guide} /></div>
+			</details>
+		{:else}
+			<FormGuide guide={content.quick_form.guide} />
+		{/if}
+	{/if}
+{/snippet}
+
+{#snippet pageIntro(formPage: any, first = true)}
+	{@const levels = pageLevels(formPage.urn)}
+	{#if modern && first && formPage.urn === visiblePages[0]?.urn}{@render about()}{/if}
+	{#if first || levels.length}<div>
+			{#if first}<h2 class="text-lg font-semibold">{formPage.name}</h2>{/if}
+			{#each levels as row (row.label)}
+				<p class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-testid="page-rating-level">
+					<span class="text-surface-600-400">{row.label}:</span>
+					{#each row.levels as level, i (i)}
+						{#if i > 0}<span class="text-surface-500">→</span>{/if}
+						<span
+							class="badge {level?.color ? 'text-surface-950' : ''}"
+							style="background-color: {level?.color || 'transparent'}">{level?.label ?? '—'}</span
+						>
+					{/each}
+				</p>
+			{/each}
+			{#if first && formPage.description}
+				<MarkdownRenderer content={formPage.description} class="text-sm mt-1" />
+			{/if}
+		</div>{/if}
+	<SubjectFacts
+		facts={content.facts ?? {}}
+		keys={formPage.facts ?? []}
+		frozen={response.status !== 'draft'}
+		href={content.subject?.str && SUBJECT_ROUTES[content.subject.model ?? '']
+			? `/${SUBJECT_ROUTES[content.subject.model ?? '']}/${content.subject.id}`
+			: null}
+	/>
+{/snippet}
+
+{#snippet questionInput(
+	questions: Record<string, any>,
+	onChange: (urn: string, value: unknown) => void
+)}
+	<Question
+		attachments={content.attachments ?? {}}
+		references={content.references ?? {}}
+		onSearchReferences={canEditAnswers ? searchReferences : undefined}
+		attachmentHref={(a) => `/quick-form-responses/${response.id}/attachments/${a.id}`}
+		onUpload={canEditAnswers ? uploadAttachment : undefined}
+		onRemoveAttachment={canEditAnswers ? removeAttachment : undefined}
+		{questions}
+		allQuestions={formQuestions}
+		initialValue={content.answers ?? {}}
+		field="answers"
+		disabled={!canEditAnswers}
+		lockedUrns={response.subject_locked && content.quick_form?.subject_question_urn
+			? [content.quick_form.subject_question_urn]
+			: []}
+		{onChange}
+		single={modern}
+		plain
+	/>
+{/snippet}
+
+<svelte:window {onkeydown} />
+
+<div
+	class={modern
+		? `flex flex-col overflow-clip ${$fullScreen ? 'min-h-dvh' : 'card min-h-[calc(100dvh-11.5rem)] border border-surface-200-800 shadow-sm'}`
+		: 'mx-auto max-w-4xl space-y-4 p-4'}
+>
+	<div
+		class={modern
+			? 'dark space-y-2 bg-indigo-950 px-5 pt-5 pb-2 text-white scheme-dark sm:px-8'
+			: 'card bg-surface-50-950 shadow-sm p-4 space-y-3'}
+	>
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="min-w-0">
 				<h1 class="text-xl font-semibold truncate">{response.name}</h1>
-				<p class="text-sm text-surface-500">
-					<a class="anchor" href="/quick-forms/{response.quick_form?.id}">
+				<p class="text-sm {modern ? 'text-indigo-200' : 'text-surface-500'}">
+					<a
+						class={modern ? 'underline underline-offset-2 hover:text-white' : 'anchor'}
+						href="/quick-forms/{response.quick_form?.id}"
+					>
 						{content.quick_form?.name ?? response.quick_form?.str}
 					</a>
 					· {response.folder?.str}
 				</p>
 			</div>
 			<div class="flex items-center gap-2 shrink-0">
+				{#if modern}
+					<button
+						type="button"
+						class="btn btn-sm border border-white/40 bg-white/10 text-white hover:bg-white/20"
+						aria-pressed={$fullScreen}
+						onclick={toggleFullScreen}
+						data-testid="full-screen"
+					>
+						<i class="fa-solid {$fullScreen ? 'fa-compress' : 'fa-expand'} mr-1"></i>
+						{$fullScreen ? m.exitFullScreen() : m.fullScreen()}
+					</button>
+				{/if}
 				<!-- Requester-only viewers are served by /my-requests/, which has no
 				     report action, so the export would 404 for them: hide it. -->
 				{#if !data.viewerIsRequester}
 					<a
-						class="btn btn-sm preset-tonal-primary"
+						class="btn btn-sm {modern
+							? 'border border-white/40 bg-white/10 text-white hover:bg-white/20'
+							: 'preset-tonal-primary'}"
 						href="{page.url.pathname}/report"
 						data-sveltekit-preload-data="off"
 						title={m.exportWord()}
@@ -327,29 +535,31 @@
 			</div>
 		</div>
 
-		{#if content.quick_form?.description}
-			<MarkdownRenderer content={content.quick_form.description} class="text-sm" />
-		{/if}
+		{#if !modern}{@render about()}{/if}
 
-		<div class="flex flex-wrap items-center gap-4 text-sm">
-			{#if response.ref_id}
-				<span class="font-mono text-surface-500">{response.ref_id}</span>
-			{/if}
-			<span>
-				<i class="fa-solid fa-list-check mr-1 text-surface-500"></i>
-				{m.quickFormAnsweredProgress({
-					answered: content.progress?.answered_count ?? 0,
-					total: content.progress?.total_count ?? 0
-				})}
-			</span>
-			{#if content.hidden_pages?.length}
-				<span class="text-surface-500"
-					><i class="fa-solid fa-eye-slash mr-1"></i>{m.quickFormHiddenPagesHint()}</span
-				>
-			{/if}
-		</div>
+		{#if !modern || content.hidden_pages?.length}<div
+				class="flex flex-wrap items-center gap-4 text-sm"
+			>
+				{#if !modern}
+					{#if response.ref_id}
+						<span class="font-mono text-surface-500">{response.ref_id}</span>
+					{/if}
+					<span>
+						<i class="fa-solid fa-list-check mr-1 text-surface-500"></i>
+						{m.quickFormAnsweredProgress({
+							answered: content.progress?.answered_count ?? 0,
+							total: content.progress?.total_count ?? 0
+						})}
+					</span>
+				{/if}
+				{#if content.hidden_pages?.length}
+					<span class="text-surface-500"
+						><i class="fa-solid fa-eye-slash mr-1"></i>{m.quickFormHiddenPagesHint()}</span
+					>
+				{/if}
+			</div>{/if}
 
-		{#if canEditAnswers && missingRequired.length}
+		{#if canEditAnswers && !modern && missingRequired.length}
 			<!-- Collapsed by default: the list shrinks with every answer, and an open
 			     list above the questions would move them under the cursor. -->
 			<details
@@ -386,7 +596,7 @@
 		{/if}
 
 		{#if canEditAnswers}
-			<p class="text-xs text-surface-500">
+			<p class="text-xs {modern ? 'text-indigo-200' : 'text-surface-500'}">
 				<i class="fa-solid fa-cloud-arrow-up mr-1"></i>
 				{response.ref_id
 					? m.quickFormDraftSavedWithRef({ ref: response.ref_id })
@@ -408,50 +618,7 @@
 			</p>
 		{/if}
 
-		{#if content.computed_outcome && Object.keys(content.computed_outcome).length > 0}
-			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
-					>{m.computedOutcomes()}</span
-				>
-				{#each Object.entries(content.computed_outcome) as [refId, payload]}
-					{@const color = (payload as any)?.color}
-					<span
-						class="badge preset-tonal"
-						style={color ? `background:${color};color:${isDark(color) ? 'white' : 'black'}` : ''}
-					>
-						{ruleLabel(payload as any, refId)}
-					</span>
-				{/each}
-			</div>
-		{/if}
-
-		{#if numberValues.length && content.scored_complete !== false}
-			{@const rules = (content.quick_form?.outcomes_definition ?? []) as any[]}
-			<div class="flex flex-wrap items-center gap-3" data-testid="computed-values">
-				<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
-					>{m.computedValues()}</span
-				>
-				{#each numberValues as [refId, value]}
-					{@const rule = rules.find((r) => r.ref_id === refId)}
-					<span class="text-sm">
-						<span class="text-surface-600-400">{ruleLabel(rule, refId)}</span>
-						<span class="font-mono font-semibold ml-1"
-							>{Number.isInteger(value) ? value : (value as number).toFixed(2)}</span
-						>
-					</span>
-				{/each}
-			</div>
-		{/if}
-
-		{#if content.projection?.length && !content.applications?.length}
-			<ProjectionCard
-				rows={acceptPreview.length
-					? content.projection.map((row) => ({ ...row, affects: undefined }))
-					: content.projection}
-				rules={content.quick_form?.outcomes_definition ?? []}
-				nested
-			/>
-		{/if}
+		{#if !modern}{@render outcomes()}{/if}
 
 		{#if content.applications?.length}
 			<div
@@ -529,7 +696,7 @@
 		{/if}
 
 		<!-- The asking side. `can_edit_answers` is already requester-gated server-side. -->
-		{#if viewerIsRequester || content.can_edit_answers}
+		{#if !modern && (viewerIsRequester || content.can_edit_answers)}
 			<!-- The person who filed this. Submitting is theirs; deciding is not. -->
 			<div class="flex flex-wrap items-center gap-2 pt-1">
 				{#if response.status === 'draft'}
@@ -543,12 +710,7 @@
 						<i class="fa-solid fa-paper-plane mr-1"></i>{m.quickFormSubmit()}
 					</button>
 					<!-- Only once Submit can be clicked: before that it describes nothing. -->
-					{#if content.on_submit && content.progress?.complete}
-						<span class="text-xs text-surface-500" data-testid="on-submit-hint">
-							<i class="fa-solid {content.on_submit === 'apply' ? 'fa-bolt' : 'fa-user-check'} mr-1"
-							></i>{content.on_submit === 'apply' ? m.onSubmitApplies() : m.onSubmitGoesToReview()}
-						</span>
-					{/if}
+					{@render onSubmitHint()}
 				{:else if response.status === 'submitted' || response.status === 'in_review'}
 					<button
 						type="button"
@@ -759,6 +921,34 @@
 		<div class="card bg-surface-50-950 shadow-sm p-6 text-center text-surface-500">
 			{m.quickFormNoPages()}
 		</div>
+	{:else if modern}
+		<OneByOne
+			pages={content.pages}
+			answers={content.answers ?? {}}
+			attachments={content.attachments ?? {}}
+			references={content.references ?? {}}
+			save={saveAnswer}
+			{pageIntro}
+			input={questionInput}
+		>
+			{#snippet aside(reviewing: boolean)}
+				<div class="space-y-3">
+					{@render outcomes()}
+					{#if !Object.keys(content.computed_outcome ?? {}).length && !numberValues.length && !content.projection?.length}
+						<p class="text-sm text-surface-600-400">
+							{reviewing ? m.quickFormNoOutcome() : m.quickFormNoOutcomeYet()}
+						</p>
+					{/if}
+				</div>
+			{/snippet}
+			{#snippet reviewEnd()}
+				{#if ratings.length}<RatingOutcomes {ratings} pages={visiblePages} />{/if}
+			{/snippet}
+			{#snippet submit()}
+				{@render onSubmitHint()}
+				{@render submitButton()}
+			{/snippet}
+		</OneByOne>
 	{:else}
 		<!-- Stepper -->
 		<ol class="flex flex-wrap items-center gap-2 text-sm">
@@ -800,56 +990,11 @@
 		{#if currentPage}
 			{#key currentPage.urn}
 				<div class="card bg-surface-50-950 shadow-sm p-4 space-y-4">
-					<div>
-						<h2 class="text-lg font-semibold">{currentPage.name}</h2>
-						{#each pageLevels(currentPage.urn) as row (row.label)}
-							<p
-								class="mt-1 flex flex-wrap items-center gap-1 text-xs"
-								data-testid="page-rating-level"
-							>
-								<span class="text-surface-600-400">{row.label}:</span>
-								{#each row.levels as level, i (i)}
-									{#if i > 0}<span class="text-surface-500">→</span>{/if}
-									<span
-										class="badge {level?.color ? 'text-surface-950' : ''}"
-										style="background-color: {level?.color || 'transparent'}"
-										>{level?.label ?? '—'}</span
-									>
-								{/each}
-							</p>
-						{/each}
-						{#if currentPage.description}
-							<MarkdownRenderer content={currentPage.description} class="text-sm mt-1" />
-						{/if}
-					</div>
-					<SubjectFacts
-						facts={content.facts ?? {}}
-						keys={currentPage.facts ?? []}
-						frozen={response.status !== 'draft'}
-						href={content.subject?.str && SUBJECT_ROUTES[content.subject.model ?? '']
-							? `/${SUBJECT_ROUTES[content.subject.model ?? '']}/${content.subject.id}`
-							: null}
-					/>
+					{@render pageIntro(currentPage)}
 					{#if !canEditAnswers}
 						<p class="text-xs text-surface-500">{m.quickFormReadOnly()}</p>
 					{/if}
-					<Question
-						attachments={content.attachments ?? {}}
-						references={content.references ?? {}}
-						onSearchReferences={canEditAnswers ? searchReferences : undefined}
-						attachmentHref={(a) => `/quick-form-responses/${response.id}/attachments/${a.id}`}
-						onUpload={canEditAnswers ? uploadAttachment : undefined}
-						onRemoveAttachment={canEditAnswers ? removeAttachment : undefined}
-						questions={currentPage.questions ?? {}}
-						initialValue={content.answers ?? {}}
-						field="answers"
-						disabled={!canEditAnswers}
-						lockedUrns={response.subject_locked && content.quick_form?.subject_question_urn
-							? [content.quick_form.subject_question_urn]
-							: []}
-						onChange={saveAnswer}
-						plain
-					/>
+					{@render questionInput(currentPage.questions ?? {}, saveAnswer)}
 				</div>
 			{/key}
 		{/if}
@@ -865,15 +1010,7 @@
 				</button>
 				<span class="text-sm text-surface-500">{pageIndex + 1} / {stepCount}</span>
 				{#if pageIndex >= stepCount - 1 && response.status === 'draft' && (viewerIsRequester || content.can_edit_answers)}
-					<button
-						type="button"
-						class="btn preset-filled-success-500"
-						disabled={busy || !content.progress?.complete}
-						title={content.progress?.complete ? m.quickFormComplete() : m.quickFormIncomplete()}
-						onclick={() => post('setStatus', { status: 'submitted' })}
-					>
-						<i class="fa-solid fa-paper-plane mr-1"></i>{m.quickFormSubmit()}
-					</button>
+					{@render submitButton()}
 				{:else}
 					<button
 						type="button"

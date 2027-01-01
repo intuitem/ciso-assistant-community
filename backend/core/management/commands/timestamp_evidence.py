@@ -7,7 +7,7 @@ covers the files uploaded before that.
 from django.core.management.base import BaseCommand, CommandError
 
 from core.models import EvidenceRevision
-from core.tasks import timestamp_evidence_revision
+from core.tasks import queue_evidence_timestamp
 from core.timestamping import get_tsa_url
 
 
@@ -41,9 +41,7 @@ class Command(BaseCommand):
             raise CommandError("No TSA URL set in the general settings.")
         count = 0
         for count, pk in enumerate(pending.iterator(), start=1):
-            timestamp_evidence_revision.schedule(
-                args=(pk,), delay=(count - 1) * interval
-            )
+            queue_evidence_timestamp(pk, interval)
         self.stdout.write(
             self.style.SUCCESS(f"Queued {count} revision(s), {interval}s apart.")
         )

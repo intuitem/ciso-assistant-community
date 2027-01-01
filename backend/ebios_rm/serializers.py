@@ -3,7 +3,11 @@ from core.serializers import (
     AssignmentNotificationMixin,
     BaseModelSerializer,
 )
-from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
+from core.serializer_fields import (
+    FieldsRelatedField,
+    HashSlugRelatedField,
+    ValidationFlowsField,
+)
 from core.models import RiskMatrix
 from .models import (
     EbiosRMStudy,
@@ -76,16 +80,7 @@ class EbiosRMStudyReadSerializer(BaseModelSerializer):
     applied_control_count = serializers.IntegerField()
     last_risk_assessment = FieldsRelatedField()
     counters = serializers.SerializerMethodField()
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     def get_counters(self, obj):
         return obj.get_counters()

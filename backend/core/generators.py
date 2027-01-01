@@ -2,7 +2,7 @@ import base64
 import io
 import json
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 import multiprocessing
 import resource
 import traceback
@@ -19,7 +19,7 @@ import jinja2.filters
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
@@ -373,15 +373,27 @@ def calculate_depths(framework):
     return depth_map
 
 
-def _answer_rows(ra):
+def answer_rows(ra, missing="-"):
     """Questions and the respondent's answers, resolved the way the zip index does.
+    An unanswered question gets `missing`.
 
-    Mirrors `get_answers` in core_extras so the PDF and `audit_report.html` agree:
-    a `urn:` value is a choice reference and renders as the choice's label.
+    A choice renders as its label, and a file question as the names of its files:
+    prefetch `answers__attachments` when calling this on several assessments.
     """
+    from core.models import Question
     from core.utils import build_answers_dict, visible_questions
 
-    answers = build_answers_dict(ra.answers.all())
+    given = ra.answers.all()
+    answers = build_answers_dict(given)
+    # Apart from `answers`: visibility is decided on the stored values, as in the
+    # first sheet of the Excel export.
+    filenames = {
+        answer.question.urn: [
+            attachment.filename for attachment in answer.attachments.all()
+        ]
+        for answer in given
+        if answer.question.type == Question.Type.FILE
+    }
     # `visible_questions` drops questions hidden by an unsatisfied `depends_on`,
     # so a conditional question that does not apply is not listed as unanswered.
     questions = visible_questions(ra.requirement.get_questions_translated, answers)
@@ -394,7 +406,12 @@ def _answer_rows(ra):
         if isinstance(value, list):
             resolved = [resolve(question, item) for item in value]
             return ", ".join(item for item in resolved if item) or None
-        if not str(value).startswith("urn:"):
+        # Only a choice question refers to its choices: elsewhere, a text that
+        # starts with "urn:" is the answer itself.
+        if question.get("type") not in (
+            Question.Type.UNIQUE_CHOICE,
+            Question.Type.MULTIPLE_CHOICE,
+        ) or not str(value).startswith("urn:"):
             return str(value)
         for choice in question.get("choices", []):
             if choice["urn"] == value:
@@ -405,8 +422,10 @@ def _answer_rows(ra):
     for urn, question in questions.items():
         rows.append(
             {
+                "type": question.get("type"),
                 "question": question.get("text", "-"),
-                "answer": resolve(question, answers.get(urn)) or "-",
+                "answer": resolve(question, filenames.get(urn, answers.get(urn)))
+                or missing,
             }
         )
     return rows
@@ -1028,6 +1047,13 @@ def risk_assessment_context(
         "use_risk_category_label": bool(use_risk_category_label),
         "scenarios": scenario_rows,
         "matrix_views": views,
+        "risk_levels": [
+            {
+                "name": str(level.get("name", "-")),
+                "hexcolor": level.get("hexcolor", "#f1f5f9"),
+            }
+            for level in definition.get("risk", [])
+        ],
     }
 
 
@@ -1042,9 +1068,10 @@ _EMPTY = _EmptyRelation()
 
 def _risk_level(level):
     if not level:
-        return {"name": "-", "hexcolor": "#f1f5f9"}
+        return {"name": "-", "hexcolor": "#f1f5f9", "value": -1}
     return {
         "name": str(level.get("name", "-")),
+        "value": level.get("value", -1),
         "hexcolor": level.get("hexcolor", "#f1f5f9"),
     }
 
@@ -1289,6 +1316,13 @@ def gen_audit_context(
 
     spider_data = list()
     result_counts = count_category_results(tree)
+    category_results = [
+        {
+            "name": content["node_content"].split(":")[0],
+            "counts": result_counts[content["urn"]],
+        }
+        for content in tree.values()
+    ]
 
     agg_drifts = list()
 
@@ -1512,6 +1546,10 @@ def gen_audit_context(
         if assessments is None
         else assessments
     )
+    # `answer_rows` lists the files of the file questions.
+    prefetch_related_objects(
+        list(requirement_assessments_objects), "answers__attachments"
+    )
 
     def row_layers(ra):
         """The requirement's score layers when the report shows more than the
@@ -1579,7 +1617,11 @@ def gen_audit_context(
                 else None,
                 **row_layers(ra),
                 "observation": ra.observation or "-",
-                "answers": _answer_rows(ra),
+                # These keys are what custom templates read.
+                "answers": [
+                    {"question": row["question"], "answer": row["answer"]}
+                    for row in answer_rows(ra)
+                ],
                 "evidences": [e.name for e in seen(ra.evidences.all())],
                 "task_templates": [t.name for t in seen(ra.task_templates.all())],
                 "applied_controls": ", ".join(
@@ -1661,6 +1703,7 @@ def gen_audit_context(
         "completion_bar": completion_bar_buffer,
         "compliance_radar": spider_chart_buffer,
         "drifts_per_domain": agg_drifts,
+        "category_results": category_results,
         "chart_controls": hbar_buffer,
         "p1_controls": p1_controls,
         "full_controls": full_controls,
@@ -1781,7 +1824,8 @@ class DocxRenderCrash(DocxRenderError):
     """The process rendering a custom Word template died, likely out of memory."""
 
 
-def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) -> None:
+def send_render(conn: Connection, render: Callable[[], bytes]) -> None:
+    """In a `run_bounded` child: cap the memory, render, send the outcome."""
     try:
         with open("/proc/self/statm") as statm:
             used = int(statm.read().split()[0]) * resource.getpagesize()
@@ -1789,9 +1833,7 @@ def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) ->
     except OSError, ValueError:
         pass
     try:
-        render_docx_report(doc, context)
-        out = io.BytesIO()
-        doc.save(out)
+        report = render()
     except TemplateError as e:
         conn.send(("template_error", str(e) or type(e).__name__))
     except MemoryError:
@@ -1800,21 +1842,36 @@ def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) ->
     except Exception:
         conn.send(("error", traceback.format_exc()))
     else:
-        conn.send(("report", out.getvalue()))
+        conn.send(("report", report))
+
+
+def _render_docx_in_child(doc: DocxTemplate, context: dict, conn: Connection) -> None:
+    def render() -> bytes:
+        render_docx_report(doc, context)
+        out = io.BytesIO()
+        doc.save(out)
+        return out.getvalue()
+
+    send_render(conn, render)
 
 
 def render_docx_report_bounded(doc: DocxTemplate, context: dict) -> bytes:
-    """Render `doc` with `context` in a forked child bounded in time and memory,
+    """Render `doc` with `context` in a child process, see `run_bounded`."""
+    return run_bounded(_render_docx_in_child, doc, context)
+
+
+def run_bounded(target: Callable[..., None], *args) -> bytes:
+    """Run `target(*args, conn)` in a forked child bounded in time and memory,
     since a custom template can loop or allocate without limit.
 
-    Returns the rendered .docx; raises `DocxRenderTimeout` past
+    Returns the rendered file; raises `DocxRenderTimeout` past
     `DOCX_RENDER_TIMEOUT` seconds, `DocxRenderCrash` when the child dies,
     `DocxTemplateError` when Jinja rejects the template, and `DocxRenderError`
     carrying the child's traceback for any other failure.
     """
     recv, send = multiprocessing.Pipe(duplex=False)
     child = multiprocessing.get_context("fork").Process(
-        target=_render_docx_in_child, args=(doc, context, send)
+        target=target, args=(*args, send)
     )
     child.start()
     send.close()
@@ -1868,7 +1925,7 @@ _FIELD_DERIVED_CHARTS = {
 }
 _FIELD_DERIVED_KEYS = {
     "score": ("category_scores", "overall_scores"),
-    "result": ("req", "drifts_per_domain"),
+    "result": ("req", "drifts_per_domain", "category_results"),
     "applied_controls": ("p1_controls", "full_controls", "ac_count"),
 }
 
@@ -1991,9 +2048,20 @@ _STATE_LABELS = {
     },
 }
 
+_REOPENED_ON_IMPORT = {
+    "en": "Reopened on import: the accountable actor was not found.",
+    "fr": "Rouvert à l'import : le responsable n'a pas été trouvé.",
+}
+
 
 def _date_str(value):
     return value.isoformat() if value else "-"
+
+
+def _note_text(notes, lang):
+    if notes == Commitment.REOPENED_ON_IMPORT:
+        return _REOPENED_ON_IMPORT.get(lang, _REOPENED_ON_IMPORT["en"])
+    return notes or ""
 
 
 def _commitment_row(obj, lang, kind):
@@ -2006,7 +2074,7 @@ def _commitment_row(obj, lang, kind):
         "committed_eta": _date_str(obj.committed_eta),
         "current_date": _date_str(obj.commitment_date),
         "has_slipped": obj.commitment_has_slipped,
-        "notes": obj.commitment_notes or "",
+        "notes": _note_text(obj.commitment_notes, lang),
     }
 
 

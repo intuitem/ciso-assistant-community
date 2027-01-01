@@ -10,6 +10,8 @@ version: 1
 publication_date: 2026-03-26
 provider: CIS
 packager: intuitem
+labels:
+- HARDENING
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cis-benchmark-windows-11

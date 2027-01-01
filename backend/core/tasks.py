@@ -1,9 +1,10 @@
 import math
 import re
+import time
 from collections import defaultdict
 from datetime import date, timedelta
 from huey import crontab
-from huey.contrib.djhuey import periodic_task, task, db_periodic_task
+from huey.contrib.djhuey import HUEY, periodic_task, task, db_periodic_task
 from core.models import (
     QuickFormResponse,
     AppliedControl,
@@ -37,6 +38,7 @@ import structlog
 
 
 from django.core.management import call_command
+from notifications.models import Notification
 from notifications.service import clear_stale, notify, notify_many
 
 logging.config.dictConfig(settings.LOGGING)
@@ -654,6 +656,27 @@ def check_security_exceptions_expired():
         )
 
 
+@db_periodic_task(crontab(hour="0", minute="10"))
+def expire_validation_flows():
+    """Close the open flows whose deadline has passed."""
+    overdue = ValidationFlow.objects.filter(
+        ValidationFlow.open_filter(),
+        validation_deadline__lt=date.today(),
+        expires_at_deadline=True,
+    )
+    for pk in list(overdue.values_list("pk", flat=True)):
+        with transaction.atomic():
+            # Someone may have decided since: the filter is read again under lock.
+            flow = overdue.select_for_update().filter(pk=pk).first()
+            if flow is None:
+                continue
+            flow.close_unanswered(ValidationFlow.Status.EXPIRED)
+        if flow.requester and flow.requester.email:
+            send_validation_flow_updated_notification(
+                flow.id, flow.requester.email, flow.get_status_display(), "", None
+            )
+
+
 # @db_periodic_task(crontab(minute="*/1"))  # for testing
 @db_periodic_task(crontab(hour="6", minute="37"))
 def check_validation_flows_deadline_soon():
@@ -665,11 +688,9 @@ def check_validation_flows_deadline_soon():
             validation_deadline__gt=today,
             validation_deadline__lte=today + timedelta(days=EXPIRY_NOTICE_DAYS[0]),
             status=ValidationFlow.Status.SUBMITTED,
-        ).select_related("approver"),
-        due_date=lambda flow: flow.validation_deadline,
-        recipients=lambda flow: (
-            {flow.approver.email} if flow.approver and flow.approver.email else set()
         ),
+        due_date=lambda flow: flow.validation_deadline,
+        recipients=lambda flow: set(flow.awaiting_emails()),
         context=lambda flow, days: {
             "validation_ref_id": flow.ref_id,
             "days": days,
@@ -1921,35 +1942,41 @@ def send_security_exception_status_notification(
 
 
 @task()
-def send_validation_flow_created_notification(validation_flow):
-    """Send notification to approver when validation flow is created"""
-    # The instance was pickled at enqueue; the approver may have changed since.
+def send_validation_flow_created_notification(validation_flow, emails=None):
+    """Ask the approvers of the active stage, or those of them listed in `emails`."""
+    # The instance was pickled at enqueue; the approvers may have changed since.
     try:
         validation_flow.refresh_from_db()
     except ValidationFlow.DoesNotExist:
         return
     if validation_flow.status != ValidationFlow.Status.SUBMITTED:
         return
-    if not validation_flow.approver or not validation_flow.approver.email:
+    recipients = [
+        email
+        for email in validation_flow.awaiting_emails()
+        if emails is None or email in emails
+    ]
+    if not recipients:
         logger.warning(
             f"No approver email for validation flow {validation_flow.ref_id}"
         )
         return
 
-    approver_email = validation_flow.approver.email
-
     notify(
         "validation_flow_created",
-        [approver_email],
+        recipients,
         validation_flow,
         {"validation_ref_id": validation_flow.ref_id},
     )
 
     # Below is the email channel only: it may be unusable while the inbox above still
     # works, so the guard must not come before the notify() call.
-    if not check_email_configuration(approver_email):
-        return
+    for approver_email in recipients:
+        if check_email_configuration(approver_email):
+            _email_validation_request(validation_flow, approver_email)
 
+
+def _email_validation_request(validation_flow, approver_email):
     from .email_utils import render_email_template
 
     requester_name = (
@@ -1960,6 +1987,8 @@ def send_validation_flow_created_notification(validation_flow):
         )
         else validation_flow.requester.email
         if validation_flow.requester
+        else str(validation_flow.workflow_token.instance.workflow)
+        if validation_flow.workflow_token
         else "Unknown"
     )
 
@@ -2613,6 +2642,17 @@ def send_quick_form_reopened_notification(response_id):
         "quick_form_reopened",
         response,
     )
+
+
+def queue_evidence_timestamp(revision_id, interval=15):
+    """Give each request its own slot: public TSAs such as Sectigo ask for 15 s
+    between requests."""
+    current = time.time()
+    # shortcut: read then write, so simultaneous uploads may share a slot; use a
+    # locked counter if TSAs start refusing requests.
+    slot = max(current, HUEY.get("tsa_next_slot", peek=True) or 0)
+    HUEY.put("tsa_next_slot", slot + interval)
+    timestamp_evidence_revision.schedule(args=(revision_id,), delay=slot - current)
 
 
 # Five minutes apart, so a burst that hit a TSA rate limit has drained.

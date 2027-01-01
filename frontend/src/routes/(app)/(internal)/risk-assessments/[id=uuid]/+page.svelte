@@ -136,6 +136,7 @@
 	let syncingToActionsIsLoading = $state(false);
 
 	async function modalConfirmSyncToActions(id: string, action: string): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const riskScenariosSync = await fetch(`/risk-assessments/${page.params.id}/sync-to-actions`, {
 			method: 'POST'
 		}).then((response) => {
@@ -180,7 +181,7 @@
 				syncingToActionsIsLoading = r;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	$effect(() => {
@@ -241,6 +242,13 @@
 						format: 'PDF' as const,
 						href: withParams(`/risk-assessments/${id}/export/pdf`, selectionQuery),
 						testId: 'export-option-pdf'
+					},
+					{
+						titleKey: 'exportRiskDeck',
+						descriptionKey: 'exportRiskDeckDesc',
+						format: 'PPTX' as const,
+						href: withParams(`/risk-assessments/${id}/export/pptx`, selectionQuery),
+						testId: 'export-option-pptx'
 					},
 					{
 						titleKey: 'exportRiskScenariosData',

@@ -19,6 +19,9 @@ version: 2
 publication_date: 2026-07-28
 provider: "Gouvernement fran\xE7ais"
 packager: intuitem
+labels:
+- CRITICAL-INFRASTRUCTURE
+- FRANCE
 translations:
   en:
     name: OIV Rules - Security indicators

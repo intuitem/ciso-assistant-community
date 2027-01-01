@@ -13,7 +13,7 @@ from rest_framework import serializers
 
 from urllib.parse import urlparse
 
-from core.models import LibraryDraft
+from core.models import LibraryDraft, QuickForm
 from core.utils import get_report_timezone, get_report_timezone_names
 from core.net_safety import (
     BlockedRequestError,
@@ -89,6 +89,7 @@ GENERAL_SETTINGS_KEYS = [
     "daily_rate",
     "mapping_max_depth",
     "allow_self_validation",
+    "allow_same_validation_approver",
     "evidence_four_eyes",
     "auto_lock_overdue_assessments",
     "auto_ref_id",
@@ -122,6 +123,7 @@ GENERAL_SETTINGS_KEYS = [
     "disable_partially_compliant_result",
     "documentation_score_first",
     "use_risk_category_label",
+    "quick_form_answering_mode",
     "disabled_email_templates",
     "tsa_url",
 ]
@@ -322,9 +324,11 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                 validated_data["value"][key] = _normalize_organisation_score_scale(
                     value
                 )
-            if key in ("auto_ref_id", "default_can_use_pat") and not isinstance(
-                value, bool
-            ):
+            if key in (
+                "auto_ref_id",
+                "default_can_use_pat",
+                "allow_same_validation_approver",
+            ) and not isinstance(value, bool):
                 raise serializers.ValidationError({key: "Must be a boolean."})
             if key == "auto_ref_id_prefixes":
                 validated_data["value"][key] = _validate_auto_ref_id_prefixes(value)
@@ -365,6 +369,9 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                             "report_timezone": "Invalid time zone. Must be an IANA region such as Europe/Paris."
                         }
                     )
+            if key == "quick_form_answering_mode":
+                if value not in QuickForm.AnsweringMode.values:
+                    raise serializers.ValidationError({key: "Invalid answering mode."})
             if key == "default_packager":
                 # Identity alphabet and length of library packagers
                 # (core.LibraryDraft.IDENTITY_REGEX / PACKAGER_MAX_LENGTH).

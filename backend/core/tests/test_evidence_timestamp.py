@@ -18,13 +18,14 @@ from asn1crypto import tsp
 from django.core.files.base import ContentFile
 from django.core.management import CommandError, call_command
 from django.db.models import QuerySet
+from huey import MemoryHuey
 from knox.models import AuthToken
 from rest_framework import serializers as drf_serializers
 from rest_framework.test import APIClient
 
 from core.apps import startup
 from core.models import Evidence, EvidenceRevision
-from core.tasks import timestamp_evidence_revision
+from core.tasks import queue_evidence_timestamp, timestamp_evidence_revision
 from core.timestamping import (
     TimestampError,
     build_request,
@@ -204,20 +205,20 @@ class TestTsaUrlSetting:
 @pytest.mark.django_db
 class TestScheduling:
     def test_no_tsa_url_queues_nothing(self, general, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 _revision(evidence)
         task.assert_not_called()
 
     def test_new_file_queues_a_timestamp(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 revision = _revision(evidence)
         task.assert_called_once_with(revision.pk)
 
     def test_new_row_with_preset_hash_queues_a_timestamp(self, tsa_enabled, evidence):
         """Answer promotion creates the revision with its hash already set."""
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 revision = EvidenceRevision.objects.create(
                     evidence=evidence,
@@ -227,7 +228,7 @@ class TestScheduling:
         task.assert_called_once_with(revision.pk)
 
     def test_new_file_clears_the_old_token(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
             EvidenceRevision.objects.filter(pk=revision.pk).update(
                 timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
@@ -240,7 +241,7 @@ class TestScheduling:
         assert revision.timestamped_at is None
 
     def test_stale_copy_keeps_a_fresh_token(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         stale = EvidenceRevision.objects.get(pk=revision.pk)
         EvidenceRevision.objects.filter(pk=revision.pk).update(
@@ -253,7 +254,7 @@ class TestScheduling:
 
     def test_token_stored_during_a_save_survives(self, tsa_enabled, evidence):
         """The task may store its token between save()'s read and its write."""
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         revision.refresh_from_db()
         first = QuerySet.first
@@ -274,14 +275,14 @@ class TestScheduling:
 
     def test_same_bytes_uploaded_again_requeue(self, tsa_enabled, evidence):
         """A replacement saved meanwhile may have stored a token for other bytes."""
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         EvidenceRevision.objects.filter(pk=revision.pk).update(
             timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
         )
         revision.refresh_from_db()
         revision.attachment = ContentFile(DATA, name="proof.txt")
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 revision.save()
         revision.refresh_from_db()
@@ -291,7 +292,7 @@ class TestScheduling:
 
     def test_replacement_during_a_save_keeps_its_token(self, tsa_enabled, evidence):
         """An upload may land between save()'s read and its write."""
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         revision.refresh_from_db()
         first = QuerySet.first
@@ -319,7 +320,7 @@ class TestScheduling:
 
     def test_restore_compares_the_stored_hash(self, tsa_enabled, evidence):
         """An upload saved after the restore loaded the row keeps no token."""
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         revision.refresh_from_db()
         EvidenceRevision.objects.filter(pk=revision.pk).update(
@@ -327,7 +328,7 @@ class TestScheduling:
             timestamp_token=REPLY,
             timestamped_at="2026-01-01T00:00:00Z",
         )
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 previous = revision.write_restored_attachment(
                     revision.attachment.name, DIGEST
@@ -341,7 +342,7 @@ class TestScheduling:
     def test_failed_settings_read_keeps_the_restored_bytes(
         self, tsa_enabled, evidence, django_capture_on_commit_callbacks
     ):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         with mock.patch(
             "core.timestamping.get_tsa_url", side_effect=ConnectionError
@@ -356,10 +357,10 @@ class TestScheduling:
         self, tsa_enabled, evidence, django_capture_on_commit_callbacks
     ):
         """A queue outage must not raise out of the restore."""
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         with mock.patch(
-            "core.tasks.timestamp_evidence_revision", side_effect=ConnectionError
+            "core.tasks.queue_evidence_timestamp", side_effect=ConnectionError
         ) as task:
             with django_capture_on_commit_callbacks(execute=True):
                 revision.write_restored_attachment(revision.attachment.name, "1" * 64)
@@ -368,19 +369,29 @@ class TestScheduling:
         assert revision.attachment_hash == "1" * 64
 
     def test_restored_bytes_drop_the_token_and_requeue(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         EvidenceRevision.objects.filter(pk=revision.pk).update(
             timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
         )
         revision.refresh_from_db()
-        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+        with mock.patch("core.tasks.queue_evidence_timestamp") as task:
             with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
                 revision.write_restored_attachment(revision.attachment.name, "1" * 64)
         revision.refresh_from_db()
         assert revision.timestamp_token is None
         assert revision.timestamped_at is None
         task.assert_called_once_with(revision.pk)
+
+    def test_requests_are_spaced(self):
+        with (
+            mock.patch("core.tasks.HUEY", MemoryHuey()),
+            mock.patch("core.tasks.time.time", return_value=1000),
+            mock.patch.object(timestamp_evidence_revision, "schedule") as schedule,
+        ):
+            for pk in "abc":
+                queue_evidence_timestamp(pk)
+        assert [c.kwargs["delay"] for c in schedule.call_args_list] == [0, 15, 30]
 
 
 @pytest.mark.django_db
@@ -397,20 +408,20 @@ class TestTask:
         revision.refresh_from_db()
 
     def test_stores_token_and_time(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         self._run(revision)
         assert bytes(revision.timestamp_token) == REPLY
         assert revision.timestamped_at == TSA_TIME
 
     def test_refusal_stores_nothing(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         self._run(revision, reply=_rejection())
         assert revision.timestamp_token is None
 
     def test_second_task_keeps_the_first_token(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         with mock.patch(
             "core.timestamping.request_timestamp",
@@ -426,7 +437,7 @@ class TestTask:
         assert bytes(revision.timestamp_token) == b"first"
 
     def test_client_error_is_not_retried(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         response = _fake_tsa(status_code=404)
         # A retryable path would raise here, as a real 404 does.
@@ -439,7 +450,7 @@ class TestTask:
         assert revision.timestamp_token is None
 
     def test_slow_reply_is_retried(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         with (
             mock.patch(
@@ -462,7 +473,7 @@ class TestTask:
         assert general.value["tsa_url"] == TSA_URL
 
     def test_rate_limit_is_retried(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         response = _fake_tsa(status_code=429)
         response.raise_for_status.side_effect = requests.HTTPError("429")
@@ -473,7 +484,7 @@ class TestTask:
                 timestamp_evidence_revision.call_local(revision.pk)
 
     def test_changed_file_drops_the_late_token(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
+        with mock.patch("core.tasks.queue_evidence_timestamp"):
             revision = _revision(evidence)
         with mock.patch(
             "core.timestamping.request_timestamp",

@@ -477,6 +477,17 @@
 					label={m.settingsUseRiskCategoryLabel()}
 					helpText={m.settingsUseRiskCategoryLabelHelpText()}
 				/>
+				<Select
+					{form}
+					field="quick_form_answering_mode"
+					disableDoubleDash
+					options={[
+						{ label: m.answeringModeClassic(), value: 'classic' },
+						{ label: m.answeringModeModern(), value: 'modern' }
+					]}
+					label={m.quickFormAnsweringMode()}
+					helpText={m.quickFormAnsweringModeHelpText()}
+				/>
 				<Checkbox
 					{form}
 					field="auto_ref_id"
@@ -898,6 +909,12 @@
 					field="allow_self_validation"
 					label={m.allowSelfValidation()}
 					helpText={m.allowSelfValidationHelpText()}
+				/>
+				<Checkbox
+					{form}
+					field="allow_same_validation_approver"
+					label={m.allowSameValidationApprover()}
+					helpText={m.allowSameValidationApproverHelpText()}
 				/>
 				<Checkbox
 					{form}

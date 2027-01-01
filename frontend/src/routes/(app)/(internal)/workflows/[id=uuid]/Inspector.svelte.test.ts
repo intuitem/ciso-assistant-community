@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Inspector from './Inspector.svelte';
@@ -37,7 +37,10 @@ const UPDATABLE_MODELS = [
 
 type ActionConfig = Record<string, unknown>;
 
-function renderAction(action_config: ActionConfig): {
+function renderAction(
+	action_config: ActionConfig,
+	extra: Record<string, unknown> = {}
+): {
 	actionConfig: () => ActionConfig;
 	threw: unknown;
 } {
@@ -67,7 +70,8 @@ function renderAction(action_config: ActionConfig): {
 			subprocessCandidates: [],
 			updatableModels: UPDATABLE_MODELS,
 			workflowId: 'workflow-1',
-			onChange: vi.fn()
+			onChange: vi.fn(),
+			...extra
 		});
 		flushSync();
 	} catch (error) {
@@ -133,5 +137,237 @@ describe('Inspector action config', () => {
 		expect(config).not.toHaveProperty('url');
 		expect(config).not.toHaveProperty('method');
 		expect(config).toMatchObject({ type: 'log', message: '' });
+	});
+});
+
+describe('Inspector create_object folder picker', () => {
+	// Paths omit the folder itself and Global: a top-level domain is [] too.
+	const FOLDERS = [
+		{ id: 'root', name: 'Global', path: [] },
+		{ id: 'top', name: 'Top domain', path: [] },
+		{ id: 'workflow', name: 'Workflow domain', path: [{ id: 'top', str: 'Top domain' }] },
+		{
+			id: 'child',
+			name: 'Child domain',
+			path: [
+				{ id: 'top', str: 'Top domain' },
+				{ id: 'workflow', str: 'Workflow domain' }
+			]
+		},
+		{ id: 'other', name: 'Other domain', path: [] }
+	];
+
+	it('only offers folders in the workflow subtree', () => {
+		renderAction(
+			{ type: 'create_object', model: 'entity', folder: '', fields: { name: '' } },
+			{
+				creatableModels: [{ key: 'entity', fields: ['name'], fk_fields: {}, params: {} }],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'workflow',
+				rootFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).toContain('workflow');
+		expect(values).toContain('child');
+		expect(values).not.toContain('root');
+		expect(values).not.toContain('top');
+		expect(values).not.toContain('other');
+	});
+
+	it('offers every folder when the workflow sits in Global', () => {
+		renderAction(
+			{ type: 'create_object', model: 'entity', folder: '', fields: { name: '' } },
+			{
+				creatableModels: [{ key: 'entity', fields: ['name'], fk_fields: {}, params: {} }],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'root',
+				rootFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).toContain('root');
+		expect(values).toContain('top');
+		expect(values).toContain('workflow');
+		expect(values).toContain('child');
+		expect(values).toContain('other');
+	});
+
+	it('offers a top-level domain and its subfolders without mistaking it for Global', () => {
+		renderAction(
+			{ type: 'create_object', model: 'entity', folder: '', fields: { name: '' } },
+			{
+				creatableModels: [{ key: 'entity', fields: ['name'], fk_fields: {}, params: {} }],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'top',
+				rootFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).toContain('top');
+		expect(values).toContain('workflow');
+		expect(values).toContain('child');
+		expect(values).not.toContain('root');
+		expect(values).not.toContain('other');
+	});
+
+	it('limits the folders when the root folder is unknown', () => {
+		renderAction(
+			{ type: 'create_object', model: 'entity', folder: '', fields: { name: '' } },
+			{
+				creatableModels: [{ key: 'entity', fields: ['name'], fk_fields: {}, params: {} }],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).toContain('root');
+		expect(values).not.toContain('top');
+		expect(values).not.toContain('workflow');
+		expect(values).not.toContain('other');
+	});
+
+	it('hides the folder picker for models taking their folder from a parent', () => {
+		renderAction(
+			{ type: 'create_object', model: 'risk_scenario', folder: '', fields: { name: '' } },
+			{
+				creatableModels: [
+					{
+						key: 'risk_scenario',
+						fields: ['name'],
+						fk_fields: {},
+						params: {},
+						folder_from: 'risk_assessment'
+					}
+				],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'workflow',
+				rootFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).not.toContain('workflow');
+		expect(values).not.toContain('child');
+	});
+
+	it('keeps an already saved folder outside the subtree selectable on open', () => {
+		const { actionConfig } = renderAction(
+			{ type: 'create_object', model: 'entity', folder: 'other', fields: { name: '' } },
+			{
+				creatableModels: [{ key: 'entity', fields: ['name'], fk_fields: {}, params: {} }],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'workflow',
+				rootFolderId: 'root'
+			}
+		);
+
+		const selects = Array.from(document.querySelectorAll('select')) as HTMLSelectElement[];
+		const folderSelect = selects.find((select) =>
+			Array.from(select.options).some((option) => option.value === 'other')
+		);
+		expect(folderSelect?.value).toBe('other');
+		expect(actionConfig().folder).toBe('other');
+	});
+
+	it('keeps an already saved folder selectable for upsert_objects', () => {
+		const { actionConfig } = renderAction(
+			{ type: 'upsert_objects', model: 'entity', folder: 'other', items: '', fields: {} },
+			{
+				creatableModels: [
+					{ key: 'entity', fields: ['name'], fk_fields: {}, params: {}, upsert: true }
+				],
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'workflow',
+				rootFolderId: 'root'
+			}
+		);
+
+		const selects = Array.from(document.querySelectorAll('select')) as HTMLSelectElement[];
+		const folderSelect = selects.find((select) =>
+			Array.from(select.options).some((option) => option.value === 'other')
+		);
+		expect(folderSelect?.value).toBe('other');
+		expect(actionConfig().folder).toBe('other');
+	});
+
+	it('keeps all folder options in an existing selector', () => {
+		renderAction(
+			{ type: 'provision_folder', name: '', parent: 'other' },
+			{
+				fkOptions: { folders: FOLDERS },
+				workflowFolderId: 'workflow',
+				rootFolderId: 'root'
+			}
+		);
+
+		const values = Array.from(document.querySelectorAll('option')).map((option) => option.value);
+		expect(values).toContain('root');
+		expect(values).toContain('workflow');
+		expect(values).toContain('child');
+		expect(values).toContain('other');
+	});
+});
+
+describe('Inspector request_approval', () => {
+	it('opening a step keeps approvers its author cannot pick or see', async () => {
+		const LOST_ROLE = '11111111-1111-4111-8111-111111111111';
+		const INVISIBLE = '22222222-2222-4222-8222-222222222222';
+		const stages = [
+			{
+				name: '',
+				mode: 'any',
+				approvers: [{ user: LOST_ROLE }, { user: INVISIBLE }]
+			}
+		];
+		const selectedNode = $state({
+			id: 'node-1',
+			data: {
+				domain: {
+					type: 'action',
+					label: '',
+					action_config: { type: 'request_approval', stages, objects: [] },
+					input_mapping: {},
+					output_mapping: {}
+				}
+			}
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (input: RequestInfo | URL) => {
+				const url = new URL(String(input), 'http://localhost');
+				const known =
+					url.pathname === '/users' &&
+					!url.searchParams.has('is_approver') &&
+					url.searchParams.get('id')?.includes(LOST_ROLE);
+				const results = known ? [{ id: LOST_ROLE, email: 'lost@role.test' }] : [];
+				return Response.json({ count: results.length, next: null, results });
+			})
+		);
+		const onChange = vi.fn();
+		const { container } = render(Inspector, {
+			selectedNode,
+			selectedEdge: null,
+			variables: [],
+			taskTemplates: [],
+			subprocessCandidates: [],
+			updatableModels: UPDATABLE_MODELS,
+			workflowId: 'workflow-1',
+			onChange
+		});
+
+		await waitFor(() => expect(container.textContent).toContain('lost@role.test'));
+		await waitFor(() =>
+			expect(container.querySelector('[data-testid$="-hidden-links"]')).not.toBeNull()
+		);
+		expect(selectedNode.data.domain.action_config.stages[0].approvers).toEqual([
+			{ user: LOST_ROLE },
+			{ user: INVISIBLE }
+		]);
+		expect(onChange).not.toHaveBeenCalled();
 	});
 });

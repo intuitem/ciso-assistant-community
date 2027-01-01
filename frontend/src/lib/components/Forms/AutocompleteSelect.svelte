@@ -3,7 +3,7 @@
 	import { fetchAllByIds, fetchAllPages } from '#lib/utils/pagination.js';
 	import { findHiddenIds } from '#lib/utils/related-visibility.js';
 	import type { CacheLock } from '#lib/utils/types.js';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Component } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import { getSearchTarget, normalizeSearchString } from '#lib/utils/helpers.js';
 	import MultiSelect, { type LoadOptionsParams } from 'svelte-multiselect';
@@ -49,6 +49,9 @@
 		options?: Option[];
 		optionsEndpoint?: string;
 		optionsDetailedUrlParameters?: [string, string][];
+		/** Resolve selected values ignoring `optionsDetailedUrlParameters`, so a link
+		 * outside the dependent filter isn't dropped on save. */
+		hydrateSelectionUnfiltered?: boolean;
 		optionsLabelField?: string;
 		optionsValueField?: string;
 		browserCache?: RequestCache;
@@ -83,6 +86,12 @@
 		lazyThreshold?: number;
 		maxVisibleChips?: number;
 		portalDropdown?: boolean;
+		/**
+		 * POC. An icon inside the field opens a large dialog with the model's
+		 * list-view filters and columns. It shows on every form field over an
+		 * endpoint of objects, whatever the length of the list; false hides it.
+		 */
+		advancedLookup?: boolean;
 	}
 
 	let {
@@ -105,6 +114,7 @@
 		options = [],
 		optionsEndpoint = '',
 		optionsDetailedUrlParameters = [],
+		hydrateSelectionUnfiltered = false,
 		optionsLabelField = 'name',
 		optionsValueField = 'id',
 		browserCache = 'default',
@@ -138,7 +148,8 @@
 		lazyLimit = 50,
 		lazyThreshold = 100,
 		maxVisibleChips: _maxVisibleChips = 3,
-		portalDropdown = false
+		portalDropdown = false,
+		advancedLookup = undefined
 	}: Props = $props();
 
 	// Clamp to supported CSS range (chip-max-1 through chip-max-5 in app.css)
@@ -192,6 +203,8 @@
 	// Ids of the initial value the user cannot see: no option carries them, so they
 	// stay in the value apart from `selected` until the user removes them.
 	let hiddenIds: string[] = $state([]);
+	// Ids whose hydration GET failed: kept in the value until a remount re-resolves them.
+	let unresolvedSelectionIds: string[] = $state([]);
 	let isInternalUpdate = false;
 	let optionsLoaded = $state(Boolean(options.length));
 	const default_value = nullable ? null : '';
@@ -255,14 +268,19 @@
 		}
 	}
 
-	function buildEndpoint(extra?: Record<string, string>, baseOverride?: string) {
+	function buildEndpoint(
+		extra?: Record<string, string>,
+		baseOverride?: string,
+		includeDetailedParams = true
+	) {
 		let endpoint = `/${baseOverride ?? optionsEndpoint}`;
 		const urlParams = new URLSearchParams();
 
-		if (Array.isArray(optionsDetailedUrlParameters)) {
+		if (includeDetailedParams && Array.isArray(optionsDetailedUrlParameters)) {
 			for (const [param, value] of optionsDetailedUrlParameters) {
+				// URLSearchParams already encodes; pre-encoding would double-encode.
 				if (param && value) {
-					urlParams.append(encodeURIComponent(param), encodeURIComponent(value));
+					urlParams.append(param, value);
 				}
 			}
 		}
@@ -406,6 +424,39 @@
 		}
 	});
 
+	// Resolve `ids` into `options` by fetching them by id. `unfiltered` ignores the
+	// dependent filters (optionsDetailedUrlParameters), so a link outside the browse
+	// list still resolves. Chunked and paged by fetchAllByIds; a lookup by id also
+	// asks for deactivated actors, which browsing hides.
+	async function hydrateIds(
+		ids: string[],
+		{ unfiltered = false, keepOptions = false } = {}
+	): Promise<void> {
+		if (ids.length === 0) return;
+		// These narrow who can be picked, not who already is: a stored approver who
+		// lost the role, or is the current user, stays until someone removes them.
+		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
+		const lookupParams = query
+			.split('&')
+			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
+		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
+		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
+		const data = await fetchAllByIds(
+			cachedFetch,
+			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lookupBase, !unfiltered),
+			ids
+		);
+		if (data.length > 0) {
+			const hydrated = processOptions(data);
+			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
+			// Keep what is already known: the selection in lazy mode, the full list
+			// in eager mode. keepOptions forces the full list even in lazy mode, so a
+			// one-shot restore does not drop an already-loaded page.
+			const kept = effectiveLazy && !keepOptions ? selected : options;
+			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+		}
+	}
+
 	async function fetchSelectedItems() {
 		// Hydrate the current form value, not the mount-time one: a re-fetch
 		// (e.g. after a dependent form update) must not resurrect the initial
@@ -418,27 +469,16 @@
 			.map(String)
 			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
-
-		const lazyBase = effectiveLazy ? autocompleteBase() : undefined;
-		// Chunked and paged: the id list can exceed both the URL length budget
-		// and the server page size, and a truncated hydration would sync a
-		// truncated selection back into the form value (silent data loss).
-		// Actors hide deactivated users from browsing: a lookup by id asks for
-		// them, so a value an object already holds still resolves.
-		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
-		const data = await fetchAllByIds(
-			cachedFetch,
-			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lazyBase),
-			ids
-		);
-		if (data.length > 0) {
-			const hydrated = processOptions(data);
-			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
-			// Keep what is already known: the selection in lazy mode, the full
-			// list in eager mode.
-			const kept = effectiveLazy ? selected : options;
-			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+		try {
+			// Opt-in: resolve ignoring the browse filters, so a link outside them
+			// isn't dropped on save.
+			await hydrateIds(ids, { unfiltered: hydrateSelectionUnfiltered });
+		} catch (error) {
+			// Keep these ids on failure so the save doesn't silently unlink them.
+			unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...ids])];
+			throw error;
 		}
+		unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !ids.includes(id));
 	}
 
 	// svelte-multiselect `loadOptions` callback: an empty search browses the
@@ -611,12 +651,37 @@
 		return path.split('.').reduce((o, p) => (o || {})[p], obj);
 	}
 
+	let isDestroyed = false;
+
 	onMount(async () => {
 		await fetchOptions();
 		mount($value);
 		const cacheResult = await cacheLock.promise;
-		if (cacheResult && cacheResult.length > 0) {
-			selected = cacheResult.map((value: string | number) => optionHashmap[value]).filter(Boolean);
+		// Restore once per session, never from a torn-down instance.
+		if (cacheResult && cacheResult.length > 0 && !cacheLock.applied && !isDestroyed) {
+			// Resolve cached ids the dependent filter leaves out, or the draft loses
+			// them on save (id-based endpoints only).
+			const present = new Set(options.map((o) => String(o.value)));
+			const canHydrate = Boolean(optionsEndpoint) && optionsValueField === 'id';
+			const missing = canHydrate ? cacheResult.map(String).filter((id) => !present.has(id)) : [];
+			const beforeHydrate = selected;
+			if (missing.length > 0) {
+				try {
+					await hydrateIds(missing, { unfiltered: true, keepOptions: true });
+				} catch {
+					unresolvedSelectionIds = [...new Set([...unresolvedSelectionIds, ...missing])];
+				}
+			}
+			if (!cacheLock.applied && !isDestroyed) {
+				cacheLock.applied = true;
+				// A value the user picked during the async hydration wins over the draft.
+				if (selected === beforeHydrate) {
+					const byValue = new Map(options.map((o) => [String(o.value), o]));
+					selected = cacheResult
+						.map((value: string | number) => byValue.get(String(value)))
+						.filter((o): o is Option => Boolean(o));
+				}
+			}
 		}
 	});
 
@@ -629,9 +694,15 @@
 						: [$value]
 					: []
 			).map(String);
-			// An external change (reset, dependent field) decides the hidden ids too.
+			// An external change (reset, dependent field) decides the hidden and the
+			// unresolved ids too.
 			const keptHidden = untrack(() => hiddenIds).filter((id) => valueArray.includes(id));
 			if (keptHidden.length !== untrack(() => hiddenIds).length) hiddenIds = keptHidden;
+			const keptUnresolved = untrack(() => unresolvedSelectionIds).filter((id) =>
+				valueArray.includes(id)
+			);
+			if (keptUnresolved.length !== untrack(() => unresolvedSelectionIds).length)
+				unresolvedSelectionIds = keptUnresolved;
 			if (valueArray.length === 0) {
 				selected = [];
 			} else {
@@ -708,9 +779,11 @@
 	});
 
 	run(() => {
-		// A single-value field links one object: picking one replaces the hidden one.
-		if (!multiple && selectedValues.length > 0 && untrack(() => hiddenIds.length > 0)) {
-			hiddenIds = [];
+		// A single-value field links one object: picking one replaces the hidden or
+		// unresolved one.
+		if (!multiple && selectedValues.length > 0) {
+			if (untrack(() => hiddenIds.length > 0)) hiddenIds = [];
+			if (untrack(() => unresolvedSelectionIds.length > 0)) unresolvedSelectionIds = [];
 		}
 	});
 
@@ -718,7 +791,17 @@
 		// Only update value after options are loaded.
 		// Read $value with untrack so this run() only fires on selected changes (user actions),
 		// not on external form resets — preventing fight-back against programmatic value clears.
-		const nextValues = [...selectedValues, ...hiddenIds];
+		const selectedIds = new Set(selectedValues.map(String));
+		// An id resolved into the selection is no longer unresolved: drop it, or
+		// removing its chip would let the sync below re-add the link.
+		if (unresolvedSelectionIds.some((id) => selectedIds.has(id))) {
+			unresolvedSelectionIds = unresolvedSelectionIds.filter((id) => !selectedIds.has(id));
+		}
+		const nextValues = [
+			...selectedValues,
+			...hiddenIds,
+			...unresolvedSelectionIds.filter((id) => !hiddenIds.includes(id))
+		];
 		if (
 			!isInternalUpdate &&
 			optionsLoaded &&
@@ -742,10 +825,86 @@
 	});
 
 	onDestroy(() => {
+		isDestroyed = true;
 		if (updateMissingConstraint) {
 			updateMissingConstraint(field, false);
 		}
 	});
+
+	// Advanced lookup (POC): wherever the options are objects of a model, whatever
+	// the length of the list, so that a given field always offers it. Not before
+	// the options are loaded: until then the field does not write its value.
+	const lookupEnabled = $derived(
+		advancedLookup !== false &&
+			fieldContext === 'form-input' &&
+			Boolean(optionsEndpoint) &&
+			optionsValueField === 'id' &&
+			!allowUserOptions &&
+			optionsLoaded
+	);
+	// Loaded on first use: it pulls in the list-view definitions, which import this component.
+	let LookupDialog: Component<any> | null = $state(null);
+	let lookupOpen = $state(false);
+
+	async function openLookup() {
+		LookupDialog ??= (await import('./AdvancedLookup.svelte')).default;
+		lookupOpen = true;
+	}
+
+	// undefined for the object the form edits, which processOptions leaves out.
+	function lookupOption(row: Record<string, any>): Option | undefined {
+		const id = getNestedValue(row, optionsValueField);
+		return processOptions([row], false).find((o) => o.value === id);
+	}
+
+	function applyLookup(picked: Option[]) {
+		const current = new Map(selected.map((o) => [String(o.value), o]));
+		const known = new Map(options.map((o) => [String(o.value), o]));
+		const fresh = picked.filter(
+			(o) => !current.has(String(o.value)) && !known.has(String(o.value))
+		);
+		// The field takes the picks before the lookup closes: it is never shown,
+		// or reopened, on the value it had before.
+		if (fresh.length > 0) options = [...options, ...fresh];
+		selected = picked.map((o) => {
+			const id = String(o.value);
+			return current.get(id) ?? known.get(id) ?? o;
+		});
+		lookupOpen = false;
+		if (effectiveLazy && fresh.length > 0) alignLookupPicks(fresh);
+	}
+
+	// The dropdown pages come from /autocomplete: rebuild the new picks from it
+	// too, so a pick reads like the dropdown's own entry for it. Only the option
+	// objects are swapped: what was selected or removed meanwhile stands. If the
+	// request fails the picks stay as the lookup built them.
+	async function alignLookupPicks(fresh: Option[]) {
+		try {
+			const data = await fetchAllByIds(
+				cachedFetch,
+				buildEndpoint(undefined, autocompleteBase()),
+				fresh.map((o) => String(o.value))
+			);
+			const aligned = new Map(processOptions(data, false).map((o) => [String(o.value), o]));
+			const align = (o: Option) => aligned.get(String(o.value)) ?? o;
+			options = options.map(align);
+			selected = selected.map(align);
+		} catch (error) {
+			console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
+		}
+	}
+
+	// What makes two options one and the same for the library, which hides the
+	// selected ones from the dropdown and refuses to add one twice. On a field
+	// over objects that is their id: the lookup and the dropdown build an option
+	// from different payloads, and it is still one object. Elsewhere, its content.
+	function optionKey(option: unknown): string {
+		if (optionsEndpoint && optionsValueField === 'id' && option !== null) {
+			const id = typeof option === 'object' ? (option as Option).value : undefined;
+			if (typeof id === 'string' || typeof id === 'number') return String(id);
+		}
+		return JSON.stringify(option);
+	}
 
 	const searchTargetMap = $derived(new Map(options.map((opt) => [opt, getSearchTarget(opt)])));
 
@@ -856,17 +1015,37 @@
 				}
 			})}
 			{...multiSelectOptions}
-			outerDivClass="!input !bg-surface-100-900 !px-2 !flex {overflowCssClass}"
+			outerDivClass="!input !bg-surface-100-900 !flex {lookupEnabled
+				? '!pl-2 !pr-9'
+				: '!px-2'} {overflowCssClass}"
 			disabled={_disabled}
 			allowEmpty={true}
 			{allowUserOptions}
 			duplicates={false}
-			key={JSON.stringify}
+			key={optionKey}
 			filterFunc={fastFilter}
 			loadOptions={effectiveLazy ? lazyLoadOptions : undefined}
 			noMatchingOptionsMsg={effectiveLazy ? m.noResultFound() : undefined}
 			placeholder={placeholder || (effectiveLazy ? m.typeToSearch() : '')}
 		>
+			{#snippet afterInput()}
+				{#if lookupEnabled}
+					<!-- Pinned to the field's right edge, where its padding leaves room.
+					     A mouseup reaching the field would open the dropdown. -->
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 size-6 -translate-y-1/2 rounded text-surface-500 transition-colors hover:bg-surface-200-800 hover:text-surface-700-300 enabled:cursor-pointer"
+						data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
+						aria-label={m.advancedLookup()}
+						title={m.advancedLookup()}
+						disabled={_disabled}
+						onmouseup={(event) => event.stopPropagation()}
+						onclick={openLookup}
+					>
+						<i class="fa-solid fa-table-list text-sm" aria-hidden="true"></i>
+					</button>
+				{/if}
+			{/snippet}
 			{#snippet option({ option })}
 				{#if option.value === LAZY_COUNT_VALUE}
 					<span class="text-sm italic text-surface-600-400">{option.label}</span>
@@ -948,19 +1127,25 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
-		{#if hiddenIds.length > 0}
+		<!-- Hidden + unresolved links: kept in the value with no normal chip. Gated on
+		optionsLoaded so an in-flight load can't be cleared before it settles. -->
+		{#if optionsLoaded && (hiddenIds.length > 0 || unresolvedSelectionIds.length > 0)}
+			{@const invisibleLinkCount = new Set([...hiddenIds, ...unresolvedSelectionIds]).size}
 			<span
 				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
 				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-hidden-links"
 			>
 				<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
-				{m.hiddenLinksCount({ count: hiddenIds.length })}
+				{m.hiddenLinksCount({ count: invisibleLinkCount })}
 				{#if !_disabled}
 					<button
 						type="button"
 						aria-label={m.removeHiddenLinks()}
 						title={m.removeHiddenLinks()}
-						onclick={() => (hiddenIds = [])}
+						onclick={() => {
+							hiddenIds = [];
+							unresolvedSelectionIds = [];
+						}}
 					>
 						<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 					</button>
@@ -988,5 +1173,17 @@
 	</div>
 	{#if helpText}
 		<p class="text-sm text-surface-600-400 whitespace-pre-line {helpTextClass}">{helpText}</p>
+	{/if}
+	{#if lookupOpen && LookupDialog}
+		<LookupDialog
+			title={label ?? safeTranslate(field)}
+			endpoint={buildEndpoint()}
+			{selected}
+			{multiple}
+			clearable={!($constraints?.required || mandatory)}
+			toOption={lookupOption}
+			onApply={applyLookup}
+			onClose={() => (lookupOpen = false)}
+		/>
 	{/if}
 </div>

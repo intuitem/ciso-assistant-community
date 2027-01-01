@@ -187,6 +187,10 @@ class WorkflowViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     },
                     # A built model is assembled, not matched.
                     "upsert": not entry.get("constructor"),
+                    # Where the model takes its folder from a parent, the
+                    # folder picker is ignored and stays hidden.
+                    "folder_from": entry.get("folder_from")
+                    or getattr(entry["model"], "folder_from", None),
                     # The builder shows what an upsert matches on: its parents too.
                     "match_on": [
                         *_match_fields(entry),
@@ -758,9 +762,11 @@ class WorkflowInstanceViewSet(WorkflowsFeatureGate, BaseModelViewSet):
         queryset = super().get_queryset()
         if queryset is None:
             return queryset
-        active_tokens = WorkflowToken.objects.filter(
-            status__in=ACTIVE_TOKEN_STATUSES
-        ).select_related("current_node")
+        active_tokens = (
+            WorkflowToken.objects.filter(status__in=ACTIVE_TOKEN_STATUSES)
+            .select_related("current_node")
+            .prefetch_related("validation_flows")
+        )
         queryset = queryset.select_related(
             "version__run_as", "initiated_by", "workflow", "folder"
         ).prefetch_related(

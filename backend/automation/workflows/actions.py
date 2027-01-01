@@ -24,6 +24,7 @@ from django.db.models import (
     Model,
     Q,
 )
+from django.utils import timezone
 from django.utils.text import Truncator
 
 from iam.models import User
@@ -43,16 +44,19 @@ from core.models import (
     Incident,
     Policy,
     Perimeter,
+    QuickForm,
     QuickFormResponse,
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
     TaskNode,
     TaskTemplate,
+    Team,
     Terminology,
     TimelineEntry,
     SecurityException,
     ValidationFlow,
+    enough_people,
     Vulnerability,
 )
 from core import mailer
@@ -73,7 +77,14 @@ from privacy.models import (
     RightRequest,
 )
 from resilience.models import AssetAssessment, BusinessImpactAnalysis
-from tprm.models import Entity, EntityAssessment, EntityScore, Solution
+from tprm.models import (
+    Contract,
+    Entity,
+    EntityAssessment,
+    EntityScore,
+    Representative,
+    Solution,
+)
 
 from .context import RESERVED_VARIABLE_KEYS, VARIABLE_KEY_RE, temporal_seeds
 from core.expressions import ExpressionError, compile_expression, evaluate
@@ -411,16 +422,20 @@ def _construct_entity_assessment(kwargs, params, instance):
     """With a framework, the questionnaire comes too: the audit in its enclave,
     its requirements, and the representatives' assignments — through the same
     service the API uses."""
-    assessment = EntityAssessment.objects.create(**kwargs)
     framework = params.get("framework")
+    if framework is not None and kwargs.get("folder") is not None:
+        # The audit's own create right, where a configured folder sends it.
+        _authorize_creation_folder(ComplianceAssessment, kwargs["folder"], instance)
+    assessment = EntityAssessment.objects.create(**kwargs)
     if framework is not None:
-        from tprm.services import create_enclave_audit
+        from tprm.services import create_enclave_audit, grant_respondent_access
 
         create_enclave_audit(
             assessment,
             framework,
             _implementation_groups(params.get("implementation_groups"), framework),
         )
+        grant_respondent_access(assessment)
     return assessment
 
 
@@ -617,6 +632,134 @@ def _construct_task_template(kwargs, params, instance):
     return template
 
 
+_QUICK_FORM_REFERENCE_ERRORS = {
+    "formHasNoSubjectQuestion": "the quick form has no usable subject question",
+    "unreachableObjectReference": "the subject object is outside this workflow's reach",
+    "referenceMustBeListOfIds": "'subject' must be an object id",
+    "onlyOneObjectAllowed": "the subject question accepts a single object",
+    "unknownReferenceModel": "the quick form asks for an unknown object model",
+    "invalidReferenceFilter": "the subject question has an invalid filter",
+}
+
+
+def _reachable_quick_form_subject(quick_form, subject_id, instance):
+    """The subject must be viewable by the run identity and live where the
+    workflow may reach it; create_quick_form_response alone accepts anything
+    the identity can view, even in a neighbouring domain."""
+    from django.apps import apps
+
+    from core.object_references import config_for
+    from . import authz
+    from .engine import run_identity
+
+    question = QuickFormResponse(quick_form=quick_form).subject_question()
+    # No usable subject question or a malformed id keeps its own message.
+    if question is None or not UUID_RE.match(subject_id):
+        return None
+    _key, entry, _multiple = config_for(question)
+    model = apps.get_model(entry["model"])
+    path = entry.get("folder", "folder")
+    subject = (
+        model.objects.filter(
+            id=subject_id,
+            id__in=authz.viewable_ids(run_identity(instance), model),
+        )
+        .filter(**{f"{path}__in": accessible_folder_ids(instance.folder)})
+        .first()
+    )
+    if subject is None:
+        raise ActionError(
+            f"create_object: {_QUICK_FORM_REFERENCE_ERRORS['unreachableObjectReference']}"
+        )
+    return subject
+
+
+def _quick_form_subject_folder(fields, instance):
+    """The subject's domain, as when an assessment is started from the object.
+    None for a subject above the workflow's folder: runs only create below it."""
+    from iam.models import Folder
+
+    subject_id = str(fields.get("subject") or "").strip()
+    if not subject_id or not fields.get("quick_form"):
+        return None
+    quick_form = _resolve_reference(
+        QuickForm, fields["quick_form"], instance, "create_object: quick_form"
+    )
+    subject = _reachable_quick_form_subject(quick_form, subject_id, instance)
+    folder = Folder.get_folder(subject) if subject is not None else None
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        return None
+    return folder
+
+
+def _quick_form_actors(params, name, instance):
+    actors = _rows_for(Actor, params.get(name), instance, name)
+    if any(actor.entity_id for actor in actors):
+        raise FatalActionError(
+            f"create_object: {name} must be users or teams, not third parties"
+        )
+    return actors
+
+
+def _construct_quick_form_response(kwargs, params, instance):
+    """Open a response for someone to fill: the draft inherits the form's name,
+    the subject question is answered and locked, and the named respondents and
+    reviewers are attached. A response with respondents is started, and they
+    are notified like the viewset's start action."""
+    from rest_framework.exceptions import ValidationError as APIValidationError
+
+    import structlog
+
+    from core.object_references import ReferenceError_
+    from core.views import create_quick_form_response
+    from .engine import run_identity
+
+    logger = structlog.get_logger(__name__)
+    quick_form = params["quick_form"]
+    subject = params.get("subject")
+    subject_id = str(subject).strip() if subject not in (None, "") else None
+    if subject_id is not None:
+        _reachable_quick_form_subject(quick_form, subject_id, instance)
+    respondents = _quick_form_actors(params, "respondents", instance)
+    # Someone has to hear about the submission, as in the API.
+    reviewers = _quick_form_actors(params, "reviewers", instance) or list(
+        Actor.objects.filter(user=run_identity(instance))
+    )
+    response_fields = {
+        key: value
+        for key, value in kwargs.items()
+        if key in ("name", "description", "due_date")
+    }
+    started = bool(respondents)
+    try:
+        response, _ = create_quick_form_response(
+            run_identity(instance),
+            quick_form=quick_form,
+            folder=kwargs["folder"],
+            subject_id=subject_id,
+            fields=response_fields,
+            respondents=respondents,
+            reviewers=reviewers,
+            started_at=timezone.now() if started else None,
+            notify_respondents=started,
+        )
+    except ReferenceError_ as e:
+        logger.warning("quick_form_subject_refused", code=e.code, error=e)
+        message = _QUICK_FORM_REFERENCE_ERRORS.get(e.code, "the subject was refused")
+        raise ActionError(f"create_object: {message}") from None
+    except APIValidationError as e:
+        code = e.detail.get("error") if isinstance(e.detail, dict) else None
+        if code == "quickFormDisabled":
+            raise FatalActionError(
+                "create_object: the quick form is disabled"
+            ) from None
+        logger.warning("quick_form_response_refused", error=e)
+        raise ActionError(
+            "create_object: the quick form response was refused"
+        ) from None
+    return response
+
+
 def _update_task_template(template, kwargs, params, instance):
     """The upsert match: the same writes, the occurrence re-dated rather than a
     second one added, no notice (a refresh is not news). Only what the author
@@ -714,7 +857,9 @@ def _construct_validation_flow(kwargs, params, instance):
             validation_deadline=deadline,
             **kwargs,
         )
-        _link_targets(flow, params, instance, relations)
+        for name, model in relations.items():
+            if rows := _rows_for(model, params.get(name), instance, name):
+                flow.set_items(name, rows)
         # The flow's history starts here, as it does for a request raised by
         # hand: without it the timeline opens on nothing.
         FlowEvent.objects.create(
@@ -790,7 +935,7 @@ def _construct_managed_document(kwargs, params, instance):
 
 def _construct_document_revision(kwargs, params, instance):
     """The next draft of an existing document. Version numbering and the
-    one-open-draft rule are the editor's (doc_management create-new-draft), held
+    one-open-revision rule are the editor's (doc_management create-new-draft), held
     under the same row lock; with no `content` the draft clones what is current,
     which is what opening a draft in the editor does."""
     from .engine import run_identity
@@ -810,10 +955,12 @@ def _construct_document_revision(kwargs, params, instance):
             .filter(document=document)
             .values_list("version_number", "status")
         )
-        if any(status == DocumentRevision.Status.DRAFT for _version, status in locked):
-            # Fatal: a retry would find the same draft.
+        if any(
+            status in DocumentRevision.ACTIVE_STATUSES for _version, status in locked
+        ):
+            # Fatal: a retry would find the same revision.
             raise FatalActionError(
-                f"create_object: '{document.display_name}' already has an open draft"
+                f"create_object: '{document.display_name}' already has a revision in progress"
             )
         if content is None:
             source = document.current_revision or document.revisions.first()
@@ -900,6 +1047,54 @@ CREATABLE_MODELS = {
         "model": Entity,
         "fields": ["name", "description", "ref_id", "mission", "reference_link"],
         "fk_fields": {},
+    },
+    "solution": {
+        "model": Solution,
+        "fields": ["name", "description", "ref_id", "reference_link"],
+        "fk_fields": {
+            "provider_entity": (Entity, "entities"),
+            "recipient_entity": (Entity, "entities"),
+        },
+        "required_fks": ["provider_entity"],
+        "match_scope": ["provider_entity"],
+        "folder_from": "provider_entity",
+    },
+    "representative": {
+        "model": Representative,
+        "fields": [
+            "ref_id",
+            "email",
+            "first_name",
+            "last_name",
+            "phone",
+            "role",
+            "description",
+        ],
+        "fk_fields": {"entity": (Entity, "entities")},
+        "required_fields": ["email"],
+        "required_fks": ["entity"],
+        # Emails are unique across the instance: without the entity, an upsert
+        # would take over the contact of another one.
+        "match_on": ["entity", "email"],
+        "folder_from": "entity",
+    },
+    "contract": {
+        "model": Contract,
+        "fields": [
+            "name",
+            "description",
+            "ref_id",
+            "status",
+            "start_date",
+            "end_date",
+        ],
+        "fk_fields": {
+            "provider_entity": (Entity, "entities"),
+            "beneficiary_entity": (Entity, "entities"),
+        },
+        "required_fks": ["provider_entity"],
+        "match_scope": ["provider_entity"],
+        "folder_from": "provider_entity",
     },
     "findings_assessment": {
         "model": FindingsAssessment,
@@ -1089,7 +1284,9 @@ CREATABLE_MODELS = {
         # EntryType.get_manual_entry_types: a run reports what it observed,
         # it does not narrate a lifecycle move someone else made.
         "allowed_values": {
-            "entry_type": frozenset({"detection", "mitigation", "observation"})
+            "entry_type": frozenset(
+                {"detection", "mitigation", "observation", "decision"}
+            )
         },
     },
     "task_template": {
@@ -1111,6 +1308,22 @@ CREATABLE_MODELS = {
         # recurring one: re-dating its occurrences rewrites past ones.
         "updater": _update_task_template,
         "match_filter": Q(is_recurrent=False),
+    },
+    "quick_form_response": {
+        "model": QuickFormResponse,
+        # `name` defaults to the form's name in the constructor.
+        "fields": ["name", "description", "due_date"],
+        "fk_fields": {},
+        "params": {
+            "quick_form": (QuickForm, "quick-forms"),
+            "subject": None,
+            "respondents": None,
+            "reviewers": None,
+        },
+        "required_params": ["quick_form"],
+        "default_folder": _quick_form_subject_folder,
+        "optional_name": True,
+        "constructor": _construct_quick_form_response,
     },
     "right_request": {
         "model": RightRequest,
@@ -1221,6 +1434,12 @@ class CreateObjectAction(BaseAction):
         for key in entry.get("required_fields") or []:
             if not kwargs.get(key):
                 raise ActionError(f"create_object: '{key}' is required")
+        if "email" in kwargs:
+            # Saving does not run the field's own format check.
+            try:
+                validate_email(kwargs["email"])
+            except ValidationError:
+                raise FatalActionError("create_object: 'email' is not a valid address")
 
         for fk_name, (fk_model, _endpoint) in (entry.get("fk_fields") or {}).items():
             raw = fields.get(fk_name)
@@ -1235,6 +1454,10 @@ class CreateObjectAction(BaseAction):
                 ._meta.get_field(fk_name)
                 .get_limit_choices_to(),
             )
+        # Publishing only sees a template; it may render empty.
+        for key in entry.get("required_fks") or []:
+            if kwargs.get(key) is None:
+                raise ActionError(f"create_object: '{key}' is required")
         if entry.get("prepare"):
             entry["prepare"](kwargs, instance)
         name_field = get_model_field(entry["model"], "name")
@@ -1242,7 +1465,12 @@ class CreateObjectAction(BaseAction):
         # container carries the one that matters, a control's is not. Checked
         # after `prepare`, which may supply a default.
         named = name_field is not None and not name_field.blank
-        if named and not kwargs.get("name") and not config.get("upsert"):
+        if (
+            named
+            and not kwargs.get("name")
+            and not config.get("upsert")
+            and not entry.get("optional_name")
+        ):
             raise ActionError("create_object: 'name' is required")
 
         # save() may take the folder from a parent; an upsert matching on the
@@ -1253,6 +1481,15 @@ class CreateObjectAction(BaseAction):
         )
         if folder_from and kwargs.get(folder_from) is not None:
             folder = kwargs[folder_from].folder
+        elif (resolved := getattr(instance, "_upsert_folder", MISSING)) is not MISSING:
+            folder = resolved
+        elif not folder_from:
+            configured = _configured_folder(config, instance)
+            if configured is None and entry.get("default_folder"):
+                configured = entry["default_folder"](fields, instance)
+            if configured is not None:
+                folder = configured
+        folder_field = get_model_field(entry["model"], "folder")
         # authorize_action cleared the workflow's own folder; the row lands
         # where the trigger or the parent puts it, which a non-recursive grant
         # need not reach. Built models land the same way.
@@ -1271,7 +1508,10 @@ class CreateObjectAction(BaseAction):
             obj = _upsert_match(entry, kwargs, folder)
             if obj is not None:
                 _authorize_creation_folder(
-                    entry["model"], obj.folder, instance, verb="change"
+                    entry["model"],
+                    getattr(obj, "folder", folder),
+                    instance,
+                    verb="change",
                 )
 
         if constructor:
@@ -1303,7 +1543,10 @@ class CreateObjectAction(BaseAction):
             else:
                 if named and not kwargs.get("name"):
                     raise ActionError("create_object: 'name' is required")
-                obj = entry["model"].objects.create(folder=folder, **kwargs)
+                create_kwargs = (
+                    {"folder": folder, **kwargs} if folder_field is not None else kwargs
+                )
+                obj = entry["model"].objects.create(**create_kwargs)
         except ValidationError as e:
             raise ActionError(f"create_object: {'; '.join(e.messages)}")
         if created:
@@ -1338,8 +1581,18 @@ class UpsertObjectsAction(BaseAction):
         items = _resolve_list(config.get("items"), context, "upsert_objects: 'items'")
         limit = upsert_max_items()
         truncated = len(items) > limit
+        entry = CREATABLE_MODELS[model]
+        folder_from = entry.get("folder_from") or getattr(
+            entry["model"], "folder_from", None
+        )
+        folder = MISSING
+        if not folder_from:
+            configured = _configured_folder(config, instance, context)
+            if configured is not None:
+                folder = configured
         instance._authz_memo = set()
         instance._creation_folder_memo = _creation_folder(instance)
+        instance._upsert_folder = folder
         try:
             return self._upsert_all(
                 config, instance, model, context, items[:limit], truncated, len(items)
@@ -1347,6 +1600,7 @@ class UpsertObjectsAction(BaseAction):
         finally:
             del instance._authz_memo
             del instance._creation_folder_memo
+            del instance._upsert_folder
 
     def _upsert_all(self, config, instance, model, context, items, truncated, received):
         from decimal import InvalidOperation
@@ -1412,7 +1666,13 @@ def _upsert_match(entry, kwargs, folder):
     # The parents, unlike the match fields, may be absent: an unbound row
     # matches only unbound rows, and a bound one only rows of the same parent.
     match.update({key: kwargs.get(key) for key in entry.get("match_scope") or ()})
-    rows = entry["model"].objects.filter(folder=folder, **match)
+    rows = entry["model"].objects.all()
+    if get_model_field(entry["model"], "folder") is not None:
+        rows = rows.filter(folder=folder)
+    if "email" in match:
+        # As the model compares them for uniqueness.
+        match["email__iexact"] = match.pop("email")
+    rows = rows.filter(**match)
     if entry.get("match_filter") is not None:
         rows = rows.filter(entry["match_filter"])
     return rows.first()
@@ -2091,6 +2351,36 @@ def _relation_folder_id(row):
     if isinstance(row, Solution):
         return row.provider_entity.folder_id
     return getattr(row, "folder_id", None)
+
+
+def _configured_folder(config, instance, context=None):
+    """The folder chosen by the action config, or None when unset. A template
+    that renders empty falls back to the workflow's folder, as an empty parent
+    does for provision_folder; it does not fall back to the trigger's folder."""
+    raw = config.get("folder")
+    if not raw:
+        return None
+    value = render(raw, context if context is not None else _render_context(instance))
+    value = str(value or "").strip()
+    if not value:
+        return instance.folder
+    return _resolve_folder_reference(value, instance)
+
+
+def _resolve_folder_reference(value, instance):
+    """A folder the run may create into, by id only (names are ambiguous and
+    could escape through a variable). The folder must be the workflow's folder
+    or one below it, as provision_folder's parent."""
+    from iam.models import Folder
+
+    if not UUID_RE.match(value):
+        raise ActionError(f"create_object: folder '{value}' is not a folder id")
+    folder = Folder.objects.filter(id=value).first()
+    if folder is None or folder.id not in subtree_folder_ids(instance.folder):
+        raise ActionError(
+            f"create_object: folder '{value}' does not exist or is outside this workflow's scope"
+        )
+    return folder
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):
@@ -3477,6 +3767,8 @@ def required_permissions(action_config):
         return ["change_evidence", "add_evidencerevision"]
     if action_type == "record_measurement":
         return ["add_custommetricsample"]
+    if action_type == "request_approval":
+        return ["add_validationflow"]
     if action_type == "post_results":
         return ["change_postureassessment"]
     if action_type == "update_object":
@@ -3552,6 +3844,19 @@ def validate_upsert_objects_config(node):
     errors = []
     if not config.get("items"):
         errors.append(("action_upsert_missing_items", "A list of items is required"))
+    folder = config.get("folder")
+    if isinstance(folder, str):
+        for expression in TEMPLATE_RE.findall(folder):
+            if expression.split(".", 1)[0] in ("item", "index"):
+                errors.append(
+                    (
+                        "action_upsert_bad_folder",
+                        (
+                            f"'folder' cannot reference '{expression}': it is "
+                            "resolved once per run, not per item"
+                        ),
+                    )
+                )
     return errors + _validate_create(
         {**config, "type": "create_object", "upsert": True}
     )
@@ -3577,6 +3882,16 @@ def _validate_create(config):
         ]
     fields = config.get("fields") or {}
     errors = []
+    folder = config.get("folder")
+    if folder not in (None, "") and not _is_templated(folder):
+        text = str(folder).strip()
+        if not UUID_RE.match(text):
+            errors.append(
+                (
+                    "action_create_bad_folder",
+                    f"'folder' must be a folder id, not '{text}'",
+                )
+            )
     if entry.get("constructor") and config.get("upsert") and not entry.get("updater"):
         errors.append(
             (
@@ -4242,11 +4557,224 @@ def _is_templated(value):
     return isinstance(value, str) and TEMPLATE_RE.search(value) is not None
 
 
+@register
+class RequestApprovalAction(BaseAction):
+    """Ask people to decide, and wait. See approvals.py."""
+
+    action_type = "request_approval"
+
+    def execute(self, config, instance):
+        from .approvals import ApprovalRequest
+
+        return ApprovalRequest(config, instance)
+
+
+def _fallback_problem(stages, reuse):
+    """What stops a run that names nobody, so asks every fallback. Same steps as
+    _Approvers.stages. `stages` are `(mode, {approver: who can decide for it})`."""
+    earlier, signatures = set(), []
+    for order, (mode, asked) in enumerate(stages, start=1):
+        left = {a: people for a, people in asked.items() if reuse or a not in earlier}
+        if not left:
+            return (
+                "action_approval_duplicate_approver",
+                f"Stage {order}: when the fallbacks are asked, everyone here already "
+                "decides an earlier stage",
+            )
+        groups = list(left.values())
+        if mode == "all" and not enough_people(groups):
+            return (
+                "action_approval_not_enough_people",
+                f"Stage {order}: every approver must approve, but there are not enough "
+                "different people when the fallback is asked",
+            )
+        earlier |= {a for a in left if isinstance(a, User)}
+        signatures += groups if mode == "all" else [set().union(*groups)]
+    if not reuse and not enough_people(signatures):
+        return (
+            "action_approval_not_enough_people",
+            "When the fallbacks are asked, there are not enough different people for "
+            "every stage",
+        )
+    return None
+
+
+def validate_request_approval_config(node):
+    from global_settings.utils import general_setting_is_enabled
+
+    from . import authz
+    from .approvals import DECIDE_PERMISSIONS
+
+    config = node.action_config or {}
+    scope = node.version.workflow.folder
+
+    def fixed(entry):
+        return isinstance(entry, dict) and bool(entry.get("user")) != bool(
+            entry.get("team")
+        )
+
+    def find(entry):
+        model, value = (
+            (User, entry["user"]) if entry.get("user") else (Team, entry["team"])
+        )
+        value = str(value)
+        # The scopes of _rows_for, which refuses a name shared by several.
+        if UUID_RE.match(value):
+            lookup, folders = Q(pk=value), accessible_folder_ids(scope)
+        else:
+            lookup, folders = _identifier_q(model, value), _name_scope_folder_ids(scope)
+        found = model.objects.filter(lookup, folder_id__in=folders)[:2]
+        return found[0] if len(found) == 1 else None
+
+    def deciders(approver):
+        users = approver.get_users() if isinstance(approver, Team) else [approver]
+        return {
+            user.pk
+            for user in users
+            if authz.can_under(user, DECIDE_PERMISSIONS, scope)
+        }
+
+    errors = []
+    stages = config.get("stages")
+    if not isinstance(stages, list) or not stages:
+        return [("action_approval_no_stage", "An approval needs at least one stage")]
+    reuse = general_setting_is_enabled("allow_same_validation_approver")
+    earlier = set()
+    signatures = []
+    resolved = []
+    for order, stage in enumerate(stages, start=1):
+        approvers = stage.get("approvers") if isinstance(stage, dict) else None
+        if not isinstance(approvers, list) or not approvers:
+            errors.append(
+                ("action_approval_no_approver", f"Stage {order} needs an approver")
+            )
+            continue
+        if stage.get("mode", "any") not in ("any", "all"):
+            errors.append(
+                (
+                    "action_approval_bad_mode",
+                    f"Stage {order}: 'mode' must be 'any' or 'all'",
+                )
+            )
+        named, groups = [], []
+        asked = {}
+        open_ended = False
+        for entry in approvers:
+            from_run = isinstance(entry, dict) and entry.get("from")
+            if from_run:
+                open_ended = True
+                if not _is_templated(entry["from"]):
+                    errors.append(
+                        (
+                            "action_approval_bad_source",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "{{path}} to a user, a team or an owner",
+                        )
+                    )
+                entry = entry.get("fallback")
+                if not fixed(entry):
+                    errors.append(
+                        (
+                            "action_approval_no_fallback",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "fallback, for when the value is empty",
+                        )
+                    )
+                    continue
+            elif not fixed(entry):
+                errors.append(
+                    (
+                        "action_approval_no_approver",
+                        f"Stage {order}: an approver is one user or one team",
+                    )
+                )
+                continue
+            if (approver := find(entry)) is None:
+                errors.append(
+                    (
+                        "action_approval_unknown_approver",
+                        f"Stage {order}: an approver does not exist, is outside this "
+                        "workflow's scope, or has the same name as another",
+                    )
+                )
+                continue
+            people = deciders(approver)
+            if not from_run:
+                named.append(approver)
+                groups.append(people)
+            asked[approver] = people
+            if not people:
+                errors.append(
+                    (
+                        "action_approval_approver_without_rights",
+                        f"Stage {order}: '{approver}' is not allowed to decide "
+                        "validations in this domain",
+                    )
+                )
+        users = {approver for approver in named if isinstance(approver, User)}
+        if len(set(named)) < len(named) or (users & earlier and not reuse):
+            errors.append(
+                (
+                    "action_approval_duplicate_approver",
+                    f"Stage {order}: the same person is asked twice",
+                )
+            )
+        elif stage.get("mode") == "all" and all(groups) and not enough_people(groups):
+            errors.append(
+                (
+                    "action_approval_not_enough_people",
+                    f"Stage {order}: every approver must approve, but there are not "
+                    "enough different people to do so",
+                )
+            )
+        resolved.append((stage.get("mode"), asked))
+        earlier |= users
+        if stage.get("mode") == "all":
+            signatures += groups
+        elif not open_ended:
+            signatures.append(set().union(*groups))
+
+    if not errors and not reuse and not enough_people(signatures):
+        errors.append(
+            (
+                "action_approval_not_enough_people",
+                "Nobody can approve two stages, and these stages do not have enough "
+                "different people",
+            )
+        )
+    if not errors and (problem := _fallback_problem(resolved, reuse)):
+        errors.append(problem)
+
+    objects = config.get("objects") or []
+    if not isinstance(objects, list) or not all(
+        isinstance(item, dict)
+        and isinstance(item.get("type"), str)
+        and item["type"] in ValidationFlow.ITEM_TYPES
+        and item.get("id")
+        for item in objects
+    ):
+        errors.append(
+            (
+                "action_approval_bad_object",
+                "Each object to approve needs a type and an id",
+            )
+        )
+    days = config.get("deadline_days")
+    if days not in (None, "") and (
+        isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 3650
+    ):
+        errors.append(
+            ("action_approval_bad_deadline", "The deadline is a number of days")
+        )
+    return errors
+
+
 # Publish-time config validation, one entry per action type. A missing entry
 # means a graph publishes clean and fails on its first run, so
 # test_every_action_type_is_accounted_for holds this to ACTION_REGISTRY: a new
 # action either validates its config or says here that it has nothing to check.
 ACTION_CONFIG_VALIDATORS = {
+    "request_approval": validate_request_approval_config,
     "read_objects": validate_read_config,
     "create_object": validate_create_config,
     "upsert_objects": validate_upsert_objects_config,

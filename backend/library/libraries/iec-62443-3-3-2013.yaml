@@ -16,6 +16,8 @@ version: 1
 publication_date: 2026-04-28
 provider: IEC
 packager: intuitem
+labels:
+- OT
 objects:
   framework:
     urn: urn:intuitem:risk:framework:iec-62443-3-3-2013

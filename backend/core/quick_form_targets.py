@@ -35,6 +35,8 @@ class Target:
     permission: str = ""
     #: i18n key of the target's name.
     label: str = ""
+    #: i18n key of the sentence telling respondents what the target does.
+    effect: str = ""
     #: Refusals that mean nothing to write by design: they do not hold back
     #: applying the other targets on submit.
     idle_reasons: frozenset[str] = frozenset()
@@ -47,6 +49,10 @@ class Target:
     def validate_config(self, config: dict, quick_form) -> list[str]:
         """Errors that make the config unusable with this form."""
         return []
+
+    def effects(self, config: dict) -> list[dict]:
+        """What the target does with this config, for respondents."""
+        return [{"label": self.label, "text": self.effect}]
 
     def health(self, config: dict, quick_form, cache: dict | None = None) -> list[str]:
         """Why the config cannot apply on this instance: its own errors, plus

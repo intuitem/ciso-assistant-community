@@ -13,7 +13,10 @@ function buildEndpoint(base: string, filterParams: string, extraParams: string =
 }
 
 export const load: PageServerLoad = async ({ fetch, parent, url }) => {
-	const { user } = await parent();
+	const { user, featureflags } = await parent();
+	// Journey approvals can be asked for with the validations feature off: only what is
+	// still waiting is listed then.
+	const waitingOnly = featureflags?.validation_flows ? '' : '&status=submitted';
 	const includeTeams = url.searchParams.get('include_teams') === 'true';
 
 	const res = await fetch(`${BASE_API_URL}/folders/my_assignments/?include_teams=${includeTeams}`);
@@ -39,7 +42,7 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 		findings: buildEndpoint('/findings', ownerParams, 'limit=1'),
 		organisationObjectives: buildEndpoint('/organisation-objectives', assignedToParams, 'limit=1'),
 		rightRequests: buildEndpoint('/privacy/right-requests', ownerParams, 'limit=1'),
-		validationFlows: `/validation-flows?approver=${user?.id}&limit=1`,
+		validationFlows: `/validation-flows?approver=${user?.id}${waitingOnly}&limit=1`,
 		riskAcceptances: `/risk-acceptances?approver=${user?.id}&state=submitted&limit=1`,
 		metricInstances: buildEndpoint('/metrology/metric-instances', ownerParams, 'limit=1')
 	};

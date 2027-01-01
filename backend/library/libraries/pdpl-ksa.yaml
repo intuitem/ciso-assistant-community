@@ -19,6 +19,9 @@ version: 1
 publication_date: 2026-05-12
 provider: SDAIA
 packager: intuitem
+labels:
+- PRIVACY
+- SAUDI-ARABIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:pdpl-ksa

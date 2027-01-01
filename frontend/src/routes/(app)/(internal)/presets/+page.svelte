@@ -3,9 +3,11 @@
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import ApplyPresetModal from '#lib/components/Modals/ApplyPresetModal.svelte';
+	import DefaultApproversModal from '#lib/components/Modals/DefaultApproversModal.svelte';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
-	import { canPerformAction } from '#lib/utils/access-control.js';
+	import { canPerformAction, hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { page } from '$app/state';
 
 	let { data }: { data: PageData } = $props();
@@ -19,7 +21,35 @@
 		})
 	);
 
+	// The feature that hides projects, if any.
+	const projectsOff = $derived(
+		!page.data.featureflags?.project_management
+			? m.projectManagement()
+			: !page.data.featureflags?.projects
+				? m.projects()
+				: null
+	);
+
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
+
+	async function editDefaultApprovers(preset: any) {
+		const endpoint = `/presets/${preset.id}/default-approvers`;
+		const openDialog = modalStore.triggerLater();
+		const response = await fetch(endpoint).catch(() => null);
+		const gates = response?.ok ? (await response.json().catch(() => null))?.steps : null;
+		if (!gates) {
+			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+			return;
+		}
+		openDialog({
+			type: 'component',
+			component: {
+				ref: DefaultApproversModal,
+				props: { endpoint, presetName: preset.name, gates }
+			}
+		});
+	}
 
 	// --- Filter state ---
 	let activeFilter: string = $state('all');
@@ -444,8 +474,37 @@
 								</div>
 							{/if}
 
+							{#if preset.has_gates && page.data.user?.is_admin}
+								<button
+									type="button"
+									class="mx-4 mb-3 self-start text-sm font-medium hover:text-primary-700"
+									data-testid="preset-default-approvers-{preset.id}"
+									onclick={() => editDefaultApprovers(preset)}
+								>
+									<i class="fa-solid fa-user-check text-xs mr-1"></i>
+									{m.defaultApprovers()}
+								</button>
+							{/if}
+
 							<!-- Apply button -->
-							{#if canApplyPreset}
+							{#if preset.for_projects}
+								{#if hasPermissionAnywhere(page.data.user, 'view_project')}
+									<div class="px-4 pb-4 mt-auto" data-testid="preset-projects-{preset.id}">
+										{#if projectsOff}
+											<p class="text-sm text-surface-600-400">
+												{m.turnOnFeatureToUse({ feature: projectsOff })}
+											</p>
+										{:else}
+											<Anchor
+												href="/projects"
+												label={m.projects()}
+												class="btn w-full preset-outlined-primary-500 text-sm"
+												>{m.startsFromAProject()}</Anchor
+											>
+										{/if}
+									</div>
+								{/if}
+							{:else if canApplyPreset}
 								<div class="px-4 pb-4 mt-auto">
 									<button
 										type="button"

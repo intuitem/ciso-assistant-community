@@ -12,6 +12,9 @@ version: 1
 publication_date: 2025-09-09
 provider: "Lietuvos Respublikos Vyriausyb\u0117"
 packager: ovidijusbalkauskas
+labels:
+- NIS2
+- LITHUANIA
 objects:
   framework:
     urn: urn:ovidijusbalkauskas:risk:framework:kibernetinio-saugumo-istatymas

@@ -12,7 +12,7 @@ import pytest
 from core.models import Incident, TaskTemplate, TimelineEntry
 from iam.models import Folder
 from privacy.models import RightRequest
-from tprm.models import Entity, EntityScore
+from tprm.models import Contract, Entity, EntityScore, Representative, Solution
 from core.models import Terminology
 from automation.workflows.actions import (
     CREATABLE_MODELS,
@@ -52,7 +52,7 @@ def make_domain(name):
     )
 
 
-def action_flow(folder, config, label="Open it"):
+def action_flow(folder, config, label="Open it", variables=None):
     workflow = Workflow.objects.create(name=f"Flow {uuid.uuid4()}", folder=folder)
     version = WorkflowVersion.objects.create(workflow=workflow, run_as=publisher_user())
     start = node("trigger", trigger_config={"type": "manual"})
@@ -60,7 +60,13 @@ def action_flow(folder, config, label="Open it"):
     end = node("end")
     save_graph(
         version,
-        {"nodes": [start, act, end], "edges": [edge(start, act), edge(act, end)]},
+        {
+            "nodes": [start, act, end],
+            "edges": [edge(start, act), edge(act, end)],
+            "variables": [
+                {"id": str(uuid.uuid4()), **variable} for variable in (variables or [])
+            ],
+        },
     )
     return version
 
@@ -72,6 +78,179 @@ def make_provider(name="Ratings Inc"):
         field_path=Terminology.FieldPath.ENTITY_SCORE_PROVIDER,
         is_visible=True,
     )
+
+
+@pytest.mark.django_db
+class TestCreateObjectFolder:
+    def test_an_object_lands_in_the_chosen_folder(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": str(target.id),
+                    "fields": {"name": "Acme"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert Entity.objects.get(name="Acme").folder == target
+
+    def test_a_foreign_folder_is_refused(self):
+        domain = make_domain("Workflow domain")
+        foreign = make_domain("Foreign domain")
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": str(foreign.id),
+                    "fields": {"name": "Acme"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Entity.objects.filter(name="Acme").exists()
+
+    def test_a_bad_folder_reference_is_refused_at_publish(self):
+        codes = {
+            code
+            for code, _ in validate_create_config(
+                WorkflowNode(
+                    action_config={
+                        "type": "create_object",
+                        "model": "entity",
+                        "folder": "not-a-uuid",
+                        "fields": {"name": "Acme"},
+                    }
+                )
+            )
+        }
+        assert "action_create_bad_folder" in codes
+
+    def test_a_folder_name_is_refused(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target by name",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{target_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {
+                        "key": "target_folder",
+                        "type": "string",
+                        "default_value": target.name,
+                    }
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Entity.objects.filter(name="Acme").exists()
+
+    def test_a_folder_outside_the_workflow_subtree_is_refused(self):
+        domain = make_domain("Workflow domain")
+        outside = Folder.get_root_folder()
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{target_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {
+                        "key": "target_folder",
+                        "type": "string",
+                        "default_value": str(outside.id),
+                    }
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Entity.objects.filter(name="Acme").exists()
+
+    def test_a_folder_template_variable_is_rendered(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target from variable",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{target_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {
+                        "key": "target_folder",
+                        "type": "string",
+                        "default_value": str(target.id),
+                    }
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Entity.objects.get(name="Acme").folder == target
+
+    def test_an_empty_folder_template_uses_the_workflow_folder(self):
+        domain = make_domain("Workflow domain")
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{missing_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {"key": "missing_folder", "type": "string", "default_value": ""}
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Entity.objects.get(name="Acme").folder == domain
+
+    def test_a_literal_folder_uuid_is_accepted_at_publish(self):
+        folder = make_domain("Workflow domain")
+        codes = {
+            code
+            for code, _ in validate_create_config(
+                WorkflowNode(
+                    action_config={
+                        "type": "create_object",
+                        "model": "entity",
+                        "folder": str(folder.id),
+                        "fields": {"name": "Acme"},
+                    }
+                )
+            )
+        }
+        assert "action_create_bad_folder" not in codes
 
 
 @pytest.mark.django_db
@@ -406,3 +585,305 @@ class TestRegistryShape:
                 and not (column.null or column.blank or column.has_default())
             }
             assert cannot_be_empty == set(entry.get("required_fields") or []), key
+
+
+@pytest.mark.django_db
+class TestThirdPartyObjects:
+    def test_a_solution_is_created_for_its_provider(self):
+        domain = make_domain("Solutions")
+        provider = Entity.objects.create(name="Provider", folder=domain)
+        recipient = Entity.objects.create(name="Recipient", folder=domain)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "solution",
+                    "fields": {
+                        "name": "Managed backup",
+                        "description": "Nightly snapshots",
+                        "ref_id": "SOL-001",
+                        "provider_entity": str(provider.id),
+                        "recipient_entity": str(recipient.id),
+                    },
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        solution = Solution.objects.get(name="Managed backup")
+        assert solution.provider_entity == provider
+        assert solution.recipient_entity == recipient
+        assert solution.ref_id == "SOL-001"
+
+    def test_a_representative_is_created_for_its_entity(self):
+        domain = make_domain("Representatives")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "fields": {
+                        "entity": str(entity.id),
+                        "email": "ada@vendor.example",
+                        "first_name": "Ada",
+                        "last_name": "Lovelace",
+                        "role": "CTO",
+                    },
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        representative = Representative.objects.get(email="ada@vendor.example")
+        assert representative.entity == entity
+        assert representative.role == "CTO"
+
+    def test_a_representative_upsert_matches_on_email(self):
+        domain = make_domain("Representative upsert")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        first = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "upsert": True,
+                    "fields": {
+                        "entity": str(entity.id),
+                        "email": "ada@vendor.example",
+                        "role": "CTO",
+                    },
+                },
+            )
+        )
+        second = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "upsert": True,
+                    "fields": {
+                        "entity": str(entity.id),
+                        "email": "ada@vendor.example",
+                        "role": "CISO",
+                    },
+                },
+            )
+        )
+        assert first.status == WorkflowInstance.Status.COMPLETED
+        assert second.status == WorkflowInstance.Status.COMPLETED
+        assert Representative.objects.filter(email="ada@vendor.example").count() == 1
+        assert Representative.objects.get(email="ada@vendor.example").role == "CISO"
+
+    def test_a_contract_is_created_in_the_provider_folder(self):
+        domain = make_domain("Contracts")
+        provider_folder = Folder.objects.create(
+            name="Provider domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        provider = Entity.objects.create(name="Provider", folder=provider_folder)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "contract",
+                    "fields": {
+                        "name": "Master services agreement",
+                        "provider_entity": str(provider.id),
+                        "status": "active",
+                        "start_date": "2026-01-01",
+                        "end_date": "2026-12-31",
+                    },
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        contract = Contract.objects.get(name="Master services agreement")
+        assert contract.provider_entity == provider
+        assert contract.folder == provider_folder
+        assert contract.status == Contract.Status.ACTIVE
+
+    def test_the_third_party_objects_need_their_parent_at_publish(self):
+        def codes(model, fields):
+            return {
+                c
+                for c, _ in validate_create_config(
+                    WorkflowNode(
+                        action_config={
+                            "type": "create_object",
+                            "model": model,
+                            "fields": fields,
+                        }
+                    )
+                )
+            }
+
+        assert codes("solution", {"name": "S"}) == {"action_create_missing_fk"}
+        assert codes("representative", {"first_name": "Ada"}) == {
+            "action_create_missing_field",
+            "action_create_missing_fk",
+        }
+        assert codes("contract", {"name": "C"}) == {"action_create_missing_fk"}
+
+    def test_an_entity_outside_the_workflow_scope_is_refused(self):
+        domain = make_domain("Scoped workflows")
+        foreign = make_domain("Foreign domain")
+        entity = Entity.objects.create(name="Foreign vendor", folder=foreign)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "fields": {
+                        "entity": str(entity.id),
+                        "email": "ada@foreign.example",
+                    },
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Representative.objects.filter(email="ada@foreign.example").exists()
+
+    def test_solution_upsert_is_scoped_to_its_provider(self):
+        domain = make_domain("Solutions upsert")
+        first = Entity.objects.create(name="Provider A", folder=domain)
+        second = Entity.objects.create(name="Provider B", folder=domain)
+
+        def upsert(provider, description):
+            return action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "solution",
+                    "upsert": True,
+                    "fields": {
+                        "name": "Managed backup",
+                        "description": description,
+                        "provider_entity": str(provider.id),
+                    },
+                },
+            )
+
+        start_instance(upsert(first, "First description"))
+        updated = start_instance(upsert(first, "Updated description"))
+        created_second = start_instance(upsert(second, "Second provider"))
+
+        assert updated.status == WorkflowInstance.Status.COMPLETED
+        assert created_second.status == WorkflowInstance.Status.COMPLETED
+        assert Solution.objects.filter(name="Managed backup").count() == 2
+        assert Solution.objects.get(provider_entity=first).description == (
+            "Updated description"
+        )
+        assert Solution.objects.get(provider_entity=second).description == (
+            "Second provider"
+        )
+
+    def _upsert(self, domain, model, **fields):
+        return start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": model,
+                    "upsert": True,
+                    "fields": fields,
+                },
+            )
+        )
+
+    @pytest.mark.parametrize("email", ["ada@vendor.example", "Ada@Vendor.example"])
+    def test_an_upsert_never_takes_another_entitys_contact(self, email):
+        domain = make_domain("Mine")
+        mine = Entity.objects.create(name="Mine", folder=domain)
+        theirs = Entity.objects.create(name="Theirs", folder=make_domain("Theirs"))
+        contact = Representative.objects.create(
+            entity=theirs, email="ada@vendor.example", role="CTO"
+        )
+        instance = self._upsert(
+            domain, "representative", entity=str(mine.id), email=email, role="CISO"
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        contact.refresh_from_db()
+        assert (contact.entity, contact.role) == (theirs, "CTO")
+        assert Representative.objects.count() == 1
+
+    def test_a_representative_upsert_ignores_the_email_case(self):
+        domain = make_domain("Case")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        Representative.objects.create(entity=entity, email="Ada@vendor.example")
+        instance = self._upsert(
+            domain,
+            "representative",
+            entity=str(entity.id),
+            email="ada@vendor.example",
+            role="CISO",
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert Representative.objects.get().role == "CISO"
+
+    def test_a_contract_upsert_never_changes_its_provider(self):
+        """Contract names are unique per domain, so a second provider's fails."""
+        domain = make_domain("Contracts upsert")
+        first = Entity.objects.create(name="Provider A", folder=domain)
+        second = Entity.objects.create(name="Provider B", folder=domain)
+
+        def upsert(provider, status):
+            return self._upsert(
+                domain,
+                "contract",
+                name="MSA",
+                provider_entity=str(provider.id),
+                status=status,
+            ).status
+
+        assert upsert(first, "draft") == WorkflowInstance.Status.COMPLETED
+        assert upsert(second, "expired") == WorkflowInstance.Status.FAILED
+        assert upsert(first, "active") == WorkflowInstance.Status.COMPLETED
+        contract = Contract.objects.get()
+        assert (contract.provider_entity, contract.status) == (first, "active")
+
+    @pytest.mark.parametrize(
+        "model, parent, fields",
+        [
+            ("contract", "provider_entity", {"name": "Orphan"}),
+            ("solution", "provider_entity", {"name": "Orphan"}),
+            ("representative", "entity", {"email": "ada@vendor.example"}),
+        ],
+    )
+    def test_a_parent_that_renders_empty_fails_the_run(self, model, parent, fields):
+        instance = start_instance(
+            action_flow(
+                make_domain("Empty parent"),
+                {
+                    "type": "create_object",
+                    "model": model,
+                    "fields": {**fields, parent: "{{payload.missing}}"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not CREATABLE_MODELS[model]["model"].objects.exists()
+
+    @pytest.mark.parametrize("upsert", [False, True])
+    @pytest.mark.parametrize("email", ["not-an-email", "a@x.example, b@x.example"])
+    def test_an_invalid_email_fails_the_run(self, email, upsert):
+        domain = make_domain("Bad email")
+        entity = Entity.objects.create(name="Vendor", folder=domain)
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "representative",
+                    "upsert": upsert,
+                    "fields": {"entity": str(entity.id), "email": email},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Representative.objects.exists()

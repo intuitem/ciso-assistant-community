@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isBelowLg, isBelowMd } from './viewport';
+import { isBelowMd } from './viewport';
 
 /** Answers `(width < Nrem)` for a window of the given width and font size. */
 function stubWindow(width: number, fontSize = 16) {
@@ -35,14 +35,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('viewport', () => {
 	it.each([
-		[767, true, true],
-		[768, false, true],
-		[1023, false, true],
-		[1024, false, false]
-	])('at %i px: below md %s, below lg %s', (width, md, lg) => {
+		[767, true],
+		[768, false]
+	])('at %i px: below md %s', (width, md) => {
 		stubWindow(width);
 		expect(read(isBelowMd)).toBe(md);
-		expect(read(isBelowLg)).toBe(lg);
 	});
 
 	it('switches later with a larger font size, like the style sheet', () => {

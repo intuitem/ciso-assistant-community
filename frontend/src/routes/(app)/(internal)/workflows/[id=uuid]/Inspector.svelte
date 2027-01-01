@@ -15,6 +15,7 @@
 	import { fetchHookSecret, publicHookUrl } from './hook-url';
 	import { postOps } from './ops';
 	import DataBrowser from './DataBrowser.svelte';
+	import ApprovalConfig from './ApprovalConfig.svelte';
 	import ObjectPicker from './ObjectPicker.svelte';
 	import CelInput from '#lib/components/Cel/CelInput.svelte';
 	import type { Scope as CelScope } from '#lib/components/Cel/compute-assist.js';
@@ -41,6 +42,7 @@
 		name?: string;
 		str?: string;
 		code?: string;
+		path?: { id: string }[];
 	}
 
 	interface Props {
@@ -57,6 +59,8 @@
 		onDeleteBranch?: (branchId: string) => void;
 		onMoveBranch?: (index: number, delta: number) => void;
 		readonly?: boolean;
+		// Undo and redo swap the config under pickers that only read it on mount.
+		restoreCount?: number;
 		variables: { id: string; key: string; type: string }[];
 		secrets?: { id: string; name: string }[];
 		// Creates the variable (or finds the existing one on a duplicate key)
@@ -84,6 +88,8 @@
 		}[];
 		fkOptions?: Record<string, Option[]>;
 		workflowId: string;
+		workflowFolderId?: string | null;
+		rootFolderId?: string | null;
 		versionId?: string | null;
 		registrationsByRef?: Record<string, any>;
 		onRegistrationsChanged?: () => void;
@@ -106,6 +112,7 @@
 		onDeleteBranch,
 		onMoveBranch,
 		readonly = false,
+		restoreCount = 0,
 		variables,
 		secrets = [],
 		onAddVariable,
@@ -117,6 +124,8 @@
 		readableModels = [],
 		fkOptions = {},
 		workflowId,
+		workflowFolderId = null,
+		rootFolderId = null,
 		versionId = null,
 		registrationsByRef = {},
 		onRegistrationsChanged,
@@ -232,11 +241,24 @@
 
 	const ACTION_CONFIG_DEFAULTS: Record<string, object> = {
 		log: { message: '' },
+		request_approval: {
+			message: '',
+			stages: [{ name: '', mode: 'any', approvers: [] }],
+			objects: [],
+			deadline_days: null,
+			lock_on_accept: false
+		},
 		set_variables: { variables: {} },
 		date_offset: { base: '', days: 30, weeks: 0, output: '' },
 		compute: { expressions: [] },
-		create_object: { model: 'applied_control', fields: { name: '' }, upsert: false },
-		upsert_objects: { model: 'asset', items: '', fields: { name: '' }, on_item_error: 'continue' },
+		create_object: { model: 'applied_control', folder: '', fields: { name: '' }, upsert: false },
+		upsert_objects: {
+			model: 'asset',
+			folder: '',
+			items: '',
+			fields: { name: '' },
+			on_item_error: 'continue'
+		},
 		update_object: { model: 'applied_control', id: '{{payload.object_id}}', fields: {}, m2m: {} },
 		attach_evidence: {
 			evidence: '',
@@ -352,6 +374,31 @@
 
 	const upsertableModels = $derived(creatableModels.filter((entry) => entry.upsert !== false));
 
+	// Folder pickers only offer what the run may create into: the workflow's
+	// folder and its subfolders. Paths omit the folder itself and Global, so a
+	// top-level domain also has an empty path; only the root id identifies Global.
+	const scopedFolders = $derived.by(() => {
+		const folders = fkOptions['folders'] ?? [];
+		if (!workflowFolderId) return [];
+		if (rootFolderId && workflowFolderId === rootFolderId) return folders;
+		return folders.filter(
+			(option) =>
+				option.id === workflowFolderId ||
+				(option.path ?? []).some((ancestor: { id: string }) => ancestor.id === workflowFolderId)
+		);
+	});
+
+	// Keep an already saved value selectable even when it falls outside the
+	// scoped subtree or is a removed variable, so opening the node does not
+	// blank it out.
+	const savedFolderOption = $derived.by(() => {
+		const value = actionConfig.folder;
+		if (!value) return null;
+		if (scopedFolders.some((option) => option.id === value)) return null;
+		if (variables.some((variable) => '{{' + variable.key + '}}' === value)) return null;
+		return (fkOptions['folders'] ?? []).find((option) => option.id === value) ?? { id: value };
+	});
+
 	function togglePaginate(on: boolean) {
 		if (on)
 			actionConfig.paginate = {
@@ -424,6 +471,7 @@
 		send_email: 'subject',
 		ai_extract: 'category',
 		ai_generate: 'text',
+		request_approval: 'decided_by',
 		date_offset: 'result',
 		log: 'message'
 	};
@@ -1698,7 +1746,14 @@
 				</label>
 			{/if}
 
-			{#if nodeDomain.type === 'action'}
+			{#if nodeDomain.type === 'action' && actionConfig.type === 'request_approval'}
+				<!-- No type switch: its exits are wired, and no other action has any. -->
+				{#key `${selectedNode.id}:${restoreCount}`}
+					{#if actionConfig.stages}
+						<ApprovalConfig config={actionConfig} {onChange} />
+					{/if}
+				{/key}
+			{:else if nodeDomain.type === 'action'}
 				<label>
 					{@render fieldLabel(m.actionType())}
 					<select
@@ -1735,6 +1790,37 @@
 							{/each}
 						</select>
 					</label>
+					{#if !creatableEntry?.folder_from}
+						<label>
+							{@render fieldLabel(m.folder())}
+							<select
+								class="select w-full text-sm"
+								bind:value={actionConfig.folder}
+								onchange={onChange}
+							>
+								<option value={''}>—</option>
+								{#if scopedFolders?.length}
+									<optgroup label={safeTranslate('folders')}>
+										{#each scopedFolders as option (option.id)}
+											<option value={option.id}>{optionLabel(option)}</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if variables.length}
+									<optgroup label={m.workflowVariables()}>
+										{#each variables as variable (variable.id)}
+											<option value={'{{' + variable.key + '}}'}>
+												{'{{' + variable.key + '}}'}
+											</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if savedFolderOption}
+									<option value={savedFolderOption.id}>{optionLabel(savedFolderOption)}</option>
+								{/if}
+							</select>
+						</label>
+					{/if}
 					<label
 						class="flex items-center gap-1.5 text-xs text-surface-700-300 cursor-pointer"
 						class:hidden={creatableEntry?.upsert === false}
@@ -1921,6 +2007,37 @@
 							<span class="text-[10px] text-surface-500">(match on {creatableEntry.match_on})</span>
 						{/if}
 					</label>
+					{#if !creatableEntry?.folder_from}
+						<label>
+							{@render fieldLabel(m.folder())}
+							<select
+								class="select w-full text-sm"
+								bind:value={actionConfig.folder}
+								onchange={onChange}
+							>
+								<option value={''}>—</option>
+								{#if scopedFolders?.length}
+									<optgroup label={safeTranslate('folders')}>
+										{#each scopedFolders as option (option.id)}
+											<option value={option.id}>{optionLabel(option)}</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if variables.length}
+									<optgroup label={m.workflowVariables()}>
+										{#each variables as variable (variable.id)}
+											<option value={'{{' + variable.key + '}}'}>
+												{'{{' + variable.key + '}}'}
+											</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if savedFolderOption}
+									<option value={savedFolderOption.id}>{optionLabel(savedFolderOption)}</option>
+								{/if}
+							</select>
+						</label>
+					{/if}
 					<label>
 						{@render fieldLabel(m.upsertItems())}
 						<input

@@ -34,6 +34,7 @@
   detection: "Détection",
   mitigation: "Atténuation",
   observation: "Observation",
+  decision: "Décision",
   severity_changed: "Gravité modifiée",
   status_changed: "Statut modifié",
 )
@@ -42,6 +43,7 @@
   detection: rgb("#3b82f6"),
   mitigation: rgb("#22c55e"),
   observation: rgb("#9ca3af"),
+  decision: rgb("#6366f1"),
   severity_changed: rgb("#f97316"),
   status_changed: rgb("#a855f7"),
 )

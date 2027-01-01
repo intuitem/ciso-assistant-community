@@ -66,6 +66,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "daily_rate": 500,
         "mapping_max_depth": 3,
         "allow_self_validation": False,
+        "allow_same_validation_approver": False,
         "evidence_four_eyes": False,
         "auto_lock_overdue_assessments": False,
         "auto_ref_id": False,
@@ -88,6 +89,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "use_risk_category_label": False,
         # RFC 3161 timestamp authority for evidence attachments; empty = off.
         "tsa_url": "",
+        "quick_form_answering_mode": "classic",
     }
     """Default `value` used when creating a new `GENERAL` GlobalSetting. """
 

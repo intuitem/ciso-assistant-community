@@ -1,4 +1,5 @@
 import { writable, derived } from 'svelte/store';
+import type { ColumnWidthState } from './column-resize';
 import { browser } from '$app/env';
 import { persisted, type Persisted } from 'svelte-persisted-store';
 import type { Driver } from 'driver.js';
@@ -121,6 +122,12 @@ export const tableColumnStates: Persisted<Record<string, string[]>> = persisted(
 	{}
 );
 
+/** Persisted column widths per table, once its columns were resized by hand. Absent = automatic layout. */
+export const tableColumnWidths: Persisted<Record<string, ColumnWidthState>> = persisted(
+	'tableColumnWidths',
+	{}
+);
+
 function createPersistedAuditFilters() {
 	const stored = browser ? localStorage.getItem('auditFilters') : null;
 	const initial = stored ? JSON.parse(stored) : {};
@@ -204,3 +211,8 @@ export function applyUnreadCount(payload: unknown): void {
 	const count = (payload as { unread_count?: unknown } | null)?.unread_count;
 	if (typeof count === 'number') unreadNotificationCount.set(count);
 }
+
+// Hides the app shell around the page.
+export const fullScreen = writable(false);
+// Whether one-question-at-a-time forms open that way, remembered per browser.
+export const formFullScreen: Persisted<boolean> = persisted('formFullScreen', true);
