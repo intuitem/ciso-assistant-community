@@ -58,6 +58,28 @@ def test_backup_full_reports_success_when_every_attachment_matches():
             assert json.loads(f.readline())["id"] == "rev-1"
 
 
+def test_backup_full_stops_when_the_metadata_reply_is_not_json():
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.get", side_effect=[_dump(), not_json]),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+    assert result.exit_code == 1
+    assert "Error fetching metadata" in result.output
+    assert "completed successfully" not in result.output
+
+
 def test_backup_full_quarantines_an_attachment_that_does_not_match_its_hash():
     body = b"evidence bytes"
     metadata = _metadata(
