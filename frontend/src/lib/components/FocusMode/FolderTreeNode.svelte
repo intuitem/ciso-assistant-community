@@ -90,7 +90,7 @@
 
 <li class="list-none m-0 p-0">
 	{#if isVisible}
-		<div class="flex items-center" style="padding-left: {Math.min(depth, 6) * 14}px">
+		<div class="flex items-center" style="padding-inline-start: {Math.min(depth, 6) * 14}px">
 			{#if hasChildren}
 				<button
 					type="button"

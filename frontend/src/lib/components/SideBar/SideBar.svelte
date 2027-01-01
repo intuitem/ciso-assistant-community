@@ -402,7 +402,7 @@
 		inert={!open}
 		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70] md:z-20
 			transition-transform duration-300 md:transition-all md:duration-300
-			{open ? '' : 'max-md:-translate-x-full'} {classesSidebarOpen(open)}"
+			{open ? '' : 'max-md:-translate-x-full max-md:rtl:translate-x-full'} {classesSidebarOpen(open)}"
 	>
 		<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-surface-50-950 py-4 px-3">
 			<!-- The menu button is behind the drawer: without this one, only a keyboard or a tap outside closes it -->

@@ -7,6 +7,7 @@
 		setColumnWidth,
 		type ColumnWidthState
 	} from '#lib/utils/column-resize.js';
+	import { isRtl, logicalKey } from '#lib/utils/direction.js';
 	import { m } from '#paraglide/messages.js';
 	import { tick } from 'svelte';
 
@@ -58,7 +59,7 @@
 		const box = (table.parentElement ?? table).getBoundingClientRect();
 		const bottom = Math.min(table.getBoundingClientRect().bottom, box.bottom);
 		guide = {
-			left: edge.right - 1,
+			left: isRtl() ? edge.left - 1 : edge.right - 1,
 			top: edge.top,
 			height: Math.max(edge.height, bottom - edge.top)
 		};
@@ -99,7 +100,11 @@
 		let latest = from;
 
 		const move = (moveEvent: PointerEvent) => {
-			latest = setColumnWidth(from, column, startWidth + moveEvent.clientX - startX);
+			latest = setColumnWidth(
+				from,
+				column,
+				startWidth + (moveEvent.clientX - startX) * (isRtl() ? -1 : 1)
+			);
 			onChange(latest, false);
 			followGuide(handle);
 		};
@@ -118,7 +123,9 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
-		const step = { ArrowLeft: -COLUMN_WIDTH.step, ArrowRight: COLUMN_WIDTH.step }[event.key];
+		const step = { ArrowLeft: -COLUMN_WIDTH.step, ArrowRight: COLUMN_WIDTH.step }[
+			logicalKey(event.key)
+		];
 		if (!step) return;
 		event.preventDefault();
 		event.stopPropagation();

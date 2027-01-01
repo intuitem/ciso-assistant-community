@@ -269,7 +269,8 @@
 	});
 </script>
 
-<div class="gantt-wrapper relative">
+<!-- The chart is drawn and scrolled in pixels from the left. -->
+<div class="gantt-wrapper relative" dir="ltr">
 	<div
 		class="border border-surface-300-700 rounded-lg overflow-auto"
 		style="max-height: 80vh"
@@ -341,7 +342,7 @@
 							class="flex items-center overflow-hidden text-ellipsis whitespace-nowrap"
 							style="height: {ROW_HEIGHT}px; margin-top: {i === 0
 								? 0
-								: ROW_GAP}px; padding-left: {8 + row.depth * 16}px"
+								: ROW_GAP}px; padding-inline-start: {8 + row.depth * 16}px"
 							title={row.label}
 						>
 							{#if row.kind === 'folder-header'}

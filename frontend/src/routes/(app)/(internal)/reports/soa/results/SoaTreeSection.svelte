@@ -88,7 +88,7 @@
 				? 'text-surface-500'
 				: 'text-surface-600-400'}"
 		>
-			<span style="padding-left: {depth * 1}rem">{node.ref_id || ''}</span>
+			<span style="padding-inline-start: {depth * 1}rem">{node.ref_id || ''}</span>
 		</td>
 		<!-- Requirement -->
 		<td
@@ -185,7 +185,7 @@
 			<button
 				onclick={() => (expanded = !expanded)}
 				class="flex items-center gap-2.5 w-full text-left"
-				style="padding-left: {depth * 1}rem"
+				style="padding-inline-start: {depth * 1}rem"
 			>
 				<i
 					class="fas fa-chevron-right text-xs transition-transform duration-200 text-surface-500

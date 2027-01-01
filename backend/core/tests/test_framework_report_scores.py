@@ -482,3 +482,18 @@ def test_evidence_export_without_evidence_is_empty(admin_client, framework):
         format="json",
     )
     assert response.status_code == 204, response.content
+
+
+@pytest.mark.django_db
+def test_report_section_names_are_translated(admin_client, framework):
+    node = RequirementNode.objects.get(framework=framework, urn=f"{URN}:s11")
+    node.translations = {"fr": {"name": "sous-catégorie 11"}}
+    node.save()
+
+    response = admin_client.get(
+        reverse("frameworks-report", kwargs={"pk": str(framework.pk)}),
+        headers={"accept-language": "fr"},
+    )
+
+    names = {s["urn"]: s["name"] for s in response.json()["framework"]["sections"]}
+    assert names[node.urn] == "sous-catégorie 11"

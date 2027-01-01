@@ -1127,7 +1127,7 @@
 								<button
 									type="button"
 									class="w-full text-left py-1 text-[10px] font-bold uppercase tracking-wide text-surface-400-600 mt-2 truncate hover:text-primary-700"
-									style="padding-left: {0.25 + (section.depth - 1) * 0.5}rem"
+									style="padding-inline-start: {0.25 + (section.depth - 1) * 0.5}rem"
 									onclick={() => goToRequirement(section)}
 									title={section.title}
 								>
@@ -1137,7 +1137,7 @@
 								<button
 									type="button"
 									class="w-full text-left py-1.5 pr-2 text-xs rounded-md transition-colors truncate flex items-center gap-1.5 text-surface-600-400 hover:bg-surface-100-900"
-									style="padding-left: {0.25 + (section.depth - 1) * 0.5}rem"
+									style="padding-inline-start: {0.25 + (section.depth - 1) * 0.5}rem"
 									onclick={() => goToRequirement(section)}
 									title={section.title}
 								>

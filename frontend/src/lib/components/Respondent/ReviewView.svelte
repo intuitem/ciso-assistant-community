@@ -144,7 +144,7 @@
 								<dt class="text-surface-600-400">{m.evidence()}</dt>
 								<dd>
 									{#each item.evidences as evidence}
-										<p><i class="fa-solid fa-file-lines mr-2"></i>{evidence}</p>
+										<p><i class="fa-solid fa-file-lines mr-2"></i><bdi>{evidence}</bdi></p>
 									{/each}
 									{#if item.owesEvidence}
 										<p class="font-semibold text-error-700-300">{m.evidenceRequired()}</p>

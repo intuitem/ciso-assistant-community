@@ -471,7 +471,7 @@
 			<!-- Progress bar -->
 			<div class="progress-track">
 				<div class="progress-fill-assessed" style="width: {progressPercent}%"></div>
-				<div class="progress-cursor" style="left: {currentProgressPercent}%"></div>
+				<div class="progress-cursor" style="inset-inline-start: {currentProgressPercent}%"></div>
 			</div>
 
 			<!-- Read-only banner -->
@@ -774,8 +774,8 @@
 		height: 7px;
 		background: #3b82f6;
 		border-radius: 50%;
-		transform: translateX(-50%);
-		transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+		translate: calc(-50% * var(--inline-sign));
+		transition: inset-inline-start 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 		box-shadow:
 			0 0 0 2px #fff,
 			0 0 0 3px rgba(59, 130, 246, 0.3);
@@ -830,7 +830,7 @@
 	@keyframes slideInRight {
 		from {
 			opacity: 0;
-			transform: translateX(40px);
+			transform: translateX(calc(40px * var(--inline-sign)));
 		}
 		to {
 			opacity: 1;
@@ -840,7 +840,7 @@
 	@keyframes slideInLeft {
 		from {
 			opacity: 0;
-			transform: translateX(-40px);
+			transform: translateX(calc(-40px * var(--inline-sign)));
 		}
 		to {
 			opacity: 1;

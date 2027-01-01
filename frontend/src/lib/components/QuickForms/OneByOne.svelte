@@ -2,6 +2,7 @@
 	import { page as route } from '$app/state';
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { logicalKey } from '#lib/utils/direction.js';
 	import { fullScreen } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import {
@@ -175,7 +176,7 @@
 			if (control && !ticking) return;
 			e.preventDefault();
 			next();
-		} else if (e.key === 'ArrowLeft' && !field && index > 0) {
+		} else if (logicalKey(e.key) === 'ArrowLeft' && !field && index > 0) {
 			e.preventDefault();
 			previous();
 		} else if (choiceKeys && /^[0-9]$/.test(e.key)) {

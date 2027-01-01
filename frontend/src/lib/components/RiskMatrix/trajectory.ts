@@ -1,3 +1,5 @@
+import { isRtl } from '#lib/utils/direction.js';
+
 export type Stage = 'inherent' | 'current' | 'residual';
 
 export type MatrixCell = { proba: number; impact: number };
@@ -57,8 +59,10 @@ function slotPosition(
 	const inRow = Math.floor(slot / perRow);
 	const itemsInLine = inRow === lines - 1 ? count - inRow * perRow : perRow;
 	const inCol = slot % perRow;
+	const x = ((col + (inCol + 0.5) / itemsInLine) / grid.cols) * 100;
 	return {
-		x: ((col + (inCol + 0.5) / itemsInLine) / grid.cols) * 100,
+		// Dots are placed from the left; the grid under them starts from the right in RTL.
+		x: isRtl() ? 100 - x : x,
 		y: ((row + (inRow + 0.5) / lines) / grid.rows) * 100
 	};
 }

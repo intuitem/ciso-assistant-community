@@ -448,7 +448,7 @@ class FrameworkViewSet(BaseModelViewSet):
             {
                 "urn": node.urn,
                 "ref_id": node.ref_id,
-                "name": node.name,
+                "name": node.get_name_translated,
                 "description": node.get_description_translated,
                 "parent_urn": node.parent_urn,
             }
