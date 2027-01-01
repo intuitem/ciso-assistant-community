@@ -69,6 +69,8 @@
                 <td>
                   {% if control.evidences %}
                     {% include "snippets/evidence_list.html" with evidences=control.evidences %}
+                  {% elif control.has_hidden %}
+                    –
                   {% else %}
                     <span class="muted">{% trans "No evidence" %}</span>
                   {% endif %}

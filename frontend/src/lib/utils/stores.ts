@@ -128,6 +128,11 @@ export const tableColumnWidths: Persisted<Record<string, ColumnWidthState>> = pe
 	{}
 );
 
+export const tableGroupStates: Persisted<Record<string, string[]>> = persisted(
+	'tableGroupStates',
+	{}
+);
+
 function createPersistedAuditFilters() {
 	const stored = browser ? localStorage.getItem('auditFilters') : null;
 	const initial = stored ? JSON.parse(stored) : {};
@@ -211,3 +216,8 @@ export function applyUnreadCount(payload: unknown): void {
 	const count = (payload as { unread_count?: unknown } | null)?.unread_count;
 	if (typeof count === 'number') unreadNotificationCount.set(count);
 }
+
+// Hides the app shell around the page.
+export const fullScreen = writable(false);
+// Whether one-question-at-a-time forms open that way, remembered per browser.
+export const formFullScreen: Persisted<boolean> = persisted('formFullScreen', true);

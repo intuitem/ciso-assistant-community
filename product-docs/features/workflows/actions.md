@@ -132,10 +132,12 @@ Each row carries `id`, `name`, `created_at`, `updated_at` plus the fields below.
 | `vulnerability` | description, ref_id, status, severity, eta, due_date |
 | `security_exception` | description, ref_id, status, severity, expiration_date |
 | `entity` | description, ref_id, mission, reference_link, is_active, default_dependency, default_penetration, default_maturity, default_trust |
+| `solution` | description, ref_id, is_active, reference_link, provider_entity. Lives in its provider's domain |
 | `findings_assessment` | description, ref_id, status, eta, due_date |
 | `finding` | description, ref_id, status, severity, eta, due_date, priority |
 | `compliance_assessment` | description, ref_id, status, eta, due_date, framework, perimeter, plus computed `computed_outcome`, `progress`, `scores`, `requirements` (total and count per result) |
 | `risk_assessment` | description, ref_id, status, eta, due_date |
+| `quick_form_response` | description, status, eta, due_date, quick_form, outcome_refs, plus computed `computed_outcome`, `computed_values`, `score`, `answers` and `subject` (id and model of the object the response is about) |
 | `entity_assessment` | description, status, eta, due_date |
 | `document_container` | description, ref_id, document_type |
 | `managed_document` | description, locale, default_locale, container, plus `document_type` and `current_revision` (id, version number, status). A locale variant with no title of its own reads under the document's name |
@@ -257,13 +259,14 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 | `entity_assessment` | name, description | entity, perimeter, framework, implementation_groups. With a framework, the questionnaire and its enclave are built too. Upsert not available |
 | `entity_score` | **score**, **as_of**, scale_max, grade, url, observation | entity, provider |
 | `timeline_entry` | **entry**, entry_type, timestamp, observation | incident |
-| `task_template` | name, description, ref_id | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
+| `task_template` | name, description, ref_id, link (http or https) | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
 | `validation_flow` | request_notes | `approver` (actor), `requester`, `validation_deadline`, and what is being validated — links to `compliance_assessments`, `evidences`, `policies`, `findings_assessments`, `security_exceptions`. Opens with its submission event. Upsert not available |
 | `right_request` | name, **requested_on**, description, ref_id, due_date, request_type, observation | |
+| `quick_form_response` | name, description, due_date | `quick_form`, `subject` (an object id), `answers` (a table of question URN to value), `respondents` and `reviewers` (users or teams). Opens a draft only: never submits it. Upsert not available |
 
 **Bold** marks a field the object cannot be stored without: publishing refuses a step that leaves one empty, rather than letting the run write a blank. An object whose name the model requires needs one too, unless **Update when it already exists** is on — where the name is optional on the object itself (a managed document, a privacy record), the step may leave it empty.
 
-Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation` and `observation` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
+Choice fields (status, severity, type, legal_basis) must receive one of the object's accepted values. Anything else fails the step permanently. `timeline_entry` accepts only `detection`, `mitigation`, `observation` and `decision` as its type: `severity_changed` and `status_changed` record a change someone made to the incident, so a run may not write them.
 
 Four of these are where a run files what an external system reported, and each is worth knowing about:
 
@@ -272,6 +275,29 @@ Four of these are where a run files what an external system reported, and each i
 * **Task** (`task_template`) attaches work. A run creates a dated, assigned task and the occurrence that puts it on the board; recurrence stays something you set up by hand.
 * **Validation flow** (`validation_flow`) asks for sign-off. Name an `approver` and what is being validated — audits, evidences, policies, findings assessments or security exceptions. The requester is the run's own identity unless you name a `requester`. That user must be able to view and change validation flows in the domain, since only the requester can answer a request for changes.
 * **Right Request** (`right_request`) opens a request in **New**. Closing it stays with whoever handles it.
+
+**Quick form response** (`quick_form_response`) opens a draft of a quick form for someone to fill. `quick_form` names the form, `subject` fills and locks its subject question, and `respondents` / `reviewers` attach the people involved (users or teams, not third parties). Without `subject`, leave the subject question to the respondent.
+
+`answers` prefills answers as a table keyed by question URN, with values that accept the usual templates:
+
+```yaml
+fields:
+  quick_form: "urn:my-form:quick_form:review"
+  subject: "{{created_object_id}}"
+  answers:
+    "urn:my-form:question:notes": "Requested by {{requester}}"
+    "urn:my-form:question:risk": "urn:my-form:question:risk:choice:high"
+```
+
+Use a choice URN for a single choice, a list of choice URNs for a multiple choice, and the value type the API expects for other questions (text, number, boolean, date, object reference). A value whose template renders empty or null leaves that question unanswered. The subject question is set through `subject`, not `answers`; file questions, removed questions and object references outside the workflow's reach or the question's filter are refused before anything is written, with no draft created and no one notified. Prefilled answers are only suggestions: the respondent remains free to change them before submitting.
+
+Three limits to keep in mind:
+
+* **Object references stay inside the response's domain.** An object answer must sit in the domain of the response or below it, which is narrower than what a person filling the form can pick.
+* **Text stays text.** A value that is a single template keeps the type it resolves to, so `{{payload.count}}` fills a number question when the payload holds a number. A variable set from a template, or a payload that holds `"3"`, is text: a number or yes/no question refuses it. Compute the value first when it needs a type.
+* **A template path takes letters, digits, underscores and dots only.** A key that holds a colon or a hyphen, such as a question URN, cannot be read by a template, and publishing refuses the answer. Read it in a compute step with brackets, `payload.answers["request:question:scope"]`, then use the variable: `{{scope}}`.
+
+Publishing also refuses what a run would always refuse on a form named by id or URN: the subject question, a file or removed question, and a choice the question does not offer.
 
 ### Create or update in bulk
 

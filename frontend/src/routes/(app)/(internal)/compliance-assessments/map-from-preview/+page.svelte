@@ -107,7 +107,7 @@
 				<div class="text-sm text-surface-600-400 mt-1">
 					<span class="font-medium">{m.source()}:</span>
 					{preview.source_audit.name} ({preview.source_audit.framework})
-					<span class="mx-2">→</span>
+					<span class="inline-block rtl:-scale-x-100 mx-2">→</span>
 					<span class="font-medium">{m.target()}:</span>
 					{preview.target_audit.name} ({preview.target_audit.framework})
 				</div>

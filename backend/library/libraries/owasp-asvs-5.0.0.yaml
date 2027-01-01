@@ -8,6 +8,8 @@ version: 1
 publication_date: 2025-06-01
 provider: OWASP
 packager: H.A.T
+labels:
+- APPSEC
 objects:
   framework:
     urn: urn:owasp:risk:framework:owasp-asvs-5.0.0

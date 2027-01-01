@@ -5,7 +5,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.test import override_settings
 
-from core.models import Team
+from core.models import Framework, RequirementNode, Team
 from enterprise_core import license
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
@@ -85,6 +85,73 @@ class TestUserGroupSeatCheck:
 
         assert response.status_code == 200, response.content
         assert len(scans) == 1
+
+
+@pytest.mark.django_db
+class TestThirdPartySeatCheck:
+    """Existing third-party users hold no seat, so echoing their respondent
+    groups while changing another field is allowed when seats are full."""
+
+    def _respondent(self, admin_client, domain):
+        entity = admin_client.post(
+            "/api/entities/",
+            {"name": "Vendor", "folder": str(domain.id)},
+            format="json",
+        ).json()
+        admin_client.post(
+            "/api/representatives/",
+            {
+                "entity": entity["id"],
+                "email": "contact@vendor.test",
+                "create_user": True,
+            },
+            format="json",
+        )
+        vendor = User.objects.get(email="contact@vendor.test")
+        framework = Framework.objects.create(name="Questionnaire", folder=domain)
+        RequirementNode.objects.create(
+            name="Requirement",
+            urn="urn:test:third-party-seat:requirement",
+            ref_id="R.1",
+            framework=framework,
+            assessable=True,
+            folder=domain,
+        )
+        response = admin_client.post(
+            "/api/entity-assessments/",
+            {
+                "name": "Q1",
+                "folder": str(domain.id),
+                "entity": entity["id"],
+                "create_audit": True,
+                "framework": str(framework.id),
+                "representatives": [str(vendor.id)],
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.content
+        return vendor, UserGroup.objects.get(user=vendor, name="BI-UG-TPR")
+
+    def test_update_allowed_when_seats_are_used_up(self, admin_client, domain):
+        vendor, respondents = self._respondent(admin_client, domain)
+
+        with override_settings(LICENSE_SEATS=1):
+            editors_before = license.get_editors().count()
+            assert editors_before == 1
+            response = admin_client.patch(
+                f"/api/users/{vendor.id}/",
+                {
+                    "email": "updated@vendor.test",
+                    "user_groups": [str(respondents.id)],
+                },
+                format="json",
+            )
+
+        assert response.status_code == 200, response.content
+        vendor.refresh_from_db()
+        assert vendor.email == "updated@vendor.test"
+        assert list(vendor.user_groups.values_list("pk", flat=True)) == [respondents.id]
+        assert license.get_editors().count() == editors_before
 
 
 @pytest.mark.django_db

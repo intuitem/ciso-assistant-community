@@ -22,6 +22,8 @@ publication_date: 2026-12-26
 provider: Congreso Nacional de Chile
 packager: sicg1
 labels:
+- GOVERNMENT
+- CRITICAL-INFRASTRUCTURE
 - CHILE
 translations:
   en:

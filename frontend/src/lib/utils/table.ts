@@ -78,6 +78,8 @@ interface ListViewFieldsConfig {
 			/** Row `type` -> page to open when the target has no detail page. */
 			pathByType?: Record<string, string>;
 		};
+		// Filters the list can be grouped by; keep in sync with the viewset's `group_by_fields`.
+		groupBy?: string[];
 		filters?: {
 			[key: string]: ListViewFilterConfig | undefined;
 		};
@@ -236,6 +238,91 @@ const ASSET_SECURITY_TIER_FILTER: ListViewFilterConfig = {
 	}
 };
 
+// Set by the server for the current reader, on open projects only.
+export const PROJECT_SECURITY_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'securityStatus',
+		translateOptions: false,
+		// Labelled on purpose: the raw values translate as generic words, such as "Open".
+		options: [
+			{
+				get label() {
+					return m.projectActNow();
+				},
+				value: 'act_now'
+			},
+			{
+				get label() {
+					return m.projectToDecide();
+				},
+				value: 'to_decide'
+			},
+			{
+				get label() {
+					return m.atRisk();
+				},
+				value: 'at_risk'
+			},
+			{
+				get label() {
+					return m.projectOnTrack();
+				},
+				value: 'on_track'
+			},
+			{
+				get label() {
+					return m.openProjects();
+				},
+				value: 'open'
+			},
+			{
+				get label() {
+					return m.projectsNotQualified();
+				},
+				value: 'not_qualified'
+			},
+			{
+				get label() {
+					return m.securityStepsNotStarted();
+				},
+				value: 'not_started'
+			},
+			{
+				get label() {
+					return m.securityStepsInProgress();
+				},
+				value: 'in_progress'
+			},
+			{
+				get label() {
+					return m.approvalPending();
+				},
+				value: 'waiting'
+			},
+			{
+				get label() {
+					return m.allStepsDone();
+				},
+				value: 'done'
+			},
+			{
+				get label() {
+					return m.liveWithoutSignOff();
+				},
+				value: 'live_without_sign_off'
+			},
+			{
+				get label() {
+					return m.tierNotVisible();
+				},
+				value: 'tier_not_visible'
+			}
+		],
+		multiple: true
+	}
+};
+
 export const PROJECT_KIND_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -388,6 +475,7 @@ export const LIBRARY_LABELS_FILTER: ListViewFilterConfig = {
 		optionsEndpoint: 'library-filtering-labels',
 		label: 'libraryFilteringLabels',
 		optionsLabelField: 'label',
+		translateOptions: false,
 		multiple: true
 	}
 };
@@ -2038,6 +2126,7 @@ export const listViewFields = {
 			head: ['authors', 'createdAt', 'filteringLabels'],
 			body: ['authors', 'created_at', 'filtering_labels']
 		},
+		groupBy: ['folder', 'perimeter', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -2157,6 +2246,7 @@ export const listViewFields = {
 			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
 			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
+		groupBy: ['folder', 'perimeter', 'risk_assessment', 'treatment', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -2290,6 +2380,7 @@ export const listViewFields = {
 				'updated_at'
 			]
 		},
+		groupBy: ['folder', 'status', 'category', 'priority', 'csf_function', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			commitment_state: COMMITMENT_STATE_FILTER,
@@ -2302,6 +2393,7 @@ export const listViewFields = {
 			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
 			filtering_labels: LABELS_FILTER,
 			reference_control: REFERENCE_CONTROL_FILTER,
+			linked_risk_assessments: RISK_ASSESSMENT_FILTER,
 			linked_risk_scenarios: LINKED_RISK_SCENARIO_FILTER,
 			eta: dateFilter('eta'),
 			start_date: dateFilter('start_date'),
@@ -2436,6 +2528,14 @@ export const listViewFields = {
 				'updated_at'
 			]
 		},
+		groupBy: [
+			'folder',
+			'type',
+			'asset_class',
+			'lifecycle_stage',
+			'security_tier',
+			'is_crown_jewel'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			type: ASSET_TYPE_FILTER,
@@ -2565,8 +2665,8 @@ export const listViewFields = {
 		}
 	},
 	'quick-forms': {
-		head: ['name', 'description', 'provider', 'pages', 'quickFormResponses', 'domain'],
-		body: ['name', 'description', 'provider', 'pages_count', 'responses_count', 'folder'],
+		head: ['name', 'useItWhen', 'formEffects', 'provider', 'pages', 'quickFormResponses', 'domain'],
+		body: ['name', 'use_when', 'guide', 'provider', 'pages_count', 'responses_count', 'folder'],
 		meta: ['id', 'urn'],
 		filters: {
 			folder: DOMAIN_FILTER
@@ -2616,6 +2716,7 @@ export const listViewFields = {
 			head: ['status', 'authors', 'filteringLabels'],
 			body: ['status', 'authors', 'filtering_labels']
 		},
+		groupBy: ['folder', 'perimeter', 'framework', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -3264,8 +3365,8 @@ export const listViewFields = {
 		}
 	},
 	purposes: {
-		head: ['legalBasis', 'description', 'customName', 'processing'],
-		body: ['legal_basis', 'description', 'name', 'processing'],
+		head: ['legalBasis', 'isMain', 'description', 'customName', 'processing'],
+		body: ['legal_basis', 'is_main', 'description', 'name', 'processing'],
 		filters: {
 			processing: PROCESSING_FILTER,
 			legal_basis: LEGAL_BASIS_FILTER
@@ -3344,9 +3445,10 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			classification: CLASSIFICATION_FILTER,
-			category: ORGANISATION_ISSUE_CATEGORY_FILTER,
-			origin: ORGANISATION_ISSUE_ORIGIN_FILTER,
-			status: ORGANISATION_ISSUE_STATUS_FILTER,
+			status: RISK_ASSESSMENT_STATUS_FILTER,
+			authors: AUTHOR_FILTER,
+			due_date: dateFilter('due_date'),
+			eta: dateFilter('eta'),
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER,
 			filtering_labels: LABELS_FILTER
@@ -3599,6 +3701,7 @@ export const listViewFields = {
 			head: ['authors', 'filteringLabels', 'reportedAt'],
 			body: ['authors', 'filtering_labels', 'reported_at']
 		},
+		groupBy: ['folder', 'perimeter', 'category', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -3663,6 +3766,7 @@ export const listViewFields = {
 			head: ['description', 'priority', 'createdAt', 'updatedAt'],
 			body: ['description', 'priority', 'created_at', 'updated_at']
 		},
+		groupBy: ['findings_assessment', 'folder', 'severity', 'status', 'priority', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			findings_assessment: FINDINGS_BINDER_FILTER,
@@ -4024,12 +4128,17 @@ export const listViewFields = {
 			'progress',
 			'folder'
 		],
+		optionalFields: {
+			head: ['signOff', 'mainAsset', 'lifecycleStage'],
+			body: ['sign_off', 'main_asset_name', 'main_asset_lifecycle']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			kind: PROJECT_KIND_FILTER,
 			status: PROJECT_STATUS_FILTER,
 			health: PROJECT_HEALTH_FILTER,
 			main_asset__security_tier: ASSET_SECURITY_TIER_FILTER,
+			security_status: PROJECT_SECURITY_STATUS_FILTER,
 			filtering_labels: LABELS_FILTER
 		}
 	},

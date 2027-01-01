@@ -229,7 +229,7 @@
 	"eventsHistory": "Aktivitetshistorikk",
 	"viewHistory": "Vis historikk",
 	"linkedModels": "Tilknyttede objekter",
-	"notes": "notater",
+	"notes": "Notater",
 	"complianceAssessments": "Samsvarsvurderinger",
 	"complianceAssessment": "Samsvarsvurdering",
 	"evidences": "Bevis",
@@ -5748,5 +5748,13 @@
 				"countPlural=other": "{count} målinger"
 			}
 		}
-	]
+	],
+	"targetType": "Måltype",
+	"isBreached": "Brutt",
+	"committedEta": "Avtalt dato",
+	"committedAt": "Forpliktelse inngått",
+	"isCurrent": "Nåværende",
+	"isDerived": "Beregnet",
+	"inputs": "Inndata",
+	"assetRefId": "Verdi-ID"
 }

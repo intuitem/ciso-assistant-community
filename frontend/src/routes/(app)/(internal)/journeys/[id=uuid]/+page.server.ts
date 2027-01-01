@@ -17,6 +17,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 			journey: null,
 			steps: [],
 			stats: {},
+			permissions: [],
 			createForms: {},
 			title: 'journeyDashboard'
 		};
@@ -43,6 +44,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 		journey: dashboard.journey,
 		steps: dashboard.steps,
 		stats: dashboard.stats,
+		permissions: dashboard.permissions as string[],
 		createForms,
 		title: 'journeyDashboard'
 	};

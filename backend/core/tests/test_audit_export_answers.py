@@ -29,7 +29,7 @@ from core.tests.test_audit_word_export import (  # noqa: F401  (fixtures)
 from core.utils import build_answers_dict, parse_answers_cell, render_answers_cell
 from core.views import AUDIT_QUESTIONS_COLUMNS
 from data_wizard.mapping import analyze
-from iam.models import Folder
+from iam.models import Folder, User
 
 
 def build_audit(name, requirement_count):
@@ -436,13 +436,14 @@ class TestArchiveAnswers:
     def test_answers_do_not_add_a_query_per_requirement(self, admin_client):  # noqa: F811
         from core.views import generate_html
 
+        user = User.objects.get(is_superuser=True)
         counts = []
         for name, size in (("fewzip", 1), ("manyzip", 5)):
             audit = build_audit(name, size)
             for index in range(size):
                 attach_files(audit, f"REQ-{index}", "policy.pdf")
             with CaptureQueriesContext(connection) as queries:
-                generate_html(audit)
+                generate_html(audit, user)
             counts.append(
                 sum(
                     f'FROM "core_{table}"' in q["sql"]

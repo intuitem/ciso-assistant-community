@@ -22,6 +22,10 @@ version: 1
 publication_date: 2026-03-02
 provider: ANSSI
 packager: intuitem
+labels:
+- BASELINE
+- SMB
+- FRANCE
 objects:
   reference_controls:
   - urn: urn:intuitem:risk:function:anssi-monaidecyber:gouvernance-infos-et-activites-a-proteger_niveau1

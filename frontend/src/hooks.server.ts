@@ -19,6 +19,7 @@ import {
 import {
 	defineCustomServerStrategy,
 	extractLocaleFromHeader,
+	getTextDirection,
 	toLocale
 } from '#paraglide/runtime.js';
 
@@ -250,7 +251,11 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 		// cookie must be validated here the way paraglide would on the normal path.
 		const locale = toLocale(event.cookies.get('CISO_LOCALE')) ?? DEFAULT_LANGUAGE;
 		return resolve(event, {
-			transformPageChunk: ({ html }) => html.replace('%lang%', locale).replace('%theme%', '')
+			transformPageChunk: ({ html }) =>
+				html
+					.replace('%lang%', locale)
+					.replace('%dir%', getTextDirection(locale))
+					.replace('%theme%', '')
 		});
 	}
 
@@ -336,6 +341,7 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 			transformPageChunk: ({ html }) => {
 				return html
 					.replace('%lang%', locale)
+					.replace('%dir%', getTextDirection(locale))
 					.replace('%theme%', event.locals.user?.preferences?.ui?.theme ?? '');
 			}
 		});

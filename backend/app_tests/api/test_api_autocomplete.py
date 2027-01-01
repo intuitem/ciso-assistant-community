@@ -197,7 +197,7 @@ class TestLightweightAutocompletePayloads:
     ):
         """Precomputing paths reads the whole Folder table: pickers whose rows
         show no path, such as actors, must not pay it on every keystroke."""
-        from core import views
+        from core.views import base as views
 
         computed = []
         compute = views.get_optimized_object_data

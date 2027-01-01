@@ -96,7 +96,7 @@
 						: ''}"
 				>
 					<i class="fa-solid fa-folder-open"></i>
-					{folderName}
+					<bdi>{folderName}</bdi>
 				</h3>
 				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 					{#each audits as audit, ai}
@@ -113,13 +113,17 @@
 										{audit.name}
 									</h4>
 									{#if audit.framework}
-										<p class="text-xs text-surface-500-500 mt-1 truncate">
-											<i class="fa-solid fa-book mr-1 text-surface-400-600"></i>{audit.framework}
+										<p class="flex items-center text-xs text-surface-500-500 mt-1">
+											<i class="fa-solid fa-book mr-1 text-surface-400-600"></i><span
+												class="truncate">{audit.framework}</span
+											>
 										</p>
 									{/if}
 									{#if audit.actor}
-										<p class="text-xs text-surface-500-500 mt-0.5 truncate">
-											<i class="fa-solid fa-user mr-1 text-surface-400-600"></i>{audit.actor}
+										<p class="flex items-center text-xs text-surface-500-500 mt-0.5">
+											<i class="fa-solid fa-user mr-1 text-surface-400-600"></i><span
+												class="truncate">{audit.actor}</span
+											>
 										</p>
 									{/if}
 								</div>

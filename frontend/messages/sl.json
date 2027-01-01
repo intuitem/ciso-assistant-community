@@ -258,7 +258,7 @@
 	"eventsHistory": "Zgodovina dogodkov",
 	"viewHistory": "Prikaži zgodovino",
 	"linkedModels": "Povezani objekti",
-	"notes": "opombe",
+	"notes": "Opombe",
 	"complianceAssessments": "Revizije",
 	"complianceAssessment": "Revizija",
 	"evidences": "Dokazi",
@@ -6156,5 +6156,13 @@
 	"assetTierChanges": "Zgodovina varnostnih ravni",
 	"tierNoteRequiredHelpText": "Obvezno. Shrani se v zgodovino ravni.",
 	"moreFields": "Več polj ({count})",
-	"fewerFields": "Manj polj"
+	"fewerFields": "Manj polj",
+	"targetType": "Vrsta cilja",
+	"isBreached": "Prekršeno",
+	"committedEta": "Datum zaveze",
+	"committedAt": "Zaveza sprejeta",
+	"isCurrent": "Trenutno",
+	"isDerived": "Izračunano",
+	"inputs": "Vhodi",
+	"assetRefId": "ID sredstva"
 }

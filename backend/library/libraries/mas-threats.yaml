@@ -12,6 +12,8 @@ version: 2
 publication_date: 2025-04-24
 provider: OWASP
 packager: intuitem
+labels:
+- AI
 translations:
   de:
     name: OWASP GenAI Security Project – Bedrohungsmodellierung für Multi-Agenten-Systeme

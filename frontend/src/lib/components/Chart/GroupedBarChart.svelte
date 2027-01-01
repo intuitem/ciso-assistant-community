@@ -5,7 +5,8 @@
 
 	interface Series {
 		name: string;
-		data: number[];
+		/** null leaves the bar out, with no label. */
+		data: (number | null)[];
 	}
 
 	interface Props {
@@ -19,8 +20,10 @@
 		stack?: string;
 		/** Series colors, in series order; omit for the theme palette. */
 		colors?: string[];
-		/** Called with the clicked category index; omit to leave the bars inert. */
-		onSelect?: (index: number) => void;
+		/** Print each value on its bar. */
+		showValues?: boolean;
+		/** Called with the clicked category and series; omit to leave the bars inert. */
+		onSelect?: (index: number, seriesIndex: number) => void;
 		width?: string;
 		height?: string;
 		classesContainer?: string;
@@ -34,6 +37,7 @@
 		horizontal = false,
 		stack,
 		colors,
+		showValues = false,
 		onSelect,
 		width = 'w-auto',
 		height = 'h-full',
@@ -105,6 +109,7 @@
 							type: 'bar',
 							data: s.data,
 							stack,
+							label: { show: showValues },
 							emphasis: {
 								focus: 'series'
 							}
@@ -119,7 +124,8 @@
 					? {
 							onChart: (chart: any) =>
 								chart.on('click', (params: any) => {
-									if (params.dataIndex !== undefined) onSelect(params.dataIndex);
+									if (params.dataIndex !== undefined)
+										onSelect(params.dataIndex, params.seriesIndex);
 								})
 						}
 					: undefined

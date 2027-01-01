@@ -224,6 +224,7 @@ See [Read objects](actions.md#read-objects).
 - `task_template`: creates the occurrence too. Upsert re-dates it.
 - `validation_flow`: the requester is the run identity, unless `requester` names a user who can view and change validation flows in the domain.
 - `right_request`: opens in **New**.
+- `quick_form_response`: opens a draft quick form. `subject` fills and locks the subject question; `answers` prefills answers by question URN (empty templates leave a question blank), and respondents can change them before submitting. A key with a colon or a hyphen is read in a compute step first, not in a template.
 
 See [Create object](actions.md#create-object).
 

@@ -54,6 +54,25 @@ else:
     ic.disable()
 
 
+def _reply_json(res: requests.Response) -> Optional[dict]:
+    """Parse a reply that should be JSON, or say what the server sent instead.
+
+    A reverse proxy or an SSO portal answers 200 with an HTML page, and
+    ``res.json()`` then raises a JSONDecodeError the caller never explains.
+    """
+    try:
+        data = res.json()
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        print(
+            f"The server didn't reply with a JSON object: {res.text[:200]}",
+            file=sys.stderr,
+        )
+        return None
+    return data
+
+
 def ids_map(model, folder=None, url_parameters=None):
     if not TOKEN:
         print(
@@ -72,9 +91,17 @@ def ids_map(model, folder=None, url_parameters=None):
     headers = {"Authorization": f"Token {TOKEN}"}
     res = requests.get(url, headers=headers, verify=VERIFY_CERTIFICATE)
     if res.status_code != 200:
-        print("something went wrong. check authentication.")
+        print(
+            f"The server didn't reply as expected: {res.status_code} {res.reason}: {res.text[:200]}",
+            file=sys.stderr,
+        )
         sys.exit(1)
-    data = res.json()
+    data = _reply_json(res)
+    if data is None:
+        # Same as the non-200 path above: a lookup that could not be read is a
+        # failure, not an empty result, so `get-*` must not print null and
+        # exit 0.
+        sys.exit(1)
     if model == "frameworks" and isinstance(data, dict):
         next_url = data.get("next")
         if isinstance(next_url, str) and next_url:
@@ -97,17 +124,22 @@ def get_global_folder_id() -> Optional[str]:
     headers = {"Authorization": f"Token {TOKEN}"}
 
     res = requests.get(url, headers=headers, verify=VERIFY_CERTIFICATE)
-    if res.status_code == 200:
-        output = res.json()
-        for folder in output["results"]:
-            if folder["content_type"] == "GLOBAL":
-                GLOBAL_FOLDER_ID = folder["id"]
-                return GLOBAL_FOLDER_ID
-    else:
+    if res.status_code != 200:
         print(
             f"The server didn't reply as expected: {res.status_code} {res.reason}: {res.text}",
             file=sys.stderr,
         )
+        return None
+    output = _reply_json(res)
+    if output is None:
+        return None
+    for folder in output.get("results") or []:
+        if folder.get("content_type") == "GLOBAL":
+            GLOBAL_FOLDER_ID = folder["id"]
+            return GLOBAL_FOLDER_ID
+    print(
+        f"The server replied without a global folder: {res.text[:200]}", file=sys.stderr
+    )
 
 
 @cli.command(name="get-folders")
@@ -1095,7 +1127,13 @@ def backup_full(dest_dir, batch_size, resume):
             rprint(Text(res.text), file=sys.stderr)
             sys.exit(1)
 
-        data = res.json()
+        data = _reply_json(res)
+        if data is None or "results" not in data:
+            rprint(
+                "[bold red]Error fetching metadata: unexpected reply from the server[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         all_metadata.extend(data["results"])
         url = data.get("next")
         if url and not url.startswith("http"):
@@ -1535,7 +1573,13 @@ def restore_full(src_dir, verify_hashes):
             rprint(Text(res.text), file=sys.stderr)
         sys.exit(1)
 
-    result = res.json()
+    result = _reply_json(res)
+    if result is None:
+        rprint(
+            "[bold red]The restore request was sent but its outcome is unknown: check the instance before retrying[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     rprint(f"[green]✓ Database restored successfully[/green]")
 

@@ -892,6 +892,8 @@
 																	{@const [securityObjectiveName, securityObjectiveValue] =
 																		Object.entries(val)[0]}
 																	{safeTranslate(securityObjectiveName).toUpperCase()}: {securityObjectiveValue}
+																{:else if key === 'inputs'}
+																	{val.key}
 																{:else if key === 'choices_definition'}
 																	<span class="font-mono text-xs bg-surface-200-800 px-1 rounded"
 																		>{val.ref_id}</span
@@ -936,7 +938,10 @@
 												{/if}
 											{:else if value.id && !value.hexcolor}
 												{@const itemHref = `/${
-													data.model?.foreignKeyFields?.find((item) => item.field === key)?.urlModel
+													data.urlModel === 'commitments' && key === 'target'
+														? urlModelForDjangoName(data.data.target_type)
+														: data.model?.foreignKeyFields?.find((item) => item.field === key)
+																?.urlModel
 												}/${value.id}`}
 												{#if key === 'ro_to_couple'}
 													<Anchor breadcrumbAction="push" href={itemHref} class="anchor"

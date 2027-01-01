@@ -11,6 +11,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import TableRowActions from '#lib/components/TableRowActions/TableRowActions.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
+	import { logicalKey } from '#lib/utils/direction.js';
 	import type { ModelMapEntry } from '#lib/utils/crud.js';
 	import {
 		allNodes,
@@ -154,7 +155,7 @@
 	function onRowKeydown(event: KeyboardEvent, node: DomainTreeNode, index: number) {
 		if (event.target !== event.currentTarget) return; // typed in a control of the row
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
-		switch (event.key) {
+		switch (logicalKey(event.key)) {
 			case 'ArrowDown':
 				focusRow(index + 1);
 				break;

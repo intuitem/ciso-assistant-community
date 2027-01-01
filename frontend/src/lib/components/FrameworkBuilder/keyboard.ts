@@ -1,3 +1,4 @@
+import { logicalKey } from '#lib/utils/direction.js';
 import type { BuilderStore } from './builder-state';
 
 export interface FocusedNodeInfo {
@@ -46,12 +47,15 @@ export function installKeyboardHandlers(builder: BuilderStore): () => void {
 		// keys into alternate symbols. e.code stays stable: 'Enter',
 		// 'ArrowLeft', 'ArrowRight'.
 		if (e.altKey && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-			if (e.code === 'ArrowRight') {
-				if (builder.indentNode(focused.nodeId)) e.preventDefault();
+			// Even when the node cannot move: Alt+arrow is the browser's Back / Forward.
+			if (logicalKey(e.code) === 'ArrowRight') {
+				builder.indentNode(focused.nodeId);
+				e.preventDefault();
 				return;
 			}
-			if (e.code === 'ArrowLeft') {
-				if (builder.outdentNode(focused.nodeId)) e.preventDefault();
+			if (logicalKey(e.code) === 'ArrowLeft') {
+				builder.outdentNode(focused.nodeId);
+				e.preventDefault();
 				return;
 			}
 			if (e.code === 'Enter' || e.code === 'NumpadEnter') {

@@ -35,9 +35,8 @@ publication_date: 2026-10-14
 provider: MK / SZTFH
 packager: aafeher
 labels:
-- KIBERTV
-- HUNGARY
 - NIS2
+- HUNGARY
 objects:
   framework:
     urn: urn:aafeher:risk:framework:hu-1-2025-sztfh-rendelet-elemi-kovetelmenyek

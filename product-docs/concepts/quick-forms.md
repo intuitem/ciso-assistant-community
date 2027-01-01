@@ -73,6 +73,8 @@ The same form can be published more than once — to different audiences, landin
 
 Publishing is necessary but not sufficient: a publication becomes reachable when a **portal tile** points at it. **My requests** lists the portals you can ask from, not the publications themselves.
 
+People answer a form a page at a time or one question at a time. See [Quick form answering modes](../features/quick-form-answering-modes.md).
+
 {% hint style="info" %}
 A portal tile does not have to point at a publication. It can be wired straight to a quick form — the **inline** wiring — and then it carries the domain, reviewers and drafts policy itself instead of inheriting them. What it cannot carry is an audience, so it authorises on domain permissions instead: whoever clicks it must be allowed to create a request in the domain the tile names.
 
@@ -187,10 +189,19 @@ Questions can ask for a file. Uploads are held on the answer, and a reviewer who
 
 ## Authoring a form
 
-Quick forms are library content. There are two ways to get one:
+Quick forms are library content. There are several ways to get one:
 
+- **Add a shipped one** from **More forms you can add**, under the **Quick forms** list. Each says when to use it and what it updates; open it to read its questions first. You need the right to load libraries.
 - **Import a library** that contains one, from **Libraries** — the same route as a framework or a risk matrix.
 - **Build your own** in the library builder: **New quick form** creates the draft and opens the editor. Pages, questions, choices, scores, conditions and outcome rules are all edited there, and the result is a library you can export and re-import elsewhere.
 - **Convert a framework** whose requirements carry questions: in the library builder, **Convert to quick form** turns each assessable requirement that has questions into a page. A framework without any such requirement cannot be converted. See [Convert between a quick form and a framework](../configuration/authoring/library-builder.md#convert-between-a-quick-form-and-a-framework).
+
+### Say what the form is for
+
+Give each form a **Use it when** sentence: the situation it is for, in the words of the person filling it. CISO Assistant adds what the form does by itself, from its **On accept** setting, or says that it only records a request. People see both in the **Quick forms** list, on the form, on each request until it is closed, and in the **Security** tab of a project. Without a sentence, the form's description is shown.
+
+Forms that write the same thing point to each other under **Similar forms**, with their own sentence, so that people can pick the right one. You only see the forms you can view.
+
+On a portal, a quick form tile without a description shows the sentence.
 
 Because a form is library content, it is versioned like one. Re-importing a newer version updates the form in place — except for questions already answered by a request that has left draft. Those are kept deliberately: deleting them would rewrite the record a decision was made on.

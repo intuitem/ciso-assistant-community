@@ -10,6 +10,9 @@ version: 1
 publication_date: 2026-08-25
 provider: UNESCO
 packager: intuitem
+labels:
+- AI
+- GOVERNMENT
 objects:
   framework:
     urn: urn:intuitem:risk:framework:unesco-ai-maturity-framework

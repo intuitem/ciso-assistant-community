@@ -3341,5 +3341,13 @@
 	"assetTierChanges": "सुरक्षा टियर इतिहास",
 	"tierNoteRequiredHelpText": "आवश्यक। टियर इतिहास में रखा जाता है।",
 	"moreFields": "और फ़ील्ड ({count})",
-	"fewerFields": "कम फ़ील्ड"
+	"fewerFields": "कम फ़ील्ड",
+	"targetType": "लक्ष्य का प्रकार",
+	"isBreached": "उल्लंघन हुआ",
+	"committedEta": "प्रतिबद्धता की तिथि",
+	"committedAt": "प्रतिबद्धता लेने की तिथि",
+	"isCurrent": "वर्तमान",
+	"isDerived": "परिकलित",
+	"inputs": "इनपुट",
+	"assetRefId": "संपत्ति आईडी"
 }

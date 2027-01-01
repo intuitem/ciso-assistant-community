@@ -13,6 +13,9 @@ version: 1
 publication_date: 2026-03-26
 provider: EU
 packager: intuitem
+labels:
+- IDENTITY
+- EU
 objects:
   framework:
     urn: urn:intuitem:risk:framework:eudi_arf_hlrs
