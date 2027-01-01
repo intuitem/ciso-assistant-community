@@ -24,6 +24,7 @@
 		dropped: m.quickFormDropped(),
 		auto: m.quickFormAutoClosed()
 	};
+	const resolutionLabel = (r: any) => r.decision_labels?.[r.resolution] ?? RESOLUTION[r.resolution];
 
 	const COLORS: Record<string, string> = {
 		red: 'bg-red-100 text-red-800 ring-red-300 dark:bg-red-950 dark:text-red-200 dark:ring-red-800',
@@ -136,7 +137,7 @@
 							? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
 							: r.resolution === 'rejected'
 								? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-								: 'bg-surface-200-800 text-surface-500'}">{RESOLUTION[r.resolution]}</span
+								: 'bg-surface-200-800 text-surface-500'}">{resolutionLabel(r)}</span
 					>
 				{/if}
 				{#if r.cloned_from}

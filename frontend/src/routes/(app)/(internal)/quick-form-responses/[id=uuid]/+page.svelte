@@ -40,6 +40,12 @@
 
 	const response = $derived(data.response);
 	const content = $derived(data.content);
+	const decisionLabels = $derived(
+		(response.decision_labels ?? content.quick_form?.decision_labels ?? {}) as Record<
+			string,
+			string
+		>
+	);
 	const visiblePages = $derived((content.pages ?? []).filter((p: any) => !p.hidden));
 	const formQuestions = $derived(allQuestions(content.pages ?? []));
 
@@ -897,7 +903,7 @@
 								...(Object.keys(activeOverrides).length ? { overrides: activeOverrides } : {})
 							})}
 					>
-						<i class="fa-solid fa-check mr-1"></i>{m.quickFormAccept()}
+						<i class="fa-solid fa-check mr-1"></i>{decisionLabels.accept ?? m.quickFormAccept()}
 					</button>
 					<button
 						type="button"
@@ -910,7 +916,7 @@
 								observation: reopenObservation || null
 							})}
 					>
-						<i class="fa-solid fa-xmark mr-1"></i>{m.quickFormReject()}
+						<i class="fa-solid fa-xmark mr-1"></i>{decisionLabels.reject ?? m.quickFormReject()}
 					</button>
 				{/if}
 			</div>

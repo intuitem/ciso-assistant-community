@@ -103,7 +103,7 @@ graph LR
 | **In review** | A reviewer has taken it. Claiming is optional — a quick decision does not require it first |
 | **Closed** | Decided, with a resolution |
 
-A closed request carries a **Resolution**: _Accepted_, _Rejected_, _Dropped_ (the requester withdrew it), or _Closed automatically_. Reject is the reviewer's act and drop is the requester's; neither substitutes for the other.
+A closed request carries a **Resolution**: _Accepted_, _Rejected_, _Dropped_ (the requester withdrew it), or _Closed automatically_. Reject is the reviewer's act and drop is the requester's; neither substitutes for the other. A form can name its own accept and reject buttons and results in the library definition (`decision_labels`, with optional per-language `translations`); the stored resolution values stay `accepted` and `rejected`.
 
 A reviewer can also send a request back to **Draft**, which returns it to the requester to change and resubmit.
 

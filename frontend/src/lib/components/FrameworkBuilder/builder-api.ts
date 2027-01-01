@@ -31,6 +31,7 @@ export interface DraftJSON {
 		outcomes_definition: Record<string, unknown>[] | null;
 		subject_question_urn?: string | null;
 		on_accept?: Record<string, unknown>[];
+		decision_labels?: Record<string, string>;
 		use_when?: string | null;
 		field_visibility?: VisibilityMap;
 		score_calculation_method?: string;

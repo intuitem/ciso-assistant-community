@@ -866,7 +866,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
         open_dpias = on_processings.filter(
             quick_form__in=forms_with_target("processing.dpia"),
             status__in=open_statuses,
-        )
+        ).select_related("quick_form")
         open_ids = open_dpias.values("subject_object_id")
         not_required = viewable.filter(dpia_required=False)
         # Screenings waiting on a reviewer, whatever form they came from.
@@ -876,7 +876,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 QuickFormResponse.Status.SUBMITTED,
                 QuickFormResponse.Status.IN_REVIEW,
             ],
-        )
+        ).select_related("quick_form")
         by_state = {
             # The to-do list: required, no DPIA of record and none under way.
             "required_without_dpia": required.filter(dpia__isnull=True).exclude(
@@ -901,7 +901,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
         if search:
             rows = rows.filter(Q(name__icontains=search) | Q(ref_id__icontains=search))
         # Most urgent first; oldest requirement first, never dated (backfilled) leading.
-        rows = rows.select_related("folder", "dpia").order_by(
+        rows = rows.select_related("folder", "dpia__quick_form").order_by(
             Case(
                 When(dpia_required=True, dpia__isnull=True, then=0),
                 When(dpia_required=True, then=1),
@@ -941,6 +941,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "ref_id": response.ref_id,
                 "status": response.status,
                 "resolution": response.resolution,
+                "decision_labels": response.quick_form.get_decision_labels_translated,
             }
 
         def state_of(p):

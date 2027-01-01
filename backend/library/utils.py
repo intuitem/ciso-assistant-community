@@ -618,6 +618,10 @@ class QuickFormImporter:
                 f"{'s' if len(errors) > 1 else ''} detected, page {index + 1} "
                 f"has the following error : {error}"
             )
+        from core.quick_form_decisions import decision_labels_error
+
+        if (error := decision_labels_error(self.quick_form_data)) is not None:
+            return f"[QUICK_FORM_ERROR] {error}"
         if (error := subject_question_error(self.quick_form_data)) is not None:
             return f"[QUICK_FORM_ERROR] {error}"
         if error := outcome_rule_id_error(self.quick_form_data):
@@ -654,6 +658,7 @@ class QuickFormImporter:
                 description=self.quick_form_data.get("description"),
                 annotation=self.quick_form_data.get("annotation"),
                 use_when=self.quick_form_data.get("use_when") or "",
+                decision_labels=self.quick_form_data.get("decision_labels") or {},
                 # Carried here as well as in `update_quick_forms`: a field honoured on
                 # re-import but dropped on first load silently works only for authors
                 # who happened to publish twice.

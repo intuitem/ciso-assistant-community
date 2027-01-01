@@ -3189,6 +3189,10 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
     is_deletable = serializers.SerializerMethodField()
     awaiting_conversion = serializers.BooleanField(read_only=True)
     subject = serializers.SerializerMethodField()
+    decision_labels = serializers.SerializerMethodField()
+
+    def get_decision_labels(self, obj):
+        return obj.quick_form.get_decision_labels_translated
 
     def get_subject(self, obj):
         user = getattr(self.context.get("request"), "user", None)

@@ -79,6 +79,7 @@ def quick_form_to_editor_doc(quick_form: dict, *, locale: str = "en") -> dict:
     )
     doc["framework_meta"]["use_when"] = quick_form.get("use_when")
     doc["framework_meta"]["on_accept"] = quick_form.get("on_accept") or []
+    doc["framework_meta"]["decision_labels"] = quick_form.get("decision_labels") or {}
     doc["framework_meta"]["scales_definition"] = (
         quick_form.get("scales_definition") or []
     )
@@ -144,6 +145,11 @@ def editor_doc_to_quick_form_object(
             result["on_accept"] = meta["on_accept"]
         else:
             result.pop("on_accept", None)
+    if "decision_labels" in meta:
+        if meta.get("decision_labels"):
+            result["decision_labels"] = meta["decision_labels"]
+        else:
+            result.pop("decision_labels", None)
     if "scales_definition" in meta:
         if meta.get("scales_definition"):
             result["scales_definition"] = meta["scales_definition"]
@@ -159,6 +165,7 @@ QUICK_FORM_ONLY_META_KEYS = {
     "use_when",
     "subject_question_urn",
     "on_accept",
+    "decision_labels",
     "scales_definition",
     "scores_definition",
     "outcomes_definition",
@@ -243,6 +250,7 @@ def quick_form_to_framework_object(
         framework.pop(key, None)
     for translation in (framework.get("translations") or {}).values():
         translation.pop("use_when", None)
+        translation.pop("decision_labels", None)
     framework["requirement_nodes"] = [
         {
             key: value

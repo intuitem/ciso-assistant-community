@@ -890,6 +890,32 @@ describe('translation operations on top-level requirement nodes', () => {
 		expect(root.questions[0].question.choices[0].translations?.en?.value).toBe('Yes');
 	});
 
+	it('setBaseLocale swaps quick form decision labels in the base and translations', () => {
+		const english = { accept: 'Grant', accepted: 'Granted' };
+		const french = { accept: 'Accorder', accepted: 'Accordé' };
+		const fw = makeFramework({
+			locale: 'en',
+			available_languages: ['en', 'fr'],
+			decision_labels: english,
+			translations: {
+				fr: { name: 'Formulaire', decision_labels: french }
+			} as unknown as Framework['translations']
+		});
+		const s = createBuilderState(fw, [], []);
+		s.setBaseLocale('fr');
+		const next = get(s.framework);
+		expect(next.locale).toBe('fr');
+		expect(next.decision_labels).toEqual(french);
+		expect(next.translations?.en?.decision_labels).toEqual(english);
+		expect(next.translations?.fr).toBeUndefined();
+		const draft = serializeDraft(next, []);
+		expect(draft.framework_meta.decision_labels).toEqual(french);
+		expect(
+			(draft.framework_meta.translations as Record<string, Record<string, unknown>>).en
+				.decision_labels
+		).toEqual(english);
+	});
+
 	it('getTranslationProgress counts questions and choices on a top-level node', () => {
 		const s = seedTopLevelWithQuestion();
 		// 3 translatable strings: node.name, question.text, choice.value — all already have fr.

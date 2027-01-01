@@ -231,7 +231,8 @@
 												href={`/quick-form-responses/${row.dpia.id}`}>{row.dpia.ref_id}</a
 											>
 											<span class="badge preset-tonal-surface text-xs"
-												>{safeTranslate(row.dpia.resolution || row.dpia.status)}</span
+												>{row.dpia.decision_labels?.[row.dpia.resolution] ??
+													safeTranslate(row.dpia.resolution || row.dpia.status)}</span
 											>
 										{:else}
 											<span class="text-surface-400">—</span>

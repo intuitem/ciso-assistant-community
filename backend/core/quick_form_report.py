@@ -161,7 +161,18 @@ def quick_form_response_context(response, user=None) -> dict:
         "form": str(response.quick_form.get_name_translated),
         "folder": response.folder.name if response.folder else "",
         "status": response.get_status_display(),
-        "resolution": response.get_resolution_display()
+        "resolution": (
+            (
+                response.quick_form.get_decision_label_translated(response.resolution)
+                if response.resolution
+                in (
+                    response.Resolution.ACCEPTED,
+                    response.Resolution.REJECTED,
+                )
+                else None
+            )
+            or response.get_resolution_display()
+        )
         if response.resolution
         else _MISSING,
         "decided_by": decided_by_label,
