@@ -6103,6 +6103,7 @@
 	"visibilityEdit": "Edit",
 	"visibilityRead": "Read",
 	"answers": "Answers",
+	"answersPrefillHint": "Optional JSON object keyed by question URN. Values may use templates; an empty rendered value leaves the question unanswered.",
 	"respondentAlignment": "Respondent alignment",
 	"thresholds": "Thresholds",
 	"thresholdsHint": "Color the value when conditions match. First matching row wins.",
@@ -9586,5 +9587,7 @@
 	"quickFormKeysNewLine": "[Shift] + [Enter] new line",
 	"aboutThisForm": "About this form",
 	"fullScreen": "Full screen",
-	"exitFullScreen": "Exit full screen"
+	"exitFullScreen": "Exit full screen",
+	"groupBy": "Group by",
+	"thenBy": "Then by"
 }

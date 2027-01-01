@@ -7,6 +7,7 @@ import {
 	slide as svelteSlide,
 	type TransitionConfig
 } from 'svelte/transition';
+import { isRtl } from '#lib/utils/direction.js';
 
 // Svelte transitions run from JS, so the CSS reduced-motion guard in app.css can't reach them.
 function still<P>(params: P): P {
@@ -14,7 +15,12 @@ function still<P>(params: P): P {
 }
 
 export const fade: typeof svelteFade = (node, params) => svelteFade(node, still(params));
-export const fly: typeof svelteFly = (node, params) => svelteFly(node, still(params));
+// A positive `x` comes from the end of the line: the left in RTL.
+export const fly: typeof svelteFly = (node, params) =>
+	svelteFly(
+		node,
+		still(typeof params?.x === 'number' && isRtl() ? { ...params, x: -params.x } : params)
+	);
 export const scale: typeof svelteScale = (node, params) => svelteScale(node, still(params));
 export const slide: typeof svelteSlide = (node, params) => svelteSlide(node, still(params));
 export const flip: typeof svelteFlip = (node, fromTo, params) =>

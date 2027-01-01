@@ -28,11 +28,13 @@ from django.db.models import (
     ProtectedError,
     QuerySet,
     Prefetch,
+    Count,
+    BooleanField,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
 
-from collections import deque
+from collections import defaultdict, deque
 from uuid import UUID
 import django_filters as df
 
@@ -629,6 +631,115 @@ class _ViewableObjects(list):
 
     def exists(self):
         return bool(self)
+
+
+class GroupByMixin:
+    """Opt-in grouping for a list: `group_counts/?group_by=<name>` counts the rows per
+    value, and `group_<name>=<value>` narrows any list request to one group."""
+
+    group_by_fields: dict[str, str] = {}
+    HIDDEN_GROUP = "hidden"
+
+    def _hidden_group_values(self, related_model):
+        allowed = self._get_accessible_ids_map({related_model})[related_model]
+        if allowed is None:
+            return related_model.objects.none()
+        return related_model.objects.exclude(id__in=allowed)
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        for name, path in self.group_by_fields.items():
+            value = self.request.query_params.get(f"group_{name}")
+            if value is None:
+                continue
+            related_model = self._resolve_related_model(path.replace("__", "."))
+            if value == "":
+                condition = Q(**{f"{path}__isnull": True})
+                if related_model is None and isinstance(
+                    self.model._meta.get_field(path), CharField
+                ):
+                    condition |= Q(**{path: ""})
+            elif related_model:
+                group = self._hidden_group_values(related_model)
+                if value != self.HIDDEN_GROUP:
+                    group = related_model.objects.filter(id=value).exclude(
+                        id__in=group.values("id")
+                    )
+                condition = Q(**{f"{path}__in": group})
+            else:
+                condition = Q(**{path: value})
+            try:
+                matching = self.model.objects.filter(condition)
+            except ValueError, ValidationError:
+                raise DRFValidationError({f"group_{name}": "invalid value"})
+            queryset = queryset.filter(pk__in=matching.values("pk"))
+        return queryset
+
+    @action(detail=False, name="Row counts per group")
+    def group_counts(self, request):
+        name = request.query_params.get("group_by")
+        if name not in self.group_by_fields:
+            raise DRFValidationError({"group_by": "unsupported field"})
+        path = self.group_by_fields[name]
+
+        # Filters may join the grouped relation or duplicate rows: count from bare ids.
+        ids = self.filter_queryset(self.get_queryset()).order_by().values("pk")
+        rows = self.model.objects.filter(pk__in=ids)
+        counts: dict = defaultdict(int)
+        for value, count in rows.order_by().values_list(path).annotate(Count("pk")):
+            counts["" if value in (None, "") else value] += count
+        empty = counts.pop("", 0)
+
+        related_model = self._resolve_related_model(path.replace("__", "."))
+        field = related_model is None and self.model._meta.get_field(path)
+        if isinstance(field, BooleanField):
+            results = [
+                {
+                    "value": str(value),
+                    "label": "yes" if value else "no",
+                    "count": counts[value],
+                    "locked": path == "is_locked" and value,
+                }
+                for value in (True, False)
+                if value in counts
+            ]
+        elif related_model is None:
+            # The display name, as list cells show it; the client translates it the same way.
+            results = [
+                {
+                    "value": value,
+                    "label": str(label),
+                    "count": counts[value],
+                }
+                for value, label in field.choices
+                if value in counts
+            ]
+        else:
+            hidden = self._hidden_group_values(related_model)
+            hidden_count = rows.filter(**{f"{path}__in": hidden}).distinct().count()
+            names = {f.name for f in related_model._meta.fields}
+            objects = (
+                related_model.objects.filter(id__in=counts.keys())
+                .exclude(id__in=hidden.values("id"))
+                .select_related(*names & {"folder", "user", "team", "entity"})
+            )
+            results = [
+                {
+                    "value": str(obj.id),
+                    "label": str(obj),
+                    "count": counts[obj.id],
+                    "locked": getattr(obj, "is_locked", False),
+                }
+                for obj in objects
+            ]
+            results.sort(key=lambda group: group["label"].lower())
+            if hidden_count:
+                results.append(
+                    {"value": self.HIDDEN_GROUP, "label": None, "count": hidden_count}
+                )
+        if empty:
+            results.append({"value": "", "label": "--", "count": empty})
+        return Response({"results": results})
 
 
 class ExportMixin:

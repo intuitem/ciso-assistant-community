@@ -135,8 +135,8 @@
 		>
 			{#each columns as column (column.date)}
 				<div
-					class="absolute bottom-0 flex -translate-x-1/2 flex-col-reverse items-center gap-0.5"
-					style="left: {column.left}%"
+					class="absolute bottom-0 flex -translate-x-1/2 rtl:translate-x-1/2 flex-col-reverse items-center gap-0.5"
+					style="inset-inline-start: {column.left}%"
 				>
 					{#each column.items.slice(0, MAX_STACK) as item (item.id)}
 						{@const tip = `${item.name} · ${format(item.date)}`}

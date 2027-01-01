@@ -9,6 +9,8 @@
 	import { onMount } from 'svelte';
 
 	import { Toaster } from 'svelte-sonner';
+	import { LocaleProvider } from '@skeletonlabs/skeleton-svelte';
+	import { getLocale, getTextDirection } from '#paraglide/runtime.js';
 	import { afterNavigate } from '$app/navigation';
 	import { revealActiveTabs } from '#lib/utils/tabs.js';
 	import Modal from '#lib/components/Modals/Modal.svelte';
@@ -133,6 +135,12 @@
 	onMount(() => {
 		document.body.dataset.hydrated = 'true';
 	});
+
+	// Signing in switches to the user's language without a page load.
+	$effect(() => {
+		document.documentElement.lang = getLocale();
+		document.documentElement.dir = getTextDirection();
+	});
 </script>
 
 <svelte:head>
@@ -145,15 +153,17 @@
 	/>
 </svelte:head>
 
-<Modal components={modalRegistry} />
-<!-- offset clears the ChatWidget button (fixed bottom-6 right-6, 56px) -->
-<Toaster
-	position={$isBelowMd ? 'top-center' : 'bottom-right'}
-	offset={{ bottom: 96, right: 24 }}
-	visibleToasts={3}
-	gap={10}
-/>
-{@render children?.()}
+<LocaleProvider locale={getLocale()}>
+	<Modal components={modalRegistry} />
+	<!-- offset clears the ChatWidget button (fixed bottom-6 right-6, 56px) -->
+	<Toaster
+		position={$isBelowMd ? 'top-center' : 'bottom-right'}
+		offset={{ bottom: 96, right: 24 }}
+		visibleToasts={3}
+		gap={10}
+	/>
+	{@render children?.()}
+</LocaleProvider>
 
 {#if $flash}
 	{@const bg = $flash.type == 'success' ? '#3D9970' : '#FF4136'}

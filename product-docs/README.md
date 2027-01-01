@@ -21,6 +21,7 @@ CISO Assistant is an open-source GRC (Governance, Risk and Compliance) platform 
 - **Features** — a catalogue of shipped capabilities.
 - **Guides** — task-oriented walkthroughs, both onboarding and ongoing operations.
 - **AI and Integrations** — the REST API, the MCP server, and third-party integrations.
+- **Resources** — replays, blog and other official links, plus content from the community.
 - **Contributing** — how to extend CISO Assistant and improve this documentation.
 
 ## More from intuitem
