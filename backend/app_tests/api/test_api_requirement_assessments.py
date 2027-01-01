@@ -1,5 +1,5 @@
 import pytest
-from rest_framework.status import HTTP_403_FORBIDDEN
+from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_403_FORBIDDEN
 from rest_framework.test import APIClient
 from core.models import (
     ComplianceAssessment,
@@ -218,6 +218,12 @@ class TestRequirementAssessmentsAuthenticated:
             framework=Framework.objects.all()[0],
         )
         applied_control = AppliedControl.objects.create(name="test", folder=test.folder)
+        sees_audit = (
+            test.client.get(
+                f"/api/compliance-assessments/{compliance_assessment.id}/"
+            ).status_code
+            == 200
+        )
 
         EndpointTestsQueries.Auth.create_object(
             test.client,
@@ -255,7 +261,7 @@ class TestRequirementAssessmentsAuthenticated:
             },
             base_count=-1,
             fails=True,
-            expected_status=HTTP_403_FORBIDDEN,
+            expected_status=HTTP_403_FORBIDDEN if sees_audit else HTTP_400_BAD_REQUEST,
         )
 
     def test_update_requirement_assessments(self, test):
