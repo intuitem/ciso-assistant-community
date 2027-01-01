@@ -37,11 +37,26 @@ const UPDATABLE_MODELS = [
 
 type ActionConfig = Record<string, unknown>;
 
+interface SelectedNode {
+	id: string;
+	data: {
+		domain: {
+			type: string;
+			label: string;
+			action_config: ActionConfig;
+			input_mapping: Record<string, unknown>;
+			output_mapping: Record<string, unknown>;
+		};
+	};
+}
+
 function renderAction(
 	action_config: ActionConfig,
 	extra: Record<string, unknown> = {}
 ): {
 	actionConfig: () => ActionConfig;
+	selectedNode: SelectedNode;
+	rerender: (props: Record<string, unknown>) => Promise<void>;
 	threw: unknown;
 } {
 	vi.stubGlobal(
@@ -61,8 +76,9 @@ function renderAction(
 		}
 	});
 	let threw: unknown = null;
+	let rerender = async (_props: Record<string, unknown>) => {};
 	try {
-		render(Inspector, {
+		const result = render(Inspector, {
 			selectedNode,
 			selectedEdge: null,
 			variables: [],
@@ -73,11 +89,17 @@ function renderAction(
 			onChange: vi.fn(),
 			...extra
 		});
+		rerender = result.rerender;
 		flushSync();
 	} catch (error) {
 		threw = error;
 	}
-	return { actionConfig: () => selectedNode.data.domain.action_config, threw };
+	return {
+		actionConfig: () => selectedNode.data.domain.action_config,
+		selectedNode,
+		rerender,
+		threw
+	};
 }
 
 function actionTypeSelect(): HTMLSelectElement {
@@ -310,6 +332,126 @@ describe('Inspector create_object folder picker', () => {
 		expect(values).toContain('workflow');
 		expect(values).toContain('child');
 		expect(values).toContain('other');
+	});
+});
+
+const ANSWERS_MODEL = {
+	key: 'quick_form_response',
+	fields: ['name', 'description', 'due_date'],
+	fk_fields: {},
+	params: {
+		quick_form: 'quick-forms',
+		subject: null,
+		answers: null,
+		respondents: null,
+		reviewers: null
+	},
+	required_params: ['quick_form'],
+	required_fields: [],
+	allowed_values: {},
+	upsert: false,
+	folder_from: null,
+	match_on: []
+};
+
+function renderAnswers(answers: Record<string, unknown>) {
+	return renderAction(
+		{
+			type: 'create_object',
+			model: 'quick_form_response',
+			folder: '',
+			fields: {
+				quick_form: 'urn:my-form:quick_form:review',
+				answers
+			},
+			upsert: false
+		},
+		{ creatableModels: [ANSWERS_MODEL] }
+	);
+}
+
+function answersTextarea(): HTMLTextAreaElement {
+	const textarea = document.querySelector('textarea[placeholder*="urn:question"]');
+	if (!textarea) throw new Error('answers textarea not rendered');
+	return textarea as HTMLTextAreaElement;
+}
+
+describe('Inspector create_object answers', () => {
+	it('edits and reads back the answers table without losing templates', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		const textarea = answersTextarea();
+		expect(textarea.value).toContain('"urn:my-form:question:notes": "{{payload.note}}"');
+		await fireEvent.input(textarea, {
+			target: {
+				value: JSON.stringify({
+					'urn:my-form:question:notes': 'Updated {{payload.note}}',
+					'urn:my-form:question:risk': 'urn:my-form:choice:high'
+				})
+			}
+		});
+		expect(actionConfig().fields).toMatchObject({
+			answers: {
+				'urn:my-form:question:notes': 'Updated {{payload.note}}',
+				'urn:my-form:question:risk': 'urn:my-form:choice:high'
+			}
+		});
+	});
+
+	it('keeps the last valid table and flags invalid JSON', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		await fireEvent.input(answersTextarea(), {
+			target: { value: '{"urn:my-form:question:notes":' }
+		});
+		expect(actionConfig().fields.answers).toEqual({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		expect(document.body.textContent).toContain('Invalid JSON');
+	});
+
+	it('keeps a valid edit as typed and clears the table when emptied', async () => {
+		const { actionConfig } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		const textarea = answersTextarea();
+		const compact = '{"urn:my-form:question:notes":"Updated"}';
+		await fireEvent.input(textarea, { target: { value: compact } });
+		expect(textarea.value).toBe(compact);
+		expect(actionConfig().fields.answers).toEqual({
+			'urn:my-form:question:notes': 'Updated'
+		});
+		await fireEvent.input(textarea, { target: { value: '' } });
+		expect(actionConfig().fields).not.toHaveProperty('answers');
+	});
+
+	it('reloads the answers table after undo/redo restores the same node', async () => {
+		const { selectedNode, rerender } = renderAnswers({
+			'urn:my-form:question:notes': '{{payload.note}}'
+		});
+		await fireEvent.input(answersTextarea(), {
+			target: { value: '{"broken":' }
+		});
+		expect(answersTextarea().value).toBe('{"broken":');
+
+		// Undo swaps the config under the same node and bumps restoreCount.
+		selectedNode.data.domain.action_config = {
+			type: 'create_object',
+			model: 'quick_form_response',
+			folder: '',
+			fields: {
+				quick_form: 'urn:my-form:quick_form:review',
+				answers: { 'urn:my-form:question:notes': 'Restored' }
+			},
+			upsert: false
+		};
+		await rerender({ restoreCount: 1 });
+		flushSync();
+
+		expect(answersTextarea().value).toContain('"urn:my-form:question:notes": "Restored"');
+		expect(document.body.textContent).not.toContain('Invalid JSON');
 	});
 });
 
