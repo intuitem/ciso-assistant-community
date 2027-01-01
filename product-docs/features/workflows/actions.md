@@ -132,6 +132,7 @@ Each row carries `id`, `name`, `created_at`, `updated_at` plus the fields below.
 | `vulnerability` | description, ref_id, status, severity, eta, due_date |
 | `security_exception` | description, ref_id, status, severity, expiration_date |
 | `entity` | description, ref_id, mission, reference_link, is_active, default_dependency, default_penetration, default_maturity, default_trust |
+| `solution` | description, ref_id, is_active, reference_link, provider_entity. Lives in its provider's domain |
 | `findings_assessment` | description, ref_id, status, eta, due_date |
 | `finding` | description, ref_id, status, severity, eta, due_date, priority |
 | `compliance_assessment` | description, ref_id, status, eta, due_date, framework, perimeter, plus computed `computed_outcome`, `progress`, `scores`, `requirements` (total and count per result) |
