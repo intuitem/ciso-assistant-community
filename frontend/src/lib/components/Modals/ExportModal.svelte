@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	export type ExportFormat = 'CSV' | 'XLSX' | 'DOCX' | 'PDF' | 'ZIP' | 'HTML' | 'MD' | 'JSON';
+	export type ExportFormat =
+		'CSV' | 'XLSX' | 'DOCX' | 'PPTX' | 'PDF' | 'ZIP' | 'HTML' | 'MD' | 'JSON';
 
 	export interface ExportOption {
 		titleKey: string;
@@ -51,6 +52,7 @@
 		CSV: 'fa-file-csv',
 		XLSX: 'fa-file-excel',
 		DOCX: 'fa-file-word',
+		PPTX: 'fa-file-powerpoint',
 		PDF: 'fa-file-pdf',
 		ZIP: 'fa-file-zipper',
 		HTML: 'fa-file-code',
@@ -62,6 +64,7 @@
 		CSV: 'text-emerald-600',
 		XLSX: 'text-green-700',
 		DOCX: 'text-blue-700',
+		PPTX: 'text-orange-600',
 		PDF: 'text-red-600',
 		ZIP: 'text-amber-600',
 		HTML: 'text-purple-600',
