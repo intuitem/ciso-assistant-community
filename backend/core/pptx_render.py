@@ -46,7 +46,13 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Pt
 
-from .generators import DocxReportSandbox, run_bounded, send_render
+from .generators import (
+    DocxRenderError,
+    DocxReportSandbox,
+    DocxTemplateProblem,
+    run_bounded,
+    send_render,
+)
 
 PPTX_CONTENT_TYPE = (
     "application/vnd.openxmlformats-officedocument.presentationml.presentation"
@@ -298,6 +304,8 @@ def render_pptx_bounded(source: bytes, context: dict) -> bytes:
     """Render an uploaded template in a child process bounded in time and memory,
     as `render_docx_report_bounded`: checked, rendered, and its output checked."""
     outcome = run_bounded(_render_pptx_in_child, source, context)
+    if isinstance(outcome, DocxTemplateProblem):
+        raise DocxRenderError
     if isinstance(outcome, list):
         raise PptxFileRejected(set(outcome))
     if isinstance(outcome, tuple):

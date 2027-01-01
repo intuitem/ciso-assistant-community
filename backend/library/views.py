@@ -464,7 +464,7 @@ class StoredLibraryViewSet(BaseModelViewSet):
                             )
 
                             # Log security violations specifically
-                            if result["status"] == 400:
+                            if result.get("error") == "File failed security validation":
                                 logger.warning(
                                     "Excel security violation detected",
                                     filename=attachment.name,

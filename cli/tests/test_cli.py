@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
+import clica  # noqa: E402
 from clica import cli, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
@@ -330,3 +331,108 @@ def test_export_domain_reports_a_failed_save(tmp_path):
     assert result.exit_code == 1
     assert "Export failed" in result.output
     assert "[prod].zip" in result.output.replace("\n", "")
+
+
+def test_get_global_folder_id_reports_a_reply_that_is_not_json(capsys, monkeypatch):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with patch("clica.requests.get", return_value=not_json):
+        assert clica.get_global_folder_id() is None
+
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_get_global_folder_id_reports_a_reply_without_a_global_folder(
+    capsys, monkeypatch
+):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+
+    with patch("clica.requests.get", return_value=response({"count": 0})):
+        assert clica.get_global_folder_id() is None
+
+    assert "without a global folder" in capsys.readouterr().err
+
+
+def test_get_global_folder_id_keeps_the_id_it_resolved(capsys, monkeypatch):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    payload = {
+        "results": [
+            {"id": "other", "content_type": "CL"},
+            {"id": "root-id", "content_type": "GLOBAL"},
+        ]
+    }
+
+    with patch("clica.requests.get", return_value=response(payload)):
+        assert clica.get_global_folder_id() == "root-id"
+
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("payload", [None, [], "ok"])
+def test_get_global_folder_id_reports_a_reply_that_is_not_an_object(
+    capsys, monkeypatch, payload
+):
+    monkeypatch.setattr(clica, "GLOBAL_FOLDER_ID", None)
+    not_an_object = response(payload)
+    not_an_object.text = "not an object"
+
+    with patch("clica.requests.get", return_value=not_an_object):
+        assert clica.get_global_folder_id() is None
+
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_ids_map_reports_a_reply_that_is_not_json(capsys):
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        with pytest.raises(SystemExit) as exit_info:
+            clica.ids_map("folders")
+
+    assert exit_info.value.code == 1
+    assert "didn't reply with a JSON object" in capsys.readouterr().err
+
+
+def test_ids_map_reports_a_failed_lookup_on_stderr(capsys):
+    bad_gateway = MagicMock()
+    bad_gateway.status_code = 502
+    bad_gateway.reason = "Bad Gateway"
+    bad_gateway.text = "upstream down"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=bad_gateway),
+    ):
+        with pytest.raises(SystemExit) as exit_info:
+            clica.ids_map("folders")
+
+    captured = capsys.readouterr()
+    assert exit_info.value.code == 1
+    assert captured.out == ""
+    assert "502 Bad Gateway" in captured.err
+
+
+def test_get_folders_exits_non_zero_when_the_reply_is_not_json():
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with (
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.requests.get", return_value=not_json),
+    ):
+        result = CliRunner().invoke(cli, ["get-folders"])
+
+    assert result.exit_code == 1
+    assert "didn't reply with a JSON object" in result.output
