@@ -1069,6 +1069,16 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
         many=True, required=False, queryset=Finding.objects.all()
     )
 
+    def get_fields(self):
+        fields = super().get_fields()
+        if self.instance is None and self.context.get("request"):
+            fields[
+                "compliance_assessment"
+            ].queryset = ComplianceAssessment.objects.filter(
+                id__in=self._viewable_ids(ComplianceAssessment)
+            )
+        return fields
+
     def _writes_as_assignee(self, field):
         """Whether an auditor may write `field` as this requirement's assignee: the
         assignment page shows them the respondent view, so what the respondent may
