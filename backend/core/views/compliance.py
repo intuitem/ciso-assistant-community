@@ -48,7 +48,7 @@ from ..generators import (
     DocxRenderCrash,
     DocxRenderError,
     DocxRenderTimeout,
-    DocxTemplateError,
+    DocxTemplateProblem,
 )
 from ..framework_report import visible_layers
 from ..pptx_decks import (
@@ -989,11 +989,14 @@ class ComplianceAssessmentViewSet(
                     failure = {"error": "customWordTemplateTimedOut"}
                 elif isinstance(e, DocxRenderCrash):
                     failure = {"error": "customWordTemplateCrashed"}
-                elif isinstance(e, DocxTemplateError):
-                    failure = {"error": "invalidCustomWordTemplate", "detail": str(e)}
                 else:
                     failure = {"error": "customWordTemplateFailed"}
                 return Response(failure, status=status.HTTP_400_BAD_REQUEST)
+            if isinstance(report, DocxTemplateProblem):
+                return Response(
+                    {"error": "invalidCustomWordTemplate", "detail": report},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         else:
             core_templates = (
                 Path(__file__).resolve().parent.parent / "templates" / "core"
