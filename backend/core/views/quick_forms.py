@@ -517,6 +517,7 @@ def emit_quick_form_event(response, action):
     """
     from automation.workflows.events import dispatch_named_event
 
+    subject = response.subject_summary()
     payload = {
         "id": str(response.id),
         "ref_id": response.ref_id,
@@ -536,6 +537,9 @@ def emit_quick_form_event(response, action):
         if response.submitted_by_id
         else None,
         "decided_by": str(response.decided_by_id) if response.decided_by_id else None,
+        # Identity only: the runner may not be allowed to see the object's label.
+        "subject": subject["id"] if subject else None,
+        "subject_model": subject["model"] if subject else None,
     }
     dispatch_named_event(f"quickformresponse.{action}", payload, response.folder_id)
 

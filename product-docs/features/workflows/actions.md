@@ -137,6 +137,7 @@ Each row carries `id`, `name`, `created_at`, `updated_at` plus the fields below.
 | `finding` | description, ref_id, status, severity, eta, due_date, priority |
 | `compliance_assessment` | description, ref_id, status, eta, due_date, framework, perimeter, plus computed `computed_outcome`, `progress`, `scores`, `requirements` (total and count per result) |
 | `risk_assessment` | description, ref_id, status, eta, due_date |
+| `quick_form_response` | description, status, eta, due_date, quick_form, outcome_refs, plus computed `computed_outcome`, `computed_values`, `score`, `answers` and `subject` (id and model of the object the response is about) |
 | `entity_assessment` | description, status, eta, due_date |
 | `document_container` | description, ref_id, document_type |
 | `managed_document` | description, locale, default_locale, container, plus `document_type` and `current_revision` (id, version number, status). A locale variant with no title of its own reads under the document's name |
@@ -258,7 +259,7 @@ Some objects live in their parent's domain rather than the workflow's: a purpose
 | `entity_assessment` | name, description | entity, perimeter, framework, implementation_groups. With a framework, the questionnaire and its enclave are built too. Upsert not available |
 | `entity_score` | **score**, **as_of**, scale_max, grade, url, observation | entity, provider |
 | `timeline_entry` | **entry**, entry_type, timestamp, observation | incident |
-| `task_template` | name, description, ref_id | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
+| `task_template` | name, description, ref_id, link (http or https) | `assigned_to` (actors), `task_date`, and links to `applied_controls`, `compliance_assessments`, `evidences`, `documents`. Creates the occurrence with it, so the task shows on the board. **Update when it already exists** re-dates that occurrence rather than adding a second one |
 | `validation_flow` | request_notes | `approver` (actor), `requester`, `validation_deadline`, and what is being validated — links to `compliance_assessments`, `evidences`, `policies`, `findings_assessments`, `security_exceptions`. Opens with its submission event. Upsert not available |
 | `right_request` | name, **requested_on**, description, ref_id, due_date, request_type, observation | |
 
