@@ -10,7 +10,6 @@ from sec_intel.views import (
 from threat_modeling.views import ThreatModelViewSet
 from tprm.views import (
     EntityScoreViewSet,
-    EntityEbiosCriteriaChangeViewSet,
     EntityTierChangeViewSet,
     SolutionTierChangeViewSet,
     TierViewSet,
@@ -57,11 +56,6 @@ router.register(r"entity-scores", EntityScoreViewSet, basename="entity-scores")
 router.register(r"tiers", TierViewSet, basename="tiers")
 router.register(
     r"entity-tier-changes", EntityTierChangeViewSet, basename="entity-tier-changes"
-)
-router.register(
-    r"entity-ebios-criteria-changes",
-    EntityEbiosCriteriaChangeViewSet,
-    basename="entity-ebios-criteria-changes",
 )
 router.register(
     r"solution-tier-changes",

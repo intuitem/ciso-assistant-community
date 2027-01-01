@@ -200,7 +200,6 @@ export const MODEL_FEATURE_FLAGS: Record<string, FeatureFlag> = {
 	'entity-scores': 'external_ratings',
 	tiers: 'tprm',
 	'entity-tier-changes': 'tprm',
-	'entity-ebios-criteria-changes': 'tprm',
 	'solution-tier-changes': 'tprm',
 	representatives: 'tprm',
 	solutions: 'tprm',
@@ -1946,12 +1945,6 @@ export const URL_MODEL_MAP: ModelMap = {
 				urlModel: 'entity-tier-changes',
 				disableCreate: true,
 				disableDelete: true
-			},
-			{
-				field: 'entity',
-				urlModel: 'entity-ebios-criteria-changes',
-				disableCreate: true,
-				disableDelete: true
 			}
 		],
 		foreignKeyFields: [
@@ -2186,20 +2179,6 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'entity', urlModel: 'entities' },
 			{ field: 'tier', urlModel: 'tiers' },
 			{ field: 'previous_tier', urlModel: 'tiers' },
-			{ field: 'response', urlModel: 'quick-form-responses' },
-			{ field: 'changed_by', urlModel: 'users' },
-			{ field: 'folder', urlModel: 'folders' }
-		],
-		selectFields: [{ field: 'source' }]
-	},
-	'entity-ebios-criteria-changes': {
-		name: 'entityebioscriteriachange',
-		localName: 'entityEbiosCriteriaChange',
-		localNamePlural: 'entityEbiosCriteriaChanges',
-		verboseName: 'Entity EBIOS RM criteria change',
-		verboseNamePlural: 'Entity EBIOS RM criteria changes',
-		foreignKeyFields: [
-			{ field: 'entity', urlModel: 'entities' },
 			{ field: 'response', urlModel: 'quick-form-responses' },
 			{ field: 'changed_by', urlModel: 'users' },
 			{ field: 'folder', urlModel: 'folders' }
@@ -4622,9 +4601,6 @@ const FIELD_COMPONENT_MAP = {
 	'solution-tier-changes': {
 		tier: TierBadge,
 		previous_tier: TierBadge,
-		source: TierSource
-	},
-	'entity-ebios-criteria-changes': {
 		source: TierSource
 	},
 	processings: {

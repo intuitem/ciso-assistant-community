@@ -98,7 +98,6 @@ export const URL_MODEL = [
 	'tiers',
 	'asset-tier-changes',
 	'entity-tier-changes',
-	'entity-ebios-criteria-changes',
 	'solution-tier-changes',
 	'representatives',
 	'vulnerabilities',

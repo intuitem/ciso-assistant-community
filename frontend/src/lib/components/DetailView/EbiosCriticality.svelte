@@ -19,15 +19,13 @@
 		maturity * trust === 0 ? 0 : (dependency * penetration) / (maturity * trust)
 	);
 
-	const lastChange = $derived(object.ebios_criteria_last_change);
-	// The model defaults (0, 0, 1, 1) with no history mean never rated.
+	const assessment = $derived(object.ebios_criteria_assessment);
+	// The model defaults (0, 0, 1, 1) mean the criteria were never rated.
 	const rated = $derived(
-		!!lastChange || dependency !== 0 || penetration !== 0 || maturity !== 1 || trust !== 1
+		!!assessment || dependency !== 0 || penetration !== 0 || maturity !== 1 || trust !== 1
 	);
 	// Shown once on the tier line when both come from the same response.
-	const sameAsTier = $derived(
-		!!lastChange?.response && lastChange.response.id === object.tier_response?.id
-	);
+	const sameAsTier = $derived(!!assessment && assessment.response.id === object.tier_response?.id);
 </script>
 
 {#if rated}
@@ -53,17 +51,13 @@
 				<strong>{trust}</strong>)
 			</span>
 		</div>
-		{#if lastChange?.set_at && !sameAsTier}
+		{#if assessment && !sameAsTier}
 			<span class="text-sm text-surface-600-400">
-				{m.ebiosCriteriaChangedOn({
-					date: formatDate(new Date(lastChange.set_at), false, getLocale())
-				})}
-				{#if lastChange.response}
-					·
-					<a class="anchor" href={`/quick-form-responses/${lastChange.response.id}`}
-						>{lastChange.response.ref_id || m.tierAssessment()}</a
-					>
-				{/if}
+				{m.tierAssessedOn({ date: formatDate(new Date(assessment.set_at), false, getLocale()) })}
+				·
+				<a class="anchor" href={`/quick-form-responses/${assessment.response.id}`}
+					>{assessment.response.ref_id || m.tierAssessment()}</a
+				>
 			</span>
 		{/if}
 	</div>
