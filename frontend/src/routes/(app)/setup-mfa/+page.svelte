@@ -6,9 +6,12 @@
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { activateTOTPSchema } from '#lib/utils/schemas.js';
 	import { startRegistration } from '@simplewebauthn/browser';
-	import { refreshAll } from '$app/navigation';
+	import { deserialize } from '$app/forms';
+	import { page } from '$app/state';
 
 	let { data } = $props();
+
+	const next = $derived(encodeURIComponent(page.url.searchParams.get('next') || '/'));
 
 	type SetupMethod = 'choose' | 'totp' | 'webauthn';
 	let method: SetupMethod = $state('choose');
@@ -31,19 +34,15 @@
 			formData.set('name', webAuthnName || 'Security Key');
 			formData.set('credential', JSON.stringify(credential));
 
-			const response = await fetch('?/registerWebAuthn', {
+			const response = await fetch(`?/registerWebAuthn&next=${next}`, {
 				method: 'POST',
 				body: formData
 			});
 
-			if (response.status === 303) {
-				const location = response.headers.get('location');
-				window.location.href = location || '/';
-				return;
-			}
+			const result = deserialize(await response.text());
 
-			if (response.ok) {
-				window.location.href = '/';
+			if (result.type === 'redirect') {
+				window.location.href = result.location;
 				return;
 			}
 
@@ -133,7 +132,7 @@
 					<p class="text-surface-900 text-center">{m.enterCodeGeneratedByApp()}</p>
 					<SuperForm
 						dataType="json"
-						action="?/activateTOTP"
+						action="?/activateTOTP&next={next}"
 						data={data.activateTOTPForm}
 						validators={zod(activateTOTPSchema)}
 						class="p-4 space-y-4 rounded-container w-full"

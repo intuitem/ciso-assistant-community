@@ -93,8 +93,11 @@ def test_an_allowed_endpoint_is_allowed_for_its_methods_only(user):
 
 def test_a_personal_access_token_works_but_cannot_be_created(user):
     assert client_for(user, personal=True).get(DATA).status_code == 200
-    created = client_for(user).post("/api/iam/auth-tokens/", {"name": "new"})
-    assert created.status_code == 403
+    for personal in (False, True):
+        created = client_for(user, personal=personal).post(
+            "/api/iam/auth-tokens/", {"name": "new"}
+        )
+        assert created.status_code == 403
     assert not PersonalAccessToken.objects.filter(name="new").exists()
 
 

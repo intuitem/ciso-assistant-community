@@ -1701,7 +1701,8 @@ def export_domain(folder, output, include_assignments):
     if hidden_objects != "0":
         rprint(
             "[yellow]The export is incomplete. Objects left out because you don't "
-            f"have permission to view them: {escape(hidden_objects)}[/yellow]",
+            "have permission to view them or something they depend on: "
+            f"{escape(hidden_objects)}[/yellow]",
             file=sys.stderr,
         )
 

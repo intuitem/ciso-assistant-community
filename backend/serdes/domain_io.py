@@ -1396,6 +1396,11 @@ def process_model_relationships(
                     "ro_to_couple": RoTo.objects.get(
                         id=link_dump_database_ids.get(_fields["ro_to_couple"])
                     ),
+                    "focused_feared_event": FearedEvent.objects.filter(
+                        id=link_dump_database_ids.get(
+                            _fields.get("focused_feared_event")
+                        )
+                    ).first(),
                 }
             )
 
@@ -1526,6 +1531,9 @@ def process_model_relationships(
             many_to_many_map_ids["framework_urns"] = _fields.pop("frameworks", [])
             many_to_many_map_ids["perimeters_ids"] = get_mapped_ids(
                 _fields.pop("perimeters", []), link_dump_database_ids
+            )
+            many_to_many_map_ids["entities_ids"] = get_mapped_ids(
+                _fields.pop("entities", []), link_dump_database_ids
             )
 
         case "tasktemplate":
@@ -1815,6 +1823,8 @@ def set_many_to_many_relations(
                 obj.frameworks.set(Framework.objects.filter(urn__in=framework_urns))
             if perimeter_ids := many_to_many_map_ids.get("perimeters_ids"):
                 obj.perimeters.set(Perimeter.objects.filter(id__in=perimeter_ids))
+            if entity_ids := many_to_many_map_ids.get("entities_ids"):
+                obj.entities.set(Entity.objects.filter(id__in=entity_ids))
 
         case "tasktemplate":
             for key, mcls, attr in (

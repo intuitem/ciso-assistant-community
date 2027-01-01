@@ -300,7 +300,7 @@ def test_export_domain_warns_about_left_out_objects(tmp_path):
     )
 
     assert result.exit_code == 0, result.output
-    assert "view them: 7" in result.output.replace("\n", " ")
+    assert "depend on: 7" in result.output.replace("\n", " ")
 
 
 def test_export_domain_writes_into_the_existing_file(tmp_path):

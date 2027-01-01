@@ -156,8 +156,23 @@ def test_no_code_before_an_enforced_mfa_is_set_up(client, oauth_client, knox_tok
     client.cookies["token"] = knox_token
     response = client.get(AUTHORIZE_URL, _params(oauth_client))
     assert response.status_code == 302
-    assert response["Location"].endswith("/setup-mfa")
+    location = urlsplit(response["Location"])
+    assert location.path == "/setup-mfa"
+    # The setup page resumes the request.
+    resumed = urlsplit(parse_qs(location.query)["next"][0])
+    assert resumed.path == AUTHORIZE_URL
+    assert parse_qs(resumed.query)["state"] == ["xyz"]
+
     assert not Token.objects.exists()
+
+    # A silent request never shows a page, even from an app approved before.
+    user = AuthToken.objects.get().user
+    ConnectedAppUse.record_authorization(user.pk, oauth_client.pk)
+    _openid_token(oauth_client, user)
+    query = _silent(client, oauth_client, knox_token)
+    assert "code" not in query
+    assert query["error"] == ["interaction_required"]
+    assert query["state"] == ["xyz"]
 
 
 def test_consent_page_when_client_does_not_skip_consent(

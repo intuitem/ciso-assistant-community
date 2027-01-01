@@ -806,7 +806,7 @@ def _required_links(model: type[models.Model], objects: dict) -> dict[str, str]:
     links = {
         field.attname: field.related_model._meta.model_name
         for field in model._meta.concrete_fields
-        if field.many_to_one
+        if field.is_relation
         # An answer has one parent out of two, hence nullable columns.
         and (not field.null or model is Answer)
     }
@@ -886,6 +886,16 @@ def leave_out_hidden_objects(
             for target, id in zip(targets, ids):
                 if target in spared and id in spared[target]:
                     needed[target].add(id)
+    # A campaign names its frameworks through a many-to-many.
+    for name, queryset in objects.items():
+        for field in queryset.model._meta.many_to_many:
+            target = field.related_model._meta.model_name
+            if target in _DEFINITIONS and spared[target]:
+                needed[target] |= spared[target] & set(
+                    queryset.exclude(pk__in=hidden[name]).values_list(
+                        field.name, flat=True
+                    )
+                )
     for name, ids in needed.items():
         hidden[name] = hidden[name] - ids
 

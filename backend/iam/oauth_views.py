@@ -230,11 +230,6 @@ class CISOAuthorizationView(AuthorizationView):
         # before allauth: prompt=none and skip-consent clients get a code without
         # ever showing the consent page
         if request.user.is_authenticated:
-            # Otherwise the app's token would work without the second factor.
-            if request.user.must_set_up_mfa():
-                return HttpResponseRedirect(
-                    settings.CISO_ASSISTANT_URL.rstrip("/") + "/setup-mfa"
-                )
             pending = _pending_request(request)
             if pending is not None:
                 refusal = self._refusal(request, *pending)
@@ -248,6 +243,13 @@ class CISOAuthorizationView(AuthorizationView):
         return response
 
     def _refusal(self, request, scopes, info):
+        # Otherwise the app's token would work without the second factor.
+        if request.user.must_set_up_mfa():
+            if "none" in (request.GET.get("prompt") or "").split():
+                return HttpResponseRedirect(
+                    _access_denied_url(info, error="interaction_required")
+                )
+            return self._frontend_redirect(request, "/setup-mfa")
         mcp_request = is_mcp_request(scopes, info.get("resources"))
         reason = refusal_reason(request.user, mcp_request)
         if reason is None:
@@ -284,9 +286,13 @@ class CISOAuthorizationView(AuthorizationView):
         prompts = (request.GET.get("prompt") or "").split()
         if "none" in prompts or request.user.is_authenticated:
             return None
-        login_url = settings.CISO_ASSISTANT_URL.rstrip("/") + "/login"
+        return self._frontend_redirect(request, "/login")
+
+    def _frontend_redirect(self, request, path):
+        """To a page of the frontend, which then resumes this authorization."""
+        url = settings.CISO_ASSISTANT_URL.rstrip("/") + path
         return HttpResponseRedirect(
-            f"{login_url}?{urlencode({'next': request.get_full_path()})}"
+            f"{url}?{urlencode({'next': request.get_full_path()})}"
         )
 
 

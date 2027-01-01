@@ -1,6 +1,8 @@
 """The domain export follows links into other domains: what the exporting user
 cannot view there is left out, counted, and the file still imports."""
 
+import ast
+import inspect
 import io
 import json
 import zipfile
@@ -12,17 +14,33 @@ from django.core.files.base import ContentFile
 from core.models import (
     AppliedControl,
     Asset,
+    Campaign,
     Evidence,
     EvidenceRevision,
+    Framework,
     Perimeter,
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
+    Terminology,
     Vulnerability,
 )
-from ebios_rm.models import EbiosRMStudy
+from ebios_rm.models import (
+    AttackPath,
+    EbiosRMStudy,
+    FearedEvent,
+    OperationalScenario,
+    RoTo,
+    StrategicScenario,
+)
 from iam.models import Folder, Role, RoleAssignment, User
-from serdes.domain_io import export_domain, import_objects, process_uploaded_file
+from serdes.domain_io import (
+    export_domain,
+    import_objects,
+    process_model_relationships,
+    process_uploaded_file,
+)
+from serdes.utils import get_domain_export_objects, import_export_serializer_class
 from tprm.models import Entity, EntityAssessment, Solution
 
 pytestmark = pytest.mark.django_db
@@ -234,3 +252,128 @@ def test_definitions_that_exported_work_needs_are_kept(
     assert names(dump, "ebios_rm.ebiosrmstudy") == {"Own study"}
     assert names(dump, "core.riskassessment") == {"Own assessment"}
     assert dump["meta"]["hidden_objects"] == 0
+
+
+@pytest.fixture
+def child(mine):
+    return Folder.objects.create(
+        name="Child", parent_folder=mine, content_type=Folder.ContentType.DOMAIN
+    )
+
+
+@pytest.fixture
+def study(scenario, child):
+    """A study down to its operational scenario."""
+    study = EbiosRMStudy.objects.create(
+        name="Own study",
+        folder=child,
+        risk_matrix=scenario.risk_assessment.risk_matrix,
+    )
+    links = {"ebios_rm_study": study, "folder": child}
+    event = FearedEvent.objects.create(name="Own event", **links)
+    couple = RoTo.objects.create(
+        target_objective="Money",
+        risk_origin=Terminology.objects.create(
+            name="thief",
+            field_path=Terminology.FieldPath.ROTO_RISK_ORIGIN,
+            is_visible=True,
+        ),
+        **links,
+    )
+    couple.feared_events.add(event)
+    strategic = StrategicScenario.objects.create(
+        name="Own strategy",
+        ro_to_couple=couple,
+        focused_feared_event=event,
+        **links,
+    )
+    path = AttackPath.objects.create(
+        name="Own path", strategic_scenario=strategic, **links
+    )
+    OperationalScenario.objects.create(attack_path=path, **links)
+    return study
+
+
+def test_a_study_comes_back_with_its_focused_feared_event(study, mine, admin_user):
+    response = export_domain(mine, admin_user)
+    mine.delete()
+    import_back(response, admin_user)
+    strategic = StrategicScenario.objects.get(name="Own strategy")
+    assert strategic.focused_feared_event.name == "Own event"
+    assert OperationalScenario.objects.count() == 1
+
+
+def test_an_operational_scenario_goes_with_its_hidden_attack_path(
+    study, mine, child, admin_user
+):
+    user = User.objects.create(email="partial@export.test", password="x")
+    for name, folder, excluded in (
+        ("full", mine, []),
+        ("no attack path", child, ["view_attackpath"]),
+    ):
+        role = Role.objects.create(name=name)
+        role.permissions.set(Permission.objects.exclude(codename__in=excluded))
+        RoleAssignment.objects.create(
+            user=user, role=role, folder=Folder.get_root_folder(), is_recursive=False
+        ).perimeter_folders.add(folder)
+
+    response = export_domain(mine, user)
+
+    assert response["X-Hidden-Objects"] == "2"
+    mine.delete()
+    import_back(response, admin_user)
+    assert StrategicScenario.objects.filter(name="Own strategy").exists()
+    assert not OperationalScenario.objects.exists()
+
+
+def test_a_campaign_keeps_its_framework_and_its_visible_entities(
+    mine, other, local_user, admin_user
+):
+    campaign = Campaign.objects.create(name="Own campaign", folder=mine)
+    campaign.frameworks.add(
+        Framework.objects.create(name="Custom", urn="urn:test:fw", folder=other)
+    )
+    campaign.entities.add(
+        Entity.objects.create(name="own-vendor", folder=mine),
+        Entity.objects.create(name="secret-vendor", folder=other),
+    )
+
+    response = export_domain(mine, local_user)
+
+    assert names(dump_of(response), "core.framework") == {"Custom"}
+    assert response["X-Hidden-Objects"] == "1"
+    mine.delete()
+    Framework.objects.all().delete()  # as on another instance
+    import_back(response, admin_user)
+    imported = Campaign.objects.get(name="Own campaign")
+    assert [f.name for f in imported.frameworks.all()] == ["Custom"]
+    assert [e.name for e in imported.entities.all()] == ["own-vendor"]
+
+
+def test_the_import_handles_every_exported_link(mine):
+    """A link that `process_model_relationships` does not name reaches the model as
+    the raw value of the dump, and the whole import fails."""
+    tree = ast.parse(inspect.getsource(process_model_relationships))
+    handled = {
+        case.pattern.value.value: {
+            node.value for node in ast.walk(case) if isinstance(node, ast.Constant)
+        }
+        for case in next(n for n in ast.walk(tree) if isinstance(n, ast.Match)).cases
+    }
+    objects = get_domain_export_objects(mine)
+    missing = []
+    for name, queryset in objects.items():
+        if name == "loadedlibrary":
+            continue  # loaded by URN, not created from the dump
+        meta = queryset.model._meta
+        exported = import_export_serializer_class(queryset.model)().fields
+        missing += [
+            f"{name}.{field.name}"
+            for field in (*meta.concrete_fields, *meta.many_to_many)
+            if field.is_relation
+            and field.name in exported
+            and field.related_model._meta.model_name in objects
+            # Set for every object by the import itself, or a library's.
+            and field.name not in ("folder", "library", *handled.get(name, ()))
+        ]
+    assert missing == []
