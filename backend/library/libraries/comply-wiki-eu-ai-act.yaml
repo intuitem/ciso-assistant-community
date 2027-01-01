@@ -380,7 +380,8 @@ objects:
 
 
         The automatic logs are your evidence of what the system did. Provider and
-        deployer each keep the logs they control for at least six months.'
+        deployer each keep the logs they control for at least six months, unless another
+        law, such as data protection law, sets a different period.'
       annotation: 'Clause: Arts. 19(1), 26(6)
 
 

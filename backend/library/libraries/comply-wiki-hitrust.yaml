@@ -18,8 +18,8 @@ publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- HEALTH
 - SMB
+- HEALTH
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:hitrust
@@ -213,6 +213,25 @@ objects:
         [Validated assessment performed on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-validated)'
       implementation_groups:
       - checklist
+    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-capa
+      assessable: true
+      depth: 2
+      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-run
+      ref_id: ht-capa
+      name: Corrective action plans
+      description: 'Required state: Recorded and on track
+
+
+        HITRUST requires one for each control that scores below its thresholds: the
+        action, an owner and a date, entered in MyCSF before you submit. On an r2,
+        the interim checks your progress. A fixed control needs 90 days again before
+        retesting.'
+      annotation: 'Clause: Assessment Handbook v1.2, 13.9, 15.4.9, 15.4.21
+
+
+        [Corrective action plans on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-capa)'
+      implementation_groups:
+      - checklist
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-qa
       assessable: true
       depth: 2
@@ -399,23 +418,6 @@ objects:
 
 
         [Security event reported to HITRUST on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-event-notify)'
-      implementation_groups:
-      - incident
-    - urn: urn:comply-wiki:risk:req_node:hitrust:ht-capa
-      assessable: true
-      depth: 3
-      parent_urn: urn:comply-wiki:risk:req_node:hitrust:section.hitrust-corrective
-      ref_id: ht-capa
-      name: Corrective action plan
-      description: 'Required state: Recorded
-
-
-        Track gaps as corrective action plans in MyCSF. Fixed controls again need
-        90 days before retesting.'
-      annotation: 'Clause: Assessment Handbook v1.2, 13.9.5, 15.4.21
-
-
-        [Corrective action plan on comply.wiki](https://comply.wiki/hitrust#hitrust--ht-capa)'
       implementation_groups:
       - incident
     - urn: urn:comply-wiki:risk:req_node:hitrust:ht-interim-impact

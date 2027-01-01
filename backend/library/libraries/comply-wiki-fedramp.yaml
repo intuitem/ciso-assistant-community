@@ -18,10 +18,10 @@ publication_date: 2027-01-01
 provider: comply.wiki
 packager: comply-wiki
 labels:
-- CLOUD
-- US
 - SMB
+- US
 - GOVERNMENT
+- CLOUD
 objects:
   frameworks:
   - urn: urn:comply-wiki:risk:framework:fedramp
@@ -488,9 +488,9 @@ objects:
 
 
         Transformative: notify 30 business days before you start, again 10 before,
-        and within 5 after you finish. Adaptive: within 10 business days after. Routine
-        patching: no notice.'
-      annotation: 'Clause: SCN-TRF-NIP, SCN-TRF-NFP, SCN-TRF-NAF, SCN-ADP-NTF
+        within 5 after you finish, and within 5 after you verify the result. Adaptive:
+        within 10 business days after. Routine patching: no notice.'
+      annotation: 'Clause: SCN-TRF-NIP, SCN-TRF-NFP, SCN-TRF-NAF, SCN-TRF-NAV, SCN-ADP-NTF
 
 
         Caution: an expensive mistake
