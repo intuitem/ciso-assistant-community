@@ -261,7 +261,9 @@
 						<dd class="text-surface-900-100 sm:col-span-2">
 							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/jira">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
+									<div
+										class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4"
+									>
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-blue-700 dark:text-blue-300 fab fa-jira"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'jira' && integration.configurations?.length)}
@@ -276,7 +278,9 @@
 							</div>
 							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/servicenow">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
+									<div
+										class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4"
+									>
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-green-700 dark:text-green-300 fa-solid fa-o"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'servicenow' && integration.configurations?.length)}
@@ -291,7 +295,9 @@
 							</div>
 							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/glpi">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
+									<div
+										class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4"
+									>
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-indigo-700 dark:text-indigo-300 fa-solid fa-ticket"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'glpi' && integration.configurations?.length)}
