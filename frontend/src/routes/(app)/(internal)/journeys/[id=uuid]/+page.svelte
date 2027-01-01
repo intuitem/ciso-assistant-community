@@ -388,7 +388,7 @@
 					<div class="flex items-start gap-3">
 						<a
 							href="/presets"
-							class="mt-0.5 flex items-center justify-center w-8 h-8 rounded-md text-primary-200 hover:text-white hover:bg-white/10 transition-colors"
+							class="mt-0.5 flex items-center justify-center w-8 h-8 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors"
 						>
 							<i class="fa-solid fa-arrow-left"></i>
 						</a>
@@ -433,7 +433,7 @@
 									</h2>
 									<button
 										type="button"
-										class="text-primary-200 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+										class="text-white/80 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
 										onclick={startRename}
 										title={m.rename()}
 									>
@@ -443,7 +443,7 @@
 							{/if}
 							{#if data.journey.folder?.str}
 								<span
-									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-primary-100 mt-1 max-w-fit"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white mt-1 max-w-fit"
 								>
 									<i class="fa-solid fa-sitemap text-[9px]"></i>
 									<span class="truncate">{data.journey.folder.str}</span>
@@ -452,7 +452,7 @@
 							{#if data.journey.project?.id}
 								<Anchor
 									href="/projects/{data.journey.project.id}"
-									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-primary-100 hover:text-white mt-1 max-w-fit"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white hover:underline mt-1 max-w-fit"
 									data-testid="journey-project"
 								>
 									<i class="fa-solid fa-clipboard-list text-[9px]"></i>
@@ -460,7 +460,7 @@
 								</Anchor>
 							{/if}
 							{#if data.journey.description}
-								<p class="text-sm text-primary-100 mt-0.5">{data.journey.description}</p>
+								<p class="text-sm text-white mt-0.5">{data.journey.description}</p>
 							{/if}
 						</div>
 					</div>

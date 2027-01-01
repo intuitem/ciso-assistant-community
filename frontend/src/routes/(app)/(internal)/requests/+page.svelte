@@ -255,7 +255,7 @@
 			{/each}
 		</div>
 	{:else}
-		<span class="text-xs text-surface-500">no outcome yet</span>
+		<span class="text-xs text-surface-500 dark:text-surface-400">no outcome yet</span>
 	{/if}
 {/snippet}
 
@@ -308,8 +308,9 @@
 	<div class="space-y-6">
 		{#each bucketed as group (group.label)}
 			<section>
-				<h2 class="mb-2 text-xs font-semibold text-surface-500">
-					{group.label} <span class="text-surface-500">({group.rows.length})</span>
+				<h2 class="mb-2 text-xs font-semibold text-surface-500 dark:text-surface-400">
+					{group.label}
+					<span class="text-surface-500 dark:text-surface-400">({group.rows.length})</span>
 				</h2>
 				<div
 					class="divide-y divide-surface-200-800 overflow-hidden rounded-xl border border-surface-200-800 bg-surface-50-950"
@@ -323,7 +324,9 @@
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-2">
 									{#if row.ref}
-										<span class="shrink-0 font-mono text-xs text-surface-500">{row.ref}</span>
+										<span class="shrink-0 font-mono text-xs text-surface-500 dark:text-surface-400"
+											>{row.ref}</span
+										>
 									{/if}
 									<span class="truncate font-semibold text-surface-900-100">{row.name}</span>
 									{@render formBadge(row)}
@@ -332,7 +335,7 @@
 							</div>
 							<div class="hidden shrink-0 text-right text-xs text-surface-500 sm:block">
 								<div>{row.respondent}</div>
-								<div class="text-surface-500">{row.domain}</div>
+								<div class="text-surface-500 dark:text-surface-400">{row.domain}</div>
 							</div>
 							<div class="w-24 shrink-0 text-right text-xs">
 								{#if row.assignee}
@@ -344,7 +347,11 @@
 								{:else if row.score !== null}
 									<span class="font-mono font-semibold text-surface-700-300">{row.score}</span>
 								{/if}
-								<div class={overdue(row) ? 'font-medium text-red-600' : 'text-surface-500'}>
+								<div
+									class={overdue(row)
+										? 'font-medium text-red-600'
+										: 'text-surface-500 dark:text-surface-400'}
+								>
 									{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}
 								</div>
 							</div>
@@ -362,7 +369,7 @@
 				<h2 class="mb-3 flex items-center gap-2 px-1 text-xs font-semibold text-surface-500">
 					<span class="h-2 w-2 rounded-full {col.meta.dot}"></span>
 					{col.meta.label}
-					<span class="ml-auto text-surface-500">{col.rows.length}</span>
+					<span class="ml-auto text-surface-500 dark:text-surface-400">{col.rows.length}</span>
 				</h2>
 				<div class="space-y-2">
 					{#each col.rows as row (row.id)}
@@ -378,7 +385,9 @@
 							</div>
 							{@render formBadge(row)}
 							<div class="mt-2">{@render outcomeChips(row)}</div>
-							<div class="mt-2 flex items-center justify-between text-xs text-surface-500">
+							<div
+								class="mt-2 flex items-center justify-between text-xs text-surface-500 dark:text-surface-400"
+							>
 								<span>{row.assignee ? row.assignee.str : row.respondent}</span>
 								<span class={overdue(row) ? 'font-medium text-red-600' : ''}
 									>{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}</span
@@ -388,7 +397,9 @@
 						</a>
 					{/each}
 					{#if !col.rows.length}
-						<p class="px-1 py-6 text-center text-xs text-surface-500">Nothing here</p>
+						<p class="px-1 py-6 text-center text-xs text-surface-500 dark:text-surface-400">
+							Nothing here
+						</p>
 					{/if}
 				</div>
 			</div>
@@ -420,7 +431,8 @@
 							<span class="h-1.5 w-1.5 shrink-0 rounded-full {STATUS_META[row.status]?.dot}"></span>
 							<span class="flex-1 truncate text-surface-800-200">{row.name}</span>
 							{@render formBadge(row)}
-							<span class="hidden w-24 shrink-0 text-right text-xs text-surface-500 sm:block"
+							<span
+								class="hidden w-24 shrink-0 text-right text-xs text-surface-500 dark:text-surface-400 sm:block"
 								>{row.respondent}</span
 							>
 						</a>
@@ -430,8 +442,10 @@
 		{/each}
 		{#if unresolved.length}
 			<section class="rounded-xl border border-dashed border-surface-300-700 p-4">
-				<h2 class="mb-2 text-xs font-semibold text-surface-500">
-					No outcome yet <span class="text-surface-500">({unresolved.length})</span>
+				<h2 class="mb-2 text-xs font-semibold text-surface-500 dark:text-surface-400">
+					No outcome yet <span class="text-surface-500 dark:text-surface-400"
+						>({unresolved.length})</span
+					>
 				</h2>
 				<div class="flex flex-wrap gap-2">
 					{#each unresolved as row (row.id)}
@@ -464,7 +478,9 @@
 			<tbody class="divide-y divide-surface-200-800 bg-surface-50-950">
 				{#each visible as row (row.id)}
 					<tr class="transition-colors hover:bg-surface-100-900">
-						<td class="p-3 font-mono text-xs text-surface-500">{row.ref || '—'}</td>
+						<td class="p-3 font-mono text-xs text-surface-500 dark:text-surface-400"
+							>{row.ref || '—'}</td
+						>
 						<td class="p-3 font-medium"
 							><a href={href(row)} class="text-primary-600 hover:underline dark:text-primary-400"
 								>{row.name}</a

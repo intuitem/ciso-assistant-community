@@ -414,7 +414,9 @@
 										<td class="py-2 px-3 text-right font-mono">
 											{row.effective_score ?? '—'}
 											{#if row.effective_score != null && row.scale_max != null}
-												<span class="text-xs text-surface-500">/ {row.scale_max}</span>
+												<span class="text-xs text-surface-500 dark:text-surface-400"
+													>/ {row.scale_max}</span
+												>
 											{/if}
 										</td>
 										<td class="py-2 pl-3">

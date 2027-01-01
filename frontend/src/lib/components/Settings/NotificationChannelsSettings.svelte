@@ -128,10 +128,10 @@
 			<div class="card border border-surface-200-800 p-4">
 				<div class="mb-4 flex items-start justify-between gap-4 flex-wrap">
 					<h3 class="text-base font-semibold">{safeTranslate(category)}</h3>
-					<div class="flex items-start gap-6 shrink-0">
+					<div class="flex items-start gap-3 sm:gap-6 shrink-0">
 						{#each CHANNELS as channel (channel.key)}
 							{@const supported = group.some((row) => row[`supports_${channel.key}`])}
-							<div class="w-24 flex flex-wrap items-center justify-center gap-1">
+							<div class="w-20 sm:w-24 flex flex-wrap items-center justify-center gap-1">
 								<span class="w-full text-center text-xs text-surface-600-400">
 									{channel.label()}
 									{#if supported}{enabledCount(group, channel.key)}{/if}
@@ -168,11 +168,11 @@
 									<p class="text-sm text-surface-600-400">{description(row.type)}</p>
 								{/if}
 							</div>
-							<div class="flex items-center gap-6 shrink-0">
+							<div class="flex items-center gap-3 sm:gap-6 shrink-0">
 								{#each CHANNELS as channel (channel.key)}
 									{@const supports = row[`supports_${channel.key}`]}
 									<div
-										class="w-24 flex justify-center"
+										class="w-20 sm:w-24 flex justify-center"
 										title={supports ? undefined : m.channelNotSupported()}
 									>
 										<Switch

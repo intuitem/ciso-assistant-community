@@ -237,7 +237,7 @@
 				</span>
 			{/if}
 			<i
-				class="fa-solid fa-chevron-down text-[10px] text-surface-500 transition-transform duration-200"
+				class="fa-solid fa-chevron-down text-[10px] text-surface-500 dark:text-surface-400 transition-transform duration-200"
 				class:rotate-180={expanded}
 			></i>
 		</button>
@@ -248,7 +248,7 @@
 				transition-colors duration-150
 				{hideProcessed
 					? 'bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
-					: 'text-surface-500 hover:text-surface-700-300 hover:bg-surface-100-900'}"
+					: 'text-surface-500 dark:text-surface-400 hover:text-surface-700-300 hover:bg-surface-100-900'}"
 				onclick={() => (hideProcessed = !hideProcessed)}
 			>
 				<i class="fa-solid {hideProcessed ? 'fa-eye' : 'fa-eye-slash'} text-[10px]"></i>
@@ -266,7 +266,7 @@
 				<div class="loading-dot" style="animation-delay: 0.3s"></div>
 			</div>
 		{:else if comments.length === 0}
-			<div class="flex flex-col items-center py-6 text-surface-500">
+			<div class="flex flex-col items-center py-6 text-surface-500 dark:text-surface-400">
 				<i class="fa-regular fa-comment-dots text-2xl mb-2 opacity-40"></i>
 				<p class="text-xs">{m.noComments()}</p>
 			</div>
@@ -303,11 +303,11 @@
 									<span class="text-sm font-medium text-surface-800-200">
 										{getDisplayName(comment.author)}
 									</span>
-									<span class="text-xs text-surface-500">
+									<span class="text-xs text-surface-500 dark:text-surface-400">
 										{timeAgo(comment.created_at)}
 									</span>
 									{#if comment.is_tainted}
-										<span class="text-xs text-surface-500">
+										<span class="text-xs text-surface-500 dark:text-surface-400">
 											({m.commentEdited()})
 										</span>
 									{/if}
@@ -413,7 +413,7 @@
 			<div class="composer-box" class:composer-focused={composerFocused}>
 				<textarea
 					class="w-full bg-transparent text-sm text-surface-700-300
-				placeholder:text-surface-500 resize-none outline-none
+				placeholder:text-surface-500 dark:placeholder:text-surface-400 resize-none outline-none
 				border-none leading-relaxed"
 					rows="2"
 					placeholder={m.commentPlaceholder()}
@@ -423,7 +423,7 @@
 					onblur={() => (composerFocused = false)}
 				></textarea>
 				<div class="flex items-center justify-between mt-1">
-					<span class="text-xs text-surface-500">
+					<span class="text-xs text-surface-500 dark:text-surface-400">
 						{#if composerFocused || newCommentBody.trim()}
 							{m.ctrlEnterToPost()}
 						{/if}
@@ -434,7 +434,7 @@
 					transition-colors duration-200
 					{newCommentBody.trim() && !submitting
 							? 'bg-primary-500 text-white shadow-sm shadow-primary-200 hover:bg-primary-600 hover:shadow-md hover:shadow-primary-200 active:scale-[0.97]'
-							: 'bg-surface-100-900 text-surface-500 cursor-not-allowed'}"
+							: 'bg-surface-100-900 text-surface-500 dark:text-surface-400 cursor-not-allowed'}"
 						disabled={submitting || !newCommentBody.trim()}
 						onclick={postComment}
 					>

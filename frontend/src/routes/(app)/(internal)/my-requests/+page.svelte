@@ -124,10 +124,12 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-2">
 				{#if r.ref_id}
-					<span class="shrink-0 font-mono text-xs text-surface-500">{r.ref_id}</span>
+					<span class="shrink-0 font-mono text-xs text-surface-500 dark:text-surface-400"
+						>{r.ref_id}</span
+					>
 				{/if}
 				<span class="truncate font-semibold text-surface-900-100">{r.name}</span>
-				<span class="text-xs text-surface-500">{r.quick_form}</span>
+				<span class="text-xs text-surface-500 dark:text-surface-400">{r.quick_form}</span>
 				{#if r.resolution}
 					<span
 						class="rounded px-1.5 py-0.5 text-xs font-medium {r.resolution === 'accepted'
@@ -138,7 +140,7 @@
 					>
 				{/if}
 				{#if r.cloned_from}
-					<span class="text-xs text-surface-500"
+					<span class="text-xs text-surface-500 dark:text-surface-400"
 						><i class="fa-solid fa-copy mr-0.5"></i>{r.cloned_from}</span
 					>
 				{/if}
@@ -164,7 +166,9 @@
 			{:else}
 				<span class="text-surface-500">{STATUS[r.status]?.label}</span>
 			{/if}
-			<div class="text-surface-500">{fmt(r.submitted_at ?? r.updated_at)}</div>
+			<div class="text-surface-500 dark:text-surface-400">
+				{fmt(r.submitted_at ?? r.updated_at)}
+			</div>
 		</div>
 	</a>
 	<div class="flex shrink-0 items-center gap-1 pr-4">
@@ -197,8 +201,9 @@
 
 {#if drafts.length}
 	<section class="mb-8">
-		<h2 class="mb-3 text-xs font-semibold text-surface-500">
-			{m.quickFormUnfinished()} <span class="text-surface-500">({drafts.length})</span>
+		<h2 class="mb-3 text-xs font-semibold text-surface-500 dark:text-surface-400">
+			{m.quickFormUnfinished()}
+			<span class="text-surface-500 dark:text-surface-400">({drafts.length})</span>
 		</h2>
 		<p class="mb-3 text-xs text-surface-500">{m.quickFormUnfinishedHint()}</p>
 		<div
@@ -210,8 +215,8 @@
 {/if}
 
 <section>
-	<h2 class="mb-3 text-xs font-semibold text-surface-500">
-		{m.quickFormFiled()} <span class="text-surface-500">({rest.length})</span>
+	<h2 class="mb-3 text-xs font-semibold text-surface-500 dark:text-surface-400">
+		{m.quickFormFiled()} <span class="text-surface-500 dark:text-surface-400">({rest.length})</span>
 	</h2>
 	{#if rest.length}
 		<div
@@ -221,7 +226,7 @@
 		</div>
 	{:else}
 		<div
-			class="rounded-xl border border-dashed border-surface-300-700 p-8 text-center text-sm text-surface-500"
+			class="rounded-xl border border-dashed border-surface-300-700 p-8 text-center text-sm text-surface-500 dark:text-surface-400"
 		>
 			<i class="fa-solid fa-inbox mb-2 block text-2xl text-surface-300"></i>
 			{m.quickFormNoRequests()}
