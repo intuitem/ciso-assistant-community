@@ -212,6 +212,131 @@ def build_dora_ir_json(report) -> dict:
     return _strip_empty(data)
 
 
+def _normalize_schema_keywords(node: Any) -> Any:
+    """Return ``node`` with draft-07 ``dependencies`` rewritten for JSON Schema 2019-09+.
+
+    The bundled DORA IR schema declares JSON Schema 2020-12 but writes its
+    conditional rules with the older ``dependencies`` keyword, which
+    ``Draft202012Validator`` silently ignores. Dict-valued dependencies become
+    ``dependentSchemas`` and list-valued ones become ``dependentRequired``.
+    """
+    if isinstance(node, dict):
+        normalized = {
+            key: _normalize_schema_keywords(value)
+            for key, value in node.items()
+            if key != "dependencies"
+        }
+        dependencies = node.get("dependencies")
+        if isinstance(dependencies, dict):
+            for prop, dependency in dependencies.items():
+                if isinstance(dependency, list):
+                    normalized.setdefault("dependentRequired", {}).setdefault(
+                        prop, dependency
+                    )
+                else:
+                    normalized.setdefault("dependentSchemas", {})[prop] = (
+                        _normalize_schema_keywords(dependency)
+                    )
+        return normalized
+    if isinstance(node, list):
+        return [_normalize_schema_keywords(item) for item in node]
+    return node
+
+
+def _selects_instance(prop: str, subschema: dict, instance: dict) -> bool:
+    """Whether ``subschema`` selects this instance through ``prop``'s const/enum."""
+    if prop not in instance:
+        return False
+    value = instance[prop]
+    if "const" in subschema:
+        return value == subschema["const"]
+    enum = subschema.get("enum")
+    return isinstance(enum, list) and len(enum) == 1 and value == enum[0]
+
+
+def _matching_one_of_context(error, data: dict) -> list | None:
+    """Return the context errors of the ``oneOf`` branch selected by the instance.
+
+    ``error.context`` holds the errors of every failed branch. When a branch is
+    selected on a property value (e.g. ``incidentSubmission``), only that
+    branch's errors describe what the user has to fill in. When several branches
+    share a discriminator value, the closest-to-valid branch(es) are kept.
+    """
+    if error.validator != "oneOf" or not error.context:
+        return None
+    branches = (error.schema or {}).get("oneOf")
+    if not isinstance(branches, list):
+        return None
+
+    instance = data
+    for part in error.absolute_path:
+        if isinstance(instance, dict):
+            instance = instance.get(part)
+        elif (
+            isinstance(instance, list)
+            and isinstance(part, int)
+            and 0 <= part < len(instance)
+        ):
+            instance = instance[part]
+        else:
+            return None
+    if not isinstance(instance, dict):
+        return None
+
+    # Context errors carry their branch index as the first schema_path segment.
+    per_branch: dict[int, list] = {}
+    for context_error in error.context:
+        schema_path = list(context_error.schema_path)
+        if schema_path and isinstance(schema_path[0], int):
+            per_branch.setdefault(schema_path[0], []).append(context_error)
+
+    matching = []
+    for index, branch in enumerate(branches):
+        if not isinstance(branch, dict):
+            continue
+        selection = branch.get("properties")
+        if not isinstance(selection, dict):
+            continue
+        if any(
+            isinstance(sub, dict) and _selects_instance(prop, sub, instance)
+            for prop, sub in selection.items()
+        ):
+            matching.append(index)
+    if not matching:
+        return None
+
+    matching.sort(key=lambda index: (len(per_branch.get(index, [])), index))
+    best_size = len(per_branch.get(matching[0], []))
+    kept = []
+    seen = set()
+    for index in matching:
+        branch_errors = per_branch.get(index, [])
+        if len(branch_errors) != best_size:
+            continue
+        for context_error in branch_errors:
+            key = (tuple(context_error.absolute_path), context_error.message)
+            if key in seen:
+                continue
+            seen.add(key)
+            kept.append(context_error)
+    return kept or None
+
+
+def _format_validation_error(error) -> str:
+    path = ".".join(str(p) for p in error.absolute_path) or "(root)"
+    return f"{path}: {error.message}"
+
+
+def _expand_error_messages(error, data: dict) -> list[str]:
+    context = _matching_one_of_context(error, data)
+    if context:
+        messages: list[str] = []
+        for context_error in context:
+            messages.extend(_expand_error_messages(context_error, data))
+        return messages
+    return [_format_validation_error(error)]
+
+
 def validate_dora_ir(data: dict) -> list[str]:
     """
     Validate a DORA IR JSON document against the bundled schema.
@@ -230,9 +355,11 @@ def validate_dora_ir(data: dict) -> list[str]:
         return [f"Schema file not found at {SCHEMA_PATH}"]
 
     format_checker = jsonschema.FormatChecker()
-    validator = jsonschema.Draft202012Validator(schema, format_checker=format_checker)
+    validator = jsonschema.Draft202012Validator(
+        _normalize_schema_keywords(schema), format_checker=format_checker
+    )
     errors = sorted(validator.iter_errors(data), key=lambda e: list(e.path))
-    return [
-        f"{'.'.join(str(p) for p in error.absolute_path) or '(root)'}: {error.message}"
-        for error in errors
-    ]
+    messages: list[str] = []
+    for error in errors:
+        messages.extend(_expand_error_messages(error, data))
+    return messages
