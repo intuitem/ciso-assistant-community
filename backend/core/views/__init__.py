@@ -11,6 +11,7 @@ from .base import (
     CommitmentStateFilter,
     ExportMixin,
     GenericFilterSet,
+    GroupByMixin,
     LONG_CACHE_TTL,
     MAPPING_MAX_DEPTH,
     MAX_CALENDAR_RANGE_DAYS,

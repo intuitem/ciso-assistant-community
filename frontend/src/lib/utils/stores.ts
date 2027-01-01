@@ -128,6 +128,11 @@ export const tableColumnWidths: Persisted<Record<string, ColumnWidthState>> = pe
 	{}
 );
 
+export const tableGroupStates: Persisted<Record<string, string[]>> = persisted(
+	'tableGroupStates',
+	{}
+);
+
 function createPersistedAuditFilters() {
 	const stored = browser ? localStorage.getItem('auditFilters') : null;
 	const initial = stored ? JSON.parse(stored) : {};

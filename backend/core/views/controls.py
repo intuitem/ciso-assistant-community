@@ -104,6 +104,7 @@ from core import commitment
 
 
 from .base import (
+    GroupByMixin,
     BATCH_SIZE_LIMIT,
     BaseModelViewSet,
     CommitmentStateFilter,
@@ -623,12 +624,22 @@ class CommitmentActionsMixin:
         return Response(dict(Commitment.State.choices))
 
 
-class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSet):
+class AppliedControlViewSet(
+    GroupByMixin, CommitmentActionsMixin, ExportMixin, BaseModelViewSet
+):
     """
     API endpoint that allows applied controls to be viewed or edited.
     """
 
     model = AppliedControl
+    group_by_fields = {
+        "folder": "folder",
+        "status": "status",
+        "category": "category",
+        "priority": "priority",
+        "csf_function": "csf_function",
+        "owner": "owner",
+    }
     usage_relations = (
         ("core.Evidence", "applied_controls"),
         ("core.TaskTemplate", "applied_controls"),
@@ -2776,13 +2787,20 @@ class RiskScenarioFilter(GenericFilterSet):
         }
 
 
-class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
+class RiskScenarioViewSet(GroupByMixin, ExportMixin, BaseModelViewSet):
     """
     API endpoint that allows risk scenarios to be viewed or edited.
     """
 
     model = RiskScenario
     filterset_class = RiskScenarioFilter
+    group_by_fields = {
+        "folder": "risk_assessment__folder",
+        "perimeter": "risk_assessment__perimeter",
+        "risk_assessment": "risk_assessment",
+        "treatment": "treatment",
+        "owner": "owner",
+    }
     ordering = ["ref_id"]
     search_fields = ["name", "description", "ref_id"]
     autocomplete_serializer_class = RiskScenarioAutocompleteSerializer

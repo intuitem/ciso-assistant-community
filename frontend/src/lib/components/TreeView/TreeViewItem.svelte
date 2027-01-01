@@ -1,6 +1,7 @@
 <svelte:options />
 
 <script lang="ts">
+	import { logicalKey } from '#lib/utils/direction.js';
 	import TreeViewItem from './TreeViewItem.svelte';
 
 	import { run } from 'svelte/legacy';
@@ -222,7 +223,7 @@
 		let rootTree: HTMLDivElement | undefined = undefined;
 		let lastVisibleElement: HTMLElement | undefined | null = null;
 
-		switch (event.code) {
+		switch (logicalKey(event.code)) {
 			case 'ArrowRight':
 				if (!open) open = true;
 				else if (children && !hideChildren) {

@@ -23,6 +23,7 @@ product-docs/
 ├── guides/                   # end-to-end walkthroughs
 ├── features/                    # catalogue of shipped capabilities
 ├── integrations/                # API, MCP, webhooks, third-party
+├── resources/                   # official and community resources
 └── contributing/                # this section
 ```
 
