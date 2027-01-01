@@ -57,14 +57,14 @@
 	const modalStore: ModalStore = getModalStore();
 
 	const avatarColors = [
-		'bg-violet-100 text-violet-700',
-		'bg-sky-100 text-sky-700',
-		'bg-amber-100 text-amber-700',
-		'bg-emerald-100 text-emerald-700',
-		'bg-rose-100 text-rose-700',
-		'bg-indigo-100 text-indigo-700',
-		'bg-teal-100 text-teal-700',
-		'bg-orange-100 text-orange-700'
+		'bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-200',
+		'bg-sky-100 text-sky-700 dark:bg-sky-900 dark:text-sky-200',
+		'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+		'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200',
+		'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-200',
+		'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200',
+		'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200',
+		'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200'
 	];
 
 	function getAvatarColor(authorId: string): string {
@@ -231,24 +231,24 @@
 			{#if !loading}
 				<span
 					class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full
-					text-[11px] font-medium bg-surface-100-900 text-surface-500"
+					text-xs font-medium bg-surface-100-900 text-surface-500"
 				>
 					{comments.length}
 				</span>
 			{/if}
 			<i
-				class="fa-solid fa-chevron-down text-[10px] text-surface-400 transition-transform duration-200"
+				class="fa-solid fa-chevron-down text-[10px] text-surface-500 transition-transform duration-200"
 				class:rotate-180={expanded}
 			></i>
 		</button>
 		{#if expanded && processedCount > 0}
 			<button
 				type="button"
-				class="ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px]
-				transition-all duration-150
+				class="ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs
+				transition-colors duration-150
 				{hideProcessed
-					? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-					: 'text-surface-400 hover:text-surface-600 hover:bg-surface-100-900'}"
+					? 'bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+					: 'text-surface-500 hover:text-surface-700-300 hover:bg-surface-100-900'}"
 				onclick={() => (hideProcessed = !hideProcessed)}
 			>
 				<i class="fa-solid {hideProcessed ? 'fa-eye' : 'fa-eye-slash'} text-[10px]"></i>
@@ -266,7 +266,7 @@
 				<div class="loading-dot" style="animation-delay: 0.3s"></div>
 			</div>
 		{:else if comments.length === 0}
-			<div class="flex flex-col items-center py-6 text-surface-400">
+			<div class="flex flex-col items-center py-6 text-surface-500">
 				<i class="fa-regular fa-comment-dots text-2xl mb-2 opacity-40"></i>
 				<p class="text-xs">{m.noComments()}</p>
 			</div>
@@ -275,7 +275,7 @@
 				<!-- Timeline connector -->
 				{#if visibleComments.length > 1}
 					<div
-						class="absolute left-[15px] top-4 bottom-4 w-px bg-surface-200"
+						class="absolute start-6 top-4 bottom-4 w-px bg-surface-200-800"
 						style="z-index: 0;"
 					></div>
 				{/if}
@@ -290,9 +290,8 @@
 							<!-- Avatar -->
 							<div
 								class="relative z-10 flex-shrink-0 w-8 h-8 rounded-full
-							flex items-center justify-center text-[11px] font-semibold
-							ring-2 ring-surface-50-950 transition-transform duration-200
-							group-hover:scale-105 {getAvatarColor(comment.author?.id ?? '')}"
+							flex items-center justify-center text-xs font-semibold
+							ring-2 ring-surface-50-950 {getAvatarColor(comment.author?.id ?? '')}"
 							>
 								{getInitials(comment.author)}
 							</div>
@@ -301,21 +300,21 @@
 							<div class="flex-1 min-w-0 pt-0.5">
 								<!-- Meta line -->
 								<div class="flex items-center gap-1.5 flex-wrap">
-									<span class="text-[13px] font-medium text-surface-800-200">
+									<span class="text-sm font-medium text-surface-800-200">
 										{getDisplayName(comment.author)}
 									</span>
-									<span class="text-[11px] text-surface-400">
+									<span class="text-xs text-surface-500">
 										{timeAgo(comment.created_at)}
 									</span>
 									{#if comment.is_tainted}
-										<span class="text-[10px] text-surface-400 italic">
+										<span class="text-xs text-surface-500">
 											({m.commentEdited()})
 										</span>
 									{/if}
 									{#if !comment.is_active}
 										<span
 											class="inline-flex items-center gap-0.5 px-1.5 py-px rounded-full
-										text-[10px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-200"
+										text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800"
 										>
 											<i class="fa-solid fa-check text-[8px]"></i>
 											{m.processed()}
@@ -329,7 +328,7 @@
 										<textarea
 											class="textarea text-sm w-full rounded-xl border-surface-300-700
 										focus:border-primary-400 focus:ring-1 focus:ring-primary-200
-										transition-all duration-200"
+										transition-colors duration-200"
 											rows="3"
 											bind:value={editBody}
 										></textarea>
@@ -354,7 +353,7 @@
 									</div>
 								{:else}
 									<p
-										class="text-[13px] leading-relaxed mt-0.5 text-surface-600-400
+										class="text-sm leading-relaxed mt-0.5 text-surface-600-400
 									whitespace-pre-wrap break-words"
 									>
 										{comment.body}
@@ -413,8 +412,8 @@
 		<div class="mt-4 pt-4 border-t border-surface-200">
 			<div class="composer-box" class:composer-focused={composerFocused}>
 				<textarea
-					class="w-full bg-transparent text-[13px] text-surface-700-300
-				placeholder:text-surface-400 resize-none outline-none
+					class="w-full bg-transparent text-sm text-surface-700-300
+				placeholder:text-surface-500 resize-none outline-none
 				border-none leading-relaxed"
 					rows="2"
 					placeholder={m.commentPlaceholder()}
@@ -424,7 +423,7 @@
 					onblur={() => (composerFocused = false)}
 				></textarea>
 				<div class="flex items-center justify-between mt-1">
-					<span class="text-[10px] text-surface-400">
+					<span class="text-xs text-surface-500">
 						{#if composerFocused || newCommentBody.trim()}
 							{m.ctrlEnterToPost()}
 						{/if}
@@ -432,10 +431,10 @@
 					<button
 						type="button"
 						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium
-					transition-all duration-200
+					transition-colors duration-200
 					{newCommentBody.trim() && !submitting
 							? 'bg-primary-500 text-white shadow-sm shadow-primary-200 hover:bg-primary-600 hover:shadow-md hover:shadow-primary-200 active:scale-[0.97]'
-							: 'bg-surface-100-900 text-surface-400 cursor-not-allowed'}"
+							: 'bg-surface-100-900 text-surface-500 cursor-not-allowed'}"
 						disabled={submitting || !newCommentBody.trim()}
 						onclick={postComment}
 					>
@@ -475,7 +474,7 @@
 	}
 
 	.comment-entry:hover {
-		background-color: var(--color-surface-100);
+		background-color: light-dark(var(--color-surface-100), var(--color-surface-900));
 	}
 
 	:global(.dark) .comment-entry:hover {

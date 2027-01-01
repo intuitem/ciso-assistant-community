@@ -291,14 +291,13 @@
 		return value ? new Date(value).toLocaleString() : m.mailerNever();
 	}
 
-	const inputClass =
-		'input w-full text-sm border border-surface-200-800 rounded px-2 py-1 focus:border-blue-500 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40';
+	const inputClass = 'input text-sm';
 </script>
 
 <div class="flex flex-col gap-6" oninput={invalidateTest}>
 	<span class="text-surface-600-400">{m.mailerSettingsDescription()}</span>
 
-	<div class="card p-4 flex flex-col gap-4">
+	<div class="card border border-surface-200-800 p-4 flex flex-col gap-4">
 		<div class="flex items-center justify-between gap-4">
 			<div>
 				<p class="font-semibold">{m.mailerUseCustom()}</p>
@@ -334,7 +333,10 @@
 	</div>
 
 	{#each mailers as mailer, index (mailer.position)}
-		<div class="card p-4 flex flex-col gap-4" data-testid="mailer-{mailer.position}">
+		<div
+			class="card border border-surface-200-800 p-4 flex flex-col gap-4"
+			data-testid="mailer-{mailer.position}"
+		>
 			<div class="flex items-center justify-between gap-4 flex-wrap">
 				<h3 class="text-base font-semibold flex items-center gap-2">
 					<i class="fa-solid fa-server text-sm text-primary-500"></i>
@@ -531,7 +533,7 @@
 		</div>
 	{/if}
 
-	<div class="card p-4 flex flex-col gap-3">
+	<div class="card border border-surface-200-800 p-4 flex flex-col gap-3">
 		<div class="flex items-center gap-3 flex-wrap">
 			<button
 				type="button"
@@ -594,7 +596,7 @@
 		</label>
 	</div>
 
-	<div class="card overflow-hidden">
+	<div class="card border border-surface-200-800 overflow-hidden">
 		<h3 class="text-base font-semibold flex items-center gap-2 p-4">
 			<i class="fa-solid fa-heart-pulse text-sm text-primary-500"></i>
 			{m.mailerDeliveryHealth()}

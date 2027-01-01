@@ -162,10 +162,10 @@
 		{/if}
 		{#if page.data?.featureflags?.outgoing_webhooks}
 			<Tabs.Trigger value="webhooks"
-				><span class="flex flex-row gap-2 items-center ml-0"
+				><span class="flex flex-row gap-1 items-center"
 					><svg
-						width="20px"
-						height="20px"
+						width="16"
+						height="16"
 						viewBox="0 0 24 24"
 						xmlns="http://www.w3.org/2000/svg"
 						fill="currentColor"
@@ -192,7 +192,7 @@
 			><i class="fa-solid fa-plug"></i> {m.integrations()}</Tabs.Trigger
 		>
 		<Tabs.Trigger value="clientSettings"
-			><i class="fa-solid fa-key"></i> {m.clientSettings()}</Tabs.Trigger
+			><i class="fa-solid fa-palette"></i> {m.clientSettings()}</Tabs.Trigger
 		>
 		{#if page.data?.featureflags?.infra_config_management}
 			<Tabs.Trigger value="infraConfig"
@@ -230,22 +230,22 @@
 	<Tabs.Content value="emailTemplates">
 		<div class="space-y-8">
 			<section>
-				<h3 class="h4 font-semibold mb-4">
-					<i class="fa-solid fa-file-lines mr-2"></i>{m.reportTemplates()}
+				<h3 class="text-base font-semibold flex items-center gap-2 mb-4">
+					<i class="fa-solid fa-file-lines text-sm text-primary-500"></i>{m.reportTemplates()}
 				</h3>
 				<WordTemplatesSettings />
 			</section>
 			<hr />
 			<section>
-				<h3 class="h4 font-semibold mb-4">
-					<i class="fa-solid fa-file-pdf mr-2"></i>{m.docHtmlTemplates()}
+				<h3 class="text-base font-semibold flex items-center gap-2 mb-4">
+					<i class="fa-solid fa-file-pdf text-sm text-primary-500"></i>{m.docHtmlTemplates()}
 				</h3>
 				<DocHtmlTemplatesSettings />
 			</section>
 			<hr />
 			<section>
-				<h3 class="h4 font-semibold mb-4">
-					<i class="fa-solid fa-envelope mr-2"></i>{m.emailTemplates()}
+				<h3 class="text-base font-semibold flex items-center gap-2 mb-4">
+					<i class="fa-solid fa-envelope text-sm text-primary-500"></i>{m.emailTemplates()}
 				</h3>
 				<EmailTemplatesSettings />
 			</section>
@@ -259,9 +259,9 @@
 					<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
 						<dt class="font-medium">{m.itsm()}</dt>
 						<dd class="text-surface-900-100 sm:col-span-2">
-							<div class="card p-4 bg-inherit flex flex-col space-y-3">
+							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/jira">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card p-4">
+									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-blue-700 dark:text-blue-300 fab fa-jira"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'jira' && integration.configurations?.length)}
@@ -274,9 +274,9 @@
 									</div>
 								</a>
 							</div>
-							<div class="card p-4 bg-inherit flex flex-col space-y-3">
+							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/servicenow">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card p-4">
+									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-green-700 dark:text-green-300 fa-solid fa-o"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'servicenow' && integration.configurations?.length)}
@@ -289,9 +289,9 @@
 									</div>
 								</a>
 							</div>
-							<div class="card p-4 bg-inherit flex flex-col space-y-3">
+							<div class="mb-3">
 								<a class="unstyled" href="/settings/integrations/glpi">
-									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card p-4">
+									<div class="flex flex-col space-y-2 hover:bg-primary-50-950 card border border-surface-200-800 p-4">
 										<span class="flex flex-row justify-between text-xl">
 											<i class="text-indigo-700 dark:text-indigo-300 fa-solid fa-ticket"></i>
 											{#if page.data.settings?.enabled_integrations?.some((integration: Record<string, any>) => integration.name === 'glpi' && integration.configurations?.length)}
@@ -312,19 +312,19 @@
 			</div>
 		</div>
 	</Tabs.Content>
-	<Tabs.Content value="clientSettings" class="p-4">
+	<Tabs.Content value="clientSettings">
 		{#if page.state.clientSettings}
 			<ClientSettings data={page.state.clientSettings} />
 		{:else}
-			<p>Loading client settings...</p>
+			<p>{m.loading()}</p>
 		{/if}
 	</Tabs.Content>
 	{#if page.data?.featureflags?.infra_config_management}
-		<Tabs.Content value="infraConfig" class="p-4">
+		<Tabs.Content value="infraConfig">
 			{#if page.state.infraConfig}
 				<InfraConfig data={page.state.infraConfig} />
 			{:else}
-				<p>{m.loading()}...</p>
+				<p>{m.loading()}</p>
 			{/if}
 		</Tabs.Content>
 	{/if}

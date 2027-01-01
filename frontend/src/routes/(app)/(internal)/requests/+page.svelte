@@ -206,7 +206,7 @@
 				type="button"
 				onclick={() => (view = key as typeof view)}
 				class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors {view === key
-					? 'bg-violet-600 text-white'
+					? 'bg-primary-600 text-white'
 					: 'bg-surface-100-900 text-surface-600-400 hover:bg-surface-200-800'}"
 			>
 				<i class="fa-solid {icon} mr-1.5"></i>{label}
@@ -249,13 +249,13 @@
 		<div class="flex flex-wrap gap-1">
 			{#each row.outcomes as o (o.ref_id)}
 				<span
-					class="rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset {chip(o)}"
+					class="rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset {chip(o)}"
 					title={o.description ?? ''}>{o.label}</span
 				>
 			{/each}
 		</div>
 	{:else}
-		<span class="text-[11px] italic text-surface-400">no outcome yet</span>
+		<span class="text-xs text-surface-500">no outcome yet</span>
 	{/if}
 {/snippet}
 
@@ -268,7 +268,7 @@
 				e.preventDefault();
 				transition(row.id, 'in_review');
 			}}
-			class="rounded-md px-2 py-1 text-[11px] font-medium text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-950"
+			class="rounded-md px-2 py-1 text-xs font-medium text-primary-600 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-950"
 			title={m.quickFormClaim()}><i class="fa-solid fa-hand"></i></button
 		>
 	{/if}
@@ -280,7 +280,7 @@
 				e.preventDefault();
 				transition(row.id, 'closed', 'accepted');
 			}}
-			class="rounded-md px-2 py-1 text-[11px] font-medium text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950"
+			class="rounded-md px-2 py-1 text-xs font-medium text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950"
 			title={m.quickFormAccept()}><i class="fa-solid fa-check"></i></button
 		>
 		<button
@@ -290,7 +290,7 @@
 				e.preventDefault();
 				transition(row.id, 'closed', 'rejected');
 			}}
-			class="rounded-md px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+			class="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
 			title={m.quickFormReject()}><i class="fa-solid fa-xmark"></i></button
 		>
 	{/if}
@@ -298,7 +298,7 @@
 
 {#snippet formBadge(row: Row)}
 	<span
-		class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-100-900 px-2 py-0.5 text-[11px] font-medium text-surface-600-400"
+		class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-100-900 px-2 py-0.5 text-xs font-medium text-surface-600-400"
 	>
 		<i class="fa-solid {FORM_ICONS[row.form] ?? 'fa-clipboard-question'}"></i>{row.form}
 	</span>
@@ -308,8 +308,8 @@
 	<div class="space-y-6">
 		{#each bucketed as group (group.label)}
 			<section>
-				<h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">
-					{group.label} <span class="text-surface-400">({group.rows.length})</span>
+				<h2 class="mb-2 text-xs font-semibold text-surface-500">
+					{group.label} <span class="text-surface-500">({group.rows.length})</span>
 				</h2>
 				<div
 					class="divide-y divide-surface-200-800 overflow-hidden rounded-xl border border-surface-200-800 bg-surface-50-950"
@@ -323,7 +323,7 @@
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-2">
 									{#if row.ref}
-										<span class="shrink-0 font-mono text-[11px] text-surface-400">{row.ref}</span>
+										<span class="shrink-0 font-mono text-xs text-surface-500">{row.ref}</span>
 									{/if}
 									<span class="truncate font-semibold text-surface-900-100">{row.name}</span>
 									{@render formBadge(row)}
@@ -332,17 +332,19 @@
 							</div>
 							<div class="hidden shrink-0 text-right text-xs text-surface-500 sm:block">
 								<div>{row.respondent}</div>
-								<div class="text-surface-400">{row.domain}</div>
+								<div class="text-surface-500">{row.domain}</div>
 							</div>
 							<div class="w-24 shrink-0 text-right text-xs">
 								{#if row.assignee}
-									<span class="text-violet-600" title={m.quickFormAssignedTo()}
+									<span
+										class="text-primary-600 dark:text-primary-400"
+										title={m.quickFormAssignedTo()}
 										><i class="fa-solid fa-user-check mr-1"></i>{row.assignee.str}</span
 									>
 								{:else if row.score !== null}
 									<span class="font-mono font-semibold text-surface-700-300">{row.score}</span>
 								{/if}
-								<div class={overdue(row) ? 'font-medium text-red-600' : 'text-surface-400'}>
+								<div class={overdue(row) ? 'font-medium text-red-600' : 'text-surface-500'}>
 									{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}
 								</div>
 							</div>
@@ -357,12 +359,10 @@
 	<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 		{#each columns as col (col.status)}
 			<div class="rounded-xl bg-surface-100-900 p-3">
-				<h2
-					class="mb-3 flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-surface-500"
-				>
+				<h2 class="mb-3 flex items-center gap-2 px-1 text-xs font-semibold text-surface-500">
 					<span class="h-2 w-2 rounded-full {col.meta.dot}"></span>
 					{col.meta.label}
-					<span class="ml-auto text-surface-400">{col.rows.length}</span>
+					<span class="ml-auto text-surface-500">{col.rows.length}</span>
 				</h2>
 				<div class="space-y-2">
 					{#each col.rows as row (row.id)}
@@ -378,7 +378,7 @@
 							</div>
 							{@render formBadge(row)}
 							<div class="mt-2">{@render outcomeChips(row)}</div>
-							<div class="mt-2 flex items-center justify-between text-[11px] text-surface-400">
+							<div class="mt-2 flex items-center justify-between text-xs text-surface-500">
 								<span>{row.assignee ? row.assignee.str : row.respondent}</span>
 								<span class={overdue(row) ? 'font-medium text-red-600' : ''}
 									>{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}</span
@@ -388,7 +388,7 @@
 						</a>
 					{/each}
 					{#if !col.rows.length}
-						<p class="px-1 py-6 text-center text-xs text-surface-400">Nothing here</p>
+						<p class="px-1 py-6 text-center text-xs text-surface-500">Nothing here</p>
 					{/if}
 				</div>
 			</div>
@@ -420,7 +420,7 @@
 							<span class="h-1.5 w-1.5 shrink-0 rounded-full {STATUS_META[row.status]?.dot}"></span>
 							<span class="flex-1 truncate text-surface-800-200">{row.name}</span>
 							{@render formBadge(row)}
-							<span class="hidden w-24 shrink-0 text-right text-xs text-surface-400 sm:block"
+							<span class="hidden w-24 shrink-0 text-right text-xs text-surface-500 sm:block"
 								>{row.respondent}</span
 							>
 						</a>
@@ -430,8 +430,8 @@
 		{/each}
 		{#if unresolved.length}
 			<section class="rounded-xl border border-dashed border-surface-300-700 p-4">
-				<h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">
-					No outcome yet <span class="text-surface-400">({unresolved.length})</span>
+				<h2 class="mb-2 text-xs font-semibold text-surface-500">
+					No outcome yet <span class="text-surface-500">({unresolved.length})</span>
 				</h2>
 				<div class="flex flex-wrap gap-2">
 					{#each unresolved as row (row.id)}
@@ -448,7 +448,7 @@
 {:else}
 	<div class="overflow-x-auto rounded-xl border border-surface-200-800">
 		<table class="w-full min-w-[900px] text-sm">
-			<thead class="bg-surface-100-900 text-left text-xs uppercase tracking-wide text-surface-500">
+			<thead class="bg-surface-100-900 text-left text-xs text-surface-500">
 				<tr>
 					<th class="p-3">Ref</th>
 					<th class="p-3">Submission</th>
@@ -464,9 +464,11 @@
 			<tbody class="divide-y divide-surface-200-800 bg-surface-50-950">
 				{#each visible as row (row.id)}
 					<tr class="transition-colors hover:bg-surface-100-900">
-						<td class="p-3 font-mono text-xs text-surface-400">{row.ref || '—'}</td>
+						<td class="p-3 font-mono text-xs text-surface-500">{row.ref || '—'}</td>
 						<td class="p-3 font-medium"
-							><a href={href(row)} class="text-violet-600 hover:underline">{row.name}</a></td
+							><a href={href(row)} class="text-primary-600 hover:underline dark:text-primary-400"
+								>{row.name}</a
+							></td
 						>
 						<td class="p-3 text-surface-500">{row.form}</td>
 						<td class="p-3 text-surface-500">{row.domain}</td>
