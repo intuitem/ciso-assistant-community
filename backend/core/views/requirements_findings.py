@@ -103,6 +103,7 @@ from global_settings.utils import (
 
 
 from .base import (
+    GroupByMixin,
     BaseModelViewSet,
     ExportMixin,
     GenericFilterSet,
@@ -1160,8 +1161,16 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
         return Response({"results": {"nodes": nodes, "links": links}})
 
 
-class FindingsAssessmentViewSet(BaseModelViewSet):
+class FindingsAssessmentViewSet(GroupByMixin, BaseModelViewSet):
     model = FindingsAssessment
+    group_by_fields = {
+        "folder": "folder",
+        "perimeter": "perimeter",
+        "category": "category",
+        "status": "status",
+        "authors": "authors",
+        "is_locked": "is_locked",
+    }
     filterset_fields = [
         "name",
         "ref_id",
@@ -1721,8 +1730,16 @@ class FindingFilterSet(GenericFilterSet):
         }
 
 
-class FindingViewSet(ExportMixin, BaseModelViewSet):
+class FindingViewSet(GroupByMixin, ExportMixin, BaseModelViewSet):
     model = Finding
+    group_by_fields = {
+        "findings_assessment": "findings_assessment",
+        "folder": "folder",
+        "severity": "severity",
+        "status": "status",
+        "priority": "priority",
+        "owner": "owner",
+    }
     usage_relations = (
         ("core.Vulnerability", "findings"),
         ("core.AppliedControl", "findings"),

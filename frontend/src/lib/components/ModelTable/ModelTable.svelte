@@ -73,6 +73,8 @@
 	import { z } from 'zod';
 	import type { FormDataShape } from '#lib/utils/schemas.js';
 	import { getParams, loadTableData } from './handler';
+	import GroupBySelector from './GroupBySelector.svelte';
+	import GroupedRows from './GroupedRows.svelte';
 	import Pagination from './Pagination.svelte';
 	import RowCount from './RowCount.svelte';
 	import RowsPerPage from './RowsPerPage.svelte';
@@ -91,6 +93,7 @@
 		tableStates,
 		tableColumnStates,
 		tableColumnWidths,
+		tableGroupStates,
 		tableSortStates
 	} from '#lib/utils/stores.js';
 	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
@@ -332,10 +335,33 @@
 	const storedColumns = $derived(stateKey ? $tableColumnStates[stateKey] : undefined);
 	const sanitizedStored = $derived(storedColumns?.filter((key) => allColumnKeys.includes(key)));
 	const visibleColumns = $derived(sanitizedStored?.length ? sanitizedStored : defaultColumns);
+	// Groupable without a filter of their own; the label comes from the key.
+	const UNFILTERED_GROUPS = ['is_locked'];
+	// Embedded tables narrow the list with a query on the model's own endpoint; custom paths can't group.
+	const [endpointPath, endpointQuery = ''] = $derived(baseEndpoint.split('?'));
+	const groupableFields = $derived(
+		showColumnSelector && endpointPath === `/${URLModel}`
+			? (listViewFields[URLModel]?.groupBy ?? [])
+					.filter((key) => key in tableFilters || UNFILTERED_GROUPS.includes(key))
+					.map((key) => ({ key, label: tableFilters[key]?.props?.label ?? key }))
+			: []
+	);
+	const groupBy = $derived(
+		($tableGroupStates[stateKey] ?? []).filter((key) =>
+			groupableFields.some((field) => field.key === key)
+		)
+	);
+	// A multi-value column stays: the group names only one of its values.
+	const MULTI_VALUE_GROUPS = ['owner', 'authors'];
+	const ungroupedColumns = $derived(
+		visibleColumns.filter((key) => !groupBy.includes(key) || MULTI_VALUE_GROUPS.includes(key))
+	);
 	// Keys to render, in order. Without the selector, keep natural head order (behaviour unchanged).
 	const renderColumnKeys = $derived(
 		showColumnSelector
-			? visibleColumns
+			? ungroupedColumns.length
+				? ungroupedColumns
+				: visibleColumns
 			: allColumnKeys.filter((key) => fields.length === 0 || fields.includes(key))
 	);
 	$effect(() => {
@@ -436,11 +462,11 @@
 		return true;
 	}
 
-	function onRowClick(event: SvelteEvent<MouseEvent, HTMLTableRowElement>, rowIndex: number): void {
+	function onRowClick(event: SvelteEvent<MouseEvent, HTMLTableRowElement>, row: TableSource): void {
 		if (!interactive) return;
 		event.preventDefault();
 		event.stopPropagation();
-		const rowMetaData = $rows[rowIndex].meta;
+		const rowMetaData = row.meta;
 		if (!rowMetaData[identifierField] || !URLModel) return;
 
 		const newTab = event.metaKey || event.ctrlKey;
@@ -521,6 +547,7 @@
 	);
 
 	const rows = handler.getRows();
+	const tableRowCount = handler.getRowCount();
 	const relatedFieldNames = $derived(
 		new Set(model?.foreignKeyFields?.map((field) => field.field) ?? [])
 	);
@@ -554,6 +581,43 @@
 	// in flight): otherwise it flashes empty headers before the first request starts. A failed
 	// first request only ends the skeleton once no retry is still pending.
 	const isFetching = $derived(hasRemoteSource && !hasLoadedOnce && (!loadFailed || inFlight > 0));
+	let groupQuery = $state('');
+	let groupVersion = $state(0);
+
+	function notifyLoadError(error: unknown) {
+		console.error(error);
+		toastStore.trigger({ message: m.anErrorOccurred(), preset: 'error' });
+	}
+
+	async function loadGroups(field: string, query: string) {
+		try {
+			const res = await fetch(`${endpointPath}/group-counts?group_by=${field}&${query}`);
+			if (!res.ok) throw new Error(`Failed to group ${URLModel}: ${res.status}`);
+			return (await res.json()).results;
+		} catch (error) {
+			notifyLoadError(error);
+			return [];
+		}
+	}
+
+	async function loadGroupRows(query: string, offset: number, limit: number) {
+		let total = 0;
+		const rows = await loadTableData({
+			state: {
+				offset,
+				rowsPerPage: limit,
+				setTotalRows: (value: number) => (total = value)
+			} as State,
+			URLModel,
+			endpoint: `${endpointPath}?${query}`,
+			fields: { head: allColumnKeys, body: allColumnKeys },
+			featureFlags: page.data?.featureflags,
+			customFields,
+			onError: notifyLoadError
+		});
+		return { rows, total };
+	}
+
 	let currentLoad: Promise<any[]> = Promise.resolve([]);
 	// Requests can land out of order: only the latest one may fill the table.
 	let latestLoad = 0;
@@ -570,6 +634,8 @@
 			query.delete('offset');
 			query.delete('limit');
 			onQueryChange(query.toString());
+			groupQuery = [endpointQuery, query.toString(), extraParams].filter(Boolean).join('&');
+			groupVersion += 1;
 			inFlight += 1;
 			const request = ++latestLoad;
 			// Per request, so a failure cannot mask a success that overlapped it.
@@ -602,8 +668,7 @@
 				customFields,
 				onError: (error) => {
 					failed = true;
-					console.error(error);
-					toastStore.trigger({ message: m.anErrorOccurred(), preset: 'error' });
+					notifyLoadError(error);
 				}
 			}).finally(() => {
 				inFlight -= 1;
@@ -1279,7 +1344,7 @@
 	// Clear selection when rows change (page/filter change)
 	let previousRowSignature = '';
 	$effect(() => {
-		const sig = $rows.map((r: any) => r.meta?.id).join(',');
+		const sig = [groupBy, groupQuery, ...$rows.map((r: any) => r.meta?.id)].join(',');
 		if (previousRowSignature && sig !== previousRowSignature) {
 			selectedIds = new Set();
 			expandedCards = new Set();
@@ -1419,7 +1484,7 @@
 			{#if search}
 				<Search {handler} bind:value={searchValue} />
 			{/if}
-			{#if pagination && rowsPerPage}
+			{#if pagination && rowsPerPage && groupBy.length === 0}
 				<RowsPerPage {handler} />
 			{/if}
 			{#if showColumnSelector}
@@ -1428,6 +1493,13 @@
 					visible={visibleColumns}
 					onChange={setVisibleColumns}
 					onReset={resetColumns}
+				/>
+			{/if}
+			{#if groupableFields.length > 0}
+				<GroupBySelector
+					fields={groupableFields}
+					value={groupBy}
+					onChange={(value) => ($tableGroupStates = { ...$tableGroupStates, [stateKey]: value })}
 				/>
 			{/if}
 			<div class="flex space-x-2 items-center compact:flex-wrap compact:gap-y-2">
@@ -1474,7 +1546,9 @@
 					<tr
 						class="compact:flex compact:flex-nowrap compact:items-center compact:overflow-x-auto mobile-scroll-fade"
 					>
-						{#if hasBatchActions}
+						{#if hasBatchActions && groupBy.length > 0}
+							<th class="{regionHeadCell} w-10 compact:hidden"></th>
+						{:else if hasBatchActions}
 							<th
 								class="{regionHeadCell} group/check w-10 text-center cursor-pointer compact:shrink-0 compact:min-h-11 compact:min-w-11"
 								data-column={SELECT_COLUMN}
@@ -1546,15 +1620,17 @@
 								{...props}
 								class="w-full border-b border-b-surface-100-900 {regionBody} compact:block"
 							>
-								{#each $rows as row, rowIndex}
+								{#snippet dataRow(row: TableSource['body'][number], rowIndex?: number)}
 									{@const meta = row?.meta ?? row}
 									{@const cardKey = meta?.id ?? rowIndex}
 									{@const cardExpanded = expandedCards.has(cardKey)}
 									{@const card = cardLayout(row)}
 									<tr
-										onclick={(e) => onRowClick(e, rowIndex)}
+										onclick={(e) => onRowClick(e, row)}
 										oncontextmenu={() => (contextMenuOpenRow = row)}
-										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer compact:relative compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-2 compact:px-3 compact:py-2 compact:border-b compact:border-surface-200-800 {hasBatchActions
+										class="hover:bg-surface-200-800 {groupBy.length
+											? 'border-t border-surface-200-800'
+											: 'even:bg-surface-100-900'} cursor-pointer compact:relative compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-2 compact:px-3 compact:py-2 compact:border-b compact:border-surface-200-800 {hasBatchActions
 											? 'compact:pl-12'
 											: ''} {rowEmphasisClass(row)}"
 									>
@@ -1950,7 +2026,27 @@
 											</td>
 										{/if}
 									</tr>
-								{/each}
+								{/snippet}
+								{#if groupBy.length > 0 && hasLoadedOnce}
+									{#key groupBy.join()}
+										<GroupedRows
+											{groupBy}
+											query={groupQuery}
+											version={groupVersion}
+											colspan={renderColumnKeys.length +
+												(hasBatchActions ? 1 : 0) +
+												(displayActions ? 1 : 0)}
+											{loadGroups}
+											loadRows={loadGroupRows}
+											onCollapse={clearSelection}
+											{dataRow}
+										/>
+									{/key}
+								{:else if groupBy.length === 0}
+									{#each $rows as row, rowIndex}
+										{@render dataRow(row, rowIndex)}
+									{/each}
+								{/if}
 								{#if (loading || isFetching) && $rows.length === 0}
 									{#each Array(5) as _}
 										<tr class="even:bg-surface-100-900 compact:block" data-testid="row-skeleton">
@@ -2063,10 +2159,12 @@
 		<footer
 			class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky compact:static bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
 		>
-			{#if rowCount && pagination}
+			{#if groupBy.length > 0}
+				<span class="text-sm" data-testid="row-count">{$tableRowCount?.total} {m.items()}</span>
+			{:else if rowCount && pagination}
 				<RowCount {handler} />
 			{/if}
-			{#if pagination}
+			{#if pagination && groupBy.length === 0}
 				<Pagination {handler} {URLModel} scrollTarget={tableWrapEl} syncToUrl={syncFiltersToUrl} />
 			{/if}
 		</footer>
