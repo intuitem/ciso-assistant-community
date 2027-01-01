@@ -1405,5 +1405,14 @@ class TestQuickFormAnswerPrefill:
         )
         assert answer.value == "Plant A"
 
+    def test_publish_does_not_inspect_a_form_outside_the_workflow_reach(self):
+        domain = make_domain("Quick form publish reach")
+        other = make_domain("Quick form publish elsewhere")
+        form, _subject_urn, _note_urn = make_form(other)
+        step = action_flow(
+            domain, create_config(form, answers={"urn:test:probe": "value"})
+        ).nodes.get(type="action")
+        assert validate_create_config(step) == []
+
 
 WorkflowInstanceStatus = WorkflowInstance.Status

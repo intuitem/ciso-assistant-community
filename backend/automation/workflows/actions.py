@@ -4079,7 +4079,8 @@ def validate_upsert_objects_config(node):
                     )
                 )
     return errors + _validate_create(
-        {**config, "type": "create_object", "upsert": True}
+        {**config, "type": "create_object", "upsert": True},
+        getattr(node, "folder", None),
     )
 
 
@@ -4089,10 +4090,10 @@ def validate_create_config(node):
     config = node.action_config or {}
     if config.get("type") != "create_object":
         return []
-    return _validate_create(config)
+    return _validate_create(config, getattr(node, "folder", None))
 
 
-def _validate_create(config):
+def _validate_create(config, workflow_folder=None):
     entry = CREATABLE_MODELS.get(config.get("model"))
     if entry is None:
         return [
@@ -4174,11 +4175,16 @@ def _validate_create(config):
             else:
                 form_ref = str(fields.get("quick_form") or "").strip()
                 form = None
-                if form_ref and not _is_templated(form_ref):
+                if form_ref and not _is_templated(form_ref) and workflow_folder:
+                    # Publishing has no identity to check: only forms a run
+                    # could reach are inspected, the others are left to the run.
+                    forms = QuickForm.objects.filter(
+                        folder_id__in=accessible_folder_ids(workflow_folder)
+                    )
                     if UUID_RE.match(form_ref):
-                        form = QuickForm.objects.filter(id=form_ref).first()
+                        form = forms.filter(id=form_ref).first()
                     elif form_ref.lower().startswith("urn:"):
-                        form = QuickForm.objects.filter(urn__iexact=form_ref).first()
+                        form = forms.filter(urn__iexact=form_ref).first()
                 questions = {}
                 subject_question = None
                 if form is not None:
