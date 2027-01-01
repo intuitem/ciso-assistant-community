@@ -61,6 +61,8 @@
 	let open: Record<string, boolean> = $state({});
 	// Bumped by each reload, so answers to older requests are dropped.
 	let request = 0;
+	// Field and query of what is on screen: More must not mix them with a newer query.
+	let shown = '';
 
 	async function load(field: string | undefined, query: string, limit: number) {
 		if (field) {
@@ -80,9 +82,11 @@
 			if (token !== request) return;
 			reloading = false;
 			loading = false;
-			if (result.failed) return;
+			const key = `${args[0]}|${args[1]}`;
+			if (result.failed && key === shown) return;
 			({ groups, rows, total } = result);
 			offset = rows.length;
+			shown = key;
 		});
 	});
 
