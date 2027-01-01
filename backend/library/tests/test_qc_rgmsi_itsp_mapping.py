@@ -51,8 +51,8 @@ def test_relationships(mapping_sets):
     assert Counter(row["relationship"] for row in rows.values()) == {
         "equal": 995,
         "superset": 47,
-        "subset": 10,
-        "intersect": 7,
+        "subset": 8,
+        "intersect": 9,
     }
     # Same statement, nothing added.
     assert rows["ac-01"]["relationship"] == "equal"
@@ -63,6 +63,10 @@ def test_relationships(mapping_sets):
     # Québec leaves out part of the statement, or names its own legislation.
     assert rows["ps-07"]["relationship"] == "subset"
     assert rows["pt-05"]["relationship"] == "intersect"
+    # Québec allows no exception (stricter) and drops an approval (looser).
+    assert rows["sc-401"]["relationship"] == "intersect"
+    # Québec allows fewer product categories (stricter) and drops approvals.
+    assert rows["sa-04(06)"]["relationship"] == "intersect"
     for row in rows.values():
         assert (row["relationship"] == "equal") or row.get("annotation")
 
@@ -73,10 +77,14 @@ def test_reverse_mapping(mapping_sets):
         (row["source_requirement_urn"], row["target_requirement_urn"]): row
         for row in mapping_sets[0]["requirement_mappings"]
     }
-    reverse = mapping_sets[1]["requirement_mappings"]
-    assert len(reverse) == len(forward)
-    for row in reverse:
-        relationship = forward[
-            row["target_requirement_urn"], row["source_requirement_urn"]
-        ]["relationship"]
+    assert len(forward) == len(mapping_sets[0]["requirement_mappings"])
+    reverse = {
+        (row["target_requirement_urn"], row["source_requirement_urn"]): row
+        for row in mapping_sets[1]["requirement_mappings"]
+    }
+    # Each pair once, and the same pairs as the forward set.
+    assert len(reverse) == len(mapping_sets[1]["requirement_mappings"])
+    assert reverse.keys() == forward.keys()
+    for pair, row in reverse.items():
+        relationship = forward[pair]["relationship"]
         assert row["relationship"] == INVERSE.get(relationship, relationship)

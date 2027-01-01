@@ -2754,9 +2754,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sa-04(06)
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sa-04(06)
-      relationship: subset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec leaves out the approval by the Cyber Centre."
+      annotation: "Qu\xE9bec leaves out the cyber security-enabled IT products that\
+        \ ITSP.10.033 also allows, and the approvals by the Cyber Centre."
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sa-04(07)
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sa-04(07)
       relationship: equal
@@ -3712,9 +3713,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sc-401
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sc-401
-      relationship: subset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec leaves out the approvals by CSE."
+      annotation: "Qu\xE9bec leaves out the exceptions CSE may approve for speakerphones\
+        \ (C.5), and the prior approval by CSE of answering devices (C.7)."
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sc-41
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sc-41
       relationship: equal
@@ -7080,9 +7082,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sa-04(06)
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sa-04(06)
-      relationship: superset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec leaves out the approval by the Cyber Centre."
+      annotation: "Qu\xE9bec leaves out the cyber security-enabled IT products that\
+        \ ITSP.10.033 also allows, and the approvals by the Cyber Centre."
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sa-04(07)
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sa-04(07)
       relationship: equal
@@ -8038,9 +8041,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sc-401
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sc-401
-      relationship: superset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec leaves out the approvals by CSE."
+      annotation: "Qu\xE9bec leaves out the exceptions CSE may approve for speakerphones\
+        \ (C.5), and the prior approval by CSE of answering devices (C.7)."
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:sc-41
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:sc-41
       relationship: equal

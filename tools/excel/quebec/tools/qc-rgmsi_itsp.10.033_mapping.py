@@ -12,7 +12,8 @@ French statements:
   (Québec) ») or sets the values of parameters (« Paramètres »);
 - anything else was read by a person and is listed in REVIEWED: equal for a
   rewording, subset when the referential leaves out part of the ITSP.10.033
-  statement, intersect when it names other laws or authorities.
+  statement, intersect when it names other laws or authorities, or when it is
+  stricter on one item and looser on another.
 
 Families are not mapped. The script fails when REVIEWED no longer matches the
 libraries, so a library update cannot silently change the mapping.
@@ -105,8 +106,6 @@ REVIEWED = {
     "PS-07": (SUBSET, "Québec leaves out the TBS standard and directive."),
     "PT-06": (SUBSET, "Québec leaves out the TBS directive and Info Source."),
     "PT-06(02)": (SUBSET, "Québec leaves out section 18 of the Privacy Act."),
-    "SA-04(06)": (SUBSET, "Québec leaves out the approval by the Cyber Centre."),
-    "SC-401": (SUBSET, "Québec leaves out the approvals by CSE."),
     # Other laws or authorities.
     "AC-08": (INTERSECT, QUEBEC_LAW),
     "IA-08(02)": (
@@ -121,6 +120,21 @@ REVIEWED = {
     "PT-05": (INTERSECT, QUEBEC_LAW),
     "PT-07(02)": (INTERSECT, QUEBEC_LAW),
     "SA-04(11)": (INTERSECT, QUEBEC_LAW),
+    # Stricter on one item, looser on another.
+    "SA-04(06)": (
+        INTERSECT,
+        (
+            "Québec leaves out the cyber security-enabled IT products that "
+            "ITSP.10.033 also allows, and the approvals by the Cyber Centre."
+        ),
+    ),
+    "SC-401": (
+        INTERSECT,
+        (
+            "Québec leaves out the exceptions CSE may approve for speakerphones "
+            "(C.5), and the prior approval by CSE of answering devices (C.7)."
+        ),
+    ),
 }
 
 
