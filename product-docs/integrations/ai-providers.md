@@ -147,6 +147,17 @@ Two things do **not** go to the provider:
 Hosted providers are reached over the public internet, so the platform's protection against requests to internal addresses does not apply to them and no extra configuration is needed. That protection only comes into play when pointing the assistant at a model on `localhost` or inside your own network.
 {% endhint %}
 
+
+## BetterToken
+
+[BetterToken](https://bettertoken.ai/en/) is a paid OpenAI-compatible API gateway exposing multiple hosted text, image, and video models behind a single API key.
+
+| Field | Value |
+| --- | --- |
+| **Base URL** | `https://bettertoken.ai/v1` |
+| **API key** | Your BetterToken API key |
+| **Model** | Any supported model ID (for example `deepseek-pro`) |
+
 ## Checking it works
 
 Open the chat assistant and ask something that requires reading your data, such as *how many applied controls do we have?*
