@@ -20,7 +20,7 @@ from django.urls import URLResolver, get_resolver, reverse
 from rest_framework.test import APIClient
 
 from core import demo
-from core.views import BaseModelViewSet
+from core.views import BaseModelViewSet, GroupByMixin
 from iam.models import User, UserGroup
 
 DOMAIN = "Usage counts test"
@@ -100,7 +100,8 @@ def test_some_viewsets_declare_their_tabs():
 # The methods that decide what a list returns, and the calls that change its rows.
 LIST_METHODS = ("get_queryset", "filter_queryset", "list", "paginate_queryset")
 ROW_CALLS = {"filter", "exclude", "none", "union", "intersection", "difference"}
-BASE = set(BaseModelViewSet.__mro__)
+# Grouping only narrows a list on a `group_<name>` parameter, which no tab sends.
+BASE = set(BaseModelViewSet.__mro__) | {GroupByMixin}
 
 
 def starts_from_a_manager(node) -> bool:
