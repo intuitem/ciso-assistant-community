@@ -48,11 +48,11 @@ logger = structlog.getLogger(__name__)
 EXPIRY_NOTICE_DAYS = (30, 7, 1)
 
 
-def _localized_day_unit(email: str, days: int) -> tuple[str, str]:
-    from .email_utils import get_locale_for_email, localize_day_unit
+def _localized_day_unit(email: str, days: int) -> tuple[str, str, str]:
+    from .email_utils import get_email_preferences, localize_day_unit
 
-    locale = get_locale_for_email(email)
-    return locale, localize_day_unit(days, locale)
+    locale, date_format = get_email_preferences(email)
+    return locale, date_format, localize_day_unit(days, locale)
 
 
 def _localized_assignment_decision(email: str, decision: str) -> tuple[str, str]:
@@ -253,6 +253,7 @@ def check_regulatory_deadlines():
             "object_name": str(target),
             "deadline_key": deadline_key,
             "due": due.strftime("%Y-%m-%d %H:%M UTC"),
+            "due_datetime": due,
         }
         escalate = hours in REGULATORY_NOTICE_HOURS
         if in_inbox:
@@ -275,13 +276,25 @@ def check_regulatory_deadlines():
 
 @task()
 def send_regulatory_deadline_notification(email, deadlines):
-    from .email_utils import get_locale_for_email, localize_regulatory_label
+    from .email_utils import (
+        format_email_date,
+        get_email_preferences,
+        localize_regulatory_label,
+    )
 
-    locale = get_locale_for_email(email)
-    lines = [
-        f"- {localize_regulatory_label(d['deadline_key'], locale)}: {d['object_name']} ({d['due']})"
-        for d in deadlines
-    ]
+    locale, date_format = get_email_preferences(email)
+    lines = []
+    for d in deadlines:
+        # A reminder queued before an upgrade only carries the text.
+        due = d.get("due_datetime")
+        due_text = (
+            f"{format_email_date(due, locale, date_format)} {due:%H:%M} UTC"
+            if due
+            else d["due"]
+        )
+        lines.append(
+            f"- {localize_regulatory_label(d['deadline_key'], locale)}: {d['object_name']} ({due_text})"
+        )
     _send_digest(
         "regulatory_deadline",
         email,
@@ -1015,6 +1028,22 @@ def auditlog_prune():
 # Assignment notification functions
 
 
+def _applied_control_assignment_context(control, locale="en", date_format="auto"):
+    from .email_utils import format_email_date_or_not_set, localize_not_set
+
+    return {
+        "control_name": control.name,
+        "control_description": control.description or "No description provided",
+        "control_ref_id": control.ref_id or "N/A",
+        "control_status": control.get_status_display(),
+        "control_priority": control.get_priority_display()
+        if control.priority
+        else localize_not_set(locale),
+        "control_eta": format_email_date_or_not_set(control.eta, locale, date_format),
+        "folder_name": control.folder.name if control.folder else "Default",
+    }
+
+
 @task()
 def send_applied_control_assignment_notification(control_id, assigned_user_emails):
     """Send notification when AppliedControl is assigned to users"""
@@ -1027,26 +1056,23 @@ def send_applied_control_assignment_notification(control_id, assigned_user_email
         logger.error(f"AppliedControl with id {control_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import get_email_preferences, render_email_template
 
-    context = {
-        "control_name": control.name,
-        "control_description": control.description or "No description provided",
-        "control_ref_id": control.ref_id or "N/A",
-        "control_status": control.get_status_display(),
-        "control_priority": control.get_priority_display()
-        if control.priority
-        else "Not set",
-        "control_eta": control.eta.strftime("%Y-%m-%d") if control.eta else "Not set",
-        "folder_name": control.folder.name if control.folder else "Default",
-    }
-
-    notify("applied_control_assignment", assigned_user_emails, control, context)
+    notify(
+        "applied_control_assignment",
+        assigned_user_emails,
+        control,
+        _applied_control_assignment_context(control),
+    )
 
     for email in assigned_user_emails:
         if email and check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                "applied_control_assignment", context, recipient_email=email
+                "applied_control_assignment",
+                _applied_control_assignment_context(control, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -1055,6 +1081,22 @@ def send_applied_control_assignment_notification(control_id, assigned_user_email
                     email,
                     rendered.get("html_body"),
                 )
+
+
+def _task_template_assignment_context(task_template, locale="en", date_format="auto"):
+    from .email_utils import format_email_date_or_not_set
+
+    return {
+        "task_id": task_template.id,
+        "task_name": task_template.name,
+        "task_description": task_template.description or "No description provided",
+        "task_ref_id": task_template.ref_id or "N/A",
+        "task_date": format_email_date_or_not_set(
+            task_template.task_date, locale, date_format
+        ),
+        "is_recurrent": "Yes" if task_template.is_recurrent else "No",
+        "folder_name": task_template.folder.name if task_template.folder else "Default",
+    }
 
 
 @task()
@@ -1071,26 +1113,23 @@ def send_task_template_assignment_notification(task_template_id, emails):
         logger.error(f"TaskTemplate with id {task_template_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import get_email_preferences, render_email_template
 
-    context = {
-        "task_id": task_template.id,
-        "task_name": task_template.name,
-        "task_description": task_template.description or "No description provided",
-        "task_ref_id": task_template.ref_id or "N/A",
-        "task_date": task_template.task_date.strftime("%Y-%m-%d")
-        if task_template.task_date
-        else "Not set",
-        "is_recurrent": "Yes" if task_template.is_recurrent else "No",
-        "folder_name": task_template.folder.name if task_template.folder else "Default",
-    }
-
-    notify("task_template_assignment", emails, task_template, context)
+    notify(
+        "task_template_assignment",
+        emails,
+        task_template,
+        _task_template_assignment_context(task_template),
+    )
 
     for email in emails:
         if email and check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                "task_template_assignment", context, recipient_email=email
+                "task_template_assignment",
+                _task_template_assignment_context(task_template, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -1101,7 +1140,9 @@ def send_task_template_assignment_notification(task_template_id, emails):
                 )
 
 
-def _compliance_assessment_context(assessment):
+def _compliance_assessment_context(assessment, locale="en", date_format="auto"):
+    from .email_utils import format_email_date_or_not_set
+
     return {
         "assessment_name": assessment.name,
         "assessment_description": assessment.description or "No description provided",
@@ -1111,9 +1152,9 @@ def _compliance_assessment_context(assessment):
         else "No framework",
         "assessment_status": assessment.get_status_display(),
         "assessment_version": assessment.version or "1.0",
-        "assessment_due_date": assessment.due_date.strftime("%Y-%m-%d")
-        if assessment.due_date
-        else "Not set",
+        "assessment_due_date": format_email_date_or_not_set(
+            assessment.due_date, locale, date_format
+        ),
         "folder_name": assessment.folder.name if assessment.folder else "Default",
     }
 
@@ -1132,12 +1173,24 @@ def send_compliance_assessment_reviewer_assignment_notification(
     if not emails:
         return
 
-    context = _compliance_assessment_context(assessment)
-    notify("compliance_assessment_reviewer_assignment", emails, assessment, context)
+    notify(
+        "compliance_assessment_reviewer_assignment",
+        emails,
+        assessment,
+        _compliance_assessment_context(assessment),
+    )
+
+    from .email_utils import get_email_preferences
 
     for email in emails:
         if check_email_configuration(email):
-            _send_rendered("compliance_assessment_reviewer_assignment", context, email)
+            locale, date_format = get_email_preferences(email)
+            _send_rendered(
+                "compliance_assessment_reviewer_assignment",
+                _compliance_assessment_context(assessment, locale, date_format),
+                email,
+                locale,
+            )
 
 
 @task()
@@ -1156,18 +1209,23 @@ def send_compliance_assessment_assignment_notification(
         logger.error(f"ComplianceAssessment with id {assessment_id} not found")
         return
 
-    from .email_utils import render_email_template
-
-    context = _compliance_assessment_context(assessment)
+    from .email_utils import get_email_preferences, render_email_template
 
     notify(
-        "compliance_assessment_assignment", assigned_user_emails, assessment, context
+        "compliance_assessment_assignment",
+        assigned_user_emails,
+        assessment,
+        _compliance_assessment_context(assessment),
     )
 
     for email in assigned_user_emails:
         if email and check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                "compliance_assessment_assignment", context, recipient_email=email
+                "compliance_assessment_assignment",
+                _compliance_assessment_context(assessment, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -1300,17 +1358,31 @@ def send_risk_acceptance_submitted_notification(acceptance_id, actor_name):
     if not acceptance or acceptance.state != "submitted" or not acceptance.approver:
         return
 
+    from .email_utils import format_email_date_or_not_set, get_email_preferences
+
     email = acceptance.approver.email
-    context = {
-        **_risk_acceptance_context(acceptance, actor_name),
-        "expiry_date": acceptance.expiry_date.strftime("%Y-%m-%d")
-        if acceptance.expiry_date
-        else "-",
-    }
-    notify("risk_acceptance_submitted", [email], acceptance, context)
+    base_context = _risk_acceptance_context(acceptance, actor_name)
+    notify(
+        "risk_acceptance_submitted",
+        [email],
+        acceptance,
+        {
+            **base_context,
+            "expiry_date": format_email_date_or_not_set(
+                acceptance.expiry_date, "en", "auto"
+            ),
+        },
+    )
 
     if check_email_configuration(email):
-        _send_rendered("risk_acceptance_submitted", context, email)
+        locale, date_format = get_email_preferences(email)
+        context = {
+            **base_context,
+            "expiry_date": format_email_date_or_not_set(
+                acceptance.expiry_date, locale, date_format
+            ),
+        }
+        _send_rendered("risk_acceptance_submitted", context, email, locale)
 
 
 @task()
@@ -1590,11 +1662,13 @@ def send_compliance_assessment_due_soon_notification(author_email, assessments, 
 
     from .email_utils import format_assessment_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(author_email, days)
+    locale, date_format, days_unit = _localized_day_unit(author_email, days)
 
     context = {
         "assessment_count": len(assessments),
-        "assessment_list": format_assessment_list(assessments),
+        "assessment_list": format_assessment_list(
+            assessments, locale=locale, date_format=date_format
+        ),
         "days_remaining": days,
         "days_remaining_unit": days_unit,
     }
@@ -1665,11 +1739,13 @@ def send_notification_email_expired_evidence(owner_email, evidences, days=0):
 
     from .email_utils import format_evidence_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(owner_email, days)
+    locale, date_format, days_unit = _localized_day_unit(owner_email, days)
 
     context = {
         "evidence_count": len(evidences),
-        "evidence_list": format_evidence_list(evidences),
+        "evidence_list": format_evidence_list(
+            evidences, locale=locale, date_format=date_format
+        ),
         "expired_since": days,
         "expired_since_unit": days_unit,
     }
@@ -1698,11 +1774,13 @@ def send_evidence_expiring_soon_notification(owner_email, evidences, days):
 
     from .email_utils import format_evidence_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(owner_email, days)
+    locale, date_format, days_unit = _localized_day_unit(owner_email, days)
 
     context = {
         "evidence_count": len(evidences),
-        "evidence_list": format_evidence_list(evidences),
+        "evidence_list": format_evidence_list(
+            evidences, locale=locale, date_format=date_format
+        ),
         "days_remaining": days,
         "days_remaining_unit": days_unit,
     }
@@ -1734,11 +1812,13 @@ def send_security_exception_expiring_soon_notification(
 
     from .email_utils import format_security_exception_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(owner_email, days)
+    locale, date_format, days_unit = _localized_day_unit(owner_email, days)
 
     context = {
         "exception_count": len(security_exceptions),
-        "exception_list": format_security_exception_list(security_exceptions),
+        "exception_list": format_security_exception_list(
+            security_exceptions, locale=locale, date_format=date_format
+        ),
         "days_remaining": days,
         "days_remaining_unit": days_unit,
     }
@@ -1770,11 +1850,13 @@ def send_notification_email_expired_security_exception(
 
     from .email_utils import format_security_exception_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(owner_email, days)
+    locale, date_format, days_unit = _localized_day_unit(owner_email, days)
 
     context = {
         "exception_count": len(security_exceptions),
-        "exception_list": format_security_exception_list(security_exceptions),
+        "exception_list": format_security_exception_list(
+            security_exceptions, locale=locale, date_format=date_format
+        ),
         "expired_since": days,
         "expired_since_unit": days_unit,
     }
@@ -1796,6 +1878,32 @@ def send_notification_email_expired_security_exception(
         )
 
 
+def _security_exception_assignment_context(
+    security_exception, locale="en", date_format="auto"
+):
+    from .email_utils import (
+        format_email_date_or_not_set,
+        object_url,
+    )
+
+    return {
+        "exception_name": security_exception.name,
+        "exception_description": security_exception.description
+        or "No description provided",
+        "exception_ref_id": security_exception.ref_id or "N/A",
+        "exception_severity": security_exception.get_severity_display(),
+        "exception_status": security_exception.get_status_display(),
+        "expiration_date": format_email_date_or_not_set(
+            security_exception.expiration_date, locale, date_format
+        ),
+        "folder_name": security_exception.folder.name
+        if security_exception.folder
+        else "Default",
+        "exception_url": object_url(security_exception),
+        "exception_observation": security_exception.observation or "N/A",
+    }
+
+
 @task()
 def send_security_exception_assignment_notification(exception_id, assigned_user_emails):
     """Send notification when a SecurityException is assigned to owners"""
@@ -1808,36 +1916,25 @@ def send_security_exception_assignment_notification(exception_id, assigned_user_
         logger.error(f"SecurityException with id {exception_id} not found")
         return
 
-    from .email_utils import object_url, render_email_template
-
-    context = {
-        "exception_name": security_exception.name,
-        "exception_description": security_exception.description
-        or "No description provided",
-        "exception_ref_id": security_exception.ref_id or "N/A",
-        "exception_severity": security_exception.get_severity_display(),
-        "exception_status": security_exception.get_status_display(),
-        "expiration_date": security_exception.expiration_date.strftime("%Y-%m-%d")
-        if security_exception.expiration_date
-        else "Not set",
-        "folder_name": security_exception.folder.name
-        if security_exception.folder
-        else "Default",
-        "exception_url": object_url(security_exception),
-        "exception_observation": security_exception.observation or "N/A",
-    }
+    from .email_utils import get_email_preferences, render_email_template
 
     notify(
         "security_exception_assignment",
         assigned_user_emails,
         security_exception,
-        context,
+        _security_exception_assignment_context(security_exception),
     )
 
     for email in assigned_user_emails:
         if email and check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                "security_exception_assignment", context, recipient_email=email
+                "security_exception_assignment",
+                _security_exception_assignment_context(
+                    security_exception, locale, date_format
+                ),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -1846,6 +1943,23 @@ def send_security_exception_assignment_notification(exception_id, assigned_user_
                     email,
                     rendered.get("html_body"),
                 )
+
+
+def _vulnerability_assignment_context(vulnerability, locale="en", date_format="auto"):
+    from .email_utils import format_email_date_or_not_set
+
+    return {
+        "vulnerability_name": vulnerability.name,
+        "vulnerability_description": vulnerability.description
+        or "No description provided",
+        "vulnerability_ref_id": vulnerability.ref_id or "N/A",
+        "vulnerability_severity": vulnerability.get_severity_display(),
+        "vulnerability_status": vulnerability.get_status_display(),
+        "due_date": format_email_date_or_not_set(
+            vulnerability.due_date, locale, date_format
+        ),
+        "folder_name": vulnerability.folder.name if vulnerability.folder else "Default",
+    }
 
 
 @task()
@@ -1860,27 +1974,23 @@ def send_vulnerability_assignment_notification(vulnerability_id, assigned_user_e
         logger.error(f"Vulnerability with id {vulnerability_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import get_email_preferences, render_email_template
 
-    context = {
-        "vulnerability_name": vulnerability.name,
-        "vulnerability_description": vulnerability.description
-        or "No description provided",
-        "vulnerability_ref_id": vulnerability.ref_id or "N/A",
-        "vulnerability_severity": vulnerability.get_severity_display(),
-        "vulnerability_status": vulnerability.get_status_display(),
-        "due_date": vulnerability.due_date.strftime("%Y-%m-%d")
-        if vulnerability.due_date
-        else "Not set",
-        "folder_name": vulnerability.folder.name if vulnerability.folder else "Default",
-    }
-
-    notify("vulnerability_assignment", assigned_user_emails, vulnerability, context)
+    notify(
+        "vulnerability_assignment",
+        assigned_user_emails,
+        vulnerability,
+        _vulnerability_assignment_context(vulnerability),
+    )
 
     for email in assigned_user_emails:
         if email and check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                "vulnerability_assignment", context, recipient_email=email
+                "vulnerability_assignment",
+                _vulnerability_assignment_context(vulnerability, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -1976,7 +2086,11 @@ def send_validation_flow_created_notification(validation_flow, emails=None):
 
 
 def _email_validation_request(validation_flow, approver_email):
-    from .email_utils import render_email_template
+    from .email_utils import (
+        format_email_date_or_not_set,
+        get_email_preferences,
+        render_email_template,
+    )
 
     requester_name = (
         f"{validation_flow.requester.first_name} {validation_flow.requester.last_name}".strip()
@@ -1991,13 +2105,12 @@ def _email_validation_request(validation_flow, approver_email):
         else "Unknown"
     )
 
+    locale, date_format = get_email_preferences(approver_email)
     context = {
         "validation_ref_id": validation_flow.ref_id,
         "requester_name": requester_name,
-        "validation_deadline": (
-            validation_flow.validation_deadline.strftime("%Y-%m-%d")
-            if validation_flow.validation_deadline
-            else "Not set"
+        "validation_deadline": format_email_date_or_not_set(
+            validation_flow.validation_deadline, locale, date_format
         ),
         "folder_name": validation_flow.folder.name
         if validation_flow.folder
@@ -2006,7 +2119,10 @@ def _email_validation_request(validation_flow, approver_email):
     }
 
     rendered = render_email_template(
-        "validation_flow_created", context, recipient_email=approver_email
+        "validation_flow_created",
+        context,
+        locale=locale,
+        recipient_email=approver_email,
     )
     if rendered:
         send_notification_email(
@@ -2083,7 +2199,7 @@ def send_validation_deadline_notification(approver_email, validations, days):
 
     from .email_utils import format_validation_list, render_email_template
 
-    locale, days_unit = _localized_day_unit(approver_email, days)
+    locale, date_format, days_unit = _localized_day_unit(approver_email, days)
 
     s = "s" if len(validations) > 1 else ""
     are = "are" if len(validations) > 1 else "is"
@@ -2091,7 +2207,9 @@ def send_validation_deadline_notification(approver_email, validations, days):
 
     context = {
         "days": days,
-        "validation_list": format_validation_list(validations),
+        "validation_list": format_validation_list(
+            validations, locale=locale, date_format=date_format
+        ),
         "validation_count": len(validations),
         "days_unit": days_unit,
         "s": s,
@@ -2334,22 +2452,41 @@ def send_assignment_activated_notification(assignment_id):
         logger.error(f"RequirementAssignment with id {assignment_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import (
+        format_email_date_or_not_set,
+        get_email_preferences,
+        render_email_template,
+    )
 
     ca = assignment.compliance_assessment
-    context = {
-        "assessment_name": ca.name,
-        "framework_name": ca.framework.name if ca.framework else "N/A",
-        "due_date": ca.due_date.strftime("%Y-%m-%d") if ca.due_date else "Not set",
-    }
-
-    notify("assignment_activated", _actor_emails(assignment.actor.all()), ca, context)
+    framework_name = ca.framework.name if ca.framework else "N/A"
+    notify(
+        "assignment_activated",
+        _actor_emails(assignment.actor.all()),
+        ca,
+        {
+            "assessment_name": ca.name,
+            "framework_name": framework_name,
+            "due_date": format_email_date_or_not_set(ca.due_date, "en", "auto"),
+        },
+    )
 
     for actor in assignment.actor.all():
         for email in actor.get_emails():
             if email and check_email_configuration(email):
+                locale, date_format = get_email_preferences(email)
+                context = {
+                    "assessment_name": ca.name,
+                    "framework_name": framework_name,
+                    "due_date": format_email_date_or_not_set(
+                        ca.due_date, locale, date_format
+                    ),
+                }
                 rendered = render_email_template(
-                    "assignment_activated", context, recipient_email=email
+                    "assignment_activated",
+                    context,
+                    locale=locale,
+                    recipient_email=email,
                 )
                 if rendered:
                     send_notification_email(
