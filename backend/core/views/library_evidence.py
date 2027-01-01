@@ -1918,9 +1918,9 @@ class EvidenceViewSet(BaseModelViewSet):
             return
         try:
             evidence = serializer.save()
-        except PermissionDenied as e:
+        except PermissionDenied:
             result["outcome"] = "error"
-            result["error"] = e.detail
+            result["error"] = "You do not have permission to add this evidence"
             summary["errors"] += 1
             return
         revision = evidence.revisions.first()
@@ -1964,9 +1964,9 @@ class EvidenceViewSet(BaseModelViewSet):
             return
         try:
             revision = rev_serializer.save()
-        except PermissionDenied as e:
+        except PermissionDenied:
             result["outcome"] = "error"
-            result["error"] = e.detail
+            result["error"] = "You do not have permission to add a revision"
             summary["errors"] += 1
             return
         result["outcome"] = "revision_added"
@@ -1996,16 +1996,9 @@ class EvidenceViewSet(BaseModelViewSet):
         try:
             revision.full_clean(exclude=["folder", "attachment_hash"])
         except ValidationError as e:
-            messages = []
-            if hasattr(e, "message_dict"):
-                for fld_messages in e.message_dict.values():
-                    messages.extend(fld_messages)
-            elif hasattr(e, "messages"):
-                messages = e.messages
-            else:
-                messages = [str(e)]
+            logger.warning("Batch upload refused a replacement file", error=e)
             result["outcome"] = "error"
-            result["error"] = " ".join(messages)
+            result["error"] = "The file was refused: check its name and size"
             summary["errors"] += 1
             return
 
