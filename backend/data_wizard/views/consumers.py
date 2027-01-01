@@ -1132,8 +1132,17 @@ class FindingsAssessmentRecordConsumer(RecordConsumer[FindingsAssessmentContext]
                 record=assessment_data, error=readable_error(serializer.errors)
             )
 
+        except Perimeter.DoesNotExist:
+            return None, Error(
+                record={},
+                error=f"Perimeter with ID {self.perimeter_id} does not exist",
+            )
+        except Folder.DoesNotExist:
+            return None, Error(
+                record={}, error=f"Folder with ID {self.folder_id} does not exist"
+            )
         except Exception as e:
-            return None, Error(record={}, error=str(e))
+            return None, Error(record={}, error=readable_error(e))
 
     def find_existing(self, record_data: dict):
         # Match only within this follow-up, never a sibling assessment's finding.
@@ -1424,13 +1433,17 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
                 record={},
                 error=f"Perimeter with ID {self.perimeter_id} does not exist",
             )
+        except Folder.DoesNotExist:
+            return None, Error(
+                record={}, error=f"Folder with ID {self.folder_id} does not exist"
+            )
         except RiskMatrix.DoesNotExist:
             return None, Error(
                 record={},
                 error=f"Risk matrix with ID {self.matrix_id} does not exist",
             )
         except Exception as e:
-            return None, Error(record={}, error=str(e))
+            return None, Error(record={}, error=readable_error(e))
 
     def find_existing(self, record_data: dict):
         # Match only within this assessment, never a sibling's scenario.

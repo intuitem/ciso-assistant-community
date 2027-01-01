@@ -330,7 +330,7 @@ from ..generators import (
     DocxRenderCrash,
     DocxRenderError,
     DocxRenderTimeout,
-    DocxTemplateError,
+    DocxTemplateProblem,
 )
 from ..framework_report import visible_layers
 from ..pptx_decks import (
