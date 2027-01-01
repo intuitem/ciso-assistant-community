@@ -19,6 +19,8 @@ version: 3
 publication_date: 2026-11-02
 provider: SWIFT
 packager: intuitem
+labels:
+- FINANCE
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:swift-cscf-v2025

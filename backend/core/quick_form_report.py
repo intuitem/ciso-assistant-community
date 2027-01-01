@@ -101,11 +101,10 @@ def quick_form_response_context(response, user=None) -> dict:
     page_urns = []  # [(page, [question urns in order])]
     all_questions = {}
     for page in pages_qs:
-        if page.urn in hidden:
-            continue
         translated = page.get_questions_translated() or {}
-        page_urns.append((page, list(translated.keys())))
         all_questions.update(translated)
+        if page.urn not in hidden:
+            page_urns.append((page, list(translated.keys())))
     visible = visible_questions(all_questions, answers)
 
     pages = []

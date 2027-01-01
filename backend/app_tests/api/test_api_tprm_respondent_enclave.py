@@ -336,6 +336,38 @@ class TestRespondentAccessStaysInTheWorkspace:
 
 
 @pytest.mark.django_db
+class TestRepresentativesLeftOutOfTheWorkspace:
+    def test_sending_the_questionnaire_lets_them_in(self, setup):
+        _, client, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        _respondent_groups(vendor).get().user_set.remove(vendor)
+        url = f"/api/compliance-assessments/{audit.id}/"
+        assert _client(vendor).get(url).status_code == 404
+
+        response = client.post(f"{url}mailing/")
+
+        assert response.status_code == 200, response.content
+        assert _client(vendor).get(url).status_code == 200
+
+    def test_a_new_round_lets_them_in(self, setup):
+        _, client, vendor, assessment = setup
+        _respondent_groups(vendor).get().user_set.remove(vendor)
+
+        response = client.post(
+            f"/api/entity-assessments/{assessment.id}/clone/",
+            {"name": "Q2", "version": "2.0"},
+            format="json",
+        )
+
+        assert response.status_code == 201, response.content
+        audit_id = response.json()["compliance_assessment"]
+        assert (
+            _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
+            == 200
+        )
+
+
+@pytest.mark.django_db
 class TestAnswersLeaveByCloning:
     """A questionnaire stays in its workspace; "Clone audit" is how its answers
     are kept in a domain."""

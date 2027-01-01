@@ -6,6 +6,9 @@ description: "Lépésenkénti felkészülési program a Magyarország kiberbizto
 version: 1
 provider: aafeher
 packager: aafeher
+labels:
+- NIS2
+- HUNGARY
 translations:
   en:
     name: "Hungarian NIS2 compliance"

@@ -458,7 +458,10 @@ def test_glpi_ticket_and_asset_sharing_an_id_sync_apart(admin_client, root_folde
     asset = Asset.objects.create(name="Asset", folder=root_folder)
 
     # Linked through the API with the id GLPI shows.
-    with patch("core.views.sync_object_to_integrations"):
+    with (
+        patch("core.views.assets_risk.sync_object_to_integrations"),
+        patch("core.views.controls.sync_object_to_integrations"),
+    ):
         for url in (f"/api/applied-controls/{control.id}/", f"/api/assets/{asset.id}/"):
             response = admin_client.patch(
                 url,

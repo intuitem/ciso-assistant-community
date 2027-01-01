@@ -5,9 +5,10 @@ import uuid
 from datetime import date
 
 import pytest
+from django.contrib.auth.models import Permission
 
 from core.models import AppliedControl, Incident
-from iam.models import Folder
+from iam.models import Folder, Role, RoleAssignment, User
 from automation.workflows.actions import required_permissions, validate_read_config
 from automation.workflows.engine import start_instance
 from automation.workflows.graph import save_graph
@@ -48,9 +49,11 @@ def make_domain(name, parent=None):
     )
 
 
-def read_flow(folder, config, variables=None, input_mapping=None):
+def read_flow(folder, config, variables=None, input_mapping=None, run_as=None):
     workflow = Workflow.objects.create(name=f"Read flow {uuid.uuid4()}", folder=folder)
-    version = WorkflowVersion.objects.create(workflow=workflow, run_as=publisher_user())
+    version = WorkflowVersion.objects.create(
+        workflow=workflow, run_as=run_as or publisher_user()
+    )
     start = node(
         "trigger", trigger_config={"type": "manual"}, input_mapping=input_mapping or {}
     )
@@ -386,12 +389,12 @@ class TestRegistryIntegrity:
     def test_every_field_is_a_concrete_scoped_column(self):
         """The field list doubles as the filter/order whitelist, so a
         non-column entry would explode at query time; the scope filter
-        assumes a concrete folder FK."""
+        assumes a folder permissions can resolve."""
         from core.reads import READABLE_MODELS
 
         for key, entry in READABLE_MODELS.items():
             columns = {f.name for f in entry.model._meta.concrete_fields}
-            assert "folder" in columns, key
+            assert RoleAssignment.get_iam_folder_field(entry.model), key
             for field in entry.readable_fields():
                 # Annotations are the database's own values, declared as such.
                 assert field in columns or field in entry.annotations, f"{key}.{field}"
@@ -1332,3 +1335,72 @@ class TestAggregateMode:
         assert {"count", "avg", "median", "percentile"} <= names
         assert entries["compliance_assessment"]["kinds"]["framework"] == "relation"
         assert "progress" in entries["compliance_assessment"]["computed"]
+        assert entries["solution"]["kinds"]["provider_entity"] == "relation"
+
+
+def grant(user, folder, codenames):
+    role = Role.objects.create(name=f"role-{uuid.uuid4()}")
+    role.permissions.set(
+        Permission.objects.filter(codename__in=[*codenames, "view_folder"])
+    )
+    assignment = RoleAssignment.objects.create(
+        user=user, role=role, folder=folder, is_recursive=True
+    )
+    assignment.perimeter_folders.add(folder)
+    return assignment
+
+
+@pytest.mark.django_db
+class TestSolutionRead:
+    def setup_solutions(self):
+        from tprm.models import Entity, Solution
+
+        mine = make_domain("Solution domain")
+        other = make_domain("Other solution domain")
+        provider = Entity.objects.create(name="Provider", folder=mine)
+        foreign_provider = Entity.objects.create(name="Foreign", folder=other)
+        solution = Solution.objects.create(name="Hosted app", provider_entity=provider)
+        other_solution = Solution.objects.create(
+            name="Foreign app", provider_entity=foreign_provider
+        )
+        return mine, other, provider, solution, other_solution
+
+    def test_reads_a_solution_by_id_and_outputs_its_provider_entity_id(self):
+        mine, _other, provider, solution, _foreign = self.setup_solutions()
+        version = read_flow(
+            mine,
+            {
+                "model": "solution",
+                "mode": "first",
+                "filters": {
+                    "operator": "and",
+                    "conditions": [
+                        {"field": "id", "op": "eq", "value": str(solution.id)}
+                    ],
+                },
+            },
+        )
+        output = read_output(start_instance(version))
+        assert output["found"] is True
+        assert output["object"]["provider_entity"]["id"] == str(provider.id)
+
+    def test_identity_without_view_solution_cannot_read_solutions(self):
+        mine, _other, _provider, _solution, _foreign = self.setup_solutions()
+        runner = User.objects.create_user(email="nosolution@workflows.test")
+        grant(runner, mine, ["add_workflowinstance"])
+        version = read_flow(mine, {"model": "solution", "mode": "list"}, run_as=runner)
+        instance = start_instance(version)
+        assert instance.status != WorkflowInstance.Status.COMPLETED
+        assert any(
+            "view_solution" in (log.message or "")
+            for log in instance.logs.filter(event_type="authorization_denied")
+        )
+
+    def test_identity_with_view_solution_only_sees_its_domain(self):
+        mine, _other, _provider, solution, foreign = self.setup_solutions()
+        runner = User.objects.create_user(email="viewer@workflows.test")
+        grant(runner, mine, ["add_workflowinstance", "view_solution"])
+        version = read_flow(mine, {"model": "solution", "mode": "list"}, run_as=runner)
+        output = read_output(start_instance(version))
+        assert [row["id"] for row in output["results"]] == [str(solution.id)]
+        assert str(foreign.id) not in {row["id"] for row in output["results"]}

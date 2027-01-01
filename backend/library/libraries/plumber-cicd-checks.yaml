@@ -11,6 +11,8 @@ version: 2
 publication_date: 2026-10-12
 provider: Plumber
 packager: intuitem
+labels:
+- APPSEC
 objects:
   framework:
     urn: urn:intuitem:risk:framework:plumber-cicd-checks

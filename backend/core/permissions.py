@@ -55,7 +55,9 @@ class RBACPermissions(permissions.DjangoObjectPermissions):
         if obj == request.user and perm.codename == "view_user":
             return True
 
-        if request.method in ["GET", "OPTIONS", "HEAD"]:
+        if request.method in ["GET", "OPTIONS", "HEAD"] and perm.codename.startswith(
+            "view_"
+        ):
             return RoleAssignment.is_object_readable(request.user, type(obj), obj.id)
 
         return RoleAssignment.is_access_allowed(

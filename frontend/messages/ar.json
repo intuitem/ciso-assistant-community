@@ -7056,5 +7056,13 @@
 				"countPlural=other": "{count} مؤشر"
 			}
 		}
-	]
+	],
+	"targetType": "نوع الهدف",
+	"isBreached": "مُخلّ به",
+	"committedEta": "التاريخ المُلتزَم به",
+	"committedAt": "تاريخ قطع الالتزام",
+	"isCurrent": "الحالي",
+	"isDerived": "محسوب",
+	"inputs": "المدخلات",
+	"assetRefId": "معرّف الأصل"
 }

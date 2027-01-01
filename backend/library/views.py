@@ -1,5 +1,6 @@
 from collections import Counter
 from itertools import chain
+import copy
 import difflib
 import json
 import re
@@ -59,6 +60,7 @@ from core.models import (
     ComplianceAssessment,
     Framework,
     LibraryDraft,
+    LibraryFilteringLabel,
     LibraryUpdater,
     LoadedLibrary,
     Question,
@@ -133,6 +135,10 @@ class StoredLibraryFilterSet(LibraryMixinFilterSet):
             )
         ),
         method="filter_object_type",
+    )
+    # Several labels narrow the list: "FRANCE" and "HEALTH" means both.
+    filtering_labels = df.ModelMultipleChoiceFilter(
+        queryset=LibraryFilteringLabel.objects.all(), conjoined=True
     )
     is_loaded = df.BooleanFilter(
         method="filter_is_loaded",
@@ -458,7 +464,7 @@ class StoredLibraryViewSet(BaseModelViewSet):
                             )
 
                             # Log security violations specifically
-                            if result["status"] == 400:
+                            if result.get("error") == "File failed security validation":
                                 logger.warning(
                                     "Excel security violation detected",
                                     filename=attachment.name,
@@ -1203,9 +1209,11 @@ class LibraryDraftViewSet(BaseModelViewSet):
         the canonical artifact; anything else is a working copy whose URNs may
         still change, so the filename says so."""
         draft = self.get_object()
-        library_yaml = yaml.safe_dump(
-            draft.to_library_dict(), sort_keys=False, allow_unicode=True
-        )
+        from core.object_references import strip_export_folder_filters
+
+        document = copy.deepcopy(draft.to_library_dict())
+        strip_export_folder_filters(document["objects"])
+        library_yaml = yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
         response = HttpResponse(library_yaml, content_type="application/yaml")
         safe_ref = re.sub(r"[^A-Za-z0-9._-]+", "-", draft.ref_id or "library")
         clean = draft.identity_locked and not draft.has_unpublished_changes
@@ -1886,7 +1894,16 @@ class LibraryDraftViewSet(BaseModelViewSet):
                 logger.warning("Builder rejected the draft", error=e)
                 return Response({"error": str(e)}, status=HTTP_400_BAD_REQUEST)
 
-        return Response(fill_preview(quick_form, request.data.get("answers")))
+        # Once published, a form keeps the answering mode chosen for it.
+        published = QuickForm.objects.filter(
+            urn=str(quick_form.get("urn")).lower()
+        ).first()
+        return Response(
+            {
+                **fill_preview(quick_form, request.data.get("answers")),
+                "answering_mode": (published or QuickForm()).effective_answering_mode,
+            }
+        )
 
     @action(detail=True, methods=["post"], url_path="quick-form-editor-preview")
     def quick_form_editor_preview(self, request, pk):
