@@ -195,7 +195,7 @@ class TprmImportMixin:
                 "entities": {
                     "successful": 0,
                     "failed": 0,
-                    "errors": [{"error": str(e)}],
+                    "errors": [{"error": readable_error(e)}],
                 },
                 "solutions": {"successful": 0, "failed": 0, "errors": []},
                 "contracts": {"successful": 0, "failed": 0, "errors": []},
