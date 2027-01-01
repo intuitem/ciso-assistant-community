@@ -23,6 +23,9 @@ FRAMEWORK_BASE_NAME = "framework"
 IMPLEMENTATION_GROUPS_BASE_NAME = "implementation_groups"
 ANSWERS_BASE_NAME = "answers"
 
+# Same value as in convert_library_v2.py
+EXIT_INVALID_CONTENT = 3
+
 
 def slugify_packager(packager_name: str) -> str:
     """Lowercase the packager name and keep only safe characters for URNs."""
@@ -281,8 +284,11 @@ def main():
             print(f'⏩ Ignored tab: "{sheet.title}"')
 
     if not framework_rows:
-        print("❌ [ERROR] No controls were extracted from the workbook.")
-        sys.exit(1)
+        print(
+            "❌ [ERROR] No controls were extracted from the workbook.",
+            file=sys.stderr,
+        )
+        sys.exit(EXIT_INVALID_CONTENT)
 
     if not library_copyright:
         library_copyright = "See CCM documentation for copyright details."
