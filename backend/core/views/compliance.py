@@ -1,6 +1,7 @@
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment
 import csv
+import hashlib
 import re
 import regex
 import subprocess
@@ -90,6 +91,7 @@ from rest_framework.exceptions import (
 
 
 from core.helpers import *
+from core.archive_seal import seal_archive
 from core.answer_attachments import (
     safe_filename_header,
 )
@@ -2921,13 +2923,19 @@ class ComplianceAssessmentViewSet(
             # Create temporary file that will be automatically deleted
             temp_file = tempfile.NamedTemporaryFile(delete=True, suffix=".zip")
 
+            digests = {}
+            issues = []
             try:
                 with zipfile.ZipFile(temp_file, "w") as zipf:
                     for evidence in evidences:
                         # last_revision re-queries; omit one file rather than abort.
                         entry_name = archive_names.get(evidence.id)
                         revision = evidence.last_revision
-                        if not entry_name or not revision or not revision.attachment:
+                        if not revision or not revision.attachment:
+                            continue
+                        label = " ".join(evidence.name.split())
+                        if not entry_name:
+                            issues.append(f"File missing from storage: {label}")
                             continue
                         try:
                             with default_storage.open(
@@ -2939,9 +2947,21 @@ class ComplianceAssessmentViewSet(
                                 "evidence file unreadable, omitted from archive",
                                 evidence_id=evidence.id,
                             )
+                            issues.append(f"File unreadable: {label}")
                             continue
-                        zipf.writestr(f"evidences/{entry_name}", content)
+                        name = f"evidences/{entry_name}"
+                        zipf.writestr(name, content)
+                        digests[name] = hashlib.sha256(content).hexdigest()
+                        if revision.attachment_hash not in (None, "", digests[name]):
+                            issues.append(
+                                f"File changed since its upload: {name} "
+                                f"(SHA-256 at upload: {revision.attachment_hash})"
+                            )
                     zipf.writestr("index.html", index_content)
+                    digests["index.html"] = hashlib.sha256(
+                        index_content.encode()
+                    ).hexdigest()
+                    seal = seal_archive(zipf, digests, issues)
 
                 # Seek to beginning for reading
                 temp_file.seek(0)
@@ -2950,6 +2970,8 @@ class ComplianceAssessmentViewSet(
                 response = FileResponse(
                     temp_file, as_attachment=True, filename=zip_name
                 )
+                # Picked up by the export audit log.
+                response.archive_sha256 = seal
                 return response
 
             except Exception:

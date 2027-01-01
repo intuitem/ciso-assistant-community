@@ -87,7 +87,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         # Score pairs show documentation before implementation (CyFun tools).
         "documentation_score_first": False,
         "use_risk_category_label": False,
-        # RFC 3161 timestamp authority for evidence attachments; empty = off.
+        # RFC 3161 timestamp authority for audit archives; empty = off.
         "tsa_url": "",
         "quick_form_answering_mode": "classic",
     }

@@ -1,8 +1,8 @@
-"""RFC 3161 trusted timestamps for evidence attachments.
+"""RFC 3161 trusted timestamps.
 
-A timestamp authority (TSA) signs the attachment's SHA-256 together with the
-time, so anyone can later prove with `openssl ts -verify` that the file
-existed unchanged at that moment, without trusting this instance's database.
+A timestamp authority (TSA) signs a SHA-256 together with the time, so anyone can
+later prove with `openssl ts -verify` that the hashed data existed unchanged at
+that moment, without trusting this instance.
 """
 
 import secrets
@@ -13,7 +13,8 @@ from asn1crypto import core as asn1, tsp
 
 from core.net_safety import PublicSession
 
-TIMEOUT_SECONDS = 30  # per connect/read, and for the whole reply
+# Per connect/read, and for the whole reply. Short: a user is waiting.
+TIMEOUT_SECONDS = 10
 MAX_RESPONSE_BYTES = 1024 * 1024
 
 
@@ -70,10 +71,7 @@ def request_timestamp(url: str, sha256_hex: str) -> tuple[bytes, datetime]:
             stream=True,
         )
     with response:
-        if 300 <= response.status_code < 500 and response.status_code != 429:
-            # A redirect, a wrong URL or a rejected request: retrying will not
-            # help. 429 (rate limited) falls through to raise_for_status and is
-            # retried.
+        if 300 <= response.status_code < 400:  # not an error for requests
             raise TimestampError(f"TSA answered HTTP {response.status_code}")
         response.raise_for_status()
         # Content-Type is not checked: some TSAs send non-standard values.
@@ -93,7 +91,6 @@ def _read_bounded(response) -> bytes:
         if len(raw) > MAX_RESPONSE_BYTES:
             raise TimestampError("TSA response too large")
         if time.monotonic() > deadline:
-            # Retried, like a connect or read timeout.
             raise TimeoutError("TSA response too slow")
     return raw
 

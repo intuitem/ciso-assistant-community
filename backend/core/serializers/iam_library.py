@@ -1594,7 +1594,7 @@ class EvidenceRevisionReadSerializer(BaseModelSerializer):
 
     class Meta:
         model = EvidenceRevision
-        exclude = ["timestamp_token"]  # binary, served by the timestamp_token action
+        fields = "__all__"
 
     # Review deliberation is internal: third parties see the outcome, not who or why.
     THIRD_PARTY_HIDDEN = ("uploaded_by", "reviewed_by", "review_comment")
@@ -1615,9 +1615,8 @@ def hide_review_details(serializer, data):
 class EvidenceRevisionWriteSerializer(BaseModelSerializer):
     class Meta:
         model = EvidenceRevision
-        exclude = ["timestamp_token"]
+        fields = "__all__"
         read_only_fields = [
-            "attachment_hash",  # computed from the file; timestamps are issued for it
             "version",
             "uploaded_by",
             "review_status",

@@ -2919,8 +2919,7 @@ auditlog.register(
 )
 auditlog.register(
     EvidenceRevision,
-    # Binary: the audit diff str()s every field.
-    exclude_fields=[*common_exclude, "timestamp_token"],
+    exclude_fields=common_exclude,
 )
 auditlog.register(
     OrganisationIssue,

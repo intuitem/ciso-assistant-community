@@ -1,10 +1,9 @@
 import math
 import re
-import time
 from collections import defaultdict
 from datetime import date, timedelta
 from huey import crontab
-from huey.contrib.djhuey import HUEY, periodic_task, task, db_periodic_task
+from huey.contrib.djhuey import periodic_task, task, db_periodic_task
 from core.models import (
     QuickFormResponse,
     AppliedControl,
@@ -2642,60 +2641,3 @@ def send_quick_form_reopened_notification(response_id):
         "quick_form_reopened",
         response,
     )
-
-
-def queue_evidence_timestamp(revision_id, interval=15):
-    """Give each request its own slot: public TSAs such as Sectigo ask for 15 s
-    between requests."""
-    current = time.time()
-    # shortcut: read then write, so simultaneous uploads may share a slot; use a
-    # locked counter if TSAs start refusing requests.
-    slot = max(current, HUEY.get("tsa_next_slot", peek=True) or 0)
-    HUEY.put("tsa_next_slot", slot + interval)
-    timestamp_evidence_revision.schedule(args=(revision_id,), delay=slot - current)
-
-
-# Five minutes apart, so a burst that hit a TSA rate limit has drained.
-@task(retries=3, retry_delay=300)
-def timestamp_evidence_revision(revision_id):
-    """Fetch an RFC 3161 timestamp for a revision's attachment hash.
-
-    Network failures raise so huey retries; a refusal or a bad response is
-    logged and dropped, since asking again would get the same answer.
-    """
-    from core.models import EvidenceRevision
-    from core.net_safety import BlockedRequestError
-    from core.timestamping import TimestampError, get_tsa_url, request_timestamp
-
-    row = (
-        EvidenceRevision.objects.filter(pk=revision_id)
-        .values("attachment_hash", "timestamped_at")
-        .first()
-    )
-    if not row or not row["attachment_hash"] or row["timestamped_at"]:
-        return
-    url = get_tsa_url()
-    if not url:
-        return
-    digest = row["attachment_hash"]
-    try:
-        token, gen_time = request_timestamp(url, digest)
-    except (TimestampError, BlockedRequestError) as exc:
-        logger.warning(
-            "Evidence timestamp refused", revision_id=str(revision_id), error=str(exc)
-        )
-        return
-    except Exception as exc:
-        # Huey retries; once retries run out, `manage.py timestamp_evidence`
-        # queues every revision still without a timestamp.
-        logger.warning(
-            "Evidence timestamp failed, will retry",
-            revision_id=str(revision_id),
-            error=str(exc),
-        )
-        raise
-    # The hash filter drops the token if the file changed in the meantime.
-    # The null filter keeps the first token if two tasks ran for one revision.
-    EvidenceRevision.objects.filter(
-        pk=revision_id, attachment_hash=digest, timestamped_at__isnull=True
-    ).update(timestamp_token=token, timestamped_at=gen_time)

@@ -78,14 +78,6 @@
 					data-testid="attachment-download-button"
 					><i class="fa-solid fa-download mr-2"></i> {m.download()}</Anchor
 				>
-				{#if data.data.timestamped_at}
-					<Anchor
-						href={`./${data.data.id}/timestamp-token`}
-						class="btn preset-tonal-primary h-fit"
-						data-testid="timestamp-download-button"
-						><i class="fa-solid fa-stamp mr-2"></i> {m.downloadTimestamp()}</Anchor
-					>
-				{/if}
 				{#if canEditObject}
 					<button
 						onclick={(_) => {
