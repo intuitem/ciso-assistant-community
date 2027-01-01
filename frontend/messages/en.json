@@ -9586,5 +9586,7 @@
 	"quickFormKeysNewLine": "[Shift] + [Enter] new line",
 	"aboutThisForm": "About this form",
 	"fullScreen": "Full screen",
-	"exitFullScreen": "Exit full screen"
+	"exitFullScreen": "Exit full screen",
+	"groupBy": "Group by",
+	"thenBy": "Then by"
 }

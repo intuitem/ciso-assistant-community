@@ -78,6 +78,8 @@ interface ListViewFieldsConfig {
 			/** Row `type` -> page to open when the target has no detail page. */
 			pathByType?: Record<string, string>;
 		};
+		// Filters the list can be grouped by; keep in sync with the viewset's `group_by_fields`.
+		groupBy?: string[];
 		filters?: {
 			[key: string]: ListViewFilterConfig | undefined;
 		};
@@ -2124,6 +2126,7 @@ export const listViewFields = {
 			head: ['authors', 'createdAt', 'filteringLabels'],
 			body: ['authors', 'created_at', 'filtering_labels']
 		},
+		groupBy: ['folder', 'perimeter', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -2243,6 +2246,7 @@ export const listViewFields = {
 			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
 			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
+		groupBy: ['folder', 'perimeter', 'risk_assessment', 'treatment', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -2376,6 +2380,7 @@ export const listViewFields = {
 				'updated_at'
 			]
 		},
+		groupBy: ['folder', 'status', 'category', 'priority', 'csf_function', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			commitment_state: COMMITMENT_STATE_FILTER,
@@ -2523,6 +2528,14 @@ export const listViewFields = {
 				'updated_at'
 			]
 		},
+		groupBy: [
+			'folder',
+			'type',
+			'asset_class',
+			'lifecycle_stage',
+			'security_tier',
+			'is_crown_jewel'
+		],
 		filters: {
 			folder: DOMAIN_FILTER,
 			type: ASSET_TYPE_FILTER,
@@ -2703,6 +2716,7 @@ export const listViewFields = {
 			head: ['status', 'authors', 'filteringLabels'],
 			body: ['status', 'authors', 'filtering_labels']
 		},
+		groupBy: ['folder', 'perimeter', 'framework', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -3687,6 +3701,7 @@ export const listViewFields = {
 			head: ['authors', 'filteringLabels', 'reportedAt'],
 			body: ['authors', 'filtering_labels', 'reported_at']
 		},
+		groupBy: ['folder', 'perimeter', 'category', 'status', 'authors', 'is_locked'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			perimeter: PERIMETER_FILTER,
@@ -3751,6 +3766,7 @@ export const listViewFields = {
 			head: ['description', 'priority', 'createdAt', 'updatedAt'],
 			body: ['description', 'priority', 'created_at', 'updated_at']
 		},
+		groupBy: ['findings_assessment', 'folder', 'severity', 'status', 'priority', 'owner'],
 		filters: {
 			folder: DOMAIN_FILTER,
 			findings_assessment: FINDINGS_BINDER_FILTER,

@@ -131,6 +131,7 @@ from core import mailer
 
 from .assets_risk import XRaysMixin
 from .base import (
+    GroupByMixin,
     AUDIT_QUESTIONS_SHEET,
     BaseModelViewSet,
     GenericFilterSet,
@@ -201,7 +202,7 @@ class ComplianceAssessmentFilterSet(GenericFilterSet):
 
 
 class ComplianceAssessmentViewSet(
-    RespondentActionGuardMixin, XRaysMixin, BaseModelViewSet
+    RespondentActionGuardMixin, GroupByMixin, XRaysMixin, BaseModelViewSet
 ):
     """
     API endpoint that allows compliance assessments to be viewed or edited.
@@ -226,6 +227,14 @@ class ComplianceAssessmentViewSet(
         }
     )
 
+    group_by_fields = {
+        "folder": "folder",
+        "perimeter": "perimeter",
+        "framework": "framework",
+        "status": "status",
+        "authors": "authors",
+        "is_locked": "is_locked",
+    }
     filterset_class = ComplianceAssessmentFilterSet
     filterset_fields = ComplianceAssessmentFilterSet.Meta.fields
     search_fields = ["name", "description", "ref_id", "framework__name"]
