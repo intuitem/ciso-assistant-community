@@ -9605,5 +9605,7 @@
 	"quickFormKeysNewLine": "[Maj] + [Entrée] nouvelle ligne",
 	"aboutThisForm": "À propos de ce formulaire",
 	"fullScreen": "Plein écran",
-	"exitFullScreen": "Quitter le plein écran"
+	"exitFullScreen": "Quitter le plein écran",
+	"groupBy": "Grouper par",
+	"thenBy": "Puis par"
 }

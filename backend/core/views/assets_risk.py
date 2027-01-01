@@ -128,6 +128,7 @@ from global_settings.utils import (
 
 
 from .base import (
+    GroupByMixin,
     BaseModelViewSet,
     ExportMixin,
     GenericFilterSet,
@@ -584,12 +585,22 @@ class IntegrationLinkViewSetMixin:
             logger.error("Error creating SyncMapping", exc_info=True)
 
 
-class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
+class AssetViewSet(
+    GroupByMixin, IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet
+):
     """
     API endpoint that allows assets to be viewed or edited.
     """
 
     model = Asset
+    group_by_fields = {
+        "folder": "folder",
+        "type": "type",
+        "asset_class": "asset_class",
+        "lifecycle_stage": "lifecycle_stage",
+        "security_tier": "security_tier",
+        "is_crown_jewel": "is_crown_jewel",
+    }
     usage_relations = (
         ("core.Finding", "asset"),
         ("resilience.AssetAssessment", "asset"),
@@ -2459,12 +2470,19 @@ class XRaysMixin:
         return Response(object_xrays(obj, request.user))
 
 
-class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
+class RiskAssessmentViewSet(GroupByMixin, XRaysMixin, BaseModelViewSet):
     """
     API endpoint that allows risk assessments to be viewed or edited.
     """
 
     model = RiskAssessment
+    group_by_fields = {
+        "folder": "folder",
+        "perimeter": "perimeter",
+        "status": "status",
+        "authors": "authors",
+        "is_locked": "is_locked",
+    }
     filterset_class = RiskAssessmentFilterSet
     ordering_remap = {"authors": "authors_label"}
     ordering_nulls_last = ("authors_label",)
