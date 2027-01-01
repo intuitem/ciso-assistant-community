@@ -99,7 +99,7 @@ Submitting or closing a form response emits `quickformresponse.submitted` or `qu
 |---|---|
 | `id`, `ref_id`, `name` | The response |
 | `quick_form`, `quick_form_ref`, `quick_form_urn`, `publication` | The form it answers, and the publication it came through |
-| `subject`, `subject_model` | The id and kind of the object the response is about, for example a `solution`. Empty when the form has no subject. The name is not included: read the object to get it |
+| `subject`, `subject_model` | The id and kind of the object the response is about, for example an `entity`. Empty while the response has no subject: the form has none, or it is only created when the response is accepted. The name is not included |
 | `status`, `resolution` | Where the response stands, and how it was closed: `accepted`, `rejected`, `dropped` or `auto` |
 | `outcome_refs`, `computed_values`, `score` | What the form's rules computed |
 | `submitted_by`, `decided_by` | User ids |
