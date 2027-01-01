@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-dora-financial
 name: "DORA — Digital Operational Resilience"
 description: "Compliance programme for the EU Digital Operational Resilience Act (DORA). Loads the NOREA DORA-in-Control framework, enables third-party risk management, incident reporting, and creates a structured journey covering ICT risk management, third-party oversight, and resilience testing."
-version: 3
+version: 4
 provider: intuitem
 packager: intuitem
 labels:
@@ -35,9 +35,11 @@ objects:
       region:
         - eu
       goal: dora-compliance
+      setup_goals: [reg]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - tprm
         - incidents

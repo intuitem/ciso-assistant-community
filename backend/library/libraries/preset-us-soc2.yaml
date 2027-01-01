@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-us-soc2
 name: US Company - SOC 2
 description: SOC 2 Type II readiness journey for US companies. Covers trust services criteria (security, availability, processing integrity, confidentiality, privacy), vendor management, and a guided path to audit readiness.
-version: 2
+version: 3
 provider: intuitem
 packager: intuitem
 labels:
@@ -37,9 +37,11 @@ objects:
       region:
         - us
       goal: soc2-readiness
+      setup_goals: [basics, cert]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - tprm
         - organisation_objectives

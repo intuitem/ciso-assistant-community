@@ -5,6 +5,8 @@
 	import CommandPalette from '#lib/components/CommandPalette/CommandPalette.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
 	import NotificationBell from '#lib/components/NotificationBell/NotificationBell.svelte';
+	import PageHelp from '#lib/components/PageHelp/PageHelp.svelte';
+	import PageHelpButton from '#lib/components/PageHelp/PageHelpButton.svelte';
 	import ChatWidget from '#lib/components/ChatWidget/ChatWidget.svelte';
 	import RespondentShell from '#lib/components/RespondentShell/RespondentShell.svelte';
 	import { safeTranslate, setUseRiskCategoryLabel } from '#lib/utils/i18n.js';
@@ -286,6 +288,7 @@
 						{/if}
 					</div>
 					<div class="flex flex-wrap items-center gap-2 sm:gap-3">
+						<PageHelpButton />
 						{#if sideBarVisibleItems.notifications}
 							<NotificationBell />
 						{/if}
@@ -350,6 +353,7 @@
 				? ''
 				: `min-h-screen p-4 md:p-6 lg:p-8 bg-linear-to-br from-violet-100 to-slate-200 dark:from-surface-900 dark:to-surface-950 transition-all duration-300 ${classesSidebarOpen(sidebarOpen)}`}
 		>
+			<PageHelp />
 			{@render children?.()}
 		</main>
 		<!-- ---- / ---- -->

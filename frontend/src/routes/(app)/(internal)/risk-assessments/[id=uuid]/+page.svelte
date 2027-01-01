@@ -530,7 +530,7 @@
 		{/if}
 	</div>
 	<!--Risk risk_assessment-->
-	<div class="card m-4 p-4 shadow-sm bg-surface-50-950">
+	<div class="card m-4 p-4 shadow-sm bg-surface-50-950" data-testid="risk-scenarios-card">
 		<div class="bg-surface-50-950">
 			<div class="flex flex-row justify-between">
 				<h4 class="text-lg font-semibold lowercase capitalize-first my-auto">
@@ -557,6 +557,7 @@
 					{#if !risk_assessment.is_locked}
 						<button
 							class="btn preset-filled-primary-500 self-end my-auto"
+							data-testid="add-risk-scenario-button"
 							onclick={(_) => modalCreateForm()}
 						>
 							<i class="fa-solid fa-plus mr-2 lowercase"></i>
@@ -568,7 +569,7 @@
 		</div>
 	</div>
 	<!--Matrix view-->
-	<div class="card m-4 p-4 shadow-sm bg-surface-50-950 page-break">
+	<div class="card m-4 p-4 shadow-sm bg-surface-50-950 page-break" data-testid="risk-matrix-card">
 		<div class="flex flex-wrap items-baseline justify-between gap-2">
 			<div class="text-lg font-semibold">{m.riskMatrixView()}</div>
 			{#if scoped && selection}

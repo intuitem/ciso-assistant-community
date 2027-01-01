@@ -1,0 +1,178 @@
+urn: urn:intuitem:risk:preset:first-risk-assessment
+locale: en
+ref_id: preset-first-risk-assessment
+name: "First risk assessment"
+description: "From your key assets to a ranked list of risks. Starts with a few typical assets and common scenarios to adjust to your situation."
+version: 1
+provider: intuitem
+packager: intuitem
+translations:
+  fr:
+    name: "Première analyse de risque"
+    description: "De vos actifs clés à une liste de risques classés. Démarre avec quelques actifs types et des scénarios courants à adapter à votre situation."
+
+dependencies:
+  - urn:intuitem:risk:library:intuitem-common-catalog
+  - urn:intuitem:risk:library:risk-matrix-3x3-mult
+
+objects:
+  preset:
+    profile:
+      company_size:
+        - startup
+        - sme
+        - large
+      industry:
+        - general
+      region:
+        - global
+      goal: risk-assessment
+      setup_goals: [risk]
+
+    feature_flags:
+      enable:
+        - risk_management
+
+    scaffolded_objects:
+      - type: risk_assessment
+        name: "First risk assessment"
+        risk_matrix: urn:intuitem:risk:library:risk-matrix-3x3-mult
+        ref: main_ra
+        translations:
+          fr:
+            name: "Première analyse de risque"
+
+      # --- Assets ---
+      - type: asset
+        name: "Customer and business data"
+        description: "Customer records, financial data, contracts and other information you cannot afford to lose or disclose."
+        asset_type: PR
+        ref: asset_data
+        translations:
+          fr:
+            name: "Données clients et métier"
+            description: "Fichiers clients, données financières, contrats et autres informations que vous ne pouvez ni perdre ni divulguer."
+      - type: asset
+        name: "Main business activity"
+        description: "What your organisation does for its customers, and what stops if your systems do."
+        asset_type: PR
+        ref: asset_activity
+        translations:
+          fr:
+            name: "Activité principale"
+            description: "Ce que votre organisation fait pour ses clients, et ce qui s'arrête si vos systèmes s'arrêtent."
+      - type: asset
+        name: "Email and collaboration"
+        description: "Email service and shared file storage."
+        asset_type: SP
+        ref: asset_email
+        translations:
+          fr:
+            name: "Messagerie et collaboration"
+            description: "Service de messagerie et stockage de fichiers partagé."
+      - type: asset
+        name: "Business applications"
+        description: "The applications you use to run the business, hosted by you or by a provider."
+        asset_type: SP
+        ref: asset_app
+        translations:
+          fr:
+            name: "Applications métier"
+            description: "Les applications qui font fonctionner l'activité, hébergées par vous ou par un prestataire."
+      - type: asset
+        name: "Computers and mobile devices"
+        description: "Laptops, desktops, tablets and phones used by staff."
+        asset_type: SP
+        ref: asset_endpoints
+        translations:
+          fr:
+            name: "Ordinateurs et appareils mobiles"
+            description: "Ordinateurs portables et fixes, tablettes et téléphones utilisés par le personnel."
+
+      # --- Risk scenarios ---
+      - type: risk_scenario
+        name: "Ransomware stops the activity"
+        description: "Ransomware encrypts computers and shared files. The activity stops until the systems are restored."
+        risk_assessment_ref: main_ra
+        asset_refs: [asset_activity, asset_data, asset_endpoints]
+        threat_urns: [urn:intuitem:risk:threat:intuitem-common-catalog:ict-001]
+        translations:
+          fr:
+            name: "Un rançongiciel arrête l'activité"
+            description: "Un rançongiciel chiffre les ordinateurs et les fichiers partagés. L'activité s'arrête jusqu'à la restauration des systèmes."
+      - type: risk_scenario
+        name: "Account taken over after phishing"
+        description: "Someone gives their password to a fake message. The attacker reads emails and uses the account to go further."
+        risk_assessment_ref: main_ra
+        asset_refs: [asset_email, asset_data]
+        threat_urns: [urn:intuitem:risk:threat:intuitem-common-catalog:ict-002]
+        translations:
+          fr:
+            name: "Compte compromis après un hameçonnage"
+            description: "Une personne donne son mot de passe à la suite d'un faux message. L'attaquant lit les courriels et utilise le compte pour aller plus loin."
+      - type: risk_scenario
+        name: "Data leak"
+        description: "Confidential data is published, sent to the wrong person or copied to an unmanaged service."
+        risk_assessment_ref: main_ra
+        asset_refs: [asset_data, asset_app]
+        threat_urns: [urn:intuitem:risk:threat:intuitem-common-catalog:ict-019]
+        translations:
+          fr:
+            name: "Fuite de données"
+            description: "Des données confidentielles sont publiées, envoyées à la mauvaise personne ou copiées dans un service non maîtrisé."
+      - type: risk_scenario
+        name: "A key provider is unavailable or attacked"
+        description: "A provider you depend on is down, or an attacker reaches you through it."
+        risk_assessment_ref: main_ra
+        asset_refs: [asset_activity, asset_app]
+        threat_urns: [urn:intuitem:risk:threat:intuitem-common-catalog:ict-003]
+        translations:
+          fr:
+            name: "Un prestataire clé est indisponible ou attaqué"
+            description: "Un prestataire dont vous dépendez est en panne, ou un attaquant vous atteint en passant par lui."
+      - type: risk_scenario
+        name: "System outage"
+        description: "A failure, a bug or a mistake makes a business application unavailable."
+        risk_assessment_ref: main_ra
+        asset_refs: [asset_activity, asset_app]
+        threat_urns: [urn:intuitem:risk:threat:intuitem-common-catalog:ict-022]
+        translations:
+          fr:
+            name: "Panne d'un système"
+            description: "Une panne, un bug ou une erreur rend une application métier indisponible."
+
+    journey:
+      steps:
+        - key: assets
+          title: "List what matters"
+          description: "Rename, complete or remove the typical assets. Keep it short: what would hurt if it was lost, disclosed or unavailable?"
+          target_model: assets
+          translations:
+            fr:
+              title: "Lister ce qui compte"
+              description: "Renommez, complétez ou supprimez les actifs types. Restez bref : qu'est-ce qui ferait mal en cas de perte, de divulgation ou d'indisponibilité ?"
+        - key: rank
+          title: "Rank your risks"
+          description: "Open each scenario and choose how likely it is and how much it would hurt. Remove those that don't apply and add yours."
+          target_model: risk-assessments
+          target_ref: main_ra
+          translations:
+            fr:
+              title: "Classer vos risques"
+              description: "Ouvrez chaque scénario et choisissez sa vraisemblance et son impact. Supprimez ceux qui ne vous concernent pas et ajoutez les vôtres."
+        - key: decide
+          title: "Decide what to do"
+          description: "Start with the highest risks. For each one, choose to reduce, accept, avoid or transfer it, and set the level you aim for."
+          target_model: risk-scenarios
+          translations:
+            fr:
+              title: "Décider quoi faire"
+              description: "Commencez par les risques les plus élevés. Pour chacun, choisissez de le réduire, l'accepter, l'éviter ou le transférer, et fixez le niveau visé."
+        - key: controls
+          title: "Follow your measures"
+          description: "Give each measure an owner and a date, then keep its status up to date."
+          target_model: applied-controls
+          translations:
+            fr:
+              title: "Suivre vos mesures"
+              description: "Donnez à chaque mesure un responsable et une échéance, puis tenez son statut à jour."

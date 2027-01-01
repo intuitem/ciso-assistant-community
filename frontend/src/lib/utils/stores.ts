@@ -217,6 +217,9 @@ export function applyUnreadCount(payload: unknown): void {
 	if (typeof count === 'number') unreadNotificationCount.set(count);
 }
 
+// Page explanations the user opened or closed, by page.
+export const pageHelpOpen: Persisted<Record<string, boolean>> = persisted('pageHelpOpen', {});
+
 // Hides the app shell around the page.
 export const fullScreen = writable(false);
 // Whether one-question-at-a-time forms open that way, remembered per browser.

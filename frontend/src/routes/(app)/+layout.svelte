@@ -31,6 +31,8 @@
 	import CommandPalette from '#lib/components/CommandPalette/CommandPalette.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
 	import NotificationBell from '#lib/components/NotificationBell/NotificationBell.svelte';
+	import PageHelp from '#lib/components/PageHelp/PageHelp.svelte';
+	import PageHelpButton from '#lib/components/PageHelp/PageHelpButton.svelte';
 	import ChatWidget from '#lib/components/ChatWidget/ChatWidget.svelte';
 	import RespondentShell from '#lib/components/RespondentShell/RespondentShell.svelte';
 	import {
@@ -221,6 +223,7 @@
 					{/if}
 				</div>
 				<div class="flex flex-wrap items-center gap-1 sm:gap-2">
+					<PageHelpButton />
 					{#if sideBarVisibleItems.notifications}
 						<NotificationBell />
 					{/if}
@@ -281,6 +284,7 @@
 				? ''
 				: `p-4 md:p-6 lg:p-8 transition-all duration-300 ${classesSidebarOpen(sidebarOpen)}`}
 		>
+			<PageHelp />
 			{@render children?.()}
 		</main>
 		<!-- ---- / ---- -->

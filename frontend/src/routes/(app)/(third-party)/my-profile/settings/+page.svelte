@@ -14,6 +14,8 @@
 		sampleDateForPreference,
 		type DateFormatPreference
 	} from '#lib/utils/datetime.js';
+	import ExperiencePicker from '#lib/components/PageHelp/ExperiencePicker.svelte';
+	import type { Experience } from '#lib/utils/page-help.js';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -160,6 +162,19 @@
 		} catch {
 			landing = previous;
 		}
+	}
+
+	let experience = $state(page.data.user?.preferences?.ui?.experience as Experience | undefined);
+
+	async function handleExperienceChange(value: Experience) {
+		const previous = experience;
+		experience = value;
+		const response = await fetch('/fe-api/user-preferences', {
+			method: 'PATCH',
+			body: JSON.stringify({ ui: { experience: value } })
+		}).catch(() => null);
+		if (response?.ok) await refreshAll();
+		else experience = previous;
 	}
 
 	// Derived, not read once: every toggle ends in `refreshAll()`.
@@ -742,6 +757,15 @@
 							</div>
 						</dd>
 					</div>
+					{#if !data.user?.is_third_party}
+						<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+							<dt class="font-medium">{m.experienceSetting()}</dt>
+							<dd class="space-y-2 text-surface-900-100 sm:col-span-2">
+								<p class="text-sm text-surface-800-200">{m.experienceQuestion()}</p>
+								<ExperiencePicker value={experience} onselect={handleExperienceChange} />
+							</dd>
+						</div>
+					{/if}
 				</dl>
 			</div>
 		</div>

@@ -1,0 +1,74 @@
+urn: urn:intuitem:risk:preset:pgssi-s
+locale: fr
+ref_id: preset-pgssi-s
+name: "PGSSI-S"
+description: "Le canevas français de politique de sécurité pour la santé : un audit à remplir et les mesures qui en découlent."
+version: 1
+provider: intuitem
+packager: intuitem
+labels:
+- BASELINE
+- HEALTH
+- FRANCE
+translations:
+  en:
+    name: "PGSSI-S"
+    description: "The French security policy template for health organisations: one audit to fill in and the measures that follow from it."
+
+dependencies:
+  - urn:ackwa:risk:library:pgssi-s-1.0
+
+objects:
+  preset:
+    profile:
+      company_size:
+        - sme
+        - large
+      industry:
+        - healthcare
+      region:
+        - fr
+      goal: security-baseline
+      setup_goals: [basics]
+
+    feature_flags:
+      enable:
+        - compliance
+
+    scaffolded_objects:
+      - type: compliance_assessment
+        name: "Auto-évaluation PGSSI-S"
+        framework: urn:ackwa:risk:library:pgssi-s-1.0
+        create_suggested_controls: true
+        ref: main_audit
+        translations:
+          en:
+            name: "PGSSI-S self-assessment"
+
+    journey:
+      steps:
+        - key: audit
+          title: "Remplir l'audit"
+          description: "Parcourez les exigences et indiquez où vous en êtes aujourd'hui. Rien n'oblige à tout faire d'un coup."
+          target_model: compliance-assessments
+          target_ref: main_audit
+          translations:
+            en:
+              title: "Fill in the audit"
+              description: "Go through the requirements and say where you stand today. It does not have to be done in one go."
+        - key: controls
+          title: "Planifier les mesures manquantes"
+          description: "Notez ce que vous allez mettre en place pour les exigences non satisfaites, avec un responsable et une échéance."
+          target_model: applied-controls
+          translations:
+            en:
+              title: "Plan the missing measures"
+              description: "Record what you will put in place for the requirements you don't meet yet, with an owner and a date."
+        - key: evidence
+          title: "Conserver les preuves"
+          description: "Joignez les documents et captures d'écran qui montrent que les mesures sont en place."
+          target_model: evidences
+          translations:
+            en:
+              title: "Keep the proof"
+              description: "Attach the documents and screenshots that show the measures are in place."

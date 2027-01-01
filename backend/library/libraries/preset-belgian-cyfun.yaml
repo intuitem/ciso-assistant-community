@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-belgian-cyfun
 name: Belgian Organisation - CyFun 2025
 description: CyberFundamentals 2025 (CyFun) compliance journey for Belgian organisations. Includes GDPR privacy management, vendor due diligence, and a guided path through the CCB framework.
-version: 1
+version: 2
 provider: intuitem
 packager: intuitem
 
@@ -36,9 +36,11 @@ objects:
         - be
         - eu
       goal: cyfun-compliance
+      setup_goals: [basics]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - privacy
         - tprm

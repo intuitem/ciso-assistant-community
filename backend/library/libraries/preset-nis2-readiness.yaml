@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-nis2-readiness
 name: "NIS2 Readiness"
 description: "Structured preparation programme for the EU NIS2 directive. Loads the NIS2 implementing regulation (2024/2690) with technical guidance, enables third-party risk management, and creates a step-by-step compliance journey."
-version: 2
+version: 3
 provider: intuitem
 packager: intuitem
 labels:
@@ -35,9 +35,11 @@ objects:
       region:
         - eu
       goal: nis2-compliance
+      setup_goals: [reg]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - tprm
         - incidents

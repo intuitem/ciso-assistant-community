@@ -1,0 +1,75 @@
+urn: urn:intuitem:risk:preset:cyber-essentials
+locale: en
+ref_id: preset-cyber-essentials
+name: "Cyber Essentials"
+description: "The UK baseline of technical controls: one audit to fill in and the measures that follow from it."
+version: 1
+provider: intuitem
+packager: intuitem
+labels:
+- BASELINE
+- SMB
+- UK
+translations:
+  fr:
+    name: "Cyber Essentials"
+    description: "Le socle britannique de mesures techniques : un audit à remplir et les mesures qui en découlent."
+
+dependencies:
+  - urn:intuitem:risk:library:cyber_essentials_requirements_for_it_infrastructure
+
+objects:
+  preset:
+    profile:
+      company_size:
+        - startup
+        - sme
+        - large
+      industry:
+        - general
+      region:
+        - uk
+      goal: security-baseline
+      setup_goals: [basics]
+
+    feature_flags:
+      enable:
+        - compliance
+
+    scaffolded_objects:
+      - type: compliance_assessment
+        name: "Cyber Essentials self-assessment"
+        framework: urn:intuitem:risk:library:cyber_essentials_requirements_for_it_infrastructure
+        create_suggested_controls: true
+        ref: main_audit
+        translations:
+          fr:
+            name: "Auto-évaluation Cyber Essentials"
+
+    journey:
+      steps:
+        - key: audit
+          title: "Fill in the audit"
+          description: "Go through the requirements and say where you stand today. It does not have to be done in one go."
+          target_model: compliance-assessments
+          target_ref: main_audit
+          translations:
+            fr:
+              title: "Remplir l'audit"
+              description: "Parcourez les exigences et indiquez où vous en êtes aujourd'hui. Rien n'oblige à tout faire d'un coup."
+        - key: controls
+          title: "Plan the missing measures"
+          description: "Record what you will put in place for the requirements you don't meet yet, with an owner and a date."
+          target_model: applied-controls
+          translations:
+            fr:
+              title: "Planifier les mesures manquantes"
+              description: "Notez ce que vous allez mettre en place pour les exigences non satisfaites, avec un responsable et une échéance."
+        - key: evidence
+          title: "Keep the proof"
+          description: "Attach the documents and screenshots that show the measures are in place."
+          target_model: evidences
+          translations:
+            fr:
+              title: "Conserver les preuves"
+              description: "Joignez les documents et captures d'écran qui montrent que les mesures sont en place."

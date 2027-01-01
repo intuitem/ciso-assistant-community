@@ -133,7 +133,8 @@
 	function getProfileTags(profile: Record<string, any> | null): string[] {
 		if (!profile) return [];
 		const tags: string[] = [];
-		for (const [, value] of Object.entries(profile)) {
+		for (const [key, value] of Object.entries(profile)) {
+			if (key === 'setup_goals') continue;
 			if (Array.isArray(value)) {
 				tags.push(...value);
 			} else if (typeof value === 'string') {

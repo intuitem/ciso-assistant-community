@@ -207,10 +207,10 @@
 			props: {
 				actions: [
 					{
-						label: m.browsePresets(),
-						description: m.browsePresetsDescription(),
+						label: user?.is_admin ? m.setupWizard() : m.browsePresets(),
+						description: user?.is_admin ? m.setupWizardDescription() : m.browsePresetsDescription(),
 						action: () => {
-							window.location.href = '/presets';
+							window.location.href = user?.is_admin ? '/setup' : '/presets';
 							return true;
 						},
 						btnIcon: 'fa-rocket'
