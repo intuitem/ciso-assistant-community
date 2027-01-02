@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime
 from string import Template
 from types import SimpleNamespace
@@ -5,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.email_utils import (
+    TEMPLATE_BASE_PATH,
     _is_rtl_language,
     format_assessment_list,
     format_control_list,
@@ -19,8 +21,39 @@ from core.email_utils import (
     localize_day_unit,
     render_email_template,
 )
+from core.utils import yaml_safe_load
 from global_settings.models import GlobalSettings
 from iam.models import User
+
+
+def test_email_templates_link_to_the_same_targets_in_every_language():
+    english_dir = TEMPLATE_BASE_PATH / "en"
+    english_templates = {p.name: p for p in english_dir.glob("*.yaml")}
+    assert "task_template_assignment.yaml" in english_templates
+
+    link_pattern = re.compile(r"\]\(([^)]*)\)")
+
+    def link_targets(path):
+        body = yaml_safe_load(path.read_text(encoding="utf-8"))["body"]
+        return set(link_pattern.findall(body))
+
+    mismatches = {}
+    for locale_dir in sorted(TEMPLATE_BASE_PATH.iterdir()):
+        if not locale_dir.is_dir() or locale_dir == english_dir:
+            continue
+        for path in sorted(locale_dir.glob("*.yaml")):
+            english = english_templates.get(path.name)
+            if english is None:
+                continue
+            expected = link_targets(english)
+            actual = link_targets(path)
+            if actual != expected:
+                mismatches[f"{locale_dir.name}/{path.name}"] = {
+                    "expected": expected,
+                    "actual": actual,
+                }
+
+    assert not mismatches, mismatches
 
 
 @pytest.mark.parametrize(
