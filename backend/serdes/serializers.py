@@ -91,7 +91,11 @@ class ExportSerializer(serializers.Serializer):
 
     @staticmethod
     def dump_data(
-        scope: list[QuerySet], user: User, *, include_assignments: bool = False
+        scope: list[QuerySet],
+        user: User,
+        *,
+        include_assignments: bool = False,
+        hidden_objects: int = 0,
     ) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
@@ -104,6 +108,8 @@ class ExportSerializer(serializers.Serializer):
             user (User): Who exports: actors they may not see are masked.
             include_assignments (bool): Also export who objects are assigned to and
                 their commitments. Off, a row is what its serializer exports.
+            hidden_objects (int): How many objects the caller left out of `scope`
+                because `user` may not see them.
 
         Returns:
             dict: A dictionary containing:
@@ -190,6 +196,7 @@ class ExportSerializer(serializers.Serializer):
 
         # Not in the dump, so the import cannot report them: said here instead.
         meta["hidden_actors"] = hidden
+        meta["hidden_objects"] = hidden_objects
         return {"meta": meta, "objects": objects}
 
 
