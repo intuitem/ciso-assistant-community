@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import { expect, it, vi } from 'vitest';
+import { onNavigate } from '$app/navigation';
 import Modal from './Modal.svelte';
 import { modalService, type ModalComponent, type ModalSettings } from './stores';
 import ValidationFlowActionModal from './ValidationFlowActionModal.svelte';
@@ -14,6 +15,9 @@ vi.hoisted(() => {
 		return animation as any;
 	};
 });
+
+// Keeps the callback Modal registers, so a test can play a navigation.
+vi.mock('$app/navigation', async (original) => ({ ...(await original()), onNavigate: vi.fn() }));
 
 function setup() {
 	const store = modalService();
@@ -114,4 +118,20 @@ it('opens a dialog after a wait only if it is still wanted', () => {
 	openOvertaken(overtaken);
 	expect(get(store)).toEqual([second, first]);
 	expect(overtaken.response).toHaveBeenCalledExactlyOnceWith(undefined);
+});
+
+it('closes the open dialog when the user leaves the page, and keeps it on the same path', async () => {
+	const store = setup();
+	const response = vi.fn();
+	store.trigger(dialog({}, response));
+	await notes();
+	const navigate = vi.mocked(onNavigate).mock.lastCall![0] as (navigation: unknown) => void;
+	const at = (path: string) => ({ url: new URL(path, 'http://localhost') });
+
+	navigate({ from: at('/perimeters'), to: at('/perimeters?page=2') });
+	expect(get(store)).toHaveLength(1);
+
+	navigate({ from: at('/perimeters'), to: at('/notifications') });
+	expect(get(store)).toHaveLength(0);
+	expect(response).toHaveBeenCalledWith(undefined);
 });

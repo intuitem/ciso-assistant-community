@@ -159,6 +159,7 @@ Such a form can say what an accepted request writes onto its subject, in its **O
 | Subject | What an accepted request writes |
 |---|---|
 | Vendor | Its [criticality tier](third-party-risk.md#tier): bands on a score or a number rule, and knock-out rules that force at least a given tier. When several apply, the highest tier wins |
+| Vendor | Its **Rapid criticality assessment (EBIOS RM)**: dependency, penetration, maturity and trust, each from a number rule. A criterion whose rule has no value is left as it is, and when no rule has a value the request goes to review; a value that is not a whole number in its range (0 to 4 for dependency and penetration, 1 to 4 for maturity and trust) writes none of the four ratings, and the request goes to review |
 | Processing | Whether it needs a DPIA, from the outcomes that fired ([screening](dpia.md#screening)) |
 | Processing | The request itself, as the processing's DPIA of record ([DPIA](dpia.md#accepting-a-dpia)) |
 | Processing | The applied controls the form picked, added to the processing's own |
@@ -168,7 +169,7 @@ A page of such a form can also show what the subject already records, read-only:
 Three things follow:
 
 - **It starts from the object.** **Assess tier** on a vendor, or **Run DPIA screening** and **Start DPIA** on a processing, opens a request with the object filled in and locked. No publication or portal is needed.
-- **The reviewer sees the write before deciding.** The request shows **On accept, this will write** and the value. The reviewer can override it, with a justification. If the vendor's tier came from another form, the request warns that accepting replaces it.
+- **The reviewer sees the write before deciding.** The request shows **On accept, this will write** and the value. The reviewer can override it, with a justification, except a vendor's EBIOS RM ratings: send the request back to change those. If the vendor's tier came from another form, the request warns that accepting replaces it.
 - **No review when there is nothing to grant.** When the submitter could make the change themselves and every scored question is answered, submitting applies the result at once and closes the request as accepted. A publication can require a review anyway, with **Always require review**.
 
 When the result cannot be written — no subject, a tier missing from the scale, a permission missing, an object the form no longer applies to — nothing is written and the request goes to review with the reason.

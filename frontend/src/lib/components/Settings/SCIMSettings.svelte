@@ -33,7 +33,7 @@
 	<span class="text-surface-600-400">{m.scimDescription()}</span>
 
 	<!-- Endpoint URL -->
-	<div class="card p-4 flex flex-col gap-2">
+	<div class="card border border-surface-200-800 p-4 flex flex-col gap-2">
 		<h3 class="text-base font-semibold flex items-center gap-2">
 			<i class="fa-solid fa-link text-sm text-primary-500"></i>
 			{m.scimEndpointUrl()}
@@ -105,7 +105,7 @@
 	{#if scimTokens.length === 0}
 		<p class="text-sm text-surface-600-400">{m.noScimTokens()}</p>
 	{:else}
-		<div class="card overflow-hidden">
+		<div class="card border border-surface-200-800 overflow-hidden">
 			<table class="table w-full text-sm">
 				<thead>
 					<tr class="bg-surface-100-900">

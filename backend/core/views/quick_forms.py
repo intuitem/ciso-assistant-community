@@ -763,6 +763,7 @@ def quick_form_response_content(response, user=None):
                 evaluation["computed_values"],
                 evaluation["computed_outcome"],
                 ready=evaluation["context"]["response"]["scored_complete"],
+                answered=not evaluation["missing_required"],
                 score=evaluation["score"],
                 response=response,
                 user=user,
@@ -1499,6 +1500,8 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         "awaiting_conversion": "view_quickformresponse",
         "content": "view_quickformresponse",
         "accept_preview": "view_quickformresponse",
+        # Gated in the action, like set_status: an approver holds no add right.
+        "run_action": "view_quickformresponse",
         "set_status": "view_quickformresponse",
         "start": "change_quickformresponse",
         "status": "view_quickformresponse",

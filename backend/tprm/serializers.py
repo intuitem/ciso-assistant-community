@@ -12,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
     ComplianceAssessment,
+    QuickFormResponse,
     Framework,
     RequirementAssignment,
     Terminology,
@@ -42,6 +43,7 @@ from tprm.models import (
     Tier,
     TierSource,
 )
+from tprm.ebios_criteria_target import current_assessment
 from tprm.tiers import (
     Propagation,
     below_floor,
@@ -79,6 +81,28 @@ class EntityReadSerializer(BaseModelSerializer):
     tier = FieldsRelatedField(["id", "name", "rank", "hexcolor"])
     tier_response = FieldsRelatedField(["id", "ref_id"])
     tier_floor = serializers.SerializerMethodField()
+    ebios_criteria_assessment = serializers.SerializerMethodField()
+
+    def get_ebios_criteria_assessment(self, obj):
+        """The accepted response the EBIOS RM criteria come from, if unchanged since."""
+        if self.context.get("action") == "list":
+            return None
+        application = current_assessment(obj)
+        if application is None:
+            return None
+        user = getattr(self.context.get("request"), "user", None)
+        if user is None:
+            return None
+        viewable = RoleAssignment.get_viewable_object_ids(user, QuickFormResponse)
+        if application.response_id not in set(viewable):
+            return None
+        return {
+            "set_at": application.created_at,
+            "response": {
+                "id": str(application.response_id),
+                "ref_id": application.response.ref_id,
+            },
+        }
 
     def get_tier_floor(self, obj):
         """The tier the entity's solutions call for, when above its own."""

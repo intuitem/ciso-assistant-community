@@ -35,6 +35,8 @@ class Target:
     permission: str = ""
     #: i18n key of the target's name.
     label: str = ""
+    #: Previews nothing until every required question is answered.
+    needs_required_answers: bool = False
     #: i18n key of the sentence telling respondents what the target does.
     effect: str = ""
     #: Refusals that mean nothing to write by design: they do not hold back

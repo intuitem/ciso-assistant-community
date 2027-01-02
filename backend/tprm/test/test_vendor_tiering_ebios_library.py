@@ -20,6 +20,7 @@ from core.cel_service import (
 )
 from core.models import QuickForm, StoredLibrary
 from core.quick_form_apply import on_accept_health
+from tprm.ebios_criteria_target import EntityEbiosCriteriaTarget
 from tprm.models import Tier
 from tprm.tier_target import EntityTierTarget
 
@@ -141,3 +142,18 @@ def test_every_combination_matches_the_ebios_zones(form):
         if not proposal.ok or proposal.display != expected:
             mismatches.append((levels, expected, proposal.display or proposal.reason))
     assert not mismatches, f"{len(mismatches)} mismatches, first: {mismatches[:3]}"
+
+
+@pytest.mark.django_db
+def test_every_combination_records_the_four_criteria(form):
+    entry = form["on_accept"][1]
+    assert entry["target"] == "entity.ebios_criteria"
+    target = EntityEbiosCriteriaTarget()
+    assert target.validate_config(entry["config"], SimpleNamespace(**form)) == []
+    names = ("dependency", "penetration", "maturity", "trust")
+    for levels in itertools.product(range(1, 5), repeat=4):
+        result = evaluate_quick_form_document(form, _answers(levels))
+        proposal = target.resolve(
+            SimpleNamespace(computed_values=result["computed_values"]), entry["config"]
+        )
+        assert proposal.value == dict(zip(names, levels)), levels

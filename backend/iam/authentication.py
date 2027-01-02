@@ -92,10 +92,42 @@ def in_preferred_language(authenticate: Authenticate) -> Authenticate:
     return wrapper
 
 
+# What a user who must still set up MFA may call: the setup page, sign-out, and the
+# public endpoints the frontend calls with the user's token.
+MFA_SETUP_ENDPOINTS = {
+    "/api/iam/current-user/": ("GET",),
+    "/api/iam/session-token/": ("POST",),
+    "/api/iam/revoke-sessions/": ("POST",),
+    "/api/iam/logout/": ("POST",),
+    "/api/iam/sso/logout-url/": ("GET", "POST"),
+    "/api/user-preferences/": ("GET", "PATCH"),
+    "/api/settings/general/object/": ("GET",),
+    "/api/settings/general/default-language/": ("GET",),
+    "/api/settings/feature-flags/effective/": ("GET",),
+    "/api/settings/sso/info/": ("GET",),
+    "/api/client-settings/info/": ("GET",),
+    "/api/client-settings/logo/": ("GET",),
+    "/api/client-settings/favicon/": ("GET",),
+    "/api/csrf/": ("GET",),
+}
+
+
 class KnoxTokenAuthentication(TokenAuthentication):
     @in_preferred_language
     def authenticate(self, request):
-        return super().authenticate(request)
+        result = super().authenticate(request)
+        if result is None:
+            return None
+        user, auth_token = result
+        if (
+            request.method not in MFA_SETUP_ENDPOINTS.get(request.path_info, ())
+            and user.must_set_up_mfa()
+            # Scripts cannot answer a second factor: their tokens keep working.
+            and not auth_token.personalaccesstoken_set.exists()
+        ):
+            # 403, as the frontend signs out on a 401.
+            raise exceptions.PermissionDenied("mfaSetupRequired")
+        return result
 
     def authenticate_credentials(self, token):
         user, auth_token = super().authenticate_credentials(token)

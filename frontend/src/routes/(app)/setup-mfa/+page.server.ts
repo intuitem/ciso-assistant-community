@@ -1,4 +1,5 @@
 import { ALLAUTH_API_URL, BASE_API_URL } from '#lib/utils/constants.js';
+import { getSecureRedirect } from '#lib/utils/helpers.js';
 import { fail, redirect, isRedirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { activateTOTPSchema, registerWebAuthnSchema } from '#lib/utils/schemas.js';
@@ -7,6 +8,9 @@ import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import { safeTranslate } from '#lib/utils/i18n.js';
 import { m } from '#paraglide/messages.js';
 import { setFlash } from 'sveltekit-flash-message/server';
+
+// An app connection interrupted by the setup resumes after it.
+const nextUrl = ({ url }: { url: URL }) => getSecureRedirect(url.searchParams.get('next')) || '/';
 
 export const load: PageServerLoad = async (event) => {
 	const authenticatorsEndpoint = `${ALLAUTH_API_URL}/account/authenticators`;
@@ -20,7 +24,7 @@ export const load: PageServerLoad = async (event) => {
 			Array.isArray(authenticators) &&
 			authenticators.some((auth) => auth.type === 'totp' || auth.type === 'webauthn')
 		) {
-			redirect(302, '/');
+			redirect(302, nextUrl(event));
 		}
 	}
 
@@ -93,7 +97,7 @@ export const actions: Actions = {
 		}
 
 		setFlash({ type: 'success', message: m.successfullyActivatedTOTP() }, event);
-		redirect(302, '/');
+		redirect(302, nextUrl(event));
 	},
 	registerWebAuthn: async (event) => {
 		const formData = await event.request.formData();
@@ -151,6 +155,6 @@ export const actions: Actions = {
 		}
 
 		setFlash({ type: 'success', message: m.successfullyAddedSecurityKey() }, event);
-		redirect(302, '/');
+		redirect(302, nextUrl(event));
 	}
 };

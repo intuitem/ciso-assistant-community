@@ -35,6 +35,14 @@
 				'ciso-assistant-domain-export.bak';
 			link.click();
 			URL.revokeObjectURL(url);
+			const hiddenObjects = Number(res.headers.get('X-Hidden-Objects'));
+			if (hiddenObjects > 0) {
+				toastStore.trigger({
+					message: m.domainExportHiddenObjects({ count: hiddenObjects }),
+					background: 'preset-filled-warning-500',
+					autohide: false
+				});
+			}
 		} catch (err) {
 			console.error('Domain export failed', err);
 			toastStore.trigger({ message: m.exportFailed(), background: 'preset-filled-error-500' });

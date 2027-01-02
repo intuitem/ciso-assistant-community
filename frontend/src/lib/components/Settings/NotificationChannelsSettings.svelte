@@ -21,9 +21,9 @@
 		email: boolean;
 	};
 
-	const CHANNELS: { key: Channel; label: () => string; icon: string }[] = [
-		{ key: 'in_app', label: () => m.inApp(), icon: 'fa-solid fa-bell' },
-		{ key: 'email', label: () => m.email(), icon: 'fa-solid fa-envelope' }
+	const CHANNELS: { key: Channel; label: () => string }[] = [
+		{ key: 'in_app', label: () => m.inApp() },
+		{ key: 'email', label: () => m.email() }
 	];
 
 	const toastStore = getToastStore();
@@ -118,24 +118,25 @@
 	}
 </script>
 
-<div class="space-y-6 p-4">
-	<p class="text-sm text-surface-600-400">{m.notificationChannelsDescription()}</p>
+<div class="flex flex-col gap-6">
+	<span class="text-surface-600-400">{m.notificationChannelsDescription()}</span>
 
 	{#if loading}
-		<div class="text-sm text-surface-600-400">{m.loading()}...</div>
+		<div class="text-sm text-surface-600-400">{m.loading()}</div>
 	{:else}
 		{#each groups as [category, group] (category)}
-			<div class="bg-surface-50-950 shadow-sm rounded-xl p-6 border border-surface-200-800">
+			<div class="card border border-surface-200-800 p-4">
 				<div class="mb-4 flex items-start justify-between gap-4 flex-wrap">
-					<h2 class="text-xl font-bold text-surface-950-50">{safeTranslate(category)}</h2>
-					<div class="flex items-center gap-4 shrink-0">
+					<h3 class="text-base font-semibold">{safeTranslate(category)}</h3>
+					<div class="flex items-start gap-3 sm:gap-6 shrink-0">
 						{#each CHANNELS as channel (channel.key)}
 							{@const supported = group.some((row) => row[`supports_${channel.key}`])}
-							{#if supported}
-								<div class="flex items-center gap-2">
-									<span class="text-xs text-surface-600-400 whitespace-nowrap">
-										<i class="{channel.icon} mr-1"></i>{enabledCount(group, channel.key)}
-									</span>
+							<div class="w-20 sm:w-24 flex flex-wrap items-center justify-center gap-1">
+								<span class="w-full text-center text-xs text-surface-600-400">
+									{channel.label()}
+									{#if supported}{enabledCount(group, channel.key)}{/if}
+								</span>
+								{#if supported}
 									<button
 										type="button"
 										class="btn btn-sm preset-tonal-primary"
@@ -152,8 +153,8 @@
 									>
 										<i class="fa-solid fa-xmark"></i>
 									</button>
-								</div>
-							{/if}
+								{/if}
+							</div>
 						{/each}
 					</div>
 				</div>
@@ -167,18 +168,16 @@
 									<p class="text-sm text-surface-600-400">{description(row.type)}</p>
 								{/if}
 							</div>
-							<div class="flex items-center gap-6 shrink-0">
+							<div class="flex items-center gap-3 sm:gap-6 shrink-0">
 								{#each CHANNELS as channel (channel.key)}
 									{@const supports = row[`supports_${channel.key}`]}
 									<div
-										class="flex flex-col items-center gap-1"
+										class="w-20 sm:w-24 flex justify-center"
 										title={supports ? undefined : m.channelNotSupported()}
 									>
-										<span class="text-[10px] uppercase tracking-wide text-surface-600-400">
-											{channel.label()}
-										</span>
 										<Switch
 											name="{row.type}-{channel.key}"
+											aria-label={channel.label()}
 											checked={row[channel.key]}
 											disabled={!supports || pending.has(`${row.type}:${channel.key}`)}
 											onCheckedChange={(e) => apply(row.type, channel.key, e.checked)}

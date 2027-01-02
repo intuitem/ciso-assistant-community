@@ -1659,6 +1659,7 @@ def export_domain(folder, output, include_assignments):
     params = {"include_assignments": "true"} if include_assignments else {}
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
 
+    hidden_objects = "0"
     try:
         with (
             tempfile.TemporaryFile() as tmp,
@@ -1679,6 +1680,7 @@ def export_domain(folder, output, include_assignments):
                 rprint(Text(res.text), file=sys.stderr)
                 sys.exit(1)
 
+            hidden_objects = res.headers.get("X-Hidden-Objects", "0")
             for chunk in res.iter_content(chunk_size=1024 * 1024):
                 tmp.write(chunk)
             if not zipfile.is_zipfile(tmp):
@@ -1696,6 +1698,13 @@ def export_domain(folder, output, include_assignments):
         )
         sys.exit(1)
     rprint(f"[green]✓ Domain exported to {escape(str(out_path))}[/green]")
+    if hidden_objects != "0":
+        rprint(
+            "[yellow]The export is incomplete. Objects left out because you don't "
+            "have permission to view them or something they depend on: "
+            f"{escape(hidden_objects)}[/yellow]",
+            file=sys.stderr,
+        )
 
 
 @cli.command(name="import-domain")
@@ -1760,6 +1769,13 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
         sys.exit(1)
 
     rprint(f"[green]✓ Domain '{escape(domain_name)}' imported successfully[/green]")
+    if hidden_objects := res.json().get("hidden_objects"):
+        rprint(
+            "[yellow]Objects missing from the export file, because the account that "
+            "exported the domain could not see them or something they depend on: "
+            f"{hidden_objects}[/yellow]",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

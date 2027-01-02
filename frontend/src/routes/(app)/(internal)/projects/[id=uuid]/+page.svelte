@@ -102,14 +102,14 @@
 		project: 'fa-solid fa-clipboard-list'
 	};
 	const kindColorMap: Record<string, string> = {
-		portfolio: 'bg-purple-100 text-purple-700',
-		program: 'bg-blue-100 text-blue-700',
-		project: 'bg-gray-100 text-gray-700'
+		portfolio: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200',
+		program: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+		project: 'bg-surface-200-800 text-surface-700-300'
 	};
 	const kindStripeMap: Record<string, string> = {
 		portfolio: 'bg-purple-500',
 		program: 'bg-blue-500',
-		project: 'bg-slate-400'
+		project: 'bg-surface-400-600'
 	};
 	const kindHeaderBgMap: Record<string, string> = {
 		portfolio:
@@ -120,10 +120,10 @@
 			'bg-gradient-to-br from-slate-50/70 via-white to-white dark:from-surface-800 dark:via-surface-950 dark:to-surface-950'
 	};
 	const priorityColorMap: Record<number, string> = {
-		1: 'bg-red-100 text-red-700',
-		2: 'bg-amber-100 text-amber-700',
-		3: 'bg-blue-100 text-blue-700',
-		4: 'bg-gray-100 text-gray-600'
+		1: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+		2: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+		3: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+		4: 'bg-surface-200-800 text-surface-600-400'
 	};
 	let isPortfolio = $derived(project.kind === 'portfolio');
 
@@ -563,7 +563,9 @@
 </script>
 
 <div class="card bg-surface-50-950 shadow-sm m-4">
-	<div class="h-1 rounded-t-container-token {kindStripeMap[project.kind] ?? 'bg-slate-400'}"></div>
+	<div
+		class="h-1 rounded-t-container-token {kindStripeMap[project.kind] ?? 'bg-surface-400-600'}"
+	></div>
 
 	<div class="px-8 pt-6 pb-5 {kindHeaderBgMap[project.kind] ?? ''}">
 		<div class="flex items-start justify-between gap-4 flex-wrap">
@@ -621,7 +623,7 @@
 							disableDoubleDash={true}
 						/>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.name()}</span>
+							<span class="text-xs font-semibold text-surface-600-400">{m.name()}</span>
 							<input
 								type="text"
 								bind:value={basicsTextDraft.name}
@@ -630,7 +632,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.refId()}</span>
+							<span class="text-xs font-semibold text-surface-600-400">{m.refId()}</span>
 							<input
 								type="text"
 								maxlength="100"
@@ -639,8 +641,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.refLink()}</span
-							>
+							<span class="text-xs font-semibold text-surface-600-400">{m.refLink()}</span>
 							<input
 								type="url"
 								bind:value={basicsTextDraft.ref_link}
@@ -663,9 +664,7 @@
 							label={m.parentProject()}
 						/>
 						<div class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase"
-								>{m.description()}</span
-							>
+							<span class="text-xs font-semibold text-surface-600-400">{m.description()}</span>
 							<div class="mt-1">
 								<MarkdownField label="" bind:value={basicsTextDraft.description} rows={4} />
 							</div>
@@ -700,7 +699,7 @@
 	<div class="px-8 py-4 border-t border-surface-200-800">
 		<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
 			<div class="flex flex-col gap-1.5">
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider">
+				<div class="text-xs font-semibold text-surface-600-400">
 					{m.status()}
 				</div>
 				{#if project.status}
@@ -715,7 +714,7 @@
 			</div>
 
 			<div class="flex flex-col gap-1.5">
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider">
+				<div class="text-xs font-semibold text-surface-600-400">
 					{m.projectHealth()}
 				</div>
 				{#if project.health}
@@ -730,7 +729,7 @@
 			</div>
 
 			<div class="flex flex-col gap-1.5">
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider">
+				<div class="text-xs font-semibold text-surface-600-400">
 					{m.priority()}
 				</div>
 				{#if project.priority}
@@ -745,7 +744,7 @@
 			</div>
 
 			<div class="flex flex-col gap-1.5">
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider">
+				<div class="text-xs font-semibold text-surface-600-400">
 					{m.progress()}
 				</div>
 				<div class="flex items-center gap-3">
@@ -753,7 +752,10 @@
 						>{progressValue}%</span
 					>
 					<div class="grow h-2 rounded-full bg-surface-200-800 overflow-hidden">
-						<div class="h-full bg-primary-500 transition-all" style="width: {progressValue}%"></div>
+						<div
+							class="h-full bg-primary-500 transition-[width]"
+							style="width: {progressValue}%"
+						></div>
 					</div>
 				</div>
 			</div>
@@ -762,7 +764,7 @@
 	<div class="px-8 py-3 bg-surface-50-950 border-t border-surface-200-800">
 		<div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
 			<div>
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-1">
+				<div class="text-xs font-semibold text-surface-600-400 mb-1">
 					{m.owner()}
 				</div>
 				{#if project.owner}
@@ -772,7 +774,7 @@
 				{/if}
 			</div>
 			<div>
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-1">
+				<div class="text-xs font-semibold text-surface-600-400 mb-1">
 					{m.sponsor()}
 				</div>
 				{#if project.sponsor}
@@ -782,7 +784,7 @@
 				{/if}
 			</div>
 			<div>
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-1">
+				<div class="text-xs font-semibold text-surface-600-400 mb-1">
 					{m.parentProject()}
 				</div>
 				{#if project.parent_project}
@@ -797,7 +799,7 @@
 				{/if}
 			</div>
 			<div>
-				<div class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-1">
+				<div class="text-xs font-semibold text-surface-600-400 mb-1">
 					{m.subProjects()}
 				</div>
 				{#if project.sub_projects && project.sub_projects.length > 0}
@@ -908,7 +910,7 @@
 							label={m.status()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.status()}
 						</div>
 						<span class="text-sm text-surface-900-100"
@@ -926,7 +928,7 @@
 							label={m.projectHealth()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.projectHealth()}
 						</div>
 						<span class="text-sm text-surface-900-100"
@@ -945,7 +947,7 @@
 							label={m.priority()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.priority()}
 						</div>
 						<span class="text-sm text-surface-900-100"
@@ -955,7 +957,7 @@
 				</div>
 
 				<div>
-					<label class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+					<label class="text-xs font-semibold text-surface-600-400 mb-1 block">
 						{m.progress()}
 					</label>
 					{#if editingSection === 'overview'}
@@ -1014,7 +1016,7 @@
 			<div class="space-y-6">
 				{#each charterFields as section}
 					<div class="border-l-2 border-surface-200-800 pl-4">
-						<h3 class="text-xs font-semibold text-surface-600-400 uppercase tracking-wide mb-2">
+						<h3 class="text-xs font-semibold text-surface-600-400 mb-2">
 							{section.label}
 						</h3>
 						{#if editingSection === 'charter'}
@@ -1067,10 +1069,7 @@
 				</h3>
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<div>
-						<label
-							for="sc-start"
-							class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block"
-						>
+						<label for="sc-start" class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.startDate()}
 						</label>
 						{#if editingSection === 'schedule'}
@@ -1085,10 +1084,7 @@
 						{/if}
 					</div>
 					<div>
-						<label
-							for="sc-end"
-							class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block"
-						>
+						<label for="sc-end" class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.endDate()}
 						</label>
 						{#if editingSection === 'schedule'}
@@ -1103,10 +1099,7 @@
 						{/if}
 					</div>
 					<div>
-						<label
-							for="sc-eta"
-							class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block"
-						>
+						<label for="sc-eta" class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.eta()}
 						</label>
 						{#if editingSection === 'schedule'}
@@ -1116,7 +1109,7 @@
 						{/if}
 					</div>
 					<div>
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1">
 							{m.closedAt()}
 						</div>
 						<span class="text-sm text-surface-900-100">{project.closed_at ?? '--'}</span>
@@ -1133,7 +1126,7 @@
 				{#if editingSection === 'schedule'}
 					<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">
+							<span class="text-xs font-semibold text-surface-600-400">
 								{m.expectedBudget()}
 							</span>
 							<input
@@ -1144,9 +1137,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase"
-								>{m.actualCost()}</span
-							>
+							<span class="text-xs font-semibold text-surface-600-400">{m.actualCost()}</span>
 							<input
 								type="number"
 								step="0.01"
@@ -1167,7 +1158,7 @@
 				{:else}
 					<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
 						<div>
-							<div class="text-xs font-semibold text-surface-600-400 uppercase">
+							<div class="text-xs font-semibold text-surface-600-400">
 								{m.expectedBudget()}
 							</div>
 							<div class="text-sm text-surface-900-100">
@@ -1175,7 +1166,7 @@
 							</div>
 						</div>
 						<div>
-							<div class="text-xs font-semibold text-surface-600-400 uppercase">
+							<div class="text-xs font-semibold text-surface-600-400">
 								{m.actualCost()}
 							</div>
 							<div class="text-sm text-surface-900-100">
@@ -1183,7 +1174,7 @@
 							</div>
 						</div>
 						<div>
-							<div class="text-xs font-semibold text-surface-600-400 uppercase">
+							<div class="text-xs font-semibold text-surface-600-400">
 								{m.remaining()}
 							</div>
 							<div
@@ -1199,7 +1190,7 @@
 						<div class="flex items-center gap-2">
 							<div class="grow h-2 rounded-full bg-surface-200-800 overflow-hidden">
 								<div
-									class="h-full {budgetBarColor} transition-all"
+									class="h-full {budgetBarColor} transition-[width]"
 									style="width: {Math.min(budgetSpentPct, 100)}%"
 								></div>
 							</div>
@@ -1222,9 +1213,7 @@
 				{#if editingSection === 'schedule'}
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<fieldset class="border border-surface-200-800 rounded p-3">
-							<legend class="text-xs font-semibold text-surface-600-400 uppercase px-1"
-								>{m.time()}</legend
-							>
+							<legend class="text-xs font-semibold text-surface-600-400 px-1">{m.time()}</legend>
 							<div class="grid grid-cols-2 gap-2 mt-2">
 								<label class="text-xs text-surface-600-400">
 									+ {m.days()}
@@ -1263,9 +1252,7 @@
 							</div>
 						</fieldset>
 						<fieldset class="border border-surface-200-800 rounded p-3">
-							<legend class="text-xs font-semibold text-surface-600-400 uppercase px-1"
-								>{m.cost()}</legend
-							>
+							<legend class="text-xs font-semibold text-surface-600-400 px-1">{m.cost()}</legend>
 							<div class="grid grid-cols-2 gap-2 mt-2">
 								<label class="text-xs text-surface-600-400">
 									+ %
@@ -1306,7 +1293,7 @@
 							</div>
 						</fieldset>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.scope()}</span>
+							<span class="text-xs font-semibold text-surface-600-400">{m.scope()}</span>
 							<input
 								type="text"
 								bind:value={scheduleDraft.tolerances.scope}
@@ -1314,8 +1301,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.quality()}</span
-							>
+							<span class="text-xs font-semibold text-surface-600-400">{m.quality()}</span>
 							<input
 								type="text"
 								bind:value={scheduleDraft.tolerances.quality}
@@ -1323,9 +1309,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase"
-								>{m.benefits()}</span
-							>
+							<span class="text-xs font-semibold text-surface-600-400">{m.benefits()}</span>
 							<input
 								type="text"
 								bind:value={scheduleDraft.tolerances.benefits}
@@ -1333,7 +1317,7 @@
 							/>
 						</label>
 						<label class="block">
-							<span class="text-xs font-semibold text-surface-600-400 uppercase">{m.risk()}</span>
+							<span class="text-xs font-semibold text-surface-600-400">{m.risk()}</span>
 							<input
 								type="text"
 								bind:value={scheduleDraft.tolerances.risk}
@@ -1349,7 +1333,7 @@
 						<dl class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
 							{#if t.time}
 								<div class="border-l-2 border-surface-200-800 pl-3">
-									<dt class="text-xs font-semibold text-surface-600-400 uppercase">{m.time()}</dt>
+									<dt class="text-xs font-semibold text-surface-600-400">{m.time()}</dt>
 									<dd class="text-surface-900-100">
 										+{t.time.plus_days ?? 0} / −{t.time.minus_days ?? 0}
 										{m.days()}
@@ -1358,7 +1342,7 @@
 							{/if}
 							{#if t.cost}
 								<div class="border-l-2 border-surface-200-800 pl-3">
-									<dt class="text-xs font-semibold text-surface-600-400 uppercase">{m.cost()}</dt>
+									<dt class="text-xs font-semibold text-surface-600-400">{m.cost()}</dt>
 									<dd class="text-surface-900-100">
 										+{t.cost.plus_pct ?? 0}% / −{t.cost.minus_pct ?? 0}%
 									</dd>
@@ -1367,7 +1351,7 @@
 							{#each ['scope', 'quality', 'benefits', 'risk'] as k}
 								{#if t[k]}
 									<div class="border-l-2 border-surface-200-800 pl-3">
-										<dt class="text-xs font-semibold text-surface-600-400 uppercase">
+										<dt class="text-xs font-semibold text-surface-600-400">
 											{safeTranslate(k)}
 										</dt>
 										<dd class="text-surface-900-100">{t[k]}</dd>
@@ -1411,7 +1395,7 @@
 				<div class="space-y-6">
 					{#each scopeFields as section}
 						<div class="border-l-2 border-surface-200-800 pl-4">
-							<h3 class="text-xs font-semibold text-surface-600-400 uppercase tracking-wide mb-2">
+							<h3 class="text-xs font-semibold text-surface-600-400 mb-2">
 								{section.label}
 							</h3>
 							{#if editingSection === 'scope'}
@@ -1470,7 +1454,7 @@
 							label={m.linkedCollection()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.linkedCollection()}
 						</div>
 						{#if project.linked_collection}
@@ -1498,7 +1482,7 @@
 							label={m.responsibilityMatrices()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.responsibilityMatrices()}
 						</div>
 						{#if project.responsibility_matrices && project.responsibility_matrices.length > 0}
@@ -1535,7 +1519,7 @@
 							allowUserOptions="append"
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.labels()}
 						</div>
 						{#if project.filtering_labels && project.filtering_labels.length > 0}
@@ -1602,7 +1586,7 @@
 							helpText={m.projectOwnerHelpText()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.owner()}
 						</div>
 						<p class="text-xs text-surface-600-400 mb-2">{m.projectOwnerHelpText()}</p>
@@ -1627,7 +1611,7 @@
 							helpText={m.projectSponsorHelpText()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1 block">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1 block">
 							{m.sponsor()}
 						</div>
 						<p class="text-xs text-surface-600-400 mb-2">{m.projectSponsorHelpText()}</p>
@@ -1685,7 +1669,7 @@
 							helpText={m.mainAssetHelpText()}
 						/>
 					{:else}
-						<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1">
+						<div class="text-xs font-semibold text-surface-600-400 mb-1">
 							{m.mainAsset()}
 						</div>
 						<p class="text-xs text-surface-600-400 mb-2">{m.mainAssetHelpText()}</p>
@@ -1699,7 +1683,7 @@
 					{/if}
 				</div>
 				<div data-testid="project-security-tier">
-					<div class="text-xs font-semibold text-surface-600-400 uppercase mb-1">
+					<div class="text-xs font-semibold text-surface-600-400 mb-1">
 						{m.securityTier()}
 					</div>
 					<TierBadge cell={project.main_asset?.security_tier} />
@@ -1810,9 +1794,7 @@
 						class="relative rounded-lg bg-surface-50-950 border border-surface-200-800 p-4 overflow-hidden shadow-sm"
 					>
 						<div class="absolute top-0 inset-x-0 h-1 bg-primary-500"></div>
-						<div
-							class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-2"
-						>
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.progress()}
 						</div>
 						<div class="flex items-baseline gap-2">
@@ -1841,9 +1823,7 @@
 						class="relative rounded-lg bg-surface-50-950 border border-surface-200-800 p-4 overflow-hidden shadow-sm"
 					>
 						<div class="absolute top-0 inset-x-0 h-1 bg-blue-500"></div>
-						<div
-							class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-2"
-						>
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.status()}
 						</div>
 						{#if latestSnapshot?.status}
@@ -1863,9 +1843,7 @@
 							class="absolute top-0 inset-x-0 h-1 bg-surface-300-700"
 							style={healthStripeColor ? `background-color: ${healthStripeColor}` : undefined}
 						></div>
-						<div
-							class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-2"
-						>
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.projectHealth()}
 						</div>
 						{#if latestSnapshot?.health}
@@ -1882,9 +1860,7 @@
 						class="relative rounded-lg bg-surface-50-950 border border-surface-200-800 p-4 overflow-hidden shadow-sm"
 					>
 						<div class="absolute top-0 inset-x-0 h-1 bg-amber-500"></div>
-						<div
-							class="text-[10px] font-semibold text-surface-600-400 uppercase tracking-wider mb-2"
-						>
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.actualCost()}
 						</div>
 						{#if latestSnapshot?.actual_cost != null}
@@ -1908,20 +1884,20 @@
 					</div>
 				</div>
 				<div class="mb-6">
-					<div class="text-xs font-semibold text-surface-600-400 uppercase tracking-wide mb-2">
+					<div class="text-xs font-semibold text-surface-600-400 mb-2">
 						{m.lifecycle()} — {m.timeline()}
 					</div>
 					<div bind:this={lifecycleChartEl} style="width: 100%; height: 320px;"></div>
 				</div>
 				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 					<div>
-						<div class="text-xs font-semibold text-surface-600-400 uppercase tracking-wide mb-2">
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.progress()}
 						</div>
 						<div bind:this={progressChartEl} style="width: 100%; height: 240px;"></div>
 					</div>
 					<div>
-						<div class="text-xs font-semibold text-surface-600-400 uppercase tracking-wide mb-2">
+						<div class="text-xs font-semibold text-surface-600-400 mb-2">
 							{m.financials()}
 						</div>
 						<div bind:this={budgetChartEl} style="width: 100%; height: 240px;"></div>

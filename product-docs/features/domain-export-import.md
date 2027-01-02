@@ -18,6 +18,8 @@ The export takes the domain and its sub-domains, flattened into one, with everyt
 
 Every kind of object needs your permission to view it: if you can't view one of them in the domain, the export is refused.
 
+The export follows links to other domains, such as an applied control shared by several domains. Linked objects that you can't view are left out, along with what can't exist without them (the assessment of an entity you can't view, for example). A warning tells you how many were left out after the export, and again when the file is imported. To move a domain in full, export it with an account that can view everything linked to it. Frameworks, risk matrices and quick forms used by the exported objects are always included, and so is the main entity when an EBIOS RM study refers to it.
+
 ### Assignments and commitments
 
 **Include assignments and commitments** decides whether the export also says who does what. It is off by default:

@@ -3,6 +3,7 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { SECTION_ICON, SECTION_TITLE } from './section-style';
+	import EbiosCriteriaEditor from './EbiosCriteriaEditor.svelte';
 	import type { OutcomeRule } from './builder-state';
 
 	type Entry = { target: string; config: Record<string, any> };
@@ -337,4 +338,6 @@
 			<p class="text-xs text-surface-500">{m.tierHighestWins()}</p>
 		</div>
 	{/if}
+
+	<EbiosCriteriaEditor {value} {rules} {subjectModel} {onupdate} />
 </div>

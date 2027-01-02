@@ -1713,6 +1713,19 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         # Through the reverse relation, so a prefetch (UserViewSet) answers it.
         return self.authenticator_set.exists()
 
+    def must_set_up_mfa(self) -> bool:
+        """Whether **Enforce MFA** holds this user back until they enrol. Superusers
+        and SSO users are exempt. Same rule as the (app) layouts of the frontend."""
+        from global_settings.utils import general_setting_is_enabled
+
+        return (
+            not self.is_superuser
+            and general_setting_is_enabled("enforce_mfa")
+            and not self.has_mfa_enabled()
+            and self.is_local
+            and not self.is_sso
+        )
+
 
 class Role(NameDescriptionMixin, FolderMixin):
     """A role is a list of permissions"""

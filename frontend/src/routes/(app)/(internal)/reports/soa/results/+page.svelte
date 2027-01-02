@@ -48,19 +48,34 @@
 	function getStatusBadge(status: string): { label: string; classes: string } {
 		switch (status) {
 			case 'active':
-				return { label: m.active(), classes: 'bg-green-100 text-green-700' };
+				return {
+					label: m.active(),
+					classes: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+				};
 			case 'in_progress':
-				return { label: m.inProgress(), classes: 'bg-blue-100 text-blue-700' };
+				return {
+					label: m.inProgress(),
+					classes: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+				};
 			case 'on_hold':
-				return { label: m.onHold(), classes: 'bg-yellow-100 text-yellow-700' };
+				return {
+					label: m.onHold(),
+					classes: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
+				};
 			case 'deprecated':
-				return { label: m.deprecated(), classes: 'bg-red-100 text-red-700' };
+				return {
+					label: m.deprecated(),
+					classes: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+				};
 			case 'degraded':
-				return { label: m.degraded(), classes: 'bg-orange-100 text-orange-700' };
+				return {
+					label: m.degraded(),
+					classes: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200'
+				};
 			case 'to_do':
-				return { label: m.toDo(), classes: 'bg-gray-100 text-gray-600' };
+				return { label: m.toDo(), classes: 'bg-surface-200-800 text-surface-600-400' };
 			default:
-				return { label: status || '--', classes: 'bg-gray-100 text-gray-600' };
+				return { label: status || '--', classes: 'bg-surface-200-800 text-surface-600-400' };
 		}
 	}
 
@@ -150,7 +165,7 @@
 				<div class="flex flex-wrap gap-2 mt-1.5">
 					{#if includeMetadata && metadata.compliance_assessment?.name}
 						<span
-							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800"
 						>
 							<i class="fas fa-clipboard-check mr-1.5"></i>
 							{metadata.compliance_assessment.name}
@@ -158,7 +173,7 @@
 					{/if}
 					{#if metadata.framework?.name}
 						<span
-							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200"
+							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800"
 						>
 							<i class="fas fa-book mr-1.5"></i>
 							{metadata.framework.ref_id || metadata.framework.name}
@@ -167,7 +182,7 @@
 					{#if includeMetadata && metadata.selected_implementation_groups?.length > 0}
 						{#each metadata.selected_implementation_groups as group}
 							<span
-								class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200"
+								class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800"
 							>
 								<i class="fas fa-layer-group mr-1.5"></i>
 								{group}
@@ -177,7 +192,7 @@
 					{#if includeMetadata && metadata.risk_assessments?.length > 0}
 						{#each metadata.risk_assessments as raName}
 							<span
-								class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200"
+								class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-red-50 text-red-700 border border-red-200 dark:bg-red-950 dark:text-red-300 dark:border-red-800"
 							>
 								<i class="fas fa-exclamation-triangle mr-1.5"></i>
 								{raName}
@@ -237,20 +252,20 @@
 				</colgroup>
 				<thead class="sticky top-0 z-10">
 					<tr class="bg-surface-200-800 text-surface-900-100 border-b-2 border-surface-300-700">
-						<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+						<th class="px-3 py-2.5 text-left text-xs font-semibold">
 							{m.ref()}
 						</th>
-						<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+						<th class="px-3 py-2.5 text-left text-xs font-semibold">
 							{m.referenceControl()}
 						</th>
-						<th class="px-3 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider">
+						<th class="px-3 py-2.5 text-center text-xs font-semibold">
 							{m.applicable()}
 						</th>
-						<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+						<th class="px-3 py-2.5 text-left text-xs font-semibold">
 							{m.justification()}
 						</th>
 						{#if includeControls}
-							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+							<th class="px-3 py-2.5 text-left text-xs font-semibold">
 								{m.implementation()}
 							</th>
 						{/if}
@@ -295,21 +310,19 @@
 					</colgroup>
 					<thead class="sticky top-0 z-10">
 						<tr class="bg-surface-200-800 text-surface-900-100 border-b-2 border-surface-300-700">
-							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
-								Ref
+							<th class="px-3 py-2.5 text-left text-xs font-semibold">
+								{m.ref()}
 							</th>
-							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+							<th class="px-3 py-2.5 text-left text-xs font-semibold">
 								{m.referenceControl()}
 							</th>
-							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+							<th class="px-3 py-2.5 text-left text-xs font-semibold">
 								{m.justification()}
 							</th>
-							<th
-								class="px-3 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider"
-							>
+							<th class="px-3 py-2.5 text-center text-xs font-semibold">
 								{m.riskCoverage()}
 							</th>
-							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+							<th class="px-3 py-2.5 text-left text-xs font-semibold">
 								{m.implementation()}
 							</th>
 						</tr>
@@ -332,7 +345,7 @@
 											</div>
 										{/if}
 									{:else}
-										<span class="text-xs text-gray-300 italic">--</span>
+										<span class="text-xs text-surface-500">--</span>
 									{/if}
 								</td>
 								<!-- Justification -->
@@ -357,7 +370,7 @@
 										class="flex items-start gap-1.5 hover:underline"
 									>
 										<span
-											class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
+											class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
 										>
 											{statusBadge.label}
 										</span>

@@ -166,7 +166,7 @@
 	<div class="bg-surface-50-950 card border border-surface-200-800 p-6">
 		<div class="flex items-center gap-3 mb-4">
 			<div
-				class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-sm"
+				class="w-8 h-8 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-200 flex items-center justify-center font-semibold text-sm"
 			>
 				1
 			</div>
@@ -174,7 +174,7 @@
 		</div>
 
 		{#if data.complianceAssessmentsCount === 0}
-			<p class="text-surface-600-400 italic">{m.soaNoComplianceAssessments()}</p>
+			<p class="text-surface-600-400">{m.soaNoComplianceAssessments()}</p>
 		{:else}
 			<AutocompleteSelect
 				form={pickerForm}
@@ -196,7 +196,7 @@
 				<div class="mt-3 flex flex-wrap gap-2">
 					{#if selectedComplianceData.framework?.str}
 						<span
-							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800"
 						>
 							<i class="fas fa-book mr-1.5"></i>
 							{selectedComplianceData.framework.str}
@@ -204,14 +204,14 @@
 					{/if}
 					{#if selectedComplianceData.perimeter?.str}
 						<span
-							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 border border-green-200"
+							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 border border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-800"
 						>
 							<i class="fas fa-crosshairs mr-1.5"></i>
 							{selectedComplianceData.perimeter.str}
 						</span>
 					{:else if selectedComplianceData.folder?.str}
 						<span
-							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 border border-green-200"
+							class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-green-50 text-green-700 border border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-800"
 						>
 							<i class="fas fa-folder mr-1.5"></i>
 							{selectedComplianceData.folder.str}
@@ -242,8 +242,8 @@
 								onclick={() => toggleImplementationGroup(group.ref_id)}
 								class="px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors
 									{isSelected
-									? 'bg-blue-600 dark:bg-blue-700 text-white border-blue-600'
-									: 'bg-surface-50-950 text-surface-500 border-surface-300-700 hover:border-gray-400 line-through'}"
+									? 'bg-primary-600 text-white border-primary-600'
+									: 'bg-surface-50-950 text-surface-500 border-surface-300-700 hover:border-surface-400-600 line-through'}"
 							>
 								{group.name}
 							</button>
@@ -271,7 +271,7 @@
 		</div>
 
 		{#if data.riskAssessmentsCount === 0}
-			<p class="text-surface-600-400 italic">{m.soaNoRiskAssessments()}</p>
+			<p class="text-surface-600-400">{m.soaNoRiskAssessments()}</p>
 		{:else}
 			<AutocompleteSelect
 				form={pickerForm}
@@ -295,9 +295,9 @@
 		<button
 			onclick={handleGenerate}
 			disabled={!selectedComplianceAssessment}
-			class="px-6 py-2.5 rounded-lg font-medium text-white transition-all
+			class="px-6 py-2.5 rounded-lg font-medium text-white transition-colors
 				{selectedComplianceAssessment
-				? 'bg-blue-600 hover:bg-blue-700 shadow-sm hover:shadow'
+				? 'bg-primary-600 hover:bg-primary-700 shadow-sm'
 				: 'bg-surface-300-700 cursor-not-allowed'}"
 		>
 			<i class="fas fa-table mr-2"></i>

@@ -167,9 +167,11 @@ export const actions: Actions = {
 		const actors = unresolved.slice(0, 10).join(', ') + (more > 0 ? ` (+${more})` : '');
 		// Left out of the file by an exporter who could not see them.
 		const hiddenActors: number = res.hidden_actors ?? 0;
+		const hiddenObjects: number = res.hidden_objects ?? 0;
 		const warnings = [
 			unresolved.length ? m.importedFolderWithUnresolvedActors({ actors }) : '',
-			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : ''
+			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : '',
+			hiddenObjects ? m.importedFolderWithHiddenObjects({ count: hiddenObjects }) : ''
 		].filter(Boolean);
 		setFlash(
 			warnings.length

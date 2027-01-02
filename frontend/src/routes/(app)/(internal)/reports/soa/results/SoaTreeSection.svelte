@@ -37,19 +37,34 @@
 	function getStatusBadge(status: string): { label: string; classes: string } {
 		switch (status) {
 			case 'active':
-				return { label: m.active(), classes: 'bg-green-100 text-green-700' };
+				return {
+					label: m.active(),
+					classes: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+				};
 			case 'in_progress':
-				return { label: m.inProgress(), classes: 'bg-blue-100 text-blue-700' };
+				return {
+					label: m.inProgress(),
+					classes: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+				};
 			case 'on_hold':
-				return { label: m.onHold(), classes: 'bg-yellow-100 text-yellow-700' };
+				return {
+					label: m.onHold(),
+					classes: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
+				};
 			case 'deprecated':
-				return { label: m.deprecated(), classes: 'bg-red-100 text-red-700' };
+				return {
+					label: m.deprecated(),
+					classes: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+				};
 			case 'degraded':
-				return { label: m.degraded(), classes: 'bg-orange-100 text-orange-700' };
+				return {
+					label: m.degraded(),
+					classes: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200'
+				};
 			case 'to_do':
-				return { label: m.toDo(), classes: 'bg-gray-100 text-gray-600' };
+				return { label: m.toDo(), classes: 'bg-surface-200-800 text-surface-600-400' };
 			default:
-				return { label: status || '--', classes: 'bg-gray-100 text-gray-600' };
+				return { label: status || '--', classes: 'bg-surface-200-800 text-surface-600-400' };
 		}
 	}
 
@@ -113,13 +128,13 @@
 		<td class="px-3 py-2 text-center align-top">
 			{#if isNotApplicable}
 				<span
-					class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200"
+					class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700 border border-red-200 dark:bg-red-900 dark:text-red-200 dark:border-red-700"
 				>
 					{m.no()}
 				</span>
 			{:else}
 				<span
-					class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200"
+					class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700 border border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700"
 				>
 					{m.yes()}
 				</span>
@@ -132,7 +147,7 @@
 				: 'text-surface-600-400'}"
 		>
 			{#if isNotApplicable && !node.observation}
-				<span class="inline-flex items-center gap-1 text-xs text-amber-600">
+				<span class="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
 					<i class="fas fa-exclamation-triangle text-[10px]"></i>
 					{m.observationMissing()}
 				</span>
@@ -152,7 +167,7 @@
 								class="flex items-start gap-1.5 hover:underline"
 							>
 								<span
-									class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
+									class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
 								>
 									{statusBadge.label}
 								</span>

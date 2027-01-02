@@ -1,6 +1,7 @@
 export const goto = async () => {};
 export const afterNavigate = () => {};
 export const beforeNavigate = () => {};
+export const onNavigate = (_callback: (navigation: any) => void) => {};
 export const invalidate = async () => {};
 export const refreshAll = async () => {};
 export const preloadData = async () => {};

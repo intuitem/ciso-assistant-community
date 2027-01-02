@@ -2294,6 +2294,13 @@ class IncidentViewSet(ExportMixin, BaseModelViewSet):
             .order_by("timestamp")
         )
 
+        viewable = ViewableFilter(request.user)
+        owners = viewable(incident.owners.all())
+        entities = viewable(incident.entities.all())
+        assets = viewable(incident.assets.all())
+        threats = viewable(incident.threats.all())
+        timeline_entries = viewable(timeline_entries)
+
         tz = get_report_timezone()
 
         # Generate Markdown content
@@ -2312,11 +2319,13 @@ class IncidentViewSet(ExportMixin, BaseModelViewSet):
             f"- **Domain**: {incident.folder.name if incident.folder else 'N/A'}\n"
         )
 
-        if incident.owners.exists():
-            md_content += f"- **Owners**: {', '.join([str(actor) for actor in incident.owners.all()])}\n"
+        if owners:
+            md_content += (
+                f"- **Owners**: {', '.join([str(actor) for actor in owners])}\n"
+            )
 
-        if incident.entities.exists():
-            md_content += f"- **Related Entities**: {', '.join([entity.name for entity in incident.entities.all()])}\n"
+        if entities:
+            md_content += f"- **Related Entities**: {', '.join([entity.name for entity in entities])}\n"
 
         md_content += f"- **Reported At**: {format_report_timestamp(incident.reported_at, tz, 'N/A')}\n"
         md_content += f"- **Occurred At**: {format_report_timestamp(incident.occurred_at, tz, 'N/A')}\n"
@@ -2332,20 +2341,20 @@ class IncidentViewSet(ExportMixin, BaseModelViewSet):
         md_content += "\n"
 
         # Affected Assets
-        if incident.assets.exists():
+        if assets:
             md_content += "## Affected Assets\n\n"
             md_content += "| Name | Type |\n"
             md_content += "|------|------|\n"
-            for asset in incident.assets.all():
+            for asset in assets:
                 md_content += f"| {asset.name} | {asset.get_type_display()} |\n"
             md_content += "\n"
 
         # Related Threats
-        if incident.threats.exists():
+        if threats:
             md_content += "## Related Threats\n\n"
             md_content += "| Name | Reference ID |\n"
             md_content += "|------|------|\n"
-            for threat in incident.threats.all():
+            for threat in threats:
                 md_content += f"| {threat.name} | {threat.ref_id or 'N/A'} |\n"
             md_content += "\n"
 
@@ -2358,15 +2367,16 @@ class IncidentViewSet(ExportMixin, BaseModelViewSet):
                 md_content += f"### {format_report_timestamp(entry.timestamp, tz)} - {entry.entry}\n\n"
                 md_content += f"**Type**: {entry.get_entry_type_display()}\n\n"
 
-                if entry.author:
+                if entry.author and viewable.allows(entry.author):
                     md_content += f"**Author**: {str(entry.author)}\n\n"
 
                 if entry.observation:
                     md_content += f"**Observation**: {entry.observation}\n\n"
 
-                if entry.evidences.exists():
+                evidences = viewable(entry.evidences.all())
+                if evidences:
                     md_content += "**Associated Evidence**:\n"
-                    for evidence in entry.evidences.all():
+                    for evidence in evidences:
                         md_content += f"- {evidence.name}\n"
                     md_content += "\n"
 

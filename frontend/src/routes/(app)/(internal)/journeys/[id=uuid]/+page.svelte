@@ -44,37 +44,37 @@
 		not_started: {
 			label: () => m.notStarted(),
 			icon: 'fa-circle',
-			bg: 'bg-gray-100',
-			text: 'text-gray-500',
-			dot: 'bg-gray-300 border-gray-300'
+			bg: 'bg-surface-100-900',
+			text: 'text-surface-600-400',
+			dot: 'bg-surface-300-700 border-surface-300-700'
 		},
 		in_progress: {
 			label: () => m.inProgress(),
 			icon: 'fa-circle-half-stroke',
-			bg: 'bg-amber-50',
-			text: 'text-amber-600',
+			bg: 'bg-amber-50 dark:bg-amber-950',
+			text: 'text-amber-600 dark:text-amber-300',
 			dot: 'bg-amber-400 border-amber-400'
 		},
 		done: {
 			label: () => m.done(),
 			icon: 'fa-circle-check',
-			bg: 'bg-green-50',
-			text: 'text-green-600',
+			bg: 'bg-green-50 dark:bg-green-950',
+			text: 'text-green-600 dark:text-green-300',
 			dot: 'bg-green-500 border-green-500'
 		},
 		skipped: {
 			label: () => m.skipped(),
 			icon: 'fa-forward',
-			bg: 'bg-gray-50',
-			text: 'text-gray-400',
-			dot: 'bg-gray-200 border-gray-300'
+			bg: 'bg-surface-100-900',
+			text: 'text-surface-500',
+			dot: 'bg-surface-200-800 border-surface-300-700'
 		},
 		not_applicable: {
 			label: () => m.notApplicable(),
 			icon: 'fa-ban',
-			bg: 'bg-gray-50',
-			text: 'text-gray-400',
-			dot: 'bg-gray-100 border-gray-200'
+			bg: 'bg-surface-100-900',
+			text: 'text-surface-500',
+			dot: 'bg-surface-100-900 border-surface-200-800'
 		}
 	};
 
@@ -384,11 +384,11 @@
 			<div
 				class="rounded-lg border border-surface-200-800 bg-surface-50-950 shadow-sm overflow-hidden"
 			>
-				<div class="bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3">
+				<div class="bg-gradient-to-r from-primary-700 to-primary-500 px-4 py-3">
 					<div class="flex items-start gap-3">
 						<a
 							href="/presets"
-							class="mt-0.5 flex items-center justify-center w-8 h-8 rounded-md text-violet-200 hover:text-white hover:bg-white/10 transition-colors"
+							class="mt-0.5 flex items-center justify-center w-8 h-8 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors"
 						>
 							<i class="fa-solid fa-arrow-left"></i>
 						</a>
@@ -433,7 +433,7 @@
 									</h2>
 									<button
 										type="button"
-										class="text-violet-200 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+										class="text-white/80 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
 										onclick={startRename}
 										title={m.rename()}
 									>
@@ -443,7 +443,7 @@
 							{/if}
 							{#if data.journey.folder?.str}
 								<span
-									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-100 mt-1 max-w-fit"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white mt-1 max-w-fit"
 								>
 									<i class="fa-solid fa-sitemap text-[9px]"></i>
 									<span class="truncate">{data.journey.folder.str}</span>
@@ -452,7 +452,7 @@
 							{#if data.journey.project?.id}
 								<Anchor
 									href="/projects/{data.journey.project.id}"
-									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-100 hover:text-white mt-1 max-w-fit"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white hover:underline mt-1 max-w-fit"
 									data-testid="journey-project"
 								>
 									<i class="fa-solid fa-clipboard-list text-[9px]"></i>
@@ -460,7 +460,7 @@
 								</Anchor>
 							{/if}
 							{#if data.journey.description}
-								<p class="text-sm text-violet-100 mt-0.5">{data.journey.description}</p>
+								<p class="text-sm text-white mt-0.5">{data.journey.description}</p>
 							{/if}
 						</div>
 					</div>
@@ -502,7 +502,7 @@
 					{#if data.permissions.includes('delete_presetjourney')}
 						<button
 							type="button"
-							class="btn btn-sm preset-tonal-surface border border-red-200 text-red-500 hover:bg-red-50 hover:border-red-300"
+							class="btn btn-sm preset-outlined-error-500"
 							data-testid="journey-delete-btn"
 							onclick={deleteJourney}
 						>
@@ -528,19 +528,19 @@
 				<div class="flex h-2.5 rounded-full bg-surface-100-900 overflow-hidden">
 					{#if stepCounts.done}
 						<div
-							class="h-full bg-green-500 transition-all duration-500"
+							class="h-full bg-green-500 transition-[width] duration-500"
 							style="width: {(stepCounts.done / stepTotal) * 100}%"
 						></div>
 					{/if}
 					{#if stepCounts.in_progress}
 						<div
-							class="h-full bg-amber-400 transition-all duration-500"
+							class="h-full bg-amber-400 transition-[width] duration-500"
 							style="width: {(stepCounts.in_progress / stepTotal) * 100}%"
 						></div>
 					{/if}
 					{#if stepCounts.skipped}
 						<div
-							class="h-full bg-surface-300-700 transition-all duration-500"
+							class="h-full bg-surface-300-700 transition-[width] duration-500"
 							style="width: {(stepCounts.skipped / stepTotal) * 100}%"
 						></div>
 					{/if}
@@ -586,7 +586,7 @@
 								class="absolute left-[0.8125rem] top-[1.75rem] bottom-0 w-0.5 {step.status ===
 								'done'
 									? 'bg-green-500'
-									: 'bg-gray-400'}"
+									: 'bg-surface-300-700'}"
 							></div>
 						{/if}
 						<!-- Timeline dot -->
@@ -613,9 +613,9 @@
 						<div
 							class="flex-1 min-w-0 rounded-lg border bg-surface-50-950 shadow-sm {step.status ===
 							'in_progress'
-								? 'border-amber-200'
+								? 'border-amber-200 dark:border-amber-800'
 								: step.status === 'done'
-									? 'border-green-200'
+									? 'border-green-200 dark:border-green-800'
 									: 'border-surface-200-800'} p-3.5"
 						>
 							<div class="flex items-start gap-3">
@@ -626,7 +626,7 @@
 												href={link}
 												breadcrumbAction="push"
 												label={step.title}
-												class="font-medium text-surface-800-200 hover:text-violet-600 transition-colors"
+												class="font-medium text-surface-800-200 hover:text-primary-600 dark:hover:text-primary-300 transition-colors"
 											>
 												{step.title}
 												<i
@@ -637,7 +637,7 @@
 											<h4 class="font-medium text-surface-800-200">{step.title}</h4>
 										{/if}
 										<span
-											class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-tight {style.bg} {style.text}"
+											class="inline-flex items-center rounded-full px-2 py-0.5 text-xs leading-tight {style.bg} {style.text}"
 											data-testid="journey-step-{i}-status"
 										>
 											{style.label()}
@@ -869,7 +869,7 @@
 							</div>
 							<div class="h-1.5 rounded-full bg-surface-100-900 overflow-hidden">
 								<div
-									class="h-full rounded-full bg-sky-500"
+									class="h-full rounded-full bg-primary-500"
 									style="width: {compInfo.percent}%"
 								></div>
 							</div>

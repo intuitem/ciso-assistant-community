@@ -114,19 +114,19 @@
 		{#if displayedEndpoint}
 			<div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
 				{#if allowMultiple}
-					<div class="card bg-surface-50-950 shadow-lg overflow-hidden">
+					<div class="card border border-surface-200-800 overflow-hidden">
 						{#each data.webhookEndpoints as endpoint, i}
 							{#if i > 0}
-								<hr class="border-surface-200" />
+								<hr class="border-surface-200-800" />
 							{/if}
 							<button
 								onclick={() => {
 									displayedEndpoint = endpoint;
 								}}
-								class="flex items-center gap-3 w-full px-4 py-3 text-left hover:bg-surface-50 transition-colors {JSON.stringify(
+								class="flex items-center gap-3 w-full px-4 py-3 text-start hover:bg-surface-100-900 transition-colors {JSON.stringify(
 									displayedEndpoint
 								) === JSON.stringify(endpoint)
-									? 'bg-surface-50 border-l-2 border-primary-500'
+									? 'bg-surface-100-900 border-s-2 border-primary-500'
 									: ''}"
 							>
 								<i class="fa-solid fa-globe text-xs text-surface-500"></i>
@@ -145,10 +145,14 @@
 						{/each}
 					</div>
 				{/if}
-				<div class="card bg-surface-50-950 shadow-lg lg:col-span-2">
-					<header class="flex items-center justify-between p-4 border-b border-surface-200">
+				<div
+					class="card border border-surface-200-800 {allowMultiple
+						? 'lg:col-span-2'
+						: 'lg:col-span-3'}"
+				>
+					<header class="flex items-center justify-between p-4 border-b border-surface-200-800">
 						<div class="flex items-center gap-2">
-							<h4 class="h4 font-semibold">
+							<h4 class="text-base font-semibold">
 								{displayedEndpoint.name}
 							</h4>
 							{#if displayedEndpoint.is_active}
@@ -182,7 +186,7 @@
 							</div>
 						</div>
 					</div>
-					<footer class="flex items-center gap-2 p-4 border-t border-surface-200">
+					<footer class="flex items-center gap-2 p-4 border-t border-surface-200-800">
 						<Anchor
 							class="btn btn-sm preset-filled-primary-500"
 							href="/settings/webhooks/endpoints/{displayedEndpoint.id}?next={page.url.pathname}"
@@ -196,7 +200,7 @@
 								modalConfirmDelete(displayedEndpoint.id, displayedEndpoint);
 								e.stopPropagation();
 							}}
-							class="btn btn-sm preset-filled-error-500 cursor-pointer"
+							class="btn btn-sm preset-outlined-error-500 cursor-pointer"
 							data-testid="tablerow-delete-button"
 						>
 							<i class="fa-solid fa-trash mr-1 text-xs"></i>

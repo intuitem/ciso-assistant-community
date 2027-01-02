@@ -19,7 +19,8 @@ export const GET: RequestHandler = async ({ fetch, params, url }) => {
 	return new Response(await res.blob(), {
 		headers: {
 			'Content-Type': 'application/zip',
-			'Content-Disposition': `attachment; filename="${fileName}"`
+			'Content-Disposition': `attachment; filename="${fileName}"`,
+			'X-Hidden-Objects': res.headers.get('X-Hidden-Objects') ?? '0'
 		}
 	});
 };
