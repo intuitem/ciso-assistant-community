@@ -271,6 +271,104 @@ def resolve_folder_id(
     return None
 
 
+def _import_totals(results: dict) -> tuple[dict, bool]:
+    """Row counts of a wizard report, summed over its nested sheets, and whether it stopped.
+
+    Multi-sheet imports (processing, BIA, EBIOS) nest one report per sheet, so
+    the counts are read from every report in the tree rather than the top level.
+    """
+    totals = {"successful": 0, "created": 0, "updated": 0, "skipped": 0, "failed": 0}
+    stopped = False
+
+    def walk(node) -> None:
+        nonlocal stopped
+        if isinstance(node, dict):
+            failed = node.get("failed")
+            if isinstance(failed, int) and not isinstance(failed, bool):
+                for key in totals:
+                    value = node.get(key)
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        totals[key] += value
+                if node.get("stopped"):
+                    stopped = True
+            for key, value in node.items():
+                # A row echoed in errors or warnings is data, not another
+                # report: a column called "failed" in it is not a row count.
+                if key in ("errors", "warnings"):
+                    continue
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(results)
+    return totals, stopped
+
+
+def _import_errors(results: dict) -> int:
+    """Rows a report recorded as rejected without counting them as failed.
+
+    The EBIOS RM ARM import and the Excel conflict paths put a rejected row in
+    ``errors`` and leave ``failed`` at zero. The EBIOS path also copies the
+    nested sheets' errors to the top level, so the walk stops at the first
+    report that has any: descending into it would count the copies again.
+    """
+    count = 0
+
+    def walk(node) -> bool:
+        nonlocal count
+        if isinstance(node, dict):
+            errors = node.get("errors")
+            if isinstance(errors, list) and errors:
+                count += len(errors)
+                return True
+            return any(walk(value) for value in node.values())
+        if isinstance(node, list):
+            return any(walk(value) for value in node)
+        return False
+
+    walk(results)
+    return count
+
+
+def wizard_import_problem(body) -> Optional[str]:
+    """What the wizard's report says went wrong, or ``None`` for a clean import.
+
+    A 200 only says the request was read: the report inside carries the rows
+    that did not go in, a stop on the first conflict, and an error for a
+    workbook the server could not read at all. Without this a script cannot
+    tell a clean import from a partial one.
+    """
+    results = body.get("results") if isinstance(body, dict) else None
+    if not isinstance(results, (dict, list)):
+        return (
+            "Import failed: the server answered without a report of which rows "
+            "went in, so there is no way to tell whether the import worked. A "
+            "proxy page or an empty body looks like this."
+        )
+    error = results.get("error") if isinstance(results, dict) else None
+    if isinstance(error, str) and error:
+        return f"Import failed: {error}"
+    totals, stopped = _import_totals(results)
+    errors = _import_errors(results)
+    if not totals["failed"] and not errors and not stopped:
+        return None
+    summary = ", ".join(
+        f"{totals[key]} {key}"
+        for key in ("successful", "created", "updated", "skipped", "failed")
+        # A compliance assessment report counts applied rows in `successful`
+        # alone, so leaving it out prints "0 created, 0 updated" for an import
+        # that mostly worked.
+        if key != "successful" or totals[key]
+    )
+    return (
+        f"Import incomplete: {summary}"
+        + (f", {errors} error(s)" if errors else "")
+        + (", stopped on the first conflict" if stopped else "")
+        + ". See the report above for the rows that were rejected."
+    )
+
+
 def upload_data_wizard_file(
     *,
     model_type: str,
@@ -340,6 +438,12 @@ def upload_data_wizard_file(
     # A server error does not always come back as JSON: a proxy page or an
     # empty body would otherwise leave the import looking like it worked.
     if response.status_code >= 400:
+        sys.exit(1)
+    # A 200 does not mean every row went in: the report inside says which ones
+    # did not, so an import that dropped rows must not exit 0.
+    problem = wizard_import_problem(body)
+    if problem:
+        print(problem, file=sys.stderr)
         sys.exit(1)
 
 
