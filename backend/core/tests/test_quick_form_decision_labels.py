@@ -8,13 +8,7 @@ import yaml
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import translation
-from iam.models import Folder, User, UserGroup
 from knox.models import AuthToken
-from library.quick_form_editor import (
-    editor_doc_to_quick_form_object,
-    quick_form_to_editor_doc,
-    quick_form_to_framework_object,
-)
 from rest_framework.test import APIClient
 
 from core.apps import startup
@@ -24,6 +18,12 @@ from core.models import (
     QuickForm,
     QuickFormResponse,
     StoredLibrary,
+)
+from iam.models import Folder, User, UserGroup
+from library.quick_form_editor import (
+    editor_doc_to_quick_form_object,
+    quick_form_to_editor_doc,
+    quick_form_to_framework_object,
 )
 
 FORM_URN = "urn:test:risk:quick_form:decision-labels"

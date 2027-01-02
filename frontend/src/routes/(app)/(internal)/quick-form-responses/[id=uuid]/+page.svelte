@@ -692,9 +692,11 @@
 			</div>
 		{/if}
 
-		{#if response.observation && response.status === 'draft'}
+		{#if response.observation && (response.status === 'draft' || response.status === 'closed')}
 			<div
-				class="rounded-lg border border-warning-300 bg-warning-50 dark:bg-warning-500/10 p-3 text-sm"
+				class="rounded-lg border p-3 text-sm {response.status === 'draft'
+					? 'border-warning-300 bg-warning-50 dark:bg-warning-500/10'
+					: 'border-surface-200-800 bg-surface-100-900'}"
 			>
 				<span class="font-semibold">{m.quickFormReviewerObservation()}:</span>
 				<span class="whitespace-pre-line wrap-anywhere">{response.observation}</span>

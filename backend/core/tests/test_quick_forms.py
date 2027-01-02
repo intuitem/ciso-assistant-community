@@ -679,6 +679,47 @@ class TestResponseLifecycle:
         assert res.status_code == 400
         assert res.json()["error"] == "invalidTransition"
 
+    def test_requester_reads_reviewer_note_on_a_closed_response(self, app_config):
+        form = _load(LIBRARY_V1)
+        folder = Folder.objects.create(
+            name="qf-note", parent_folder=Folder.get_root_folder()
+        )
+        requester, client = _role_client(
+            "qf-note-requester@test.local", "BI-RL-ADE", folder
+        )
+        _, reviewer = _admin_client("qf-note-reviewer@test.local")
+        response = QuickFormResponse.objects.create(
+            name="their request",
+            quick_form=form,
+            folder=folder,
+            status=QuickFormResponse.Status.DRAFT,
+        )
+        response.respondents.add(
+            Actor.objects.filter(user=requester, entity__isnull=True).first()
+        )
+        base = f"/api/my-requests/{response.id}/"
+        res = client.patch(
+            f"{base}answers/",
+            {"answers": {Q_SENSITIVE: False, Q_HEADCOUNT: 5}},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        assert client.post(f"{base}submit/", {}, format="json").status_code == 200
+        res = reviewer.post(
+            f"/api/quick-form-responses/{response.id}/set-status/",
+            {
+                "status": "closed",
+                "resolution": "rejected",
+                "observation": "Please split this request.",
+            },
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        res = client.get(base)
+        assert res.status_code == 200, res.json()
+        assert res.json()["status"] == "closed"
+        assert res.json()["observation"] == "Please split this request."
+
     def test_mine_filter(self, app_config):
         user, client = _admin_client()
         actor, _ = Actor.objects.get_or_create(user=user)
