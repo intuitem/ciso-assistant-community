@@ -58,7 +58,6 @@ objects:
       - type: compliance_assessment
         name: "NIS2 Implementing Regulation (2024/2690)"
         framework: urn:intuitem:risk:library:annex-technical-and-methodological-requirements-nis2
-        create_suggested_controls: true
         ref: nis2_audit
         translations:
           fr:
@@ -287,12 +286,12 @@ objects:
               description: "Tekintse át az előre létrehozott kockázati forgatókönyveket, értékelje a valószínűséget és a hatást, és azonosítsa az alapvető szolgáltatásaira jellemző további kockázatokat"
         - key: controls
           title: "Implement and track security controls"
-          description: "Review the suggested controls from the NIS2 assessment, assign owners, and track implementation progress"
+          description: "Add the controls that close the gaps found in the NIS2 assessment, assign owners, and track implementation progress"
           target_model: applied-controls
           translations:
             fr:
               title: "Implémenter et suivre les mesures de sécurité"
-              description: "Examinez les mesures suggérées par l'évaluation NIS2, assignez des responsables et suivez l'avancement de la mise en œuvre"
+              description: "Ajoutez les mesures qui comblent les écarts relevés par l'évaluation NIS2, assignez des responsables et suivez l'avancement de la mise en œuvre"
             hu:
               title: "Biztonsági kontrollok bevezetése és nyomon követése"
               description: "Tekintse át a NIS2-audit javasolt kontrolljait, jelölje ki a felelősöket, és kövesse nyomon a bevezetés előrehaladását"

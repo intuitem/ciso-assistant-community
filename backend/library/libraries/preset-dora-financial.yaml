@@ -60,7 +60,6 @@ objects:
       - type: compliance_assessment
         name: "NOREA DORA-in-Control Assessment"
         framework: urn:intuitem:risk:library:norea-dora-in-control
-        create_suggested_controls: true
         ref: dora_audit
         translations:
           fr:
@@ -299,12 +298,12 @@ objects:
               description: "Tekintse át az IKT-kockázati forgatókönyveket, értékelje a valószínűséget és a hatást, és azonosítsa a kritikus funkcióit érintő további kockázatokat"
         - key: controls
           title: "Implement and track security controls"
-          description: "Review the suggested controls, assign owners, and track implementation — focus on ICT risk management measures required by DORA"
+          description: "Add the controls that close the gaps, assign owners, and track implementation — focus on ICT risk management measures required by DORA"
           target_model: applied-controls
           translations:
             fr:
               title: "Implémenter et suivre les mesures de sécurité"
-              description: "Examinez les mesures suggérées, assignez des responsables et suivez la mise en œuvre — concentrez-vous sur les mesures de gestion des risques TIC exigées par DORA"
+              description: "Ajoutez les mesures qui comblent les écarts, assignez des responsables et suivez la mise en œuvre — concentrez-vous sur les mesures de gestion des risques TIC exigées par DORA"
             hu:
               title: "Biztonsági kontrollok bevezetése és nyomon követése"
               description: "Tekintse át a javasolt kontrollokat, jelölje ki a felelősöket, és kövesse nyomon a bevezetést – összpontosítson a DORA által előírt IKT-kockázatkezelési intézkedésekre"

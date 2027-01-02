@@ -6,7 +6,7 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { fullScreen } from '#lib/utils/stores.js';
 	import type { Experience } from '#lib/utils/page-help.js';
-	import { flagsAfterPreset, menuPreview, rankPresets, type Goal } from '#lib/utils/setup.js';
+	import { domainErrorMessage, menuPreview, rankPresets, type Goal } from '#lib/utils/setup.js';
 	import { offersExcelImport } from '#lib/utils/setup-import.js';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import ExperiencePicker from '#lib/components/PageHelp/ExperiencePicker.svelte';
@@ -104,22 +104,22 @@
 	const asksOrganisation = $derived(['basics', 'cert', 'reg'].includes(goal));
 	const available = $derived(goal === 'demo' || ranking.choices.length > 0);
 
-	// The menu belongs to everyone here: once it is in use, a goal only adds to it.
-	const isNewInstance = data.user.accessible_domains.length === 0;
-	let adaptMenu = $state(true);
+	const { isNewInstance } = data;
 	const flags = $derived(page.data.featureflags ?? {});
-	const previewed = $derived(goal === 'demo' ? undefined : (preset ?? ranking.choices[0]?.preset));
+	const previewed = $derived(preset ?? ranking.choices[0]?.preset);
 	const nextFlags = $derived(
-		previewed ? flagsAfterPreset(flags, previewed, !isNewInstance) : flags
+		goal === 'demo'
+			? data.flagsAfter.demo
+			: ((previewed && data.flagsAfter.presets[previewed.id]) ?? flags)
 	);
-	const changesMenu = $derived(Object.keys(flags).some((flag) => flags[flag] !== nextFlags[flag]));
-	const menu = $derived(
-		menuPreview(adaptMenu ? nextFlags : flags, data.user, experience === 'new')
+	const changesMenu = $derived(
+		Object.keys(nextFlags).some((flag) => Boolean(flags[flag]) !== nextFlags[flag])
 	);
+	const menu = $derived(menuPreview(nextFlags, data.user, experience === 'new'));
 	const menuNote = $derived(
-		!adaptMenu || !changesMenu
+		!changesMenu
 			? m.setupMenuUnchanged()
-			: isNewInstance
+			: isNewInstance && goal !== 'demo'
 				? m.setupMenuNote()
 				: m.setupMenuAdded()
 	);
@@ -174,8 +174,7 @@
 		if (detail === 'demoDataAlreadyLoaded') return m.demoDataAlreadyImported();
 		if (detail === 'demoDomainNameTaken') return m.demoDomainNameTaken();
 		if (typeof detail === 'string') return safeTranslate(detail);
-		// The form already checks the rest: only a domain with the same name is left.
-		if (detail?.name) return m.nameDuplicate();
+		if (detail?.name) return domainErrorMessage(detail.name);
 		if (detail && typeof detail === 'object') {
 			return Object.values(detail)
 				.flat()
@@ -199,7 +198,7 @@
 								preset_id: preset?.id,
 								...(domain ? { folder_id: domain } : { folder_name: name.trim() }),
 								create_objects: true,
-								apply_feature_flags: adaptMenu,
+								apply_feature_flags: true,
 								keep_enabled_modules: !isNewInstance
 							})
 						});
@@ -495,21 +494,6 @@
 						</li>
 					{/each}
 				</ul>
-				{#if !isNewInstance && changesMenu}
-					<label class="flex items-start gap-3 text-sm">
-						<input
-							type="checkbox"
-							class="checkbox mt-0.5"
-							bind:checked={adaptMenu}
-							disabled={busy}
-							data-testid="setup-adapt-menu"
-						/>
-						<span class="flex flex-col gap-0.5">
-							<span class="font-semibold">{m.setupAddModules()}</span>
-							<span class="text-surface-600-400">{m.setupAddModulesHelp()}</span>
-						</span>
-					</label>
-				{/if}
 			{/if}
 
 			<div

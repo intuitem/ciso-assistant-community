@@ -2,7 +2,7 @@ urn: urn:intuitem:risk:preset:pgssi-s
 locale: fr
 ref_id: preset-pgssi-s
 name: "PGSSI-S"
-description: "Le canevas français de politique de sécurité pour la santé : un audit à remplir et les mesures qui en découlent."
+description: "Le canevas français de politique de sécurité pour la santé : un audit à remplir, puis les mesures manquantes à planifier."
 version: 1
 provider: intuitem
 packager: intuitem
@@ -13,7 +13,7 @@ labels:
 translations:
   en:
     name: "PGSSI-S"
-    description: "The French security policy template for health organisations: one audit to fill in and the measures that follow from it."
+    description: "The French security policy template for health organisations: one audit to fill in, then the missing measures to plan."
 
 dependencies:
   - urn:ackwa:risk:library:pgssi-s-1.0
@@ -39,7 +39,6 @@ objects:
       - type: compliance_assessment
         name: "Auto-évaluation PGSSI-S"
         framework: urn:ackwa:risk:library:pgssi-s-1.0
-        create_suggested_controls: true
         ref: main_audit
         translations:
           en:

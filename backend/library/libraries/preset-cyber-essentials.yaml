@@ -2,7 +2,7 @@ urn: urn:intuitem:risk:preset:cyber-essentials
 locale: en
 ref_id: preset-cyber-essentials
 name: "Cyber Essentials"
-description: "The UK baseline of technical controls: one audit to fill in and the measures that follow from it."
+description: "The UK baseline of technical controls: one audit to fill in, then the missing measures to plan."
 version: 1
 provider: intuitem
 packager: intuitem
@@ -13,7 +13,7 @@ labels:
 translations:
   fr:
     name: "Cyber Essentials"
-    description: "Le socle britannique de mesures techniques : un audit à remplir et les mesures qui en découlent."
+    description: "Le socle britannique de mesures techniques : un audit à remplir, puis les mesures manquantes à planifier."
 
 dependencies:
   - urn:intuitem:risk:library:cyber_essentials_requirements_for_it_infrastructure
@@ -40,7 +40,6 @@ objects:
       - type: compliance_assessment
         name: "Cyber Essentials self-assessment"
         framework: urn:intuitem:risk:library:cyber_essentials_requirements_for_it_infrastructure
-        create_suggested_controls: true
         ref: main_audit
         translations:
           fr:

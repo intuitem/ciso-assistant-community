@@ -149,18 +149,27 @@ describe('an empty table', () => {
 	const empty = { source: { ...source, body: [], meta: [] } };
 	const onEmptyAdd = vi.fn();
 
-	it('offers to create only when nothing narrows it, and clears what does', async () => {
-		show({ ...empty, onEmptyAdd });
-		expect(screen.getByTestId('table-empty').textContent).toContain('noEntriesFound');
+	it.each([
+		['the search', () => screen.getByTestId('search-input')],
+		['a column filter', () => screen.getByLabelText('Filter by name')]
+	])('offers to create only when nothing narrows it, and clears %s', async (_, field) => {
+		const fetched = vi.fn(async (_url: string) => Response.json({ count: 0, results: [] }));
+		vi.stubGlobal('fetch', fetched);
+		page.data = { user: { roles: [], permissions: {}, permission_sets: [['add_asset']] } } as any;
+		const props = { URLModel: 'assets', onEmptyAdd, thFilter: true, thFilterFields: ['name'] };
+		show({ ...empty, ...props });
+		await screen.findByTestId('table-empty-add', {}, { timeout: 3000 });
 
-		const search = screen.getByTestId('search-input') as HTMLInputElement;
-		await fireEvent.input(search, { target: { value: 'zzz' } });
-		expect(screen.getByTestId('table-empty').textContent).toContain('noResults');
+		const input = field() as HTMLInputElement;
+		await fireEvent.input(input, { target: { value: 'zzz' } });
+		await vi.waitFor(() => expect(String(fetched.mock.lastCall)).toContain('zzz'));
+		await screen.findByText('noResults');
 		expect(screen.queryByTestId('table-empty-add')).toBeNull();
 
 		await fireEvent.click(screen.getByTestId('table-empty-clear'));
-		expect(search.value).toBe('');
-		expect(screen.queryByTestId('table-empty-clear')).toBeNull();
+		await screen.findByTestId('table-empty-add');
+		expect(input.value).toBe('');
+		expect(String(fetched.mock.lastCall)).not.toContain('zzz');
 	});
 
 	it('offers to create only to someone who may', async () => {

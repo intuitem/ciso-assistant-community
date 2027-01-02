@@ -1,18 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
-	import {
-		DOCS_URL,
-		getPageHelp,
-		helpText,
-		startTour,
-		type Experience
-	} from '#lib/utils/page-help.js';
+	import { DOCS_URL, getPageHelp, helpText, startTour } from '#lib/utils/page-help.js';
 	import { canPerformAction } from '#lib/utils/access-control.js';
 	import { fullScreen, pageHelpOpen } from '#lib/utils/stores.js';
-	import ExperiencePicker from './ExperiencePicker.svelte';
+	import ExperienceSetting from './ExperienceSetting.svelte';
 
 	const NEW_USER_DAYS = 30;
 
@@ -44,20 +37,6 @@
 			!user.is_admin &&
 			Date.now() - Date.parse(user.date_joined) < NEW_USER_DAYS * 24 * 3600 * 1000
 	);
-
-	let saving = $state(false);
-	let failed = $state(false);
-
-	async function saveExperience(value: Experience) {
-		saving = true;
-		const response = await fetch('/fe-api/user-preferences', {
-			method: 'PATCH',
-			body: JSON.stringify({ ui: { experience: value } })
-		}).catch(() => null);
-		failed = !response?.ok;
-		if (!failed) await refreshAll();
-		saving = false;
-	}
 </script>
 
 {#if mounted && !$fullScreen}
@@ -68,10 +47,7 @@
 			data-testid="experience-card"
 		>
 			<h2 id="experience-question" class="text-sm font-semibold">{m.experienceQuestion()}</h2>
-			<ExperiencePicker disabled={saving} onselect={saveExperience} />
-			{#if failed}
-				<p role="alert" class="text-sm text-error-600-400">{m.setupFailed()}</p>
-			{/if}
+			<ExperienceSetting />
 		</section>
 	{/if}
 	{#if help && showPanel}

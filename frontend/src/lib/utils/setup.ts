@@ -1,6 +1,8 @@
 import { navData } from '#lib/components/SideBar/navData.js';
 import { ADVANCED_ENTRIES, canSeeNavItem } from '#lib/components/SideBar/navVisibility.js';
 import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
+import { safeTranslate } from '#lib/utils/i18n.js';
+import { m } from '#paraglide/messages.js';
 import type { User } from '#lib/utils/types.js';
 
 export type Goal = 'basics' | 'cert' | 'reg' | 'risk' | 'vendor' | 'import' | 'demo';
@@ -20,7 +22,6 @@ export interface SetupPreset {
 	steps_count: number;
 	creates_controls?: boolean;
 	profile: { setup_goals?: string[] } | null;
-	feature_flags: { enable?: string[] } | null;
 	scaffolded_objects: { type: string; count: number }[];
 	translations?: Record<string, { name?: string; description?: string }>;
 }
@@ -81,24 +82,10 @@ export function rankPresets(presets: SetupPreset[], goal: Goal, organisation: Or
 	const choices = (
 		borrowed.length > 0 ? [...borrowed, ...fitting] : goal === 'cert' || noMatch ? all : fitting
 	).slice(0, MAX_CHOICES);
+	const first = choices[0];
 	const recommended =
-		!noMatch && (choices[0]?.matches.length > 0 || goal === 'cert') ? choices[0].preset.id : null;
+		first && !noMatch && (first.matches.length > 0 || goal === 'cert') ? first.preset.id : null;
 	return { choices, noMatch, recommended };
-}
-
-/** The flags once a preset is applied: the backend turns off the others, unless told to keep them. */
-export function flagsAfterPreset(
-	current: Record<string, boolean>,
-	preset: Pick<SetupPreset, 'feature_flags'>,
-	keepEnabled = false
-): Record<string, boolean> {
-	const enabled = preset.feature_flags?.enable ?? [];
-	return Object.fromEntries(
-		Object.entries(current).map(([flag, value]) => [
-			flag,
-			flag === 'journeys' ? value : enabled.includes(flag) || (keepEnabled && value)
-		])
-	);
 }
 
 /** Names of the menu sections and entries this user would see with these flags. */
@@ -114,4 +101,12 @@ export function menuPreview(flags: Record<string, boolean>, user: User, short = 
 				.map((item) => item.name)
 		}))
 		.filter((section) => section.items.length > 0);
+}
+
+/** What to show when the server refuses the name of a new domain. */
+export function domainErrorMessage(name: string | string[]): string {
+	const messages = [name].flat();
+	return messages.some((message) => message.includes('already used'))
+		? m.nameDuplicate()
+		: messages.map((message) => safeTranslate(message)).join(' ');
 }

@@ -1,3 +1,4 @@
+import { domainErrorMessage } from '#lib/utils/setup.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import { discardBody } from '#lib/utils/responses.js';
@@ -45,6 +46,8 @@ export const actions: Actions = {
 			return;
 		}
 		const errors = await res.json().catch(() => null);
-		return fail(400, { domainError: name && errors?.name ? m.nameDuplicate() : m.setupFailed() });
+		return fail(400, {
+			domainError: errors?.name ? domainErrorMessage(errors.name) : m.setupFailed()
+		});
 	}
 };

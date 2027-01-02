@@ -6,12 +6,17 @@
 	import SideBarNavigation from './SideBarNavigation.svelte';
 	import SideBarToggle from './SideBarToggle.svelte';
 	import { isBelowMd } from '#lib/utils/viewport.js';
-	import { get, writable } from 'svelte/store';
+	import { writable } from 'svelte/store';
 
 	import { hasPermissionAnywhere, isAccessAllowed } from '#lib/utils/access-control.js';
 	import { offersExcelImport } from '#lib/utils/setup-import.js';
 	import { getCookie, setCookie } from '#lib/utils/cookies.js';
-	import { driverInstance, fullMenu, getStartedTrigger, tableHandlers } from '#lib/utils/stores.js';
+	import {
+		driverInstance,
+		getStartedTrigger,
+		lastAccordionItem,
+		tableHandlers
+	} from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 
 	import { refreshAll } from '$app/navigation';
@@ -38,165 +43,32 @@
 
 	const user = page.data?.user;
 
-	// id is not needed, just to help us with authoring
-	// this is not great, but couldn't find a way for i18n while separating the file.
-	// NOTE: .svelte.ts files might help here https://svelte.dev/docs/svelte/svelte-js-files
 	const steps = [
 		{
-			id: 1,
-			element: 'none',
-			popover: {
-				title: m.tourWelcomeTitle(),
-				description: m.tourWelcomeDescription()
-			}
+			popover: { title: m.tourWelcomeTitle(), description: m.tourWelcomeDescription() }
 		},
 		{
-			id: 2,
-			element: '#sidebar-more-btn',
-			popover: {
-				description: m.tourHelpButtonDescription()
-			}
+			element: '#analytics',
+			popover: { title: m.tourAnalyticsTitle(), description: m.tourAnalyticsViewDescription() }
 		},
 		{
-			id: 3,
-			element: 'button[type="button"][id$="organization"]',
-			popover: {
-				title: m.tourOrganizationTitle(),
-				description: m.tourOrganizationDescription()
-			}
+			element: '#presets',
+			popover: { title: m.presets(), description: m.tourJourneysDescription() }
 		},
 		{
-			id: 4,
-			element: '#domains',
-			popover: {
-				description: m.tourDomainsDescription()
-			}
-		},
-		{
-			id: 5,
-			element: '#add-button',
-			popover: {
-				description: m.tourDomainAddDescription()
-			}
-		},
-		{
-			id: 6,
-			element: '#perimeters',
-			popover: {
-				description: m.tourPerimetersDescription()
-			}
-		},
-		{
-			id: 7,
-			element: '#add-button',
-			popover: {
-				description: m.tourPerimeterAddDescription()
-			}
-		},
-		{
-			id: 8,
-			element: 'catalog-step',
-			popover: {
-				title: m.tourCatalogTitle(),
-				description: m.tourCatalogDescription()
-			}
-		},
-		{
-			id: 9,
-			element: 'button[type="button"][id$="catalog"]',
-			popover: {
-				description: m.tourCatalogBrowseDescription()
-			}
-		},
-		{
-			id: 10,
-			element: '#frameworks',
-			popover: {
-				title: m.tourFrameworksTitle(),
-				description: m.tourFrameworksDescription()
-			}
-		},
-		{
-			id: 11,
-			element: '#add-button',
-			popover: {
-				description: m.tourFrameworkAddDescription()
-			}
-		},
-		{
-			id: 12,
-			element: '#riskMatrices',
-			popover: {
-				title: m.tourRiskMatricesTitle(),
-				description: m.tourRiskMatricesDescription()
-			}
-		},
-		{
-			id: 13,
-			element: '#add-button',
-			popover: {
-				description: m.tourMatricesAddDescription()
-			}
-		},
-		{
-			id: 14,
 			element: 'button[type="button"][id$="compliance"]',
-			popover: {
-				description: m.tourComplianceDescription()
-			}
+			popover: { title: m.tourAuditsTitle(), description: m.tourAuditsDescription() }
 		},
 		{
-			id: 15,
-			element: '#complianceAssessments',
-			popover: {
-				title: m.tourAuditsTitle(),
-				description: m.tourAuditsDescription()
-			}
-		},
-		{
-			id: 16,
 			element: 'button[type="button"][id$="risk"]',
-			popover: {
-				description: m.tourRiskDescription()
-			}
-		},
-		{
-			id: 17,
-			element: '#riskAssessments',
 			popover: {
 				title: m.tourRiskAssessmentTitle(),
 				description: m.tourRiskAssessmentDescription()
 			}
 		},
 		{
-			id: 18,
-			element: 'button[type="button"][id$="overview"]',
-			popover: {
-				title: m.tourAnalyticsTitle(),
-				description: m.tourAnalyticsDescription()
-			}
-		},
-		{
-			id: 19,
-			element: '#analytics',
-			popover: {
-				description: m.tourAnalyticsViewDescription()
-			}
-		},
-		{
-			id: 20,
-			element: '#myAssignments',
-			popover: {
-				description: m.tourAssignmentsDescription()
-			}
-		},
-		{
-			id: 21,
 			element: '#sidebar-more-btn',
-			popover: {
-				title: m.tourHelpFinalTitle(),
-				description: m.tourHelpFinalDescription()
-			}
+			popover: { title: m.tourHelpFinalTitle(), description: m.tourHelpFinalDescription() }
 		}
 	];
 
@@ -351,14 +223,14 @@
 		return true;
 	}
 
-	function triggerVisit() {
-		const translatedSteps = steps;
-		// Some steps point at advanced entries.
-		const fullMenuBefore = get(fullMenu);
-		fullMenu.set(true);
+	async function triggerVisit() {
+		// Analytics and Journeys are entries of this section.
+		lastAccordionItem.set(['overview']);
+		await tick();
 		const driverObj = driver({
 			showProgress: true,
-			steps: translatedSteps,
+			// A module that is off, or not theirs to see, has no stop.
+			steps: steps.filter(({ element }) => !element || document.querySelector(element)),
 			popoverClass: 'custom-driver-theme',
 			// Mobile: the drawer is open only for the steps inside it. It covers the page otherwise.
 			onHighlightStarted: (element) => {
@@ -369,10 +241,7 @@
 				// Reposition once the drawer transition (300ms) has ended
 				setTimeout(() => driverObj.isActive() && driverObj.refresh(), 350);
 			},
-			onDestroyed: () => {
-				fullMenu.set(fullMenuBefore);
-				closeDrawer();
-			}
+			onDestroyed: () => closeDrawer()
 		});
 		$driverInstance = driverObj;
 		driverObj.drive();

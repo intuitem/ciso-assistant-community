@@ -61,7 +61,6 @@ objects:
       - type: compliance_assessment
         name: "SOC 2 Type II Readiness Assessment"
         framework: urn:intuitem:risk:library:soc2-2017-rev-2022
-        create_suggested_controls: true
         ref: soc2_audit
         translations:
           fr:
@@ -229,13 +228,13 @@ objects:
               description: "Vegye nyilvántartásba a SOC 2 vizsgálat hatókörébe tartozó rendszereket, alkalmazásokat, adatbázisokat és infrastruktúra-elemeket."
         - key: soc2_compliance
           title: "Assess SOC 2 trust services criteria"
-          description: "Walk through the SOC 2 trust services criteria, review auto-created controls, and assess your current compliance status."
+          description: "Walk through the SOC 2 trust services criteria and assess your current compliance status."
           target_model: compliance-assessments
           target_ref: soc2_audit
           translations:
             fr:
               title: "\xC9valuer les crit\xE8res de services de confiance SOC 2"
-              description: "Parcourez les crit\xE8res de services de confiance SOC 2, examinez les contr\xF4les auto-cr\xE9\xE9s et \xE9valuez votre \xE9tat de conformit\xE9 actuel."
+              description: "Parcourez les crit\xE8res de services de confiance SOC 2 et \xE9valuez votre \xE9tat de conformit\xE9 actuel."
             hu:
               title: "Értékelés a SOC 2 Trust Services Criteria alapján"
               description: "Haladjon végig a SOC 2 Trust Services Criteria (TSC) követelményein, tekintse át az automatikusan létrehozott kontrollokat, és értékelje jelenlegi megfelelési állapotát."
@@ -253,12 +252,12 @@ objects:
               description: "Azonosítsa a fenyegetéseket és a sérülékenységeket, hozzon létre kockázati forgatókönyveket, és értékelje a valószínűséget és a hatást a javítási teendők rangsorolásához."
         - key: risk_treatment
           title: "Implement controls"
-          description: "Review the auto-created controls from SOC 2 criteria, assign owners, set implementation status, and document control descriptions."
+          description: "Add the controls that meet the SOC 2 criteria, assign owners, set implementation status, and document control descriptions."
           target_model: applied-controls
           translations:
             fr:
               title: "Mettre en \u0153uvre les contr\xF4les"
-              description: "Examinez les contr\xF4les auto-cr\xE9\xE9s des crit\xE8res SOC 2, assignez des responsables, d\xE9finissez le statut de mise en \u0153uvre et documentez les descriptions des contr\xF4les."
+              description: "Ajoutez les contr\xF4les qui r\xE9pondent aux crit\xE8res SOC 2, assignez des responsables, d\xE9finissez le statut de mise en \u0153uvre et documentez les descriptions des contr\xF4les."
             hu:
               title: "Kontrollok bevezetése"
               description: "Tekintse át a SOC 2 kritériumaiból automatikusan létrehozott kontrollokat, jelölje ki a felelősöket, állítsa be a megvalósítási állapotot, és dokumentálja a kontrollok leírását."

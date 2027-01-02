@@ -35,6 +35,7 @@ vi.mock('#lib/utils/stores.js', async () => {
 	return {
 		driverInstance: writable(null),
 		tableHandlers: writable({}),
+		lastAccordionItem: writable([]),
 		getStartedTrigger: writable(false)
 	};
 });

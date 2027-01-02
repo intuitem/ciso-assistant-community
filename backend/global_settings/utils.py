@@ -218,7 +218,7 @@ def get_user_hidden_feature_flags(user) -> dict:
     }
 
 
-def get_instance_feature_flags() -> dict:
+def get_instance_feature_flags(flags: dict | None = None) -> dict:
     """Every supported flag, answering exactly as `ff_is_enabled` would — this
     drives what the UI offers, so it must never claim more than enforcement
     grants. Hence a missing row, a malformed one and an absent key all read
@@ -226,17 +226,20 @@ def get_instance_feature_flags() -> dict:
 
     Supported-only: an env-gated flag (chat_mode) can linger in the row after
     being switched off, and the serializer drops it from the admin view.
+
+    Pass `flags` to read other values than the stored ones, for a preview.
     """
-    flags = get_feature_flags() or {}
+    if flags is None:
+        flags = get_feature_flags() or {}
     return {name: bool(flags.get(name)) for name in get_supported_feature_flags()}
 
 
-def resolve_feature_flags(user) -> dict:
+def resolve_feature_flags(user, flags: dict | None = None) -> dict:
     """The instance flags narrowed by this user's hides. Narrowing only, by
     construction: a user choice can turn a flag off, never on. Gating access
     stays with `ff_is_enabled`.
     """
-    return get_instance_feature_flags() | get_user_hidden_feature_flags(user)
+    return get_instance_feature_flags(flags) | get_user_hidden_feature_flags(user)
 
 
 def idp_group_role_inheritance_enabled() -> bool:

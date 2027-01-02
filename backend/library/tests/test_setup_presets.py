@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from core.models import Asset, RiskScenario, StoredLibrary
 from core.utils import yaml_safe_load
 from global_settings.models import GlobalSettings
+from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, User, UserGroup
 from tprm.models import Entity
 
@@ -63,6 +64,27 @@ def test_every_goal_has_a_starting_point():
         for goal in _preset(path)["profile"].get("setup_goals", [])
     }
     assert goals == GOALS
+
+
+def test_suggested_controls_are_promised_only_where_they_exist():
+    links = {}
+    for path in LIBRARIES.glob("*.yaml"):
+        library = yaml_safe_load(path.read_text(encoding="utf-8"))
+        objects = library.get("objects") or {}
+        frameworks = objects.get("frameworks") or [objects.get("framework") or {}]
+        links[library["urn"].lower()] = any(
+            node.get("reference_controls")
+            for framework in frameworks
+            for node in framework.get("requirement_nodes") or []
+        )
+    promised = {
+        (path.stem, item["framework"].lower())
+        for path in PRESETS
+        for item in _preset(path).get("scaffolded_objects", [])
+        if item.get("create_suggested_controls")
+    }
+    assert promised
+    assert [stem for stem, framework in promised if not links[framework]] == []
 
 
 @pytest.fixture
@@ -198,3 +220,77 @@ def test_upgrading_a_journey_keeps_the_other_modules(admin_client):
 
     settings.refresh_from_db()
     assert settings.value["tprm"] and settings.value["risk_management"]
+
+
+@pytest.mark.parametrize("keep", [False, True])
+def test_the_menu_preview_is_what_applying_gives(admin_client, keep):
+    from core.models import Preset
+
+    settings = GlobalSettings.objects.get(name="feature-flags")
+    before = {**settings.value, "bia": True, "quick_forms": False, "tprm": False}
+    user = User.objects.get(email="setup-admin@example.com")
+    user.preferences = {"feature_flags": {"tprm": False}}
+    user.save()
+    root = Folder.get_root_folder()
+    presets = [
+        Preset.objects.create(name=name, folder=root, feature_flags=flags)
+        for name, flags in [
+            ("no modules", {}),
+            ("needs quick forms", {"enable": ["dpias"]}),
+            ("hidden by the user", {"enable": ["tprm", "compliance"]}),
+        ]
+    ]
+
+    def effective():
+        return admin_client.get("/api/settings/feature-flags/effective/").json()[
+            "flags"
+        ]
+
+    for preset in presets:
+        settings.value = before
+        settings.save()
+        clear_feature_flags_cache()
+        preview = admin_client.get(
+            f"/api/presets/flags-preview/?keep_enabled_modules={str(keep).lower()}"
+        ).json()
+        response = admin_client.post(
+            f"/api/presets/{preset.id}/apply/",
+            {
+                "folder_name": preset.name,
+                "apply_feature_flags": True,
+                "keep_enabled_modules": keep,
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.json()
+        assert preview["presets"][str(preset.id)] == effective()
+    assert preview["demo"]["quick_forms"]
+
+
+def test_apply_reads_its_options_as_booleans(admin_client):
+    from core.models import Preset
+
+    settings = GlobalSettings.objects.get(name="feature-flags")
+    settings.value = {**settings.value, "bia": True}
+    settings.save()
+    preset = Preset.objects.create(
+        name="Options",
+        folder=Folder.get_root_folder(),
+        feature_flags={"enable": ["compliance"]},
+    )
+
+    def apply(keep):
+        return admin_client.post(
+            f"/api/presets/{preset.id}/apply/",
+            {
+                "folder_name": "Acme",
+                "apply_feature_flags": "true",
+                "keep_enabled_modules": keep,
+            },
+            format="json",
+        ).status_code
+
+    assert apply("maybe") == 400
+    assert apply("false") == 201
+    settings.refresh_from_db()
+    assert not settings.value["bia"]

@@ -1261,9 +1261,12 @@
 
 	// Search state lifted here so it survives BatchActionBar show/hide cycles
 	let searchValue = $state('');
+	const headerFilters: Record<string, string> = $state({});
 
 	const isNarrowed = $derived(
-		Boolean(searchValue) || filteredFields.some((field) => filterValues[field]?.length > 0)
+		Boolean(searchValue) ||
+			Object.values(headerFilters).some(Boolean) ||
+			filteredFields.some((field) => filterValues[field]?.length > 0)
 	);
 
 	// Unlike a reset, default filters go too: they may be what hides the rows.
@@ -1274,6 +1277,10 @@
 			...data,
 			...Object.fromEntries(filteredFields.map((field) => [field, []]))
 		}));
+		for (const field of Object.keys(headerFilters)) {
+			headerFilters[field] = '';
+			handler.filter('', field);
+		}
 		searchValue = '';
 		handler.search('');
 		handler.invalidate();
@@ -1632,7 +1639,7 @@
 							{/if}
 							{#each renderColumnKeys as key (key)}
 								{#if thFilterFields.includes(key)}
-									<ThFilter {handler} filterBy={key} />
+									<ThFilter {handler} filterBy={key} bind:value={headerFilters[key]} />
 								{:else}
 									<th class="compact:hidden"></th>
 								{/if}

@@ -2502,6 +2502,31 @@ class PresetViewSet(BaseModelViewSet):
     filterset_fields = ["folder", "provider"]
     search_fields = ["name", "description", "ref_id", "urn"]
 
+    @action(detail=False, methods=["get"], url_path="flags-preview")
+    def flags_preview(self, request):
+        """The modules this user would see after each preset, and after the demo data."""
+        from core import demo
+        from global_settings.utils import get_feature_flags, resolve_feature_flags
+        from library.preset_executor import flags_after_preset
+
+        keep_enabled = request.query_params.get("keep_enabled_modules") == "true"
+        current = get_feature_flags() or {}
+        return Response(
+            {
+                "presets": {
+                    str(preset.id): resolve_feature_flags(
+                        request.user,
+                        flags_after_preset(current, preset.feature_flags, keep_enabled),
+                    )
+                    for preset in self.get_queryset()
+                },
+                "demo": resolve_feature_flags(
+                    request.user,
+                    current | dict.fromkeys(demo.feature_flags_enabled(), True),
+                ),
+            }
+        )
+
     def _reject_if_library_backed(self):
         """Library-backed Presets (urn != None) are read-only by contract.
         Standard CRUD endpoints (update/partial_update/destroy) inherit from
@@ -2594,8 +2619,18 @@ class PresetViewSet(BaseModelViewSet):
 
         folder_name = request.data.get("folder_name")
         folder_id = request.data.get("folder_id")
-        create_objects = request.data.get("create_objects", False)
-        apply_feature_flags = request.data.get("apply_feature_flags", False)
+        options = {}
+        for option in ("create_objects", "apply_feature_flags", "keep_enabled_modules"):
+            try:
+                options[option] = serializers.BooleanField().run_validation(
+                    request.data.get(option, False)
+                )
+            except DRFValidationError:
+                return Response(
+                    {"error": f"{option} must be a boolean."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        apply_feature_flags = options["apply_feature_flags"]
 
         if apply_feature_flags:
             can_change_settings = RoleAssignment.is_access_allowed(
@@ -2611,9 +2646,9 @@ class PresetViewSet(BaseModelViewSet):
             journey = executor.apply(
                 folder_name=folder_name,
                 folder_id=folder_id,
-                create_objects=create_objects,
+                create_objects=options["create_objects"],
                 apply_feature_flags=apply_feature_flags,
-                keep_enabled_modules=request.data.get("keep_enabled_modules", False),
+                keep_enabled_modules=options["keep_enabled_modules"],
             )
             return Response(
                 {"journey_id": str(journey.id)},

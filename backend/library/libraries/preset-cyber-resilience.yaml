@@ -56,7 +56,6 @@ objects:
       - type: compliance_assessment
         name: "Maturité gestion de crise ANSSI"
         framework: urn:intuitem:risk:library:anssi-maturite-gestion-crise-1.0.2
-        create_suggested_controls: true
         ref: anssi_crisis_audit
         translations:
           en:
@@ -290,12 +289,12 @@ objects:
               description: "Tekintse át a rezilienciával kapcsolatos kockázati forgatókönyveket, és értékelje a valószínűséget és az üzletmenet-folytonosságra gyakorolt hatást"
         - key: controls
           title: "Implémenter et suivre les mesures de sécurité"
-          description: "Examinez les mesures suggérées, assignez des responsables — concentrez-vous sur les plans de continuité, les procédures de crise et les capacités de reprise"
+          description: "Ajoutez les mesures qui comblent les écarts, assignez des responsables — concentrez-vous sur les plans de continuité, les procédures de crise et les capacités de reprise"
           target_model: applied-controls
           translations:
             en:
               title: "Implement and track security controls"
-              description: "Review the suggested controls, assign owners — focus on continuity plans, crisis procedures, and recovery capabilities"
+              description: "Add the controls that close the gaps, assign owners — focus on continuity plans, crisis procedures, and recovery capabilities"
             hu:
               title: "Biztonsági kontrollok bevezetése és nyomon követése"
               description: "Tekintse át a javasolt kontrollokat, jelölje ki a felelősöket – összpontosítson a folytonossági tervekre, a válságkezelési eljárásokra és a helyreállítási képességekre"

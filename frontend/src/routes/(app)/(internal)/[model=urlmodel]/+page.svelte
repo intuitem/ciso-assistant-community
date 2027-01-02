@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { handlers } from 'svelte/legacy';
 	import { page } from '$app/state';
 
 	import CleanIamGroupsModal from '#lib/components/Modals/CleanIamGroupsModal.svelte';
@@ -20,7 +19,7 @@
 	import { CREATE_ROUTE_OVERRIDES, NON_CREATABLE_URL_MODELS } from '#lib/utils/crud.js';
 	import { consumeCreateIntent } from '#lib/utils/create-intent.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { domainsView, driverInstance, tableRefreshers } from '#lib/utils/stores.js';
+	import { domainsView, tableRefreshers } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -424,11 +423,6 @@
 		}
 	}
 
-	function handleClickForGT() {
-		setTimeout(() => {
-			$driverInstance?.moveNext();
-		}, 300);
-	}
 	$effect(() => {
 		consumeCreateIntent({ urlModel: URLModel, modelName: data.model.name, open: modalAddForm });
 	});
@@ -538,12 +532,7 @@
 				numberRowsPerPage={URLModel === 'notifications' ? 50 : undefined}
 				loading={isSyncing}
 				onFilterChange={handleFilterChange}
-				onEmptyAdd={NON_CREATABLE_URL_MODELS.includes(URLModel)
-					? undefined
-					: () => {
-							modalAddForm();
-							handleClickForGT();
-						}}
+				onEmptyAdd={NON_CREATABLE_URL_MODELS.includes(URLModel) ? undefined : modalAddForm}
 				onQueryChange={(query) => (currentSearch = new URLSearchParams(query).get('search') ?? '')}
 			>
 				{#snippet quickFilters(filterValues)}
@@ -605,7 +594,7 @@
 									id="add-button"
 									title={safeTranslate('add-' + data.model.localName)}
 									aria-label={safeTranslate('add-' + data.model.localName)}
-									onclick={handlers(modalAddForm, handleClickForGT)}
+									onclick={modalAddForm}
 									><i class="fa-solid fa-file-circle-plus"></i>
 								</button>
 								{#if ['applied-controls', 'assets', 'incidents', 'security-exceptions', 'risk-scenarios', 'processings', 'task-templates', 'entities', 'solutions', 'contracts', 'representatives', 'entity-assessments', 'folders', 'organisation-objectives', 'findings', 'filtering-labels', 'metric-instances'].includes(URLModel)}
@@ -820,7 +809,6 @@
 											: m.importMappings()}
 								<Anchor
 									{href}
-									onclick={handleClickForGT}
 									label={m.libraries()}
 									class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
 									data-testid="import-button"

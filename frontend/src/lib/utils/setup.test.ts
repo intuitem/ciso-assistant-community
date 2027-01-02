@@ -1,7 +1,7 @@
 import { navData } from '#lib/components/SideBar/navData.js';
 import { ADVANCED_ENTRIES } from '#lib/components/SideBar/navVisibility.js';
 import { describe, expect, it } from 'vitest';
-import { flagsAfterPreset, menuPreview, rankPresets, type SetupPreset } from './setup';
+import { domainErrorMessage, menuPreview, rankPresets, type SetupPreset } from './setup';
 
 const preset = (id: string, goals: string[], labels: string[], steps_count = 8): SetupPreset => ({
 	id,
@@ -10,7 +10,6 @@ const preset = (id: string, goals: string[], labels: string[], steps_count = 8):
 	labels,
 	steps_count,
 	profile: { setup_goals: goals },
-	feature_flags: {},
 	scaffolded_objects: []
 });
 
@@ -70,23 +69,21 @@ describe('rankPresets', () => {
 		expect(rank('reg', 'US')).toMatchObject({ noMatch: true, recommended: null });
 		expect(rank('reg', 'US').ids).toHaveLength(2);
 	});
+
+	it('has nothing to recommend without presets', () => {
+		for (const goal of ['basics', 'cert', 'reg'] as const) {
+			expect(rankPresets([], goal, { country: '', sector: '', size: '' })).toEqual({
+				choices: [],
+				noMatch: false,
+				recommended: null
+			});
+		}
+	});
 });
 
 describe('menu preview', () => {
-	it('keeps only what the preset enables', () => {
-		const flags = flagsAfterPreset(
-			{ journeys: true, compliance: true, risk_management: false, bia: true },
-			{ feature_flags: { enable: ['risk_management'] } }
-		);
-		expect(flags).toEqual({
-			journeys: true,
-			compliance: false,
-			risk_management: true,
-			bia: false
-		});
-		expect(
-			flagsAfterPreset({ bia: true, tprm: false }, { feature_flags: { enable: ['tprm'] } }, true)
-		).toEqual({ bia: true, tprm: true });
+	it('leaves out the modules that are off', () => {
+		const flags = { compliance: false, risk_management: true };
 		const names = menuPreview(flags, { is_admin: true, roles: [] } as any).map((s) => s.name);
 		expect(names).not.toContain('compliance');
 	});
@@ -108,5 +105,14 @@ describe('menu preview', () => {
 	it('hides only entries that exist', () => {
 		const names = navData.items.flatMap((section) => section.items.map((item) => item.name));
 		for (const name of ADVANCED_ENTRIES) expect(names).toContain(name);
+	});
+});
+
+describe('domainErrorMessage', () => {
+	it('blames a duplicate only for a duplicate', () => {
+		const duplicate = 'Acme is already used in this scope. Please choose another value.';
+		expect(domainErrorMessage([duplicate])).toBe('Name already exists');
+		const slash = "The name cannot contain '/' for a Folder.";
+		expect(domainErrorMessage([slash])).toBe(slash);
 	});
 });
