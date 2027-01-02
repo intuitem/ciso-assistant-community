@@ -99,6 +99,7 @@ from .utils import (
     get_domain_export_objects,
     get_self_referencing_field,
     import_export_serializer_class,
+    leave_out_hidden_objects,
     sort_objects_by_self_reference,
     topological_sort,
 )
@@ -158,6 +159,15 @@ def export_domain(
             )
             raise PermissionDenied({"error": "userDoesNotHavePermissionToExportDomain"})
 
+    objects, hidden = leave_out_hidden_objects(objects, user)
+    hidden_count = sum(len(ids) for ids in hidden.values())
+    if hidden_count:
+        logger.warning(
+            "Objects the user cannot view are left out of the domain export",
+            domain_id=instance.id,
+            hidden_per_model={name: len(ids) for name, ids in hidden.items() if ids},
+        )
+
     logger.debug(
         "Retrieved domain objects for export",
         object_types=list(objects.keys()),
@@ -201,6 +211,7 @@ def export_domain(
             scope=[*objects.values()],
             user=user,
             include_assignments=include_assignments,
+            hidden_objects=hidden_count,
         )
 
         logger.debug(
@@ -216,6 +227,7 @@ def export_domain(
 
     response = HttpResponse(zip_buffer.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="{dumpfile_name}.zip"'
+    response["X-Hidden-Objects"] = str(hidden_count)
 
     logger.info(
         "Domain export completed successfully",
@@ -648,6 +660,11 @@ def import_objects(
                 hidden_actors := parsed_data.get("meta", {}).get("hidden_actors"), int
             )
             else 0,
+            "hidden_objects": hidden_objects
+            if isinstance(
+                hidden_objects := parsed_data.get("meta", {}).get("hidden_objects"), int
+            )
+            else 0,
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path
@@ -1060,13 +1077,10 @@ def process_model_relationships(
             _fields["risk_matrix"] = RiskMatrix.objects.get(
                 urn=_fields.get("risk_matrix")
             )
-            _fields["ebios_rm_study"] = (
-                EbiosRMStudy.objects.get(
-                    id=link_dump_database_ids.get(_fields["ebios_rm_study"])
-                )
-                if _fields.get("ebios_rm_study")
-                else None
-            )
+            # Optional link: the study may live outside the exported domain.
+            _fields["ebios_rm_study"] = EbiosRMStudy.objects.filter(
+                id=link_dump_database_ids.get(_fields.get("ebios_rm_study"))
+            ).first()
 
         case "complianceassessment":
             _fields["perimeter"] = Perimeter.objects.filter(
@@ -1382,6 +1396,11 @@ def process_model_relationships(
                     "ro_to_couple": RoTo.objects.get(
                         id=link_dump_database_ids.get(_fields["ro_to_couple"])
                     ),
+                    "focused_feared_event": FearedEvent.objects.filter(
+                        id=link_dump_database_ids.get(
+                            _fields.get("focused_feared_event")
+                        )
+                    ).first(),
                 }
             )
 
@@ -1512,6 +1531,9 @@ def process_model_relationships(
             many_to_many_map_ids["framework_urns"] = _fields.pop("frameworks", [])
             many_to_many_map_ids["perimeters_ids"] = get_mapped_ids(
                 _fields.pop("perimeters", []), link_dump_database_ids
+            )
+            many_to_many_map_ids["entities_ids"] = get_mapped_ids(
+                _fields.pop("entities", []), link_dump_database_ids
             )
 
         case "tasktemplate":
@@ -1801,6 +1823,8 @@ def set_many_to_many_relations(
                 obj.frameworks.set(Framework.objects.filter(urn__in=framework_urns))
             if perimeter_ids := many_to_many_map_ids.get("perimeters_ids"):
                 obj.perimeters.set(Perimeter.objects.filter(id__in=perimeter_ids))
+            if entity_ids := many_to_many_map_ids.get("entities_ids"):
+                obj.entities.set(Entity.objects.filter(id__in=entity_ids))
 
         case "tasktemplate":
             for key, mcls, attr in (
