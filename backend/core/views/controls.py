@@ -73,6 +73,7 @@ from ebios_rm.models import (
     Stakeholder,
 )
 
+from doc_management.access import PublishedRelatedMixin
 from privacy.models import Processing, DataBreach
 from resilience.models import (
     AssetAssessment,
@@ -625,7 +626,11 @@ class CommitmentActionsMixin:
 
 
 class AppliedControlViewSet(
-    GroupByMixin, CommitmentActionsMixin, ExportMixin, BaseModelViewSet
+    PublishedRelatedMixin,
+    GroupByMixin,
+    CommitmentActionsMixin,
+    ExportMixin,
+    BaseModelViewSet,
 ):
     """
     API endpoint that allows applied controls to be viewed or edited.
@@ -838,7 +843,7 @@ class AppliedControlViewSet(
                 scoped_findings_prefetch(self.request),
             )
 
-        return qs.prefetch_related(
+        return qs.select_related("document").prefetch_related(
             "commitments__committed_by",
             "owner",
             "filtering_labels__folder",

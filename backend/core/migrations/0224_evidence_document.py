@@ -6,8 +6,8 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0218_validation_stages_and_items"),
-        ("doc_management", "0009_published_read_permission"),
+        ("core", "0223_customwordtemplate_pptx"),
+        ("doc_management", "0011_standard_plan_manual_document_types"),
     ]
 
     operations = [

@@ -625,8 +625,8 @@ class TestUpgrade:
         writes with the models as they were before it."""
         executor = MigrationExecutor(connection)
         before = [
-            ("doc_management", "0009_published_read_permission"),
-            ("core", "0220_data_backfill_document_evidence"),
+            ("doc_management", "0011_standard_plan_manual_document_types"),
+            ("core", "0225_data_backfill_document_evidence"),
         ]
         executor.migrate(before)
         try:

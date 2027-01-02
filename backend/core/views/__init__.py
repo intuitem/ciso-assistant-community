@@ -484,10 +484,10 @@ from core.utils import (
     format_report_timestamp,
     get_report_timezone,
     get_respondent_scoped_folder_ids,
+    hidden_rows,
     is_applicability_readable,
     is_field_visible_to,
     render_answers_cell,
-    respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
     _generate_occurrences,
@@ -504,6 +504,7 @@ from ebios_rm.models import (
     Stakeholder,
 )
 
+from doc_management.access import PublishedRelatedMixin
 from tprm.models import Entity, Representative, SolutionSubcontractor
 from privacy.models import Processing, DataBreach
 from resilience.models import (

@@ -4164,10 +4164,10 @@ class ComplianceAssessmentViewSet(
         # comprehensive to avoid misleadingly low percentages. Only aggregates are exposed.
 
         # Direct evidence: RA.evidences M2M
-        ra_with_direct = set(
+        direct_links = list(
             RequirementAssessment.evidences.through.objects.filter(
                 requirementassessment_id__in=ra_ids_list
-            ).values_list("requirementassessment_id", flat=True)
+            ).values_list("requirementassessment_id", "evidence_id")
         )
 
         # Indirect evidence: RA → applied_controls → evidences
@@ -4177,15 +4177,30 @@ class ComplianceAssessmentViewSet(
             ).values_list("requirementassessment_id", "appliedcontrol_id")
         )
         control_ids = set(pair[1] for pair in ra_control_pairs)
-        controls_with_evidence = (
-            set(
+        control_links = (
+            list(
                 AppliedControl.evidences.through.objects.filter(
                     appliedcontrol_id__in=control_ids
-                ).values_list("appliedcontrol_id", flat=True)
+                ).values_list("appliedcontrol_id", "evidence_id")
             )
             if control_ids
-            else set()
+            else []
         )
+
+        # Every evidence in reach, for the status distribution.
+        all_evidence_ids = {evidence_id for _, evidence_id in direct_links} | {
+            evidence_id for _, evidence_id in control_links
+        }
+        # An evidence covers a requirement only if it holds something: the same
+        # test as the submission gate and the quality check.
+        usable = EvidenceRevision.evidence_ids_with_content(all_evidence_ids)
+
+        ra_with_direct = {
+            ra_id for ra_id, evidence_id in direct_links if evidence_id in usable
+        }
+        controls_with_evidence = {
+            ctrl_id for ctrl_id, evidence_id in control_links if evidence_id in usable
+        }
         ra_with_indirect = set()
         for ra_id, ctrl_id in ra_control_pairs:
             if ctrl_id in controls_with_evidence:
@@ -4200,17 +4215,6 @@ class ComplianceAssessmentViewSet(
         both = len(ra_with_direct & ra_with_indirect)
 
         # Evidence status distribution
-        all_evidence_ids = set(
-            RequirementAssessment.evidences.through.objects.filter(
-                requirementassessment_id__in=ra_ids_list
-            ).values_list("evidence_id", flat=True)
-        )
-        if control_ids:
-            all_evidence_ids |= set(
-                AppliedControl.evidences.through.objects.filter(
-                    appliedcontrol_id__in=control_ids
-                ).values_list("evidence_id", flat=True)
-            )
         evidence_status_distribution = defaultdict(int)
         if all_evidence_ids:
             for status_val in Evidence.objects.filter(

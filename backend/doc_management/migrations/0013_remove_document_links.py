@@ -5,7 +5,7 @@ from django.db import migrations
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("doc_management", "0010_data_document_links_to_evidence"),
+        ("doc_management", "0012_data_document_links_to_evidence"),
     ]
 
     operations = [

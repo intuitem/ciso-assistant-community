@@ -90,6 +90,7 @@ from core.utils import (
     is_field_visible_to,
     restrict_to_respondent_assignments,
 )
+from doc_management.access import PublishedRelatedMixin
 
 
 from ..models import *
@@ -1475,6 +1476,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    type = df.MultipleChoiceFilter(choices=Evidence.Type.choices, method="filter_type")
+
+    def filter_type(self, queryset, name, value):
+        """A document's evidence, or a collected one."""
+        wanted = set(value)
+        if not wanted or wanted == set(Evidence.Type.values):
+            return queryset
+        return queryset.filter(document__isnull=Evidence.Type.DOCUMENT not in wanted)
+
     # The summary's "expired evidences": also those the nightly job has not marked yet.
     expired = df.BooleanFilter(method="filter_expired")
 
@@ -1532,7 +1542,7 @@ class EvidenceFilterSet(GenericFilterSet):
         ]
 
 
-class EvidenceViewSet(BaseModelViewSet):
+class EvidenceViewSet(PublishedRelatedMixin, BaseModelViewSet):
     """
     API endpoint that allows evidences to be viewed or edited.
     """
@@ -1555,6 +1565,9 @@ class EvidenceViewSet(BaseModelViewSet):
         ("core.Vulnerability", "evidences"),
     )
     filterset_class = EvidenceFilterSet
+    # What a picker shows beside the name: a document's evidence apart from a
+    # collected copy of the same name, a draft apart from a published document.
+    autocomplete_fields = ["type", "status"]
 
     def get_queryset(self):
         return (
@@ -1621,6 +1634,13 @@ class EvidenceViewSet(BaseModelViewSet):
             return Response(
                 {"detail": "You do not have permission to change this evidence."},
                 status=status.HTTP_403_FORBIDDEN,
+            )
+        # A document's evidence takes no upload: refused here rather than when
+        # the file arrives on a link that could never be used.
+        if evidence.builtin:
+            return Response(
+                {"evidence": ["documentEvidenceIsReadOnly"]},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         from core.validators import ALLOWED_UPLOAD_EXTENSIONS
 
@@ -1843,8 +1863,11 @@ class EvidenceViewSet(BaseModelViewSet):
                 results.append(result)
                 continue
 
-            # Name-based conflict
-            existing = Evidence.objects.filter(folder=folder, name=name).first()
+            # Name-based conflict. A document's evidence takes no upload: a file
+            # named like one becomes an evidence of its own.
+            existing = Evidence.objects.filter(
+                folder=folder, name=name, document__isnull=True
+            ).first()
             if (
                 existing is not None
                 and strategy != self.BatchConflictStrategy.RENAME

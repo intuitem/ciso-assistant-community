@@ -95,8 +95,8 @@ def evidence_to_links(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("doc_management", "0009_published_read_permission"),
-        ("core", "0220_data_backfill_document_evidence"),
+        ("doc_management", "0011_standard_plan_manual_document_types"),
+        ("core", "0225_data_backfill_document_evidence"),
     ]
 
     operations = [
