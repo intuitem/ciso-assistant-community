@@ -3419,3 +3419,53 @@ def test_two_buttons_of_one_workflow_keep_their_own_last_run(app_config):
     runs = last_runs()
     assert runs[str(new_first.id)]["at"] == first_run.created_at.isoformat()
     assert runs[str(new_second.id)]["at"] == run.created_at.isoformat()
+
+
+@pytest.mark.django_db
+def test_a_run_without_a_recorded_button_counts_for_a_single_button(app_config):
+    """Runs started before the button was recorded carry only {model, id}: they
+    belong to the workflow's only button, and to none when it has several, even if
+    the outcomes offer just one."""
+    from datetime import UTC, datetime
+
+    from automation.workflows.models import WorkflowInstance, WorkflowNode
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    response = _last_run_response(form, folder, requester)
+    _workflow, version = _last_run_workflow(folder)
+    old = _last_run_instance(
+        version, response, requester, created_at=datetime(2026, 12, 1, tzinfo=UTC)
+    )
+    WorkflowInstance.objects.filter(pk=old.pk).update(
+        payload={"model": "quick_form_response", "id": str(response.id)}
+    )
+
+    def last_run():
+        (offer,) = _last_run_offers(response, folder, include_last_run=True)
+        return offer["last_run"]
+
+    assert last_run()["at"].startswith("2026-12-01")
+
+    recorded = _last_run_instance(
+        version, response, requester, created_at=datetime(2026, 12, 2, tzinfo=UTC)
+    )
+    assert last_run()["at"].startswith("2026-12-02")
+    recorded.delete()
+
+    WorkflowNode.objects.create(
+        version=version,
+        type=WorkflowNode.Type.TRIGGER,
+        label="Second button",
+        trigger_config={
+            "type": "manual",
+            "applies_to": {"model": "quick_form_response", "outcome": "not-fired"},
+        },
+    )
+    assert last_run() is None
