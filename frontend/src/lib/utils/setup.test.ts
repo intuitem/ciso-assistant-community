@@ -1,3 +1,5 @@
+import { navData } from '#lib/components/SideBar/navData.js';
+import { ADVANCED_ENTRIES } from '#lib/components/SideBar/navVisibility.js';
 import { describe, expect, it } from 'vitest';
 import { flagsAfterPreset, menuPreview, rankPresets, type SetupPreset } from './setup';
 
@@ -15,9 +17,10 @@ const preset = (id: string, goals: string[], labels: string[], steps_count = 8):
 const PRESETS = [
 	preset('iso', ['basics', 'cert'], ['BASELINE', 'ISO'], 26),
 	preset('soc2', ['basics', 'cert'], ['BASELINE', 'US'], 9),
-	preset('saas', ['basics', 'cert'], ['BASELINE', 'SMB', 'EU']),
+	preset('saas', ['basics', 'cert'], ['BASELINE', 'CLOUD', 'SMB', 'EU']),
 	preset('cisa', ['basics'], ['BASELINE', 'SMB', 'US'], 4),
 	preset('anssi', ['basics'], ['BASELINE', 'SMB', 'FRANCE']),
+	preset('ce', ['basics'], ['BASELINE', 'SMB', 'UK'], 3),
 	preset('pgssi', ['basics'], ['BASELINE', 'HEALTH', 'FRANCE'], 3),
 	preset('nis2', ['reg'], ['NIS2', 'EU'], 7),
 	preset('dora', ['reg'], ['DORA', 'FINANCE', 'EU']),
@@ -39,12 +42,28 @@ describe('rankPresets', () => {
 	});
 
 	it('starts with a short list, and recommends nothing, when nothing is answered', () => {
-		expect(rank('basics')).toMatchObject({ ids: ['cisa', 'anssi', 'iso'], recommended: null });
+		expect(rank('basics')).toMatchObject({ ids: ['ce', 'cisa', 'anssi'], recommended: null });
 	});
 
 	it('leaves out what is made for another country, except certifications', () => {
 		expect(rank('basics', 'FRANCE').ids).not.toContain('cisa');
-		expect(rank('cert', 'FRANCE').ids).toEqual(['saas', 'iso', 'soc2']);
+		expect(rank('cert', 'FRANCE').ids).toEqual(['iso', 'saas', 'soc2']);
+	});
+
+	it('borrows short measures from elsewhere rather than offer only a certification', () => {
+		for (const country of ['OTHER', 'GERMANY']) {
+			expect(rank('basics', country, '', 'SMB')).toEqual({
+				ids: ['ce', 'cisa', 'iso'],
+				noMatch: true,
+				recommended: null
+			});
+		}
+	});
+
+	it('recommends the cloud programme to cloud companies only', () => {
+		expect(rank('basics', 'GERMANY', 'CLOUD').recommended).toBe('saas');
+		expect(rank('cert', 'GERMANY', 'CLOUD').recommended).toBe('saas');
+		expect(rank('cert', 'GERMANY').recommended).toBe('iso');
 	});
 
 	it('shows the closest ones when nothing fits', () => {
@@ -65,7 +84,29 @@ describe('menu preview', () => {
 			risk_management: true,
 			bia: false
 		});
+		expect(
+			flagsAfterPreset({ bia: true, tprm: false }, { feature_flags: { enable: ['tprm'] } }, true)
+		).toEqual({ bia: true, tprm: true });
 		const names = menuPreview(flags, { is_admin: true, roles: [] } as any).map((s) => s.name);
 		expect(names).not.toContain('compliance');
+	});
+
+	it('leaves the advanced entries out of a short menu', () => {
+		const user = {
+			is_admin: true,
+			roles: [],
+			permission_sets: [
+				['view_assetclass', 'view_team', 'view_filteringlabel', 'view_threat', 'view_asset']
+			]
+		} as any;
+		const entries = (short: boolean) => menuPreview({}, user, short).flatMap((s) => s.items);
+		const hidden = entries(false).filter((name) => !entries(true).includes(name));
+		expect(hidden.length).toBeGreaterThan(0);
+		for (const name of hidden) expect(ADVANCED_ENTRIES).toContain(name);
+	});
+
+	it('hides only entries that exist', () => {
+		const names = navData.items.flatMap((section) => section.items.map((item) => item.name));
+		for (const name of ADVANCED_ENTRIES) expect(names).toContain(name);
 	});
 });

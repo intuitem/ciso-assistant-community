@@ -185,6 +185,8 @@
 		optButton?: import('svelte').Snippet;
 		selectButton?: import('svelte').Snippet;
 		addButton?: import('svelte').Snippet;
+		/** Opens the creation: an empty table then offers it as a button to those who may. */
+		onEmptyAdd?: () => void;
 		badge?: import('svelte').Snippet<[string, { [key: string]: any }]>;
 		actions?: import('svelte').Snippet<[any]>;
 		actionsBody?: import('svelte').Snippet;
@@ -259,6 +261,7 @@
 		optButton,
 		selectButton,
 		addButton,
+		onEmptyAdd,
 		badge,
 		actions,
 		actionsBody,
@@ -951,6 +954,9 @@
 	);
 	// Library-managed content: authored in the library builder, never from the table.
 	const LIBRARY_MANAGED_URL_MODELS = ['quick-forms'];
+	const showCreate = $derived(
+		canCreateObject && !disableCreate && !LIBRARY_MANAGED_URL_MODELS.includes(URLModel)
+	);
 	let contextMenuCanEditObject = $derived(
 		(model
 			? canPerformActionOnObject({
@@ -1256,6 +1262,23 @@
 	// Search state lifted here so it survives BatchActionBar show/hide cycles
 	let searchValue = $state('');
 
+	const isNarrowed = $derived(
+		Boolean(searchValue) || filteredFields.some((field) => filterValues[field]?.length > 0)
+	);
+
+	// Unlike a reset, default filters go too: they may be what hides the rows.
+	function clearFilters() {
+		filterResetKey++;
+		for (const field of filteredFields) filterValues[field] = [];
+		_form.form.update((data) => ({
+			...data,
+			...Object.fromEntries(filteredFields.map((field) => [field, []]))
+		}));
+		searchValue = '';
+		handler.search('');
+		handler.invalidate();
+	}
+
 	// Batch selection state
 	let selectedIds: Set<string> = $state(new Set());
 
@@ -1511,7 +1534,7 @@
 				{#if canSelectObject}
 					{@render selectButton?.()}
 				{/if}
-				{#if canCreateObject && !disableCreate && !LIBRARY_MANAGED_URL_MODELS.includes(URLModel)}
+				{#if showCreate}
 					{@render addButton?.()}
 				{/if}
 			</div>
@@ -2155,9 +2178,36 @@
 		</div>
 		<!-- Outside the table: an empty tbody stays empty (tests count rows) and no context menu targets it. -->
 		{#if !loading && !isFetching && inFlight === 0 && $rows.length === 0}
-			<p data-testid="table-empty" class="py-8 text-center text-sm text-surface-500">
-				{loadFailed ? m.errorLoadingData() : m.noEntriesFound()}
-			</p>
+			<div
+				data-testid="table-empty"
+				class="flex flex-col items-center gap-4 px-4 py-8 text-center text-sm text-surface-600-400"
+			>
+				<p>
+					{loadFailed ? m.errorLoadingData() : isNarrowed ? m.noResults() : m.noEntriesFound()}
+				</p>
+				<!-- After a failure too: a saved filter on a deleted object is one cause. -->
+				{#if isNarrowed}
+					<button
+						type="button"
+						class="btn preset-outlined-primary-500"
+						data-testid="table-empty-clear"
+						onclick={clearFilters}
+					>
+						<i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
+						{m.clearFilters()}
+					</button>
+				{:else if !loadFailed && showCreate && onEmptyAdd}
+					<button
+						type="button"
+						class="btn preset-filled-primary-500"
+						data-testid="table-empty-add"
+						onclick={() => onEmptyAdd()}
+					>
+						<i class="fa-solid fa-plus" aria-hidden="true"></i>
+						{safeTranslate(`add-${model?.localName}`)}
+					</button>
+				{/if}
+			</div>
 		{/if}
 
 		<footer

@@ -1017,6 +1017,7 @@
 			</div>
 			<div class="flex-1 min-w-0 flex flex-col gap-2">
 				<div
+					data-testid="audit-charts"
 					class="flex-1 grid gap-2"
 					style="grid-template-columns: repeat({chartColumns}, minmax(0, 1fr)); grid-auto-rows: {chartRows}; align-content: {chartCount >
 					2
@@ -1453,7 +1454,10 @@
 		</div>
 	</div>
 	<div class="card px-6 py-4 bg-surface-50-950 flex flex-col shadow-lg">
-		<div class="flex flex-row items-center font-semibold justify-between">
+		<div
+			class="flex flex-row items-center font-semibold justify-between"
+			data-testid="audit-requirements"
+		>
 			<div>
 				<span class="h4">{m.associatedRequirements()}</span>
 				<span class="badge bg-violet-400 text-white ml-1 rounded-xl">

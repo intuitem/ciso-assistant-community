@@ -6,10 +6,12 @@
 	import SideBarNavigation from './SideBarNavigation.svelte';
 	import SideBarToggle from './SideBarToggle.svelte';
 	import { isBelowMd } from '#lib/utils/viewport.js';
-	import { writable } from 'svelte/store';
+	import { get, writable } from 'svelte/store';
 
+	import { hasPermissionAnywhere, isAccessAllowed } from '#lib/utils/access-control.js';
+	import { offersExcelImport } from '#lib/utils/setup-import.js';
 	import { getCookie, setCookie } from '#lib/utils/cookies.js';
-	import { driverInstance, tableHandlers, getStartedTrigger } from '#lib/utils/stores.js';
+	import { driverInstance, fullMenu, getStartedTrigger, tableHandlers } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 
 	import { refreshAll } from '$app/navigation';
@@ -201,42 +203,99 @@
 	const modalStore = getModalStore();
 	const flash = getFlash(page);
 
-	function modalFirstLogin(): void {
+	async function unfinishedJourney() {
+		if (sideBarVisibleItems.presets === false || !user?.accessible_domains?.length) return;
+		const response = await fetch('/journeys?ordering=-updated_at&limit=10').catch(() => null);
+		const journeys = response?.ok ? (await response.json().catch(() => null))?.results : null;
+		for (const { id, name, steps } of journeys ?? []) {
+			const applicable = (steps ?? []).filter((s: any) => s.status !== 'not_applicable');
+			const completed = applicable.filter((s: any) => ['done', 'skipped'].includes(s.status));
+			if (completed.length < applicable.length) {
+				return { id, name, completed: completed.length, total: applicable.length };
+			}
+		}
+	}
+
+	async function modalFirstLogin(opensByItself = false) {
+		const openDialog = modalStore.triggerLater();
+		const journey = await unfinishedJourney();
+		const tour = {
+			label: m.showGuidedTour(),
+			description: m.showGuidedTourDescription(),
+			action: triggerVisit,
+			btnIcon: 'fa-wand-magic-sparkles',
+			testId: 'first-login-tour',
+			allowed: true
+		};
+		const loadDemo = {
+			label: m.loadDemoData(),
+			description: m.loadDemoDataDescription(),
+			action: loadDemoDomain,
+			btnIcon: 'fa-file-import',
+			async: true,
+			testId: 'first-login-demo',
+			allowed: isAccessAllowed(user, 'add_folder', user?.root_folder_id)
+		};
+		const chooseModules = {
+			label: m.customizeFeatureFlags(),
+			description: m.customizeFeatureFlagsDescription(),
+			action: () => {
+				window.location.href = '/settings?tab=featureFlags';
+				return true;
+			},
+			btnIcon: 'fa-sliders',
+			testId: 'first-login-modules',
+			allowed: hasPermissionAnywhere(user, 'change_globalsettings')
+		};
 		const modalComponent: ModalComponent = {
 			ref: FirstLoginModal,
 			props: {
+				setDismissed: opensByItself ? setOnboardingDismissed : undefined,
 				actions: [
-					{
-						label: user?.is_admin ? m.setupWizard() : m.browsePresets(),
-						description: user?.is_admin ? m.setupWizardDescription() : m.browsePresetsDescription(),
-						action: () => {
-							window.location.href = user?.is_admin ? '/setup' : '/presets';
-							return true;
-						},
-						btnIcon: 'fa-rocket'
-					},
-					{
-						label: m.showGuidedTour(),
-						description: m.showGuidedTourDescription(),
-						action: triggerVisit,
-						btnIcon: 'fa-wand-magic-sparkles'
-					},
-					{
-						label: m.loadDemoData(),
-						description: m.loadDemoDataDescription(),
-						action: loadDemoDomain,
-						btnIcon: 'fa-file-import',
-						async: true
-					},
-					{
-						label: m.customizeFeatureFlags(),
-						description: m.customizeFeatureFlagsDescription(),
-						action: () => {
-							window.location.href = '/settings?tab=featureFlags';
-							return true;
-						},
-						btnIcon: 'fa-sliders'
-					}
+					...(journey
+						? [
+								{
+									label: m.resumeJourney(),
+									description: `${journey.name} · ${m.stepsCompleted({
+										completed: String(journey.completed),
+										total: String(journey.total)
+									})}`,
+									action: () => {
+										window.location.href = `/journeys/${journey.id}`;
+										return true;
+									},
+									btnIcon: 'fa-route',
+									testId: 'first-login-resume'
+								}
+							]
+						: []),
+					user?.is_admin
+						? {
+								label: m.setupWizard(),
+								description: offersExcelImport
+									? m.setupWizardExcelDescription()
+									: m.setupWizardDescription(),
+								action: () => {
+									window.location.href = '/setup';
+									return true;
+								},
+								btnIcon: 'fa-rocket',
+								testId: 'first-login-setup'
+							}
+						: {
+								label: m.browsePresets(),
+								description: m.browsePresetsDescription(),
+								action: () => {
+									window.location.href = '/presets';
+									return true;
+								},
+								btnIcon: 'fa-rocket',
+								testId: 'first-login-journeys'
+							},
+					// The tour shows little on an empty instance, and the wizard picks the modules.
+					...(opensByItself ? [loadDemo] : [tour, loadDemo, chooseModules]).filter(
+						(action) => action.allowed
+					)
 				]
 			}
 		};
@@ -244,17 +303,17 @@
 			type: 'component',
 			component: modalComponent,
 			title: m.firstTimeLoginModalTitle(),
-			body: m.firstTimeLoginModalDescription(),
-			response: dismissOnboarding
+			body: m.firstTimeLoginModalDescription()
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
-	function dismissOnboarding(): void {
-		if (user?.preferences?.ui?.onboarding_dismissed) return;
+	function setOnboardingDismissed(dismissed: boolean): void {
 		fetch('/fe-api/user-preferences', {
 			method: 'PATCH',
-			body: JSON.stringify({ ui: { onboarding_dismissed: true } })
+			body: JSON.stringify({ ui: { onboarding_dismissed: dismissed } }),
+			// Picking an action right after may leave the page.
+			keepalive: true
 		});
 	}
 
@@ -278,9 +337,9 @@
 		}
 		flash.set({ type: 'success', message: m.successfullyImportedFolder() });
 
-		await goto('/folders', {
+		await goto('/analytics', {
 			crumbs: breadcrumbs,
-			label: m.domains(),
+			label: m.analytics(),
 			breadcrumbAction: 'replace'
 		});
 
@@ -294,6 +353,9 @@
 
 	function triggerVisit() {
 		const translatedSteps = steps;
+		// Some steps point at advanced entries.
+		const fullMenuBefore = get(fullMenu);
+		fullMenu.set(true);
 		const driverObj = driver({
 			showProgress: true,
 			steps: translatedSteps,
@@ -307,7 +369,10 @@
 				// Reposition once the drawer transition (300ms) has ended
 				setTimeout(() => driverObj.isActive() && driverObj.refresh(), 350);
 			},
-			onDestroyed: () => closeDrawer()
+			onDestroyed: () => {
+				fullMenu.set(fullMenuBefore);
+				closeDrawer();
+			}
 		});
 		$driverInstance = driverObj;
 		driverObj.drive();
@@ -316,13 +381,14 @@
 
 	onMount(() => {
 		const showFirstLoginModal =
-			getCookie('show_first_login_modal') === 'true' &&
+			// Not every way to log in sets it: only 'false' means already shown since the last login.
+			getCookie('show_first_login_modal') !== 'false' &&
 			!user.preferences?.ui?.onboarding_dismissed &&
 			user.accessible_domains.length === 0;
 		// NOTE: For now, there is only a single guided tour, which is targeted at an administrator.
 		// Later, we will have tours for domain managers, analysts etc.
 		if (showFirstLoginModal && user.is_admin) {
-			modalFirstLogin();
+			modalFirstLogin(true);
 		}
 		setCookie('show_first_login_modal', 'false');
 	});
@@ -418,7 +484,7 @@
 			</button>
 			<SideBarHeader />
 			<SideBarNavigation {sideBarVisibleItems} />
-			<SideBarFooter on:getStarted={modalFirstLogin} />
+			<SideBarFooter on:getStarted={() => modalFirstLogin()} />
 		</nav>
 	</aside>
 	{#if $loading}

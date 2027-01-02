@@ -144,3 +144,36 @@ it('keeps the rows of a table from md upwards', () => {
 	expect(screen.getByText('cost 1')).toBeTruthy();
 	expect(screen.queryByTestId('card-fields-toggle')).toBeNull();
 });
+
+describe('an empty table', () => {
+	const empty = { source: { ...source, body: [], meta: [] } };
+	const onEmptyAdd = vi.fn();
+
+	it('offers to create only when nothing narrows it, and clears what does', async () => {
+		show({ ...empty, onEmptyAdd });
+		expect(screen.getByTestId('table-empty').textContent).toContain('noEntriesFound');
+
+		const search = screen.getByTestId('search-input') as HTMLInputElement;
+		await fireEvent.input(search, { target: { value: 'zzz' } });
+		expect(screen.getByTestId('table-empty').textContent).toContain('noResults');
+		expect(screen.queryByTestId('table-empty-add')).toBeNull();
+
+		await fireEvent.click(screen.getByTestId('table-empty-clear'));
+		expect(search.value).toBe('');
+		expect(screen.queryByTestId('table-empty-clear')).toBeNull();
+	});
+
+	it('offers to create only to someone who may', async () => {
+		vi.stubGlobal('fetch', async () => Response.json({ count: 0, results: [] }));
+		const props = { ...empty, URLModel: 'assets', onEmptyAdd };
+		const { unmount } = show(props);
+		await screen.findByText('noEntriesFound', {}, { timeout: 3000 });
+		expect(screen.queryByTestId('table-empty-add')).toBeNull();
+		unmount();
+
+		page.data = { user: { roles: [], permissions: {}, permission_sets: [['add_asset']] } } as any;
+		show(props);
+		await fireEvent.click(await screen.findByTestId('table-empty-add', {}, { timeout: 3000 }));
+		expect(onEmptyAdd).toHaveBeenCalledOnce();
+	});
+});

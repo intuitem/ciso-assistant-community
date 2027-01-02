@@ -14,6 +14,7 @@ const sources = readdirSync(join(process.cwd(), 'src'), { recursive: true, encod
 describe('page explanations', () => {
 	it.each(Object.entries(PAGE_HELP))('%s has its strings and its documentation', (_, help) => {
 		const keys = ['What', 'When', 'First'].map((part) => `pageHelp${help.key}${part}`);
+		if (help.addModel) keys.push(`pageHelp${help.key}FirstReader`);
 		keys.push(...(help.tour ?? []).map((_, i) => `pageTour${help.key}${i + 1}`));
 		for (const catalogue of catalogues) {
 			for (const key of keys) expect(catalogue[key], key).toBeTruthy();

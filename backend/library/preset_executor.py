@@ -199,13 +199,14 @@ class PresetExecutor:
         folder_id: str | None = None,
         create_objects: bool = True,
         apply_feature_flags: bool = True,
+        keep_enabled_modules: bool = False,
         project: Project | None = None,
         load_dependencies: bool = True,
     ) -> PresetJourney:
         if load_dependencies:
             self._load_dependencies()
         if apply_feature_flags:
-            self._apply_feature_flags()
+            self._apply_feature_flags(keep_enabled=keep_enabled_modules)
         if folder_id:
             folder = Folder.objects.get(id=folder_id)
             self._sequence = (
@@ -275,7 +276,8 @@ class PresetExecutor:
             journey.save()
             return journey
         if apply_feature_flags:
-            self._apply_feature_flags()
+            # Other journeys may rely on the modules already enabled.
+            self._apply_feature_flags(keep_enabled=True)
 
         folder = journey.folder
         perimeter = self._create_default_perimeter(
@@ -412,7 +414,7 @@ class PresetExecutor:
                 logger.error("Failed to load dependency", urn=dep_urn, error=e)
                 raise
 
-    def _apply_feature_flags(self):
+    def _apply_feature_flags(self, keep_enabled: bool = False):
         flags_config = self._preset.feature_flags or {}
         if not flags_config:
             return
@@ -435,16 +437,17 @@ class PresetExecutor:
         PROTECTED_FLAGS = {"journeys"}
 
         before = dict(settings_obj.value or {})
+        disabled = [] if keep_enabled else flags_config.get("disable", [])
         # Start from current value, then set all known flags to False
         value = dict(settings_obj.value or {})
         for flag in all_flags:
-            if flag not in PROTECTED_FLAGS:
+            if flag not in PROTECTED_FLAGS and not keep_enabled:
                 value[flag] = False
 
         # Enable only the flags the preset requests
         for flag in flags_config.get("enable", []):
             value[flag] = True
-        for flag in flags_config.get("disable", []):
+        for flag in disabled:
             value[flag] = False
 
         from global_settings.utils import (
@@ -452,7 +455,7 @@ class PresetExecutor:
             clear_feature_flags_cache,
         )
 
-        apply_flag_requirements(value, set(flags_config.get("disable", [])))
+        apply_flag_requirements(value, set(disabled))
         settings_obj.value = value
         settings_obj.save()
 

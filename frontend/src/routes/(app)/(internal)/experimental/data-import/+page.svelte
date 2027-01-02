@@ -5,6 +5,7 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { translateChoiceLabel } from '#lib/utils/i18n.js';
 	import { canPerformAction, canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import * as m from '#paraglide/messages.js';
@@ -280,6 +281,17 @@
 
 	const globalFolderId = $derived(
 		data.folders.find((f: { content_type?: string }) => f.content_type === 'GLOBAL')?.id
+	);
+	// On a new instance, everything would land in Global.
+	const needsFirstDomain = $derived(
+		globalFolderId &&
+			data.folders.length === 1 &&
+			canPerformAction({
+				user: page.data.user,
+				action: 'add',
+				model: 'folder',
+				domain: globalFolderId
+			})
 	);
 	const mayMap = (action: 'add' | 'change') =>
 		canPerformAction({
@@ -898,6 +910,34 @@
 		</ol>
 	</header>
 
+	{#if !file && needsFirstDomain}
+		<form
+			method="POST"
+			action="?/createDomain"
+			use:enhance
+			class="card bg-surface-50-950 border border-surface-200-800 shadow-sm p-4"
+			data-testid="data-import-first-domain"
+		>
+			<label class="flex flex-col gap-1.5 text-sm font-semibold">
+				{m.setupOrgName()}
+				<span class="flex flex-wrap gap-2">
+					<input
+						type="text"
+						name="name"
+						class="input max-w-115 min-w-48 flex-1 font-normal"
+						required
+						pattern=".*\S.*"
+						maxlength="200"
+					/>
+					<button type="submit" class="btn preset-filled-primary-500">{m.addDomain()}</button>
+				</span>
+				<span class="text-xs font-normal text-surface-600-400">{m.setupOrgNameHelp()}</span>
+			</label>
+			{#if page.form?.domainError}
+				<p class="mt-2 text-sm text-error-600-400" role="alert">{page.form.domainError}</p>
+			{/if}
+		</form>
+	{/if}
 	{#if !file}
 		<label
 			for="data-import-file"

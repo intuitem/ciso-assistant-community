@@ -10,6 +10,7 @@
 		startTour,
 		type Experience
 	} from '#lib/utils/page-help.js';
+	import { canPerformAction } from '#lib/utils/access-control.js';
 	import { fullScreen, pageHelpOpen } from '#lib/utils/stores.js';
 	import ExperiencePicker from './ExperiencePicker.svelte';
 
@@ -18,6 +19,16 @@
 	const user = $derived(page.data.user);
 	const help = $derived(getPageHelp(page.url.pathname));
 	const experience = $derived(user?.preferences?.ui?.experience);
+
+	const canStart = $derived(
+		!help?.addModel ||
+			canPerformAction({
+				user,
+				action: 'add',
+				model: help.addModel,
+				domain: user?.root_folder_id
+			})
+	);
 
 	// What was closed is only known in the browser: render after mount, or the panel blinks.
 	let mounted = $state(false);
@@ -89,7 +100,9 @@
 				</div>
 				<div>
 					<dt class="font-semibold text-violet-700 dark:text-violet-300">{m.pageHelpFirst()}</dt>
-					<dd class="mt-1 text-surface-700-300">{helpText(help, 'First')}</dd>
+					<dd class="mt-1 text-surface-700-300">
+						{helpText(help, canStart ? 'First' : 'FirstReader')}
+					</dd>
 				</div>
 			</dl>
 			<div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">

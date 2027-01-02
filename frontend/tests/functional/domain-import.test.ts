@@ -90,15 +90,18 @@ test('User can load demo data', async ({ logedPage, page }) => {
 		await page.getByTestId('sidebar-more-btn').click();
 		await page.getByTestId('get-started-button').click();
 
-		// Click the "Load Demo Data" action (index 2) in the FirstLoginModal.
-		await page.getByTestId('first-login-action-2').click();
+		// Click the demo data action in the FirstLoginModal.
+		await page.getByTestId('first-login-demo').click();
 
 		// Verify that a toast with demo data success message appears.
 		const toast = page.getByTestId('toast');
 		await expect(toast).toBeVisible({ timeout: 1800000 });
 		await expect(toast).toHaveText(/successfully imported/i);
 
+		await expect(page).toHaveURL(/\/analytics$/);
+
 		// Confirm that the new row count is greater than the initial.
+		await navigateToFolders(page);
 		// take a quick nap to make sure the data is loaded
 		await page.waitForTimeout(3000);
 		const newRowCount = await getRowCount(page);

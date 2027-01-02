@@ -13,6 +13,22 @@ export interface NavItem {
 	globalPermissions?: string[];
 }
 
+/** Reference lists that someone new to the field can do without at first. */
+export const ADVANCED_ENTRIES = [
+	'teams',
+	'userGroups',
+	'threats',
+	'referenceControls',
+	'requirementMappingSets',
+	'riskMatrices',
+	'documentTemplates',
+	'lbListLibraryBuilder',
+	'labels',
+	'terminologies',
+	'objectClassifications',
+	'assetClasses'
+];
+
 /**
  * Permission visibility of a sidebar entry, shared by the sidebar and the command palette so
  * the two cannot offer different pages. Feature flags are a separate axis

@@ -4,7 +4,7 @@ description: Load a complete fictional organisation to explore every module befo
 
 # Exploring with demo data
 
-An empty instance says little about what the platform does. **Load demo data** fills it with a complete, fictional organisation, so you can click through audits, risks and dashboards that already hold realistic content before modelling your own.
+An empty instance says little about what the platform does. **Explore with sample data** fills it with a complete, fictional organisation, so you can click through audits, risks and dashboards that already hold realistic content before modelling your own.
 
 ## What you get
 
@@ -19,7 +19,7 @@ The modules the demo uses are switched on (for instance **workflows**, **contrac
 
 ## Load it
 
-Administrators see the **Welcome to CISO Assistant!** dialog at their first sign-in, while no domain exists yet. Later, open it again with **Get Started** in the top bar. Pick **Load demo data** (_Import a sample environment to explore the platform_); you land on the domains list once it is done.
+Administrators see the **Welcome to CISO Assistant!** dialog at their first sign-in, while no domain exists yet. Later, open it again with **Get Started** in the top bar. Pick **Explore with sample data** (_Load a fictional organisation and click around_); you land on **Analytics** once it is done.
 
 Loading needs permission to add domains. It is refused when:
 

@@ -2613,6 +2613,7 @@ class PresetViewSet(BaseModelViewSet):
                 folder_id=folder_id,
                 create_objects=create_objects,
                 apply_feature_flags=apply_feature_flags,
+                keep_enabled_modules=request.data.get("keep_enabled_modules", False),
             )
             return Response(
                 {"journey_id": str(journey.id)},

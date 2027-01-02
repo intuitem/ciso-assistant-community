@@ -8,6 +8,8 @@ export interface PageHelp {
 	key: string;
 	/** Page of the online documentation, a file of `product-docs/concepts`. */
 	docs: string;
+	/** Without the right to add this model, `First` gives way to `FirstReader`. */
+	addModel?: string;
 	/** What each step of the tour points at. */
 	tour?: string[];
 }
@@ -36,7 +38,20 @@ export const PAGE_HELP: Record<string, PageHelp> = {
 		]
 	},
 	'/risk-scenarios': { key: 'RiskScenarios', docs: 'risk-assessments' },
+	'/risk-scenarios/[id]': { key: 'RiskScenario', docs: 'risk-assessments' },
 	'/compliance-assessments': { key: 'Audits', docs: 'audits' },
+	'/compliance-assessments/[id]': {
+		key: 'Audit',
+		docs: 'audits',
+		tour: [
+			'[data-testid="audit-requirements"]',
+			'[data-testid="flash-mode-button"]',
+			'[data-testid="table-mode-button"]',
+			'[data-testid="audit-charts"]',
+			'[data-testid="action-plan-button"]'
+		]
+	},
+	'/findings-assessments/[id]': { key: 'FindingsAssessment', docs: 'findings-assessments' },
 	'/evidences': { key: 'Evidences', docs: 'evidence' },
 	'/entities': {
 		key: 'Entities',
@@ -45,7 +60,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
 	},
 	'/solutions': { key: 'Solutions', docs: 'third-party-risk' },
 	'/entity-assessments': { key: 'EntityAssessments', docs: 'third-party-risk' },
-	'/presets': { key: 'Presets', docs: 'journeys' },
+	'/presets': { key: 'Presets', docs: 'journeys', addModel: 'loadedlibrary' },
 	'/journeys/[id]': { key: 'Journey', docs: 'journeys' }
 };
 
@@ -57,8 +72,10 @@ export function getPageHelp(pathname: string): PageHelp | undefined {
 
 const text = (key: string): string => (m as unknown as Record<string, () => string>)[key]();
 
-export const helpText = (help: PageHelp, part: 'What' | 'When' | 'First') =>
+export const helpText = (help: PageHelp, part: 'What' | 'When' | 'First' | 'FirstReader') =>
 	text(`pageHelp${help.key}${part}`);
+
+const APP_BAR_HEIGHT = 130;
 
 export function startTour(help: PageHelp) {
 	const steps = (help.tour ?? [])
@@ -78,6 +95,12 @@ export function startTour(help: PageHelp) {
 		nextBtnText: m.next(),
 		prevBtnText: m.previous(),
 		doneBtnText: m.done(),
-		popoverClass: 'custom-driver-theme'
+		popoverClass: 'custom-driver-theme',
+		// driver.js counts a target hidden under the sticky app bar as visible and does not scroll.
+		onHighlightStarted: (element) => {
+			if (!(element instanceof HTMLElement)) return;
+			element.style.scrollMarginTop = `${APP_BAR_HEIGHT}px`;
+			if (element.getBoundingClientRect().top < APP_BAR_HEIGHT) element.scrollIntoView();
+		}
 	}).drive();
 }

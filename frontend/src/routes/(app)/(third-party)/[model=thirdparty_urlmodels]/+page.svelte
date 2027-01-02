@@ -66,6 +66,15 @@
 	<div class="shadow-lg">
 		{#key URLModel}
 			<ModelTable
+				onEmptyAdd={[
+					'risk-matrices',
+					'frameworks',
+					'requirement-mapping-sets',
+					'user-groups',
+					'role-assignments'
+				].includes(URLModel)
+					? undefined
+					: modalCreateForm}
 				source={data.table}
 				deleteForm={data.deleteForm}
 				{URLModel}

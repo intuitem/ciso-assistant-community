@@ -9,15 +9,18 @@
 		classes?: string;
 		btnIcon?: string;
 		description?: string;
+		testId: string;
 	}
 
 	interface Props {
 		/** Exposes parent props to this component. */
 		parent: any;
 		actions: Action[];
+		/** Given when the window opened by itself: saves whether it may do so again. */
+		setDismissed?: (dismissed: boolean) => void;
 	}
 
-	let { parent, actions }: Props = $props();
+	let { parent, actions, setDismissed }: Props = $props();
 
 	const modalStore: ModalStore = getModalStore();
 
@@ -69,7 +72,7 @@
 					{@const isPreset = i === 0}
 					{@const isLoading = loadingAction === i}
 					<button
-						data-testid="first-login-action-{i}"
+						data-testid={action.testId}
 						onclick={(e) => handleAction(action, i, e)}
 						disabled={loadingAction !== null}
 						class="group w-full text-left rounded-xl border-2 p-4 transition-all duration-200
@@ -126,10 +129,21 @@
 		</div>
 
 		<!-- Footer -->
-		<div class="px-8 pb-6 pt-2 flex justify-end">
+		<div class="px-8 pb-6 pt-2 flex items-center justify-between gap-4">
+			{#if setDismissed}
+				<label class="flex items-center gap-2 text-sm text-surface-600-400 cursor-pointer">
+					<input
+						type="checkbox"
+						class="checkbox"
+						data-testid="first-login-dismiss"
+						onchange={(e) => setDismissed(e.currentTarget.checked)}
+					/>
+					{m.dontShowAgain()}
+				</label>
+			{/if}
 			<button
 				onclick={parent.onClose}
-				class="text-sm text-surface-500 hover:text-surface-600-400 transition-colors cursor-pointer"
+				class="ms-auto text-sm text-surface-500 hover:text-surface-600-400 transition-colors cursor-pointer"
 			>
 				{m.skipForNow()}
 			</button>

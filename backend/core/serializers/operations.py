@@ -943,6 +943,7 @@ class PresetReadSerializer(BaseModelSerializer):
     scaffolded_objects = serializers.SerializerMethodField()
     labels = serializers.SerializerMethodField()
     steps_count = serializers.SerializerMethodField()
+    creates_controls = serializers.SerializerMethodField()
 
     class Meta:
         model = Preset
@@ -963,6 +964,7 @@ class PresetReadSerializer(BaseModelSerializer):
             "scaffolded_objects",
             "labels",
             "steps_count",
+            "creates_controls",
             "has_gates",
             "for_projects",
             "created_at",
@@ -977,6 +979,12 @@ class PresetReadSerializer(BaseModelSerializer):
 
     def get_steps_count(self, obj) -> int:
         return len(obj.steps or [])
+
+    def get_creates_controls(self, obj) -> bool:
+        return any(
+            item.get("create_suggested_controls")
+            for item in obj.scaffolded_objects or []
+        )
 
     @cached_property
     def _labels_by_urn(self) -> dict[str, set[str]]:

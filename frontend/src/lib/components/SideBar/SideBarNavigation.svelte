@@ -6,9 +6,10 @@
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
-	import { canSeeNavItem } from '#lib/components/SideBar/navVisibility.js';
+	import { ADVANCED_ENTRIES, canSeeNavItem } from '#lib/components/SideBar/navVisibility.js';
 	import { findActiveNavItem } from '#lib/components/SideBar/activeNavItem.js';
-	import { driverInstance } from '#lib/utils/stores.js';
+	import { driverInstance, fullMenu } from '#lib/utils/stores.js';
+	import { m } from '#paraglide/messages.js';
 
 	const user = page.data.user;
 
@@ -33,10 +34,27 @@
 			.flatMap((item) =>
 				item.items
 					.filter((subItem) => sideBarVisibleItems?.[subItem.name] !== false)
-					.map((subItem) => ({ href: subItem.href, section: item.name }))
+					.map((subItem) => ({ name: subItem.name, href: subItem.href, section: item.name }))
 			)
 	);
 	const activeItem = $derived(findActiveNavItem(visibleItems, page.url));
+
+	const isBeginner = $derived(page.data.user?.preferences?.ui?.experience === 'new');
+	const hasAdvanced = $derived(visibleItems.some(({ name }) => ADVANCED_ENTRIES.includes(name)));
+	const shownItems = $derived(
+		isBeginner && !$fullMenu
+			? {
+					...sideBarVisibleItems,
+					// The current page always keeps its entry.
+					...Object.fromEntries(
+						ADVANCED_ENTRIES.filter((name) => name !== activeItem?.name).map((name) => [
+							name,
+							false
+						])
+					)
+				}
+			: sideBarVisibleItems
+	);
 
 	// Open the section holding the current page, e.g. after jumping there from the command palette.
 	$effect(() => {
@@ -64,7 +82,7 @@
 		class="space-y-4"
 	>
 		{#each items as item}
-			{#if sideBarVisibleItems && sideBarVisibleItems[item.name] !== false && item.items.some((subItem) => sideBarVisibleItems[subItem.name] !== false)}
+			{#if shownItems && shownItems[item.name] !== false && item.items.some((subItem) => shownItems[subItem.name] !== false)}
 				<Accordion.Item value={item.name} id={item.name.toLowerCase().replace(' ', '-')}>
 					<Accordion.ItemTrigger class="flex w-full items-center cursor-pointer">
 						<SideBarCategory {item} />
@@ -85,10 +103,25 @@
 						</Accordion.ItemIndicator>
 					</Accordion.ItemTrigger>
 					<Accordion.ItemContent class="space-y-2">
-						<SideBarItem item={item.items} {sideBarVisibleItems} activeHref={activeItem?.href} />
+						<SideBarItem
+							item={item.items}
+							sideBarVisibleItems={shownItems}
+							activeHref={activeItem?.href}
+						/>
 					</Accordion.ItemContent>
 				</Accordion.Item>
 			{/if}
 		{/each}
 	</Accordion>
+	{#if isBeginner && hasAdvanced}
+		<button
+			type="button"
+			class="mt-4 w-full px-4 py-2 text-left rtl:text-right text-sm text-surface-600-400 hover:underline cursor-pointer"
+			aria-expanded={$fullMenu}
+			data-testid="sidebar-full-menu"
+			onclick={() => ($fullMenu = !$fullMenu)}
+		>
+			{$fullMenu ? m.showLess() : m.showMore()}
+		</button>
+	{/if}
 </nav>

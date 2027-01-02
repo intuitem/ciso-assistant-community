@@ -1,10 +1,13 @@
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getStartedTrigger } from '#lib/utils/stores.js';
 
 const mocks = vi.hoisted(() => ({
 	afterNavigate: undefined as undefined | ((navigation: { type: string }) => void),
 	small: true,
+	user: { accessible_domains: [] } as Record<string, any>,
+	openDialog: vi.fn(),
 	resize: (_small: boolean) => {}
 }));
 
@@ -12,9 +15,19 @@ vi.mock('$app/navigation', () => ({
 	afterNavigate: (fn: (navigation: { type: string }) => void) => (mocks.afterNavigate = fn),
 	refreshAll: async () => {}
 }));
-vi.mock('$app/state', () => ({ page: { data: { user: { accessible_domains: [] } } } }));
+vi.mock('$app/state', () => ({
+	page: {
+		data: {
+			get user() {
+				return mocks.user;
+			}
+		}
+	}
+}));
 vi.mock('sveltekit-flash-message', () => ({ getFlash: () => ({ set: () => {} }) }));
-vi.mock('#lib/components/Modals/stores.js', () => ({ getModalStore: () => ({}) }));
+vi.mock('#lib/components/Modals/stores.js', () => ({
+	getModalStore: () => ({ triggerLater: () => mocks.openDialog })
+}));
 vi.mock('#lib/components/Modals/FirstLoginModal.svelte', () => ({ default: () => {} }));
 vi.mock('#lib/utils/breadcrumbs.js', () => ({ breadcrumbs: {}, goto: async () => {} }));
 vi.mock('#lib/utils/stores.js', async () => {
@@ -115,5 +128,94 @@ describe('SideBar', () => {
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 		await tick();
 		expect(document.body.style.overflow).toBe('');
+	});
+});
+
+describe('welcome window', () => {
+	const shownCookie = (value: string) =>
+		(document.cookie = `show_first_login_modal=${value}; path=/`);
+
+	beforeEach(() => {
+		mocks.openDialog.mockClear();
+		shownCookie('; max-age=0');
+	});
+
+	afterEach(() => {
+		mocks.user = { accessible_domains: [] };
+		vi.unstubAllGlobals();
+	});
+
+	async function logIn(user: Record<string, any>, cookie?: string) {
+		mocks.user = { is_admin: true, accessible_domains: [], ...user };
+		if (cookie) shownCookie(cookie);
+		await openSideBar({ small: false });
+		await new Promise((resolve) => setTimeout(resolve));
+		return mocks.openDialog.mock.calls.length > 0;
+	}
+
+	it('opens after any kind of login', async () => {
+		expect(await logIn({})).toBe(true);
+	});
+
+	it.each([
+		['already shown since the login', {}, 'false'],
+		['not wanted any more', { preferences: { ui: { onboarding_dismissed: true } } }, 'true'],
+		['work has started', { accessible_domains: ['a'] }, 'true'],
+		['not an administrator', { is_admin: false }, 'true']
+	])('stays closed: %s', async (_, user, cookie) => {
+		expect(await logIn(user, cookie)).toBe(false);
+	});
+
+	const offered = () =>
+		mocks.openDialog.mock.calls[0][0].component.props.actions.map((a: any) => a.testId);
+	const admin = {
+		root_folder_id: 'root',
+		domain_permissions: { root: 0 },
+		permission_sets: [['add_folder', 'change_globalsettings']]
+	};
+
+	it('offers a new administrator two ways to start', async () => {
+		await logIn(admin);
+		expect(offered()).toEqual(['first-login-setup', 'first-login-demo']);
+	});
+
+	it.each([
+		[
+			'everything to an administrator',
+			{ ...admin, accessible_domains: ['a'] },
+			['first-login-setup', 'first-login-tour', 'first-login-demo', 'first-login-modules']
+		],
+		[
+			'only what they may do to others',
+			{
+				...admin,
+				is_admin: false,
+				domain_permissions: { a: 0 },
+				permission_sets: [['add_folder']],
+				accessible_domains: ['a']
+			},
+			['first-login-journeys', 'first-login-tour']
+		]
+	])('Get Started offers %s', async (_, user, expected) => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('{}'))
+		);
+		await logIn(user);
+		getStartedTrigger.set(true);
+		await vi.waitFor(() => expect(mocks.openDialog).toHaveBeenCalled());
+		expect(offered()).toEqual(expected);
+	});
+
+	it('saves the choice not to see it again', async () => {
+		const request = vi.fn(async () => new Response());
+		vi.stubGlobal('fetch', request);
+		await logIn({});
+		expect(request).not.toHaveBeenCalled();
+		mocks.openDialog.mock.calls[0][0].component.props.setDismissed(true);
+		expect(request).toHaveBeenCalledWith(
+			'/fe-api/user-preferences',
+			expect.objectContaining({ body: JSON.stringify({ ui: { onboarding_dismissed: true } }) })
+		);
 	});
 });

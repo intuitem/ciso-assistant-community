@@ -7,6 +7,7 @@
 	import { fullScreen } from '#lib/utils/stores.js';
 	import type { Experience } from '#lib/utils/page-help.js';
 	import { flagsAfterPreset, menuPreview, rankPresets, type Goal } from '#lib/utils/setup.js';
+	import { offersExcelImport } from '#lib/utils/setup-import.js';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import ExperiencePicker from '#lib/components/PageHelp/ExperiencePicker.svelte';
 	import type { PageData } from './$types';
@@ -46,6 +47,16 @@
 			label: m.setupGoalVendor(),
 			help: m.setupGoalVendorHelp()
 		},
+		...(offersExcelImport
+			? [
+					{
+						value: 'import' as const,
+						icon: 'fa-file-excel',
+						label: m.setupGoalImport(),
+						help: m.setupGoalImportHelp()
+					}
+				]
+			: []),
 		{ value: 'demo', icon: 'fa-binoculars', label: m.setupGoalDemo(), help: m.setupGoalDemoHelp() }
 	];
 
@@ -61,7 +72,8 @@
 	const sectors: Record<string, string> = {
 		FINANCE: m.setupSectorFinance(),
 		GOVERNMENT: m.setupSectorGovernment(),
-		HEALTH: m.setupSectorHealth()
+		HEALTH: m.setupSectorHealth(),
+		CLOUD: m.setupSectorCloud()
 	};
 	const matchNames: Record<string, string> = {
 		...countries,
@@ -76,26 +88,40 @@
 	let picked = $state<string | null>(null);
 	let experience: Experience = $state(data.user?.preferences?.ui?.experience ?? 'new');
 	let name = $state('');
+	let domain = $state('');
 	let busy = $state(false);
 	let error = $state('');
 	let heading: HTMLHeadingElement | undefined = $state();
 
 	const ranking = $derived(rankPresets(data.presets, goal, organisation));
+	// Nothing is preselected without a good reason: the first of the list may suit another country.
 	const preset = $derived(
-		(ranking.choices.find((choice) => choice.preset.id === picked) ?? ranking.choices[0])?.preset
+		ranking.choices.length === 1
+			? ranking.choices[0].preset
+			: ranking.choices.find((choice) => choice.preset.id === (picked ?? ranking.recommended))
+					?.preset
 	);
 	const asksOrganisation = $derived(['basics', 'cert', 'reg'].includes(goal));
-	const ready = $derived(goal === 'demo' || Boolean(preset));
+	const available = $derived(goal === 'demo' || ranking.choices.length > 0);
 
-	// The menu belongs to everyone here: change it unasked only while there is nothing to disturb.
+	// The menu belongs to everyone here: once it is in use, a goal only adds to it.
 	const isNewInstance = data.user.accessible_domains.length === 0;
-	let adaptMenu = $state(isNewInstance);
+	let adaptMenu = $state(true);
 	const flags = $derived(page.data.featureflags ?? {});
+	const previewed = $derived(goal === 'demo' ? undefined : (preset ?? ranking.choices[0]?.preset));
+	const nextFlags = $derived(
+		previewed ? flagsAfterPreset(flags, previewed, !isNewInstance) : flags
+	);
+	const changesMenu = $derived(Object.keys(flags).some((flag) => flags[flag] !== nextFlags[flag]));
 	const menu = $derived(
-		menuPreview(
-			goal !== 'demo' && preset && adaptMenu ? flagsAfterPreset(flags, preset) : flags,
-			data.user
-		)
+		menuPreview(adaptMenu ? nextFlags : flags, data.user, experience === 'new')
+	);
+	const menuNote = $derived(
+		!adaptMenu || !changesMenu
+			? m.setupMenuUnchanged()
+			: isNewInstance
+				? m.setupMenuNote()
+				: m.setupMenuAdded()
 	);
 
 	const created = $derived.by(() => {
@@ -110,6 +136,7 @@
 		if (types.delete('compliance_assessment')) {
 			items.push([m.setupMadeAudit(), m.setupMadeAuditHelp()]);
 		}
+		if (preset?.creates_controls) items.push([m.setupMadeControls(), m.setupMadeControlsHelp()]);
 		if (types.delete('risk_assessment')) items.push([m.setupMadeRisk(), m.setupMadeRiskHelp()]);
 		if (types.delete('asset')) items.push([m.setupMadeAssets(), m.setupMadeAssetsHelp()]);
 		if (types.delete('entity')) items.push([m.setupMadeVendors(), m.setupMadeVendorsHelp()]);
@@ -137,9 +164,9 @@
 		}).catch(() => null);
 	}
 
-	async function skip() {
+	async function leaveFor(href: string) {
 		await savePreferences({});
-		window.location.href = '/';
+		window.location.href = href;
 	}
 
 	function errorMessage(body: any): string {
@@ -170,9 +197,10 @@
 							headers: { 'Content-Type': 'application/json' },
 							body: JSON.stringify({
 								preset_id: preset?.id,
-								folder_name: name.trim(),
+								...(domain ? { folder_id: domain } : { folder_name: name.trim() }),
 								create_objects: true,
-								apply_feature_flags: adaptMenu
+								apply_feature_flags: adaptMenu,
+								keep_enabled_modules: !isNewInstance
 							})
 						});
 			const body = await response.json().catch(() => null);
@@ -192,6 +220,16 @@
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
+		// The import page has its own steps, and asks for the first domain if there is none.
+		if (goal === 'import') {
+			busy = true;
+			leaveFor('/experimental/data-import');
+			return;
+		}
+		if (step === 2 && goal !== 'demo' && !preset) {
+			error = m.setupPickOne();
+			return;
+		}
 		if (step < STEPS.length) goTo(step + 1);
 		else create();
 	}
@@ -203,17 +241,17 @@
 </script>
 
 <!-- Covers the app shell from the first paint; the store then takes it out of the tab order. -->
-<div class="fixed inset-0 z-[80] overflow-y-auto bg-surface-50-950">
+<div class="fixed inset-0 z-[80] overflow-y-auto scroll-pb-28 bg-surface-50-950">
 	<div class="flex min-h-full flex-wrap">
 		<form
 			onsubmit={submit}
-			class="flex min-w-0 flex-[999_1_560px] flex-col gap-7 px-5 pb-8 pt-6 md:px-10 xl:px-16"
+			class="flex min-w-0 flex-[999_1_560px] flex-col gap-7 px-5 pt-6 md:px-10 xl:px-16"
 		>
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<Logo height={72} width={144} />
 				<button
 					type="button"
-					onclick={skip}
+					onclick={() => leaveFor('/')}
 					disabled={busy}
 					data-testid="setup-skip"
 					class="min-h-8 text-sm font-medium text-surface-600-400 hover:underline cursor-pointer"
@@ -334,7 +372,7 @@
 					</div>
 				{/if}
 				<p role="status" class="text-sm text-surface-600-400 empty:hidden">
-					{#if !ready}{m.setupNoPreset()}{:else if ranking.noMatch}{m.setupNoMatch()}{/if}
+					{#if !available}{m.setupNoPreset()}{:else if ranking.noMatch}{m.setupNoMatch()}{/if}
 				</p>
 				<div class="flex flex-col gap-3">
 					{#snippet choice(
@@ -390,7 +428,10 @@
 								item.name,
 								item.description,
 								m.setupStepsCount({ count: item.steps_count }),
-								() => (picked = item.id),
+								() => {
+									picked = item.id;
+									error = '';
+								},
 								item.id === ranking.recommended,
 								matches
 							)}
@@ -403,9 +444,25 @@
 				</div>
 			{:else}
 				{@render title(m.setupReadyTitle(), m.setupReadyIntro())}
-				{#if goal !== 'demo'}
+				{#if goal !== 'demo' && !isNewInstance && data.domains.length > 0}
 					<label class="flex max-w-115 flex-col gap-1.5 text-sm font-semibold">
-						{m.setupOrgName()}
+						{m.domain()}
+						<select
+							class="select font-normal"
+							bind:value={domain}
+							disabled={busy}
+							data-testid="setup-domain"
+						>
+							<option value="">{m.setupNewDomain()}</option>
+							{#each data.domains as option (option.id)}
+								<option value={option.id}>{option.name}</option>
+							{/each}
+						</select>
+					</label>
+				{/if}
+				{#if goal !== 'demo' && !domain}
+					<label class="flex max-w-115 flex-col gap-1.5 text-sm font-semibold">
+						{isNewInstance ? m.setupOrgName() : m.setupDomainName()}
 						<input
 							type="text"
 							class="input font-normal"
@@ -416,7 +473,9 @@
 							disabled={busy}
 							data-testid="setup-name"
 						/>
-						<span class="text-xs font-normal text-surface-600-400">{m.setupOrgNameHelp()}</span>
+						<span class="text-xs font-normal text-surface-600-400">
+							{isNewInstance ? m.setupOrgNameHelp() : m.setupDomainNameHelp()}
+						</span>
 					</label>
 				{/if}
 				<ul
@@ -436,7 +495,7 @@
 						</li>
 					{/each}
 				</ul>
-				{#if goal !== 'demo' && !isNewInstance}
+				{#if !isNewInstance && changesMenu}
 					<label class="flex items-start gap-3 text-sm">
 						<input
 							type="checkbox"
@@ -446,19 +505,25 @@
 							data-testid="setup-adapt-menu"
 						/>
 						<span class="flex flex-col gap-0.5">
-							<span class="font-semibold">{m.applyFeatureFlags()}</span>
-							<span class="text-surface-600-400">{m.applyFeatureFlagsHelp()}</span>
+							<span class="font-semibold">{m.setupAddModules()}</span>
+							<span class="text-surface-600-400">{m.setupAddModulesHelp()}</span>
 						</span>
 					</label>
 				{/if}
 			{/if}
 
-			{#if error}
-				<p role="alert" class="text-sm font-medium text-error-600-400" data-testid="setup-error">
-					{error}
-				</p>
-			{/if}
-			<div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
+			<div
+				class="sticky bottom-0 -mx-5 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-surface-200-800 bg-surface-50-950 px-5 py-4 md:-mx-10 md:px-10 xl:-mx-16 xl:px-16"
+			>
+				{#if error}
+					<p
+						role="alert"
+						class="w-full text-sm font-medium text-error-600-400"
+						data-testid="setup-error"
+					>
+						{error}
+					</p>
+				{/if}
 				<div>
 					{#if step > 1}
 						<button
@@ -478,7 +543,7 @@
 					{/if}
 					<button
 						type="submit"
-						disabled={busy || (step > 1 && !ready)}
+						disabled={busy || (step > 1 && !available)}
 						data-testid="setup-next"
 						class="btn min-w-37 bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700"
 					>
@@ -499,7 +564,7 @@
 			<div>
 				<h2 id="setup-menu-title" class="mb-1.5 text-xl font-bold">{m.setupMenuTitle()}</h2>
 				<p class="text-violet-100">
-					{goal !== 'demo' && adaptMenu ? m.setupMenuNote() : m.setupMenuUnchanged()}
+					{menuNote}
 				</p>
 			</div>
 			<div

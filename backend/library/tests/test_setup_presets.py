@@ -119,6 +119,10 @@ def test_starting_point_can_be_applied(admin_client, stem, dependencies, enabled
         if item["id"] == str(preset.id)
     )
     assert listed["labels"] == sorted(source.get("labels", []))
+    assert listed["creates_controls"] == any(
+        item.get("create_suggested_controls")
+        for item in source["objects"]["preset"].get("scaffolded_objects", [])
+    )
     assert listed["steps_count"] == len(source["objects"]["preset"]["journey"]["steps"])
 
     response = admin_client.post(
@@ -138,3 +142,59 @@ def test_starting_point_can_be_applied(admin_client, stem, dependencies, enabled
         assert all(s.assets.exists() and s.threats.exists() for s in scenarios)
     if stem == "preset-first-vendor-review":
         assert Entity.objects.filter(folder=folder).count() == 4
+
+
+def test_a_second_goal_adds_to_the_menu(admin_client):
+    from library.utils import upsert_preset_from_stored_library
+
+    for stem in ("intuitem-common-catalog", "risk-matrix-3x3-mult"):
+        _store(stem)
+    _store("vendor-due-diligence")
+    for name, stem, keep, expected in [
+        ("One", "preset-first-risk-assessment", False, {"risk_management"}),
+        (
+            "Two",
+            "preset-first-vendor-review",
+            True,
+            {"risk_management", "compliance", "tprm"},
+        ),
+    ]:
+        preset = upsert_preset_from_stored_library(_store(stem))
+        response = admin_client.post(
+            f"/api/presets/{preset.id}/apply/",
+            {
+                "folder_name": name,
+                "apply_feature_flags": True,
+                "keep_enabled_modules": keep,
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.json()
+        flags = GlobalSettings.objects.get(name="feature-flags").value
+        assert {flag for flag, on in flags.items() if on} - {"journeys"} == expected
+
+
+def test_upgrading_a_journey_keeps_the_other_modules(admin_client):
+    from core.models import PresetJourney
+    from library.utils import upsert_preset_from_stored_library
+
+    for stem in ("intuitem-common-catalog", "risk-matrix-3x3-mult"):
+        _store(stem)
+    preset = upsert_preset_from_stored_library(_store("preset-first-risk-assessment"))
+    response = admin_client.post(
+        f"/api/presets/{preset.id}/apply/",
+        {"folder_name": "Acme", "apply_feature_flags": True},
+        format="json",
+    )
+    assert response.status_code == 201, response.json()
+
+    settings = GlobalSettings.objects.get(name="feature-flags")
+    settings.value = {**settings.value, "tprm": True, "risk_management": False}
+    settings.save()
+    PresetJourney.objects.update(applied_version=0)
+    journey = PresetJourney.objects.get()
+    response = admin_client.post(f"/api/journeys/{journey.id}/upgrade/")
+    assert response.status_code == 200, response.json()
+
+    settings.refresh_from_db()
+    assert settings.value["tprm"] and settings.value["risk_management"]

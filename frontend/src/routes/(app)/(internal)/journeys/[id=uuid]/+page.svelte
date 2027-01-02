@@ -466,7 +466,7 @@
 					</div>
 				</div>
 				<!-- Toolbar -->
-				<div class="flex items-center gap-2 px-4 py-2.5">
+				<div class="flex flex-wrap items-center gap-2 px-4 py-2.5">
 					{#if data.journey.latest_version && data.journey.latest_version > data.journey.applied_version}
 						<button
 							type="button"
@@ -498,11 +498,10 @@
 							{editMode ? m.doneEditing() : m.editStepLinks()}
 						</button>
 					{/if}
-					<div class="flex-1"></div>
 					{#if data.permissions.includes('delete_presetjourney')}
 						<button
 							type="button"
-							class="btn btn-sm preset-outlined-error-500"
+							class="ml-auto btn btn-sm preset-outlined-error-500"
 							data-testid="journey-delete-btn"
 							onclick={deleteJourney}
 						>
@@ -618,9 +617,9 @@
 									? 'border-green-200 dark:border-green-800'
 									: 'border-surface-200-800'} p-3.5"
 						>
-							<div class="flex items-start gap-3">
+							<div class="flex flex-col sm:flex-row sm:items-start gap-3">
 								<div class="flex-1 min-w-0">
-									<div class="flex items-center gap-2">
+									<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 										{#if link}
 											<Anchor
 												href={link}
@@ -747,7 +746,7 @@
 								</div>
 
 								<!-- Actions -->
-								<div class="flex items-center gap-1.5 shrink-0">
+								<div class="flex flex-wrap items-center gap-1.5 shrink-0">
 									{#if step.kind === 'gate' && ['not_started', 'in_progress'].includes(step.status)}
 										{#if canAsk && !isWaiting(step)}
 											<button
