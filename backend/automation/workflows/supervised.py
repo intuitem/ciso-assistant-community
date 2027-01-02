@@ -18,6 +18,7 @@ select which sequences are worth offering, and the reviewer chooses.
 """
 
 from django.db.models import OuterRef, Subquery
+from django.db.models.fields.json import KT
 
 from .models import WorkflowNode, WorkflowVersion
 
@@ -76,16 +77,22 @@ def _display_name(user):
     return f"{user.first_name} {user.last_name}".strip() or user.email
 
 
-def _last_runs(obj, model_key, workflow_ids):
-    """Most recent manual run of each workflow against `obj`, in one query."""
-    if not workflow_ids:
-        return {}
-    from .models import Workflow, WorkflowInstance
+def _last_runs(obj, model_key, entry_node_ids):
+    """Most recent manual run of each entry node against `obj`, in one query.
 
-    # The database keeps the newest run per workflow: a long history is not loaded.
+    Keyed by (workflow, node ref): a workflow may offer several buttons, and the
+    ref is what a node keeps from one version to the next.
+    """
+    if not entry_node_ids:
+        return {}
+    from .models import WorkflowInstance
+
+    # The database keeps the newest run per button: a long history is not loaded.
     newest = (
-        WorkflowInstance.objects.filter(
-            workflow_id=OuterRef("pk"),
+        WorkflowInstance.objects.annotate(entry_ref=KT("payload__entry_ref"))
+        .filter(
+            workflow_id=OuterRef("version__workflow_id"),
+            entry_ref=OuterRef("ref"),
             trigger=WorkflowInstance.Trigger.MANUAL,
             payload__model=model_key,
             payload__id=str(obj.id),
@@ -95,7 +102,7 @@ def _last_runs(obj, model_key, workflow_ids):
     )
     instances = (
         WorkflowInstance.objects.filter(
-            pk__in=Workflow.objects.filter(pk__in=workflow_ids)
+            pk__in=WorkflowNode.objects.filter(pk__in=entry_node_ids)
             .annotate(newest_run=Subquery(newest))
             .values("newest_run")
         )
@@ -103,7 +110,7 @@ def _last_runs(obj, model_key, workflow_ids):
         .defer("variables", "node_outputs")
     )
     return {
-        str(instance.workflow_id): {
+        (str(instance.workflow_id), instance.payload["entry_ref"]): {
             "at": instance.created_at.isoformat(),
             "by": _display_name(instance.initiated_by),
             "status": instance.status,
@@ -134,6 +141,7 @@ def suggested_actions(obj, model_key, folder_ids, include_last_run=False):
         .prefetch_related("nodes")
     )
     offered = []
+    entry_refs = {}
     for version in versions:
         for node in _manual_entry_nodes(version):
             applies = (node.trigger_config or {}).get("applies_to") or {}
@@ -142,6 +150,7 @@ def suggested_actions(obj, model_key, folder_ids, include_last_run=False):
             wanted = applies.get("outcome")
             if wanted and wanted not in fired:
                 continue
+            entry_refs[str(node.id)] = node.ref
             offered.append(
                 {
                     "workflow": str(version.workflow_id),
@@ -156,9 +165,10 @@ def suggested_actions(obj, model_key, folder_ids, include_last_run=False):
                 }
             )
     if include_last_run and offered:
-        runs = _last_runs(obj, model_key, {action["workflow"] for action in offered})
+        runs = _last_runs(obj, model_key, list(entry_refs))
         for action in offered:
-            action["last_run"] = runs.get(action["workflow"])
+            ref = entry_refs[action["entry_node"]]
+            action["last_run"] = runs.get((action["workflow"], ref))
     return offered
 
 
@@ -176,5 +186,5 @@ def run_supervised_action(obj, model_key, version, entry_node, user):
         initiated_by=user,
         entry_node=entry_node,
         initial_variables=seeded,
-        payload={"model": model_key, "id": str(obj.id)},
+        payload={"model": model_key, "id": str(obj.id), "entry_ref": entry_node.ref},
     )

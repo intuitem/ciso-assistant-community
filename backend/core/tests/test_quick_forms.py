@@ -2857,15 +2857,21 @@ def _last_run_instance(
     trigger="manual",
     created_at=None,
     status="completed",
+    entry_node=None,
 ):
     from automation.workflows.models import WorkflowInstance
 
+    entry_node = entry_node or version.nodes.get()
     instance = WorkflowInstance.objects.create(
         workflow=version.workflow,
         version=version,
         trigger=trigger,
         initiated_by=user,
-        payload={"model": "quick_form_response", "id": str(response.id)},
+        payload={
+            "model": "quick_form_response",
+            "id": str(response.id),
+            "entry_ref": entry_node.ref,
+        },
         status=status,
     )
     if created_at is not None:
@@ -3127,7 +3133,11 @@ def test_suggested_action_last_run_ignores_another_response(app_config):
         version=version,
         trigger="manual",
         initiated_by=runner,
-        payload={"model": "entity", "id": str(response.id)},
+        payload={
+            "model": "entity",
+            "id": str(response.id),
+            "entry_ref": version.nodes.get().ref,
+        },
         status="completed",
     )
 
@@ -3318,3 +3328,94 @@ def test_running_a_suggested_action_records_its_last_run(app_config, monkeypatch
     last_run = client.get(f"{url}/suggested-actions/").json()[0]["last_run"]
     assert last_run["by"] == manager.email
     assert last_run["status"] == res.json()["status"]
+
+
+@pytest.mark.django_db
+def test_two_buttons_of_one_workflow_keep_their_own_last_run(app_config):
+    """A version may hold several manual triggers: each button runs its own entry
+    node and reports its own runs, including after a new version is published."""
+    from automation.workflows.models import (
+        WorkflowInstance,
+        WorkflowNode,
+        WorkflowVersion,
+    )
+    from iam.models import Folder
+
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name=f"qf-last-run-{uuid.uuid4()}", parent_folder=Folder.get_root_folder()
+    )
+    requester = User.objects.create_user(
+        email=f"asker-{uuid.uuid4()}@test.local", is_published=True
+    )
+    _approver, client = _role_client(
+        f"analyst-{uuid.uuid4()}@test.local", "BI-RL-ANA", folder
+    )
+    response = _last_run_response(form, folder, requester)
+    workflow, version = _last_run_workflow(folder)
+
+    def add_button(to_version, label):
+        return WorkflowNode.objects.create(
+            version=to_version,
+            type=WorkflowNode.Type.TRIGGER,
+            label=label,
+            trigger_config={
+                "type": "manual",
+                "applies_to": {"model": "quick_form_response"},
+            },
+        )
+
+    first = version.nodes.get()
+    second = add_button(version, "Second button")
+    url = f"/api/quick-form-responses/{response.id}"
+
+    res = client.post(
+        f"{url}/run-action/",
+        {"version": str(version.id), "entry_node": str(second.id)},
+        format="json",
+    )
+    assert res.status_code == 200, res.json()
+    run = WorkflowInstance.objects.get(pk=res.json()["instance"])
+    assert run.payload["entry_ref"] == second.ref
+
+    def last_runs():
+        res = client.get(f"{url}/suggested-actions/")
+        assert res.status_code == 200, res.json()
+        return {o["entry_node"]: o["last_run"] for o in res.json()}
+
+    runs = last_runs()
+    assert runs[str(first.id)] is None
+    assert runs[str(second.id)]["at"] == run.created_at.isoformat()
+
+    # A newer run of one button does not hide the last run of the other.
+    res = client.post(
+        f"{url}/run-action/",
+        {"version": str(version.id), "entry_node": str(first.id)},
+        format="json",
+    )
+    assert res.status_code == 200, res.json()
+    first_run = WorkflowInstance.objects.get(pk=res.json()["instance"])
+    runs = last_runs()
+    assert runs[str(first.id)]["at"] == first_run.created_at.isoformat()
+    assert runs[str(second.id)]["at"] == run.created_at.isoformat()
+
+    res = client.post(
+        f"{url}/run-action/",
+        {"version": str(version.id), "entry_node": str(uuid.uuid4())},
+        format="json",
+    )
+    assert res.status_code == 404
+
+    WorkflowVersion.objects.filter(pk=version.pk).update(
+        status=WorkflowVersion.Status.ARCHIVED
+    )
+    new_version = WorkflowVersion.objects.create(
+        workflow=workflow,
+        version_number=2,
+        status=WorkflowVersion.Status.PUBLISHED,
+    )
+    new_first = add_button(new_version, first.label)
+    new_second = add_button(new_version, second.label)
+    runs = last_runs()
+    assert runs[str(new_first.id)]["at"] == first_run.created_at.isoformat()
+    assert runs[str(new_second.id)]["at"] == run.created_at.isoformat()

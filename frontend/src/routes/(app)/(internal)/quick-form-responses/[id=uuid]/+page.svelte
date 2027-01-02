@@ -753,7 +753,7 @@
 					<span class="text-xs font-semibold uppercase tracking-wider text-surface-500">
 						{m.quickFormSuggestedActions()}
 					</span>
-					{#each suggestedActions as sa (sa.version)}
+					{#each suggestedActions as sa (sa.entry_node)}
 						<div class="flex flex-col items-start gap-0.5">
 							<button
 								type="button"
@@ -762,7 +762,8 @@
 								title={sa.because
 									? m.quickFormActionBecause({ outcome: sa.because })
 									: (sa.description ?? '')}
-								onclick={() => post('runAction', { version: sa.version })}
+								onclick={() =>
+									post('runAction', { version: sa.version, entry_node: sa.entry_node })}
 							>
 								<i class="fa-solid fa-wand-magic-sparkles mr-1"></i>{sa.label}
 							</button>
@@ -778,7 +779,7 @@
 												date: formatDateOrDateTime(sa.last_run.at, getLocale()) ?? sa.last_run.at
 											})}
 									{#if status}
-										<span class="ml-1 font-medium">{status}</span>
+										· <span class="font-medium">{status}</span>
 									{/if}
 								</span>
 							{/if}

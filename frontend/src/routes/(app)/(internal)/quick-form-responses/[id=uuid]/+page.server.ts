@@ -132,10 +132,10 @@ export const actions: Actions = {
 		return { status: res.status, body: res.status === 204 ? null : await res.json() };
 	},
 	runAction: async (event) => {
-		const { id, version } = await event.request.json();
+		const { id, version, entry_node } = await event.request.json();
 		const res = await event.fetch(
 			`${BASE_API_URL}/quick-form-responses/${id}/run-action/`,
-			json({ version })
+			json({ version, entry_node })
 		);
 		return { status: res.status, body: await res.json() };
 	}

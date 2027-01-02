@@ -1774,7 +1774,17 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         ]
         offered = suggested_actions(response, "quick_form_response", folder_ids)
         wanted = str(request.data.get("version") or "")
-        match = next((o for o in offered if o["version"] == wanted), None)
+        # A version may offer several buttons; without `entry_node`, the first one.
+        entry_node = str(request.data.get("entry_node") or "")
+        match = next(
+            (
+                o
+                for o in offered
+                if o["version"] == wanted
+                and (not entry_node or o["entry_node"] == entry_node)
+            ),
+            None,
+        )
         if match is None:
             return Response(
                 {"error": "actionNotOffered"}, status=status.HTTP_404_NOT_FOUND
