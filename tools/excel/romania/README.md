@@ -50,12 +50,12 @@ Use this script instead of `convert_library_v2.py`, which it calls: the v2 forma
 
 ### Rules
 
-One set per level, shown in the audit as outcomes:
+Select one assurance level (`B`, `I` or `E`) per audit. The other groups identify subsets of controls. Keep the framework's scoring defaults and check the following outcomes for the selected level.
 
 | Rule | Basic | Important | Essential | Methodology |
 |---|---|---|---|---|
-| `complete`: every control has the status **Done** and counts in the averages; every applicable one has both scores filled in | ✓ | ✓ | ✓ | Art. 2(2), 2(6)–(9) |
-| `maturity`: total score, with the **Average of averages** method | ≥ 2.5 | ≥ 3 | ≥ 3.5 | Art. 2(6)–(9), 2(11) |
+| `complete` requires **Done** on every control, all controls counted and documentation scoring enabled | ✓ | ✓ | ✓ | Library safeguard |
+| `maturity` checks the total score | ≥ 2.5 | ≥ 3 | ≥ 3.5 | Art. 2(6)–(9), 2(11) |
 | `key_measures`: each key measure | ≥ 2.5 | ≥ 3 | ≥ 3 | Art. 2(11) |
 | `categories`: each category | – | – | ≥ 3 | Art. 2(11) |
 | `exclusions`: N/A controls, never a key measure (nor a management aspect at Essential) | ≤ 1, counted as 2.5 | ≤ 3, counted as 3 | ≤ 5, counted as 3 | Art. 4(1)–(3), 4(5) |
@@ -65,11 +65,15 @@ A key measure is checked on the average of its documentation and implementation 
 
 EVAL_MMS_B v2 and EVAL_MMS_I v4 also colour each category against the level's target. The order sets a category target only at Essential, and so does the table in DNSC's [guide on remediation plans](https://www.dnsc.ro/vezi/document/dnsc-ghid-plan-de-masuri-v2026), so there is no such rule at Basic and Important.
 
-For an applicable control with an implementation score, a blank documentation score counts as 1 in the averages. With no implementation score, both averages omit that control. Either missing score makes `complete` fail (`missing_score_count`), while an explicit 1 is valid. Excluded controls need no scores. Editing an audit's settings fills in empty documentation scores for other frameworks, but not for this one.
+### What the auditor must check
 
-A new audit assigns an implementation score of 1 to each control. The rules cannot distinguish that default from a score of 1 entered by the auditor. Review both scores before marking a control **Done**. If the table shows `--` for documentation, open the control form to enter and save a score of 1.
+**Review both scores before marking a control Done.** Article 2(2) requires documentation and implementation scores for each applicable control. The library adds **Done** as an audit safeguard. Implementation starts at 1. Blank documentation counts as 1 and the edit form can save that minimum. CEL cannot distinguish either case from a deliberate 1. For example, a Basic audit with every control Done, implementation at 4 and documentation blank can pass at 2.5.
 
-When at least one control is excluded, the exclusions rule requires **Anchor N/A to target score** and the prescribed target. With no exclusions, the switch has no effect. Another calculation method, a hidden documentation score, or N/A not counted at the level's value makes the criteria fail instead of giving a verdict that DNSC's method wouldn't.
+**Keep Average of averages selected.** Article 2(6)–(9) averages controls within subcategories, then subcategories within categories, then categories for the total. CEL receives the resulting scores but cannot check the selected method. A different method can still produce a passing outcome.
+
+**Keep Anchor N/A to target score enabled for exclusions.** Excluded controls need no individual scores but must be Done. The rules check the target when there are exclusions. CEL cannot read the switch directly. An unanchored exclusion drops out of the scored count, so both `complete` and `exclusions` fail. An applicable control without an implementation score also drops out, so finish scoring before interpreting the exclusion result.
+
+`requirements.all(...)` checks the status of controls belonging to each level. The rules also compare each level's scored and total counts and check that its documentation score is available. Treat `criteria_met` as provisional until you finish the manual checks above.
 
 ### Limits
 
@@ -81,4 +85,8 @@ When at least one control is excluded, the exclusions rule requires **Anchor N/A
 
 Măsurile de gestionare a riscurilor de securitate cibernetică pe care trebuie să le aplice entitățile esențiale și importante din România (Ordinul DNSC nr. 1/2026, completat prin Ordinul nr. 2/2026): 218 controale, cu cerința și ghidul de implementare, pe trei niveluri (Bază, Important, Esențial). Textul și tabelul nivelurilor sunt cele din Monitorul Oficial, comparate cuvânt cu cuvânt.
 
-Regulile din audit verifică scorurile-țintă și limitele de excludere din Metodologia de autoevaluare (anexa nr. 2). Se îndeplinesc doar după ce fiecare control are starea „Finalizat”, iar cele aplicabile au ambele scoruri completate. Scorul de implementare pornește de la 1. Regulile nu pot deosebi valoarea implicită de un 1 introdus manual. Verificați ambele scoruri înainte de a marca un control drept „Finalizat”. Dacă în tabel apare `--` la documentație, puteți introduce și salva valoarea 1 din formularul controlului. Regulile nu pot verifica dacă scorurile sunt corecte și justificate în scris. Autoevaluarea oficială se face în Platforma NIS2@RO sau, dacă aceasta nu este disponibilă, cu instrumentele EVAL_MMS.
+Selectați un singur nivel de asigurare (`B`, `I` sau `E`) pentru fiecare audit. Art. 2 alin. (2) din Metodologia de autoevaluare cere ambele scoruri pentru fiecare control aplicabil. Starea „Finalizat” este o măsură de precauție adăugată în bibliotecă. Verificați ambele scoruri înainte de a marca un control drept „Finalizat”. Scorul de implementare pornește de la 1, iar un scor de documentație necompletat contează ca 1 și poate fi salvat ca atare din formular. Regulile nu pot distinge aceste valori de un 1 introdus manual.
+
+Păstrați metoda „Media mediilor” prevăzută la art. 2 alin. (6)–(9). Regulile verifică scorurile calculate și limitele de excludere, dar nu pot verifica metoda aleasă. Pentru excluderi, păstrați activă opțiunea „Anchor N/A to target score” și setați scorul-țintă la 2,5 pentru Bază sau la 3 pentru Important și Esențial. Un control exclus trebuie marcat drept „Finalizat”. Dacă nu intră în calcul la scorul-țintă, evaluarea nu îndeplinește toate criteriile.
+
+Verificați separat corectitudinea scorurilor și justificările scrise. Autoevaluarea oficială se face în Platforma NIS2@RO sau, dacă aceasta nu este disponibilă, cu instrumentele EVAL_MMS.

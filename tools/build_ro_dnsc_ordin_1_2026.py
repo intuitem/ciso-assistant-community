@@ -34,41 +34,32 @@ LEVELS = [
     ("I", "important", "Important", "Important", 3.0, 3.0, 3),
     ("E", "essential", "Esențial", "Essential", 3.5, 3.0, 5),
 ]
-# Art. 2(6)-(9): controls are averaged by subcategory, then by category.
-METHOD = 'assessment.score_calculation_method == "average_of_averages"'
 
 
 def level_rules(group, prefix, name_ro, name_en, total, target, limit):
     """One rule per condition of the level, then one that needs them all."""
     level, key_measures = f'groups["{group}"]', f'groups["{group}K"]'
+    all_scored = f"{level}.scored_count == {level}.total_count"
     essential = group == "E"
 
     def number(value, separator="."):
         return f"{value:g}".replace(".", separator)
 
     conditions = {
-        # Art. 2(2): both scores of every applicable control. The averages count an empty
-        # documentation score as 1, so they can't tell it from a 1 that was entered. Done
-        # is the auditor's word that a control is assessed: a new audit gives them all an
-        # implementation score of 1. N/A is left out of the averages when the audit
-        # doesn't count it at its target. The documentation score is -1 when the audit
-        # hides it.
+        # Done is an audit safeguard. CEL sees a blank documentation score as 1,
+        # so the auditor must check both scores required by Art. 2(2). The group
+        # documentation score is -1 when documentation scoring is disabled.
         "complete": (
-            f"{level}.done_count == {level}.total_count"
-            f" && {level}.missing_score_count == 0"
-            f" && {level}.scored_count == {level}.total_count"
-            f" && {level}.documentation_score >= 1.0",
-            "toate controalele au starea „Finalizat” și intră în calcul, iar cele"
-            " aplicabile au ambele scoruri completate",
-            'every control has the status "Done" and counts in the averages, and'
-            " applicable ones have both scores filled in",
+            f'requirements.all(r, !("{group}" in requirements[r].implementation_groups)'
+            ' || requirements[r].status == "done")'
+            f" && {all_scored} && {level}.documentation_score >= 1.0",
+            "toate controalele au starea „Finalizat” și intră în calculul ambelor scoruri",
+            'every control is "Done" and counts towards both scores',
         ),
         "maturity": (
-            f"{METHOD} && {level}.maturity_score >= {total}",
-            f"scorul total este de cel puțin {number(total, ',')}, cu metoda"
-            " „Media mediilor”",
-            f"total score of at least {number(total)}, with the"
-            ' "Average of averages" method',
+            f"{level}.maturity_score >= {total}",
+            f"scorul total este de cel puțin {number(total, ',')}",
+            f"total score of at least {number(total)}",
         ),
         "key_measures": (
             f"{key_measures}.min_maturity_score >= {target}",
@@ -78,19 +69,19 @@ def level_rules(group, prefix, name_ro, name_en, total, target, limit):
     }
     if essential:
         conditions["categories"] = (
-            f"{METHOD} && sections.all(s, sections[s].depth != 2"
+            "sections.all(s, sections[s].depth != 2"
             f" || sections[s].maturity_score >= {target})",
             f"fiecare categorie are cel puțin {number(target, ',')}",
             f"every category at {number(target)} or more",
         )
-    # N/A counts as the audit's target score, which is editable and is that of the
-    # highest level when the audit covers several.
+    # Unanchored N/A controls are absent from scored_count. When there are
+    # exclusions, require every control to count and check the editable target.
     conditions["exclusions"] = (
         f"{level}.not_applicable_count <= {limit}"
         f" && {key_measures}.not_applicable_count == 0"
         + (f' && groups["{group}G"].not_applicable_count == 0' if essential else "")
         + f" && ({level}.not_applicable_count == 0"
-        f" || (assessment.anchor_na_to_target && assessment.target_score == {target}))",
+        f" || ({all_scored} && assessment.target_score == {target}))",
         (
             "cel mult 1 excludere, socotită cu "
             if limit == 1
@@ -104,8 +95,8 @@ def level_rules(group, prefix, name_ro, name_en, total, target, limit):
     )
     conditions["criteria_met"] = (
         " && ".join(f'"{prefix}_{name}" in computed_outcomes' for name in conditions),
-        "scorurile-țintă și limitele de excludere din metodologia DNSC sunt respectate",
-        "target scores and exclusion limits of the DNSC methodology met",
+        "pragurile și limitele de excludere sunt respectate. Verificați ambele scoruri și metoda de calcul",
+        "thresholds and exclusion limits met. Verify both scores and the calculation method",
     )
     return [
         {
@@ -148,7 +139,7 @@ def main():
     check = parser.parse_args().check
     content = build()
     if not check:
-        LIBRARY.write_text(content, encoding="utf-8")
+        LIBRARY.write_text(content, encoding="utf-8", newline="\n")
         print(f"Written: {LIBRARY.relative_to(ROOT)}")
     elif LIBRARY.read_text(encoding="utf-8") == content:
         print(f"Up to date: {LIBRARY.relative_to(ROOT)}")

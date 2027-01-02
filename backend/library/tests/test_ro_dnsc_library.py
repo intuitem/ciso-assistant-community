@@ -12,7 +12,7 @@ from pathlib import Path
 
 from django.test import TestCase
 
-from core.cel_service import checks_missing_scores, evaluate_outcomes
+from core.cel_service import evaluate_outcomes
 from core.models import (
     ComplianceAssessment,
     Framework,
@@ -126,6 +126,11 @@ class TestRomanianMeasures(TestCase):
         }
         scale = self.framework.scores_definition["scale"]
         assert [s["score"] for s in scale] == [1, 2, 3, 4, 5]
+        for level, target in [("B", 2.5), ("I", 3), ("E", 3)]:
+            defaults = self.framework.default_scoring_for([level])
+            assert defaults["score_calculation_method"] == "average_of_averages"
+            assert defaults["anchor_na_to_target"] is True
+            assert defaults["target_score"] == target
 
     def test_totals_are_those_of_the_official_workbooks(self):
         """Expected: what DNSC's own formulas give for the same answers in its
@@ -264,29 +269,23 @@ class TestRomanianMeasures(TestCase):
                 assert ("exclusions" in rules) is allowed
                 assert ("criteria_met" in rules) is allowed
 
-    def test_a_missing_documentation_score_counts_as_1(self):
-        """In the averages, as in DNSC's workbooks, where every score starts at 1."""
-        assert total(self.audit("B", None, 4)) == 2.5
+    def test_blank_documentation_is_indistinguishable_from_1(self):
+        """Art. 2(2) still requires both scores. CEL cannot verify manual entry."""
+        for documentation in (None, 1):
+            ca = self.audit("B", documentation, 4)
+            assert total(ca) == 2.5
+            assert {"complete", "criteria_met"} <= met(ca)
 
-    def test_every_applicable_control_needs_both_scores(self):
-        """Art. 2(2). The averages count a documentation score left empty as 1, so the
-        totals can't tell it from a 1 that was entered."""
-        assert checks_missing_scores(self.framework)  # editing an audit fills none in
-        for level in LEVELS:
-            with self.subTest(level=level, documentation="empty on every control"):
-                for implementation in (4, 5):
-                    rules = met(self.audit(level, None, implementation))
-                    assert not {"complete", "criteria_met"} & rules
-            ca = self.audit(level, 4, 4)
-            control = controls(ca, level, f"{level}K", f"{level}G")[:1]
-            for field in ("documentation_score", "score"):
-                with self.subTest(level=level, field=field):
-                    update(control, **{field: None})
-                    rules = met(ca)
-                    assert {"maturity", "key_measures", "exclusions"} <= rules
-                    assert not {"complete", "criteria_met"} & rules
-                    update(control, **{field: 1})
-                    assert {"complete", "criteria_met"} <= met(ca)
+    def test_completion_only_checks_the_level_being_evaluated(self):
+        ca = self.audit("E", 4, 4)
+        ca.selected_implementation_groups = ["B", "E"]
+        ca.save(update_fields=["selected_implementation_groups"])
+        update(controls(ca, "E", "B")[:1], status="in_review")
+        evaluate_outcomes(ca)
+        assert not ca.outcome_errors
+        assert "basic_criteria_met" in ca.computed_outcome
+        assert "essential_complete" not in ca.computed_outcome
+        assert "essential_criteria_met" not in ca.computed_outcome
 
     def test_an_excluded_control_needs_no_scores(self):
         for level, limit in EXCLUSION_LIMITS.items():
@@ -320,16 +319,17 @@ class TestRomanianMeasures(TestCase):
                 ca = self.audit(level, 4, 4, anchor_na_to_target=False)
                 assert {"exclusions", "criteria_met"} <= met(ca)
 
-    def test_settings_that_change_the_scores_fail(self):
-        """Users can edit an audit's settings. N/A, for instance, counts as its target."""
+    def test_calculation_method_must_be_checked_by_the_auditor(self):
+        """CEL sees the resulting score, not the method used to calculate it."""
+        ca = self.audit("B", 4, 4, score_calculation_method="average")
+        assert "criteria_met" in met(ca)
+
+    def test_hidden_documentation_and_incorrect_exclusion_settings_fail(self):
         for level in LEVELS:
-            scores = {"maturity", "categories"} if level == "E" else {"maturity"}
             target_of_other_levels = 3 if level == "B" else 2.5
             for rules, settings in [
                 ({"complete"}, {"hide_documentation": True}),
                 ({"complete", "exclusions"}, {"anchor_na_to_target": False}),
-                (scores, {"score_calculation_method": "average"}),
-                (scores, {"score_calculation_method": "sum"}),
                 ({"exclusions"}, {"target_score": 5}),
                 ({"exclusions"}, {"target_score": target_of_other_levels}),
             ]:

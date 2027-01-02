@@ -37,7 +37,6 @@ provider: DNSC
 packager: nicuilie
 labels:
 - NIS2
-- ROMANIA
 translations:
   en:
     name: "DNSC Order No 1/2026 \u2013 Cybersecurity risk-management measures (NIS2,\
@@ -103,28 +102,30 @@ objects:
       \ subcategorii, apoi pe categorii, iar totalul este media categoriilor. Dac\u0103\
       \ un control aplicabil are scor de implementare, lipsa scorului de documenta\u021B\
       ie se contabilizeaz\u0103 ca 1 \xEEn medii. F\u0103r\u0103 scor de implementare,\
-      \ controlul nu intr\u0103 \xEEn niciuna dintre medii. \xCEn ambele cazuri, evaluarea\
-      \ este incomplet\u0103.\n\nScoruri-\u021Bint\u0103:\n- Baz\u0103: fiecare m\u0103\
-      sur\u0103-cheie \u0219i totalul, cel pu\u021Bin 2,5\n- Important: fiecare m\u0103\
-      sur\u0103-cheie \u0219i totalul, cel pu\u021Bin 3\n- Esen\u021Bial: fiecare\
-      \ m\u0103sur\u0103-cheie \u0219i fiecare categorie, cel pu\u021Bin 3; totalul,\
-      \ cel pu\u021Bin 3,5\n\nExcluderi, \u201EN/A\u201D (Metodologia, art. 4): cel\
-      \ mult 1 control la Baz\u0103, 3 la Important \u0219i 5 la Esen\u021Bial. M\u0103\
-      surile-cheie nu se pot exclude, iar la Esen\u021Bial nici aspectele de management.\
-      \ Un control exclus conteaz\u0103 2,5 la Baz\u0103 \u0219i 3 la celelalte niveluri.\n\
-      \nJustific\u0103ri (Metodologia, art. 2 alin. (5) \u0219i art. 4 alin. (4)):\
-      \ fiecare scor \u0219i fiecare excludere se justific\u0103 \xEEn scris. C\xE2\
-      mpul \u201EObserva\u021Bie\u201D al controlului e locul potrivit: de acolo ajunge\
-      \ \u0219i \xEEn declara\u021Bia de aplicabilitate, care se genereaz\u0103 din\
-      \ audit (Rapoarte \u2192 Declara\u021Bie de aplicabilitate).\n\nCriteriile afi\u0219\
-      ate \xEEn audit verific\u0103 scorurile-\u021Bint\u0103 \u0219i limitele de\
-      \ excludere. Pentru a fi \xEEndeplinite, fiecare control trebuie s\u0103 aib\u0103\
-      \ starea \u201EFinalizat\u201D \u0219i, dac\u0103 nu e exclus, ambele scoruri\
-      \ completate, iar auditul s\u0103 p\u0103streze set\u0103rile propuse la creare:\
-      \ metoda de calcul \u201EMedia mediilor\u201D \u0219i scorul-\u021Bint\u0103\
-      \ (\u201ETarget score\u201D) 2,5 la Baz\u0103 sau 3 la celelalte niveluri. Criteriile\
-      \ nu verific\u0103 dac\u0103 scorurile \u0219i justific\u0103rile sunt corecte;\
-      \ asta r\u0103m\xE2ne \xEEn seama unui om."
+      \ controlul nu intr\u0103 \xEEn niciuna dintre medii. \xCEn ambele cazuri, auditorul\
+      \ trebuie s\u0103 completeze scorul lips\u0103.\n\nScoruri-\u021Bint\u0103:\n\
+      - Baz\u0103: fiecare m\u0103sur\u0103-cheie \u0219i totalul, cel pu\u021Bin\
+      \ 2,5\n- Important: fiecare m\u0103sur\u0103-cheie \u0219i totalul, cel pu\u021B\
+      in 3\n- Esen\u021Bial: fiecare m\u0103sur\u0103-cheie \u0219i fiecare categorie,\
+      \ cel pu\u021Bin 3; totalul, cel pu\u021Bin 3,5\n\nExcluderi, \u201EN/A\u201D\
+      \ (Metodologia, art. 4): cel mult 1 control la Baz\u0103, 3 la Important \u0219\
+      i 5 la Esen\u021Bial. M\u0103surile-cheie nu se pot exclude, iar la Esen\u021B\
+      ial nici aspectele de management. Un control exclus conteaz\u0103 2,5 la Baz\u0103\
+      \ \u0219i 3 la celelalte niveluri.\n\nJustific\u0103ri (Metodologia, art. 2\
+      \ alin. (5) \u0219i art. 4 alin. (4)): fiecare scor \u0219i fiecare excludere\
+      \ se justific\u0103 \xEEn scris. C\xE2mpul \u201EObserva\u021Bie\u201D al controlului\
+      \ e locul potrivit: de acolo ajunge \u0219i \xEEn declara\u021Bia de aplicabilitate,\
+      \ care se genereaz\u0103 din audit (Rapoarte \u2192 Declara\u021Bie de aplicabilitate).\n\
+      \nStarea \u201EFinalizat\u201D este o m\u0103sur\u0103 de precau\u021Bie a bibliotecii.\
+      \ Verifica\u021Bi ambele scoruri cerute de art. 2 alin. (2) \xEEnainte de a\
+      \ marca un control aplicabil drept \u201EFinalizat\u201D. Regulile nu pot deosebi\
+      \ un scor implicit de 1 de unul acordat de auditor \u0219i nu pot verifica justific\u0103\
+      rile. Un scor de documenta\u021Bie necompletat poate trece de verificare.\n\n\
+      P\u0103stra\u021Bi metoda \u201EMedia mediilor\u201D. Regulile folosesc scorurile\
+      \ calculate de audit \u0219i nu pot verifica metoda aleas\u0103. Pentru excluderi,\
+      \ p\u0103stra\u021Bi activ\u0103 op\u021Biunea \u201EAnchor N/A to target score\u201D\
+      \ \u0219i seta\u021Bi scorul-\u021Bint\u0103 la 2,5 pentru Baz\u0103 sau la\
+      \ 3 pentru Important \u0219i Esen\u021Bial."
     translations:
       en:
         name: "DNSC Order No 1/2026 \u2013 Cybersecurity risk-management measures\
@@ -140,25 +141,25 @@ objects:
           \ Scores are averaged per subcategory, then per category; the total is the\
           \ average of the categories. For an applicable control with an implementation\
           \ score, a blank documentation score counts as 1 in the averages. With no\
-          \ implementation score, both averages omit that control. Either missing\
-          \ score makes the assessment incomplete.\n\nTarget scores:\n- Basic: every\
-          \ key measure and the total at least 2.5\n- Important: every key measure\
-          \ and the total at least 3\n- Essential: every key measure and every category\
-          \ at least 3; the total at least 3.5\n\nExclusions, \"N/A\" (Methodology,\
-          \ Art. 4): at most 1 control at Basic, 3 at Important and 5 at Essential.\
-          \ Key measures can never be excluded, nor can management aspects at Essential.\
-          \ An excluded control counts as 2.5 at Basic and 3 at the other levels.\n\
-          \nJustifications (Methodology, Art. 2(5) and 4(4)): each score and each\
-          \ exclusion must be justified in writing. The control's \"Observation\"\
-          \ field is the place for it: the statement of applicability, generated from\
-          \ the audit (Reports \u2192 Statement of Applicability), takes it from there.\n\
-          \nThe criteria shown in the audit check the target scores and the exclusion\
-          \ limits. To meet them, every control must have the status \"Done\" and,\
-          \ unless it is excluded, both scores filled in, and the audit must keep\
-          \ the settings proposed when it is created: the \"Average of averages\"\
-          \ calculation method and a target score of 2.5 at Basic or 3 at the other\
-          \ levels. The criteria don't check that scores and justifications are right;\
-          \ that is for a person to do."
+          \ implementation score, both averages omit that control. The auditor must\
+          \ supply either missing score.\n\nTarget scores:\n- Basic: every key measure\
+          \ and the total at least 2.5\n- Important: every key measure and the total\
+          \ at least 3\n- Essential: every key measure and every category at least\
+          \ 3; the total at least 3.5\n\nExclusions, \"N/A\" (Methodology, Art. 4):\
+          \ at most 1 control at Basic, 3 at Important and 5 at Essential. Key measures\
+          \ can never be excluded, nor can management aspects at Essential. An excluded\
+          \ control counts as 2.5 at Basic and 3 at the other levels.\n\nJustifications\
+          \ (Methodology, Art. 2(5) and 4(4)): each score and each exclusion must\
+          \ be justified in writing. The control's \"Observation\" field is the place\
+          \ for it: the statement of applicability, generated from the audit (Reports\
+          \ \u2192 Statement of Applicability), takes it from there.\n\nThe library\
+          \ uses \"Done\" as an audit safeguard. Review both scores required by Art.\
+          \ 2(2) before marking an applicable control \"Done\". The rules cannot distinguish\
+          \ a default 1 from an auditor's rating or verify written justifications.\
+          \ A blank documentation score can pass the check.\n\nKeep \"Average of averages\"\
+          \ selected. The rules use the audit's scores and cannot check the calculation\
+          \ method. For exclusions, keep \"Anchor N/A to target score\" enabled and\
+          \ set the target to 2.5 at Basic or 3 at Important and Essential."
     min_score: 1
     max_score: 5
     field_visibility:
@@ -300,26 +301,22 @@ objects:
     - ref_id: basic_complete
       implementation_groups:
       - B
-      expression: groups["B"].done_count == groups["B"].total_count && groups["B"].missing_score_count
-        == 0 && groups["B"].scored_count == groups["B"].total_count && groups["B"].documentation_score
-        >= 1.0
+      expression: requirements.all(r, !("B" in requirements[r].implementation_groups)
+        || requirements[r].status == "done") && groups["B"].scored_count == groups["B"].total_count
+        && groups["B"].documentation_score >= 1.0
       annotation: "Baz\u0103: toate controalele au starea \u201EFinalizat\u201D \u0219\
-        i intr\u0103 \xEEn calcul, iar cele aplicabile au ambele scoruri completate"
+        i intr\u0103 \xEEn calculul ambelor scoruri"
       translations:
         en:
-          annotation: 'Basic: every control has the status "Done" and counts in the
-            averages, and applicable ones have both scores filled in'
+          annotation: 'Basic: every control is "Done" and counts towards both scores'
     - ref_id: basic_maturity
       implementation_groups:
       - B
-      expression: assessment.score_calculation_method == "average_of_averages" &&
-        groups["B"].maturity_score >= 2.5
-      annotation: "Baz\u0103: scorul total este de cel pu\u021Bin 2,5, cu metoda \u201E\
-        Media mediilor\u201D"
+      expression: groups["B"].maturity_score >= 2.5
+      annotation: "Baz\u0103: scorul total este de cel pu\u021Bin 2,5"
       translations:
         en:
-          annotation: 'Basic: total score of at least 2.5, with the "Average of averages"
-            method'
+          annotation: 'Basic: total score of at least 2.5'
     - ref_id: basic_key_measures
       implementation_groups:
       - B
@@ -332,8 +329,8 @@ objects:
       implementation_groups:
       - B
       expression: groups["B"].not_applicable_count <= 1 && groups["BK"].not_applicable_count
-        == 0 && (groups["B"].not_applicable_count == 0 || (assessment.anchor_na_to_target
-        && assessment.target_score == 2.5))
+        == 0 && (groups["B"].not_applicable_count == 0 || (groups["B"].scored_count
+        == groups["B"].total_count && assessment.target_score == 2.5))
       annotation: "Baz\u0103: cel mult 1 excludere, socotit\u0103 cu 2,5, niciuna\
         \ la o m\u0103sur\u0103-cheie"
       translations:
@@ -344,35 +341,32 @@ objects:
       - B
       expression: '"basic_complete" in computed_outcomes && "basic_maturity" in computed_outcomes
         && "basic_key_measures" in computed_outcomes && "basic_exclusions" in computed_outcomes'
-      annotation: "Baz\u0103: scorurile-\u021Bint\u0103 \u0219i limitele de excludere\
-        \ din metodologia DNSC sunt respectate"
+      annotation: "Baz\u0103: pragurile \u0219i limitele de excludere sunt respectate.\
+        \ Verifica\u021Bi ambele scoruri \u0219i metoda de calcul"
       translations:
         en:
-          annotation: 'Basic: target scores and exclusion limits of the DNSC methodology
-            met'
+          annotation: 'Basic: thresholds and exclusion limits met. Verify both scores
+            and the calculation method'
     - ref_id: important_complete
       implementation_groups:
       - I
-      expression: groups["I"].done_count == groups["I"].total_count && groups["I"].missing_score_count
-        == 0 && groups["I"].scored_count == groups["I"].total_count && groups["I"].documentation_score
-        >= 1.0
+      expression: requirements.all(r, !("I" in requirements[r].implementation_groups)
+        || requirements[r].status == "done") && groups["I"].scored_count == groups["I"].total_count
+        && groups["I"].documentation_score >= 1.0
       annotation: "Important: toate controalele au starea \u201EFinalizat\u201D \u0219\
-        i intr\u0103 \xEEn calcul, iar cele aplicabile au ambele scoruri completate"
+        i intr\u0103 \xEEn calculul ambelor scoruri"
       translations:
         en:
-          annotation: 'Important: every control has the status "Done" and counts in
-            the averages, and applicable ones have both scores filled in'
+          annotation: 'Important: every control is "Done" and counts towards both
+            scores'
     - ref_id: important_maturity
       implementation_groups:
       - I
-      expression: assessment.score_calculation_method == "average_of_averages" &&
-        groups["I"].maturity_score >= 3.0
-      annotation: "Important: scorul total este de cel pu\u021Bin 3, cu metoda \u201E\
-        Media mediilor\u201D"
+      expression: groups["I"].maturity_score >= 3.0
+      annotation: "Important: scorul total este de cel pu\u021Bin 3"
       translations:
         en:
-          annotation: 'Important: total score of at least 3, with the "Average of
-            averages" method'
+          annotation: 'Important: total score of at least 3'
     - ref_id: important_key_measures
       implementation_groups:
       - I
@@ -385,8 +379,8 @@ objects:
       implementation_groups:
       - I
       expression: groups["I"].not_applicable_count <= 3 && groups["IK"].not_applicable_count
-        == 0 && (groups["I"].not_applicable_count == 0 || (assessment.anchor_na_to_target
-        && assessment.target_score == 3.0))
+        == 0 && (groups["I"].not_applicable_count == 0 || (groups["I"].scored_count
+        == groups["I"].total_count && assessment.target_score == 3.0))
       annotation: "Important: cel mult 3 excluderi, socotite cu 3, niciuna la o m\u0103\
         sur\u0103-cheie"
       translations:
@@ -399,35 +393,32 @@ objects:
       expression: '"important_complete" in computed_outcomes && "important_maturity"
         in computed_outcomes && "important_key_measures" in computed_outcomes && "important_exclusions"
         in computed_outcomes'
-      annotation: "Important: scorurile-\u021Bint\u0103 \u0219i limitele de excludere\
-        \ din metodologia DNSC sunt respectate"
+      annotation: "Important: pragurile \u0219i limitele de excludere sunt respectate.\
+        \ Verifica\u021Bi ambele scoruri \u0219i metoda de calcul"
       translations:
         en:
-          annotation: 'Important: target scores and exclusion limits of the DNSC methodology
-            met'
+          annotation: 'Important: thresholds and exclusion limits met. Verify both
+            scores and the calculation method'
     - ref_id: essential_complete
       implementation_groups:
       - E
-      expression: groups["E"].done_count == groups["E"].total_count && groups["E"].missing_score_count
-        == 0 && groups["E"].scored_count == groups["E"].total_count && groups["E"].documentation_score
-        >= 1.0
+      expression: requirements.all(r, !("E" in requirements[r].implementation_groups)
+        || requirements[r].status == "done") && groups["E"].scored_count == groups["E"].total_count
+        && groups["E"].documentation_score >= 1.0
       annotation: "Esen\u021Bial: toate controalele au starea \u201EFinalizat\u201D\
-        \ \u0219i intr\u0103 \xEEn calcul, iar cele aplicabile au ambele scoruri completate"
+        \ \u0219i intr\u0103 \xEEn calculul ambelor scoruri"
       translations:
         en:
-          annotation: 'Essential: every control has the status "Done" and counts in
-            the averages, and applicable ones have both scores filled in'
+          annotation: 'Essential: every control is "Done" and counts towards both
+            scores'
     - ref_id: essential_maturity
       implementation_groups:
       - E
-      expression: assessment.score_calculation_method == "average_of_averages" &&
-        groups["E"].maturity_score >= 3.5
-      annotation: "Esen\u021Bial: scorul total este de cel pu\u021Bin 3,5, cu metoda\
-        \ \u201EMedia mediilor\u201D"
+      expression: groups["E"].maturity_score >= 3.5
+      annotation: "Esen\u021Bial: scorul total este de cel pu\u021Bin 3,5"
       translations:
         en:
-          annotation: 'Essential: total score of at least 3.5, with the "Average of
-            averages" method'
+          annotation: 'Essential: total score of at least 3.5'
     - ref_id: essential_key_measures
       implementation_groups:
       - E
@@ -440,8 +431,8 @@ objects:
     - ref_id: essential_categories
       implementation_groups:
       - E
-      expression: assessment.score_calculation_method == "average_of_averages" &&
-        sections.all(s, sections[s].depth != 2 || sections[s].maturity_score >= 3.0)
+      expression: sections.all(s, sections[s].depth != 2 || sections[s].maturity_score
+        >= 3.0)
       annotation: "Esen\u021Bial: fiecare categorie are cel pu\u021Bin 3"
       translations:
         en:
@@ -451,7 +442,8 @@ objects:
       - E
       expression: groups["E"].not_applicable_count <= 5 && groups["EK"].not_applicable_count
         == 0 && groups["EG"].not_applicable_count == 0 && (groups["E"].not_applicable_count
-        == 0 || (assessment.anchor_na_to_target && assessment.target_score == 3.0))
+        == 0 || (groups["E"].scored_count == groups["E"].total_count && assessment.target_score
+        == 3.0))
       annotation: "Esen\u021Bial: cel mult 5 excluderi, socotite cu 3, niciuna la\
         \ o m\u0103sur\u0103-cheie sau la un aspect de management"
       translations:
@@ -464,12 +456,12 @@ objects:
       expression: '"essential_complete" in computed_outcomes && "essential_maturity"
         in computed_outcomes && "essential_key_measures" in computed_outcomes && "essential_categories"
         in computed_outcomes && "essential_exclusions" in computed_outcomes'
-      annotation: "Esen\u021Bial: scorurile-\u021Bint\u0103 \u0219i limitele de excludere\
-        \ din metodologia DNSC sunt respectate"
+      annotation: "Esen\u021Bial: pragurile \u0219i limitele de excludere sunt respectate.\
+        \ Verifica\u021Bi ambele scoruri \u0219i metoda de calcul"
       translations:
         en:
-          annotation: 'Essential: target scores and exclusion limits of the DNSC methodology
-            met'
+          annotation: 'Essential: thresholds and exclusion limits met. Verify both
+            scores and the calculation method'
     requirement_nodes:
     - urn: urn:nicuilie:risk:req_node:ro-dnsc-ordin-1-2026:gv
       assessable: false

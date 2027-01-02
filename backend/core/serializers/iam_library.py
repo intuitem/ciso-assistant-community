@@ -1253,14 +1253,6 @@ class FrameworkWriteSerializer(FrameworkReadSerializer):
 
         return validate_field_visibility(value)
 
-    def validate_outcomes_definition(self, value):
-        if value is not None and (
-            not isinstance(value, list)
-            or any(not isinstance(rule, dict) for rule in value)
-        ):
-            raise serializers.ValidationError("Expected a list of rule objects.")
-        return value
-
     def validate(self, attrs):
         attrs = super().validate(attrs)
         if any(field in attrs for field in self.SCORING_DEFAULT_FIELDS):

@@ -128,8 +128,6 @@ function fieldDetails(mode: CelMode): Record<string, Record<string, string>> {
 		scored_count: m.builderCelSubsetScoredCount(),
 		total_count: m.builderCelSubsetTotalCount(),
 		not_applicable_count: m.builderCelSubsetNotApplicableCount(),
-		done_count: m.builderCelSubsetDoneCount(),
-		missing_score_count: m.builderCelSubsetMissingScoreCount(),
 		min_maturity_score: m.builderCelSubsetMinMaturityScore()
 	};
 	if (mode === 'quick_form') {
@@ -182,9 +180,7 @@ function fieldDetails(mode: CelMode): Record<string, Record<string, string>> {
 			implementation_score: m.builderCelAssessmentImplementationScore(),
 			documentation_score: m.builderCelAssessmentDocumentationScore(),
 			maturity_score: m.builderCelAssessmentMaturityScore(),
-			target_score: m.builderCelAssessmentTargetScore(),
-			score_calculation_method: m.builderCelAssessmentScoreCalculationMethod(),
-			anchor_na_to_target: m.builderCelAssessmentAnchorNaToTarget()
+			target_score: m.builderCelAssessmentTargetScore()
 		},
 		requirements: {
 			score: m.builderCelReqScore(),

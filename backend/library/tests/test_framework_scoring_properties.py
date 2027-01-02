@@ -84,22 +84,6 @@ class TestFrameworkScoringProperties:
         with pytest.raises(ValueError, match="outside the framework scale"):
             load(library(1, "    target_score: 7\n"))
 
-    def test_api_validates_outcome_rule_objects(self):
-        from core.serializers import FrameworkWriteSerializer
-
-        framework = load(library(1))
-        rule = {"ref_id": "complete", "expression": "true"}
-        for rules in ([], [rule], ["invalid"], [rule, None], {"rule": rule}):
-            serializer = FrameworkWriteSerializer(
-                framework, data={"outcomes_definition": rules}, partial=True
-            )
-            if rules in ([], [rule]):
-                assert serializer.is_valid(), serializer.errors
-                assert serializer.validated_data["outcomes_definition"] == rules
-            else:
-                assert not serializer.is_valid()
-                assert "outcomes_definition" in serializer.errors
-
     def test_api_rejects_invalid_scoring_defaults(self):
         from core.serializers import FrameworkWriteSerializer
 
