@@ -182,8 +182,10 @@ class ClassificationLevel(NameDescriptionMixin, FolderMixin):
 
     @property
     def label(self):
-        t = (self.translations or {}).get(get_language(), {})
-        return t.get("name") or self.abbreviation or self.name
+        # Builtin levels store {"name": ...} per language, the edit form stores plain text.
+        t = (self.translations or {}).get(get_language()) or {}
+        name = t.get("name") if isinstance(t, dict) else t
+        return name or self.abbreviation or self.name
 
 
 class Terminology(NameDescriptionMixin, FolderMixin):

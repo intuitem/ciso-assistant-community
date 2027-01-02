@@ -2019,7 +2019,11 @@ export const TerminologySchema = z.object({
 	...NameDescriptionMixin,
 	field_path: z.string().min(1),
 	is_visible: z.boolean().default(true),
-	translations: z.record(z.string().min(1), z.string().min(1))
+	// Builtin values store {name: ...} per language
+	translations: z.record(
+		z.string().min(1),
+		z.union([z.string().min(1), z.record(z.string(), z.string())])
+	)
 });
 
 export const ObjectClassificationSchema = z.object({

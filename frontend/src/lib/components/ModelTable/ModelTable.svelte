@@ -1873,11 +1873,12 @@
 																				<strong>{lang}:</strong>
 
 																				<span>
-																					{safeTranslate(
-																						typeof translation === 'object' && translation !== null
-																							? ((translation as Record<string, string>).name ?? '')
-																							: translation
-																					)}
+																					<!-- Shown as stored: it is already a translation. -->
+																					{typeof translation === 'object'
+																						? ((translation as any)?.name ??
+																							(translation as any)?.description ??
+																							'')
+																						: translation}
 																				</span>
 																			</div>
 																		{/each}
