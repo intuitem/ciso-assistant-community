@@ -841,7 +841,11 @@
 															<div class="flex flex-row gap-2">
 																<strong>{lang}:</strong>
 																<!-- Builtin values store {name: ...} per language. Shown as stored: it is already a translation. -->
-																<span>{translation?.name ?? translation}</span>
+																<span
+																	>{typeof translation === 'object'
+																		? (translation?.name ?? translation?.description ?? '')
+																		: translation}</span
+																>
 															</div>
 														{/each}
 													</div>

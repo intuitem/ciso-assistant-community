@@ -1874,7 +1874,11 @@
 
 																				<span>
 																					<!-- Shown as stored: it is already a translation. -->
-																					{(translation as any)?.name ?? translation}
+																					{typeof translation === 'object'
+																						? ((translation as any)?.name ??
+																							(translation as any)?.description ??
+																							'')
+																						: translation}
 																				</span>
 																			</div>
 																		{/each}
