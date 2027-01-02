@@ -569,7 +569,7 @@
 						<i class="fa-solid fa-circle-check text-xl" aria-hidden="true"></i>
 					</span>
 					<span class="min-w-0">
-						<span class="block font-semibold text-success-800-200">{m.briefingAllClear()}</span>
+						<span class="block font-semibold text-success-950-50">{m.briefingAllClear()}</span>
 						<span class="block text-[13px] text-surface-600-400 mt-0.5"
 							>{m.briefingAllClearHint()}</span
 						>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { m } from '#paraglide/messages.js';
 	import { Switch } from '@skeletonlabs/skeleton-svelte';
 	import { resolvedTheme, setTheme } from '#lib/utils/theme.js';
 
@@ -25,7 +26,7 @@
 		<Switch.Control>
 			<Switch.Thumb />
 		</Switch.Control>
-		<Switch.HiddenInput />
+		<Switch.HiddenInput aria-label="{m.theme()}: {m.themeDark()}" />
 	</Switch>
 	<i class="fa-solid fa-moon text-xs {isDark ? 'text-primary-400' : 'text-surface-500'}"></i>
 </div>

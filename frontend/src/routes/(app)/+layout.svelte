@@ -243,21 +243,20 @@
 					{/if}
 					<button
 						onclick={() => commandPalette?.toggle()}
-						aria-label={m.search()}
 						data-testid="command-palette-trigger"
 						class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-2 py-1 sm:px-3 sm:py-1.5
 			text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 			transition-all duration-150 cursor-pointer"
 					>
 						<i class="fa-solid fa-magnifying-glass text-surface-500"></i>
-						<span class="hidden sm:inline text-surface-500">{m.searchEllipsis()}</span>
+						<span class="max-sm:sr-only">{m.searchEllipsis()}</span>
 						<Kbd keys={['mod', 'K']} class="max-sm:hidden" />
 					</button>
 					{#if data?.user?.is_admin && data?.settings?.show_get_started !== false}
 						<button
 							onclick={() => getStartedTrigger.set(true)}
-							class="hidden sm:inline-flex shrink-0 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-violet-500 dark:bg-violet-600 text-white text-xs font-semibold shadow-lg
-				ring-2 ring-violet-400 ring-offset-2 transition-all duration-300 hover:bg-violet-600
+							class="hidden sm:inline-flex shrink-0 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-violet-600 text-white text-xs font-semibold shadow-lg
+				ring-2 ring-violet-400 ring-offset-2 transition-all duration-300 hover:bg-violet-700
 				hover:ring-violet-300 hover:ring-offset-violet-100 hover:shadow-violet-500/50
 				focus:outline-hidden focus:ring-violet-500 cursor-pointer"
 						>

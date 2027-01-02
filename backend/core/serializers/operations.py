@@ -1010,6 +1010,16 @@ class PresetReadSerializer(BaseModelSerializer):
 
 
 class PresetWriteSerializer(BaseModelSerializer):
+    def validate_feature_flags(self, value):
+        if not isinstance(value, dict) or not all(
+            isinstance(names, list) and all(isinstance(name, str) for name in names)
+            for names in (value.get("enable", []), value.get("disable", []))
+        ):
+            raise serializers.ValidationError(
+                "Must be an object whose enable and disable are lists of flag names."
+            )
+        return value
+
     class Meta:
         model = Preset
         fields = [

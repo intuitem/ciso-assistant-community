@@ -52,7 +52,7 @@
 			? 'preset-tonal-primary border-primary-300-700'
 			: 'preset-tonal-surface border-surface-300'}"
 		title={m.groupBy()}
-		aria-label={m.groupBy()}
+		aria-label={[m.groupBy(), value.map(labelOf).join(' / ')].join(' ').trim()}
 		data-testid="group-by-button"
 	>
 		<i class="fa-solid fa-layer-group"></i>

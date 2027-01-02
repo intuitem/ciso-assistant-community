@@ -68,7 +68,9 @@
 	<Popover.Trigger
 		class="btn preset-tonal-surface border border-surface-300 h-9 inline-flex items-center compact:h-11 compact:min-w-11"
 		title={m.columns()}
-		aria-label={m.columns()}
+		aria-label={visible.length < columns.length
+			? `${m.columns()} ${visible.length}/${columns.length}`
+			: m.columns()}
 	>
 		<i class="fa-solid fa-table-columns"></i>
 		{#if visible.length < columns.length}

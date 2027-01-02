@@ -42,7 +42,7 @@
 			<div class="flex flex-row justify-between space-x-4 pt-3">
 				<a
 					href="/users/{data.object.id}"
-					class="btn bg-surface-400-600 text-white font-semibold w-full text-center"
+					class="btn bg-surface-600 text-white font-semibold w-full text-center"
 				>
 					{m.cancel()}
 				</a>

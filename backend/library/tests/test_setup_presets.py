@@ -231,6 +231,8 @@ def test_the_menu_preview_is_what_applying_gives(admin_client, keep):
     user = User.objects.get(email="setup-admin@example.com")
     user.preferences = {"feature_flags": {"tprm": False}}
     user.save()
+    # The client holds its own copy of the user, without the hide.
+    admin_client.force_authenticate(user)
     root = Folder.get_root_folder()
     presets = [
         Preset.objects.create(name=name, folder=root, feature_flags=flags)
@@ -264,7 +266,31 @@ def test_the_menu_preview_is_what_applying_gives(admin_client, keep):
         )
         assert response.status_code == 201, response.json()
         assert preview["presets"][str(preset.id)] == effective()
+        if preset.name == "hidden by the user":
+            assert not effective()["tprm"] and effective()["compliance"]
     assert preview["demo"]["quick_forms"]
+
+
+@pytest.mark.parametrize(
+    "flags", [{"enable": None}, {"enable": "tprm"}, {"disable": [1]}, ["tprm"]]
+)
+def test_a_malformed_preset_is_refused_and_does_not_break_the_preview(
+    admin_client, flags
+):
+    from core.models import Preset
+
+    root = Folder.get_root_folder()
+    response = admin_client.post(
+        "/api/presets/",
+        {"name": "New", "folder": str(root.id), "feature_flags": flags},
+        format="json",
+    )
+    assert response.status_code == 400 and "feature_flags" in response.json()
+
+    stored = Preset.objects.create(name="Old", folder=root, feature_flags=flags)
+    response = admin_client.get("/api/presets/flags-preview/")
+    assert response.status_code == 200
+    assert str(stored.id) in response.json()["presets"]
 
 
 def test_apply_reads_its_options_as_booleans(admin_client):

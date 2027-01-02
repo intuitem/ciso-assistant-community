@@ -157,13 +157,21 @@ from iam.models import Folder, User
 logger = structlog.get_logger(__name__)
 
 
+def _flag_names(flags_config: dict, key: str) -> list[str]:
+    """Tolerates values stored before PresetWriteSerializer checked them."""
+    names = flags_config.get(key)
+    if not isinstance(names, list):
+        return []
+    return [name for name in names if isinstance(name, str)]
+
+
 def flags_after_preset(
     current: dict, flags_config: dict | None, keep_enabled: bool = False
 ) -> dict:
     """The instance flags once a preset is applied. Also feeds the setup wizard's
     preview, so that it cannot promise another menu."""
     value = dict(current)
-    if not flags_config:
+    if not flags_config or not isinstance(flags_config, dict):
         return value
 
     from global_settings.serializers import FeatureFlagsSerializer
@@ -179,14 +187,14 @@ def flags_after_preset(
     # Flags that must never be disabled by a preset
     PROTECTED_FLAGS = {"journeys"}
 
-    disabled = [] if keep_enabled else flags_config.get("disable", [])
+    disabled = [] if keep_enabled else _flag_names(flags_config, "disable")
     # Start from current value, then set all known flags to False
     for flag in all_flags:
         if flag not in PROTECTED_FLAGS and not keep_enabled:
             value[flag] = False
 
     # Enable only the flags the preset requests
-    for flag in flags_config.get("enable", []):
+    for flag in _flag_names(flags_config, "enable"):
         value[flag] = True
     for flag in disabled:
         value[flag] = False
