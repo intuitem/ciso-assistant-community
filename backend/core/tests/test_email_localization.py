@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from string import Template
 from types import SimpleNamespace
 
@@ -6,9 +6,13 @@ import pytest
 
 from core.email_utils import (
     _is_rtl_language,
+    format_assessment_list,
     format_control_list,
     format_email_date,
+    format_evidence_list,
+    format_security_exception_list,
     format_task_node_list,
+    format_validation_list,
     get_email_preferences,
     load_email_template,
     localize_assignment_decision,
@@ -565,3 +569,577 @@ def test_quick_form_started_formats_dates_in_french_and_english(
         assert "Due Date:" not in body
     else:
         assert "Date d'échéance" not in body
+
+
+def _recipient(email, lang, date_format):
+    user = User.objects.create_user(email=email)
+    user.preferences = {"lang": lang, "date_format": date_format}
+    user.save(update_fields=["preferences"])
+    return email
+
+
+def _capture_email_sends(monkeypatch):
+    from core import tasks as core_tasks
+
+    sent_messages = {}
+    monkeypatch.setattr(core_tasks, "check_email_configuration", lambda *_: True)
+    monkeypatch.setattr(core_tasks, "notify", lambda *a, **k: None)
+
+    def capture(subject, body, recipient, html_body=None):
+        sent_messages[recipient] = body
+
+    monkeypatch.setattr(core_tasks, "send_notification_email", capture)
+    return sent_messages
+
+
+_DATES = [
+    ("fr", "long_dmy", date(2026, 9, 30), "30 septembre 2026"),
+    ("fr", "long_dmy", None, "Non définie"),
+    ("en", "long_mdy", date(2026, 9, 30), "September 30, 2026"),
+    ("en", "long_mdy", None, "Not set"),
+]
+
+
+def _assessment_item(due):
+    return SimpleNamespace(name="ISO audit", framework=None, due_date=due)
+
+
+def _evidence_item(expiry):
+    return SimpleNamespace(
+        name="Logs",
+        expiry_date=expiry,
+        status="valid",
+        get_status_display=lambda: "Valid",
+    )
+
+
+def _exception_item(expiration):
+    return SimpleNamespace(
+        name="Accepted risk",
+        ref_id="SE-1",
+        expiration_date=expiration,
+        status="open",
+        get_status_display=lambda: "Open",
+    )
+
+
+def _validation_item(deadline):
+    return SimpleNamespace(
+        ref_id="VF-1",
+        validation_deadline=deadline,
+        requester=SimpleNamespace(
+            first_name="Ada", last_name="Lovelace", email="ada@tests.com"
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("formatter", "make_item", "label"),
+    [
+        (format_assessment_list, _assessment_item, "Due:"),
+        (format_evidence_list, _evidence_item, "Expiry:"),
+        (format_security_exception_list, _exception_item, "Expiration:"),
+        (format_validation_list, _validation_item, "Deadline:"),
+    ],
+)
+@pytest.mark.parametrize(("lang", "date_format", "value", "expected"), _DATES)
+def test_list_formatters_localize_dates(
+    formatter, make_item, label, lang, date_format, value, expected
+):
+    output = formatter([make_item(value)], locale=lang, date_format=date_format)
+
+    assert f"{label} {expected}" in output
+    if lang == "fr":
+        assert "Not set" not in output
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("sender_name", "sender_kwargs", "make_item", "label"),
+    [
+        (
+            "send_compliance_assessment_due_soon_notification",
+            {"days": 7},
+            _assessment_item,
+            "Due:",
+        ),
+        (
+            "send_notification_email_expired_evidence",
+            {"days": 3},
+            _evidence_item,
+            "Expiry:",
+        ),
+        (
+            "send_evidence_expiring_soon_notification",
+            {"days": 7},
+            _evidence_item,
+            "Expiry:",
+        ),
+        (
+            "send_security_exception_expiring_soon_notification",
+            {"days": 7},
+            _exception_item,
+            "Expiration:",
+        ),
+        (
+            "send_notification_email_expired_security_exception",
+            {"days": 3},
+            _exception_item,
+            "Expiration:",
+        ),
+        (
+            "send_validation_deadline_notification",
+            {"days": 7},
+            _validation_item,
+            "Deadline:",
+        ),
+    ],
+)
+@pytest.mark.parametrize(("lang", "date_format", "value", "expected"), _DATES)
+def test_list_email_senders_forward_recipient_preferences(
+    monkeypatch,
+    sender_name,
+    sender_kwargs,
+    make_item,
+    label,
+    lang,
+    date_format,
+    value,
+    expected,
+):
+    from core import tasks as core_tasks
+
+    email = _recipient("list-email@tests.com", lang, date_format)
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    sender = getattr(core_tasks, sender_name)
+    sender.call_local(email, [make_item(value)], **sender_kwargs)
+
+    assert len(sent_messages) == 1
+    body = sent_messages[email]
+    assert f"{label} {expected}" in body
+    if lang == "fr":
+        assert "Not set" not in body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("eta", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {"fr": "ETA : 30 septembre 2026", "en": "ETA: September 30, 2026"},
+        ),
+        (None, {"fr": "ETA : Non définie", "en": "ETA: Not set"}),
+    ],
+)
+def test_applied_control_assignment_localizes_each_recipient(
+    monkeypatch, eta, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import AppliedControl
+
+    emails = {
+        "fr": _recipient("fr-control@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-control@tests.com", "en", "long_mdy"),
+    }
+    control = SimpleNamespace(
+        name="Access control",
+        description=None,
+        ref_id=None,
+        priority=None,
+        eta=eta,
+        folder=None,
+        get_status_display=lambda: "Active",
+        get_priority_display=lambda: "P1",
+    )
+    monkeypatch.setattr(AppliedControl.objects, "get", lambda **_: control)
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_applied_control_assignment_notification.call_local(
+        control.id if hasattr(control, "id") else "control-id",
+        list(emails.values()),
+    )
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+    assert "Non définie" in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("task_date", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {
+                "fr": "Date : 30 septembre 2026",
+                "en": "Task Date: September 30, 2026",
+            },
+        ),
+        (
+            None,
+            {"fr": "Date : Non définie", "en": "Task Date: Not set"},
+        ),
+    ],
+)
+def test_task_template_assignment_localizes_each_recipient(
+    monkeypatch, task_date, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import TaskTemplate
+
+    emails = {
+        "fr": _recipient("fr-task@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-task@tests.com", "en", "long_mdy"),
+    }
+    task_template = SimpleNamespace(
+        id=1,
+        name="Review access",
+        description="",
+        ref_id=None,
+        task_date=task_date,
+        is_recurrent=False,
+        folder=None,
+    )
+    monkeypatch.setattr(TaskTemplate.objects, "get", lambda **_: task_template)
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_task_template_assignment_notification.call_local(
+        1, list(emails.values())
+    )
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "sender_name",
+    [
+        "send_compliance_assessment_assignment_notification",
+        "send_compliance_assessment_reviewer_assignment_notification",
+    ],
+)
+@pytest.mark.parametrize(
+    ("due_date", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {
+                "fr": "Date d'échéance : 30 septembre 2026",
+                "en": "Due Date: September 30, 2026",
+            },
+        ),
+        (
+            None,
+            {"fr": "Date d'échéance : Non définie", "en": "Due Date: Not set"},
+        ),
+    ],
+)
+def test_compliance_assessment_assignment_localizes_each_recipient(
+    monkeypatch, sender_name, due_date, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import ComplianceAssessment
+
+    emails = {
+        "fr": _recipient("fr-audit@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-audit@tests.com", "en", "long_mdy"),
+    }
+    actors = [SimpleNamespace(get_emails=lambda e=e: [e]) for e in emails.values()]
+    assessment = SimpleNamespace(
+        id=1,
+        name="ISO audit",
+        description="",
+        ref_id=None,
+        framework=None,
+        version="1.0",
+        due_date=due_date,
+        folder=None,
+        reviewers=SimpleNamespace(filter=lambda **_: actors),
+        get_status_display=lambda: "In review",
+    )
+    if sender_name.endswith("reviewer_assignment_notification"):
+        monkeypatch.setattr(
+            ComplianceAssessment.objects,
+            "filter",
+            lambda **_: SimpleNamespace(first=lambda: assessment),
+        )
+        args = (1, [1, 2])
+    else:
+        monkeypatch.setattr(ComplianceAssessment.objects, "get", lambda **_: assessment)
+        args = (1, list(emails.values()))
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    getattr(core_tasks, sender_name).call_local(*args)
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("expiration_date", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {
+                "fr": "Date d'expiration : 30 septembre 2026",
+                "en": "Expiration date: September 30, 2026",
+            },
+        ),
+        (
+            None,
+            {
+                "fr": "Date d'expiration : Non définie",
+                "en": "Expiration date: Not set",
+            },
+        ),
+    ],
+)
+def test_security_exception_assignment_localizes_each_recipient(
+    monkeypatch, expiration_date, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import SecurityException
+
+    emails = {
+        "fr": _recipient("fr-exception@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-exception@tests.com", "en", "long_mdy"),
+    }
+    exception = SimpleNamespace(
+        name="Accepted risk",
+        description="",
+        ref_id=None,
+        expiration_date=expiration_date,
+        folder=None,
+        observation="",
+        pk="exception-id",
+        _meta=SimpleNamespace(model_name="securityexception"),
+        get_severity_display=lambda: "High",
+        get_status_display=lambda: "Open",
+    )
+    monkeypatch.setattr(SecurityException.objects, "get", lambda **_: exception)
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_security_exception_assignment_notification.call_local(
+        1, list(emails.values())
+    )
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("due_date", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {
+                "fr": "Échéance : 30 septembre 2026",
+                "en": "Due date: September 30, 2026",
+            },
+        ),
+        (None, {"fr": "Échéance : Non définie", "en": "Due date: Not set"}),
+    ],
+)
+def test_vulnerability_assignment_localizes_each_recipient(
+    monkeypatch, due_date, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import Vulnerability
+
+    emails = {
+        "fr": _recipient("fr-vuln@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-vuln@tests.com", "en", "long_mdy"),
+    }
+    vulnerability = SimpleNamespace(
+        name="CVE-1",
+        description="",
+        ref_id=None,
+        due_date=due_date,
+        folder=None,
+        get_severity_display=lambda: "High",
+        get_status_display=lambda: "Open",
+    )
+    monkeypatch.setattr(Vulnerability.objects, "get", lambda **_: vulnerability)
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_vulnerability_assignment_notification.call_local(
+        1, list(emails.values())
+    )
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("due_date", "expected_dates"),
+    [
+        (
+            date(2026, 9, 30),
+            {
+                "fr": "Date d'échéance : 30 septembre 2026",
+                "en": "Due Date: September 30, 2026",
+            },
+        ),
+        (
+            None,
+            {"fr": "Date d'échéance : Non définie", "en": "Due Date: Not set"},
+        ),
+    ],
+)
+def test_assignment_activated_localizes_each_recipient(
+    monkeypatch, due_date, expected_dates
+):
+    from core import tasks as core_tasks
+    from core.models import RequirementAssignment
+
+    emails = {
+        "fr": _recipient("fr-activated@tests.com", "fr", "long_dmy"),
+        "en": _recipient("en-activated@tests.com", "en", "long_mdy"),
+    }
+    actors = [SimpleNamespace(get_emails=lambda e=e: [e]) for e in emails.values()]
+    ca = SimpleNamespace(name="ISO audit", framework=None, due_date=due_date)
+    assignment = SimpleNamespace(
+        compliance_assessment=ca,
+        actor=SimpleNamespace(all=lambda: actors),
+    )
+    monkeypatch.setattr(
+        RequirementAssignment.objects,
+        "select_related",
+        lambda *_: SimpleNamespace(get=lambda **_: assignment),
+    )
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_assignment_activated_notification.call_local(1)
+
+    for lang, email in emails.items():
+        assert expected_dates[lang] in sent_messages[email]
+    assert "Not set" not in sent_messages[emails["fr"]]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("lang", "date_format", "expiry", "expected"), _DATES)
+def test_risk_acceptance_submitted_localizes_expiry_date(
+    monkeypatch, lang, date_format, expiry, expected
+):
+    from core import tasks as core_tasks
+    from core.models import RiskAcceptance
+
+    email = _recipient("approver@tests.com", lang, date_format)
+    acceptance = SimpleNamespace(
+        name="Accept ransomware",
+        risk_scenarios=SimpleNamespace(all=list),
+        folder=None,
+        state="submitted",
+        approver=SimpleNamespace(email=email),
+        expiry_date=expiry,
+    )
+    monkeypatch.setattr(
+        RiskAcceptance.objects,
+        "select_related",
+        lambda *_: SimpleNamespace(
+            filter=lambda **_: SimpleNamespace(first=lambda: acceptance)
+        ),
+    )
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_risk_acceptance_submitted_notification.call_local(1, "Ada Lovelace")
+
+    label = "Date d'expiration" if lang == "fr" else "Expiry date"
+    separator = " : " if lang == "fr" else ": "
+    assert f"{label}{separator}{expected}" in sent_messages[email]
+    if lang == "fr":
+        assert "Not set" not in sent_messages[email]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("lang", "date_format", "deadline", "expected"), _DATES)
+def test_validation_flow_created_localizes_deadline(
+    monkeypatch, lang, date_format, deadline, expected
+):
+    from core import tasks as core_tasks
+
+    email = _recipient("approver-flow@tests.com", lang, date_format)
+    flow = SimpleNamespace(
+        id="flow-id",
+        ref_id="VF-1",
+        requester=SimpleNamespace(
+            first_name="Ada", last_name="Lovelace", email="ada@tests.com"
+        ),
+        validation_deadline=deadline,
+        folder=None,
+    )
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks._email_validation_request(flow, email)
+
+    label = "Date limite de validation" if lang == "fr" else "Validation Deadline"
+    separator = " : " if lang == "fr" else ": "
+    assert f"{label}{separator}{expected}" in sent_messages[email]
+    if lang == "fr":
+        assert "Not set" not in sent_messages[email]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("lang", "date_format", "expected"),
+    [
+        ("fr", "long_dmy", "30 septembre 2026"),
+        ("fr", "ddmmyyyy", "30/09/2026"),
+        ("en", "long_mdy", "September 30, 2026"),
+        ("en", "iso", "2026-09-30"),
+    ],
+)
+def test_regulatory_deadline_localizes_date_and_keeps_utc_hour(
+    monkeypatch, lang, date_format, expected
+):
+    from core import tasks as core_tasks
+
+    email = _recipient("dpo@tests.com", lang, date_format)
+    deadlines = [
+        {
+            "deadline_key": "earlyWarning",
+            "object_name": "Ransomware",
+            "due": "2026-09-30 12:30 UTC",
+            "due_datetime": datetime(2026, 9, 30, 12, 30, tzinfo=UTC),
+        }
+    ]
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_regulatory_deadline_notification.call_local(email, deadlines)
+
+    body = sent_messages[email]
+    assert f"{expected} 12:30 UTC" in body
+    if lang == "fr":
+        assert "2026-09-30" not in body
+
+
+@pytest.mark.django_db
+def test_regulatory_deadline_queued_without_a_date_keeps_its_text(monkeypatch):
+    from core import tasks as core_tasks
+
+    email = _recipient("dpo@tests.com", "fr", "long_dmy")
+    sent_messages = _capture_email_sends(monkeypatch)
+
+    core_tasks.send_regulatory_deadline_notification.call_local(
+        email,
+        [
+            {
+                "deadline_key": "earlyWarning",
+                "object_name": "Ransomware",
+                "due": "2026-09-30 12:30 UTC",
+            }
+        ],
+    )
+
+    assert "2026-09-30 12:30 UTC" in sent_messages[email]

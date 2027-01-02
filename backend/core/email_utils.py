@@ -1701,12 +1701,17 @@ def get_locale_for_email(email: str) -> str:
     return locale
 
 
+def localize_not_set(locale: str | None) -> str:
+    """Return the recipient language's wording for a missing value."""
+    return _TASK_LIST_LABELS[_language_code(locale)]["not_set"]
+
+
 def format_email_date_or_not_set(
     value, locale: str | None, preference: str = "auto"
 ) -> str:
     """Format a date for an email, or its language's wording when there is none."""
     if value is None:
-        return _TASK_LIST_LABELS[_language_code(locale)]["not_set"]
+        return localize_not_set(locale)
     return format_email_date(value, locale, preference)
 
 
@@ -1981,12 +1986,16 @@ def format_control_list(
     return "\n".join(control_lines)
 
 
-def format_assessment_list(assessments) -> str:
+def format_assessment_list(
+    assessments, *, locale: str | None = "en", date_format: str = "auto"
+) -> str:
     """
     Format a list of assessments for email templates
 
     Args:
         assessments: List of ComplianceAssessment objects
+        locale: Recipient language used for dates
+        date_format: Recipient date format preference
 
     Returns:
         Formatted string with assessment information
@@ -1996,10 +2005,8 @@ def format_assessment_list(assessments) -> str:
         framework_name = (
             assessment.framework.name if assessment.framework else "No framework"
         )
-        due_date = (
-            assessment.due_date.strftime("%Y-%m-%d")
-            if assessment.due_date
-            else "Not set"
+        due_date = format_email_date_or_not_set(
+            assessment.due_date, locale, date_format
         )
         assessment_lines.append(
             f"- {assessment.name} (Framework: {framework_name}, Due: {due_date})"
@@ -2008,22 +2015,24 @@ def format_assessment_list(assessments) -> str:
     return "\n".join(assessment_lines)
 
 
-def format_evidence_list(evidences) -> str:
+def format_evidence_list(
+    evidences, *, locale: str | None = "en", date_format: str = "auto"
+) -> str:
     """
     Format a list of evidences for email templates
 
     Args:
         evidences: List of Evidence objects
+        locale: Recipient language used for dates
+        date_format: Recipient date format preference
 
     Returns:
         Formatted string with evidence information
     """
     evidence_lines = []
     for evidence in evidences:
-        expiry_date = (
-            evidence.expiry_date.strftime("%Y-%m-%d")
-            if evidence.expiry_date
-            else "Not set"
+        expiry_date = format_email_date_or_not_set(
+            evidence.expiry_date, locale, date_format
         )
         status = (
             evidence.get_status_display()
@@ -2037,22 +2046,24 @@ def format_evidence_list(evidences) -> str:
     return "\n".join(evidence_lines)
 
 
-def format_security_exception_list(security_exceptions) -> str:
+def format_security_exception_list(
+    security_exceptions, *, locale: str | None = "en", date_format: str = "auto"
+) -> str:
     """
     Format a list of security exceptions for email templates
 
     Args:
         security_exceptions: List of SecurityException objects
+        locale: Recipient language used for dates
+        date_format: Recipient date format preference
 
     Returns:
         Formatted string with security exception information
     """
     exception_lines = []
     for exception in security_exceptions:
-        expiration_date = (
-            exception.expiration_date.strftime("%Y-%m-%d")
-            if exception.expiration_date
-            else "Not set"
+        expiration_date = format_email_date_or_not_set(
+            exception.expiration_date, locale, date_format
         )
         status = (
             exception.get_status_display()
@@ -2067,22 +2078,24 @@ def format_security_exception_list(security_exceptions) -> str:
     return "\n".join(exception_lines)
 
 
-def format_validation_list(validations) -> str:
+def format_validation_list(
+    validations, *, locale: str | None = "en", date_format: str = "auto"
+) -> str:
     """
     Format a list of validation flows for email templates
 
     Args:
         validations: List of ValidationFlow objects
+        locale: Recipient language used for dates
+        date_format: Recipient date format preference
 
     Returns:
         Formatted string with validation flow information
     """
     validation_lines = []
     for validation in validations:
-        deadline = (
-            validation.validation_deadline.strftime("%Y-%m-%d")
-            if validation.validation_deadline
-            else "Not set"
+        deadline = format_email_date_or_not_set(
+            validation.validation_deadline, locale, date_format
         )
         requester_name = (
             f"{validation.requester.first_name} {validation.requester.last_name}".strip()

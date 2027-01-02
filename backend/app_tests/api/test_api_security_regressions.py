@@ -42,6 +42,7 @@ from core.models import (
     StoredLibrary,
     TaskNode,
     TaskTemplate,
+    Threat,
     TimelineEntry,
 )
 from core.serializers import BaseModelSerializer
@@ -1035,3 +1036,42 @@ def test_calendar_range_is_capped(app_config):
         c.get("/api/task-templates/calendar/2026-04-01/2026-03-01/").status_code == 400
     )
     assert c.get("/api/task-templates/calendar/2026-3-01/2026-4-01/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_incident_markdown_leaves_out_what_the_reader_cannot_view(app_config):
+    seen, hidden = _domain("seen"), _domain("hidden")
+    incident = Incident.objects.create(name="Outage", folder=seen)
+    entry = TimelineEntry.objects.create(
+        incident=incident, entry="Found", timestamp=timezone.now(), folder=seen
+    )
+    for folder in (seen, hidden):
+        entity = Entity.objects.create(name=f"{folder.name}-entity", folder=folder)
+        incident.entities.add(entity)
+        incident.owners.add(entity.actor)
+        TimelineEntry.objects.create(
+            incident=incident,
+            entry=f"{folder.name}-step",
+            timestamp=timezone.now(),
+            folder=seen,
+            author=entity.actor,
+        )
+        incident.assets.add(
+            Asset.objects.create(name=f"{folder.name}-asset", folder=folder)
+        )
+        incident.threats.add(
+            Threat.objects.create(name=f"{folder.name}-threat", folder=folder)
+        )
+        entry.evidences.add(
+            Evidence.objects.create(name=f"{folder.name}-evidence", folder=folder)
+        )
+    reader = User.objects.create_user("incident-reader@tests.com")
+    UserGroup.objects.get(name="BI-UG-AUD", folder=seen).user_set.add(reader)
+
+    response = _client(reader).get(f"/api/incidents/{incident.id}/md/")
+    assert response.status_code == 200
+    report = response.content.decode()
+    assert "hidden-step" in report  # the entry stays, its author goes
+    for kind in ("entity", "asset", "threat", "evidence"):
+        assert f"seen-{kind}" in report
+        assert f"hidden-{kind}" not in report

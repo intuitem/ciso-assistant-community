@@ -2,7 +2,14 @@
 
 import pytest
 from allauth.mfa.models import Authenticator
+from allauth.mfa.signals import authenticator_added
+from allauth.mfa.totp.internal.auth import (
+    format_hotp_value,
+    hotp_value,
+    yield_hotp_counters_from_time,
+)
 from allauth.socialaccount.models import SocialAccount
+from django.db import transaction
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
@@ -110,3 +117,70 @@ def test_who_is_exempt(user, exempt):
     else:
         GlobalSettings.objects.filter(name="general").update(value={})
     assert client_for(user).get(DATA).status_code == 200
+
+
+@pytest.mark.parametrize("own_token_sent", [True, False])
+def test_enrolling_ends_the_logins_made_without_mfa(user, own_token_sent, monkeypatch):
+    # The test's own transaction never commits.
+    monkeypatch.setattr(transaction, "on_commit", lambda callback: callback())
+    allauth = "/api/_allauth/app/v1"
+    totp = f"{allauth}/account/authenticators/totp"
+
+    def log_in(email=user.email):
+        """A client holding the session of a login that confirmed its password."""
+        meta = (
+            APIClient()
+            .post(
+                f"{allauth}/auth/login",
+                {"email": email, "password": PASSWORD},
+                format="json",
+            )
+            .json()["meta"]
+        )
+        session = APIClient()
+        session.credentials(HTTP_X_SESSION_TOKEN=meta["session_token"])
+        confirmed = session.post(
+            f"{allauth}/auth/reauthenticate", {"password": PASSWORD}, format="json"
+        )
+        assert confirmed.status_code == 200
+        api = APIClient()
+        api.credentials(HTTP_AUTHORIZATION=f"Token {meta['access_token']}")
+        return session, api, meta
+
+    someone = User.objects.create(email="someone@example.com")
+    someone.set_password(PASSWORD)
+    someone.save()
+    other_session, _, _ = log_in(someone.email)
+    older_session, older, _ = log_in()
+    script = client_for(user, personal=True)
+    enrolling, own, meta = log_in()
+    if own_token_sent:
+        enrolling.credentials(
+            HTTP_X_SESSION_TOKEN=meta["session_token"],
+            HTTP_AUTHORIZATION=f"Token {meta['access_token']}",
+        )
+
+    secret = enrolling.get(totp).json()["meta"]["secret"]
+    code = format_hotp_value(hotp_value(secret, next(yield_hotp_counters_from_time())))
+    with_factor = enrolling.post(totp, {"code": code}, format="json")
+    assert with_factor.status_code == 200, with_factor.json()
+
+    assert older.get(DATA).status_code == 401
+    assert older_session.delete(totp).status_code == 410
+    assert Authenticator.objects.filter(user=user, type="totp").exists()
+    assert own.get(DATA).status_code == (200 if own_token_sent else 401)
+    assert enrolling.get(f"{allauth}/auth/session").status_code == 200
+    assert other_session.get(f"{allauth}/auth/session").status_code == 200
+    assert script.get(DATA).status_code == 200
+
+
+def test_another_factor_keeps_the_other_logins(user, rf):
+    enrol(user)
+    client = client_for(user)
+    key = Authenticator.objects.create(
+        user=user, type=Authenticator.Type.WEBAUTHN, data={}
+    )
+    authenticator_added.send(
+        sender=Authenticator, request=rf.post("/"), user=user, authenticator=key
+    )
+    assert client.get(DATA).status_code == 200
