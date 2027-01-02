@@ -490,6 +490,7 @@ def project(
     computed_outcome,
     *,
     ready: bool = True,
+    answered: bool = True,
     score: float | None = None,
     response=None,
     user=None,
@@ -516,7 +517,7 @@ def project(
         try:
             proposal = (
                 target.resolve(results, entry.get("config") or {})
-                if ready
+                if ready and (answered or not target.needs_required_answers)
                 else Proposal.refuse("projectionPending")
             )
         except Exception as e:

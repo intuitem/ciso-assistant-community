@@ -100,7 +100,8 @@
 			{m.myRequestsAskFrom()}
 			{#each portals as portal, i (portal.id)}<a
 					href={`/portal/${portal.id}`}
-					class="font-medium text-violet-600 hover:underline">{portal.name}</a
+					class="font-medium text-primary-600 hover:underline dark:text-primary-400"
+					>{portal.name}</a
 				>{i < portals.length - 1 ? ', ' : ''}{/each}
 		</span>
 	{/if}
@@ -123,14 +124,15 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-2">
 				{#if r.ref_id}
-					<span class="shrink-0 font-mono text-[11px] text-surface-400">{r.ref_id}</span>
+					<span class="shrink-0 font-mono text-xs text-surface-500 dark:text-surface-400"
+						>{r.ref_id}</span
+					>
 				{/if}
 				<span class="truncate font-semibold text-surface-900-100">{r.name}</span>
-				<span class="text-[11px] text-surface-400">{r.quick_form}</span>
+				<span class="text-xs text-surface-500 dark:text-surface-400">{r.quick_form}</span>
 				{#if r.resolution}
 					<span
-						class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide {r.resolution ===
-						'accepted'
+						class="rounded px-1.5 py-0.5 text-xs font-medium {r.resolution === 'accepted'
 							? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
 							: r.resolution === 'rejected'
 								? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
@@ -138,7 +140,7 @@
 					>
 				{/if}
 				{#if r.cloned_from}
-					<span class="text-[10px] text-surface-400"
+					<span class="text-xs text-surface-500 dark:text-surface-400"
 						><i class="fa-solid fa-copy mr-0.5"></i>{r.cloned_from}</span
 					>
 				{/if}
@@ -147,7 +149,7 @@
 				<div class="mt-1.5 flex flex-wrap gap-1">
 					{#each outcomes(r) as o (o.ref_id)}
 						<span
-							class="rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset {COLORS[
+							class="rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset {COLORS[
 								o.color ?? ''
 							] ?? NEUTRAL}">{o.label}</span
 						>
@@ -164,7 +166,9 @@
 			{:else}
 				<span class="text-surface-500">{STATUS[r.status]?.label}</span>
 			{/if}
-			<div class="text-surface-400">{fmt(r.submitted_at ?? r.updated_at)}</div>
+			<div class="text-surface-500 dark:text-surface-400">
+				{fmt(r.submitted_at ?? r.updated_at)}
+			</div>
 		</div>
 	</a>
 	<div class="flex shrink-0 items-center gap-1 pr-4">
@@ -189,7 +193,7 @@
 			type="button"
 			disabled={!!busy}
 			onclick={() => act(r.id, 'clone')}
-			class="rounded-md px-2 py-1 text-xs text-surface-500 hover:bg-surface-200-800 hover:text-violet-600"
+			class="rounded-md px-2 py-1 text-xs text-surface-500 hover:bg-surface-200-800 hover:text-primary-600 dark:hover:text-primary-400"
 			title={m.quickFormClone()}><i class="fa-solid fa-copy"></i></button
 		>
 	</div>
@@ -197,8 +201,9 @@
 
 {#if drafts.length}
 	<section class="mb-8">
-		<h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
-			{m.quickFormUnfinished()} <span class="text-surface-400">({drafts.length})</span>
+		<h2 class="mb-3 text-xs font-semibold text-surface-500 dark:text-surface-400">
+			{m.quickFormUnfinished()}
+			<span class="text-surface-500 dark:text-surface-400">({drafts.length})</span>
 		</h2>
 		<p class="mb-3 text-xs text-surface-500">{m.quickFormUnfinishedHint()}</p>
 		<div
@@ -210,8 +215,8 @@
 {/if}
 
 <section>
-	<h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
-		{m.quickFormFiled()} <span class="text-surface-400">({rest.length})</span>
+	<h2 class="mb-3 text-xs font-semibold text-surface-500 dark:text-surface-400">
+		{m.quickFormFiled()} <span class="text-surface-500 dark:text-surface-400">({rest.length})</span>
 	</h2>
 	{#if rest.length}
 		<div
@@ -221,7 +226,7 @@
 		</div>
 	{:else}
 		<div
-			class="rounded-xl border border-dashed border-surface-300-700 p-8 text-center text-sm text-surface-400"
+			class="rounded-xl border border-dashed border-surface-300-700 p-8 text-center text-sm text-surface-500 dark:text-surface-400"
 		>
 			<i class="fa-solid fa-inbox mb-2 block text-2xl text-surface-300"></i>
 			{m.quickFormNoRequests()}

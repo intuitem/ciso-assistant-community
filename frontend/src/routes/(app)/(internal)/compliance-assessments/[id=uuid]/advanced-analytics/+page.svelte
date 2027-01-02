@@ -229,7 +229,9 @@
 		value != null && target != null && value < target;
 	// Chip colour: amber when under the audit's (or group's) target
 	const chip = (base: string, value: number | null, target: number | null | undefined) =>
-		below(value, target) ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : base;
+		below(value, target)
+			? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-800'
+			: base;
 
 	let openGroups: Record<string, boolean> = $state({});
 </script>
@@ -273,7 +275,7 @@
 	<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 		<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
 			<span
-				class="flex items-center justify-center w-7 h-7 rounded-md bg-violet-50 text-violet-500"
+				class="flex items-center justify-center w-7 h-7 rounded-md bg-violet-50 text-violet-500 dark:bg-violet-950 dark:text-violet-300"
 			>
 				<i class="fa-solid fa-timeline text-xs"></i>
 			</span>
@@ -315,7 +317,7 @@
 					aria-expanded={combinedOpen}
 				>
 					<span
-						class="flex items-center justify-center w-7 h-7 rounded-md bg-emerald-50 text-emerald-500"
+						class="flex items-center justify-center w-7 h-7 rounded-md bg-emerald-50 text-emerald-500 dark:bg-emerald-950 dark:text-emerald-300"
 					>
 						<i class="fa-solid fa-code-branch text-xs"></i>
 					</span>
@@ -390,7 +392,7 @@
 								{#each rows as row}
 									<tr
 										class="border-b border-surface-100-900 {row.inherited
-											? 'bg-emerald-50/50'
+											? 'bg-emerald-50/50 dark:bg-emerald-950/50'
 											: ''}"
 									>
 										<td class="py-2 pr-3">
@@ -412,7 +414,9 @@
 										<td class="py-2 px-3 text-right font-mono">
 											{row.effective_score ?? '—'}
 											{#if row.effective_score != null && row.scale_max != null}
-												<span class="text-[10px] text-surface-400">/ {row.scale_max}</span>
+												<span class="text-xs text-surface-500 dark:text-surface-400"
+													>/ {row.scale_max}</span
+												>
 											{/if}
 										</td>
 										<td class="py-2 pl-3">
@@ -445,7 +449,9 @@
 	<!-- Compliance by Section -->
 	<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 		<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
-			<span class="flex items-center justify-center w-7 h-7 rounded-md bg-blue-50 text-blue-500">
+			<span
+				class="flex items-center justify-center w-7 h-7 rounded-md bg-blue-50 text-blue-500 dark:bg-blue-950 dark:text-blue-300"
+			>
 				<i class="fa-solid fa-layer-group text-xs"></i>
 			</span>
 			<h2 class="text-sm font-semibold text-surface-800-200 tracking-tight">
@@ -524,7 +530,7 @@
 						<div class="mt-5 border-t border-surface-100-900 pt-5">
 							<table class="w-full text-sm">
 								<thead>
-									<tr class="text-[11px] uppercase tracking-wider text-surface-500">
+									<tr class="text-xs text-surface-500">
 										<th class="pb-2 pr-4 text-left font-medium">{m.section()}</th>
 										<th class="pb-2 pr-4 text-right font-medium">{m.assessable()}</th>
 										{#if data.compliance_assessment.show_documentation_score}
@@ -559,7 +565,7 @@
 												<td class="py-2.5 pr-4 text-right">
 													{#if section.maturity_score !== null}
 														<span
-															class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-violet-50 text-violet-700 text-xs font-medium px-2 py-0.5"
+															class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300 text-xs font-medium px-2 py-0.5"
 															>{shown(section.maturity_score)}</span
 														>
 													{:else}
@@ -572,7 +578,7 @@
 													<td class="py-2.5 pr-4 text-right">
 														{#if section.implementation_score !== null}
 															<span
-																class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium px-2 py-0.5"
+																class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-medium px-2 py-0.5"
 																>{shown(section.implementation_score)}</span
 															>
 														{:else}
@@ -585,7 +591,7 @@
 														<td class="py-2.5 pr-4 text-right">
 															{#if section.documentation_score !== null}
 																<span
-																	class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium px-2 py-0.5"
+																	class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-medium px-2 py-0.5"
 																	>{shown(section.documentation_score)}</span
 																>
 															{:else}
@@ -619,7 +625,7 @@
 		<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 			<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
 				<span
-					class="flex items-center justify-center w-7 h-7 rounded-md bg-emerald-50 text-emerald-500"
+					class="flex items-center justify-center w-7 h-7 rounded-md bg-emerald-50 text-emerald-500 dark:bg-emerald-950 dark:text-emerald-300"
 				>
 					<i class="fa-solid fa-shield-halved text-xs"></i>
 				</span>
@@ -634,14 +640,16 @@
 					<!-- Big coverage number -->
 					<div class="flex items-center gap-5 mb-5">
 						<div
-							class="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50"
+							class="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950 dark:to-teal-950"
 						>
-							<span class="text-2xl font-bold text-emerald-700">{coverage.coverage_percent}%</span>
+							<span class="text-2xl font-bold text-emerald-700 dark:text-emerald-300"
+								>{coverage.coverage_percent}%</span
+							>
 						</div>
 						<div class="flex-1 space-y-2">
 							<div class="flex items-center justify-between text-sm">
 								<span class="text-surface-600-400">{m.requirementsWithControls()}</span>
-								<span class="font-semibold text-emerald-600 tabular-nums"
+								<span class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums"
 									>{coverage.with_controls}</span
 								>
 							</div>
@@ -653,9 +661,9 @@
 							</div>
 							<!-- Mini bar -->
 							{#if coverage.with_controls + coverage.without_controls > 0}
-								<div class="flex h-2 rounded-full overflow-hidden bg-red-100">
+								<div class="flex h-2 rounded-full overflow-hidden bg-red-100 dark:bg-red-950">
 									<div
-										class="bg-emerald-400 rounded-full transition-all"
+										class="bg-emerald-400 rounded-full transition-[width]"
 										style="width: {(coverage.with_controls /
 											(coverage.with_controls + coverage.without_controls)) *
 											100}%"
@@ -667,7 +675,7 @@
 					<!-- Status distribution inline -->
 					{#if Object.keys(coverage.control_status_distribution).length > 0}
 						<div class="border-t border-surface-100-900 pt-4">
-							<p class="text-[11px] uppercase tracking-wider text-surface-500 font-medium mb-3">
+							<p class="text-xs text-surface-500 font-medium mb-3">
 								{safeTranslate('controlStatusDistribution')}
 							</p>
 							<div class="flex flex-wrap gap-2">
@@ -695,7 +703,9 @@
 		<!-- Evidence Coverage -->
 		<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 			<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
-				<span class="flex items-center justify-center w-7 h-7 rounded-md bg-sky-50 text-sky-500">
+				<span
+					class="flex items-center justify-center w-7 h-7 rounded-md bg-sky-50 text-sky-500 dark:bg-sky-950 dark:text-sky-300"
+				>
 					<i class="fa-solid fa-file-circle-check text-xs"></i>
 				</span>
 				<h2 class="text-sm font-semibold text-surface-800-200 tracking-tight">
@@ -708,14 +718,17 @@
 				{:then coverage}
 					<div class="flex items-center gap-5 mb-5">
 						<div
-							class="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-50"
+							class="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-950 dark:to-blue-950"
 						>
-							<span class="text-2xl font-bold text-sky-700">{coverage.coverage_percent}%</span>
+							<span class="text-2xl font-bold text-sky-700 dark:text-sky-300"
+								>{coverage.coverage_percent}%</span
+							>
 						</div>
 						<div class="flex-1 space-y-2">
 							<div class="flex items-center justify-between text-sm">
 								<span class="text-surface-600-400">{m.requirementsWithEvidence()}</span>
-								<span class="font-semibold text-sky-600 tabular-nums">{coverage.with_evidence}</span
+								<span class="font-semibold text-sky-600 dark:text-sky-400 tabular-nums"
+									>{coverage.with_evidence}</span
 								>
 							</div>
 							<div class="flex items-center justify-between text-sm">
@@ -725,9 +738,9 @@
 								>
 							</div>
 							{#if coverage.with_evidence + coverage.without_evidence > 0}
-								<div class="flex h-2 rounded-full overflow-hidden bg-red-100">
+								<div class="flex h-2 rounded-full overflow-hidden bg-red-100 dark:bg-red-950">
 									<div
-										class="bg-sky-400 rounded-full transition-all"
+										class="bg-sky-400 rounded-full transition-[width]"
 										style="width: {(coverage.with_evidence /
 											(coverage.with_evidence + coverage.without_evidence)) *
 											100}%"
@@ -773,7 +786,7 @@
 					<!-- Evidence status distribution -->
 					{#if Object.keys(coverage.evidence_status_distribution || {}).length > 0}
 						<div class="border-t border-surface-100-900 pt-4">
-							<p class="text-[11px] uppercase tracking-wider text-surface-500 font-medium mb-3">
+							<p class="text-xs text-surface-500 font-medium mb-3">
 								{safeTranslate('evidenceStatusDistribution')}
 							</p>
 							<div class="flex flex-wrap gap-2">
@@ -807,7 +820,7 @@
 				<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 					<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
 						<span
-							class="flex items-center justify-center w-7 h-7 rounded-md bg-amber-50 text-amber-500"
+							class="flex items-center justify-center w-7 h-7 rounded-md bg-amber-50 text-amber-500 dark:bg-amber-950 dark:text-amber-300"
 						>
 							<i class="fa-solid fa-triangle-exclamation text-xs"></i>
 						</span>
@@ -815,7 +828,7 @@
 							{m.threatsOverview()}
 						</h2>
 						<span
-							class="ml-auto inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-700"
+							class="ml-auto inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-300"
 						>
 							{threatsData.total_unique_threats}
 						</span>
@@ -846,7 +859,7 @@
 				<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 					<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
 						<span
-							class="flex items-center justify-center w-7 h-7 rounded-md bg-purple-50 text-purple-500"
+							class="flex items-center justify-center w-7 h-7 rounded-md bg-purple-50 text-purple-500 dark:bg-purple-950 dark:text-purple-300"
 						>
 							<i class="fa-solid fa-file-shield text-xs"></i>
 						</span>
@@ -854,7 +867,7 @@
 							{m.exceptionsOverview()}
 						</h2>
 						<span
-							class="ml-auto inline-flex items-center rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-xs font-semibold text-purple-700"
+							class="ml-auto inline-flex items-center rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-950 dark:border-purple-800 dark:text-purple-300"
 						>
 							{exceptionsData.total}
 						</span>
@@ -903,7 +916,7 @@
 	<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 		<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
 			<span
-				class="flex items-center justify-center w-7 h-7 rounded-md bg-orange-50 text-orange-500"
+				class="flex items-center justify-center w-7 h-7 rounded-md bg-orange-50 text-orange-500 dark:bg-orange-950 dark:text-orange-300"
 			>
 				<i class="fa-solid fa-cubes text-xs"></i>
 			</span>
@@ -938,7 +951,7 @@
 					<div class="mt-5 border-t border-surface-100-900 pt-5">
 						<table class="w-full text-sm">
 							<thead>
-								<tr class="text-[11px] uppercase tracking-wider text-surface-500">
+								<tr class="text-xs text-surface-500">
 									<th class="pb-2 pr-4 text-left font-medium">{m.name()}</th>
 									<th class="pb-2 pr-4 text-right font-medium">{m.assessable()}</th>
 									<th class="pb-2 pr-4 text-right font-medium">{m.progress()}</th>
@@ -1006,7 +1019,7 @@
 												{#if group.maturity_score !== null}
 													<span
 														class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full {chip(
-															'bg-violet-50 text-violet-700',
+															'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
 															group.maturity_score,
 															group.target_score
 														)} text-xs font-medium px-2 py-0.5">{shown(group.maturity_score)}</span
@@ -1039,7 +1052,7 @@
 													{#if group.implementation_score !== null}
 														<span
 															class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full {chip(
-																'bg-indigo-50 text-indigo-700',
+																'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
 																group.implementation_score,
 																group.target_score
 															)} text-xs font-medium px-2 py-0.5"
@@ -1056,7 +1069,7 @@
 														{#if group.documentation_score !== null}
 															<span
 																class="inline-flex items-center justify-center min-w-[2.5rem] rounded-full {chip(
-																	'bg-emerald-50 text-emerald-700',
+																	'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
 																	group.documentation_score,
 																	group.target_score
 																)} text-xs font-medium px-2 py-0.5"
@@ -1092,7 +1105,7 @@
 														{#if req.maturity_score !== null}
 															<span
 																class="inline-flex justify-center min-w-[2.5rem] rounded-full px-2 py-0.5 {chip(
-																	'bg-violet-50 text-violet-700',
+																	'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
 																	req.maturity_score,
 																	group.target_score
 																)}">{shown(req.maturity_score)}</span
@@ -1138,7 +1151,9 @@
 	<!-- Mapping Projection -->
 	<section class="rounded-xl border border-surface-200-800 bg-surface-50-950 overflow-hidden">
 		<div class="border-b border-surface-100-900 px-6 py-4 flex items-center gap-2.5">
-			<span class="flex items-center justify-center w-7 h-7 rounded-md bg-rose-50 text-rose-500">
+			<span
+				class="flex items-center justify-center w-7 h-7 rounded-md bg-rose-50 text-rose-500 dark:bg-rose-950 dark:text-rose-300"
+			>
 				<i class="fa-solid fa-diagram-project text-xs"></i>
 			</span>
 			<h2 class="text-sm font-semibold text-surface-800-200 tracking-tight">
@@ -1155,7 +1170,7 @@
 							<div class="rounded-lg border border-surface-100-900 bg-surface-50-950/50 p-4">
 								<div class="flex items-center justify-between mb-2.5">
 									<span class="text-sm font-medium text-surface-700-300">{fw.str}</span>
-									<span class="text-[11px] text-surface-500 tabular-nums font-medium"
+									<span class="text-xs text-surface-500 tabular-nums font-medium"
 										>{fw.assessable_requirements_count} {m.assessable()}</span
 									>
 								</div>
@@ -1174,7 +1189,7 @@
 											{@const pct = (count / total) * 100}
 											{#if pct > 0}
 												<div
-													class="flex items-center justify-center text-[10px] font-medium transition-all first:rounded-l-md last:rounded-r-md"
+													class="flex items-center justify-center text-[10px] font-medium transition-[width] first:rounded-l-md last:rounded-r-md"
 													style="width: {pct}%; background-color: {complianceResultColorMap[
 														key
 													]}; {key === 'not_applicable'
@@ -1197,7 +1212,7 @@
 										{/if}
 									</div>
 									<!-- visible text, so the split doesn't live only in hover titles -->
-									<div class="mt-1 text-[11px] text-surface-500 tabular-nums">
+									<div class="mt-1 text-xs text-surface-500 tabular-nums">
 										{m.mapped()}: {inferred} · {m.unmapped()}: {total - inferred} ({Math.round(
 											unmappedPct
 										)}%)

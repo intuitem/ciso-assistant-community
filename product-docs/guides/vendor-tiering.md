@@ -34,6 +34,7 @@ Two forms ship with the platform. **Vendor tiering** is loaded on new installs, 
 | Computes | **Inherent risk**: the higher of the two page averages, from 1 to 4 | **Threat level**: dependency × penetration ÷ (maturity × trust), from 0.06 to 16 |
 | Tier | Critical from 3.3, Important from 2.6, Standard from 2.0, Low impact below | Critical from 2.5, Important from 0.9, Standard from 0.2, Low impact below — the default zones of the EBIOS RM ecosystem map |
 | Knock-outs | A regulated critical function or a single point of failure makes the vendor at least Critical. Special-category data or privileged access makes it at least Important | None |
+| Also writes | Nothing else | The four ratings, into the vendor's **Rapid criticality assessment (EBIOS RM)**, which new stakeholders of an EBIOS RM study start from |
 | Fits | A business-impact view, close to most vendor-risk questionnaires | Teams that already run EBIOS RM, or want tiering consistent with workshop 3 |
 
 Both work on the default scale. Choose one tiering method for the organisation (see [Using more than one tiering form](#using-more-than-one-tiering-form)).
@@ -67,6 +68,10 @@ A reviewer opens the response from **Requests**. Before deciding, the response s
 - Send it back or reject it, like any [request](../concepts/quick-forms.md#lifecycle).
 
 If the vendor's current tier was set by a different tiering form, the preview says so: _The current tier comes from "Vendor tiering" (date). Accepting replaces it with this form's result._
+
+With the EBIOS RM form, the preview also shows the four ratings it writes into the vendor's **Rapid criticality assessment (EBIOS RM)**. They cannot be overridden: send the response back to change an answer.
+
+The vendor's **Criticality** card then shows, under its tier, a **Rapid criticality assessment (EBIOS RM)** section: the criticality and the calculation (dependency × penetration) ÷ (maturity × trust) with each rating. The section appears only once the criteria are rated.
 
 Once accepted, the vendor's **Tier** card shows the tier, _Assessed on_ the date and a link to the response. Every change is kept in the vendor's **Tier history**, with who made it, when, and from which response.
 
@@ -113,6 +118,7 @@ What to change depends on how far your method departs from the shipped one.
    - The questions, choices and level descriptions, on the pages below.
    - The rules that compute the value, under **Outcome rules**.
    - The bands and knock-outs, under **On accept**.
+   - The number rule each EBIOS RM rating comes from, under **On accept** > **Set the vendor's EBIOS RM ratings**. Pick **Not written** to leave a rating as it is. To write no rating at all, untick the option.
 
 <figure><img src="../.gitbook/assets/tiering-builder-on-accept.png" alt="The On accept section: Assign the vendor's criticality tier, From rules, Threat level with four bands from Critical at 2.5 to Low impact for everything below"><figcaption><p>On accept: the tier bands on the threat level</p></figcaption></figure>
 
