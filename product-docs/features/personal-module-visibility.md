@@ -14,6 +14,8 @@ The choice is yours alone: it changes what _you_ see, never what your colleagues
 2. Click **Settings**.
 3. Open the **Modules** tab.
 
+You can also choose **Get Started** in the same **⋮** menu, then **Customize my experience**. For administrators that card opens the organisation's [feature flags](../configuration/settings/feature-flags.md) instead, which apply to everyone; the link **Change only my own menu** at the top of that page leads here.
+
 The tab only appears when there's something you can personalise. Third-party users don't get it: their navigation is the same narrow set whatever the module settings are.
 
 ## Hiding and showing modules

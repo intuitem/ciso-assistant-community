@@ -94,7 +94,12 @@
 		modalStore.trigger(recoveryCodesModal);
 	}
 
-	let group = $state('security');
+	// The tab is missing when there is nothing to hide, hence not any value from the URL.
+	let group = $state(
+		page.url.searchParams.get('tab') === 'modules' && data.moduleVisibility?.hideable?.length
+			? 'modules'
+			: 'security'
+	);
 
 	const dateFormatOptions: { value: DateFormatPreference; label: string }[] = [
 		{ value: 'auto', label: m.dateFormatAuto() },

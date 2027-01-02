@@ -108,16 +108,22 @@
 			testId: 'first-login-demo',
 			allowed: isAccessAllowed(user, 'add_folder', user?.root_folder_id)
 		};
+		// Never both: one changes the whole instance, the other only this user's menu.
+		const forEveryone = hasPermissionAnywhere(user, 'change_globalsettings');
 		const chooseModules = {
 			label: m.customizeFeatureFlags(),
-			description: m.customizeFeatureFlagsDescription(),
+			description: forEveryone
+				? m.customizeFeatureFlagsDescription()
+				: m.customizeMyModulesDescription(),
 			action: () => {
-				window.location.href = '/settings?tab=featureFlags';
+				window.location.href = forEveryone
+					? '/settings?tab=featureFlags'
+					: '/my-profile/settings?tab=modules';
 				return true;
 			},
 			btnIcon: 'fa-sliders',
 			testId: 'first-login-modules',
-			allowed: hasPermissionAnywhere(user, 'change_globalsettings')
+			allowed: forEveryone || !user?.is_third_party
 		};
 		const modalComponent: ModalComponent = {
 			ref: FirstLoginModal,
@@ -164,8 +170,8 @@
 								btnIcon: 'fa-rocket',
 								testId: 'first-login-journeys'
 							},
-					// The tour shows little on an empty instance, and the wizard picks the modules.
-					...(opensByItself ? [loadDemo] : [tour, loadDemo, chooseModules]).filter(
+					// The tour shows little on an empty instance.
+					...(opensByItself ? [loadDemo, chooseModules] : [tour, loadDemo, chooseModules]).filter(
 						(action) => action.allowed
 					)
 				]

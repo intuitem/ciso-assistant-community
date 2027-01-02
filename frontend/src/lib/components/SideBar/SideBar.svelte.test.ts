@@ -175,9 +175,9 @@ describe('welcome window', () => {
 		permission_sets: [['add_folder', 'change_globalsettings']]
 	};
 
-	it('offers a new administrator two ways to start', async () => {
+	it('offers a new administrator the setup, the demo and the modules', async () => {
 		await logIn(admin);
-		expect(offered()).toEqual(['first-login-setup', 'first-login-demo']);
+		expect(offered()).toEqual(['first-login-setup', 'first-login-demo', 'first-login-modules']);
 	});
 
 	it.each([
@@ -195,6 +195,11 @@ describe('welcome window', () => {
 				permission_sets: [['add_folder']],
 				accessible_domains: ['a']
 			},
+			['first-login-journeys', 'first-login-tour', 'first-login-modules']
+		],
+		[
+			'no modules to a third party',
+			{ is_admin: false, is_third_party: true },
 			['first-login-journeys', 'first-login-tour']
 		]
 	])('Get Started offers %s', async (_, user, expected) => {
@@ -206,6 +211,21 @@ describe('welcome window', () => {
 		getStartedTrigger.set(true);
 		await vi.waitFor(() => expect(mocks.openDialog).toHaveBeenCalled());
 		expect(offered()).toEqual(expected);
+	});
+
+	it.each([
+		['everyone', admin, 'customizeFeatureFlagsDescription'],
+		['themselves', { is_admin: false }, 'customizeMyModulesDescription']
+	])('says the modules change for %s', async (_, user, expected) => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('{}'))
+		);
+		await logIn({ ...user, accessible_domains: ['a'] });
+		getStartedTrigger.set(true);
+		await vi.waitFor(() => expect(mocks.openDialog).toHaveBeenCalled());
+		const { actions } = mocks.openDialog.mock.calls[0][0].component.props;
+		expect(actions.at(-1).description).toBe(expected);
 	});
 
 	it('saves the choice not to see it again', async () => {
