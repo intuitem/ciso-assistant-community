@@ -34,6 +34,7 @@ def loaded_form_document(quick_form) -> dict:
         "scores_definition": quick_form.scores_definition,
         "scales_definition": quick_form.scales_definition or [],
         "on_accept": quick_form.on_accept or [],
+        "decision_labels": quick_form.get_decision_labels_translated,
         "pages": [
             {
                 "urn": page.urn,
@@ -68,6 +69,7 @@ def fill_preview(quick_form: dict, answers) -> dict:
         "name": evaluated.get("name") or "",
         "description": evaluated.get("description") or "",
         "outcomes_definition": evaluated.get("outcomes_definition") or [],
+        "decision_labels": evaluated.get("decision_labels") or {},
         "pages": [
             {
                 "urn": page.get("urn"),

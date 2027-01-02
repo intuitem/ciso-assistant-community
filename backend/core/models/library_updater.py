@@ -1065,6 +1065,7 @@ class LibraryUpdater:
                     "description": new_quick_form.get("description"),
                     "annotation": new_quick_form.get("annotation"),
                     "use_when": new_quick_form.get("use_when") or "",
+                    "decision_labels": new_quick_form.get("decision_labels") or {},
                     "translations": new_quick_form.get("translations", {}),
                     "outcomes_definition": new_quick_form.get("outcomes_definition")
                     or [],
@@ -1348,6 +1349,7 @@ class LibraryUpdater:
     def quick_forms_error(self) -> str | None:
         """Why a new quick form's scales, ratings or page facts cannot work, before
         anything is written: expanding malformed scales would raise mid-update."""
+        from core.quick_form_decisions import decision_labels_error
         from core.quick_form_facts import facts_error
         from core.quick_form_ratings import scales_error
 
@@ -1357,6 +1359,8 @@ class LibraryUpdater:
             if error := scales_error(quick_form) or facts_error(
                 quick_form.get("pages")
             ):
+                return f"[QUICK_FORM_ERROR] {error}"
+            if error := decision_labels_error(quick_form):
                 return f"[QUICK_FORM_ERROR] {error}"
         return None
 

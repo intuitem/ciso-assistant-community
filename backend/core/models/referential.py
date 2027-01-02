@@ -1779,6 +1779,17 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         verbose_name=_("Use it when"),
         help_text=_("The situation this form is for, in one sentence."),
     )
+    # Optional wording for the decision buttons and results:
+    # {accept, accepted, reject, rejected}. Translations live under
+    # translations.<locale>.decision_labels.
+    decision_labels = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Decision labels"),
+        help_text=_(
+            "Optional labels for the accept and reject buttons and their results."
+        ),
+    )
     outcomes_definition = models.JSONField(
         default=list, blank=True, verbose_name=_("Outcomes definition")
     )
@@ -1886,6 +1897,32 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         return translation.get("use_when") or (
             "" if translation.get("description") else self.use_when
         )
+
+    @property
+    def get_decision_labels_translated(self) -> dict[str, str]:
+        """Declared decision labels in the reader's language: translation, then
+        the form's own wording. An undeclared label is omitted so each surface
+        falls back to its standard UI label."""
+        from core.quick_form_decisions import DECISION_LABEL_KEYS
+
+        declared = (
+            self.decision_labels if isinstance(self.decision_labels, dict) else {}
+        )
+        locale = (self.translations or {}).get(get_language()) or {}
+        translated = locale.get("decision_labels") if isinstance(locale, dict) else {}
+        if not isinstance(translated, dict):
+            translated = {}
+        labels = {}
+        for key in DECISION_LABEL_KEYS:
+            value = translated.get(key)
+            if not isinstance(value, str) or not value.strip():
+                value = declared.get(key)
+            if isinstance(value, str) and value.strip():
+                labels[key] = value
+        return labels
+
+    def get_decision_label_translated(self, key: str) -> str | None:
+        return self.get_decision_labels_translated.get(key)
 
     @property
     def resolved_ref_id_prefix(self) -> str:

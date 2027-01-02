@@ -201,6 +201,25 @@ A [quick form](../../concepts/quick-forms.md) is a short questionnaire made of p
 4. Under **Advanced** on a page, set a weight, an annotation, whether evidence is expected, and a visibility condition on earlier answers.
 5. Set each page's **Page score**: **Sum**, **Maximum** or **Average** of its question scores. Rules read it as `pages["PAGE_ID"].score`.
 
+### Name the decisions
+
+A form may replace the standard **Accept** / **Reject** buttons and **Accepted** / **Rejected** results with wording that fits what the decision means, in its library YAML:
+
+```yaml
+decision_labels:
+  accept: Admissible       # button
+  accepted: Admissible     # result
+  reject: Not admissible
+  rejected: Not admissible
+translations:
+  fr:
+    decision_labels:
+      accept: Recevable
+      accepted: Recevable
+```
+
+`accept` and `accepted` must be given together, as must `reject` and `rejected`; each label is at most 40 characters. A translation may override either pair in the form's `translations`; an untranslated label falls back to the form's own wording, then to the standard interface label. The values stored on requests (`accepted`, `rejected`) and the API do not change. The form editor does not expose these labels yet: export the library, edit the YAML, and import it back. A library update can add, change or remove them.
+
 ### Score the form and name its subject
 
 Under the form's description, write in one sentence when to use it. People see it as **Use it when**, [next to what the form does](../../concepts/quick-forms.md#say-what-the-form-is-for).

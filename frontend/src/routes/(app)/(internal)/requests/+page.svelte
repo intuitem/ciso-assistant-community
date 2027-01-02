@@ -23,6 +23,7 @@
 		reviewer: string;
 		assignee: { id: string; str: string } | null;
 		resolution: string;
+		decisionLabels: Record<string, string>;
 		created: Date;
 		due: Date | null;
 		progress: { answered_count: number; total_count: number };
@@ -55,6 +56,10 @@
 		dropped: m.quickFormDropped(),
 		auto: m.quickFormAutoClosed()
 	};
+	const resolutionLabel = (row: Row) =>
+		row.decisionLabels[row.resolution] ?? RESOLUTION[row.resolution];
+	const decisionLabel = (row: Row, key: 'accept' | 'reject') =>
+		row.decisionLabels[key] ?? (key === 'accept' ? m.quickFormAccept() : m.quickFormReject());
 
 	const FORM_ICONS: Record<string, string> = {
 		'Derogation request': 'fa-unlock-keyhole',
@@ -83,6 +88,7 @@
 			reviewer: (r.reviewers ?? [])[0]?.str ?? '—',
 			assignee: r.assignee ?? null,
 			resolution: r.resolution ?? '',
+			decisionLabels: r.decision_labels ?? {},
 			created: new Date(r.created_at),
 			due: r.due_date ? new Date(r.due_date) : null,
 			progress: r.progress ?? { answered_count: 0, total_count: 0 }
@@ -281,7 +287,7 @@
 				transition(row.id, 'closed', 'accepted');
 			}}
 			class="rounded-md px-2 py-1 text-xs font-medium text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950"
-			title={m.quickFormAccept()}><i class="fa-solid fa-check"></i></button
+			title={decisionLabel(row, 'accept')}><i class="fa-solid fa-check"></i></button
 		>
 		<button
 			type="button"
@@ -291,7 +297,7 @@
 				transition(row.id, 'closed', 'rejected');
 			}}
 			class="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-			title={m.quickFormReject()}><i class="fa-solid fa-xmark"></i></button
+			title={decisionLabel(row, 'reject')}><i class="fa-solid fa-xmark"></i></button
 		>
 	{/if}
 {/snippet}
@@ -352,7 +358,7 @@
 										? 'font-medium text-red-600'
 										: 'text-surface-500 dark:text-surface-400'}
 								>
-									{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}
+									{row.resolution ? resolutionLabel(row) : fmt(row.due)}
 								</div>
 							</div>
 							<div class="flex shrink-0 items-center gap-0.5">{@render queueActions(row)}</div>
@@ -390,7 +396,7 @@
 							>
 								<span>{row.assignee ? row.assignee.str : row.respondent}</span>
 								<span class={overdue(row) ? 'font-medium text-red-600' : ''}
-									>{row.resolution ? RESOLUTION[row.resolution] : fmt(row.due)}</span
+									>{row.resolution ? resolutionLabel(row) : fmt(row.due)}</span
 								>
 							</div>
 							<div class="mt-1 flex items-center gap-0.5">{@render queueActions(row)}</div>

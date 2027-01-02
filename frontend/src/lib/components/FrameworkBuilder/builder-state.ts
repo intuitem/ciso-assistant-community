@@ -188,6 +188,8 @@ export interface Framework {
 	use_when?: string | null;
 	/** Quick forms: what an accepted response writes, e.g. the vendor's tier. */
 	on_accept?: Record<string, unknown>[];
+	/** Quick forms: optional wording for the accept/reject buttons and results. */
+	decision_labels?: Record<string, string>;
 	field_visibility: VisibilityMap;
 	/** Audit defaults proposed for new audits of the framework. */
 	score_calculation_method?: string;
@@ -888,6 +890,7 @@ export function serializeDraft(fw: Framework, rootNodes: BuilderNode[]): DraftJS
 			outcomes_definition: fw.outcomes_definition as Record<string, unknown>[] | null,
 			subject_question_urn: fw.subject_question_urn ?? null,
 			on_accept: fw.on_accept ?? [],
+			decision_labels: fw.decision_labels ?? {},
 			use_when: fw.use_when ?? null,
 			scales_definition: (fw.scales_definition ?? []) as unknown as Record<string, unknown>[],
 			field_visibility: fw.field_visibility,
@@ -930,6 +933,7 @@ export function hydrateDraft(
 		outcomes_definition: meta.outcomes_definition as OutcomeRule[] | null,
 		subject_question_urn: (meta.subject_question_urn ?? null) as string | null,
 		on_accept: (meta.on_accept ?? []) as Record<string, unknown>[],
+		...(meta.decision_labels !== undefined ? { decision_labels: meta.decision_labels } : {}),
 		use_when: meta.use_when ?? null,
 		scales_definition: (meta.scales_definition ?? []) as unknown as Scale[],
 		field_visibility: meta.field_visibility ?? {},
@@ -1938,6 +1942,13 @@ export function createBuilderState(
 		markDirty();
 	}
 
+	function translatedLabels(translation: unknown): Record<string, string> {
+		return (
+			(translation as { decision_labels?: Record<string, string> } | undefined)?.decision_labels ??
+			{}
+		);
+	}
+
 	function setBaseLocale(newLocale: string) {
 		const fw = get(framework);
 		const oldLocale = fw.locale ?? 'en';
@@ -1946,15 +1957,29 @@ export function createBuilderState(
 		// --- Swap framework meta fields ---
 		const fwTrans = { ...fw.translations };
 		// Demote current base fields into translations[oldLocale]
-		const demoted: Record<string, string> = {};
+		const demoted: Record<string, unknown> = {};
 		if (fw.name) demoted.name = fw.name;
 		if (fw.description) demoted.description = fw.description;
 		if (fw.annotation) demoted.annotation = fw.annotation;
 		if (fw.use_when) demoted.use_when = fw.use_when;
-		fwTrans[oldLocale] = demoted;
+		// A pair the base does not define may still be kept as a translation of this locale.
+		const baseLabels = fw.decision_labels ?? {};
+		const demotedLabels = { ...translatedLabels(fwTrans[oldLocale]), ...baseLabels };
+		if (Object.keys(demotedLabels).length) demoted.decision_labels = demotedLabels;
+		fwTrans[oldLocale] = demoted as Record<string, string>;
 		// Promote translations[newLocale] to base fields
 		const promoted = fwTrans[newLocale] ?? {};
 		delete fwTrans[newLocale];
+		// Every language falls back to the base labels: a pair only becomes the base wording
+		// when the old base had one, else readers of other languages would get this one.
+		const nextLabels: Record<string, string> = { ...baseLabels };
+		const keptLabels: Record<string, string> = {};
+		for (const [key, label] of Object.entries(translatedLabels(promoted))) {
+			(key in baseLabels ? nextLabels : keptLabels)[key] = label;
+		}
+		if (Object.keys(keptLabels).length) {
+			fwTrans[newLocale] = { decision_labels: keptLabels } as unknown as Record<string, string>;
+		}
 
 		// Swap nested translations in scores_definition entries
 		const swappedScores = swapJsonEntryTranslations(fw.scores_definition, oldLocale, newLocale, [
@@ -2014,6 +2039,7 @@ export function createBuilderState(
 			annotation: promoted.annotation || f.annotation,
 			// Never the old language's: without one, the description is shown.
 			use_when: promoted.use_when || null,
+			decision_labels: nextLabels,
 			translations: fwTrans,
 			scores_definition: swappedScores,
 			implementation_groups_definition: swappedIgs,

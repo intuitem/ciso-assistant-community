@@ -382,7 +382,9 @@
 					<span
 						class="badge {dpia.resolution === 'accepted'
 							? 'preset-tonal-success'
-							: 'preset-tonal-surface'}">{safeTranslate(dpia.resolution || dpia.status)}</span
+							: 'preset-tonal-surface'}"
+						>{dpia.decision_labels?.[dpia.resolution] ??
+							safeTranslate(dpia.resolution || dpia.status)}</span
 					>
 				{:else if dpiaForms}
 					<button
