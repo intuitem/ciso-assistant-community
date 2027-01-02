@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 from functools import reduce
 
+from django.apps import apps
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from typing import (
     Self,
@@ -1790,12 +1791,49 @@ class Evidence(AutoRefIdMixin, NameDescriptionMixin, FolderMixin, FilteringLabel
         null=True,
         verbose_name=_("Expiry date"),
     )
+    # Set on the builtin evidence of a document: created with the document and
+    # written by the system only (see DocumentContainer.ensure_evidence).
+    document = models.OneToOneField(
+        "doc_management.DocumentContainer",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="evidence",
+        verbose_name=_("Document"),
+    )
 
     fields_to_check = ["name"]
 
     class Meta:
         verbose_name = _("Evidence")
         verbose_name_plural = _("Evidences")
+
+    @property
+    def builtin(self) -> bool:
+        """A document's evidence is builtin, so the protection of builtin objects
+        applies: read-only apart from its links, and not deletable by hand."""
+        return self.document_id is not None
+
+    class Type(models.TextChoices):
+        DOCUMENT = "document", "Document"
+        COLLECTED = "collected", "Collected"
+
+    @property
+    def type(self) -> str:
+        """Tells a document's evidence from a collected one. It does not depend
+        on the reader's right to see the document, as the `document` link does."""
+        return self.Type.DOCUMENT if self.builtin else self.Type.COLLECTED
+
+    def get_scope(self):
+        # A document's evidence carries the document's name, not one of its own:
+        # it takes no part in the uniqueness of evidence names.
+        return super().get_scope().filter(document__isnull=True)
+
+    def clean(self) -> None:
+        if self.document_id is not None:
+            return
+        super().clean()
 
     @property
     def last_revision(self):
@@ -1873,6 +1911,18 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         verbose_name=_("Link"),
     )
     observation = models.TextField(verbose_name="Observation", blank=True, null=True)
+    # On a document's evidence: the published document revision this revision
+    # stands for. Deleted with it, so the newest revision of a document's
+    # evidence always stands for a revision that is published.
+    document_revision = models.ForeignKey(
+        "doc_management.DocumentRevision",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="evidence_revisions",
+        verbose_name=_("Document revision"),
+    )
 
     class ReviewStatus(models.TextChoices):
         PENDING = "pending", _("Pending")
@@ -1909,10 +1959,23 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
     fields_to_check = ["evidence", "version"]
 
-    # A revision without a file or a link carries no evidence.
-    HAS_CONTENT = (models.Q(attachment__isnull=False) & ~models.Q(attachment="")) | (
-        models.Q(link__isnull=False) & ~models.Q(link="")
+    # A revision without a file, a link or a published document revision carries
+    # no evidence. A document revision is only ever pointed to once published.
+    HAS_CONTENT = (
+        (models.Q(attachment__isnull=False) & ~models.Q(attachment=""))
+        | (models.Q(link__isnull=False) & ~models.Q(link=""))
+        | models.Q(document_revision__isnull=False)
     )
+
+    @property
+    def has_content(self) -> bool:
+        """HAS_CONTENT for a loaded revision."""
+        return bool(self.attachment or self.link or self.document_revision_id)
+
+    @property
+    def builtin(self) -> bool:
+        """The revisions of a document's evidence are builtin with it."""
+        return self.evidence.document_id is not None
 
     @classmethod
     def current_with_content(cls):
@@ -1923,6 +1986,16 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             .values("pk")[:1]
         )
         return cls.objects.filter(pk=Subquery(newest)).filter(cls.HAS_CONTENT)
+
+    @classmethod
+    def evidence_ids_with_content(cls, evidence_ids) -> set:
+        """Of `evidence_ids`, the evidence whose newest revision holds something.
+        An evidence that holds nothing proves nothing, wherever proof is read."""
+        return set(
+            cls.current_with_content()
+            .filter(evidence_id__in=evidence_ids)
+            .values_list("evidence_id", flat=True)
+        )
 
     class Meta:
         verbose_name = _("Evidence Revision")
@@ -2002,6 +2075,16 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             evidence.save(update_fields=["status", "updated_at"])
 
     def save(self, *args, **kwargs):
+        # A document's evidence is written by the publication only: one revision
+        # per published document revision, never a file, a link or an edit.
+        if self.evidence.document_id is not None and not (
+            self._state.adding
+            and self.document_revision_id
+            and not self.attachment
+            and not self.link
+        ):
+            raise ValidationError({"evidence": "documentEvidenceIsReadOnly"})
+
         # Set folder to match the evidence's folder
         if hasattr(self.evidence, "folder") and self.evidence.folder:
             self.folder = self.evidence.folder
@@ -2810,6 +2893,17 @@ class AppliedControl(
         verbose_name=_("Evidences"),
         related_name="applied_controls",
     )
+    # The document that is the text of this policy: one per policy, and one
+    # document can be the text of several policies. Written with
+    # `follow_document`, so that the text counts as the policy's evidence.
+    document = models.ForeignKey(
+        "doc_management.DocumentContainer",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="text_of",
+        verbose_name=_("Document"),
+    )
     metric_instances = models.ManyToManyField(
         "metrology.MetricInstance",
         blank=True,
@@ -3130,6 +3224,27 @@ class AppliedControl(
 
     def has_evidences(self):
         return self.evidences.exists()
+
+    @property
+    def control_documents(self):
+        """The documents attached to this control: a view of its evidence, kept
+        for the API field that carried the former link."""
+        return apps.get_model("doc_management", "DocumentContainer").objects.filter(
+            evidence__applied_controls=self
+        )
+
+    def follow_document(self, former_document_id) -> None:
+        """Called once `document` is written, with the value it replaces. The
+        text of a policy counts as its evidence: the evidence of the new text is
+        attached, that of the former one detached."""
+        if former_document_id == self.document_id:
+            return
+        if former_document_id:
+            self.evidences.remove(
+                *Evidence.objects.filter(document_id=former_document_id)
+            )
+        if self.document_id:
+            self.document.attach_to([self])
 
     def eta_missed(self):
         return (

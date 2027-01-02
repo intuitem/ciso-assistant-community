@@ -47,8 +47,8 @@ RELATIONS = (
     ("assets", Asset, "applied_controls"),
     ("security_exceptions", SecurityException, "applied_controls"),
     ("evidences", Evidence, "applied_controls"),
-    ("documents", DocumentContainer, "applied_controls"),
-    ("documents", DocumentContainer, "policies"),
+    # A document is attached to a control or a policy through its evidence.
+    ("documents", DocumentContainer, "evidence__applied_controls"),
 )
 QUANTITATIVE_ROLES = ("existing", "added", "removed")
 COUNT_KEYS = (

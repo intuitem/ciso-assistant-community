@@ -2,7 +2,7 @@ from typing import Any
 
 from django.db import models, transaction
 
-from django.db.models import F
+from django.db.models import F, Q
 
 from core.asset_tiers import set_asset_tier
 from core.models import *
@@ -1553,6 +1553,36 @@ class AppliedControlWriteSerializer(
     def validate(self, attrs):
         return self.validate_commitment(super().validate(attrs))
 
+    def _viewable_ids(self, model):
+        """A document read as published-only can be chosen as the text of a
+        policy: the baseline role gives every member that reading of the
+        documents of Global, where a text shared by several policies lives."""
+        cache = self.context.setdefault("viewable_ids", {})
+        if model is DocumentContainer and model not in cache:
+            from doc_management.access import published_only_ids
+
+            user = self.context["request"].user
+            cache[model] = DocumentContainer.objects.filter(
+                Q(id__in=RoleAssignment.get_viewable_object_ids(user, model))
+                | Q(id__in=published_only_ids(user, model))
+            ).values_list("id", flat=True)
+        return super()._viewable_ids(model)
+
+    @staticmethod
+    def _apply_control_documents(applied_control, documents, shown: set) -> None:
+        """`control_documents` is a view of the control's evidence: a document is
+        attached to a control through its evidence. The list is read as a change
+        against what it showed before the edit, so sending it back unchanged
+        leaves the `evidences` field in charge."""
+        for document in documents:
+            if document.pk not in shown:
+                document.attach_to([applied_control])
+        removed = shown - {document.pk for document in documents}
+        if removed:
+            applied_control.evidences.remove(
+                *Evidence.objects.filter(document_id__in=removed)
+            )
+
     def create(self, validated_data: Any):
         commitment_data = dict(validated_data)
         self.pop_commitment(validated_data)
@@ -1563,6 +1593,7 @@ class AppliedControlWriteSerializer(
         findings = validated_data.pop("findings", [])
         task_templates = validated_data.pop("task_templates", [])
         incidents = validated_data.pop("incidents", [])
+        control_documents = validated_data.pop("control_documents", [])
         applied_control = super().create(validated_data)
         if findings:
             applied_control.findings.set(findings)
@@ -1570,6 +1601,8 @@ class AppliedControlWriteSerializer(
             applied_control.task_templates.set(task_templates)
         if incidents:
             applied_control.incidents.set(incidents)
+        applied_control.follow_document(None)
+        self._apply_control_documents(applied_control, control_documents, set())
 
         # Send notification to newly assigned owners
         if owner_data:
@@ -1593,11 +1626,26 @@ class AppliedControlWriteSerializer(
         findings = validated_data.pop("findings", None)
         task_templates = validated_data.pop("task_templates", None)
         incidents = validated_data.pop("incidents", None)
+        control_documents = validated_data.pop("control_documents", None)
+        shown_documents = (
+            set(instance.control_documents.values_list("pk", flat=True))
+            if control_documents is not None
+            else set()
+        )
 
         # The host and its promise move together: a failed commitment write must not
         # leave the date changed with nothing promised against it. Notifications stay
         # outside — they are not part of the record.
         with transaction.atomic():
+            former_document_id = instance.document_id
+            if "document" in validated_data:
+                # Read under a lock: of two editors changing the text at once,
+                # the second must detach the text the first one put in place.
+                former_document_id = (
+                    AppliedControl.objects.select_for_update()
+                    .values_list("document_id", flat=True)
+                    .get(pk=instance.pk)
+                )
             updated_instance = super().update(instance, validated_data)
 
             if findings is not None:
@@ -1606,6 +1654,11 @@ class AppliedControlWriteSerializer(
                 updated_instance.task_templates.set(task_templates)
             if incidents is not None:
                 updated_instance.incidents.set(incidents)
+            updated_instance.follow_document(former_document_id)
+            if control_documents is not None:
+                self._apply_control_documents(
+                    updated_instance, control_documents, shown_documents
+                )
 
             if old_folder_id != updated_instance.folder_id:
                 # A commitment is only ever as visible as the object it is about.
@@ -1693,6 +1746,8 @@ class AppliedControlReadSerializer(AppliedControlWriteSerializer):
         source="get_csf_function_display"
     )  # type : get_type_display
     evidences = FieldsRelatedField(many=True)
+    # The text of a policy. Masked for a reader who cannot see the document.
+    document = FieldsRelatedField()
     metric_instances = FieldsRelatedField(many=True)
     objectives = FieldsRelatedField(many=True)
     effort = serializers.CharField(source="get_effort_display")

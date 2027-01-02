@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import { formFieldProxy } from 'sveltekit-superforms';
 	import * as m from '#paraglide/messages.js';
 	import TextField from '#lib/components/Forms/TextField.svelte';
@@ -283,6 +284,7 @@
 					field="evidences"
 					multiple
 					optionsEndpoint="evidences"
+					optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 					lazy
 					optionsExtraFields={[['folder', 'str']]}
 					cacheLock={cacheLocks['evidences']}

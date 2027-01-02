@@ -79,11 +79,11 @@ Both follow the audit's field visibility for respondents: a verdict hidden from 
 
 ### Requirements that require an evidence
 
-Evidence attached to a requirement is optional by default. A framework can mark a requirement with `evidence_required`, and that requirement then cannot be handed back empty: submitting an assignment is refused while it carries no evidence holding a file or a link, and the refusal names the requirements that are missing one. An evidence record left empty does not count.
+Evidence attached to a requirement is optional by default. A framework can mark a requirement with `evidence_required`, and that requirement then cannot be handed back empty: submitting an assignment is refused while it carries no evidence holding a file, a link or a published [document](../concepts/documents.md#documents-as-evidence), and the refusal names the requirements that are missing one. An evidence record left empty does not count.
 
 This is set per requirement by whoever authors the framework, in the [library builder](../configuration/authoring/library-builder.md#require-an-evidence) or in the [Excel source](../configuration/libraries/library-objects/framework.md). It is separate from `importance`, which states how much a requirement matters, and from `typical_evidence`, which describes what to attach without making it compulsory.
 
-Respondents see the obligation while they work, not only when they submit: the requirement carries an **Evidence required** badge that turns into **Evidence provided** once a document or a link is attached, its table of contents entry shows amber where it would otherwise carry a check mark, and **Review and submit** lists the requirements still missing one.
+Respondents see the obligation while they work, not only when they submit: the requirement carries an **Evidence required** badge that turns into **Evidence provided** once a file, a link or a published document is attached, its table of contents entry shows amber where it would otherwise carry a check mark, and **Review and submit** lists the requirements still missing one.
 
 The check only covers requirements that are actually part of the questionnaire. A requirement hidden by a visibility condition never blocks a submission. The rule is enforced by the API, so it applies the same way to an integration posting the transition directly.
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import CustomFieldsSection from '../CustomFieldsSection.svelte';
 	import Select from '../Select.svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
@@ -16,6 +17,7 @@
 	import { run } from 'svelte/legacy';
 	import { page } from '$app/state';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { isFieldFlagEnabled } from '#lib/utils/crud.js';
 	import { formatDate } from '#lib/utils/datetime.js';
 	import { getLocale } from '#paraglide/runtime.js';
 
@@ -137,6 +139,7 @@
 		{form}
 		multiple
 		optionsEndpoint="evidences"
+		optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		field="evidences"
@@ -144,6 +147,24 @@
 		bind:cachedValue={formDataCache['evidences']}
 		label={m.evidences()}
 	/>
+	{#if schema.shape.document && isFieldFlagEnabled('document_management', page.data?.featureflags ?? {})}
+		<AutocompleteSelect
+			{form}
+			nullable
+			optionsEndpoint="document-containers"
+			lazy
+			optionsExtraFields={[['folder', 'str']]}
+			optionsInfoFields={{
+				fields: [{ field: 'document_type', translate: true }],
+				classes: 'text-surface-600-400'
+			}}
+			field="document"
+			cacheLock={cacheLocks['document']}
+			bind:cachedValue={formDataCache['document']}
+			label={m.policyDocument()}
+			helpText={m.policyDocumentHelpText()}
+		/>
+	{/if}
 
 	<Dropdown
 		open={false}

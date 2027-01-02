@@ -5,7 +5,9 @@ document, one ``ManagedDocument`` per locale, and a revision chain walked
 through the editorial workflow (draft, in review, change requested, validated,
 published, deprecated). Publication is written directly rather than through
 ``DocumentRevision.publish()``, which stamps ``now()``; the PDF snapshot the
-publish view renders is never produced at seed time.
+publish view renders is never produced at seed time. What a publication leaves
+on the document's evidence is filed all the same, so a published document
+counts as evidence in the demo as it does in use.
 
 Revision authors and reviewers stay empty: the demo never creates users.
 """
@@ -1480,9 +1482,13 @@ class DocumentsBuilder(DemoBuilder):
         if not created:
             return
         if links["policies"]:
-            container.policies.set(Policy.objects.filter(folder=ctx.domain))
+            policies = Policy.objects.filter(folder=ctx.domain)
+            container.attach_to(policies)
+            if document_type == DocumentContainer.DocumentType.POLICY:
+                # One document can be the text of several policies.
+                policies.filter(document__isnull=True).update(document=container)
         if links["controls"]:
-            container.applied_controls.set(
+            container.attach_to(
                 [c for c in ctx.refs["controls"] if c.ref_id in links["controls"]]
             )
         if links["assets"]:
@@ -1538,6 +1544,8 @@ class DocumentsBuilder(DemoBuilder):
                 reviewer_comments=comments or None,
                 published_at=at(ctx, offset) if published else None,
             )
+            if published:
+                revision._file_evidence_revision()
             # The serializer points a new document at v1; publishing moves it.
             if number == 1 or status == PUBLISHED:
                 current = revision
@@ -1569,5 +1577,6 @@ class DocumentsBuilder(DemoBuilder):
             change_summary="Linked to the intranet standard.",
             published_at=at(ctx, offset),
         )
+        revision._file_evidence_revision()
         document.current_revision = revision
         document.save()

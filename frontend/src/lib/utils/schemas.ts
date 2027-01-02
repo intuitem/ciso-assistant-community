@@ -381,7 +381,10 @@ export const AppliedControlDuplicateSchema = z.object({
 	duplicate_evidences: z.boolean().optional()
 });
 
-export const PolicySchema = AppliedControlSchema.omit({ category: true });
+// A policy points to the one document that is its text.
+export const PolicySchema = AppliedControlSchema.omit({ category: true }).extend({
+	document: z.string().uuid().optional().nullable()
+});
 
 export const RiskAcceptanceSchema = z.object({
 	ref_id: z.string().optional(),
@@ -2063,11 +2066,11 @@ export const GenericCollectionSchema = z.object({
 	ebios_studies: z.array(z.string().uuid().optional()).optional(),
 	entity_assessments: z.array(z.string().uuid().optional()).optional(),
 	findings_assessments: z.array(z.string().uuid().optional()).optional(),
-	documents: z.array(z.string().uuid().optional()).optional(),
+	evidences: z.array(z.string().uuid().optional()).optional(),
 	security_exceptions: z.array(z.string().uuid().optional()).optional(),
 	policies: z.array(z.string().uuid().optional()).optional(),
 	applied_controls: z.array(z.string().uuid().optional()).optional(),
-	document_containers: z.array(z.string().uuid().optional()).optional(),
+	documents: z.array(z.string().uuid().optional()).optional(),
 	business_impact_analyses: z.array(z.string().uuid().optional()).optional(),
 	dependencies: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
@@ -2288,7 +2291,6 @@ export const DocumentContainerSchema = z.object({
 	document_type: z.string().optional().default('policy'),
 	folder: z.string(),
 	classification: z.string().uuid().optional().nullable(),
-	policies: z.array(z.string().uuid()).optional().default([]),
 	applied_controls: z.array(z.string().uuid()).optional().default([]),
 	task_templates: z.array(z.string().uuid()).optional().default([]),
 	processings: z.array(z.string().uuid()).optional().default([]),

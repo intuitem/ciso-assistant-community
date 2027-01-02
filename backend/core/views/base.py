@@ -108,8 +108,8 @@ from core.utils import (
     sanitize_xlsx_value,
     get_report_timezone,
     get_respondent_scoped_folder_ids,
+    hidden_rows,
     is_field_visible_to,
-    respondent_hidden_rows,
 )
 
 
@@ -1991,10 +1991,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             role__permissions__codename=perm_codename,
             is_recursive=True,
         )
-        return (
-            view_all_role_assignments.exists()
-            and respondent_hidden_rows(user, model) is None
-        )
+        return view_all_role_assignments.exists() and hidden_rows(user, model) is None
 
     @staticmethod
     def _related_models_in(data, field_models) -> set:

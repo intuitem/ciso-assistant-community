@@ -102,19 +102,7 @@
 	<AutocompleteSelect
 		{form}
 		multiple
-		optionsEndpoint="policies"
-		lazy
-		optionsExtraFields={[['folder', 'str']]}
-		optionsLabelField="auto"
-		field="policies"
-		label={m.policies()}
-		cacheLock={cacheLocks['policies']}
-		bind:cachedValue={formDataCache['policies']}
-	/>
-	<AutocompleteSelect
-		{form}
-		multiple
-		optionsEndpoint="applied-controls"
+		optionsEndpoint="applied-controls?exclude_category=policy"
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		optionsLabelField="auto"

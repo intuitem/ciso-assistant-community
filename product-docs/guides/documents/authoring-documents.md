@@ -53,7 +53,7 @@ When the document has **Reviewers** set, only they can approve or request change
 
 {% step %}
 ### Publish
-**Publish** makes the validated revision the live version and renders a PDF snapshot. Older revisions are deprecated automatically.
+**Publish** makes the validated revision the live version and renders a PDF snapshot. Older revisions are deprecated automatically. From then on the document counts as evidence wherever it is attached — see [Documents as evidence](../../concepts/documents.md#documents-as-evidence).
 
 To correct a validated revision before it goes live, use **Request changes** instead: it returns to **Change requested**, and has to be approved again. A new draft can only be created once no other revision is in progress.
 {% endstep %}

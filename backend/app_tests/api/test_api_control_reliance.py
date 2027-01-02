@@ -106,7 +106,7 @@ def portfolio(db):
         Evidence.objects.create(name="Secret attachment", folder=hidden)
     )
     doc = DocumentContainer.objects.create(name="Procedure", folder=visible)
-    doc.applied_controls.add(first, second)
+    doc.attach_to([first, second])
     Finding.objects.create(name="Access gap", folder=visible).applied_controls.add(
         first
     )
@@ -131,6 +131,8 @@ def test_reliance_scores_only_visible_substantive_links(portfolio):
         "risk_existing": 1,
         "findings": 1,
         "documents": 1,
+        # A document is attached through its evidence, which counts as one.
+        "evidences": 1,
     }
     assert rows[str(first.id)]["score"] == 7
     assert rows[str(supporting.id)]["counts"]["evidences"] == 4

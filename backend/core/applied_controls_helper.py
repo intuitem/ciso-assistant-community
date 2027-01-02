@@ -28,7 +28,6 @@ from core.models import (
 )
 from core.serializers import AppliedControlWriteSerializer
 from crq.models import QuantitativeRiskHypothesis
-from doc_management.models import DocumentContainer
 from ebios_rm.models import Stakeholder
 from iam.models import Folder, RoleAssignment
 from integrations.models import SyncMapping
@@ -72,12 +71,8 @@ def _reverse_m2m_through_tables() -> list[tuple[Any, str]]:
             ResponsibilityMatrixActivity.applied_controls.through,
             "ResponsibilityMatrixActivity",
         ),
-        # Document links (Stream E.1) — associative, unioned onto the target.
-        (DocumentContainer.policies.through, "DocumentContainer_policies"),
-        (
-            DocumentContainer.applied_controls.through,
-            "DocumentContainer_applied_controls",
-        ),
+        # Documents follow the control's own `evidences`: they are attached
+        # through their evidence, not through a link of their own.
         (ThreatModelNode.applied_controls.through, "ThreatModelNode"),
     ]
 
@@ -372,6 +367,18 @@ def merge_applied_controls(
             raise RuntimeError("merge_applied_controls: target state inconsistent")
 
         unioned = _union_direct_m2ms(target_obj, sources)
+
+        # The text of a policy is no list to union. The survivor keeps its own,
+        # and takes the one of the merged policies when it has none and they
+        # name a single document. Its own is read again now that its row is
+        # locked: someone may have chosen one since it was first loaded.
+        if not target_is_new:
+            target_obj.refresh_from_db(fields=["document"])
+        if target_obj.document_id is None:
+            texts = {source.document_id for source in sources if source.document_id}
+            if len(texts) == 1:
+                target_obj.document_id = texts.pop()
+                target_obj.save(update_fields=["document", "updated_at"])
 
         rewired: dict[str, int] = {}
         for through, key in _reverse_m2m_through_tables():

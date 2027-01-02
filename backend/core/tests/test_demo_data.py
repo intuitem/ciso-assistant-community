@@ -142,6 +142,41 @@ class TestFullSeed:
         again = signature(demo.seed(domain_name=DOMAIN, **quiet))
         assert first == again
 
+    def test_published_documents_count_as_evidence(self, seeded):
+        """The seed writes publications directly: it still leaves on the
+        document's evidence what a publication leaves there."""
+        from core.models import Evidence
+        from doc_management.models import DocumentContainer, DocumentRevision
+
+        once_published = (
+            DocumentRevision.Status.PUBLISHED,
+            DocumentRevision.Status.DEPRECATED,
+        )
+        seen = set()
+        for container in DocumentContainer.objects.filter(folder__in=seeded.folders()):
+            publications = DocumentRevision.objects.filter(
+                document__container=container, status__in=once_published
+            ).count()
+            evidence = container.evidence
+            assert evidence.revisions.count() == publications, container
+            expected = (
+                Evidence.Status.APPROVED if publications else Evidence.Status.DRAFT
+            )
+            assert evidence.status == expected, container
+            seen.add(bool(publications))
+        assert seen == {True, False}, "the demo needs published and draft documents"
+
+    def test_a_policy_text_counts_as_evidence_of_its_policy(self, seeded):
+        from core.models import Policy
+
+        policies = Policy.objects.filter(
+            folder__in=seeded.folders(), document__isnull=False
+        )
+        assert policies.exists(), "the demo needs a policy with its document"
+        for policy in policies:
+            assert policy.document.document_type == "policy", policy
+            assert policy.evidences.filter(document=policy.document).exists(), policy
+
     def test_seed_switches_on_the_modules_it_fills(self, seeded):
         from global_settings.utils import ff_is_enabled
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import * as m from '#paraglide/messages.js';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import { formFieldProxy } from 'sveltekit-superforms';
@@ -81,6 +82,7 @@
 	{form}
 	multiple
 	optionsEndpoint="evidences"
+	optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 	lazy
 	optionsDetailedUrlParameters={$formStore.folder
 		? [['scope_folder_id', $formStore.folder]]

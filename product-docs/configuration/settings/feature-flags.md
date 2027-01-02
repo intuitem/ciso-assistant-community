@@ -33,7 +33,7 @@ The flags set here are the ceiling. Each user can hide modules they don't need f
 - **organisation_objectives** — context register: organisational objectives.
 - **policy_documents** — the dedicated Policies surface (a filtered view of applied controls).
 - **quick_forms** — labelled **Forms and Requests**: [quick forms and the requests they raise](../../concepts/quick-forms.md). Turns on **Published forms**, **My requests** and the **Requests** queue. _Default off._
-- **document_management** — the standalone [Documents](../../concepts/documents.md) module: the reading catalogue, document list, and templates. Author or upload documents through a draft → published lifecycle, independent of policies.
+- **document_management** — the standalone [Documents](../../concepts/documents.md) module: the reading catalogue, document list, and templates. Author or upload documents through a draft → published lifecycle, independent of policies. Each document has its own [evidence](../../concepts/evidence.md#evidence-of-a-document); with the flag off, that evidence stays listed, attached and counted, and only its link to the document is hidden.
 
 ## Risk
 

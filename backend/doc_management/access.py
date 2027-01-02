@@ -72,7 +72,20 @@ def has_full_view(request, model, obj_id) -> bool:
     return ids is None or obj_id in ids
 
 
-class PublishedReadMixin:
+class PublishedRelatedMixin:
+    """For a viewset whose objects point to documents: a document the requester
+    reads as published-only is shown, not masked as an unreadable relation. The
+    baseline role gives every member that reading of the documents of Global."""
+
+    def _get_accessible_ids_map(self, related_models):
+        allowed = super()._get_accessible_ids_map(related_models)
+        for model, ids in allowed.items():
+            if ids is not None and model in PUBLISHED_FILTERS:
+                ids |= {str(i) for i in published_only_ids(self.request.user, model)}
+        return allowed
+
+
+class PublishedReadMixin(PublishedRelatedMixin):
     """Widens the read queryset of a document viewset to the published-only scope."""
 
     def get_queryset(self):
@@ -84,14 +97,6 @@ class PublishedReadMixin:
         return qs | self.model.objects.filter(
             id__in=published_only_ids(self.request.user, self.model)
         )
-
-    def _get_accessible_ids_map(self, related_models):
-        # Otherwise list/retrieve mask e.g. `current_revision` as an unreadable relation.
-        allowed = super()._get_accessible_ids_map(related_models)
-        for model, ids in allowed.items():
-            if ids is not None and model in PUBLISHED_FILTERS:
-                ids |= {str(i) for i in published_only_ids(self.request.user, model)}
-        return allowed
 
 
 class DocumentRBACPermissions(RBACPermissions):

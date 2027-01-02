@@ -42,7 +42,7 @@ NEIGHBOURHOOD: dict[str, list[Relation]] = {
         Relation("risk_scenarios", "risk-scenarios", "mitigated by", inbound=True),
         Relation("findings", "findings", "remediated by", inbound=True),
         Relation("task_templates", "task-templates", "maintains", inbound=True),
-        # DocumentContainer.applied_controls; `documents` belongs to the Policy proxy.
+        # The documents attached to the control, a view of its evidence.
         Relation(
             "control_documents", "document-containers", "documented by", inbound=True
         ),
@@ -210,6 +210,9 @@ def build(obj, user) -> dict:
 
         if isinstance(attr, models.Manager):
             queryset = attr.all()
+        elif isinstance(attr, models.QuerySet):
+            # A view of another relation, e.g. the documents attached to a control.
+            queryset = attr
         elif isinstance(attr, models.Model):
             queryset = type(attr).objects.filter(pk=attr.pk)
         else:

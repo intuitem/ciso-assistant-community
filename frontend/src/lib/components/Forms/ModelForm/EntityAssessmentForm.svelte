@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
 	import Select from '../Select.svelte';
@@ -407,6 +408,7 @@
 	<AutocompleteSelect
 		{form}
 		optionsEndpoint="evidences"
+		optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		field="evidence"

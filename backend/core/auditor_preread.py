@@ -426,16 +426,19 @@ def auditor_preread(compliance_assessment, user, forced_guide=None) -> dict:
     }
     # Same rule as the shared context: the newest revision decides the file.
     revisions = dict(context.evidence_revisions)
-    for eid, attachment, link, updated_at in (
+    for eid, attachment, link, document_revision_id, updated_at in (
         EvidenceRevision.objects.filter(
             evidence_id__in=task_evidence_ids - revisions.keys()
         )
         .order_by("version")
-        .values_list("evidence_id", "attachment", "link", "updated_at")
+        .values_list(
+            "evidence_id", "attachment", "link", "document_revision_id", "updated_at"
+        )
     ):
         latest = revisions.get(eid, (False, None))[1]
         revisions[eid] = (
-            bool(attachment) or bool(link),
+            # EvidenceRevision.HAS_CONTENT, on the values already loaded.
+            bool(attachment) or bool(link) or document_revision_id is not None,
             updated_at if latest is None else max(latest, updated_at),
         )
     evidence_names = dict(

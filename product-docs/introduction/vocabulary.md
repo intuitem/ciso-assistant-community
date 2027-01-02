@@ -51,7 +51,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
 - **Entity** — Scope of an external review — typically a vendor or third party.
 - **Entity assessment** — The actual review of an entity. Can trigger or be linked to an audit.
 - **Escalation threshold** — A point-in-time / impact pair attached to an asset assessment inside a BIA: "after 4 hours of outage, impact is _high_". Lets a BIA model how disruption escalates rather than recording a single worst-case impact.
-- **Evidence** — A document, screenshot, configuration sample, or any other artifact attached to an applied control or requirement assessment to substantiate compliance.
+- **Evidence** — A document, screenshot, configuration sample, or any other artifact attached to an applied control or requirement assessment to substantiate compliance. Its type is **Collected** when you create and fill it yourself, or **Document** when it is the evidence that each document managed in CISO Assistant gets, filled by the document's publications.
 - **Evidence revision** — A single versioned iteration of an evidence object. Replacing an attachment creates a new revision rather than overwriting the previous one; revisions carry a version number, an SHA-256 integrity hash, optional observation, and a link to the task occurrence that produced them when applicable.
 - **External rating** — A score published about one of your third parties by an outside rating service (SecurityScorecard, Bitsight, CyberVadis, …), recorded with the provider's scale so readings from different providers can be compared.
 

@@ -254,14 +254,21 @@ def _build_requirement_assessment_quality_context(
     if evidence_ids:
         EvidenceRevision = apps.get_model("core", "EvidenceRevision")
         # Ascending versions: the newest revision decides what is attached.
-        for evidence_id, attachment, link, updated_at in (
+        for evidence_id, attachment, link, document_revision_id, updated_at in (
             EvidenceRevision.objects.filter(evidence_id__in=evidence_ids)
             .order_by("version")
-            .values_list("evidence_id", "attachment", "link", "updated_at")
+            .values_list(
+                "evidence_id",
+                "attachment",
+                "link",
+                "document_revision_id",
+                "updated_at",
+            )
         ):
             _attached, latest = evidence_revisions.get(evidence_id, (False, None))
             evidence_revisions[evidence_id] = (
-                bool(attachment) or bool(link),
+                # EvidenceRevision.HAS_CONTENT, on the values already loaded.
+                bool(attachment) or bool(link) or document_revision_id is not None,
                 updated_at if latest is None else max(latest, updated_at),
             )
 

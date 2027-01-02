@@ -24,6 +24,7 @@ import VulnerabilitySlaState from '#lib/components/ModelTable/field/Vulnerabilit
 import { listViewFields } from './table';
 import type { TableBatchAction } from './table';
 import type { urlModel } from './types';
+import { EVIDENCE_OPTIONS_INFO_FIELDS } from './evidence';
 import LibraryOverview from '#lib/components/ModelTable/field/LibraryOverview.svelte';
 import FormEffects from '#lib/components/ModelTable/field/FormEffects.svelte';
 import UseWhen from '#lib/components/ModelTable/field/UseWhen.svelte';
@@ -140,6 +141,7 @@ export interface ReverseForeignKeyField extends ForeignKeyField {
 			// Optional info fields for autocomplete display
 			fields: { field: string; translate?: boolean }[];
 			position?: 'suffix' | 'prefix';
+			separator?: string;
 			classes?: string;
 		};
 		lazy?: boolean; // Defaults to true; set false to load every option up front
@@ -695,7 +697,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				field: 'applied_controls',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -803,6 +806,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'reference_control', urlModel: 'reference-controls', urlParams: 'category=policy' },
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'evidences', urlModel: 'evidences' },
+			{ field: 'document', urlModel: 'document-containers' },
 			{ field: 'owner', urlModel: 'actors' },
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' }
 		],
@@ -812,6 +816,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'ref_id' },
 			{ field: 'name' },
 			{ field: 'description' },
+			{ field: 'document' },
 			{ field: 'priority' },
 			{ field: 'effort' },
 			{ field: 'control_impact' },
@@ -827,16 +832,16 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' },
 			{ field: 'sync_mappings' }
 		],
+		// The link to the document goes with document management; the Policy
+		// document block stays with the policy editor.
+		flaggedFields: { document: 'document_management' },
 		reverseForeignKeyFields: [
-			{
-				field: 'policies',
-				urlModel: 'document-containers'
-			},
 			{
 				field: 'applied_controls',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -956,7 +961,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				urlModel: 'evidences',
 				disableDelete: true,
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -1604,8 +1610,11 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' },
 			{ field: 'findings', urlModel: 'findings' },
 			{ field: 'findings_assessments', urlModel: 'findings-assessments' },
-			{ field: 'owner', urlModel: 'actors' }
+			{ field: 'owner', urlModel: 'actors' },
+			{ field: 'document', urlModel: 'document-containers' }
 		],
+		// The link to the document goes with document management; the evidence stays.
+		flaggedFields: { document: 'document_management' },
 		reverseForeignKeyFields: [
 			{ field: 'evidence', urlModel: 'evidence-revisions' },
 			{
@@ -1646,6 +1655,8 @@ export const URL_MODEL_MAP: ModelMap = {
 		selectFields: [{ field: 'status' }],
 		detailViewFields: [
 			{ field: 'name' },
+			{ field: 'type' },
+			{ field: 'document' },
 			{ field: 'description' },
 			{ field: 'folder' },
 			{ field: 'owner' },
@@ -1655,7 +1666,9 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'created_at', type: 'datetime' },
 			{ field: 'updated_at', type: 'datetime' },
 			{ field: 'filtering_labels' }
-		]
+		],
+		// Derived from whether the evidence stands for a document: not a column.
+		unsortableColumns: ['type']
 	},
 	'evidence-revisions': {
 		name: 'evidencerevision',
@@ -1696,7 +1709,6 @@ export const URL_MODEL_MAP: ModelMap = {
 		verboseNamePlural: 'Documents',
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
-			{ field: 'policies', urlModel: 'policies' },
 			{ field: 'applied_controls', urlModel: 'applied-controls' },
 			{ field: 'task_templates', urlModel: 'task-templates' },
 			{ field: 'processings', urlModel: 'processings' },
@@ -2499,7 +2511,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				urlModel: 'evidences',
 				disableDelete: true,
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			}
 		]
@@ -2557,7 +2570,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				field: 'data_breaches',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			}
 		],
@@ -3087,7 +3101,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				urlModel: 'evidences',
 				disableDelete: false,
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -3144,7 +3159,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				urlModel: 'evidences',
 				disableDelete: false,
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			}
 		],
@@ -3270,7 +3286,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				field: 'findings',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -3543,7 +3560,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				disableDelete: true,
 				disableEdit: true,
 				addExisting: {
-					parentField: 'evidences'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -4056,7 +4074,8 @@ export const URL_MODEL_MAP: ModelMap = {
 				field: 'genericcollection',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'documents'
+					parentField: 'evidences',
+					optionsInfoFields: EVIDENCE_OPTIONS_INFO_FIELDS
 				}
 			},
 			{
@@ -4080,7 +4099,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{
 				field: 'genericcollection',
 				urlModel: 'document-containers',
-				addExisting: { parentField: 'document_containers' }
+				addExisting: { parentField: 'documents' }
 			},
 			{
 				field: 'genericcollection',
