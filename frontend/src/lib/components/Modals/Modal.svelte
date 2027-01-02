@@ -159,7 +159,7 @@
 			(classList.contains('modal-backdrop') || classList.contains('modal-transition')) &&
 			registeredInteractionWithBackdrop
 		) {
-			if ($modalStore[0].response) $modalStore[0].response(undefined);
+			if ($modalStore[0]?.response) $modalStore[0].response(undefined);
 			modalStore.close();
 			dispatch('backdrop', event);
 		}
@@ -167,23 +167,23 @@
 	}
 
 	function onClose(): void {
-		if ($modalStore[0].response) $modalStore[0].response(false);
+		if ($modalStore[0]?.response) $modalStore[0].response(false);
 		modalStore.close();
 	}
 
 	function onCloseButton(): void {
-		if ($modalStore[0].response) $modalStore[0].response(undefined);
+		if ($modalStore[0]?.response) $modalStore[0].response(undefined);
 		modalStore.close();
 	}
 
 	function onConfirm(): void {
-		if ($modalStore[0].response) $modalStore[0].response(true);
+		if ($modalStore[0]?.response) $modalStore[0].response(true);
 		modalStore.close();
 	}
 
 	function onPromptSubmit(event: SvelteEvent<SubmitEvent, HTMLFormElement>): void {
 		event.preventDefault();
-		if ($modalStore[0].response) {
+		if ($modalStore[0]?.response) {
 			if (
 				$modalStore[0].valueAttr !== undefined &&
 				'type' in $modalStore[0].valueAttr &&
