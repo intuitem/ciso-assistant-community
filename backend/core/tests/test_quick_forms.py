@@ -1520,6 +1520,71 @@ def test_viewing_a_request_is_not_deciding_it(app_config):
 
 
 @pytest.mark.django_db
+def test_running_a_suggested_action_takes_the_right_to_decide(app_config):
+    """Same rule as set-status: an approver, who holds no `add`, may run an offered
+    action; viewing the request, or having filed it, is not enough."""
+    from automation.workflows.models import (
+        Workflow,
+        WorkflowInstance,
+        WorkflowNode,
+        WorkflowVersion,
+    )
+
+    _load(LIBRARY_V1)
+    form = QuickForm.objects.get(urn=FORM_URN)
+    folder = Folder.objects.create(
+        name="qf-run-action", parent_folder=Folder.get_root_folder()
+    )
+    requester, _ = _role_client("qf-run-asker@test.local", "BI-RL-ANA", folder)
+    approver_user, approver = _role_client(
+        "qf-run-appr@test.local", "BI-RL-APP", folder
+    )
+    _reader, reader = _role_client("qf-run-reader@test.local", "BI-RL-AUD", folder)
+
+    workflow = Workflow.objects.create(name="qf-run-action", folder=folder)
+    version = WorkflowVersion.objects.create(
+        workflow=workflow,
+        version_number=1,
+        status=WorkflowVersion.Status.PUBLISHED,
+    )
+    WorkflowNode.objects.create(
+        version=version,
+        type=WorkflowNode.Type.TRIGGER,
+        trigger_config={
+            "type": "manual",
+            "applies_to": {"model": "quick_form_response"},
+        },
+    )
+
+    def run(client, submitted_by):
+        response = QuickFormResponse.objects.create(
+            name="act-on-me",
+            quick_form=form,
+            folder=folder,
+            status=QuickFormResponse.Status.SUBMITTED,
+            submitted_by=submitted_by,
+        )
+        return client.post(
+            f"/api/quick-form-responses/{response.id}/run-action/",
+            {"version": str(version.id)},
+            format="json",
+        )
+
+    res = run(reader, requester)
+    assert res.status_code == 403, res.json()
+    assert res.json()["error"] == "approvalPermissionRequired"
+
+    res = run(approver, approver_user)
+    assert res.status_code == 403, res.json()
+    assert res.json()["error"] == "selfValidationNotAllowed"
+    assert not WorkflowInstance.objects.filter(workflow=workflow).exists()
+
+    res = run(approver, requester)
+    assert res.status_code == 200, res.json()
+    assert WorkflowInstance.objects.filter(workflow=workflow).count() == 1
+
+
+@pytest.mark.django_db
 def test_baseline_role_sees_the_form_but_not_the_requests(app_config):
     """Ambient on the root folder: the catalog is fair game, people's requests are not."""
     from iam.models import Role
