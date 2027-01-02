@@ -1,4 +1,5 @@
 import pytest
+from django.utils import translation
 
 from core.models import ClassificationLevel, ObjectClassification
 from ebios_rm.serializers import EbiosRMStudyReadSerializer, EbiosRMStudyWriteSerializer
@@ -14,6 +15,19 @@ def restricted_level_fixture():
         hexcolor="#cc0000",
         rank=1,
     )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "translations", [{"fr": "restreint"}, {"fr": {"name": "restreint"}}]
+)
+def test_level_label_reads_both_translation_shapes(translations):
+    # Builtin levels store {"name": ...}; the edit form stores plain text, which raised AttributeError.
+    level = ClassificationLevel(name="restricted", translations=translations)
+    with translation.override("fr"):
+        assert level.label == "restreint"
+    with translation.override("en"):
+        assert level.label == "restricted"
 
 
 @pytest.mark.django_db
