@@ -807,8 +807,9 @@ def _required_links(model: type[models.Model], objects: dict) -> dict[str, str]:
         field.attname: field.related_model._meta.model_name
         for field in model._meta.concrete_fields
         if field.is_relation
-        # An answer has one parent out of two, hence nullable columns.
-        and (not field.null or model is Answer)
+        # An answer has one parent out of two, hence nullable columns. A task
+        # node reads everything from its template, nullable as it may be.
+        and (not field.null or model in (Answer, TaskNode))
     }
     # The import puts an object whose folder stayed behind in the new domain.
     return {

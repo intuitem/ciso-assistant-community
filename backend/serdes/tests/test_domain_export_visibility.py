@@ -22,6 +22,8 @@ from core.models import (
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
+    TaskNode,
+    TaskTemplate,
     Terminology,
     Vulnerability,
 )
@@ -254,6 +256,15 @@ def test_definitions_that_exported_work_needs_are_kept(
     assert dump["meta"]["hidden_objects"] == 0
 
 
+def grant(user, folder, *excluded):
+    """Every permission but `excluded`, in that folder only."""
+    role = Role.objects.create(name=f"role {folder}")
+    role.permissions.set(Permission.objects.exclude(codename__in=excluded))
+    RoleAssignment.objects.create(
+        user=user, role=role, folder=Folder.get_root_folder(), is_recursive=False
+    ).perimeter_folders.add(folder)
+
+
 @pytest.fixture
 def child(mine):
     return Folder.objects.create(
@@ -307,15 +318,8 @@ def test_an_operational_scenario_goes_with_its_hidden_attack_path(
     study, mine, child, admin_user
 ):
     user = User.objects.create(email="partial@export.test", password="x")
-    for name, folder, excluded in (
-        ("full", mine, []),
-        ("no attack path", child, ["view_attackpath"]),
-    ):
-        role = Role.objects.create(name=name)
-        role.permissions.set(Permission.objects.exclude(codename__in=excluded))
-        RoleAssignment.objects.create(
-            user=user, role=role, folder=Folder.get_root_folder(), is_recursive=False
-        ).perimeter_folders.add(folder)
+    grant(user, mine)
+    grant(user, child, "view_attackpath")
 
     response = export_domain(mine, user)
 
@@ -324,6 +328,20 @@ def test_an_operational_scenario_goes_with_its_hidden_attack_path(
     import_back(response, admin_user)
     assert StrategicScenario.objects.filter(name="Own strategy").exists()
     assert not OperationalScenario.objects.exists()
+
+
+def test_a_task_occurrence_goes_with_its_hidden_definition(mine, child, admin_user):
+    template = TaskTemplate.objects.create(name="Own task", folder=child)
+    TaskNode.objects.create(task_template=template, folder=child)
+    user = User.objects.create(email="partial@export.test", password="x")
+    grant(user, mine)
+    grant(user, child, "view_tasktemplate")
+
+    response = export_domain(mine, user)
+
+    assert response["X-Hidden-Objects"] == "2"
+    assert not names(dump_of(response), "core.tasktemplate")
+    assert "core.tasknode" not in {o["model"] for o in dump_of(response)["objects"]}
 
 
 def test_a_campaign_keeps_its_framework_and_its_visible_entities(

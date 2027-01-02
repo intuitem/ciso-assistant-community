@@ -1769,6 +1769,13 @@ def import_domain(file, name, load_missing_libraries, create_missing_asset_class
         sys.exit(1)
 
     rprint(f"[green]✓ Domain '{escape(domain_name)}' imported successfully[/green]")
+    if hidden_objects := res.json().get("hidden_objects"):
+        rprint(
+            "[yellow]Objects missing from the export file, because the account that "
+            "exported the domain could not see them or something they depend on: "
+            f"{hidden_objects}[/yellow]",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":
