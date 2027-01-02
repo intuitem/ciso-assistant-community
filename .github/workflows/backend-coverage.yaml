@@ -54,6 +54,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # the merge commit and its parents: enough to list the files the PR changes
+          fetch-depth: 2
       - name: Install uv and set up python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
@@ -66,12 +68,28 @@ jobs:
         working-directory: ${{ env.backend-directory }}
         env:
           PG_PORT: ${{ job.services.postgres.ports['5432'] }}
+          # JIT compiles the wide export queries for seconds each, on tables of a few rows
+          PGOPTIONS: "-c jit=off"
         shell: bash
         run: |
           set -euo pipefail
           DATABASE_URL="postgres://postgres:postgres@localhost:${PG_PORT}/postgres"
           export DATABASE_URL
-          uv run coverage run -m pytest --ignore-glob="**/test_api*" --ignore="**/venv/**"
+          args=(--ignore-glob="**/test_api*" --ignore="**/venv/**" --durations=50)
+          # A PR that only changes libraries runs the tests that read them, not the whole suite.
+          # Anything else, or a diff that cannot be read, runs everything.
+          changed=$(git diff --name-only HEAD^1 HEAD || echo unknown)
+          if ! grep -qvE '^(backend/library/libraries/|tools/excel/)' <<<"$changed"; then
+            stems=$(sed -n 's|^backend/library/libraries/\(.*\)\.yaml$|\1|p' <<<"$changed")
+            tests=$(git ls-files | grep -E '(^|/)(test_[^/]*|[^/]*_test)\.py$' | grep -vE 'test_api|^library/tests/')
+            mapfile -t selected < <({
+              xargs grep -lE "[\"'/]libraries[\"'/]|LIBRARIES_PATH" <<<"$tests"
+              xargs grep -lF -f <(grep . <<<"$stems") <<<"$tests"
+            } | sort -u)
+            args+=(library/tests "${selected[@]}")
+            echo "Library-only change: running library/tests and ${#selected[@]} other test files"
+          fi
+          uv run coverage run -m pytest "${args[@]}"
 
       - name: Display coverage report
         working-directory: ${{ env.backend-directory }}
