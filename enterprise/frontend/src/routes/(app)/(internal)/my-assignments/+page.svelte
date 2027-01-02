@@ -67,6 +67,7 @@
 	let authorsParams = $derived(buildMultiParam('authors', actorIds));
 	let assignedToParams = $derived(buildMultiParam('assigned_to', actorIds));
 	let approverParams = $derived(buildMultiParam('approver', approverUserIds));
+	let reviewersParams = $derived(buildMultiParam('reviewers', actorIds));
 
 	function toggleTeamAssignments() {
 		const params = new URLSearchParams();
@@ -482,6 +483,46 @@
 					URLModel="risk-acceptances"
 					fields={['name', 'expiry_date', 'folder']}
 					baseEndpoint="/risk-acceptances?{approverParams}&state=submitted"
+				/>
+			</div>
+		{/if}
+		{#if data.quickFormsEnabled && (showEmptySections || counts.quickFormResponses > 0)}
+			<div
+				class="col-span-6 bg-linear-to-br from-sky-200 to-sky-50 dark:from-sky-950/40 dark:to-sky-950/10 p-2 rounded"
+			>
+				<div class="font-bold mb-2">
+					<i class="fa-solid fa-clipboard-question mr-2"></i>{m.quickFormResponses()}
+					{#if counts.quickFormResponses > 0}
+						<span class="badge preset-tonal-surface ml-2">{counts.quickFormResponses}</span>
+					{/if}
+				</div>
+				<ModelTable
+					source={{
+						head: {
+							ref_id: 'ref_id',
+							name: 'name',
+							quick_form: 'quickForm',
+							status: 'status',
+							respondents: 'respondents',
+							assignee: 'assignee',
+							due_date: 'dueDate',
+							folder: 'domain'
+						},
+						body: []
+					}}
+					hideFilters={true}
+					URLModel="quick-form-responses"
+					fields={[
+						'ref_id',
+						'name',
+						'quick_form',
+						'status',
+						'respondents',
+						'assignee',
+						'due_date',
+						'folder'
+					]}
+					baseEndpoint="/quick-form-responses?{reviewersParams}&status=submitted&status=in_review"
 				/>
 			</div>
 		{/if}

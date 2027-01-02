@@ -343,6 +343,46 @@
 				/>
 			</div>
 		{/if}
+		{#if data.quickFormsEnabled && (showEmptySections || counts.quickFormResponses > 0)}
+			<div
+				class="col-span-6 bg-linear-to-br from-sky-200 to-sky-50 dark:from-sky-900/40 dark:to-sky-900/10 p-2 rounded"
+			>
+				<div class="font-bold mb-2">
+					<i class="fa-solid fa-clipboard-question mr-2"></i>{m.quickFormResponses()}
+					{#if counts.quickFormResponses > 0}
+						<span class="badge preset-tonal-surface ml-2">{counts.quickFormResponses}</span>
+					{/if}
+				</div>
+				<ModelTable
+					source={{
+						head: {
+							ref_id: 'ref_id',
+							name: 'name',
+							quick_form: 'quickForm',
+							status: 'status',
+							respondents: 'respondents',
+							assignee: 'assignee',
+							due_date: 'dueDate',
+							folder: 'domain'
+						},
+						body: []
+					}}
+					hideFilters={true}
+					URLModel="quick-form-responses"
+					fields={[
+						'ref_id',
+						'name',
+						'quick_form',
+						'status',
+						'respondents',
+						'assignee',
+						'due_date',
+						'folder'
+					]}
+					baseEndpoint="/quick-form-responses?{reviewersParams}&status=submitted&status=in_review"
+				/>
+			</div>
+		{/if}
 		{#if showEmptySections || counts.findings > 0}
 			<div
 				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-900/40 dark:to-violet-900/10 p-2 rounded"
@@ -423,35 +463,6 @@
 					URLModel="right-requests"
 					fields={['ref_id', 'name', 'request_type', 'status', 'due_date']}
 					baseEndpoint="/right-requests?{ownerParams}"
-				/>
-			</div>
-		{/if}
-		{#if data.quickFormsEnabled && (showEmptySections || counts.quickFormResponses > 0)}
-			<div
-				class="col-span-6 bg-linear-to-br from-sky-200 to-sky-50 dark:from-sky-900/40 dark:to-sky-900/10 p-2 rounded"
-			>
-				<div class="font-bold mb-2">
-					<i class="fa-solid fa-clipboard-question mr-2"></i>{m.quickFormResponses()}
-					{#if counts.quickFormResponses > 0}
-						<span class="badge preset-tonal-surface ml-2">{counts.quickFormResponses}</span>
-					{/if}
-				</div>
-				<ModelTable
-					source={{
-						head: {
-							ref_id: 'ref_id',
-							name: 'name',
-							quick_form: 'quickForm',
-							status: 'status',
-							due_date: 'dueDate',
-							folder: 'domain'
-						},
-						body: []
-					}}
-					hideFilters={true}
-					URLModel="quick-form-responses"
-					fields={['ref_id', 'name', 'quick_form', 'status', 'due_date', 'folder']}
-					baseEndpoint="/quick-form-responses?{reviewersParams}&status=submitted&status=in_review"
 				/>
 			</div>
 		{/if}
