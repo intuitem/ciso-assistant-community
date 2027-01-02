@@ -840,8 +840,8 @@
 														{#each Object.entries(value) as [lang, translation]}
 															<div class="flex flex-row gap-2">
 																<strong>{lang}:</strong>
-																<!-- Builtin values store {name: ...} per language -->
-																<span>{safeTranslate(translation?.name ?? translation)}</span>
+																<!-- Builtin values store {name: ...} per language. Shown as stored: it is already a translation. -->
+																<span>{translation?.name ?? translation}</span>
 															</div>
 														{/each}
 													</div>
