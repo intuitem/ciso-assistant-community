@@ -20,6 +20,7 @@
 
 	const bubble = createBubbler();
 	import { createEventDispatcher } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 
 	// Event Dispatcher
 	type ModalEvent = {
@@ -121,6 +122,14 @@
 	let backdropOverflow = 'overflow-y-auto';
 
 	const modalStore = getModalStore();
+
+	// A dialog belongs to the page that opened it: on Back or a link it would stay open over
+	// the next page and submit to that page's route. Same path (filters, tabs) keeps it.
+	onNavigate(({ from, to }) => {
+		if (!$modalStore.length || from?.url.pathname === to?.url.pathname) return;
+		for (const modal of $modalStore) modal.response?.(undefined);
+		modalStore.clear();
+	});
 
 	function handleModals(modals: ModalSettings[]) {
 		if (modals[0].type === 'prompt') promptValue = modals[0].value;
