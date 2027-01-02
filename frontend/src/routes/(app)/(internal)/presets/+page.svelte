@@ -198,20 +198,22 @@
 	<!-- ═══════════════ ACTIVE JOURNEYS ═══════════════ -->
 	<section>
 		<div class="flex items-center gap-3 mb-4">
-			<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-100">
-				<i class="fa-solid fa-route text-indigo-600 text-sm"></i>
+			<div
+				class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900"
+			>
+				<i class="fa-solid fa-route text-primary-600 dark:text-primary-300 text-sm"></i>
 			</div>
 			<h2 class="text-lg font-semibold text-surface-800-200">{m.recentlyActiveJourneys()}</h2>
 			{#if data.journeys.length > 0}
 				<span
-					class="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700"
+					class="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary-100 dark:bg-primary-900 text-xs font-semibold text-primary-700 dark:text-primary-200"
 				>
 					{data.journeys.length}
 				</span>
 			{/if}
 			<a
 				href="/journeys"
-				class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 transition-colors inline-flex items-center gap-1"
+				class="ml-auto text-xs text-primary-600 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200 transition-colors inline-flex items-center gap-1"
 			>
 				{m.viewAll()} <i class="fa-solid fa-arrow-right text-[10px]"></i>
 			</a>
@@ -222,7 +224,7 @@
 				class="relative overflow-hidden rounded-xl border border-dashed border-surface-300-700 bg-surface-50-950/60 p-10 text-center"
 			>
 				<div class="relative z-10 flex flex-col items-center gap-2">
-					<i class="fa-solid fa-route text-3xl text-gray-300"></i>
+					<i class="fa-solid fa-route text-3xl text-surface-300-700"></i>
 					<p class="text-sm text-surface-500">{m.noActiveJourneys()}</p>
 				</div>
 			</div>
@@ -236,15 +238,15 @@
 						breadcrumbAction="push"
 						label={journey.name}
 						class="group relative flex flex-col rounded-xl border border-surface-200-800 bg-surface-50-950 p-5 shadow-sm
-							hover:shadow-md hover:border-indigo-200 transition-all duration-200"
+							hover:shadow-md hover:border-primary-200 dark:hover:border-primary-700 transition-[box-shadow,border-color] duration-200"
 					>
 						<!-- Progress accent bar at top -->
 						<div
 							class="absolute top-0 left-0 right-0 h-1 rounded-t-xl bg-surface-100-900 overflow-hidden"
 						>
 							<div
-								class="h-full rounded-t-xl transition-all duration-500 ease-out"
-								class:bg-indigo-500={progress < 100}
+								class="h-full rounded-t-xl transition-[width] duration-500 ease-out"
+								class:bg-primary-500={progress < 100}
 								class:bg-emerald-500={progress === 100}
 								style="width: {progress}%"
 							></div>
@@ -254,13 +256,13 @@
 							<div class="flex-1 min-w-0">
 								<div class="flex items-center gap-2 mb-1">
 									<h3
-										class="font-semibold text-surface-800-200 truncate group-hover:text-indigo-700 transition-colors"
+										class="font-semibold text-surface-800-200 truncate group-hover:text-primary-700 dark:group-hover:text-primary-300 transition-colors"
 									>
 										{journey.name}
 									</h3>
 									{#if hasUpgrade(journey)}
 										<span
-											class="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-medium text-amber-700"
+											class="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
 										>
 											<i class="fa-solid fa-arrow-up text-[9px]"></i>
 											{m.upgradeAvailable()}
@@ -269,7 +271,7 @@
 								</div>
 								{#if journey.folder?.str}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 text-[11px] font-medium text-indigo-600 mb-0.5 max-w-fit"
+										class="inline-flex items-center gap-1.5 rounded-full bg-primary-50 dark:bg-primary-950 border border-primary-100 dark:border-primary-800 px-2.5 py-0.5 text-xs font-medium text-primary-600 dark:text-primary-300 mb-0.5 max-w-fit"
 									>
 										<i class="fa-solid fa-sitemap text-[9px]"></i>
 										<span class="truncate"
@@ -294,7 +296,7 @@
 											r="20"
 											fill="none"
 											stroke-width="3"
-											class="stroke-gray-100"
+											class="stroke-surface-200-800"
 										></circle>
 										<circle
 											cx="24"
@@ -303,7 +305,7 @@
 											fill="none"
 											stroke-width="3"
 											stroke-linecap="round"
-											class:stroke-indigo-500={progress < 100}
+											class:stroke-primary-500={progress < 100}
 											class:stroke-emerald-500={progress === 100}
 											stroke-dasharray="{(progress / 100) * 125.6} 125.6"
 											style="transition: stroke-dasharray 0.5s ease-out"
@@ -311,7 +313,7 @@
 									</svg>
 									<span
 										class="absolute inset-0 flex items-center justify-center text-xs font-bold"
-										class:text-indigo-600={progress < 100}
+										class:text-primary-600={progress < 100}
 										class:text-emerald-600={progress === 100}
 									>
 										{progress}%
@@ -331,7 +333,7 @@
 								})}
 							</span>
 							<span
-								class="inline-flex items-center gap-1 text-xs font-medium text-indigo-500 group-hover:text-indigo-600 transition-colors"
+								class="inline-flex items-center gap-1 text-xs font-medium text-primary-500 group-hover:text-primary-600 dark:text-primary-300 dark:group-hover:text-primary-200 transition-colors"
 							>
 								{m.continueJourney()}
 								<i
@@ -352,8 +354,10 @@
 				class="flex items-center gap-3 cursor-pointer"
 				onclick={() => (presetsCollapsed = !presetsCollapsed)}
 			>
-				<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-100">
-					<i class="fa-solid fa-box-open text-violet-600 text-sm"></i>
+				<div
+					class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900"
+				>
+					<i class="fa-solid fa-box-open text-primary-600 dark:text-primary-300 text-sm"></i>
 				</div>
 				<h2
 					class="text-lg font-semibold text-surface-800-200"
@@ -372,18 +376,18 @@
 			{#if allRegions.length > 1}
 				<div class="flex items-center gap-1.5">
 					<button
-						class="px-3 py-1 rounded-full text-xs font-medium transition-all duration-150 cursor-pointer
+						class="px-3 py-1 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer
 							{activeFilter === 'all'
-							? 'bg-gray-800 text-white shadow-sm'
+							? 'bg-surface-800-200 text-surface-50-950 shadow-sm'
 							: 'bg-surface-50-950 text-surface-600-400 border border-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300'}"
 						onclick={() => (activeFilter = 'all')}>{m.showAll()}</button
 					>
 
 					{#each allRegions as region}
 						<button
-							class="px-3 py-1 rounded-full text-xs font-medium transition-all duration-150 cursor-pointer
+							class="px-3 py-1 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer
 								{activeFilter === region
-								? 'bg-gray-800 text-white shadow-sm'
+								? 'bg-surface-800-200 text-surface-50-950 shadow-sm'
 								: 'bg-surface-50-950 text-surface-600-400 border border-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300'}"
 							onclick={() => (activeFilter = region)}
 							data-testid="filter-{region}"
@@ -401,7 +405,7 @@
 				<div
 					class="flex flex-col items-center justify-center rounded-xl border border-dashed border-surface-300-700 bg-surface-50-950/60 p-10 text-center"
 				>
-					<i class="fa-solid fa-box-open text-3xl text-gray-300 mb-2"></i>
+					<i class="fa-solid fa-box-open text-3xl text-surface-300-700 mb-2"></i>
 					<p class="text-sm text-surface-500">{m.noPresetsAvailable()}</p>
 				</div>
 			{:else}
@@ -409,9 +413,9 @@
 					{#each filteredPresets as preset (preset.id)}
 						{@const isExpanded = expandedPresetId === preset.id}
 						<div
-							class="group flex flex-col rounded-xl border bg-surface-50-950 shadow-sm transition-all duration-200
+							class="group flex flex-col rounded-xl border bg-surface-50-950 shadow-sm transition-[box-shadow,border-color] duration-200
 							{isExpanded
-								? 'border-violet-300 shadow-md ring-1 ring-violet-100'
+								? 'border-primary-300 dark:border-primary-700 shadow-md ring-1 ring-primary-100 dark:ring-primary-900'
 								: 'border-surface-200-800 hover:shadow-md hover:border-surface-300-700'}"
 							data-testid="preset-card-{preset.id}"
 						>
@@ -434,7 +438,7 @@
 									{/if}
 								</div>
 								<i
-									class="fa-solid fa-chevron-down text-[10px] text-gray-300 mt-1.5 transition-transform duration-200
+									class="fa-solid fa-chevron-down text-[10px] text-surface-400-600 mt-1.5 transition-transform duration-200
 									{isExpanded ? 'rotate-180' : ''}"
 								></i>
 							</button>
@@ -445,7 +449,7 @@
 									{#each getProfileTags(preset.profile) as tag}
 										{@const flag = REGION_FLAGS[tag]}
 										<span
-											class="inline-flex items-center gap-1 rounded-full bg-surface-50-950 border border-surface-100-900 px-2 py-0.5 text-[11px] text-surface-600-400"
+											class="inline-flex items-center gap-1 rounded-full bg-surface-50-950 border border-surface-200-800 px-2 py-0.5 text-xs text-surface-600-400"
 										>
 											{#if flag}{flag}{/if}
 											{tag}
@@ -509,8 +513,8 @@
 									<button
 										type="button"
 										class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
-										transition-all duration-150 cursor-pointer
-										bg-violet-600 dark:bg-violet-700 text-white hover:bg-violet-700 active:bg-violet-800 shadow-sm"
+										transition-colors duration-150 cursor-pointer
+										bg-primary-600 dark:bg-primary-700 text-white hover:bg-primary-700 active:bg-primary-800 shadow-sm"
 										data-testid="preset-apply-{preset.id}"
 										onclick={() => applyPreset(preset.id, preset.name)}
 									>

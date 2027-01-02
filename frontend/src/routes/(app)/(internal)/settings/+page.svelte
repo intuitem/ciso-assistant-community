@@ -48,11 +48,11 @@
 		{/if}
 		{#if page.data?.featureflags?.outgoing_webhooks}
 			<Tabs.Trigger value="webhooks"
-				><span class="flex flex-row gap-2 items-center ml-0"
+				><span class="flex flex-row gap-1 items-center"
 					><svg
 						class="text-surface-950-50"
-						width="20px"
-						height="20px"
+						width="16"
+						height="16"
 						viewBox="0 0 24 24"
 						xmlns="http://www.w3.org/2000/svg"
 					>
