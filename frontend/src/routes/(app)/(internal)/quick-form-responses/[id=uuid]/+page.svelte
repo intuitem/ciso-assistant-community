@@ -429,7 +429,7 @@
 				<p class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-testid="page-rating-level">
 					<span class="text-surface-600-400">{row.label}:</span>
 					{#each row.levels as level, i (i)}
-						{#if i > 0}<span class="text-surface-500">→</span>{/if}
+						{#if i > 0}<span class="inline-block rtl:-scale-x-100 text-surface-500">→</span>{/if}
 						<span
 							class="badge {level?.color ? 'text-surface-950' : ''}"
 							style="background-color: {level?.color || 'transparent'}">{level?.label ?? '—'}</span
@@ -691,7 +691,7 @@
 				class="rounded-lg border border-warning-300 bg-warning-50 dark:bg-warning-500/10 p-3 text-sm"
 			>
 				<span class="font-semibold">{m.quickFormReviewerObservation()}:</span>
-				{response.observation}
+				<span class="whitespace-pre-line wrap-anywhere">{response.observation}</span>
 			</div>
 		{/if}
 

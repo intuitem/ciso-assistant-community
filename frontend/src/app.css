@@ -140,6 +140,96 @@
 	}
 }
 
+/* ECharts places canvas text from the left, and overlaps it with its icons in a right-to-left page. */
+[_echarts_instance_] {
+	direction: ltr;
+}
+
+/* `[dir]` selectors below, not `:dir(rtl)`: the build turns `:dir()` into a list of `:lang()`, which
+   ignores the `dir="ltr"` islands. */
+
+/* Icons that point along the reading direction follow it. An open chevron points down in both
+   directions, so it is not mirrored; a closed caret (down, turned by -90deg) turns the other way. */
+:is(
+		[class*='fa-arrow-left'],
+		[class*='fa-arrow-right'],
+		[class*='fa-chevron-left'],
+		[class*='fa-chevron-right'],
+		[class*='fa-angle-left'],
+		[class*='fa-angle-right'],
+		[class*='fa-angles-left'],
+		[class*='fa-angles-right'],
+		[class*='fa-caret-left'],
+		[class*='fa-caret-right']
+	):is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)):not(
+		.rotate-90,
+		.rotate-90 > *,
+		details[open] > summary [class*='group-open']
+	) {
+	scale: -1 1;
+}
+[class*='closed]:-rotate-90'][data-state='closed']:is([dir='rtl'] *):not(
+		:where([dir='ltr'], [dir='ltr'] *)
+	),
+:is(i, .tree-summary-symbol).-rotate-90:is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)) {
+	rotate: 90deg;
+}
+
+/* The arrow of a select is a background image, placed from the right by the forms plugin. */
+select:not([size], [multiple]):is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)) {
+	background-position: left 0.5rem center;
+}
+
+/* Multiplier for sideways transforms, which have no logical form in CSS. */
+:root {
+	--inline-sign: 1;
+}
+[dir='rtl'] {
+	--inline-sign: -1;
+}
+
+/* Below, a lone text is laid out in its own direction, so `start` and `end` would follow the text
+   and not the page. Variables, as the build would rewrite a plain `right`. */
+[dir='rtl'] {
+	--inline-start: right;
+	--inline-end: left;
+}
+.text-left:is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)):not(:has(*)) {
+	text-align: var(--inline-start);
+}
+.text-right:is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)):not(:has(*)) {
+	text-align: var(--inline-end);
+}
+
+/* Text follows its own direction ("2026 review 1.0" keeps its order in Arabic) but stays aligned
+   with the page. Leaf elements only: around markup, the first word would decide for the rest. */
+@layer base {
+	/* `text-left` compiles to `text-align: start`, the initial value, under which browsers centre a <th>. */
+	.text-left th {
+		text-align: inherit;
+	}
+
+	:is(a, span, div, p, li, td, th, h1, h2, h3, h4, button, label, option, input, textarea):is(
+			[dir='rtl'] *
+		):not(:where([dir='ltr'], [dir='ltr'] *)):not(:has(*), [aria-hidden='true']) {
+		unicode-bidi: plaintext;
+		text-align: -webkit-match-parent;
+		text-align: match-parent;
+	}
+	/* Buttons keep their own centring. */
+	button:is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *)):not(
+			:has(*),
+			[aria-hidden='true']
+		) {
+		text-align: center;
+	}
+
+	/* Not inherited from the field: a "https://…" hint would show as "…//:https". */
+	:is(input, textarea):is([dir='rtl'] *):not(:where([dir='ltr'], [dir='ltr'] *))::placeholder {
+		unicode-bidi: plaintext;
+	}
+}
+
 /* svelte-multiselect dropdown: align the options panel with the app surface in both
    themes (off-white surface-100 instead of pure white in light, surface-900 in dark). */
 div.multiselect {
@@ -264,7 +354,7 @@ div.multiselect > ul.selected > li > button.remove {
 @supports (animation-timeline: scroll()) {
 	[data-scope='tabs'][data-part='list'][data-orientation='horizontal'] {
 		mask-image: linear-gradient(
-			to right,
+			to var(--inline-end, right),
 			transparent,
 			#000 var(--tabs-fade-start),
 			#000 calc(100% - var(--tabs-fade-end)),
@@ -280,7 +370,11 @@ div.multiselect > ul.selected > li > button.remove {
 @supports (animation-timeline: scroll()) {
 	@media screen and (width < 48rem) {
 		.mobile-scroll-fade {
-			mask-image: linear-gradient(to right, #000 calc(100% - var(--tabs-fade-end)), transparent);
+			mask-image: linear-gradient(
+				to var(--inline-end, right),
+				#000 calc(100% - var(--tabs-fade-end)),
+				transparent
+			);
 			animation: tabs-edge-fade linear both;
 			animation-timeline: scroll(self inline);
 		}

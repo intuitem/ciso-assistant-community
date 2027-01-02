@@ -2,7 +2,6 @@ import copy
 from typing import Any
 
 from django.db import transaction
-from datetime import datetime
 
 
 from core.models import *
@@ -12,6 +11,7 @@ from core.serializer_fields import (
     PathField,
     ValidationFlowsField,
 )
+from core.utils import answer_value_type_error
 from ebios_rm.models import EbiosRMStudy
 
 from iam.models import *
@@ -1069,6 +1069,16 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
         many=True, required=False, queryset=Finding.objects.all()
     )
 
+    def get_fields(self):
+        fields = super().get_fields()
+        if self.instance is None and self.context.get("request"):
+            fields[
+                "compliance_assessment"
+            ].queryset = ComplianceAssessment.objects.filter(
+                id__in=self._viewable_ids(ComplianceAssessment)
+            )
+        return fields
+
     def _writes_as_assignee(self, field):
         """Whether an auditor may write `field` as this requirement's assignee: the
         assignment page shows them the respondent view, so what the respondent may
@@ -1734,27 +1744,13 @@ class AnswerWriteSerializer(BaseModelSerializer):
                     }
                 )
 
-            if q_type == Question.Type.TEXT:
-                if value is not None and not isinstance(value, str):
-                    raise serializers.ValidationError(
-                        {"value": "Text answers must be a string."}
-                    )
+            message = answer_value_type_error(question, value)
+            if message:
+                raise serializers.ValidationError({"value": message})
 
-            elif q_type == Question.Type.NUMBER:
-                if value is not None and not isinstance(value, (int, float)):
-                    raise serializers.ValidationError(
-                        {"value": "Number answers must be numeric."}
-                    )
-
-            elif q_type == Question.Type.UNIQUE_CHOICE:
+            if q_type == Question.Type.UNIQUE_CHOICE:
                 # Legacy: value is a URN string → resolve to M2M
                 if value is not None:
-                    if isinstance(value, list):
-                        raise serializers.ValidationError(
-                            {
-                                "value": "Single choice answers must be a string, not a list."
-                            }
-                        )
                     if value:
                         choice = question.choices.filter(urn=value).first()
 
@@ -1789,10 +1785,6 @@ class AnswerWriteSerializer(BaseModelSerializer):
             elif q_type == Question.Type.MULTIPLE_CHOICE:
                 # Legacy: value is a list of URN strings → resolve to M2M
                 if value is not None:
-                    if not isinstance(value, list):
-                        raise serializers.ValidationError(
-                            {"value": "Multiple choice answers must be a list."}
-                        )
                     if value:
                         choices = question.choices.filter(urn__in=value)
                         found_identifiers = set(choices.values_list("urn", flat=True))
@@ -1854,25 +1846,6 @@ class AnswerWriteSerializer(BaseModelSerializer):
                     # carries nothing the caller did not already send.
                     logger.warning("Rejected object reference", error=e)
                     raise serializers.ValidationError({"value": e.code})
-            elif q_type == Question.Type.BOOLEAN:
-                if value is not None and not isinstance(value, bool):
-                    raise serializers.ValidationError(
-                        {"value": "Boolean answers must be true or false."}
-                    )
-            elif q_type == Question.Type.DATE:
-                if value is not None:
-                    if not isinstance(value, str):
-                        raise serializers.ValidationError(
-                            {
-                                "value": "Date answers must be a string in YYYY-MM-DD format."
-                            }
-                        )
-                    try:
-                        datetime.strptime(value, "%Y-%m-%d")
-                    except ValueError:
-                        raise serializers.ValidationError(
-                            {"value": "Date answers must be in YYYY-MM-DD format."}
-                        )
 
         return super().validate(attrs)
 

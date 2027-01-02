@@ -1758,6 +1758,7 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
             list(audits_by_id)
         )
 
+        viewable = ViewableFilter(request.user)
         for ea in (
             EntityAssessment.objects.filter(id__in=viewable_items)
             .select_related("folder", "entity", "entity__tier")
@@ -1766,24 +1767,28 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
             audit = audits_by_id.get(ea.compliance_assessment_id)
             # Use entity assessment's folder for grouping
             folder = ea.folder
+            entity = ea.entity if viewable.allows(ea.entity) else None
+            solutions = viewable(ea.solutions.all())
+            reviewers = viewable(ea.reviewers.all())
             entry = {
                 "entity_assessment_id": ea.id,
                 "entity_id": str(ea.entity_id),
-                "provider": ea.entity.name,
+                # A vendor out of reach is not named: the card keeps its own name.
+                "provider": entity.name if entity else ea.name,
                 # The vendor's criticality, for context: the assessment itself
                 # measures posture, not criticality.
                 "tier": {
-                    "id": str(ea.entity.tier.id),
-                    "name": ea.entity.tier.name,
-                    "hexcolor": ea.entity.tier.hexcolor,
-                    "rank": ea.entity.tier.rank,
+                    "id": str(entity.tier.id),
+                    "name": entity.tier.name,
+                    "hexcolor": entity.tier.hexcolor,
+                    "rank": entity.tier.rank,
                 }
-                if ea.entity.tier_id
+                if entity and entity.tier_id
                 else None,
                 "folder_id": str(folder.id) if folder else None,
                 "folder_name": folder.name if folder else None,
-                "solutions": ",".join([sol.name for sol in ea.solutions.all()])
-                if len(ea.solutions.all()) > 0
+                "solutions": ",".join([sol.name for sol in solutions])
+                if solutions
                 else "-",
                 "baseline": audit.framework.name if audit else "-",
                 "due_date": ea.due_date.strftime("%Y-%m-%d") if ea.due_date else "-",
@@ -1794,8 +1799,8 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
                 "updated_at": ea.updated_at.isoformat() if ea.updated_at else "",
                 "conclusion": ea.conclusion if ea.conclusion else "ongoing",
                 "compliance_assessment_id": audit.id if audit else "#",
-                "reviewers": ",".join([str(re.specific) for re in ea.reviewers.all()])
-                if len(ea.reviewers.all())
+                "reviewers": ",".join([str(re.specific) for re in reviewers])
+                if reviewers
                 else "-",
                 "observation": ea.observation if ea.observation else "-",
                 "has_questions": audit.has_questions if audit else False,

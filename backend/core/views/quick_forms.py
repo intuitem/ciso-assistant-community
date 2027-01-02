@@ -763,6 +763,7 @@ def quick_form_response_content(response, user=None):
                 evaluation["computed_values"],
                 evaluation["computed_outcome"],
                 ready=evaluation["context"]["response"]["scored_complete"],
+                answered=not evaluation["missing_required"],
                 score=evaluation["score"],
                 response=response,
                 user=user,

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const motion = vi.hoisted(() => ({ prefersReducedMotion: { current: false } }));
 vi.mock('svelte/motion', () => motion);
+const direction = vi.hoisted(() => ({ rtl: false }));
+vi.mock('#lib/utils/direction.js', () => ({ isRtl: () => direction.rtl }));
 
 const { dynamicTransition, fade, fly } = await import('./transitions');
 
@@ -27,4 +29,13 @@ describe('reduced-motion transitions', () => {
 			dynamicTransition(node, { transition: fade, params: { duration: 150 }, enabled: true })
 		).toMatchObject({ duration: 0 });
 	});
+});
+
+it('flies sideways from the other side in RTL', () => {
+	motion.prefersReducedMotion.current = false;
+	const start = () => fly(document.createElement('div'), { x: 300 }).css?.(0, 1);
+	expect(start()).toContain('translate(300px');
+	direction.rtl = true;
+	expect(start()).toContain('translate(-300px');
+	direction.rtl = false;
 });

@@ -20,6 +20,7 @@
 
 	const bubble = createBubbler();
 	import { createEventDispatcher } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 
 	// Event Dispatcher
 	type ModalEvent = {
@@ -122,6 +123,14 @@
 
 	const modalStore = getModalStore();
 
+	// A dialog belongs to the page that opened it: on Back or a link it would stay open over
+	// the next page and submit to that page's route. Same path (filters, tabs) keeps it.
+	onNavigate(({ from, to }) => {
+		if (!$modalStore.length || from?.url.pathname === to?.url.pathname) return;
+		for (const modal of $modalStore) modal.response?.(undefined);
+		modalStore.clear();
+	});
+
 	function handleModals(modals: ModalSettings[]) {
 		if (modals[0].type === 'prompt') promptValue = modals[0].value;
 		buttonTextCancel = modals[0].buttonTextCancel || buttonTextDefaults.buttonTextCancel;
@@ -150,7 +159,7 @@
 			(classList.contains('modal-backdrop') || classList.contains('modal-transition')) &&
 			registeredInteractionWithBackdrop
 		) {
-			if ($modalStore[0].response) $modalStore[0].response(undefined);
+			if ($modalStore[0]?.response) $modalStore[0].response(undefined);
 			modalStore.close();
 			dispatch('backdrop', event);
 		}
@@ -158,23 +167,23 @@
 	}
 
 	function onClose(): void {
-		if ($modalStore[0].response) $modalStore[0].response(false);
+		if ($modalStore[0]?.response) $modalStore[0].response(false);
 		modalStore.close();
 	}
 
 	function onCloseButton(): void {
-		if ($modalStore[0].response) $modalStore[0].response(undefined);
+		if ($modalStore[0]?.response) $modalStore[0].response(undefined);
 		modalStore.close();
 	}
 
 	function onConfirm(): void {
-		if ($modalStore[0].response) $modalStore[0].response(true);
+		if ($modalStore[0]?.response) $modalStore[0].response(true);
 		modalStore.close();
 	}
 
 	function onPromptSubmit(event: SvelteEvent<SubmitEvent, HTMLFormElement>): void {
 		event.preventDefault();
-		if ($modalStore[0].response) {
+		if ($modalStore[0]?.response) {
 			if (
 				$modalStore[0].valueAttr !== undefined &&
 				'type' in $modalStore[0].valueAttr &&

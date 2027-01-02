@@ -47,7 +47,7 @@
 							</span>
 						</span>
 						<i
-							class="fa-solid fa-arrow-right text-surface-400 transition group-hover:translate-x-0.5 group-hover:text-primary-500"
+							class="fa-solid fa-arrow-right text-surface-400 transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-primary-500"
 							aria-hidden="true"
 						></i>
 					</a>

@@ -83,6 +83,8 @@ class EditorPermissionMixin:
     def check_editor_permissions(instance, groups):
         """Refuse groups that would make `instance` an editor when no seat is
         left: one check for all the groups of a request."""
+        if instance is not None and instance.is_third_party:
+            return
         seats = settings.LICENSE_SEATS
         # While the limit is out of reach no check can fail, and get_editors()
         # scans every user: test the cheap bound first.
