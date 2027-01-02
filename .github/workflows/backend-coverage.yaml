@@ -80,14 +80,25 @@ jobs:
           # Anything else, or a diff that cannot be read, runs everything.
           changed=$(git diff --name-only HEAD^1 HEAD || echo unknown)
           if ! grep -qvE '^(backend/library/libraries/|tools/excel/)' <<<"$changed"; then
-            stems=$(sed -n 's|^backend/library/libraries/\(.*\)\.yaml$|\1|p' <<<"$changed")
-            tests=$(git ls-files | grep -E '(^|/)(test_[^/]*|[^/]*_test)\.py$' | grep -vE 'test_api|^library/tests/')
-            mapfile -t selected < <({
-              xargs grep -lE "[\"'/]libraries[\"'/]|LIBRARIES_PATH" <<<"$tests"
-              xargs grep -lF -f <(grep . <<<"$stems") <<<"$tests"
-            } | sort -u)
-            args+=(library/tests "${selected[@]}")
-            echo "Library-only change: running library/tests and ${#selected[@]} other test files"
+            # each changed library under both of its names: the file's and its URN's last part
+            names=$({
+              sed -n 's|^backend/library/libraries/\(.*\)\.yaml$|\1|p' <<<"$changed"
+              sed -n 's|^backend/||p' <<<"$changed" | xargs -r grep -hsm1 '^urn:' | sed 's/.*://'
+            } | grep . | sort -u || true)
+            is_test='(^|/)(test_[^/]*|[^/]*_test)\.py$'
+            tests=$(git ls-files '*.py' | grep -E "$is_test" | grep -vE 'test_api|^library/tests/')
+            code=$(git ls-files '*.py' | grep -vE "$is_test|/migrations/")
+            if [ -n "$names" ] && xargs grep -qF -f <(echo "$names") <<<"$code"; then
+              # Application code or a conftest names a changed library: any test may depend on it
+              echo "A changed library is named outside the test files: running everything"
+            else
+              mapfile -t selected < <({
+                xargs grep -lE "[\"'/]libraries[\"'/]|LIBRARIES_PATH" <<<"$tests"
+                xargs grep -lF -f <(grep . <<<"$names") <<<"$tests"
+              } | sort -u)
+              args+=(library/tests "${selected[@]}")
+              echo "Library-only change: running library/tests and ${#selected[@]} other test files"
+            fi
           fi
           uv run coverage run -m pytest "${args[@]}"
 
