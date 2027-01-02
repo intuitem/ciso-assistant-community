@@ -911,6 +911,51 @@ def _role_client(email, role_code, folder):
 
 
 @pytest.mark.django_db
+def test_list_narrows_to_the_responses_a_reviewer_still_has_to_decide(app_config):
+    """What "My assignments" asks for: several reviewers and two statuses at once,
+    each response listed once."""
+    form = _load(LIBRARY_V1)
+    folder = Folder.objects.create(
+        name="qf-to-review", parent_folder=Folder.get_root_folder()
+    )
+    reviewer, client = _role_client("qf-reviewer@test.local", "BI-RL-APP", folder)
+    other, _ = _role_client("qf-other-reviewer@test.local", "BI-RL-APP", folder)
+    Status = QuickFormResponse.Status
+
+    def add(name, status, *reviewers):
+        response = QuickFormResponse.objects.create(
+            name=name, quick_form=form, folder=folder, status=status
+        )
+        response.reviewers.set([user.actor for user in reviewers])
+
+    add("submitted", Status.SUBMITTED, reviewer)
+    add("in review, both", Status.IN_REVIEW, reviewer, other)
+    add("draft", Status.DRAFT, reviewer)
+    add("closed", Status.CLOSED, reviewer)
+    add("someone else's", Status.SUBMITTED, other)
+
+    def listed(*reviewers):
+        res = client.get(
+            "/api/quick-form-responses/",
+            {
+                "reviewers": [str(user.actor.id) for user in reviewers],
+                "status": ["submitted", "in_review"],
+            },
+        )
+        assert res.status_code == 200, res.json()
+        names = sorted(row["name"] for row in res.json()["results"])
+        assert res.json()["count"] == len(names)
+        return names
+
+    assert listed(reviewer) == ["in review, both", "submitted"]
+    assert listed(reviewer, other) == [
+        "in review, both",
+        "someone else's",
+        "submitted",
+    ]
+
+
+@pytest.mark.django_db
 def test_listed_is_deletable_follows_status_and_caller(app_config):
     """The list answers `is_deletable` per caller and per status, on a page mixing
     statuses: drafts for anyone, everything past a draft for an administrator."""

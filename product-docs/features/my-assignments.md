@@ -30,6 +30,7 @@ Categories surfaced (in render order):
 | **Validations** | Approval requests where you are an approver. When **Validations** is off in the feature flags, only the ones still waiting | approvers of any stage, by name or through a team |
 | **Organisation objectives** | Objectives assigned to you | `assigned_to` |
 | **Right requests** | Privacy right requests you own | `owner` |
+| **Quick form responses** | Submitted or in-review form responses where you are a reviewer. Hidden when the Quick forms feature is off | `reviewers` |
 | **Metric instances** | Metric instances you own | `owner` |
 
 Above the grid, an **activity tracker** widget summarises across categories — counts and progress at a glance.
