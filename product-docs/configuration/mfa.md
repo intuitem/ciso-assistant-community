@@ -108,4 +108,8 @@ When MFA is enabled, the login flow asks for a second factor after the password.
 
 Starting v3.13.0 you can enforce MFA for all users by enabling this flag. Users will see a persistent redirect to the MFA configuration page until enrolment is done. The feature doesn't interfere with SSO as long as the user doesn't have both a local account and an SSO one.
 
+The API applies the same rule: until enrolment is done, a user who signs in with a password can only set up MFA, and every other API call is refused. Superusers and SSO users are exempt.
+
+Personal access tokens, service accounts and apps that are already connected keep working, since they can't answer a second factor. Creating a token or connecting an app requires enrolment first, even with an existing token; an app connection resumes once enrolment is done. When you turn the flag on, review the tokens your users already have.
+
 <figure><img src="../.gitbook/assets/image (81).png" alt=""><figcaption></figcaption></figure>

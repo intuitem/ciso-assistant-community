@@ -233,10 +233,10 @@
 	function getPriorityColor(priority: string | null): string {
 		if (!priority || priority === '--') return 'bg-surface-200-800 text-surface-600-400';
 		const colorMap: Record<string, string> = {
-			P1: 'bg-red-100 text-red-800',
-			P2: 'bg-orange-100 text-orange-800',
-			P3: 'bg-yellow-100 text-yellow-800',
-			P4: 'bg-green-100 text-green-800'
+			P1: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+			P2: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+			P3: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+			P4: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
 		};
 		return colorMap[priority] || 'bg-surface-200-800 text-surface-600-400';
 	}
@@ -571,7 +571,7 @@
 									aria-label="{column.label} column for {folder.str || folder.name}"
 								>
 									<div
-										class="min-h-24 rounded-lg p-2 transition-all {column.color} {dragOverStatus ===
+										class="min-h-24 rounded-lg p-2 transition-shadow {column.color} {dragOverStatus ===
 											column.id && dragOverFolder === folder.id
 											? 'ring-2 ring-primary-500 ring-offset-2'
 											: ''}"
@@ -592,7 +592,7 @@
 												<i class="fa-solid fa-spinner fa-spin text-surface-400-600"></i>
 											</div>
 										{:else if controls.length === 0 && !(draggedControl && dragOverStatus === column.id && dragOverFolder === folder.id)}
-											<div class="text-xs text-surface-400-600 text-center py-4 italic">
+											<div class="text-xs text-surface-400-600 text-center py-4">
 												{#if hiddenInCell > 0}
 													+{hiddenInCell}
 												{:else}
@@ -606,10 +606,10 @@
 													{#if compactMode}
 														<!-- Compact card -->
 														<div
-															class="bg-surface-50-950 rounded px-2 py-1.5 cursor-move hover:shadow-sm transition-all border border-surface-200-800 border-l-[3px] {column.cardAccent} {draggedControl?.id ===
+															class="bg-surface-50-950 rounded px-2 py-1.5 cursor-move hover:shadow-sm transition-shadow border border-surface-200-800 border-l-[3px] {column.cardAccent} {draggedControl?.id ===
 															control.id
 																? 'opacity-40 scale-95'
-																: ''} {overdue ? 'ring-1 ring-red-300' : ''}"
+																: ''} {overdue ? 'ring-1 ring-red-300 dark:ring-red-800' : ''}"
 															draggable="true"
 															ondragstart={(e) => handleDragStart(e, control)}
 															ondragend={handleDragEnd}
@@ -672,10 +672,10 @@
 													{:else}
 														<!-- Detailed card -->
 														<div
-															class="bg-surface-50-950 rounded-lg shadow-sm p-3 cursor-move hover:shadow-md transition-all border border-surface-200-800 border-l-[3px] {column.cardAccent} {draggedControl?.id ===
+															class="bg-surface-50-950 rounded-lg shadow-sm p-3 cursor-move hover:shadow-md transition-shadow border border-surface-200-800 border-l-[3px] {column.cardAccent} {draggedControl?.id ===
 															control.id
 																? 'opacity-40 scale-95'
-																: ''} {overdue ? 'ring-1 ring-red-300' : ''}"
+																: ''} {overdue ? 'ring-1 ring-red-300 dark:ring-red-800' : ''}"
 															draggable="true"
 															ondragstart={(e) => handleDragStart(e, control)}
 															ondragend={handleDragEnd}
@@ -686,7 +686,7 @@
 															<div class="flex items-start justify-between gap-2 mb-2">
 																<div class="min-w-0">
 																	{#if control.ref_id}
-																		<span class="text-[10px] font-mono text-surface-400-600"
+																		<span class="text-xs font-mono text-surface-600-400"
 																			>{control.ref_id}</span
 																		>
 																	{/if}
@@ -700,7 +700,7 @@
 																</div>
 																{#if control.priority}
 																	<span
-																		class="flex-shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold {getPriorityColor(
+																		class="flex-shrink-0 px-1.5 py-0.5 rounded text-xs font-bold {getPriorityColor(
 																			control.priority
 																		)}"
 																	>
@@ -720,7 +720,7 @@
 																		</div>
 																		<div class="w-full bg-surface-200-800 rounded-full h-1.5">
 																			<div
-																				class="h-1.5 rounded-full transition-all {control.progress_field >=
+																				class="h-1.5 rounded-full transition-[width] {control.progress_field >=
 																				100
 																					? 'bg-green-500'
 																					: control.progress_field >= 50
@@ -736,7 +736,7 @@
 																{#if control.eta}
 																	<div
 																		class="flex items-center space-x-2 {overdue
-																			? 'text-red-600 font-medium'
+																			? 'text-red-600 dark:text-red-400 font-medium'
 																			: ''}"
 																	>
 																		<i
@@ -746,9 +746,7 @@
 																		></i>
 																		<span>{formatDate(control.eta)}</span>
 																		{#if overdue}
-																			<span class="text-[10px] uppercase tracking-wide"
-																				>{m.overdue()}</span
-																			>
+																			<span class="text-xs">{m.overdue()}</span>
 																		{/if}
 																	</div>
 																{/if}
@@ -758,14 +756,14 @@
 																	<div class="flex flex-wrap gap-1">
 																		{#if control.csf_function}
 																			<span
-																				class="px-1.5 py-0.5 bg-surface-100-900 text-surface-600-400 rounded text-[10px]"
+																				class="px-1.5 py-0.5 bg-surface-100-900 text-surface-600-400 rounded text-xs"
 																			>
 																				{control.csf_function}
 																			</span>
 																		{/if}
 																		{#if control.category}
 																			<span
-																				class="px-1.5 py-0.5 bg-surface-100-900 text-surface-600-400 rounded text-[10px]"
+																				class="px-1.5 py-0.5 bg-surface-100-900 text-surface-600-400 rounded text-xs"
 																			>
 																				{control.category}
 																			</span>
@@ -790,7 +788,7 @@
 																	<div class="flex items-center gap-1.5">
 																		{#if control.control_impact}
 																			<span
-																				class="px-1.5 py-0.5 bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 rounded text-[10px]"
+																				class="px-1.5 py-0.5 bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 rounded text-xs"
 																				title={m.controlImpact()}
 																			>
 																				{getImpactDisplay(control.control_impact)}
@@ -798,7 +796,7 @@
 																		{/if}
 																		{#if control.effort}
 																			<span
-																				class="px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 rounded text-[10px]"
+																				class="px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 rounded text-xs"
 																				title={m.effort()}
 																			>
 																				{getEffortDisplay(control.effort)}
@@ -811,7 +809,7 @@
 													{/if}
 												{/each}
 												{#if hiddenInCell > 0}
-													<p class="text-xs text-surface-400-600 text-center italic pt-1">
+													<p class="text-xs text-surface-400-600 text-center pt-1">
 														+{hiddenInCell}
 													</p>
 												{/if}

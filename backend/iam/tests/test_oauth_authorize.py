@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.conf import settings
 from knox.models import AuthToken
 
+from global_settings.models import GlobalSettings
 from iam.models import ConnectedAppUse, User
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("mcp_on")]
@@ -146,6 +147,32 @@ def test_logged_in_user_gets_code_and_iss(client, oauth_client, knox_token):
     assert "code" in query
     assert query["state"] == ["xyz"]
     assert query["iss"] == [ISSUER]
+
+
+def test_no_code_before_an_enforced_mfa_is_set_up(client, oauth_client, knox_token):
+    GlobalSettings.objects.update_or_create(
+        name="general", defaults={"value": {"enforce_mfa": True}}
+    )
+    client.cookies["token"] = knox_token
+    response = client.get(AUTHORIZE_URL, _params(oauth_client))
+    assert response.status_code == 302
+    location = urlsplit(response["Location"])
+    assert location.path == "/setup-mfa"
+    # The setup page resumes the request.
+    resumed = urlsplit(parse_qs(location.query)["next"][0])
+    assert resumed.path == AUTHORIZE_URL
+    assert parse_qs(resumed.query)["state"] == ["xyz"]
+
+    assert not Token.objects.exists()
+
+    # A silent request never shows a page, even from an app approved before.
+    user = AuthToken.objects.get().user
+    ConnectedAppUse.record_authorization(user.pk, oauth_client.pk)
+    _openid_token(oauth_client, user)
+    query = _silent(client, oauth_client, knox_token)
+    assert "code" not in query
+    assert query["error"] == ["interaction_required"]
+    assert query["state"] == ["xyz"]
 
 
 def test_consent_page_when_client_does_not_skip_consent(
