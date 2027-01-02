@@ -658,7 +658,9 @@ class TestQuickFormAnswerPrefill:
         )
         assert instance.status == WorkflowInstanceStatus.COMPLETED, instance.variables
         response = QuickFormResponse.objects.get()
-        assert Answer.objects.get(response=response, question=number).value == 1e30
+        # PostgreSQL stores JSON numbers exactly and gives back the integer 10**30.
+        value = Answer.objects.get(response=response, question=number).value
+        assert float(value) == 1e30
 
     def test_wrong_answer_types_fail_without_draft(self):
         domain = make_domain("Quick form wrong answer types")
