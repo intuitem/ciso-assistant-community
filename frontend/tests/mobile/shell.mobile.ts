@@ -61,7 +61,7 @@ test.describe('drawer', () => {
 		await expect(page.getByTestId('sidebar-more-panel')).toBeInViewport({ ratio: 0.99 });
 	});
 
-	test('the guided tour closes the drawer for steps on the page', async ({ page }) => {
+	test('the guided tour opens the drawer for the steps in the menu', async ({ page }) => {
 		await open(page, '/folders');
 		// The header has no room for this button: it is in the More menu of the drawer
 		await page.locator('#sidebar-menu-btn').click();
@@ -71,31 +71,18 @@ test.describe('drawer', () => {
 		const next = page.locator('.driver-popover-next-btn');
 		await expect(next).toBeVisible();
 
-		let pageSteps = 0;
-		for (let step = 0; step < 30; step++) {
-			const target = await page.evaluate(() => {
-				const element = document.querySelector('.driver-active-element');
-				if (!element || element.id === 'driver-dummy-element') return 'none';
-				return element.closest('#app-sidebar') ? 'drawer' : 'page';
-			});
-			if (target !== 'none') {
+		let menuSteps = 0;
+		for (let step = 0; step < 10; step++) {
+			if (await page.locator('#app-sidebar .driver-active-element').count()) {
+				menuSteps++;
 				// The drawer itself is inert while it is closed
-				const drawer = expect(page.locator('#app-sidebar'));
-				await (target === 'drawer' ? drawer.not : drawer).toHaveAttribute('inert');
-			}
-			if (target === 'page') {
-				pageSteps++;
-				expect(
-					await page.evaluate(
-						() => !!document.querySelector('.driver-active-element')?.closest('[inert]')
-					)
-				).toBe(false);
+				await expect(page.locator('#app-sidebar')).not.toHaveAttribute('inert');
 			}
 			await next.click();
 			await page.waitForTimeout(700); // driver.js animation
 			if (!(await page.locator('body.driver-active').count())) break;
 		}
-		expect(pageSteps).toBeGreaterThan(0);
+		expect(menuSteps).toBeGreaterThan(0);
 		await expect(page.locator('.driver-popover')).toHaveCount(0);
 		await expect(page.locator('#app-sidebar')).toHaveAttribute('inert');
 	});

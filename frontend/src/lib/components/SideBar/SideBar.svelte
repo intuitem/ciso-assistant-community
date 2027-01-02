@@ -8,8 +8,15 @@
 	import { isBelowMd } from '#lib/utils/viewport.js';
 	import { writable } from 'svelte/store';
 
+	import { hasPermissionAnywhere, isAccessAllowed } from '#lib/utils/access-control.js';
+	import { offersExcelImport } from '#lib/utils/setup-import.js';
 	import { getCookie, setCookie } from '#lib/utils/cookies.js';
-	import { driverInstance, tableHandlers, getStartedTrigger } from '#lib/utils/stores.js';
+	import {
+		driverInstance,
+		getStartedTrigger,
+		lastAccordionItem,
+		tableHandlers
+	} from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 
 	import { refreshAll } from '$app/navigation';
@@ -36,207 +43,137 @@
 
 	const user = page.data?.user;
 
-	// id is not needed, just to help us with authoring
-	// this is not great, but couldn't find a way for i18n while separating the file.
-	// NOTE: .svelte.ts files might help here https://svelte.dev/docs/svelte/svelte-js-files
 	const steps = [
 		{
-			id: 1,
-			element: 'none',
-			popover: {
-				title: m.tourWelcomeTitle(),
-				description: m.tourWelcomeDescription()
-			}
+			popover: { title: m.tourWelcomeTitle(), description: m.tourWelcomeDescription() }
 		},
 		{
-			id: 2,
-			element: '#sidebar-more-btn',
-			popover: {
-				description: m.tourHelpButtonDescription()
-			}
+			element: '#analytics',
+			popover: { title: m.tourAnalyticsTitle(), description: m.tourAnalyticsViewDescription() }
 		},
 		{
-			id: 3,
-			element: 'button[type="button"][id$="organization"]',
-			popover: {
-				title: m.tourOrganizationTitle(),
-				description: m.tourOrganizationDescription()
-			}
+			element: '#presets',
+			popover: { title: m.presets(), description: m.tourJourneysDescription() }
 		},
 		{
-			id: 4,
-			element: '#domains',
-			popover: {
-				description: m.tourDomainsDescription()
-			}
-		},
-		{
-			id: 5,
-			element: '#add-button',
-			popover: {
-				description: m.tourDomainAddDescription()
-			}
-		},
-		{
-			id: 6,
-			element: '#perimeters',
-			popover: {
-				description: m.tourPerimetersDescription()
-			}
-		},
-		{
-			id: 7,
-			element: '#add-button',
-			popover: {
-				description: m.tourPerimeterAddDescription()
-			}
-		},
-		{
-			id: 8,
-			element: 'catalog-step',
-			popover: {
-				title: m.tourCatalogTitle(),
-				description: m.tourCatalogDescription()
-			}
-		},
-		{
-			id: 9,
-			element: 'button[type="button"][id$="catalog"]',
-			popover: {
-				description: m.tourCatalogBrowseDescription()
-			}
-		},
-		{
-			id: 10,
-			element: '#frameworks',
-			popover: {
-				title: m.tourFrameworksTitle(),
-				description: m.tourFrameworksDescription()
-			}
-		},
-		{
-			id: 11,
-			element: '#add-button',
-			popover: {
-				description: m.tourFrameworkAddDescription()
-			}
-		},
-		{
-			id: 12,
-			element: '#riskMatrices',
-			popover: {
-				title: m.tourRiskMatricesTitle(),
-				description: m.tourRiskMatricesDescription()
-			}
-		},
-		{
-			id: 13,
-			element: '#add-button',
-			popover: {
-				description: m.tourMatricesAddDescription()
-			}
-		},
-		{
-			id: 14,
 			element: 'button[type="button"][id$="compliance"]',
-			popover: {
-				description: m.tourComplianceDescription()
-			}
+			popover: { title: m.tourAuditsTitle(), description: m.tourAuditsDescription() }
 		},
 		{
-			id: 15,
-			element: '#complianceAssessments',
-			popover: {
-				title: m.tourAuditsTitle(),
-				description: m.tourAuditsDescription()
-			}
-		},
-		{
-			id: 16,
 			element: 'button[type="button"][id$="risk"]',
-			popover: {
-				description: m.tourRiskDescription()
-			}
-		},
-		{
-			id: 17,
-			element: '#riskAssessments',
 			popover: {
 				title: m.tourRiskAssessmentTitle(),
 				description: m.tourRiskAssessmentDescription()
 			}
 		},
 		{
-			id: 18,
-			element: 'button[type="button"][id$="overview"]',
-			popover: {
-				title: m.tourAnalyticsTitle(),
-				description: m.tourAnalyticsDescription()
-			}
-		},
-		{
-			id: 19,
-			element: '#analytics',
-			popover: {
-				description: m.tourAnalyticsViewDescription()
-			}
-		},
-		{
-			id: 20,
-			element: '#myAssignments',
-			popover: {
-				description: m.tourAssignmentsDescription()
-			}
-		},
-		{
-			id: 21,
 			element: '#sidebar-more-btn',
-			popover: {
-				title: m.tourHelpFinalTitle(),
-				description: m.tourHelpFinalDescription()
-			}
+			popover: { title: m.tourHelpFinalTitle(), description: m.tourHelpFinalDescription() }
 		}
 	];
 
 	const modalStore = getModalStore();
 	const flash = getFlash(page);
 
-	function modalFirstLogin(): void {
+	async function unfinishedJourney() {
+		if (sideBarVisibleItems.presets === false || !user?.accessible_domains?.length) return;
+		const response = await fetch('/journeys?ordering=-updated_at&limit=10').catch(() => null);
+		const journeys = response?.ok ? (await response.json().catch(() => null))?.results : null;
+		for (const { id, name, steps } of journeys ?? []) {
+			const applicable = (steps ?? []).filter((s: any) => s.status !== 'not_applicable');
+			const completed = applicable.filter((s: any) => ['done', 'skipped'].includes(s.status));
+			if (completed.length < applicable.length) {
+				return { id, name, completed: completed.length, total: applicable.length };
+			}
+		}
+	}
+
+	async function modalFirstLogin(opensByItself = false) {
+		const openDialog = modalStore.triggerLater();
+		const journey = await unfinishedJourney();
+		const tour = {
+			label: m.showGuidedTour(),
+			description: m.showGuidedTourDescription(),
+			action: triggerVisit,
+			btnIcon: 'fa-wand-magic-sparkles',
+			testId: 'first-login-tour',
+			allowed: true
+		};
+		const loadDemo = {
+			label: m.loadDemoData(),
+			description: m.loadDemoDataDescription(),
+			action: loadDemoDomain,
+			btnIcon: 'fa-file-import',
+			async: true,
+			testId: 'first-login-demo',
+			allowed: isAccessAllowed(user, 'add_folder', user?.root_folder_id)
+		};
+		// Never both: one changes the whole instance, the other only this user's menu.
+		const forEveryone = hasPermissionAnywhere(user, 'change_globalsettings');
+		const chooseModules = {
+			label: m.customizeFeatureFlags(),
+			description: forEveryone
+				? m.customizeFeatureFlagsDescription()
+				: m.customizeMyModulesDescription(),
+			action: () => {
+				window.location.href = forEveryone
+					? '/settings?tab=featureFlags'
+					: '/my-profile/settings?tab=modules';
+				return true;
+			},
+			btnIcon: 'fa-sliders',
+			testId: 'first-login-modules',
+			allowed: forEveryone || !user?.is_third_party
+		};
 		const modalComponent: ModalComponent = {
 			ref: FirstLoginModal,
 			props: {
+				setDismissed: opensByItself ? setOnboardingDismissed : undefined,
 				actions: [
-					{
-						label: m.browsePresets(),
-						description: m.browsePresetsDescription(),
-						action: () => {
-							window.location.href = '/presets';
-							return true;
-						},
-						btnIcon: 'fa-rocket'
-					},
-					{
-						label: m.showGuidedTour(),
-						description: m.showGuidedTourDescription(),
-						action: triggerVisit,
-						btnIcon: 'fa-wand-magic-sparkles'
-					},
-					{
-						label: m.loadDemoData(),
-						description: m.loadDemoDataDescription(),
-						action: loadDemoDomain,
-						btnIcon: 'fa-file-import',
-						async: true
-					},
-					{
-						label: m.customizeFeatureFlags(),
-						description: m.customizeFeatureFlagsDescription(),
-						action: () => {
-							window.location.href = '/settings?tab=featureFlags';
-							return true;
-						},
-						btnIcon: 'fa-sliders'
-					}
+					...(journey
+						? [
+								{
+									label: m.resumeJourney(),
+									description: `${journey.name} · ${m.stepsCompleted({
+										completed: String(journey.completed),
+										total: String(journey.total)
+									})}`,
+									action: () => {
+										window.location.href = `/journeys/${journey.id}`;
+										return true;
+									},
+									btnIcon: 'fa-route',
+									testId: 'first-login-resume'
+								}
+							]
+						: []),
+					user?.is_admin
+						? {
+								label: m.setupWizard(),
+								description: offersExcelImport
+									? m.setupWizardExcelDescription()
+									: m.setupWizardDescription(),
+								action: () => {
+									window.location.href = '/setup';
+									return true;
+								},
+								btnIcon: 'fa-rocket',
+								testId: 'first-login-setup'
+							}
+						: {
+								label: m.browsePresets(),
+								description: m.browsePresetsDescription(),
+								action: () => {
+									window.location.href = '/presets';
+									return true;
+								},
+								btnIcon: 'fa-rocket',
+								testId: 'first-login-journeys'
+							},
+					// The tour shows little on an empty instance.
+					...(opensByItself ? [loadDemo, chooseModules] : [tour, loadDemo, chooseModules]).filter(
+						(action) => action.allowed
+					)
 				]
 			}
 		};
@@ -244,17 +181,17 @@
 			type: 'component',
 			component: modalComponent,
 			title: m.firstTimeLoginModalTitle(),
-			body: m.firstTimeLoginModalDescription(),
-			response: dismissOnboarding
+			body: m.firstTimeLoginModalDescription()
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
-	function dismissOnboarding(): void {
-		if (user?.preferences?.ui?.onboarding_dismissed) return;
+	function setOnboardingDismissed(dismissed: boolean): void {
 		fetch('/fe-api/user-preferences', {
 			method: 'PATCH',
-			body: JSON.stringify({ ui: { onboarding_dismissed: true } })
+			body: JSON.stringify({ ui: { onboarding_dismissed: dismissed } }),
+			// Picking an action right after may leave the page.
+			keepalive: true
 		});
 	}
 
@@ -278,9 +215,9 @@
 		}
 		flash.set({ type: 'success', message: m.successfullyImportedFolder() });
 
-		await goto('/folders', {
+		await goto('/analytics', {
 			crumbs: breadcrumbs,
-			label: m.domains(),
+			label: m.analytics(),
 			breadcrumbAction: 'replace'
 		});
 
@@ -292,11 +229,14 @@
 		return true;
 	}
 
-	function triggerVisit() {
-		const translatedSteps = steps;
+	async function triggerVisit() {
+		// Analytics and Journeys are entries of this section.
+		lastAccordionItem.set(['overview']);
+		await tick();
 		const driverObj = driver({
 			showProgress: true,
-			steps: translatedSteps,
+			// A module that is off, or not theirs to see, has no stop.
+			steps: steps.filter(({ element }) => !element || document.querySelector(element)),
 			popoverClass: 'custom-driver-theme',
 			// Mobile: the drawer is open only for the steps inside it. It covers the page otherwise.
 			onHighlightStarted: (element) => {
@@ -316,13 +256,14 @@
 
 	onMount(() => {
 		const showFirstLoginModal =
-			getCookie('show_first_login_modal') === 'true' &&
+			// Not every way to log in sets it: only 'false' means already shown since the last login.
+			getCookie('show_first_login_modal') !== 'false' &&
 			!user.preferences?.ui?.onboarding_dismissed &&
 			user.accessible_domains.length === 0;
 		// NOTE: For now, there is only a single guided tour, which is targeted at an administrator.
 		// Later, we will have tours for domain managers, analysts etc.
 		if (showFirstLoginModal && user.is_admin) {
-			modalFirstLogin();
+			modalFirstLogin(true);
 		}
 		setCookie('show_first_login_modal', 'false');
 	});
@@ -418,7 +359,7 @@
 			</button>
 			<SideBarHeader />
 			<SideBarNavigation {sideBarVisibleItems} />
-			<SideBarFooter on:getStarted={modalFirstLogin} />
+			<SideBarFooter on:getStarted={() => modalFirstLogin()} />
 		</nav>
 	</aside>
 	{#if $loading}

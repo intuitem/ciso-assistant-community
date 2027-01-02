@@ -259,7 +259,7 @@
 				/>
 				<div class="flex flex-row justify-between space-x-4">
 					<button
-						class="btn bg-gray-400 text-white font-semibold w-full"
+						class="btn bg-surface-600 text-white font-semibold w-full"
 						data-testid="cancel-button"
 						type="button"
 						onclick={(event) => {

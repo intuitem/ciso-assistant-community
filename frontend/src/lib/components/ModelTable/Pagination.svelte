@@ -60,7 +60,12 @@
 </script>
 
 <section class="flex">
-	<button type="button" class:disabled={$pageNumber === 1} onclick={() => setPage('previous')}>
+	<button
+		type="button"
+		disabled={$pageNumber === 1}
+		class:disabled={$pageNumber === 1}
+		onclick={() => setPage('previous')}
+	>
 		{m.previous()}
 	</button>
 	{#if $pages === undefined}
@@ -81,7 +86,12 @@
 		{/each}
 	{/if}
 	<span class="page-total">/ {$pageCount || 1}</span>
-	<button type="button" class:disabled={$pageNumber === $pageCount} onclick={() => setPage('next')}>
+	<button
+		type="button"
+		disabled={$pageNumber === $pageCount}
+		class:disabled={$pageNumber === $pageCount}
+		onclick={() => setPage('next')}
+	>
 		{m.next()}
 	</button>
 </section>

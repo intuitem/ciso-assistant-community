@@ -95,6 +95,7 @@
 </script>
 
 <ModelTable
+	onEmptyAdd={modalCreateForm}
 	source={data.table}
 	deleteForm={data.deleteForm}
 	{URLModel}

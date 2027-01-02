@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-eu-saas-startup
 name: EU SaaS Startup
 description: ISO 27001 + GDPR compliance journey for European SaaS companies. Enables the privacy and TPRM modules, loads relevant frameworks, and creates a step-by-step journey.
-version: 2
+version: 3
 provider: intuitem
 packager: intuitem
 labels:
@@ -40,9 +40,11 @@ objects:
       region:
         - eu
       goal: compliance-first
+      setup_goals: [basics, cert]
 
     feature_flags:
       enable:
+        - risk_management
         - privacy
         - compliance
         - tprm

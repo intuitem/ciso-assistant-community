@@ -14,6 +14,7 @@
 		sampleDateForPreference,
 		type DateFormatPreference
 	} from '#lib/utils/datetime.js';
+	import ExperienceSetting from '#lib/components/PageHelp/ExperienceSetting.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -93,7 +94,12 @@
 		modalStore.trigger(recoveryCodesModal);
 	}
 
-	let group = $state('security');
+	// The tab is missing when there is nothing to hide, hence not any value from the URL.
+	let group = $state(
+		page.url.searchParams.get('tab') === 'modules' && data.moduleVisibility?.hideable?.length
+			? 'modules'
+			: 'security'
+	);
 
 	const dateFormatOptions: { value: DateFormatPreference; label: string }[] = [
 		{ value: 'auto', label: m.dateFormatAuto() },
@@ -742,6 +748,15 @@
 							</div>
 						</dd>
 					</div>
+					{#if !data.user?.is_third_party}
+						<div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3 sm:gap-4">
+							<dt class="font-medium">{m.experienceSetting()}</dt>
+							<dd class="space-y-2 text-surface-900-100 sm:col-span-2">
+								<p class="text-sm text-surface-800-200">{m.experienceQuestion()}</p>
+								<ExperienceSetting />
+							</dd>
+						</div>
+					{/if}
 				</dl>
 			</div>
 		</div>

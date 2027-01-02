@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-small-business-cisa-cpg
 name: "Small Business — CISA CPG 2.0"
 description: "Lightweight cybersecurity baseline for small organisations. Uses the CISA Cross-Sector Cybersecurity Performance Goals aligned with the NIST CSF — practical, actionable controls with built-in reference controls auto-created for you."
-version: 2
+version: 3
 provider: intuitem
 packager: intuitem
 labels:
@@ -34,9 +34,11 @@ objects:
       region:
         - global
       goal: security-baseline
+      setup_goals: [basics]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
 
     scaffolded_objects:

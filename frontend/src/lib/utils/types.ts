@@ -32,7 +32,7 @@ export interface User {
 	root_folder_id: string;
 	preferences: {
 		lang?: string;
-		ui?: { theme?: ThemeMode };
+		ui?: { theme?: ThemeMode; experience?: 'new' | 'basics' | 'expert' };
 	};
 }
 

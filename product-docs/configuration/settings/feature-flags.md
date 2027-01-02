@@ -11,7 +11,7 @@ The flags set here are the ceiling. Each user can hide modules they don't need f
 - Only flags that gate a navigation area are offered to users, such as `compliance`, `risk_management`, `tprm`, `privacy`, `incidents` or `xrays`. Flags that change how data is displayed or behaves (`inherent_risk`, `dora`, `nis2`, `focus_mode`, `comments`, `custom_fields`, the integration and identity flags, …) stay instance-wide only, so every user reads the same data the same way.
 - A user's hidden modules are personal. They don't affect other users and aren't a substitute for IAM: hiding a module removes it from that user's navigation but doesn't change their permissions.
 - When you enable a flag, it appears for every user who hasn't hidden it themselves.
-- This page always shows and saves the organisation's values, even if you have hidden modules for yourself.
+- This page always shows and saves the organisation's values, even if you have hidden modules for yourself. To change your own menu only, follow **Change only my own menu** at the top of the page.
 
 ## Operations
 

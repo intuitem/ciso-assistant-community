@@ -436,7 +436,7 @@
 						{/if}
 						<span class="text-surface-900-300">{selectedName}</span>
 					{:else}
-						<span class="text-surface-500">{m.selectDomain()}</span>
+						<span class="text-surface-600-400">{m.selectDomain()}</span>
 					{/if}
 				</span>
 				{#if isLoading}

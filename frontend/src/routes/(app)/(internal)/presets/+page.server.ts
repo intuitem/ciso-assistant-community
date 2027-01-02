@@ -2,7 +2,7 @@ import { BASE_API_URL } from '#lib/utils/constants.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async ({ fetch, locals }) => {
 	const presetsPromise = fetchAllPages(fetch, `${BASE_API_URL}/presets/`).catch(() => []);
 
 	const journeysPromise = fetch(`${BASE_API_URL}/journeys/?ordering=-updated_at&limit=10`)
@@ -26,6 +26,6 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		journeys,
 		domains,
 		title: 'presets',
-		modelDescriptionKey: 'presetsDescription'
+		modelDescriptionKey: locals.user?.is_admin ? 'presetsDescription' : 'presetsDescriptionReader'
 	};
 };

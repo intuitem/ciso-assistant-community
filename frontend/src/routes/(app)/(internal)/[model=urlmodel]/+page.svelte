@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { handlers } from 'svelte/legacy';
 	import { page } from '$app/state';
 
 	import CleanIamGroupsModal from '#lib/components/Modals/CleanIamGroupsModal.svelte';
@@ -17,10 +16,10 @@
 	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
 	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { buildCustomFieldFilters, listViewFields, quickFilterPresets } from '#lib/utils/table.js';
-	import { NON_CREATABLE_URL_MODELS } from '#lib/utils/crud.js';
+	import { CREATE_ROUTE_OVERRIDES, NON_CREATABLE_URL_MODELS } from '#lib/utils/crud.js';
 	import { consumeCreateIntent } from '#lib/utils/create-intent.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { domainsView, driverInstance, tableRefreshers } from '#lib/utils/stores.js';
+	import { domainsView, tableRefreshers } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -32,7 +31,7 @@
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
-	import { refreshAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 
 	interface Props {
 		data: PageData;
@@ -345,6 +344,8 @@
 	}
 
 	function modalAddForm(): void {
+		const createPage = CREATE_ROUTE_OVERRIDES[URLModel];
+		if (createPage) return void goto(createPage);
 		if (URLModel === 'campaigns') {
 			// Only ask when the list spans both kinds and the choice is genuinely open.
 			if (campaignKinds.length === 1) return modalCreateForm({ kind: campaignKinds[0] });
@@ -422,11 +423,6 @@
 		}
 	}
 
-	function handleClickForGT() {
-		setTimeout(() => {
-			$driverInstance?.moveNext();
-		}, 300);
-	}
 	$effect(() => {
 		consumeCreateIntent({ urlModel: URLModel, modelName: data.model.name, open: modalAddForm });
 	});
@@ -536,6 +532,7 @@
 				numberRowsPerPage={URLModel === 'notifications' ? 50 : undefined}
 				loading={isSyncing}
 				onFilterChange={handleFilterChange}
+				onEmptyAdd={NON_CREATABLE_URL_MODELS.includes(URLModel) ? undefined : modalAddForm}
 				onQueryChange={(query) => (currentSearch = new URLSearchParams(query).get('search') ?? '')}
 			>
 				{#snippet quickFilters(filterValues)}
@@ -597,7 +594,7 @@
 									id="add-button"
 									title={safeTranslate('add-' + data.model.localName)}
 									aria-label={safeTranslate('add-' + data.model.localName)}
-									onclick={handlers(modalAddForm, handleClickForGT)}
+									onclick={modalAddForm}
 									><i class="fa-solid fa-file-circle-plus"></i>
 								</button>
 								{#if ['applied-controls', 'assets', 'incidents', 'security-exceptions', 'risk-scenarios', 'processings', 'task-templates', 'entities', 'solutions', 'contracts', 'representatives', 'entity-assessments', 'folders', 'organisation-objectives', 'findings', 'filtering-labels', 'metric-instances'].includes(URLModel)}
@@ -812,7 +809,6 @@
 											: m.importMappings()}
 								<Anchor
 									{href}
-									onclick={handleClickForGT}
 									label={m.libraries()}
 									class="inline-block p-3 btn-mini-tertiary w-12 focus:relative"
 									data-testid="import-button"

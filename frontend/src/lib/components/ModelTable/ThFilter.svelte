@@ -3,10 +3,10 @@
 	interface Props {
 		handler: DataHandler;
 		filterBy?: string;
+		value?: string;
 	}
 
-	let { handler, filterBy = '' }: Props = $props();
-	let value = $state('');
+	let { handler, filterBy = '', value = $bindable() }: Props = $props();
 	let classProp = ''; // Replacing $$props.class
 </script>
 
@@ -20,7 +20,7 @@
 		bind:value
 		oninput={() => {
 			const debounceTimeout = setTimeout(() => {
-				handler.filter(value, filterBy);
+				handler.filter(value ?? '', filterBy);
 				handler.invalidate();
 			}, 300);
 			return () => clearTimeout(debounceTimeout);

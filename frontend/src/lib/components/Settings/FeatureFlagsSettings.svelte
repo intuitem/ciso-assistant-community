@@ -7,7 +7,11 @@
 </script>
 
 <div>
-	<span class="text-surface-600-400 block mb-6">{m.configureFeatureFlags()}</span>
+	<p class="text-surface-600-400">{m.configureFeatureFlags()}</p>
+	<p class="mb-6">
+		<strong>{m.featureFlagsScope()}</strong>
+		<a class="anchor" href="/my-profile/settings?tab=modules">{m.changeOnlyMyMenu()}</a>
+	</p>
 	<ModelForm
 		form={data.featureFlagForm}
 		schema={FeatureFlagsSchema}

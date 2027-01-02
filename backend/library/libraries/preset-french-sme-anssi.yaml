@@ -3,7 +3,7 @@ locale: fr
 ref_id: preset-french-sme-anssi
 name: "PME française - Hygiène ANSSI"
 description: "Guide d'hygiène cybersécurité ANSSI + parcours RGPD pour les petites et moyennes entreprises françaises. Active les modules vie privée et gestion des fournisseurs. Point de départ idéal pour les organisations débutant leur mise en conformité sécurité et vie privée."
-version: 1
+version: 2
 provider: intuitem
 packager: intuitem
 labels:
@@ -34,9 +34,11 @@ objects:
         - fr
         - eu
       goal: security-baseline
+      setup_goals: [basics]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - privacy
         - tprm

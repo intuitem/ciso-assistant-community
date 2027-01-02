@@ -28,13 +28,16 @@ interface AuthenticationFlow {
 	types: ('totp' | 'recovery_codes' | 'webauthn')[];
 }
 
-export const load: PageServerLoad = async ({ fetch, request, locals, url }) => {
+export const load: PageServerLoad = async ({ fetch, request, locals, url, cookies }) => {
 	// redirect user if already logged in
 	const user = await locals.getUser();
 	if (user) {
 		const next = getSecureRedirect(url.searchParams.get('next'));
 		redirect(302, next || (user.is_auditee ? '/auditee-dashboard' : '/analytics'));
 	}
+
+	// Whatever the way in (password, MFA, SSO), the next session may show the welcome window again.
+	cookies.delete('show_first_login_modal', { path: '/' });
 
 	const form = await superValidate(request, zod(loginSchema));
 

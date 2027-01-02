@@ -85,6 +85,7 @@
 	</Anchor>
 </div>
 <ModelTable
+	onEmptyAdd={modalCreateForm}
 	source={data.table}
 	deleteForm={data.deleteForm}
 	{URLModel}

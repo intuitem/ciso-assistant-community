@@ -92,7 +92,7 @@
 		/>
 		<div class="flex flex-row justify-between space-x-4">
 			<button
-				class="btn bg-surface-400-600 text-white font-semibold w-full"
+				class="btn bg-surface-600 text-white font-semibold w-full"
 				type="button"
 				onclick={cancel}>{m.cancel()}</button
 			>

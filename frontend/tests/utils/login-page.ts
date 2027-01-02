@@ -83,10 +83,14 @@ export class LoginPage extends BasePage {
 		// if welcome popup is visible, close it
 		await expect(this.page).toHaveURL(/^.*\/analytics$/);
 		// SideBar sets this cookie right after opening the popup, if it opens it at all.
-		// Not networkidle: closing the popup sends a PATCH whose unread response never ends.
+		// Not networkidle: ticking the box sends a PATCH whose unread response never ends.
 		await this.page.waitForFunction(() => document.cookie.includes('show_first_login_modal=false'));
 		const welcomePopup = this.page.getByTestId('modal-component');
 		if (await welcomePopup.isVisible()) {
+			// Otherwise it comes back at each login while there is no domain.
+			const saved = this.page.waitForResponse('**/fe-api/user-preferences');
+			await this.page.getByTestId('first-login-dismiss').check();
+			await saved;
 			await this.page.keyboard.press('Escape');
 			await expect(welcomePopup).toBeHidden();
 		}

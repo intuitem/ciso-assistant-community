@@ -42,7 +42,7 @@
 					/>
 					<div class="flex flex-row space-x-2 pt-3">
 						<a
-							class="btn bg-surface-400-600 text-white font-semibold w-full"
+							class="btn bg-surface-600 text-white font-semibold w-full"
 							href="/my-profile"
 							data-testid="cancel-button"
 							type="button"

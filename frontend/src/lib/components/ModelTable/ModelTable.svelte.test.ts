@@ -144,3 +144,45 @@ it('keeps the rows of a table from md upwards', () => {
 	expect(screen.getByText('cost 1')).toBeTruthy();
 	expect(screen.queryByTestId('card-fields-toggle')).toBeNull();
 });
+
+describe('an empty table', () => {
+	const empty = { source: { ...source, body: [], meta: [] } };
+	const onEmptyAdd = vi.fn();
+
+	it.each([
+		['the search', () => screen.getByTestId('search-input')],
+		['a column filter', () => screen.getByLabelText('Filter by name')]
+	])('offers to create only when nothing narrows it, and clears %s', async (_, field) => {
+		const fetched = vi.fn(async (_url: string) => Response.json({ count: 0, results: [] }));
+		vi.stubGlobal('fetch', fetched);
+		page.data = { user: { roles: [], permissions: {}, permission_sets: [['add_asset']] } } as any;
+		const props = { URLModel: 'assets', onEmptyAdd, thFilter: true, thFilterFields: ['name'] };
+		show({ ...empty, ...props });
+		await screen.findByTestId('table-empty-add', {}, { timeout: 3000 });
+
+		const input = field() as HTMLInputElement;
+		await fireEvent.input(input, { target: { value: 'zzz' } });
+		await vi.waitFor(() => expect(String(fetched.mock.lastCall)).toContain('zzz'));
+		await screen.findByText('noResults');
+		expect(screen.queryByTestId('table-empty-add')).toBeNull();
+
+		await fireEvent.click(screen.getByTestId('table-empty-clear'));
+		await screen.findByTestId('table-empty-add');
+		expect(input.value).toBe('');
+		expect(String(fetched.mock.lastCall)).not.toContain('zzz');
+	});
+
+	it('offers to create only to someone who may', async () => {
+		vi.stubGlobal('fetch', async () => Response.json({ count: 0, results: [] }));
+		const props = { ...empty, URLModel: 'assets', onEmptyAdd };
+		const { unmount } = show(props);
+		await screen.findByText('noEntriesFound', {}, { timeout: 3000 });
+		expect(screen.queryByTestId('table-empty-add')).toBeNull();
+		unmount();
+
+		page.data = { user: { roles: [], permissions: {}, permission_sets: [['add_asset']] } } as any;
+		show(props);
+		await fireEvent.click(await screen.findByTestId('table-empty-add', {}, { timeout: 3000 }));
+		expect(onEmptyAdd).toHaveBeenCalledOnce();
+	});
+});

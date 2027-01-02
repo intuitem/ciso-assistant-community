@@ -1,3 +1,6 @@
+from collections import defaultdict
+from functools import cached_property
+
 from django.db import transaction
 
 from django.db.models import Q
@@ -938,6 +941,9 @@ class PresetReadSerializer(BaseModelSerializer):
     for_projects = serializers.BooleanField(read_only=True)
     is_user_authored = serializers.SerializerMethodField()
     scaffolded_objects = serializers.SerializerMethodField()
+    labels = serializers.SerializerMethodField()
+    steps_count = serializers.SerializerMethodField()
+    creates_controls = serializers.SerializerMethodField()
 
     class Meta:
         model = Preset
@@ -956,6 +962,9 @@ class PresetReadSerializer(BaseModelSerializer):
             "folder",
             "is_user_authored",
             "scaffolded_objects",
+            "labels",
+            "steps_count",
+            "creates_controls",
             "has_gates",
             "for_projects",
             "created_at",
@@ -968,6 +977,28 @@ class PresetReadSerializer(BaseModelSerializer):
     def get_has_gates(self, obj) -> bool:
         return bool(obj.gates)
 
+    def get_steps_count(self, obj) -> int:
+        return len(obj.steps or [])
+
+    def get_creates_controls(self, obj) -> bool:
+        return any(
+            item.get("create_suggested_controls")
+            for item in obj.scaffolded_objects or []
+        )
+
+    @cached_property
+    def _labels_by_urn(self) -> dict[str, set[str]]:
+        """Labels of every preset library, read once for the whole list."""
+        labels = defaultdict(set)
+        for urn, label in StoredLibrary.objects.filter(
+            objects_meta__preset__isnull=False, filtering_labels__isnull=False
+        ).values_list("urn", "filtering_labels__label"):
+            labels[urn.replace(":library:", ":preset:", 1)].add(label)
+        return labels
+
+    def get_labels(self, obj) -> list[str]:
+        return sorted(self._labels_by_urn.get(obj.urn, ()))
+
     def get_scaffolded_objects(self, obj):
         items = obj.scaffolded_objects or []
         if not items:
@@ -979,6 +1010,16 @@ class PresetReadSerializer(BaseModelSerializer):
 
 
 class PresetWriteSerializer(BaseModelSerializer):
+    def validate_feature_flags(self, value):
+        if not isinstance(value, dict) or not all(
+            isinstance(names, list) and all(isinstance(name, str) for name in names)
+            for names in (value.get("enable", []), value.get("disable", []))
+        ):
+            raise serializers.ValidationError(
+                "Must be an object whose enable and disable are lists of flag names."
+            )
+        return value
+
     class Meta:
         model = Preset
         fields = [

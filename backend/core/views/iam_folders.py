@@ -2807,6 +2807,14 @@ class UserPreferencesView(APIView):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 ui_prefs["landing"] = new_landing
+            if "experience" in new_ui:
+                new_experience = new_ui.get("experience")
+                if new_experience not in ("new", "basics", "expert"):
+                    return Response(
+                        {"error": "This experience level doesn't exist."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                ui_prefs["experience"] = new_experience
             if "onboarding_dismissed" in new_ui:
                 new_dismissed = new_ui.get("onboarding_dismissed")
                 if not isinstance(new_dismissed, bool):

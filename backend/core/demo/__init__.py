@@ -441,6 +441,11 @@ def seed(
     return ctx
 
 
+def feature_flags_enabled() -> set[str]:
+    """The flags a full seed switches on."""
+    return {flag for builder in builders() for flag in builder.feature_flags}
+
+
 def enable_feature_flags(flags: list[str], out: Callable[[str], None]) -> None:
     """Switch on the modules the demo fills; flags are never switched off."""
     from global_settings.models import GlobalSettings

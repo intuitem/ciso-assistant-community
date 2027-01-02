@@ -378,3 +378,19 @@ def test_hiding_everything_still_leaves_the_flags_resolvable(client, flags_row):
     body = client.get("/api/settings/feature-flags/effective/").json()
     assert sorted(body["hidden"]) == sorted(hideable)
     assert set(body["hideable"]) == set(hideable)
+
+
+def test_preferences_write_stores_the_experience_level(client, flags_row):
+    response = client.patch(
+        "/api/user-preferences/", {"ui": {"experience": "new"}}, format="json"
+    )
+    assert response.status_code == 200
+    client.user.refresh_from_db()
+    assert client.user.preferences["ui"]["experience"] == "new"
+
+    response = client.patch(
+        "/api/user-preferences/", {"ui": {"experience": "guru"}}, format="json"
+    )
+    assert response.status_code == 400
+    client.user.refresh_from_db()
+    assert client.user.preferences["ui"]["experience"] == "new"

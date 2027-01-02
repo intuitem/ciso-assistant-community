@@ -1,0 +1,105 @@
+urn: urn:intuitem:risk:preset:first-vendor-review
+locale: en
+ref_id: preset-first-vendor-review
+name: "First vendor review"
+description: "From a vendor list to your first assessment. Starts with typical providers to rename and a short questionnaire."
+version: 1
+provider: intuitem
+packager: intuitem
+labels:
+- THIRD-PARTY
+translations:
+  fr:
+    name: "Première revue de fournisseur"
+    description: "D'une liste de fournisseurs à votre première évaluation. Démarre avec des prestataires types à renommer et un questionnaire court."
+
+dependencies:
+  - urn:intuitem:risk:library:vendor-due-diligence
+
+objects:
+  preset:
+    profile:
+      company_size:
+        - startup
+        - sme
+        - large
+      industry:
+        - general
+      region:
+        - global
+      goal: vendor-review
+      setup_goals: [vendor]
+
+    feature_flags:
+      enable:
+        - compliance
+        - tprm
+
+    scaffolded_objects:
+      - type: entity
+        name: "Cloud hosting provider"
+        description: "Hosts your applications or your data."
+        ref: entity_cloud
+        translations:
+          fr:
+            name: "Hébergeur cloud"
+            description: "Héberge vos applications ou vos données."
+      - type: entity
+        name: "Email and office suite provider"
+        description: "Provides email, shared files and office tools."
+        ref: entity_office
+        translations:
+          fr:
+            name: "Fournisseur de messagerie et de bureautique"
+            description: "Fournit la messagerie, les fichiers partagés et les outils bureautiques."
+      - type: entity
+        name: "IT support provider"
+        description: "Manages your computers, your network or your user accounts."
+        ref: entity_it
+        translations:
+          fr:
+            name: "Prestataire informatique"
+            description: "Gère vos ordinateurs, votre réseau ou vos comptes utilisateurs."
+      - type: entity
+        name: "Payroll or accounting provider"
+        description: "Handles staff or financial data for you."
+        ref: entity_payroll
+        translations:
+          fr:
+            name: "Prestataire de paie ou de comptabilité"
+            description: "Traite pour vous des données du personnel ou des données financières."
+
+    journey:
+      steps:
+        - key: vendors
+          title: "List your vendors"
+          description: "Rename the typical providers and add yours. Start with those that hold your data or that you cannot work without."
+          target_model: entities
+          translations:
+            fr:
+              title: "Lister vos fournisseurs"
+              description: "Renommez les prestataires types et ajoutez les vôtres. Commencez par ceux qui détiennent vos données ou dont vous ne pouvez pas vous passer."
+        - key: solutions
+          title: "Say what they provide"
+          description: "Add the products and services you get from each vendor, and how critical they are for you."
+          target_model: solutions
+          translations:
+            fr:
+              title: "Préciser ce qu'ils fournissent"
+              description: "Ajoutez les produits et services que vous obtenez de chaque fournisseur, et leur criticité pour vous."
+        - key: review
+          title: "Review your most important vendor"
+          description: "Create an entity assessment with the Vendor Due Diligence questionnaire. Answer it yourself or invite the vendor to do it."
+          target_model: entity-assessments
+          translations:
+            fr:
+              title: "Évaluer votre fournisseur le plus important"
+              description: "Créez une évaluation d'entité avec le questionnaire Vendor Due Diligence. Répondez-y vous-même ou invitez le fournisseur à le faire."
+        - key: controls
+          title: "Follow up on the gaps"
+          description: "Record what you or the vendor will improve, with an owner and a date."
+          target_model: applied-controls
+          translations:
+            fr:
+              title: "Suivre les écarts"
+              description: "Notez ce que vous ou le fournisseur allez améliorer, avec un responsable et une échéance."

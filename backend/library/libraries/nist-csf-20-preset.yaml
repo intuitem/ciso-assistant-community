@@ -3,7 +3,7 @@ locale: en
 ref_id: preset-nist-csf-2.0-journey
 name: "NIST CSF 2.0 \u2014 Full Organisational Journey"
 description: "End-to-end cybersecurity programme journey aligned to the NIST Cybersecurity Framework 2.0. Covers all six Functions (Govern, Identify, Protect, Detect, Respond, Recover) with structured risk assessment, asset inventory, compliance assessment, policy creation, and control implementation \u2014 from initial scoping through to continuous improvement."
-version: 2
+version: 3
 provider: Paul Flatt
 packager: Paul Flatt
 labels:
@@ -37,9 +37,11 @@ objects:
       region:
         - global
       goal: security-programme
+      setup_goals: [basics]
 
     feature_flags:
       enable:
+        - risk_management
         - compliance
         - metrology
         - tprm

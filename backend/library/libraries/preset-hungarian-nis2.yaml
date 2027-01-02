@@ -3,7 +3,7 @@ locale: hu
 ref_id: preset-hungarian-nis2
 name: "Magyar NIS2-megfelelés"
 description: "Lépésenkénti felkészülési program a Magyarország kiberbiztonságáról szóló 2024. évi LXIX. törvény (Kiberbiztonsági tv.) szerinti megfeleléshez a Szabályozott Tevékenységek Felügyeleti Hatósága (SZTFH) felügyelete alá tartozó alapvető és fontos szervezetek (1. § (1) d) és e) pont) számára. Betölti a 7/2024. (VI. 24.) MK rendelet védelmi intézkedéseinek katalógusát, fenyegetéskatalógusát és négyfokozatú kockázati mátrixát; létrehozza a szervezeti és az EIR-szintű értékelést, a rendelet fenyegetéseire épülő kockázatelemzést, az információbiztonsági szabályzatot és a biztonsági eseménykezelési tervet, a visszatérő kötelezettségeket pedig ütemezett feladatként rögzíti."
-version: 1
+version: 2
 provider: aafeher
 packager: aafeher
 labels:
@@ -33,6 +33,7 @@ objects:
         - hu
         - eu
       goal: nis2-compliance
+      setup_goals: [reg]
 
     feature_flags:
       enable:

@@ -242,7 +242,7 @@
 				<div class="flex flex-row justify-between space-x-4">
 					<button
 						type="button"
-						class="btn bg-surface-400-600 text-white font-semibold w-full"
+						class="btn bg-surface-600 text-white font-semibold w-full"
 						onclick={parent.onClose}
 					>
 						{m.cancel()}
@@ -267,7 +267,7 @@
 			<div class="flex flex-row justify-between space-x-4">
 				<button
 					type="button"
-					class="btn bg-surface-400-600 text-white font-semibold w-full"
+					class="btn bg-surface-600 text-white font-semibold w-full"
 					onclick={parent.onClose}
 				>
 					{m.cancel()}

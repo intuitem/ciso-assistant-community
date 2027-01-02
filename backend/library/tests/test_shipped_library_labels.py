@@ -42,6 +42,7 @@ BLANK_ON_PURPOSE = {
     "matrice-des-risques-critiques-3x3",
     "mitre-attack",
     "mitre-attack-mobile",
+    "preset-first-risk-assessment",
     "quick-form-derogation-request",
     "risk-matrix-3x3-mult",
     "risk-matrix-4x4-ebios-rm",
