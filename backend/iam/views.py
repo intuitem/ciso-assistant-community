@@ -152,6 +152,14 @@ class PersonalAccessTokenViewSet(views.APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        # Existing tokens skip this check at authentication: they must not
+        # renew themselves.
+        if request.user.must_set_up_mfa():
+            return Response(
+                {"error": "mfaSetupRequired"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         token_limit_per_user = self.get_token_limit_per_user()
         name = request.data.get("name")
         try:
