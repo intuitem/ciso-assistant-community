@@ -2,6 +2,12 @@
 
 import pytest
 from allauth.mfa.models import Authenticator
+from allauth.mfa.signals import authenticator_added
+from allauth.mfa.totp.internal.auth import (
+    format_hotp_value,
+    hotp_value,
+    yield_hotp_counters_from_time,
+)
 from allauth.socialaccount.models import SocialAccount
 from knox.models import AuthToken
 from rest_framework.test import APIClient
@@ -110,3 +116,54 @@ def test_who_is_exempt(user, exempt):
     else:
         GlobalSettings.objects.filter(name="general").update(value={})
     assert client_for(user).get(DATA).status_code == 200
+
+
+@pytest.mark.parametrize("own_token_sent", [True, False])
+def test_enrolling_ends_the_logins_made_without_mfa(
+    user, own_token_sent, django_capture_on_commit_callbacks
+):
+    older, script = client_for(user), client_for(user, personal=True)
+    login = (
+        APIClient()
+        .post(
+            "/api/_allauth/app/v1/auth/login",
+            {"email": user.email, "password": PASSWORD},
+            format="json",
+        )
+        .json()["meta"]
+    )
+    own = APIClient()
+    own.credentials(HTTP_AUTHORIZATION=f"Token {login['access_token']}")
+    enrolling = APIClient()
+    headers = {"HTTP_X_SESSION_TOKEN": login["session_token"]}
+    if own_token_sent:
+        headers["HTTP_AUTHORIZATION"] = f"Token {login['access_token']}"
+    enrolling.credentials(**headers)
+
+    enrolling.post(
+        "/api/_allauth/app/v1/auth/reauthenticate",
+        {"password": PASSWORD},
+        format="json",
+    )
+    url = "/api/_allauth/app/v1/account/authenticators/totp"
+    secret = enrolling.get(url).json()["meta"]["secret"]
+    code = format_hotp_value(hotp_value(secret, next(yield_hotp_counters_from_time())))
+    with django_capture_on_commit_callbacks(execute=True):
+        with_factor = enrolling.post(url, {"code": code}, format="json")
+    assert with_factor.status_code == 200, with_factor.json()
+
+    assert older.get(DATA).status_code == 401
+    assert own.get(DATA).status_code == (200 if own_token_sent else 401)
+    assert script.get(DATA).status_code == 200
+
+
+def test_another_factor_keeps_the_other_logins(user, rf):
+    enrol(user)
+    client = client_for(user)
+    key = Authenticator.objects.create(
+        user=user, type=Authenticator.Type.WEBAUTHN, data={}
+    )
+    authenticator_added.send(
+        sender=Authenticator, request=rf.post("/"), user=user, authenticator=key
+    )
+    assert client.get(DATA).status_code == 200

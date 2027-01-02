@@ -1,11 +1,15 @@
-"""Failed logins are recorded: a log line, and a LOGIN_FAILED audit entry."""
+"""Failed logins are recorded: a log line, and a LOGIN_FAILED audit entry.
+A first second factor ends the logins made without it."""
 
 import structlog
+from allauth.mfa.models import Authenticator
+from allauth.mfa.signals import authenticator_added
 from auditlog.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import user_login_failed
 from django.contrib.contenttypes.models import ContentType
 from django.dispatch import receiver
+from knox import crypto
 
 from core.custom_middleware import resolve_client_ip
 
@@ -35,3 +39,21 @@ def record_failed_login(sender, credentials, request=None, **kwargs):
         remote_addr=remote_addr,
         additional_data={"username": username},
     )
+
+
+@receiver(authenticator_added)
+def end_logins_made_before_mfa(sender, request, user, authenticator, **kwargs):
+    from iam.views import _revoke_login_tokens
+
+    recovery_codes = Authenticator.Type.RECOVERY_CODES
+    if (
+        authenticator.type == recovery_codes
+        or Authenticator.objects.filter(user=user)
+        .exclude(type=recovery_codes)
+        .exclude(pk=authenticator.pk)
+        .exists()
+    ):
+        return
+    # The web app sends its own login token along; that one stays.
+    _, _, token = request.META.get("HTTP_AUTHORIZATION", "").partition(" ")
+    _revoke_login_tokens(user, keep_digest=crypto.hash_token(token) if token else None)
