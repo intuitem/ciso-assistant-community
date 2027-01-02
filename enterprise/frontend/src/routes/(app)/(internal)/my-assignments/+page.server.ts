@@ -88,6 +88,9 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 	const authorsParams = buildMultiParam('authors', actorIds);
 	const assignedToParams = buildMultiParam('assigned_to', actorIds);
 	const approverParams = buildMultiParam('approver', approverUserIds);
+	const reviewersParams = buildMultiParam('reviewers', actorIds);
+	// Without a reviewer filter the endpoint would return every response in scope.
+	const quickFormsEnabled = Boolean(featureflags?.quick_forms && reviewersParams);
 
 	const countEndpoints: Record<string, string> = {
 		appliedControls: buildEndpoint('/applied-controls', ownerParams, 'limit=1'),
@@ -121,6 +124,14 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 		);
 	}
 
+	if (quickFormsEnabled) {
+		countEndpoints.quickFormResponses = buildEndpoint(
+			'/quick-form-responses',
+			reviewersParams,
+			'status=submitted&status=in_review&limit=1'
+		);
+	}
+
 	const countsPromise = Promise.all(
 		Object.entries(countEndpoints).map(async ([key, endpoint]) => {
 			try {
@@ -137,6 +148,7 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 		data,
 		user,
 		includeTeams,
+		quickFormsEnabled,
 		actorIds,
 		approverUserIds,
 		filterActorIds,

@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 	// still waiting is listed then.
 	const waitingOnly = featureflags?.validation_flows ? '' : '&status=submitted';
 	const includeTeams = url.searchParams.get('include_teams') === 'true';
+	const quickFormsEnabled = Boolean(featureflags?.quick_forms);
 
 	const res = await fetch(`${BASE_API_URL}/folders/my_assignments/?include_teams=${includeTeams}`);
 	const data = await res.json();
@@ -29,6 +30,7 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 	const ownersParams = buildMultiParam('owners', actorIds);
 	const authorsParams = buildMultiParam('authors', actorIds);
 	const assignedToParams = buildMultiParam('assigned_to', actorIds);
+	const reviewersParams = buildMultiParam('reviewers', actorIds);
 
 	const countEndpoints: Record<string, string> = {
 		appliedControls: buildEndpoint('/applied-controls', ownerParams, 'limit=1'),
@@ -46,6 +48,13 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 		riskAcceptances: `/risk-acceptances?approver=${user?.id}&state=submitted&limit=1`,
 		metricInstances: buildEndpoint('/metrology/metric-instances', ownerParams, 'limit=1')
 	};
+	if (quickFormsEnabled) {
+		countEndpoints.quickFormResponses = buildEndpoint(
+			'/quick-form-responses',
+			reviewersParams,
+			'status=submitted&status=in_review&limit=1'
+		);
+	}
 
 	const countsPromise = Promise.all(
 		Object.entries(countEndpoints).map(async ([key, endpoint]) => {
@@ -63,6 +72,7 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 		data,
 		user,
 		includeTeams,
+		quickFormsEnabled,
 		actorIds,
 		title: m.myAssignments(),
 		stream: {
