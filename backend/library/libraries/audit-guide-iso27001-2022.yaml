@@ -9,6 +9,9 @@ publication_date: 2026-11-19
 provider: intuitem
 packager: intuitem
 autoload: true
+labels:
+- BASELINE
+- ISO
 translations:
   fr:
     name: Guide de l'auditeur ISO/IEC 27001:2022

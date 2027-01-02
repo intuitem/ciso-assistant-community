@@ -4,6 +4,8 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import TierCard from '#lib/components/DetailView/TierCard.svelte';
+	import AnsweringModeCard from '#lib/components/QuickForms/AnsweringModeCard.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import VulnerabilitySummaryCard from '#lib/components/DetailView/VulnerabilitySummaryCard.svelte';
 	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -143,6 +145,15 @@
 	<DetailView {data}>
 		{#snippet widgets()}
 			<TierCard object={data.data} urlModel={data.urlModel} />
+		{/snippet}
+	</DetailView>
+{:else if data.urlModel === 'quick-forms'}
+	<DetailView {data}>
+		{#snippet widgets()}
+			<div class="space-y-4">
+				<FormGuide guide={data.data.guide} />
+				<AnsweringModeCard quickForm={data.data} />
+			</div>
 		{/snippet}
 	</DetailView>
 {:else if data.urlModel === 'vulnerabilities'}

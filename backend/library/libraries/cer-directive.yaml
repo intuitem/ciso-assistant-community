@@ -18,6 +18,10 @@ version: 4
 publication_date: 2026-05-08
 provider: EU
 packager: intuitem
+labels:
+- RESILIENCE
+- CRITICAL-INFRASTRUCTURE
+- EU
 translations:
   fr:
     name: "Directive REC (R\xE9silience des entit\xE9s critiques)"

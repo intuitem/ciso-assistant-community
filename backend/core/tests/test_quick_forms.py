@@ -1,10 +1,15 @@
 """Quick forms: library import and update, builder bridge, response
 lifecycle, CEL outcomes and page visibility, XOR parent constraints."""
 
+import json
+from pathlib import Path
+
 import pytest
+import yaml
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError, transaction
 from knox.models import AuthToken
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 import core.tasks as core_tasks
@@ -17,10 +22,14 @@ from core.models import (
     Question,
     QuickForm,
     QuickFormPage,
+    QuickFormPublication,
     QuickFormResponse,
     RequirementNode,
     StoredLibrary,
 )
+from core.quick_form_apply import form_guide
+from global_settings.models import GlobalSettings
+from global_settings.serializers import GeneralSettingsSerializer
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from tprm.models import Entity
 
@@ -313,6 +322,78 @@ class TestQuickFormImport:
         _load(LIBRARY_V1.replace("version: 1", "version: 2"))
         form.refresh_from_db()
         assert form.enabled is False
+
+    def test_answering_mode_is_instance_owned_and_reaches_the_fill_view(
+        self, app_config
+    ):
+        form = _load(LIBRARY_V1)
+        assert form.answering_mode == ""
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        for refused in ("other", None, ["modern"]):
+            res = client.post(url, {"answering_mode": refused}, format="json")
+            assert res.status_code == 400
+        res = client.post(url, {"answering_mode": "modern"}, format="json")
+        assert res.json() == {"answering_mode": "modern"}
+
+        _load(LIBRARY_V1.replace("version: 1", "version: 2"))
+        form.refresh_from_db()
+        assert form.answering_mode == "modern"
+
+        response = QuickFormResponse.objects.create(
+            name="r", quick_form=form, folder=Folder.get_root_folder()
+        )
+        content = client.get(f"/api/quick-form-responses/{response.id}/content/")
+        assert content.json()["quick_form"]["answering_mode"] == "modern"
+        preview = client.post(
+            f"/api/quick-forms/{form.id}/preview/", {"answers": {}}, format="json"
+        )
+        assert preview.json()["answering_mode"] == "modern"
+
+    def test_answering_mode_follows_the_instance_default(self, app_config):
+        form = _load(LIBRARY_V1)
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {}
+        settings.save()
+        assert form.effective_answering_mode == "classic"
+
+        with pytest.raises(ValidationError):
+            GeneralSettingsSerializer().update(
+                settings, {"value": {"quick_form_answering_mode": "other"}}
+            )
+        GeneralSettingsSerializer().update(
+            settings, {"value": {"quick_form_answering_mode": "modern"}}
+        )
+        assert form.effective_answering_mode == "modern"
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        for chosen, effective in (("classic", "classic"), ("", "modern")):
+            client.post(url, {"answering_mode": chosen}, format="json")
+            preview = client.post(
+                f"/api/quick-forms/{form.id}/preview/", {"answers": {}}, format="json"
+            )
+            assert preview.json()["answering_mode"] == effective
+
+    def test_answering_mode_needs_the_change_right(self, app_config):
+        form = _load(LIBRARY_V1)
+        user = User.objects.create_user(email="qf-reader@test.local", is_published=True)
+        role = Role.objects.create(name="QuickFormReader", folder=form.folder)
+        role.permissions.set(Permission.objects.filter(codename="view_quickform"))
+        group = UserGroup.objects.create(name="QuickFormReaders", folder=form.folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=form.folder, is_recursive=True
+        )
+        assignment.perimeter_folders.add(form.folder)
+        client = APIClient()
+        client.force_authenticate(user=user)
+        url = f"/api/quick-forms/{form.id}/answering-mode/"
+        res = client.post(url, {"answering_mode": "modern"}, format="json")
+        assert res.status_code == 403
+        form.refresh_from_db()
+        assert form.answering_mode == ""
 
     def test_enabled_needs_only_the_change_right(self, app_config):
         form = _load(LIBRARY_V1)
@@ -638,6 +719,10 @@ class TestBuilderBridge:
         assert res.status_code == 200, res.json()
         doc = res.json()["editing_draft"]
         assert doc["kind"] == "quick_form"
+        doc["framework_meta"]["use_when"] = "You are taking on a vendor."
+        doc["framework_meta"]["translations"] = {
+            "fr": {"use_when": "Vous engagez un fournisseur."}
+        }
         assert len(doc["nodes"]) == 1
         page_id = doc["nodes"][0]["id"]
 
@@ -717,6 +802,8 @@ class TestBuilderBridge:
         assert live.pages.count() == 2
         assert Question.objects.filter(page__quick_form=live).count() == 2
         assert live.outcomes_definition[0]["ref_id"] == "big"
+        assert live.use_when == "You are taking on a vendor."
+        assert live.translations["fr"]["use_when"] == "Vous engagez un fournisseur."
         assert (
             QuickFormPage.objects.get(
                 urn="urn:acme:risk:qf_page:vendor-intake:security"
@@ -1698,6 +1785,211 @@ def test_a_disabled_form_starts_no_new_response(app_config):
     assert create().status_code == 201
 
 
+@pytest.mark.django_db
+def test_forms_not_loaded_yet_are_offered_to_who_may_load_them(app_config):
+    path = (
+        Path(__file__).parents[2] / "library/libraries/quick-form-vendor-tiering.yaml"
+    )
+    StoredLibrary.store_library_file(path)
+    stored = StoredLibrary.objects.get(urn="urn:intuitem:risk:library:vendor-tiering")
+    _, admin = _admin_client()
+    domain = Folder.objects.create(name="d", parent_folder=Folder.get_root_folder())
+    _, analyst = _role_client("no-load@test.local", "BI-RL-ANA", domain)
+
+    def offered(client):
+        res = client.get("/api/quick-forms/available/")
+        assert res.status_code == 200, res.content
+        return {form["library"]: form for form in res.json()}
+
+    form = offered(admin)[str(stored.id)]
+    assert form["guide"]["use_when"].startswith("You need to know")
+    assert form["guide"]["effects"][0]["text"] == "effectEntityTier"
+    assert len(form["pages"]) == 3 and all(p["questions"] for p in form["pages"])
+    assert offered(analyst) == {}
+
+    # Storing a library checks none of its forms: a broken one hides only itself.
+    before = offered(admin).keys()
+    for i, broken in enumerate(
+        [
+            {"name": "x", "pages": [{"name": "p", "questions": [{"text": "a"}]}]},
+            {"name": "x", "pages": ["p"]},
+            "x",
+        ]
+    ):
+        other = StoredLibrary.objects.create(
+            name="broken",
+            urn=f"urn:test:risk:library:broken-{i}",
+            version=1,
+            content={"quick_forms": [broken]},
+            hash_checksum=str(i),
+            folder=Folder.get_root_folder(),
+        )
+        res = admin.get(f"/api/stored-libraries/{other.id}/")
+        assert res.status_code == 200 and res.json()["quick_forms"] == []
+    assert offered(admin).keys() == before
+
+    url = f"/api/stored-libraries/{stored.id}/"
+    french = admin.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()["quick_forms"][0]
+    assert french["guide"]["use_when"].startswith("Vous devez")
+    assert french["pages"][0]["questions"] != form["pages"][0]["questions"]
+
+    assert admin.post(f"{url}import/").status_code == 200
+    assert str(stored.id) not in offered(admin)
+
+
+def _tier_form(name, folder, target="entity.tier", **fields):
+    return QuickForm.objects.create(
+        name=name,
+        ref_id=name,
+        urn=f"urn:test:risk:quick_form:{name}",
+        folder=folder,
+        on_accept=[{"target": target, "config": {}}] if target else [],
+        **fields,
+    )
+
+
+@pytest.mark.django_db
+def test_every_effect_is_worded(app_config):
+    """A target added without its sentence would show a raw key to respondents."""
+    from core.quick_form_targets import TARGETS
+
+    messages = Path(__file__).parents[3] / "frontend" / "messages"
+    config = {"name_question": "x"}
+    keys = {
+        key
+        for target in TARGETS.values()
+        for effect in target.effects(config)
+        for key in effect.values()
+    }
+    assert len(TARGETS) >= 8 and "" not in keys
+    for locale in ("en", "fr"):
+        known = json.loads((messages / f"{locale}.json").read_text())
+        # Labels may come from the shared vocabulary, in any of its spellings.
+        assert not {key for key in keys if key.startswith("effect")} - known.keys()
+
+
+def test_shipped_forms_say_when_to_use_them_in_every_language_they_speak():
+    libraries = Path(__file__).parents[2] / "library" / "libraries"
+    paths = list(libraries.glob("quick-form-*.yaml"))
+    assert len(paths) >= 8
+    for path in paths:
+        for form in yaml.safe_load(path.read_text())["objects"]["quick_forms"]:
+            assert form["use_when"], path.name
+            for locale, translation in form["translations"].items():
+                assert translation.get("use_when"), (path.name, locale)
+
+
+@pytest.mark.django_db
+def test_guide_tells_what_a_form_is_for(app_config):
+    _, client = _admin_client()
+    root = Folder.get_root_folder()
+    form = _tier_form(
+        "one", root, use_when="Now", translations={"fr": {"use_when": "Ici"}}
+    )
+    _tier_form("two", root, use_when="Later")
+    form.on_accept *= 2
+    form.translations["de"] = {"description": "Lesbar"}
+    form.save()
+    _tier_form("other", root, target="solution.tier")
+    _tier_form("off", root, enabled=False)
+    plain = _tier_form("plain", root, target=None)
+
+    url = f"/api/quick-forms/{form.id}/"
+    guide = client.get(url).json()["guide"]
+    assert guide["use_when"] == "Now"
+    assert guide["effects"] == [{"label": "tier", "text": "effectEntityTier"}]
+    assert [(f["name"], f["use_when"]) for f in guide["similar"]] == [("two", "Later")]
+    french = client.get(url, HTTP_ACCEPT_LANGUAGE="fr").json()
+    assert french["use_when"] == french["guide"]["use_when"] == "Ici"
+    # A description they can read beats a sentence they cannot.
+    german = client.get(url, HTTP_ACCEPT_LANGUAGE="de").json()
+    assert (german["use_when"], german["description"]) == ("", "Lesbar")
+
+    guide = client.get(f"/api/quick-forms/{plain.id}/").json()["guide"]
+    assert (guide["effects"], guide["similar"]) == ([], [])
+    listed = client.get("/api/quick-forms/").json()["results"]
+    assert all("similar" not in row["guide"] for row in listed)
+
+
+@pytest.mark.django_db
+def test_guide_does_not_reveal_a_form_out_of_sight(app_config):
+    mine, theirs = (
+        Folder.objects.create(name=name, parent_folder=Folder.get_root_folder())
+        for name in ("mine", "theirs")
+    )
+    form, hidden = _tier_form("seen", mine), _tier_form("secret", theirs)
+    user, client = _role_client("guide@test.local", "BI-RL-ANA", mine)
+    seen = client.get(f"/api/quick-forms/{form.id}/").json()
+    assert seen["guide"]["similar"] == []
+    # Someone answering a form they may not view is not pointed to others either.
+    _tier_form("twin", mine)
+    assert [f["name"] for f in form_guide(form, user)["similar"]] == ["twin"]
+    assert form_guide(hidden, user)["similar"] == []
+
+
+@pytest.mark.django_db
+def test_portal_tile_says_when_to_use_its_form(app_config):
+    from global_settings.models import GlobalSettings
+    from portals.models import Portal
+
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS,
+        defaults={"value": {"custom_portals": True, "quick_forms": True}},
+    )
+    domain, other = (
+        Folder.objects.create(name=name, parent_folder=Folder.get_root_folder())
+        for name in ("tiles", "elsewhere")
+    )
+    user, client = _role_client("tiles@test.local", "BI-RL-ANA", domain)
+    form = _tier_form("tile-form", domain, use_when="You need it")
+    bare = _tier_form("tile-bare", domain, description="**About** [it](x)")
+    hidden = _tier_form("tile-hidden", other, use_when="Secret")
+    group = UserGroup.objects.create(name="not theirs", folder=other)
+    filed = QuickFormPublication.objects.create(
+        name="open", quick_form=hidden, folder=domain, submission_folder=domain
+    )
+    closed = QuickFormPublication.objects.create(
+        name="closed", quick_form=hidden, folder=domain, submission_folder=domain
+    )
+    closed.audience_groups.add(group)
+
+    def tile(target, **fields):
+        return {"kind": "quickForm", "title": "T", "target": target, **fields}
+
+    portal = Portal.objects.create(
+        name="p",
+        folder=domain,
+        status=Portal.Status.PUBLISHED,
+        content={
+            "sections": [
+                {
+                    "items": [
+                        tile({"quick_form": str(form.id)}),
+                        tile({"quick_form": str(form.id)}, description="Written here"),
+                        tile({"quick_form": str(bare.id)}),
+                        tile({"quick_form": str(hidden.id)}),
+                        tile({"publication": str(filed.id)}),
+                        tile({"publication": str(closed.id)}),
+                        tile({"quick_form": "not-an-id"}),
+                    ]
+                }
+            ]
+        },
+    )
+    res = client.get(f"/api/portals/{portal.id}/content/")
+    assert res.status_code == 200, res.content
+    items = res.json()["sections"][0]["items"]
+    assert [item.get("description") for item in items] == [
+        "You need it",
+        "Written here",
+        "About it",
+        None,
+        "Secret",
+        None,
+        None,
+    ]
+
+
 WEIGHTED_SUM_LIBRARY = """
 urn: urn:test:risk:library:qf-weighted-sum
 locale: en
@@ -2022,6 +2314,35 @@ def test_the_fill_preview_offers_scale_levels_and_ratings(app_config):
     ]
     (rating,) = body["ratings"]
     assert [p["level"] for p in rating["points"]] == ["unacceptable"]
+
+
+@pytest.mark.django_db
+def test_the_draft_preview_uses_the_mode_respondents_will_get(app_config):
+    form = _load(LIBRARY_V1)
+    settings, _ = GlobalSettings.objects.get_or_create(name="general")
+    settings.value = {"quick_form_answering_mode": "modern"}
+    settings.save()
+
+    _user, client = _admin_client()
+    draft = LibraryDraft.objects.create(
+        name="d", ref_id="d", folder=Folder.get_root_folder()
+    )
+
+    def mode(urn):
+        draft.content = {"quick_forms": [{"urn": urn, "ref_id": "f", "name": "f"}]}
+        draft.save()
+        res = client.post(
+            f"/api/library-drafts/{draft.id}/quick-form-fill-preview/",
+            {"answers": {}},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        return res.json()["answering_mode"]
+
+    assert mode("urn:acme:risk:quick_form:unpublished") == "modern"
+    assert mode(form.urn) == "modern"
+    QuickForm.objects.filter(id=form.id).update(answering_mode="classic")
+    assert mode(form.urn) == "classic"
 
 
 @pytest.mark.django_db
@@ -2441,3 +2762,55 @@ def test_report_exports_an_escaped_docx_and_is_logged(app_config):
         outsider.get(f"/api/quick-form-responses/{response.id}/report/").status_code
         == 404
     )
+
+
+@pytest.mark.django_db
+def test_the_word_export_hides_a_question_whose_parent_is_on_a_hidden_page(app_config):
+    from core.quick_form_report import quick_form_response_context
+
+    middle = "urn:test:risk:qf_page:dpia-screening:middle"
+    parent = f"{middle}:question:parent"
+
+    def on(question):
+        return f"{{question: '{question}', answers: [true], condition: any}}"
+
+    library = LIBRARY_V1.replace(
+        f"        - urn: {PAGE2}\n",
+        f"""        - urn: {middle}
+          ref_id: middle
+          name: Middle
+          visibility_expression: 'answers["profile:question:sensitive_data"].value == true'
+          questions:
+            {parent}:
+              type: boolean
+              text: Parent
+              depends_on: {on(Q_SENSITIVE)}
+        - urn: urn:test:risk:qf_page:dpia-screening:last
+          ref_id: last
+          name: Last
+          questions:
+            urn:test:risk:qf_page:dpia-screening:last:question:child:
+              type: text
+              text: Child
+              depends_on: {on(parent)}
+        - urn: {PAGE2}
+""",
+    )
+    response = QuickFormResponse.objects.create(
+        name="r", quick_form=_load(library), folder=Folder.get_root_folder()
+    )
+    _user, client = _admin_client()
+
+    def exported(sensitive):
+        res = client.patch(
+            f"/api/quick-form-responses/{response.id}/",
+            {"answers": {Q_SENSITIVE: sensitive, parent: True}},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        response.refresh_from_db()
+        pages = quick_form_response_context(response)["pages"]
+        return [row["question"] for page in pages for row in page["rows"]]
+
+    assert "Child" in exported(True)
+    assert "Child" not in exported(False)

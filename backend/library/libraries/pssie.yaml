@@ -9,6 +9,10 @@ version: 1
 publication_date: 2024-07-16
 provider: "Etat Fran\xE7ais"
 packager: Th3Ju
+labels:
+- BASELINE
+- GOVERNMENT
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:pssie

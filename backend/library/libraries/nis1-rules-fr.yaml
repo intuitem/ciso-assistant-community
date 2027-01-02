@@ -12,6 +12,9 @@ version: 2
 publication_date: 2026-09-26
 provider: "Gouvernement fran\xE7ais"
 packager: intuitem
+labels:
+- CRITICAL-INFRASTRUCTURE
+- FRANCE
 translations:
   en:
     name: NIS-1 rules

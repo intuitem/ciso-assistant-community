@@ -122,7 +122,14 @@ class AssetSecurityTierTarget(EntityTierTarget):
     permission = "change_asset"
     create_permission = "add_asset"
     label = "securityTier"
+    effect = "effectAssetSecurityTier"
     blocking_reasons = frozenset({"subjectPermissionRequired", "targetError"})
+
+    def effects(self, config):
+        found = super().effects(config)
+        if config.get("name_question"):
+            found.append({"label": "asset", "text": "effectAssetCreated"})
+        return found
 
     def tiers(self):
         return Terminology.objects.filter(
@@ -187,6 +194,7 @@ class AssetInternetFacingTarget(Target):
     subject_model = "core.Asset"
     permission = "change_asset"
     label = "isInternetFacing"
+    effect = "effectAssetInternetFacing"
     blocking_reasons = frozenset({"subjectPermissionRequired", "targetError"})
 
     def validate_config(self, config, quick_form) -> list[str]:
@@ -221,6 +229,7 @@ class AssetProjectTarget(Target):
     subject_model = "core.Asset"
     permission = "view_asset"
     label = "project"
+    effect = "effectAssetProject"
     idle_reasons = frozenset({"noProject"})
     blocking_reasons = frozenset(
         {

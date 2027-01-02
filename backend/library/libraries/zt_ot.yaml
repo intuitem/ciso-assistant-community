@@ -20,9 +20,9 @@ publication_date: 2026-05-05
 provider: The Department of War (DoW) Chief Information Officer (CIO)
 packager: celalunalp
 labels:
-- ZT
 - OT
-- DOW
+- DEFENCE
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:zt_ot

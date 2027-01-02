@@ -22,6 +22,7 @@ from core.models import (
     RequirementAssessment,
     StoredLibrary,
 )
+from core.utils import UserGroupCodename
 
 ACCENTED_NAME = "Procédure de gestion.pdf"
 
@@ -195,7 +196,8 @@ class TestAuditArchiveExport:
         ).first()
         ra.evidences.add(evidence)
 
-        monkeypatch.setattr(core.views, "build_evidence_archive_names", lambda ev: {})
+        for module in (core.views.base, core.views.library_evidence):
+            monkeypatch.setattr(module, "build_evidence_archive_names", lambda ev: {})
 
         with _archive(admin_client, audit) as archive:
             assert archive.namelist() == ["index.html"]
@@ -460,3 +462,127 @@ class TestAuditArchiveReportReadability:
         assert "#CONFIG_DEBUG is not set" in index
         assert "<li>first</li>" in index
         assert "<td>srv</td>" in index
+
+
+HIDDEN_NOTICE = "because you cannot view them"
+
+
+@pytest.fixture
+def reader_client(audit: ComplianceAssessment) -> APIClient:
+    """A Reader on the audit's domain only."""
+    audit.folder.content_type = Folder.ContentType.DOMAIN
+    audit.folder.create_iam_groups = True
+    audit.folder.save()
+    Folder.create_default_ug_and_ra(audit.folder)
+    user = User.objects.create_user("reader@audit-archive-export-tests.com")
+    user.user_groups.add(
+        UserGroup.objects.get(name=str(UserGroupCodename.READER), folder=audit.folder)
+    )
+    client = APIClient()
+    token = AuthToken.objects.create(user=user)
+    client.credentials(HTTP_AUTHORIZATION=f"Token {token[1]}")
+    return client
+
+
+@pytest.fixture
+def other_folder(audit: ComplianceAssessment) -> Folder:
+    return Folder.objects.create(
+        name="folder-other", parent_folder=audit.folder.parent_folder
+    )
+
+
+@pytest.mark.django_db
+class TestAuditArchiveFollowsVisibility:
+    def test_an_evidence_of_another_domain_is_left_out(
+        self,
+        admin_client: APIClient,
+        reader_client: APIClient,
+        audit: ComplianceAssessment,
+        other_folder: Folder,
+    ) -> None:
+        _first_requirement(audit).evidences.add(
+            _attach(audit.folder, "Own review", "own.pdf"),
+            _attach(other_folder, "Other review", "other.pdf"),
+        )
+
+        with _archive(reader_client, audit) as archive:
+            assert set(archive.namelist()) == {"index.html", "evidences/own.pdf"}
+            index = archive.read("index.html").decode("utf-8")
+        assert "Own review" in index
+        assert "Other review" not in index
+        assert HIDDEN_NOTICE in index
+
+        with _archive(admin_client, audit) as archive:
+            assert "evidences/other.pdf" in archive.namelist()
+            index = archive.read("index.html").decode("utf-8")
+        assert "Other review" in index
+        assert HIDDEN_NOTICE not in index
+
+    def test_controls_and_their_evidences_follow_the_same_rule(
+        self,
+        reader_client: APIClient,
+        audit: ComplianceAssessment,
+        other_folder: Folder,
+    ) -> None:
+        shared = AppliedControl.objects.create(name="Shared", folder=other_folder)
+        shared.evidences.add(_attach(audit.folder, "Via shared", "shared.pdf"))
+        local = AppliedControl.objects.create(name="Local", folder=audit.folder)
+        local.evidences.add(_attach(other_folder, "Other review", "other.pdf"))
+        _first_requirement(audit).applied_controls.add(shared, local)
+
+        with _archive(reader_client, audit) as archive:
+            assert archive.namelist() == ["index.html"]
+            index = archive.read("index.html").decode("utf-8")
+
+        blocks = _control_blocks(index)
+        assert set(blocks) == {"Local"}
+        assert "Other review" not in index
+        assert "No evidence" not in blocks["Local"]
+        assert HIDDEN_NOTICE in index
+
+    def test_a_hidden_evidence_is_not_reported_as_missing(
+        self,
+        reader_client: APIClient,
+        audit: ComplianceAssessment,
+        other_folder: Folder,
+    ) -> None:
+        ra = _first_requirement(audit)
+        ra.result = RequirementAssessment.Result.COMPLIANT
+        ra.save()
+        anchor = f"req-{ra.requirement.id}"
+
+        assert "count--missing" in _toc_row(_toc(_index(reader_client, audit)), anchor)
+
+        ra.evidences.add(_attach(other_folder, "Other review", "other.pdf"))
+
+        assert "count--missing" not in _toc_row(
+            _toc(_index(reader_client, audit)), anchor
+        )
+
+
+@pytest.mark.django_db
+class TestEvidenceRevisionSearch:
+    @pytest.mark.parametrize("term", ["2026-2027", "own-file", "Own review"])
+    def test_search_finds_viewable_revisions_only(
+        self,
+        reader_client: APIClient,
+        audit: ComplianceAssessment,
+        other_folder: Folder,
+        term: str,
+    ) -> None:
+        own = _attach(audit.folder, "Own review", "own-file.pdf")
+        other = _attach(other_folder, "Own review", "own-file.pdf")
+        unrelated = _attach(audit.folder, "Unrelated", "unrelated.pdf")
+        for evidence in (own, other):
+            revision = evidence.last_revision
+            revision.observation = "Audit 2026-2027"
+            revision.save()
+
+        response = reader_client.get(
+            reverse("evidence-revisions-list"), {"search": term}
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        found = {row["id"] for row in response.json()["results"]}
+        assert found == {str(own.last_revision.id)}
+        assert str(unrelated.last_revision.id) not in found

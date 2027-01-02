@@ -14,6 +14,9 @@ version: 1
 publication_date: 2026-06-08
 provider: NCA
 packager: community
+labels:
+- BASELINE
+- SAUDI-ARABIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:ncnicc-1-2025

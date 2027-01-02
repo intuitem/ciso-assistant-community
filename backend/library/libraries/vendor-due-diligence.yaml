@@ -11,6 +11,8 @@ version: 3
 publication_date: 2026-11-30
 provider: intuitem
 packager: intuitem
+labels:
+- THIRD-PARTY
 translations:
   en:
     name: Vendor Due Diligence (VDD) - simple

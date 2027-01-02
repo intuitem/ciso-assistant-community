@@ -117,7 +117,7 @@
 	</div>
 {/if}
 <input type="hidden" name={field} value={$value ?? ''} />
-<div class={`wrapper ${wrapperClass}`} style={wrapperStyle} onkeyup={keyUpHandler}>
+<div dir="ltr" class={`wrapper ${wrapperClass}`} style={wrapperStyle} onkeyup={keyUpHandler}>
 	{#each codes as value, i (i)}
 		<OTPItem
 			num={numberOnly}

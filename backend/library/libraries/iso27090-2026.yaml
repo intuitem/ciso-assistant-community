@@ -17,6 +17,9 @@ version: 1
 publication_date: 2026-10-22
 provider: ISO
 packager: intuitem
+labels:
+- AI
+- ISO
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:iso27090-2026

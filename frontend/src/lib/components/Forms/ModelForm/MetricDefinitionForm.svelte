@@ -138,7 +138,7 @@
 		cacheLock={cacheLocks['unit']}
 		bind:cachedValue={formDataCache['unit']}
 	/>
-	<div class="grid grid-cols-[minmax(0,1fr)_8rem] gap-4">
+	<div class="grid grid-cols-[minmax(0,1fr)_8rem] compact:grid-cols-1 gap-4">
 		<TextField
 			{form}
 			type="number"

@@ -35,6 +35,9 @@ version: 2
 publication_date: 2026-09-24
 provider: CISA
 packager: intuitem
+labels:
+- THIRD-PARTY
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cisa-scrm

@@ -8,6 +8,8 @@ version: 3
 publication_date: 2025-07-28
 provider: Loi-05-20
 packager: QoudhadhNadia
+labels:
+- MOROCCO
 translations:
   en:
     name: 4x4 Risk Matrix – Law 05-20 / Decree 2-21-406

@@ -18,6 +18,10 @@ version: 1
 publication_date: 2025-06-10
 provider: FINMA
 packager: intuitem
+labels:
+- RESILIENCE
+- FINANCE
+- SWITZERLAND
 translations:
   en:
     name: FINMA - Circular 2023/01 - Operational risks and resilience - Banks

@@ -15,6 +15,10 @@ version: 1
 publication_date: 2026-06-22
 provider: NDMO
 packager: community
+labels:
+- PRIVACY
+- GOVERNMENT
+- SAUDI-ARABIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:ndmo-dmpdp

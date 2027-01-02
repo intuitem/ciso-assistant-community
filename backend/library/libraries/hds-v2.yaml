@@ -14,6 +14,10 @@ version: 3
 publication_date: 2026-10-06
 provider: "Agence du Num\xE9rique en Sant\xE9"
 packager: intuitem
+labels:
+- CLOUD
+- HEALTH
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:hds-v2023-a

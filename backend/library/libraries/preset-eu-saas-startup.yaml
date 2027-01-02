@@ -6,6 +6,13 @@ description: ISO 27001 + GDPR compliance journey for European SaaS companies. En
 version: 2
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
+- PRIVACY
+- CLOUD
+- ISO
+- SMB
+- EU
 translations:
   fr:
     name: "Startup SaaS européenne"

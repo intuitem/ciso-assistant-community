@@ -1,0 +1,49 @@
+{
+ "assessment": {
+  "name": "Q3 pentest",
+  "ref_id": "-",
+  "description": "",
+  "category_key": "--",
+  "status_key": "planned",
+  "folder": "Findings report domain",
+  "observation": "",
+  "authors": "-",
+  "reviewers": "-"
+ },
+ "id": "a48b0d45-b990-43da-b505-30bdb2c06972",
+ "date": "31/12/2026",
+ "generated_at": "2026-12-31 08:34:00 (UTC)",
+ "timezone": "UTC",
+ "findings": [],
+ "open_findings": [],
+ "top_findings": [],
+ "critical_findings": [],
+ "top_critical": [],
+ "figures": {
+  "total": 0,
+  "closed": 0,
+  "open": 0,
+  "unresolved_important": 0,
+  "open_important": 0
+ },
+ "charts": {
+  "severities": {
+   "scale": null,
+   "categories": [],
+   "series": {
+    "Findings": []
+   },
+   "colors": [],
+   "alt": "Findings: "
+  },
+  "statuses": {
+   "scale": null,
+   "categories": [],
+   "series": {
+    "Findings": []
+   },
+   "colors": [],
+   "alt": "Findings: "
+  }
+ }
+}

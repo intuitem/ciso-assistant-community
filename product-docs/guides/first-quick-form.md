@@ -63,6 +63,8 @@ Sign in as someone in the audience — a person with no particular permissions o
 
 If **Submit** is greyed out, hover it: "Answer every required question on every visible page before submitting." Required questions on hidden pages do not count — only what you can actually see.
 
+These steps describe the **Classic** view. If the form uses **Modern**, you get one question at a time and a summary before **Submit**. See [Quick form answering modes](../features/quick-form-answering-modes.md).
+
 The request moves to **Awaiting review**, and its content freezes. From here you can still **Drop** it, which withdraws it without a reviewer's decision.
 
 ## 5. Decide it

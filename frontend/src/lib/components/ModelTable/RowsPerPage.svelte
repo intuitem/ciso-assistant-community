@@ -48,7 +48,7 @@
 <aside class="flex items-center">
 	<span class="max-sm:hidden">{m.show()}</span>
 	<select
-		class="select bg-surface-50-950 w-fit mx-1"
+		class="select bg-surface-50-950 w-fit mx-1 compact:min-h-11"
 		aria-label="{m.show()} {m.entries()}"
 		bind:value={$rowsPerPage}
 		onchange={setRowsPerPage}

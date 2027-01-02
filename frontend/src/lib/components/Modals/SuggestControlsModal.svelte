@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 
 	const modalStore: ModalStore = getModalStore();
+	const own = $modalStore[0];
 	const flash = getFlash(page);
 
 	const cBase = 'card bg-surface-100-900 border border-surface-500 p-4 w-modal shadow-xl space-y-4';
@@ -70,9 +71,7 @@
 					type: 'success',
 					message: m.createAppliedControlsFromSuggestionsSuccess()
 				});
-				if ($modalStore[0]) {
-					$modalStore[0].response?.(newControlIds);
-				}
+				own?.response?.(newControlIds);
 				modalStore.close();
 				await refreshAll();
 			} else {
@@ -80,9 +79,7 @@
 					type: 'error',
 					message: m.createAppliedControlsFromSuggestionsError()
 				});
-				if ($modalStore[0]) {
-					$modalStore[0].response?.(false);
-				}
+				own?.response?.(false);
 				modalStore.close();
 			}
 		} catch {
@@ -90,9 +87,7 @@
 				type: 'error',
 				message: m.createAppliedControlsFromSuggestionsError()
 			});
-			if ($modalStore[0]) {
-				$modalStore[0].response?.(false);
-			}
+			own?.response?.(false);
 			modalStore.close();
 		}
 	}

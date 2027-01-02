@@ -9,7 +9,7 @@ Settings are grouped into the following categories:
 - **[Vulnerability SLA policy](vulnerability-sla.md)** — the remediation deadlines (in days) that apply to vulnerabilities by severity, and the start date the clock runs from. Shown while the Vulnerability SLA feature flag is on.
 - **[Security intelligence feeds](sec-intel-feeds.md)** — switches for the optional external feeds (KEV, EPSS, NVD enrichment) and the network timeout the platform uses when reaching them.
 - **[Branding](branding.md)** _(PRO)_ — replace the default logo, favicon, and client name with your organisation's identity.
-- **[Custom templates](custom-templates.md)** _(PRO)_ — override the subject and body of system emails, and the `.docx` templates used for document exports.
+- **[Custom templates](custom-templates.md)** _(PRO)_ — override the subject and body of system emails, and the Word, PDF and PowerPoint templates used for report exports.
 
 ## Permissions
 

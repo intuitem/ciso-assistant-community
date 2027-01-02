@@ -358,7 +358,7 @@
 								: hasChildren
 									? 'fa-folder text-surface-500'
 									: 'fa-circle-dot text-gray-300'}
-				<div class="flex items-center" style="padding-left: {0.5 + entry.depth * 0.75}rem">
+				<div class="flex items-center" style="padding-inline-start: {0.5 + entry.depth * 0.75}rem">
 					{#if hasChildren}
 						<button
 							type="button"

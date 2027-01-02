@@ -11,6 +11,9 @@ version: 2
 publication_date: "2025-03-04"
 provider: CISA
 packager: intuitem
+labels:
+- BASELINE
+- US
 translations:
   fr:
     name: Objectifs de performance en cybersécurité CISA v2.0

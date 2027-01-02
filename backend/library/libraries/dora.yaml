@@ -13,6 +13,11 @@ version: 8
 publication_date: 2025-08-27
 provider: EU
 packager: intuitem
+labels:
+- DORA
+- RESILIENCE
+- FINANCE
+- EU
 translations:
   es:
     name: Ley de Resiliencia Operativa Digital (DORA)

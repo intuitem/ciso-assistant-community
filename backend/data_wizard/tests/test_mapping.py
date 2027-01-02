@@ -10,7 +10,7 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from core import mailer
-from core.models import AppliedControl, Asset
+from core.models import AppliedControl, Asset, Perimeter
 from data_wizard import mapping
 from data_wizard.views import ModelType, percent_cells
 from iam.models import User
@@ -568,3 +568,29 @@ def test_owner_separators_are_the_same_everywhere(admin_user, domain_folder, sep
     expected = [Actor.objects.get(user=admin_user).id, Actor.objects.get(team=team).id]
     assert _resolve_owners(value) == expected
     assert _resolve_actors(value)[:2] == expected
+
+
+@pytest.mark.django_db
+def test_perimeter_link_is_mappable(api_client, domain_folder, all_accessible):
+    body = api_client.get(f"{SCHEMA_URL}Perimeter/").json()
+    assert "reference_link" in [c["key"] for c in body["sheets"][0]["columns"]]
+    step = {
+        "model_type": "Perimeter",
+        "options": {"on_conflict": "skip"},
+        "sheets": [
+            {
+                "source": "Sites",
+                "target": "Sheet1",
+                "columns": {"Site": "name", "CMDB": "reference_link"},
+            }
+        ],
+    }
+    link = "https://cmdb.example.com/sites/1"
+    resp = _import(
+        api_client,
+        [step],
+        domain_folder,
+        sheets={"Sites": [["Site", "CMDB"], ["Main site", link]]},
+    )
+    assert resp.json()["steps"][0]["results"]["created"] == 1
+    assert Perimeter.objects.get(name="Main site").reference_link == link

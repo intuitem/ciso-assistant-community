@@ -12,6 +12,9 @@ version: 1
 publication_date: 2026-05-01
 provider: BASSOU
 packager: Oulkhabou Bassou
+labels:
+- PRIVACY
+- MOROCCO
 objects:
   framework:
     urn: urn:bassou:risk:framework:checklist_09-08

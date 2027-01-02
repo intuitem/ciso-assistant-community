@@ -12,6 +12,11 @@ version: 2
 publication_date: 2024-06-13
 provider: EUROPEAN COMMISSION
 packager: intuitem
+labels:
+- DORA
+- INCIDENT-RESPONSE
+- FINANCE
+- EU
 translations:
   hu:
     name: "RTS az IKT-vonatkoz\xE1s\xFA esem\xE9nyek oszt\xE1lyoz\xE1s\xE1ra vonatkoz\xF3\

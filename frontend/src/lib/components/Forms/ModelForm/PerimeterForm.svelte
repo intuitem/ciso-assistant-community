@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
 	import Select from '../Select.svelte';
+	import TextField from '#lib/components/Forms/TextField.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
 	import { m } from '#paraglide/messages.js';
@@ -46,4 +47,12 @@
 	bind:cachedValue={formDataCache['default_assignee']}
 	label={m.defaultAssignee()}
 	helpText={m.defaultAssigneeHelpText()}
+/>
+<TextField
+	{form}
+	field="reference_link"
+	label={m.referenceLink()}
+	helpText={m.perimeterLinkHelpText()}
+	cacheLock={cacheLocks['reference_link']}
+	bind:cachedValue={formDataCache['reference_link']}
 />

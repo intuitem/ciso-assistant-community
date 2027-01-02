@@ -9,6 +9,9 @@ version: 1
 publication_date: 2020-08-06
 provider: Royaume du Maroc
 packager: Nadia QOUDHADH
+labels:
+- CRITICAL-INFRASTRUCTURE
+- MOROCCO
 objects:
   framework:
     urn: urn:intuitem:risk:framework:loi-05-20

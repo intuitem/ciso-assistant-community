@@ -3,7 +3,7 @@ larger ones) unread, and still tells presets apart."""
 
 import pytest
 
-from core.models import StoredLibrary
+from core.models import LibraryFilteringLabel, StoredLibrary
 from library.serializers import StoredLibrarySerializer
 
 URL = "/api/stored-libraries/"
@@ -35,3 +35,16 @@ def test_presets_are_still_flagged(authenticated_client):
         URL, {"object_type": "frameworks", "limit": 5}
     ).json()
     assert not any(row["is_preset"] for row in others["results"])
+
+
+@pytest.mark.django_db
+def test_several_labels_narrow_the_list(authenticated_client):
+    def urns(*labels):
+        ids = [LibraryFilteringLabel.objects.get(label=label).id for label in labels]
+        rows = authenticated_client.get(URL, {"filtering_labels": ids, "limit": 500})
+        assert rows.status_code == 200
+        return {row["urn"] for row in rows.json()["results"]}
+
+    france, health = urns("FRANCE"), urns("HEALTH")
+    assert france - health and health - france
+    assert urns("FRANCE", "HEALTH") == france & health != set()

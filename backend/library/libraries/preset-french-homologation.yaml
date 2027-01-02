@@ -6,6 +6,9 @@ description: "Parcours complet d'homologation de sécurité d'un système d'info
 version: 1
 provider: intuitem
 packager: intuitem
+labels:
+- GOVERNMENT
+- FRANCE
 translations:
   en:
     name: "Security Accreditation (French Homologation)"

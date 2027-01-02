@@ -170,6 +170,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
 * name\*
 * description
 * domain
+* reference\_link - external URL describing the perimeter; `link` is also accepted as the column name
 * status
   * `undefined`
   * `in_design`
@@ -714,6 +715,7 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * description
 * legal\_basis - GDPR Article 6 lawful basis; defaults to `privacy_consent` when blank
 * article\_9\_condition - GDPR Article 9(2) condition, optional
+* is\_main - `true` / `false`; at most one main purpose per processing, the last one marked wins
 
 #### Personal data sheet
 

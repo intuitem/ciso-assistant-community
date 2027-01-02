@@ -150,7 +150,7 @@ def test_final_report_warns_while_the_72h_notification_is_overdue(folder, owner)
     )
     incident.owners.set([owner.actor])
     with (
-        patch("core.models.now", return_value=current),
+        patch("core.models.domain.now", return_value=current),
         patch("core.tasks.now", return_value=current),
         patch("core.tasks.send_regulatory_deadline_notification") as send,
     ):

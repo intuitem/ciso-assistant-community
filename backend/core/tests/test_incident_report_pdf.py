@@ -23,6 +23,7 @@ ENTRY_TYPES = [
     "detection",
     "mitigation",
     "observation",
+    "decision",
     "severity_changed",
     "status_changed",
 ]

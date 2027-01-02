@@ -13,6 +13,9 @@ version: 1
 publication_date: 2025-10-29
 provider: ISO
 packager: intuitem
+labels:
+- RESILIENCE
+- ISO
 objects:
   framework:
     urn: urn:intuitem:risk:framework:iso22301-2019

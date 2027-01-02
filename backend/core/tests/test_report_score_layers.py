@@ -472,9 +472,11 @@ class TestReaderVisibilityInExports:
 
     @pytest.fixture
     def respondent_reader(self, monkeypatch, layered_audit):
-        monkeypatch.setattr(
-            "core.views.audit_reader_role", lambda user, audit: "respondent"
-        )
+        for module in ("base", "compliance", "controls"):
+            monkeypatch.setattr(
+                f"core.views.{module}.audit_reader_role",
+                lambda user, audit: "respondent",
+            )
         layered_audit.field_visibility = {
             **layered_audit.field_visibility,
             "documentation_score": AUDITOR_ONLY,
@@ -553,7 +555,7 @@ class TestReaderVisibilityInExports:
             captured.update(context)
             return render(doc, context)
 
-        monkeypatch.setattr("core.views.render_docx_report", capture)
+        monkeypatch.setattr("core.views.compliance.render_docx_report", capture)
         url = reverse(
             "compliance-assessments-word-report",
             kwargs={"pk": str(respondent_reader.pk)},

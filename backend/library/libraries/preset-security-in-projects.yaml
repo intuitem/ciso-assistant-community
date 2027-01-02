@@ -8,6 +8,8 @@ version: 1
 publication_date: '2026-12-23'
 provider: intuitem
 packager: intuitem
+labels:
+- APPSEC
 translations:
   fr:
     name: Sécurité dans les projets

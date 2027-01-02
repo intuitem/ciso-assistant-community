@@ -17,6 +17,9 @@
 	};
 
 	let showEmptySections = $state(false);
+	// Journey approvals can be asked for with the validations feature off: only what is
+	// still waiting is listed then.
+	const waitingOnly = $derived(data.featureflags?.validation_flows ? '' : '&status=submitted');
 
 	function buildMultiParam(key: string, values: string[]): string {
 		if (!values || values.length === 0) return '';
@@ -285,7 +288,7 @@
 				/>
 			</div>
 		{/if}
-		{#if (showEmptySections || counts.validationFlows > 0) && data.featureflags?.validation_flows}
+		{#if (showEmptySections && data.featureflags?.validation_flows) || counts.validationFlows > 0}
 			<div
 				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-900/40 dark:to-orange-900/10 p-2 rounded"
 			>
@@ -309,7 +312,7 @@
 					hideFilters={true}
 					URLModel="validation-flows"
 					fields={['ref_id', 'status', 'created_at', 'requester', 'folder']}
-					baseEndpoint="/validation-flows?approver={data.user?.id}"
+					baseEndpoint="/validation-flows?approver={data.user?.id}{waitingOnly}"
 				/>
 			</div>
 		{/if}

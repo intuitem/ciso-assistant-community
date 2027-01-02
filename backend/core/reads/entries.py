@@ -50,7 +50,7 @@ from core.models import (
 )
 from doc_management.models import DocumentContainer, DocumentRevision, ManagedDocument
 from iam.models import User
-from tprm.models import Entity, EntityAssessment, Representative
+from tprm.models import Entity, EntityAssessment, Representative, Solution
 
 from .filters import get_model_field
 
@@ -166,6 +166,14 @@ def _quick_form_answers(response):
         response.answers.select_related("question").prefetch_related("selected_choices")
     )
     return {extract_node_id(urn) or urn: value for urn, value in by_urn.items()}
+
+
+def _quick_form_subject(response):
+    """Identity only: a reader may not be allowed to see the subject's label."""
+    summary = response.subject_summary()
+    if summary is None:
+        return None
+    return {"id": summary["id"], "model": summary["model"]}
 
 
 def _evidence_summary(evidence):
@@ -389,6 +397,17 @@ READABLE_MODELS: dict[str, ReadEntry] = {
             "default_trust",
         ],
     ),
+    "solution": ReadEntry(
+        model=Solution,
+        fields=[
+            "description",
+            "ref_id",
+            "is_active",
+            "reference_link",
+            "provider_entity",
+        ],
+        select_related=["provider_entity"],
+    ),
     "findings_assessment": ReadEntry(
         model=FindingsAssessment,
         fields=["description", "ref_id", "status", "eta", "due_date"],
@@ -475,6 +494,7 @@ READABLE_MODELS: dict[str, ReadEntry] = {
             "computed_values": lambda r: r.computed_values,
             "score": lambda r: r.score,
             "answers": _quick_form_answers,
+            "subject": _quick_form_subject,
         },
     ),
     "document_container": ReadEntry(

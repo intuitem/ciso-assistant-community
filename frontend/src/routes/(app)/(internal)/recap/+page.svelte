@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { logicalKey } from '#lib/utils/direction.js';
 	import DonutChart from '#lib/components/Chart/DonutChart.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
@@ -49,7 +50,8 @@
 		replaceState(url, page.state);
 	}
 	function onTabKeydown(event: KeyboardEvent) {
-		const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+		const key = logicalKey(event.key);
+		const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
 		if (!step) return;
 		event.preventDefault();
 		const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length];

@@ -21,6 +21,7 @@ from core.models import (
     StoredLibrary,
 )
 from core.object_references import ReferenceError_
+from core.quick_form_apply import form_guide, library_forms
 from core.views import BaseModelViewSet, start_quick_form_response
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
 from core.search_filters import LabelSearchFilter
@@ -35,6 +36,12 @@ from pmbok.models import (
     ResponsibilityAssignment,
 )
 from iam.models import Folder, RoleAssignment
+from pmbok.security_status import (
+    SIGN_OFF_PREFETCH,
+    filter_by_status,
+    overview,
+    project_rows,
+)
 from pmbok.security_targets import (
     may_use_preset,
     start_journey,
@@ -134,7 +141,11 @@ class ProjectViewSet(BaseModelViewSet):
             super()
             .get_queryset()
             .select_related("main_asset__security_tier")
-            .prefetch_related("custom_field_values__definition", "journeys__steps")
+            .prefetch_related(
+                "custom_field_values__definition",
+                "main_asset__lifecycle_stage",
+                *SIGN_OFF_PREFETCH,
+            )
         )
 
     def filter_queryset(self, queryset):
@@ -146,7 +157,28 @@ class ProjectViewSet(BaseModelViewSet):
                     self.request.user, Asset
                 )
             )
+        statuses = self.request.query_params.getlist("security_status")
+        # `project_rows` filters on them itself.
+        if statuses and self.action != "security_situations":
+            queryset = filter_by_status(queryset, statuses, self.request.user)
         return queryset
+
+    @action(detail=False, url_path="security-overview", name="Security overview")
+    def security_overview(self, request):
+        return Response(
+            overview(self.filter_queryset(self.get_queryset()), request.user)
+        )
+
+    @action(detail=False, url_path="security-situations", name="Security situations")
+    def security_situations(self, request):
+        return self.get_paginated_response(
+            project_rows(
+                self.filter_queryset(self.get_queryset()),
+                request.user,
+                self.paginate_queryset,
+                request.query_params.getlist("security_status"),
+            )
+        )
 
     def _security_forms(self) -> dict[str, tuple]:
         """{id: (form, config)} of the forms that can qualify a project."""
@@ -207,12 +239,22 @@ class ProjectViewSet(BaseModelViewSet):
             {
                 "id": key,
                 "name": form.get_name_translated,
+                "description": form.get_description_translated,
+                "guide": form_guide(form),
                 "open_response": self._open_response(project, form, config),
             }
             for key, (form, config) in self._security_forms().items()
         ]
         if not forms and (starter := self._starter()):
-            forms = [{"id": STARTER_URN, "name": starter.get_name_translated}]
+            forms = [
+                {
+                    "id": STARTER_URN,
+                    "name": starter.get_name_translated,
+                    "description": form["description"],
+                    "guide": form["guide"],
+                }
+                for form in library_forms(starter.content)[:1]
+            ]
         return Response(forms)
 
     # PUT, as POST would ask for `add_project`.

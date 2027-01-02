@@ -49,6 +49,9 @@ version: 3
 publication_date: 2024-03-17
 provider: GDPR.EU
 packager: intuitem
+labels:
+- PRIVACY
+- EU
 translations:
   pl:
     name: "Lista kontrolna RODO dla administrator\xF3w danych"

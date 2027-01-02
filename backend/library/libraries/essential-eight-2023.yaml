@@ -17,6 +17,9 @@ version: 3
 publication_date: '2026-11-20'
 provider: Australian Signals Directorate (ASD)
 packager: intuitem
+labels:
+- BASELINE
+- AUSTRALIA
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 - urn:intuitem:risk:library:intuitem-common-catalog

@@ -65,4 +65,12 @@ describe('translated messages', () => {
 			expect(unknown).toEqual([]);
 		}
 	);
+
+	it.each(locales)('%s has no over-escaped newline or quote', (locale) => {
+		// A literal backslash is shown to the user as is.
+		const overEscaped = Object.entries(readCatalogue(locale))
+			.filter(([, message]) => JSON.stringify(message).includes('\\\\'))
+			.map(([key]) => key);
+		expect(overEscaped).toEqual([]);
+	});
 });

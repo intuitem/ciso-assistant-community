@@ -49,6 +49,7 @@
 		target_url?: string | null;
 		target_params?: Record<string, any> | null;
 		translations?: Record<string, Record<string, string>>;
+		kind?: 'activity' | 'gate';
 	};
 	type Draft = {
 		journey_meta: {
@@ -979,6 +980,20 @@
 												setStepField(i, { key: (e.target as HTMLInputElement).value })}
 										/>
 									</div>
+									<label class="flex items-center gap-2 text-sm w-fit cursor-pointer">
+										<input
+											type="checkbox"
+											class="checkbox"
+											data-testid="step-needs-approval-{i}"
+											checked={step.kind === 'gate'}
+											onchange={(e) =>
+												setStepField(i, {
+													kind: e.currentTarget.checked ? 'gate' : 'activity'
+												})}
+										/>
+										{m.lbPresetNeedsApproval()}
+										<span class="text-xs text-surface-500">{m.lbPresetNeedsApprovalHint()}</span>
+									</label>
 									<details open={Object.keys(step.translations ?? {}).length > 0}>
 										<summary class="text-xs text-surface-500 cursor-pointer select-none">
 											<i class="fa-solid fa-language mr-1" aria-hidden="true"></i>{m.translations()}

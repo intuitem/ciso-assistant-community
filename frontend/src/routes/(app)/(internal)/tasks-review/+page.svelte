@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isRtl, logicalKey } from '#lib/utils/direction.js';
 	import { pageTitle } from '#lib/utils/stores.js';
 	import { goto } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
@@ -204,10 +205,12 @@
 			// A few pixels of slack: a click is not a drag.
 			if (!columnDrag && Math.abs(moveEvent.clientX - startX) < 5) return;
 			const candidates = [...headers.querySelectorAll<HTMLElement>('[data-column]')];
-			// The gap between two headers belongs to the one on its right.
+			// The gap between two headers belongs to the one after it.
 			const over =
-				candidates.find((el) => moveEvent.clientX <= el.getBoundingClientRect().right) ??
-				candidates.at(-1);
+				candidates.find((el) => {
+					const { left, right } = el.getBoundingClientRect();
+					return isRtl() ? moveEvent.clientX >= left : moveEvent.clientX <= right;
+				}) ?? candidates.at(-1);
 			const target = over?.dataset.column as ColumnId | undefined;
 			columnDrag = { column, target: target && target !== column ? target : null };
 		};
@@ -304,7 +307,10 @@
 		resizingColumn = column;
 
 		const move = (moveEvent: PointerEvent) => {
-			view = { ...view, ...sizing.to(sizing.width + moveEvent.clientX - startX) };
+			view = {
+				...view,
+				...sizing.to(sizing.width + (moveEvent.clientX - startX) * (isRtl() ? -1 : 1))
+			};
 		};
 		const stop = () => {
 			handle.removeEventListener('pointermove', move);
@@ -319,7 +325,7 @@
 	}
 
 	function resizeColumnWithKeyboard(event: KeyboardEvent, column: ColumnId) {
-		const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
+		const step = { ArrowLeft: -16, ArrowRight: 16 }[logicalKey(event.key)];
 		if (!step) return;
 		event.preventDefault();
 		const sizing = sizeColumn(column);
@@ -774,7 +780,10 @@
 			if (!current) return;
 			const pinned = node.querySelector<HTMLElement>('th[data-task-header]')?.offsetWidth ?? 0;
 			const room = node.clientWidth - pinned - current.offsetWidth;
-			node.scrollLeft = Math.max(0, current.offsetLeft - pinned - room / 2);
+			const before = isRtl()
+				? node.scrollWidth - current.offsetLeft - current.offsetWidth
+				: current.offsetLeft;
+			node.scrollLeft = Math.max(0, before - pinned - room / 2) * (isRtl() ? -1 : 1);
 		};
 		run();
 		return { update: run };

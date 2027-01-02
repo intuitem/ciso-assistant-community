@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 
@@ -7,14 +6,13 @@
 		// `key` distinguishes entries that share a label (and so a visibility flag).
 		item?: { name: string; href: string; fa_icon: string; key?: string }[];
 		sideBarVisibleItems: Record<string, boolean>;
+		activeHref?: string;
 	}
 
-	let { item = [], sideBarVisibleItems }: Props = $props();
+	let { item = [], sideBarVisibleItems, activeHref }: Props = $props();
 
-	// Entries that preselect a filter carry a query string, so match on it too —
-	// otherwise `/campaigns?kind=internal` would never highlight.
 	let classesActive = $derived((href: string) =>
-		href === page.url.pathname || href === `${page.url.pathname}${page.url.search}`
+		href === activeHref
 			? 'bg-primary-100-900 text-primary-800-200'
 			: 'hover:bg-primary-50-950 text-surface-950-50 '
 	);

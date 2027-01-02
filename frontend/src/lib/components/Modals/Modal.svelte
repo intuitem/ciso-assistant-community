@@ -29,6 +29,7 @@
 
 	// Types
 	import type { SvelteEvent } from '#lib/utils/types.js';
+	import ModalInstance from './ModalInstance.svelte';
 	import { getModalStore, type ModalComponent, type ModalSettings } from './stores';
 
 	interface Props {
@@ -114,7 +115,6 @@
 		buttonTextConfirm,
 		buttonTextSubmit
 	};
-	let currentComponent: ModalComponent | undefined = $state();
 	let registeredInteractionWithBackdrop = false;
 	let modalElement: HTMLDivElement = $state();
 	let windowHeight: number = $state();
@@ -127,10 +127,6 @@
 		buttonTextCancel = modals[0].buttonTextCancel || buttonTextDefaults.buttonTextCancel;
 		buttonTextConfirm = modals[0].buttonTextConfirm || buttonTextDefaults.buttonTextConfirm;
 		buttonTextSubmit = modals[0].buttonTextSubmit || buttonTextDefaults.buttonTextSubmit;
-		currentComponent =
-			typeof modals[0].component === 'string'
-				? components[modals[0].component]
-				: modals[0].component;
 	}
 
 	function onModalHeightChange(modal: HTMLDivElement) {
@@ -369,15 +365,9 @@
 						aria-modal="true"
 						aria-label={$modalStore[0].title ?? 'Modal'}
 					>
-						{#if currentComponent?.slot}
-							{@const SvelteComponent = currentComponent?.ref}
-							<SvelteComponent {...currentComponent?.props} {parent}>
-								{currentComponent?.slot}
-							</SvelteComponent>
-						{:else}
-							{@const SvelteComponent_1 = currentComponent?.ref}
-							<SvelteComponent_1 {...currentComponent?.props} {parent} />
-						{/if}
+						{#key $modalStore[0]}
+							<ModalInstance {components} {parent} />
+						{/key}
 					</div>
 				{/if}
 			</div>

@@ -3,6 +3,7 @@
 import uuid
 
 from django.apps import apps
+from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
 #: Widening this widens what a requester may enumerate.
@@ -21,6 +22,8 @@ REFERENCEABLE = {
     "project": {"model": "pmbok.Project", "label": "name"},
     "processing": {"model": "privacy.Processing", "label": "name"},
 }
+
+FILTER_KEYS = {"asset_type", "filtering_labels", "folder"}
 
 
 class ReferenceError_(Exception):
@@ -43,26 +46,182 @@ def config_for(question):
     return key, entry, bool(config.get("multiple"))
 
 
-def _queryset(question, entry, folder, user=None, subject=None):
+def _label_names(labels):
+    """Label ids to names; a name, or an id no label has, is left as it is."""
+    from core.models import FilteringLabel
+
+    values = labels if isinstance(labels, list) else [labels]
+    ids = set()
+    for value in values:
+        try:
+            ids.add(str(uuid.UUID(str(value).strip())))
+        except ValueError:
+            continue
+    if not ids:
+        return labels
+    names = {
+        str(pk): label
+        for pk, label in FilteringLabel.objects.filter(id__in=ids).values_list(
+            "id", "label"
+        )
+    }
+    return [names.get(str(value).strip().lower(), value) for value in values]
+
+
+def exportable_question_config(config):
+    """The question config as exported: a local folder id does not travel, and
+    a label id leaves as the label's name."""
+    if not isinstance(config, dict):
+        return config
+    filters = config.get("filters")
+    if not isinstance(filters, dict):
+        return config
+    kept = {key: value for key, value in filters.items() if key != "folder"}
+    if kept.get("filtering_labels"):
+        kept["filtering_labels"] = _label_names(kept["filtering_labels"])
+    if kept:
+        return {**config, "filters": kept}
+    return {key: value for key, value in config.items() if key != "filters"}
+
+
+def strip_export_folder_filters(objects):
+    """Remove `filters.folder` from every question of a library object dict."""
+    if not isinstance(objects, dict):
+        return
+
+    def strip_owner(owner):
+        if not isinstance(owner, dict):
+            return
+        questions = owner.get("questions")
+        if not isinstance(questions, dict):
+            return
+        for question in questions.values():
+            if isinstance(question, dict) and "config" in question:
+                question["config"] = exportable_question_config(question.get("config"))
+
+    for field, owners_key in (
+        ("frameworks", "requirement_nodes"),
+        ("quick_forms", "pages"),
+    ):
+        entries = objects.get(field) or []
+        if isinstance(entries, dict):
+            entries = [entries]
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            owners = entry.get(owners_key) or []
+            if isinstance(owners, dict):
+                owners = [owners]
+            for owner in owners:
+                strip_owner(owner)
+
+
+def _apply_filters(qs, model, path, config):
+    """Narrow the candidates with the question's explicit filters: asset type,
+    filtering labels and domain. Filters only ever narrow the scoped queryset."""
+    from core.models import FilteringLabel
+    from iam.models import Folder
+
+    filters = config.get("filters")
+    if filters is None:
+        return qs
+    if not isinstance(filters, dict):
+        raise ReferenceError_("invalidReferenceFilter", "filters must be an object")
+    unknown_keys = [key for key in filters if key not in FILTER_KEYS]
+    if unknown_keys:
+        raise ReferenceError_(
+            "invalidReferenceFilter", f"unknown filter '{unknown_keys[0]}'"
+        )
+    if not filters:
+        return qs
+    asset_type = filters.get("asset_type")
+    if asset_type not in (None, ""):
+        try:
+            field = model._meta.get_field("type")
+        except FieldDoesNotExist:
+            raise ReferenceError_(
+                "invalidReferenceFilter", "filter 'asset_type' needs a type field"
+            ) from None
+        allowed = {str(choice[0]) for choice in field.choices}
+        if str(asset_type) not in allowed:
+            raise ReferenceError_(
+                "invalidReferenceFilter", f"unknown asset type '{asset_type}'"
+            )
+        qs = qs.filter(type=str(asset_type))
+    labels = filters.get("filtering_labels")
+    if labels not in (None, []):
+        if not isinstance(labels, list):
+            labels = [labels]
+        try:
+            model._meta.get_field("filtering_labels")
+        except FieldDoesNotExist:
+            raise ReferenceError_(
+                "invalidReferenceFilter",
+                "filter 'filtering_labels' needs a filtering_labels field",
+            ) from None
+        label_ids = set()
+        for value in labels:
+            text = str(value).strip() if value is not None else ""
+            if not text:
+                raise ReferenceError_("invalidReferenceFilter", "blank filtering label")
+            try:
+                uuid.UUID(text)
+            except ValueError, AttributeError, TypeError:
+                matches = FilteringLabel.objects.filter(label=text)
+            else:
+                matches = FilteringLabel.objects.filter(Q(id=text) | Q(label=text))
+            found = list(matches.values_list("id", flat=True))
+            if not found:
+                raise ReferenceError_(
+                    "invalidReferenceFilter", f"unknown filtering label '{text}'"
+                )
+            label_ids.update(str(found_id) for found_id in found)
+        qs = qs.filter(filtering_labels__id__in=label_ids).distinct()
+    folder_ref = filters.get("folder")
+    if folder_ref not in (None, ""):
+        text = str(folder_ref).strip()
+        try:
+            uuid.UUID(text)
+        except ValueError, AttributeError, TypeError:
+            raise ReferenceError_(
+                "invalidReferenceFilter", "folder filter expects a folder id"
+            ) from None
+        folder = Folder.objects.filter(id=text).first()
+        if folder is None:
+            raise ReferenceError_("invalidReferenceFilter", f"unknown folder '{text}'")
+        subtree = folder.get_sub_folders(include_self=True)
+        qs = qs.filter(**{f"{path}__in": subtree})
+    return qs
+
+
+def _scoped_queryset(question, entry, folder, user=None, subject=None):
     """What the caller may view, wherever it lives, plus `folder`'s own objects.
     `folder` and its parents only without a caller; the subject's own when the
     picks join it (`config.subject_field`)."""
     from iam.models import RoleAssignment
 
+    config = (
+        question.config if isinstance(getattr(question, "config", None), dict) else {}
+    )
     model = apps.get_model(entry["model"])
     path = entry.get("folder", "folder")
     qs = model.objects.all()
-    joins_subject = question.config.get("subject_field")
+    joins_subject = config.get("subject_field")
     if user is None or joins_subject:
         base = (joins_subject and getattr(subject, "folder", None)) or folder
         ancestors = [base] + list(base.get_parent_folders())
         qs = qs.filter(**{f"{path}__in": ancestors})
     if path != "folder":
         qs = qs.select_related(path)
-    if user is None:
-        return qs
-    viewable = RoleAssignment.get_viewable_object_ids(user, model)
-    return qs.filter(Q(id__in=viewable) | Q(**{path: folder}))
+    if user is not None:
+        viewable = RoleAssignment.get_viewable_object_ids(user, model)
+        qs = qs.filter(Q(id__in=viewable) | Q(**{path: folder}))
+    return qs, model, path, config
+
+
+def _queryset(question, entry, folder, user=None, subject=None):
+    qs, model, path, config = _scoped_queryset(question, entry, folder, user, subject)
+    return _apply_filters(qs, model, path, config)
 
 
 def options_for(question, folder, search="", limit=50, user=None, subject=None):
@@ -101,9 +260,10 @@ def _row(obj, entry):
     }
 
 
-def validate_ids(question, folder, ids, user=None, subject=None):
-    """Reject ids the caller could not have been offered."""
-    key, entry, multiple = config_for(question)
+def validate_ids(question, folder, ids, user=None, subject=None, existing_ids=None):
+    """Reject ids the caller could not have been offered. Filters only limit new
+    picks; ids already stored in the answer stay valid while still in scope."""
+    _key, entry, multiple = config_for(question)
     if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids):
         raise ReferenceError_(
             "referenceMustBeListOfIds", "object references must be a list of ids"
@@ -123,29 +283,45 @@ def validate_ids(question, folder, ids, user=None, subject=None):
         )
     if not ids:
         return []
-    found = set(
-        str(pk)
-        for pk in _queryset(question, entry, folder, user, subject)
-        .filter(id__in=ids)
-        .values_list("id", flat=True)
+    scope_qs, model, path, config = _scoped_queryset(
+        question, entry, folder, user, subject
     )
+    found = {str(pk) for pk in scope_qs.filter(id__in=ids).values_list("id", flat=True)}
     unknown = [i for i in ids if i not in found]
     if unknown:
         raise ReferenceError_(
             "unreachableObjectReference", f"unreachable object reference: {unknown[0]}"
         )
+    existing = (
+        {str(i) for i in existing_ids} if isinstance(existing_ids, list) else set()
+    )
+    new_ids = [i for i in ids if i not in existing]
+    if new_ids:
+        offered = {
+            str(pk)
+            for pk in _apply_filters(scope_qs, model, path, config)
+            .filter(id__in=new_ids)
+            .values_list("id", flat=True)
+        }
+        rejected = [i for i in new_ids if i not in offered]
+        if rejected:
+            raise ReferenceError_(
+                "unreachableObjectReference",
+                f"unreachable object reference: {rejected[0]}",
+            )
     return ids
 
 
 def labels_for(question, folder, ids, user=None, subject=None):
-    """Ids back to labels, scoped like the options: an out-of-reach id stops resolving."""
+    """Ids back to labels, scoped like the options: an out-of-reach id stops
+    resolving. Filters only limit picking, never how stored answers display."""
     if not ids:
         return []
     _key, entry, _multiple = config_for(question)
-    by_id = {
-        str(o.id): o
-        for o in _queryset(question, entry, folder, user, subject).filter(id__in=ids)
-    }
+    scope_qs, _model, _path, _config = _scoped_queryset(
+        question, entry, folder, user, subject
+    )
+    by_id = {str(o.id): o for o in scope_qs.filter(id__in=ids)}
     return [
         _row(by_id[i], entry) if i in by_id else {"id": i, "label": i, "folder": None}
         for i in ids

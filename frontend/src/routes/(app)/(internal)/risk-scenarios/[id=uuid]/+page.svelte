@@ -150,6 +150,7 @@
 	let syncingToActionsIsLoading = $state(false);
 
 	async function modalConfirmSyncToActions(id: string, action: string): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const appliedControlsSync = await fetch(`/risk-scenarios/${page.params.id}/sync-to-actions`, {
 			method: 'POST'
 		}).then((response) => {
@@ -194,7 +195,7 @@
 				syncingToActionsIsLoading = r;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	$effect(() => {

@@ -16,6 +16,10 @@ version: 1
 publication_date: '2026-10-09'
 provider: WA Office of Digital Government (DGov)
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- AUSTRALIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:wa-cyber-security-policy-2026

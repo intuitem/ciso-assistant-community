@@ -2588,6 +2588,9 @@ DOCUMENT_TYPES = [
     "charter",
     "record",
     "meeting_minutes",
+    "standard",
+    "plan",
+    "manual_document",
     "other",
 ]
 
@@ -2611,7 +2614,7 @@ async def create_document(
 
     Args:
         name: Document name
-        document_type: policy | procedure | charter | record | meeting_minutes | other
+        document_type: policy | procedure | charter | record | meeting_minutes | standard | plan | manual_document | other
         description: Description
         folder_id: Folder ID/name
         content: Markdown content for the initial draft revision
@@ -2755,7 +2758,7 @@ async def approve_document(document_id: str) -> str:
 
 
 async def request_document_changes(document_id: str, comments: str = None) -> str:
-    """Send a document's in-review revision back to the author for changes
+    """Send a document's in-review or approved, unpublished revision back for changes
 
     Args:
         document_id: Document ID or name
@@ -2814,7 +2817,7 @@ async def create_document_draft(document_id: str) -> str:
     """Create a new draft revision for a document, cloned from its latest content
 
     Needed to edit a document again once it has been published (a published
-    revision is locked). Fails if a draft already exists for the document.
+    revision is locked). Fails if the document already has a revision in progress.
 
     Args:
         document_id: Document ID or name
@@ -2961,7 +2964,7 @@ async def create_incident(
 
 # Backend TimelineEntry.EntryType.get_manual_entry_types(); severity_changed and
 # status_changed are system-generated history and never accepted as input.
-MANUAL_TIMELINE_ENTRY_TYPES = ("detection", "mitigation", "observation")
+MANUAL_TIMELINE_ENTRY_TYPES = ("detection", "mitigation", "observation", "decision")
 INVALID_TIMELINE_ENTRY_TYPE_ERROR = (
     f"Error: entry_type must be one of {', '.join(MANUAL_TIMELINE_ENTRY_TYPES)}"
 )
@@ -2975,14 +2978,14 @@ async def create_timeline_entry(
     observation: str = None,
     evidences: list[str] = None,
 ) -> str:
-    """Add an entry to an incident's timeline (detection, mitigation or observation)
+    """Add an entry to an incident's timeline (detection, mitigation, observation or decision)
 
     The author is the API user and the folder is the incident's folder.
 
     Args:
         incident_id: Incident UUID or name (required)
         entry: Short entry text, max 200 characters (required)
-        entry_type: detection | mitigation | observation (default: observation)
+        entry_type: detection | mitigation | observation | decision (default: observation)
         timestamp: Date/time of the event (ISO 8601 with timezone, e.g. 2026-01-01T10:00:00Z; defaults to now, must not be in the future)
         observation: Detailed observation notes
         evidences: List of evidence UUIDs

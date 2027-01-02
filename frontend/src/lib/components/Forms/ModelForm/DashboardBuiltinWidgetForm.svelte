@@ -296,7 +296,7 @@
 	bind:cachedValue={formDataCache['title']}
 />
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-2 compact:grid-cols-1 gap-4">
 	<div>
 		<label class="text-sm font-semibold" for="chart_type">{m.chartType()}</label>
 		<select

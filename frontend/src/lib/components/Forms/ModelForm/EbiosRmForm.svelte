@@ -184,7 +184,7 @@
 		>
 			{m.activityOne()}
 		</p>
-		<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4">
+		<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] compact:grid-cols-1 gap-4">
 			<TextField
 				{form}
 				field="ref_id"

@@ -6,6 +6,9 @@ version: 2
 publication_date: 2026-10-04
 provider: zdenekpergl
 packager: zdenekpergl
+labels:
+- NIS2
+- CZECHIA
 objects:
   risk_matrix:
     - urn: urn:zdenekpergl:risk:matrix:matice-zokb

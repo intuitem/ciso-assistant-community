@@ -472,7 +472,7 @@
 					relative cursor-pointer transition-colors
 					before:content-[''] before:absolute before:top-0.5 before:left-0.5 before:w-4 before:h-4
 					before:bg-white before:rounded-full before:transition-transform
-					checked:before:translate-x-5"
+					checked:before:translate-x-5 rtl:checked:before:-translate-x-5"
 			/>
 		</label>
 	</div>

@@ -20,6 +20,10 @@ version: 3
 publication_date: 2026-06-17
 provider: ACN
 packager: matteo.palli
+labels:
+- BASELINE
+- PRIVACY
+- ITALY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:Framework-Nazionale-C-DP

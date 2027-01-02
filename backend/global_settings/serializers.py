@@ -13,7 +13,7 @@ from rest_framework import serializers
 
 from urllib.parse import urlparse
 
-from core.models import LibraryDraft
+from core.models import LibraryDraft, QuickForm
 from core.utils import get_report_timezone, get_report_timezone_names
 from core.net_safety import (
     BlockedRequestError,
@@ -123,6 +123,7 @@ GENERAL_SETTINGS_KEYS = [
     "disable_partially_compliant_result",
     "documentation_score_first",
     "use_risk_category_label",
+    "quick_form_answering_mode",
     "disabled_email_templates",
 ]
 
@@ -311,6 +312,9 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                             "report_timezone": "Invalid time zone. Must be an IANA region such as Europe/Paris."
                         }
                     )
+            if key == "quick_form_answering_mode":
+                if value not in QuickForm.AnsweringMode.values:
+                    raise serializers.ValidationError({key: "Invalid answering mode."})
             if key == "default_packager":
                 # Identity alphabet and length of library packagers
                 # (core.LibraryDraft.IDENTITY_REGEX / PACKAGER_MAX_LENGTH).

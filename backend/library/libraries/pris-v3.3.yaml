@@ -32,6 +32,10 @@ version: 1
 publication_date: '2026-11-06'
 provider: ANSSI
 packager: intuitem
+labels:
+- INCIDENT-RESPONSE
+- CLASSIFIED-INFO
+- FRANCE
 translations:
   en:
     name: Cybersecurity incident response service providers (PRIS) – Requirements baseline v3.3

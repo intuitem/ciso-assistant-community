@@ -27,7 +27,7 @@ Categories surfaced (in render order):
 | **Exceptions** | Security exceptions you co-own | `owners` |
 | **Findings binders** | Findings binders where you're an author | `authors` |
 | **Findings** | Findings you own | `owner` |
-| **Validation flows** | Approval requests waiting for you | approvers of any stage, by name or through a team |
+| **Validations** | Approval requests where you are an approver. When **Validations** is off in the feature flags, only the ones still waiting | approvers of any stage, by name or through a team |
 | **Organisation objectives** | Objectives assigned to you | `assigned_to` |
 | **Right requests** | Privacy right requests you own | `owner` |
 | **Metric instances** | Metric instances you own | `owner` |

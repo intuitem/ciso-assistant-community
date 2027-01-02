@@ -337,7 +337,7 @@ test('third-party representative can fill their assigned audit', async ({
 		await page.getByTestId('respondent-export-button').click();
 		const download = await downloadPromise;
 
-		expect(download.suggestedFilename()).toMatch(/^audit-attestation-.+\.pdf$/);
+		expect(download.suggestedFilename()).toMatch(/-attestation-\d{4}-\d{2}-\d{2}\.pdf$/);
 		expect(await download.failure()).toBeNull();
 
 		const archivePromise = page.waitForEvent('download');

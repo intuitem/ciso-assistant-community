@@ -16,6 +16,8 @@ version: 11
 publication_date: 2026-11-20
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
 translations:
   fr:
     name: "Mesures de r\xE9f\xE9rence cl\xE9s CISO Assistant"

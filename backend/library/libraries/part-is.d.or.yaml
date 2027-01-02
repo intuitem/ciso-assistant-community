@@ -20,6 +20,9 @@ version: 2
 publication_date: 2026-07-20
 provider: EU COMMISSION
 packager: intuitem
+labels:
+- AVIATION
+- EU
 translations:
   fr:
     name: "PART-IS.D.OR (R\xE8glement D\xE9l\xE9gu\xE9 (UE) 2022/1645 - Consolid\xE9\

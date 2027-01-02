@@ -21,9 +21,10 @@ publication_date: 2026-12-23
 provider: MinTIC
 packager: community
 labels:
-- MSPI
+- BASELINE
+- PRIVACY
+- GOVERNMENT
 - COLOMBIA
-- MINTIC
 translations:
   en:
     name: Information Security and Privacy Model (MSPI) v5.0 - Colombia

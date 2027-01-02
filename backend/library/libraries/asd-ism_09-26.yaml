@@ -18,6 +18,10 @@ version: 1
 publication_date: 2026-11-05
 provider: Australian Signals Directorate (ASD)
 packager: intuitem
+labels:
+- BASELINE
+- CLASSIFIED-INFO
+- AUSTRALIA
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:asd-ism_09-26

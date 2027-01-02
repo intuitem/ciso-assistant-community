@@ -12,6 +12,10 @@ version: 1
 publication_date: null
 provider: RIA
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- ESTONIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:e-its-2024

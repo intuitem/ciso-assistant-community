@@ -337,7 +337,7 @@
 								</td>
 								<!-- Justification -->
 								<td class="px-3 py-2 text-sm text-surface-600-400 align-top overflow-hidden">
-									<span class="break-words">{ac.observation || ''}</span>
+									<span class="break-words whitespace-pre-line">{ac.observation || ''}</span>
 								</td>
 								<!-- Risk Coverage -->
 								<td class="px-3 py-2 text-center align-top">

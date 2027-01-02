@@ -25,6 +25,7 @@ vi.mock('#paraglide/messages.js', () => {
 	return messages;
 });
 vi.mock('$app/state', () => ({ page: { data: { user: {}, settings: {} } } }));
+vi.mock('#lib/components/Toast/stores.js', () => ({ getToastStore: () => ({ trigger: vi.fn() }) }));
 vi.mock('#lib/utils/access-control.js', () => ({ canPerformActionOnObject: () => true }));
 
 const requirement = (n: number) => ({ id: `req-${n}`, order_id: n, name: `Requirement ${n}` });
@@ -42,7 +43,18 @@ describe('keyboard in flash mode', () => {
 		answerSave = [];
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(() => new Promise<void>((resolve) => answerSave.push(resolve)))
+			vi.fn(
+				() =>
+					new Promise<Response>((resolve) =>
+						answerSave.push(() =>
+							resolve(
+								new Response(
+									JSON.stringify({ type: 'success', status: 200, data: { status: 200, body: {} } })
+								)
+							)
+						)
+					)
+			)
 		);
 		render(FlashMode, {
 			props: {

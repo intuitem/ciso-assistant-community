@@ -10,6 +10,9 @@ version: 2
 publication_date: 2025-10-30
 provider: EUROPEAN COMMISSION
 packager: intuitem
+labels:
+- CLOUD
+- EU
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cloud-sovereignty-framework

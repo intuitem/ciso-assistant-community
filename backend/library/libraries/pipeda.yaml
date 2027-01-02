@@ -16,6 +16,9 @@ version: 1
 publication_date: 2025-03-04
 provider: Government of Canada
 packager: intuitem
+labels:
+- PRIVACY
+- CANADA
 translations:
   fr:
     name: "Loi sur la protection des renseignements personnels et les documents \xE9\

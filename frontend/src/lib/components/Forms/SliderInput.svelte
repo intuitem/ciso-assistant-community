@@ -12,6 +12,7 @@
 		mode: 'number' | 'choice';
 		value: number | string | null;
 		disabled?: boolean;
+		large?: boolean;
 		ariaLabel?: string;
 		// number mode
 		min?: number;
@@ -26,6 +27,7 @@
 		mode,
 		value,
 		disabled = false,
+		large = false,
 		ariaLabel = '',
 		min = 0,
 		max = 100,
@@ -96,7 +98,9 @@
 		<div class="flex-1 flex flex-col gap-0.5">
 			<input
 				type="range"
-				class="input w-full px-0 {showThumb ? '' : 'opacity-40'}"
+				class="input w-full px-0 {large ? 'accent-primary-500!' : ''} {showThumb
+					? ''
+					: 'opacity-40'}"
 				min={mode === 'number' ? min : 0}
 				max={mode === 'number' ? max : choiceCount}
 				step={mode === 'number' ? step : 1}
@@ -129,7 +133,11 @@
 		{/if}
 	</div>
 
-	<div class="flex items-center justify-center text-sm font-medium text-surface-700-300">
+	<div
+		class="flex items-center justify-center {large
+			? 'text-2xl font-semibold'
+			: 'text-sm font-medium text-surface-700-300'}"
+	>
 		<span>{activeLabel}</span>
 		{#if activeDescription}
 			<Tooltip positioning={{ placement: 'top' }} openDelay={50}>

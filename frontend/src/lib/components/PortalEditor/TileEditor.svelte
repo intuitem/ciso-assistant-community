@@ -161,14 +161,14 @@
 				type="button"
 				onclick={onToggle}
 				title={issue ?? sourceWarning}
-				class="max-w-56 truncate text-xs {issue
+				class="flex max-w-56 items-center text-xs {issue
 					? 'text-error-600 dark:text-error-400'
 					: 'text-warning-900-100'}"
 			>
 				<i
 					class="fa-solid mr-1 {issue ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}"
 					aria-hidden="true"
-				></i>{issue ?? sourceWarning}
+				></i><span class="truncate">{issue ?? sourceWarning}</span>
 			</button>
 		{/if}
 		<select

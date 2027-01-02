@@ -16,6 +16,9 @@ version: 3
 publication_date: 2026-06-14
 provider: NIST CSF
 packager: Paul Flatt
+labels:
+- BASELINE
+- US
 translations:
   fr:
     name: "NIST CSF 2.0 \u2014 Biblioth\xE8que de menaces et de contr\xF4les du parcours"

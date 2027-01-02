@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { logicalKey } from '#lib/utils/direction.js';
 	import { run } from 'svelte/legacy';
 
 	import { applyAction, deserialize } from '$app/forms';
@@ -1272,11 +1273,11 @@
 		// Arrow keys choose within a radio group; letters mean nothing to it.
 		const isRadio = (focused as HTMLInputElement | null)?.type === 'radio';
 		if (focused?.tagName !== 'BODY' && !(isRadio && !event.key.startsWith('Arrow'))) return;
-		if (event.key === 'ArrowRight' || event.key === 'n') {
+		if (logicalKey(event.key) === 'ArrowRight' || event.key === 'n') {
 			event.preventDefault();
 			step(1);
 		}
-		if (event.key === 'ArrowLeft' || event.key === 'p') {
+		if (logicalKey(event.key) === 'ArrowLeft' || event.key === 'p') {
 			event.preventDefault();
 			step(-1);
 		}
@@ -1536,10 +1537,12 @@
 					</a>
 					{#if complianceAssessment.framework?.name}
 						<span
-							class="hidden lg:block text-sm text-surface-600-400 truncate min-w-0 max-w-64"
+							class="hidden lg:flex items-center text-sm text-surface-600-400 min-w-0 max-w-64"
 							title={complianceAssessment.framework.name}
 						>
-							<i class="fa-solid fa-book mr-1"></i>{complianceAssessment.framework.name}
+							<i class="fa-solid fa-book mr-1"></i><span class="truncate"
+								>{complianceAssessment.framework.name}</span
+							>
 						</span>
 					{/if}
 					{#if assignmentStatusTag && flagsInTag && changesRequestedCount > 0}
@@ -1667,7 +1670,7 @@
 					<div class="hidden sm:flex items-center space-x-4 text-sm text-surface-600-400 shrink-0">
 						{#if complianceAssessment.eta}
 							<span
-								><i class="fa-solid fa-calendar mr-1"></i>{m.eta()}: {formatDate(
+								><i class="fa-solid fa-calendar mr-1"></i><bdi>{m.eta()}</bdi>: {formatDate(
 									new Date(`${complianceAssessment.eta}T00:00`),
 									false,
 									getLocale()
@@ -1709,7 +1712,7 @@
 							onclick={goToNextMissing}
 							data-testid="left-to-do"
 						>
-							{leftLabel}<i class="fa-solid fa-arrow-right ml-2"></i>
+							<span>{leftLabel}</span><i class="fa-solid fa-arrow-right ml-2"></i>
 						</button>
 					{:else}
 						<span class="text-sm font-semibold text-success-700-300" data-testid="left-to-do">
@@ -2315,7 +2318,7 @@
 															label={evidence.str}
 															data-testid="evidence-link"
 														>
-															<i class="fa-solid fa-file-lines mr-2"></i>{evidence.str}
+															<i class="fa-solid fa-file-lines mr-2"></i><bdi>{evidence.str}</bdi>
 														</Anchor>
 													</p>
 												{/each}
@@ -2406,7 +2409,9 @@
 																	href="/applied-controls/{ac.id}"
 																	label={ac.str}
 																>
-																	<i class="fa-solid fa-fire-extinguisher mr-2"></i>{ac.str}
+																	<i class="fa-solid fa-fire-extinguisher mr-2"></i><bdi
+																		>{ac.str}</bdi
+																	>
 																</Anchor>
 															</p>
 														{/each}
@@ -2494,7 +2499,7 @@
 																	>
 																		<td class="py-2">
 																			<i class="fa-solid fa-list-check mr-2 text-surface-500"
-																			></i>{task.str}
+																			></i><bdi>{task.str}</bdi>
 																		</td>
 																		<td class="py-2">{task.task_date ?? '--'}</td>
 																		<td class="py-2">

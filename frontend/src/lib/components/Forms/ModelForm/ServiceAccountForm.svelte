@@ -187,6 +187,7 @@
 		{form}
 		mandatory
 		optionsEndpoint="service-accounts/social-apps"
+		advancedLookup={false}
 		optionsLabelField="name"
 		field="social_app"
 		label={m.socialApp()}

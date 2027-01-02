@@ -17,6 +17,8 @@ version: 3
 publication_date: 2025-01-12
 provider: AICPA
 packager: intuitem
+labels:
+- BASELINE
 translations:
   es:
     name: SOC2-2017 Trust Services Criteria

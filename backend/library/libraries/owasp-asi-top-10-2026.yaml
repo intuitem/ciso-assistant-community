@@ -11,6 +11,8 @@ version: 2
 publication_date: '2025-12-09'
 provider: OWASP
 packager: intuitem
+labels:
+- AI
 translations:
   de:
     name: OWASP Top 10 für agentische Anwendungen 2026

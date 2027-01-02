@@ -13,6 +13,10 @@ version: 1
 publication_date: 2024-08-04
 provider: ANSSI
 packager: protocolpaladin
+labels:
+- HARDENING
+- CRYPTOGRAPHY
+- FRANCE
 objects:
   framework:
     urn: urn:protocolpaladin:risk:framework:anssi-recommandations-securite-relatives-tls

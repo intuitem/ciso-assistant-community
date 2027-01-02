@@ -12,6 +12,8 @@ version: 1
 publication_date: 2015-09-15
 provider: ISO
 packager: Nadia QOUDHADH
+labels:
+- ISO
 translations:
   fr:
     name: ISO 9001:2015 — Systèmes de management de la qualité — Exigences (synthèse)

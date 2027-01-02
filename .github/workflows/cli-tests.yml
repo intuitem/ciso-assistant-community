@@ -41,12 +41,9 @@ jobs:
       - name: Syntax check
         working-directory: ${{env.working-directory}}
         run: uv run python -m compileall -q clica.py ca_mcp
-      - name: Run pagination client tests
-        working-directory: ${{env.working-directory}}
-        run: uv run pytest tests/test_pagination_client.py -q
       - name: Run CLI tests
         working-directory: ${{env.working-directory}}
-        run: uv run pytest tests/test_cli.py tests/test_cli_backup_verify.py tests/test_cli_restore_report.py -q
+        run: uv run pytest tests -q --ignore=tests/mcp
       - name: Run MCP tools tests
         working-directory: ${{env.working-directory}}
         run: uv run pytest tests/mcp -q

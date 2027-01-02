@@ -247,6 +247,7 @@ def test_quick_form_events_hold_their_inline_dispatch_like_saves(
         submitted_by_id=None,
         decided_by_id=None,
         folder_id=None,
+        subject_summary=lambda: None,
     )
     with events.hold_inline_runs():
         with django_capture_on_commit_callbacks(execute=True):

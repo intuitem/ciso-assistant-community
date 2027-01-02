@@ -11,6 +11,9 @@ version: 3
 publication_date: 2026-10-03
 provider: "Junta Monetaria de la Rep\xFAblica Dominicana"
 packager: soluciones-ge
+labels:
+- FINANCE
+- DOMINICAN-REPUBLIC
 objects:
   framework:
     urn: urn:soluciones-ge:risk:framework:jm-181101-02

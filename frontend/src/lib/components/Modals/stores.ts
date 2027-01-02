@@ -81,24 +81,41 @@ export function getModalStore(): ModalStore {
  * Initializes the `modalStore`.
  */
 export function initializeModalStore(): ModalStore {
-	const modalStore = modalService();
-
-	return setContext(MODAL_STORE_KEY, modalStore);
+	return provideModalStore(modalService());
 }
 
+/** What `getModalStore` returns in the components below this one. */
+export const provideModalStore = (modalStore: ModalStore) =>
+	setContext(MODAL_STORE_KEY, modalStore);
+
 export type ModalStore = ReturnType<typeof modalService>;
-function modalService() {
+export function modalService() {
 	const { subscribe, set, update } = writable<ModalSettings[]>([]);
+	let lastRequest = 0;
+	const trigger = (modal: ModalSettings) => {
+		lastRequest++;
+		update((mStore) => {
+			mStore.push(modal);
+			return mStore;
+		});
+	};
 	return {
 		subscribe,
 		set,
 		update,
 		/** Append to end of queue. */
-		trigger: (modal: ModalSettings) =>
-			update((mStore) => {
-				mStore.push(modal);
-				return mStore;
-			}),
+		trigger,
+		/** For a dialog that first needs the server: call this before the wait, then open
+		 * the dialog with what it returns. If the user has left the page or asked for
+		 * another dialog meanwhile (a double click), it counts as dismissed. */
+		triggerLater: () => {
+			const request = ++lastRequest;
+			const from = window.location.pathname;
+			return (modal: ModalSettings) => {
+				if (request === lastRequest && window.location.pathname === from) trigger(modal);
+				else modal.response?.(undefined);
+			};
+		},
 		/**  Remove first item in queue. */
 		close: () =>
 			update((mStore) => {

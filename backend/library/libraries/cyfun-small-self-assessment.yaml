@@ -15,6 +15,11 @@ version: 2
 publication_date: 2025-07-03
 provider: CCB
 packager: intuitem
+labels:
+- BASELINE
+- NIS2
+- SMB
+- BELGIUM
 translations:
   fr:
     name: "CCB CyberFondamentaux Small - Auto-\xE9valuation"

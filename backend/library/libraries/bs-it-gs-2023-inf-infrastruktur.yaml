@@ -11,6 +11,10 @@ version: 1
 publication_date: 2024-05-18
 provider: BSI
 packager: intuitem
+labels:
+- BASELINE
+- PHYSICAL-SECURITY
+- GERMANY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:bs-it-gs-2023-inf-infrastruktur

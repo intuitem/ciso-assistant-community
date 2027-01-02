@@ -2,6 +2,7 @@
 	import * as m from '#paraglide/messages.js';
 	import { LOCALE_DISPLAY_MAP } from '#lib/utils/constants.js';
 	import { fetchAllPages } from '#lib/utils/pagination.js';
+	import { pptxTemplateError } from '#lib/utils/pptxTemplate.js';
 	import {
 		getModalStore,
 		type ModalStore,
@@ -9,6 +10,8 @@
 	} from '#lib/components/Modals/stores.js';
 
 	const modalStore: ModalStore = getModalStore();
+
+	type TemplateFormat = 'docx' | 'typst' | 'pptx';
 
 	interface WordTemplateVariable {
 		name: string;
@@ -19,7 +22,7 @@
 	interface WordTemplateInfo {
 		template_key: string;
 		description: string;
-		format: 'docx' | 'typst';
+		format: TemplateFormat;
 		default_languages: string[];
 		variables: WordTemplateVariable[];
 		overrides: string[];
@@ -110,6 +113,8 @@
 				}
 				const created = await createRes.json();
 				existing = created;
+				// Kept even if the file is refused, or the next try would create it again.
+				overrides.push(created);
 			}
 
 			// Upload the file
@@ -127,7 +132,7 @@
 				cancelEdit();
 			} else {
 				const errData = await uploadRes.json();
-				error = errData.file || JSON.stringify(errData);
+				error = pptxTemplateError(errData) ?? errData.file ?? JSON.stringify(errData);
 			}
 		} catch {
 			error = 'Failed to upload template';
@@ -139,6 +144,8 @@
 		const input = event.target as HTMLInputElement;
 		if (input.files?.[0]) {
 			uploadFile(input.files[0]);
+			// Or choosing the corrected file under the same name does nothing.
+			input.value = '';
 		}
 	}
 
@@ -197,9 +204,45 @@
 		return (LOCALE_DISPLAY_MAP as Record<string, string>)[code] ?? code.toUpperCase();
 	}
 
-	function isTypst(key: string): boolean {
-		return availableTemplates.find((t) => t.template_key === key)?.format === 'typst';
-	}
+	const FORMATS: Record<
+		TemplateFormat,
+		{ icon: string; accept: string; uploadHelp: () => string; syntaxHelp: () => string }
+	> = {
+		docx: {
+			icon: 'fa-file-word',
+			accept: '.docx',
+			uploadHelp: m.wordTemplateUploadHelp,
+			syntaxHelp: m.wordTemplateSyntaxHelp
+		},
+		typst: {
+			icon: 'fa-file-pdf',
+			accept: '.typ',
+			uploadHelp: m.typstTemplateUploadHelp,
+			syntaxHelp: m.typstTemplateSyntaxHelp
+		},
+		pptx: {
+			icon: 'fa-file-powerpoint',
+			accept: '.pptx',
+			uploadHelp: m.pptxTemplateUploadHelp,
+			syntaxHelp: m.pptxTemplateSyntaxHelp
+		}
+	};
+
+	const PPTX_TAGS: [string, () => string][] = [
+		['{{ variable }}', m.pptxTagValue],
+		['{%slide if rows %}', m.pptxTagSlideIf],
+		['{%slide for row in rows %}', m.pptxTagSlideFor],
+		['{%tr for row in rows %} ... {%tr endfor %}', m.pptxTagRow],
+		['{{ chart(data) }}', m.pptxTagChart],
+		['{{ matrix(view) }}', m.pptxTagMatrix],
+		['{{ radar(data) }}', m.pptxTagRadar],
+		['{{ killchain(data) }}', m.pptxTagKillChain],
+		['{{ badge(level) }}', m.pptxTagBadge]
+	];
+
+	const editingFormat = $derived(
+		availableTemplates.find((t) => t.template_key === editingKey)?.format ?? 'docx'
+	);
 
 	function getTemplateVariables(key: string): WordTemplateVariable[] {
 		return availableTemplates.find((t) => t.template_key === key)?.variables || [];
@@ -294,11 +337,7 @@
 				<!-- Current file info -->
 				{#if getOverride(editingKey, editingLang)?.file}
 					<div class="flex items-center gap-2 text-sm text-surface-600-400">
-						<i
-							class="fa-solid {isTypst(editingKey)
-								? 'fa-file-pdf'
-								: 'fa-file-word'} text-primary-500"
-						></i>
+						<i class="fa-solid {FORMATS[editingFormat].icon} text-primary-500"></i>
 						<span>{getOverride(editingKey, editingLang)?.file}</span>
 						<a
 							href="/fe-api/custom-word-templates/{getOverride(editingKey, editingLang)
@@ -318,13 +357,13 @@
 					<input
 						id="word-file-upload"
 						type="file"
-						accept={isTypst(editingKey) ? '.typ' : '.docx'}
+						accept={FORMATS[editingFormat].accept}
 						class="input mt-1"
 						onchange={handleFileInput}
 						disabled={uploading}
 					/>
 					<p class="text-xs text-surface-600-400 mt-1">
-						{isTypst(editingKey) ? m.typstTemplateUploadHelp() : m.wordTemplateUploadHelp()}
+						{FORMATS[editingFormat].uploadHelp()}
 					</p>
 				</div>
 
@@ -343,9 +382,15 @@
 							{m.templateVariables()}
 						</summary>
 						<p class="text-xs text-surface-600-400 mt-2 mb-3">
-							{isTypst(editingKey) ? m.typstTemplateSyntaxHelp() : m.wordTemplateSyntaxHelp()}
+							{FORMATS[editingFormat].syntaxHelp()}
 						</p>
-						{#if !isTypst(editingKey)}
+						{#if editingFormat === 'pptx'}
+							<div class="text-xs text-surface-600-400 mb-3 space-y-1 font-mono">
+								{#each PPTX_TAGS as [tag, meaning]}
+									<p>{tag} &mdash; {meaning()}</p>
+								{/each}
+							</div>
+						{:else if editingFormat === 'docx'}
 							<div class="text-xs text-surface-600-400 mb-3 space-y-1 font-mono">
 								<p>{'{{variable}}'} &mdash; simple value</p>
 								<p>{'{{image}}'} &mdash; inline image</p>
@@ -396,11 +441,7 @@
 					<hr class="border-surface-200-800" />
 				{/if}
 				<div class="flex items-center gap-4 px-4 py-3 hover:bg-surface-100-900 transition-colors">
-					<i
-						class="fa-solid {template.format === 'typst'
-							? 'fa-file-pdf'
-							: 'fa-file-word'} text-primary-500"
-					></i>
+					<i class="fa-solid {FORMATS[template.format].icon} text-primary-500"></i>
 					<div class="flex-1 min-w-0">
 						<div class="flex items-center gap-2">
 							<span class="font-medium">{templateName(template.template_key)}</span>

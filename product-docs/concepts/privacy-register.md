@@ -20,7 +20,7 @@ A **processing** lives in a **domain** and comprises the records that describe i
 | Object | What it records |
 |---|---|
 | **Processing** | An activity that operates on personal data (collect, store, transfer, delete). The central object |
-| **Purpose** | The lawful reason a processing exists, with its legal basis. Each processing has at least one purpose |
+| **Purpose** | The lawful reason a processing exists, with its legal basis. Each processing has at least one purpose, and one of them can be marked as its **Main purpose** |
 | **Personal data** | What is being processed (name, email, location, health record, biometric, …), with categories that map to GDPR sensitivity classes |
 | **Data subject** | The kind of individual the data refers to (employee, customer, prospect, …) |
 | **Data recipient** | The internal teams or external parties that receive the data |

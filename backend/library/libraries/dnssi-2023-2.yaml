@@ -9,6 +9,10 @@ version: 1
 publication_date: 2024-07-18
 provider: DGSSI
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- MOROCCO
 objects:
   framework:
     urn: urn:intuitem:risk:framework:dnssi-2023-2

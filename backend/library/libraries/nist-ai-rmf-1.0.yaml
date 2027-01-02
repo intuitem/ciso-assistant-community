@@ -10,6 +10,9 @@ version: 1
 publication_date: 2024-03-23
 provider: NIST
 packager: intuitem
+labels:
+- AI
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:nist-ai-rmf-1.0

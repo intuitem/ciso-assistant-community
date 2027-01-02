@@ -347,7 +347,7 @@
 					{#each items as item}
 						<li class="relative">
 							<span
-								class="absolute top-1.5 -left-6 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-(--portal-accent)"
+								class="absolute top-1.5 -left-6 h-2.5 w-2.5 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-(--portal-accent)"
 								aria-hidden="true"
 							></span>
 							<time datetime={item.target?.date} class="text-sm text-surface-600-400"

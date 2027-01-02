@@ -709,6 +709,34 @@ class TestWebhookHardening:
         )
         assert resp.status_code == 404
 
+    def test_hook_url_needs_change_permission(self):
+        from django.contrib.auth.models import Permission
+
+        from automation.workflows.views import WorkflowTriggerViewSet
+        from iam.models import RoleAssignment
+
+        registration = self._hooked_workflow().triggers.get(node_ref="hook")
+        view = WorkflowTriggerViewSet.as_view({"get": "hook_url"})
+
+        def hook_url(email, codenames):
+            user = User.objects.create_user(email=email)
+            role = Role.objects.create(name=email)
+            role.permissions.set(Permission.objects.filter(codename__in=codenames))
+            ra = RoleAssignment.objects.create(
+                user=user, role=role, folder=registration.folder, is_recursive=True
+            )
+            ra.perimeter_folders.add(registration.folder)
+            req = APIRequestFactory().get("/")
+            force_authenticate(req, user=user)
+            return view(req, pk=str(registration.id))
+
+        viewer = hook_url("viewer@example.com", ["view_workflowtrigger"])
+        changer = hook_url(
+            "changer@example.com", ["view_workflowtrigger", "change_workflowtrigger"]
+        )
+        assert viewer.status_code == 403
+        assert changer.data == {"secret": registration.secret}
+
     def test_inbound_hooks_kill_switch(self, settings):
         # Environments that want no unauthenticated ingress disable all
         # hooks uniformly; a valid URL is indistinguishable from a wrong one.

@@ -728,7 +728,7 @@
 		box-shadow:
 			0 2px 12px color-mix(in srgb, var(--accent) 8%, transparent),
 			0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent);
-		transform: translateX(3px);
+		transform: translateX(calc(3px * var(--inline-sign)));
 	}
 
 	.result-score-bar {
@@ -826,7 +826,7 @@
 		color: #cbd5e1;
 		font-size: 11px;
 		opacity: 0;
-		transform: translateX(-4px);
+		transform: translateX(calc(-4px * var(--inline-sign)));
 		transition:
 			opacity 0.15s ease,
 			transform 0.15s ease,

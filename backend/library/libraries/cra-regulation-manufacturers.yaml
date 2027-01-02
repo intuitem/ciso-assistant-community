@@ -15,6 +15,9 @@ version: 1
 publication_date: 2026-12-15
 provider: EU
 packager: intuitem
+labels:
+- PRODUCT-SECURITY
+- EU
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:cra-regulation-manufacturers

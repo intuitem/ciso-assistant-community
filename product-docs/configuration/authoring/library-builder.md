@@ -203,6 +203,8 @@ A [quick form](../../concepts/quick-forms.md) is a short questionnaire made of p
 
 ### Score the form and name its subject
 
+Under the form's description, write in one sentence when to use it. People see it as **Use it when**, [next to what the form does](../../concepts/quick-forms.md#say-what-the-form-is-for).
+
 Open **Form settings** at the top of the editor:
 
 - **Score** — how the form score is built from the answers: **Sum of questions**, **Average of questions**, **Sum of page scores** or **Average of page scores**, with a minimum and maximum. Rules read the unrounded value as `response.score`. Scores are decimals: write `3.0` rather than `3` when testing equality.
@@ -249,6 +251,7 @@ A **journey preset** is a reusable template for a journey — the bundle of audi
 
 1. Click **Add step**, or hover the gap between two steps and click **Insert step** to splice one in.
 2. Per step set a **title** (a verb phrase users see in the journey progress — _"Define the perimeter"_, _"Run the audit"_), an optional **description**, and an **ID** (auto-generated `step_1`…; edit to something meaningful like `perimeter_setup`).
+3. Tick **Needs approval** if the step must be signed off: nobody can mark it as done, it is completed when an approver approves it. When an existing journey is upgraded, a step already done or skipped stays as it is. Approvers are not part of the library: an administrator can set them on the installed template (see [Security in projects](../../guides/security-in-projects.md#optional-set-who-approves)).
 
 Keep one milestone per step — the instantiation UI uses step boundaries as natural pause points.
 

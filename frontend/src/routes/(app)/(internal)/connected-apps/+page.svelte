@@ -51,6 +51,7 @@
 	}
 
 	async function modalRevokeForEveryone(row: any): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const res = await fetch(`/connected-apps/apps/${row.client_id}`);
 		if (!res.ok) return;
 		const group = await res.json();
@@ -73,7 +74,7 @@
 			title: m.connectedAppRevokeGroupTitle({ name: group.name }),
 			body
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 </script>
 

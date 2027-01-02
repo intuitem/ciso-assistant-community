@@ -17,6 +17,9 @@ version: 2
 publication_date: 2019-07-01
 provider: APRA
 packager: intuitem
+labels:
+- FINANCE
+- AUSTRALIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cps-234

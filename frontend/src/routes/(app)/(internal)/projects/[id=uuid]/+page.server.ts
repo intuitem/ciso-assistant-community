@@ -1,6 +1,7 @@
 import { getModelInfo } from '#lib/utils/crud.js';
 import { loadDetail } from '#lib/utils/load.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import type { FormGuide } from '#lib/utils/quickForms.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import type { PageServerLoad } from './$types';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
@@ -88,9 +89,13 @@ export const load: PageServerLoad = async (event) => {
 			() => []
 		)
 	]);
-	const securityForms: { id: string; name: string; open_response?: string | null }[] = formsRes.ok
-		? await formsRes.json()
-		: [];
+	const securityForms: {
+		id: string;
+		name: string;
+		description: string | null;
+		guide: FormGuide;
+		open_response?: string | null;
+	}[] = formsRes.ok ? await formsRes.json() : [];
 
 	return {
 		...detail,

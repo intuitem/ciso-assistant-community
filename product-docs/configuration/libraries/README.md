@@ -61,6 +61,7 @@ Not sure where to start? Use the table below to find the page that matches your 
 
 | If you want to... | Start here |
 | --- | --- |
+| Find a shipped library by topic, sector or country | [Find a library by label](library-labels.md) |
 | Create your first framework from an Excel file | [Create a Library](create-library.md) |
 | Follow a complete small example | [Guided example: create your first framework](guided-example.md) |
 | Browse the available sample workbooks | [Examples](examples.md) |

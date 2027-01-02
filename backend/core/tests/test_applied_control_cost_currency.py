@@ -25,7 +25,7 @@ class Control:
 
 @pytest.fixture
 def global_currency(monkeypatch):
-    monkeypatch.setattr("core.serializers.get_global_currency", lambda: "€")
+    monkeypatch.setattr("core.serializers.risk_assets.get_global_currency", lambda: "€")
 
 
 def currency_of(cost):

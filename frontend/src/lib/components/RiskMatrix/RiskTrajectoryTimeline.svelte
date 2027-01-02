@@ -52,11 +52,11 @@
 			{#each milestones as milestone (milestone.date)}
 				<button
 					type="button"
-					class="absolute -translate-x-1/2 top-0 w-2.5 h-2.5 rounded-full border-2 border-primary-500 transition-transform hover:scale-150 {milestone.offset <=
+					class="absolute -translate-x-1/2 rtl:translate-x-1/2 top-0 w-2.5 h-2.5 rounded-full border-2 border-primary-500 transition-transform hover:scale-150 {milestone.offset <=
 					dayOffset
 						? 'bg-primary-500'
 						: 'bg-surface-50-950'}"
-					style="left: {pct(milestone.offset)}%;"
+					style="inset-inline-start: {pct(milestone.offset)}%;"
 					aria-label={format(milestone.date)}
 					onmouseenter={() => (hovered = milestone)}
 					onmouseleave={() => (hovered = null)}

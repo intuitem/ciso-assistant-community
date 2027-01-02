@@ -20,6 +20,9 @@ version: 1
 publication_date: 2026-12-26
 provider: NCA
 packager: community
+labels:
+- CRITICAL-INFRASTRUCTURE
+- SAUDI-ARABIA
 translations:
   ar:
     name: "\u0636\u0648\u0627\u0628\u0637 \u0627\u0644\u0623\u0645\u0646 \u0627\u0644\

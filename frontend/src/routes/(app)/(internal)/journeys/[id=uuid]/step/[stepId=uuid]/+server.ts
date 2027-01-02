@@ -11,7 +11,7 @@ export const PATCH: RequestHandler = async ({ params, request, fetch }) => {
 	});
 
 	if (!response.ok) {
-		const error = await response.json().catch(() => ({ error: 'Failed to update step' }));
+		const error = await response.json().catch(() => ({ error: 'anErrorOccurred' }));
 		return Response.json(error, { status: response.status });
 	}
 

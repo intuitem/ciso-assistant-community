@@ -15,6 +15,8 @@ copyright: ANSSI
 version: 1
 provider: ANSSI
 packager: intuitem
+labels:
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cahier-des-charges-label-ebios-rm-v3.1

@@ -34,6 +34,27 @@ def test_restore_full_says_when_only_the_database_will_be_restored():
         assert list(post.call_args.kwargs["files"]) == ["backup"]
 
 
+def test_restore_full_says_when_the_reply_is_not_json():
+    not_json = MagicMock()
+    not_json.status_code = 200
+    not_json.json.side_effect = ValueError("Expecting value")
+    not_json.text = "<html>proxy login</html>"
+
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest)
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.post", return_value=not_json),
+        ):
+            result = CliRunner().invoke(restore_full, ["--src-dir", dest])
+
+    assert result.exit_code == 1
+    assert "outcome is unknown" in result.output.replace("\n", " ")
+    assert "restored successfully" not in result.output
+
+
 def test_restore_full_reports_attachments_missing_from_the_backup_directory():
     entry = {
         "id": "rev-1",
@@ -242,3 +263,12 @@ def _restore_response(payload=None):
     mocked_response.status_code = 200
     mocked_response.json.return_value = payload or {"status": "success"}
     return mocked_response
+
+
+def test_restore_full_prints_markup_characters_in_a_mismatched_filename():
+    entry = {**_entry("rev-1"), "filename": "report[bold].pdf", "hash": "0" * 64}
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [entry])
+        _, summary, _ = _run_restore(dest)
+
+    assert "Hash mismatch for report[bold].pdf, skipping" in summary

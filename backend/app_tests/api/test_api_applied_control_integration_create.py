@@ -32,7 +32,7 @@ def _config(provider_name, settings):
 def _create(client, captured, **extra):
     task = MagicMock()
     with (
-        patch("core.views.sync_object_to_integrations", task),
+        patch("core.views.controls.sync_object_to_integrations", task),
         patch("integrations.tasks.sync_object_to_integrations", task),
         captured(execute=True),
     ):
@@ -96,7 +96,7 @@ def test_remote_object_id_links_existing_object(
 def _edit(client, captured, control_id, **fields):
     task = MagicMock()
     with (
-        patch("core.views.sync_object_to_integrations", task),
+        patch("core.views.controls.sync_object_to_integrations", task),
         patch("integrations.tasks.sync_object_to_integrations", task),
         captured(execute=True),
     ):

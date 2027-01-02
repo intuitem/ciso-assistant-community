@@ -30,6 +30,9 @@ version: 1
 publication_date: '2026-06-01'
 provider: EUROPEAN COMMISSION
 packager: intuitem
+labels:
+- CLOUD
+- EU
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cloud-sovereignty-framework-2026

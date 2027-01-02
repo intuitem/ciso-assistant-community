@@ -18,6 +18,10 @@ version: 2
 publication_date: 2024-10-22
 provider: DGA/SSDI
 packager: intuitem
+labels:
+- BASELINE
+- DEFENCE
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:formulaire-sdi-secnum-2216
@@ -57,19 +61,19 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de prise
               en compte du risque cyber ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-1:question:1:choice:1
                 value: "Le risque cyber n'est pas présent dans la gestion des risques
                   ou l'entreprise n'a pas de gestion des risques formalisée."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-1:question:1:choice:2
                 value: "L'entreprise a une gestion des risques formalisée, le risque
                   cyber est adressé sur un projet ou domaine particulier."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-1:question:1:choice:3
                 value: "L'entreprise a une gestion des risques formalisée couvrant
                   le risque cyber sur l'ensemble de la société."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-1:question:1:choice:4
                 value: "L'entreprise a un process de gestion des risques, couvrant
                   le risque cyber sur l'ensemble de la société. Ce process a une gouvernance
@@ -97,20 +101,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence d'identification
               des biens sensibles ? "
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-2:question:1:choice:1
                 value: "Il n'y a pas d'analyse de la sensibilité des informations."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-2:question:1:choice:2
                 value: "Certaines informations sont identifiées comme sensibles avec
                   un traitement adapté mais la démarche n'est pas systématisée."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-2:question:1:choice:3
                 value: "L'entreprise a effectué une analyse de la sensibilité des
                   informations en sa possession  et dispose : d'une approche globale
                   garantissant la sécurité de l'ensemble ou d'un inventaire de ces
                   informations sensibles, de leurs lieux de stockage et de traitement."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-2:question:1:choice:4
                 value: "L'entreprise procède à la catégorisation des informations
                   en sa possession en fonction de leur sensibilité, et dispose de
@@ -140,19 +144,19 @@ objects:
             text: "Comment vous positionnez-vous par rapport l'exigence de politique
               de sécurité des systèmes d'information ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-3:question:1:choice:1
                 value: "Il n'y a pas de rôle défini en lien avec la cybersécurité."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-3:question:1:choice:2
                 value: "Le rôle est tenu ou partiellement tenu, éventuellement distribué
                   sur plusieurs personnes, sans formalisation."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-3:question:1:choice:3
                 value: "Un responsable pour l'ensemble de l'entreprise est nommé par
                   la direction. Les moyens mis à disposition permettent une couverture
                   partielle des risques cyber."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-3:question:1:choice:4
                 value: "Un responsable pour l'ensemble de l'entreprise est officialisé
                   dans une organisation publiée avec des responsabilités explicitées
@@ -182,20 +186,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de gestion
               des ressources humaines ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-4:question:1:choice:1
                 value: "Il n'existe pas de sensibilisation à la cyber sécurité dans
                   l'entreprise."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-4:question:1:choice:2
                 value: "Des sensibilisations ont été réalisées, sans systématisation
                   ni récurrence."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-4:question:1:choice:3
                 value: "Chaque utilisateur des systèmes d'information a reçu au moins
                   une sensibilisation aux risques cyber et aux bons comportements
                   à adopter."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-4:question:1:choice:4
                 value: "Une sensibilisation est réalisée de manière récurrente pour
                   l'ensemble des salariés ; elle est adaptée aux positionnements et
@@ -222,20 +226,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de cartographie
               ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-5:question:1:choice:1
                 value: "Il n'y a pas de cartographie des actifs et de leurs interconnexions
                   ou pas à jour, ou ne comprenant pas tous les éléments indispensables."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-5:question:1:choice:2
                 value: "Existence d'une cartographie comprenant les premiers éléments
                   indispensables aux opérations de sécurité numérique Niveau 1 du
                   guide ANSSI."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-5:question:1:choice:3
                 value: "Existence d'une cartographie orientée sur la sécurité numérique.
                   Niveau 2 du guide ANSSI."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-5:question:1:choice:4
                 value: "Existence d'une cartographie exhaustive et détaillée, qui
                   intègre les besoins de sécurité numérique. Niveau 3 du guide ANSSI."
@@ -265,22 +269,22 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de filtrage
               ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-6:question:1:choice:1
                 value: "Il n'y a pas de politique de contrôle de l'accès à internet."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-6:question:1:choice:2
                 value: "Les points de connexion entre le SI et l'internet sont identifiés
                   et maitrisés. Des dispositifs de sécurité minimaux (ex : ceux intégrés
                   aux moyens de connexion \"box\") sont en place et configurés. (ex
                   : configuration du routeur et du firewall)."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-6:question:1:choice:3
                 value: "Les points de connexion entre le SI et l'internet sont identifiés
                   et maitrisés. Des dispositifs de sécurité dédiés (firewall / proxy)
                   y sont déployés pour se prémunir des attaques. Le proxy  utilise
                   à minima un filtrage par catégorie de sites (ex : sites malveillants)"
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-6:question:1:choice:4
                 value: "Des dispositifs de sécurité dédiés y sont déployés pour se
                   prémunir des attaques. L'ensemble est à l'état de l'art, incluant
@@ -310,21 +314,21 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de sécurité
               des réseaux sans fils ? "
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-7:question:1:choice:1
                 value: "Les accès sans fil sont disponibles et le mot de passe est
                   accessible à tous."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-7:question:1:choice:2
                 value: "L'accès sans fil est disponible avec une séparation des usages
                   (guest et employés). Les mots de passe ne sont pas changés régulièrement."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-7:question:1:choice:3
                 value: "L' accès sans fil est disponible et les accès visiteurs sont
                   activés à la demande avec limitation dans le temps (24h). Seuls
                   les terminaux identifiés sont autorisés sur le réseau sans fil de
                   l'entreprise. (ex : contrôle des adresse MAC)"
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-7:question:1:choice:4
                 value: "L'accès sans fil est disponible et déployé selon les préconisations
                   de l'ANSSI sur la sécurisation du WIFI (ou : pas d'accès sans fil)"
@@ -351,21 +355,21 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de support
               d'informations sensibles ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-8:question:1:choice:1
                 value: Il n'y a pas de traitement particulier des supports des informations
                   sensibles.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-8:question:1:choice:2
                 value: "Des outils et des moyens permettant d'assurer la sécurité
                   (stockage, chiffrement, moyens de destruction) sont disponibles."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-8:question:1:choice:3
                 value: "Les supports contenant des informations sensibles sont stockés
                   en lieu sûr et / ou chiffrés. En fin de vie, ces supports font l'objet
                   d'un traitement spécifique garantissant l'effacement sécurisé ou
                   la destruction."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:0_gouvernance-8:question:1:choice:4
                 value: "Les supports contenant des informations sensibles sont stockés
                   en lieu sûr et / ou chiffrés durant tout leur cycle de vie y compris
@@ -397,20 +401,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de protection
               des équipements mobiles ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-9:question:1:choice:1
                 value: "Il n'y a pas de politique particulière pour les terminaux
                   nomades."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-9:question:1:choice:2
                 value: "Des mesures permettant d'assurer la sécurité des équipements
                   mobiles sont disponibles mais leur usage n'est ni obligatoire ni
                   systématique."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-9:question:1:choice:3
                 value: "Tous les terminaux nomades disposent de moyens de protection
                   antivol (si possible) et d'un chiffrement des données."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-9:question:1:choice:4
                 value: "Tous les terminaux nomades disposent de moyens de protection
                   antivol (si possible) et d'un chiffrement des données. L'ensemble
@@ -436,19 +440,19 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence d'accès
               aux SI ? "
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-10:question:1:choice:1
                 value: "Les accès distant au SI de l'entreprise ne sont pas sécurisés."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-10:question:1:choice:2
                 value: "Les accès distant au SI de l'entreprise sont sécurisés par
                   VPN ou équivalent."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-10:question:1:choice:3
                 value: "Les accès distant au SI de l'entreprise sont sécurisés par
                   VPN ou équivalent et nécessitent une authentification multi-facteurs
                   (MFA)."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-10:question:1:choice:4
                 value: "Les accès distant au SI de l'entreprise sont sécurisés par
                   VPN ou équivalent et nécessitent une authentification multi-facteurs
@@ -478,24 +482,24 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de accès
               aux SI? "
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-11:question:1:choice:1
                 value: "Tout matériel est connectable au réseau d'entreprise, y compris
                   les matériels personnels."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-11:question:1:choice:2
                 value: "Seuls les terminaux fournis par l'entreprise sont autorisés
                   sur les réseaux de l'entreprise. Les utilisateurs peuvent être administrateurs
                   de leurs postes ou d'un terminal de service. Il existe une charte
                   d'utilisation."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-11:question:1:choice:3
                 value: "Seuls les terminaux fournis par l'entreprise peuvent techniquement
                   se connecter aux réseaux de l'entreprise (ex : contrôle adresse
                   MAC). Les utilisateurs ne sont pas administrateurs mais peuvent
                   avoir accès à un compte local d'administration.Il existe une charte
                   d'utilisation."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-11:question:1:choice:4
                 value: "Seuls les terminaux fournis par l'entreprise peuvent techniquement
                   se connecter aux réseaux de l'entreprise (ex : 802.1.x), et leurs
@@ -532,19 +536,19 @@ objects:
             type: unique_choice
             text: "Comment vous positionnez-vous par rapport à l'exigence de MCS ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-12:question:1:choice:1
                 value: "L'entreprise réalise certaines mises à jour, sans que ce soit
                   automatique."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-12:question:1:choice:2
                 value: "L'entreprise a configuré, sur les logiciels qui le permettent,
                   des installations automatiques des mises à jour publiées par l'éditeur."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-12:question:1:choice:3
                 value: "L'entreprise a un processus formalisé de configuration et
                   de suivi des mises à jour pour l'ensemble de ses SI."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-12:question:1:choice:4
                 value: "L'entreprise a un processus formalisé de configuration et
                   de suivi des mises à jour pour l'ensemble de ses SI. Ce processus
@@ -572,19 +576,19 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de protection
               Malware ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-13:question:1:choice:1
                 value: L'entreprise ne dispose pas d'antivirus ou d'antimalware.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-13:question:1:choice:2
                 value: L'entreprise dispose d'un logiciel de protection sur une partie
                   du parc de terminaux de l'entreprise.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-13:question:1:choice:3
                 value: "Tous les SI de l'entreprise sont sécurisés par au moins un
                   logiciel de protection, dont la base antivirale ou règle de détection
                   est en mise à jour automatique."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-13:question:1:choice:4
                 value: "La sécurité des SI est assurée par une surveillance multiple
                   (antivirus, EDR, surveillance des flux et des données stockées,
@@ -614,17 +618,17 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de protection
               Malware ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-14:question:1:choice:1
                 value: L'entreprise utilise un service de messagerie grand public.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-14:question:1:choice:2
                 value: L'entreprise utilise un service de messagerie professionnelle.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-14:question:1:choice:3
                 value: "La messagerie professionnelle est sécurisée par des outils
                   (à minima anti spam et antivirus)."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-14:question:1:choice:4
                 value: "La messagerie professionnelle est sécurisée par des outils
                   (à minima anti spam et antivirus) et la configuration spécifique
@@ -662,20 +666,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de contrôle
               d'accès ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-15:question:1:choice:1
                 value: Il n'y a pas de politique de gestion des droits utilisateurs.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-15:question:1:choice:2
                 value: "Il existe des restrictions d'accès à certaines ressource,
                   application ou informations mais sans politique générale formelle."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-15:question:1:choice:3
                 value: "Chaque utilisateur est identifié et authentifié individuellement.
                   L'accès aux informations, ressources et applications est restreint
                   à celles explicitement autorisées.Les exceptions sont identifiées
                   et gérées spécifiquement."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-15:question:1:choice:4
                 value: "Chaque utilisateur est identifié et authentifié individuellement.
                   L'accès aux informations, ressources et applications est restreint
@@ -706,18 +710,18 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence d'authentification
               ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-16:question:1:choice:1
                 value: Il n'y a pas de politique de gestion des secrets (MdP).
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-16:question:1:choice:2
                 value: Il existe une politique de gestion des secrets mais il n'y
                   a pas de contrainte technique obligeant le respect de cette politique.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-16:question:1:choice:3
                 value: Il existe une politique de gestion des secrets avec une contrainte
                   technique obligeant le respect de cette politique
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-16:question:1:choice:4
                 value: "L'entreprise dispose d'un politique de gestion des secrets,
                   implémentée automatiquement et qui respecte des critères reconnus
@@ -739,21 +743,21 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de mesures
               physiques ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-17:question:1:choice:1
                 value: "Il n'y a pas de gestion des accès à l'intérieur des sites
                   de l'entreprise."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-17:question:1:choice:2
                 value: "Certains locaux sont sécurisés et leur accès est restreint
                   aux seules personnes explicitement autorisées (ex : salle serveur
                   fermée à clef)."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-17:question:1:choice:3
                 value: "Tous les locaux de stockage / archivage de données (salles
                   serveurs, sauvegardes, archives) sont sécurisés et leur accès est
                   restreint aux seules personnes explicitement autorisées."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-17:question:1:choice:4
                 value: "Tous les locaux de l'entreprise disposent de mesures physiques
                   et organisationnelles de contrôle d'accès (accès restreint et tracé
@@ -775,21 +779,21 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de mesures
               physiques ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-18:question:1:choice:1
                 value: "Il n'y a pas de gestion des accès pour les visiteurs à l'intérieur
                   des sites de l'entreprise et la dimension et les usages de l'entreprise
                   ne permet pas de distinguer clairement les employés des visiteurs. "
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-18:question:1:choice:2
                 value: "Les visiteurs sont enregistrés à l'arrivée sur site, et peuvent
                   ensuite circuler librement.  La dimension et les usages de l'entreprise
                   ne permet pas de distinguer clairement les employés des visiteurs. "
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-18:question:1:choice:3
                 value: "Les visiteurs sont enregistrés. Des signes distinctifs (badges,
                   …) permettent aux employés de les identifier."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-18:question:1:choice:4
                 value: "Les visiteurs sont enregistrés et leur identité est vérifiée.
                   Des droits de circulation leur sont attribués ou ils sont accompagnés."
@@ -828,25 +832,25 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de comptes
               d’administration ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-19:question:1:choice:1
                 value: L'entreprise n'a pas mis en place de politique stricte de gestion
                   des droits.
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-19:question:1:choice:2
                 value: "Chaque utilisateur du SI doit avoir un compte individualisé
                   ne disposant pas de privilèges administrateur sur son poste de travail.
                   Les droits d'administrateurs sont donnés aux personnels assurant
                   effectivement une gestion du SI ou temporairement (administration
                   locale avec désactivation automatique des droits)."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-19:question:1:choice:3
                 value: "Chaque utilisateur du SI doit avoir un compte individualisé
                   ne disposant pas de privilèges administrateur sur son poste de travail.
                   Les droits d'administrateurs sont donnés aux personnels assurant
                   effectivement une gestion du SI.Les règles d'octroi des droits d'administration
                   font l'objet d'une politique stricte."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:1_protection-19:question:1:choice:4
                 value: "Chaque utilisateur du SI doit avoir un compte individualisé
                   ne disposant pas de privilèges administrateur sur son poste de travail.
@@ -883,21 +887,21 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de gestion
               des incidents ?"
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:2_défense-20:question:1:choice:1
                 value: "L'entreprise n'a pas formalisé de dispositif d'alerte en cas
                   d'incident de cyber sécurité."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:2_défense-20:question:1:choice:2
                 value: "L'entreprise a formalisé un dispositif d'alerte."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:2_défense-20:question:1:choice:3
                 value: "L'entreprise dispose d'un plan de gestion des incidents de
                   cybersécurité formalisé intégrant explicitement l'identification
                   des personnels à mobiliser, leur rôle et l'alerte de ses clients.
                   Dans le cas où l'entreprise possède une connexion avec le SI de
                   son client, elle  peut remonter l'alerte en moins de 24h."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:2_défense-20:question:1:choice:4
                 value: "L'entreprise dispose d'un plan de gestion des incidents de
                   cybersécurité formalisé et testé annuellement intégrant explicitement\
@@ -934,20 +938,20 @@ objects:
             text: "Comment vous positionnez-vous par rapport à l'exigence de sauvegarde
               et restauration ? "
             choices:
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:3_résilience-21:question:1:choice:1
                 value: "La sauvegarde des informations et données est laissée à l'initiative
                   des salariés ou d'équipes."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:3_résilience-21:question:1:choice:2
                 value: "L'entreprise a au moins un système de sauvegarde automatique
                   qui protège les données sensibles."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:3_résilience-21:question:1:choice:3
                 value: "L'entreprise à plusieurs systèmes de sauvegardes avec une
                   indépendance.Les données sensibles et permettant une reprise rapide
                   sont couvertes."
-              - urn: 
+              - urn:
                   urn:intuitem:risk:req_node:formulaire-sdi-secnum-2216:3_résilience-21:question:1:choice:4
                 value: "Une politique de sauvegarde est établie établissant les données
                   sauvegardées.L'entreprise à un système de sauvegarde qui respecte

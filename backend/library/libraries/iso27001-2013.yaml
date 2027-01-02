@@ -9,6 +9,9 @@ version: 2
 publication_date: 2026-09-26
 provider: ISO/IEC
 packager: intuitem
+labels:
+- BASELINE
+- ISO
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 objects:

@@ -278,7 +278,7 @@
 												<span class="text-error-700-300 whitespace-pre-wrap break-words min-w-0"
 													>{fmt(change.from)}</span
 												>
-												<span class="text-surface-400 shrink-0">→</span>
+												<span class="rtl:-scale-x-100 text-surface-400 shrink-0">→</span>
 												<span class="text-success-700-300 whitespace-pre-wrap break-words min-w-0"
 													>{fmt(change.to)}</span
 												>

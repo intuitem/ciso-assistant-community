@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.db.models import Model, Prefetch, Q
+from iam.models import RoleAssignment
 
 from . import aggregates as _aggregates
 from .entries import READABLE_MODELS, ReadEntry
@@ -118,9 +119,10 @@ class ReadScope:
         """``queryset`` restricted to what this scope may see of ``model``."""
         if self.viewable is not None:
             queryset = queryset.filter(id__in=self.viewable(model))
-        if get_model_field(model, "folder"):
-            queryset = queryset.filter(folder_id__in=self.folder_ids)
-        return queryset
+        # A model without its own folder is scoped as permissions are: a
+        # solution through its provider entity.
+        lookup = RoleAssignment.get_iam_folder_field(model)
+        return queryset.filter(**{f"{lookup}__in": self.folder_ids})
 
     def narrow_related(self, model, queryset):
         """Same, for objects hanging off a row already in scope."""

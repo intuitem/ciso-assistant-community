@@ -188,7 +188,8 @@
 							<span class="font-semibold">{row.key}. {row.name}</span>
 							<span class="mt-1 flex flex-wrap items-center gap-1 text-xs">
 								{#each row.points as point, i (point.stage)}
-									{#if i > 0}<span class="text-surface-500">→</span>{/if}
+									{#if i > 0}<span class="inline-block rtl:-scale-x-100 text-surface-500">→</span
+										>{/if}
 									<span
 										class="badge {onColor(point.level && levels[point.level]?.color)}"
 										style="background-color: {(point.level && levels[point.level]?.color) ||

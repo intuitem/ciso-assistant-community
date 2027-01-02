@@ -1664,6 +1664,14 @@ msgstr "Généré le"
 msgid "Compliant without evidence"
 msgstr "Conforme sans preuve"
 
+#: core/templates/core/audit_report.html
+msgid ""
+"Some applied controls or evidences linked to this audit are not included, "
+"because you cannot view them."
+msgstr ""
+"Certaines mesures appliquées ou preuves liées à cet audit ne sont pas "
+"incluses, car vous ne pouvez pas les consulter."
+
 #: core/templates/snippets/req_node.html:96
 msgid "No evidence"
 msgstr "Aucune preuve"

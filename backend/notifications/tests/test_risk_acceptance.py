@@ -117,7 +117,7 @@ def test_create_with_submit_asks_the_approver(
     serializer = SimpleNamespace(save=lambda: acceptance)
     with (
         _producer(django_capture_on_commit_callbacks) as (notify, _send_email),
-        patch("core.views.dispatch_webhook_event"),
+        patch("core.views.base.dispatch_webhook_event"),
     ):
         view.perform_create(serializer)
 
@@ -221,7 +221,7 @@ def test_approver_change_on_a_submitted_acceptance_asks_the_new_approver(
     serializer = SimpleNamespace(instance=acceptance, save=save)
     with (
         _producer(django_capture_on_commit_callbacks) as (notify, _send_email),
-        patch("core.views.dispatch_webhook_event"),
+        patch("core.views.base.dispatch_webhook_event"),
     ):
         view.perform_update(serializer)
 

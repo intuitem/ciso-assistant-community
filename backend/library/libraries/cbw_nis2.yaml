@@ -33,6 +33,9 @@ version: 1
 publication_date: 2026-08-07
 provider: ADR (Auditdienst Rijk) & NOREA
 packager: intuitem
+labels:
+- NIS2
+- NETHERLANDS
 translations:
   en:
     name: Cbw (NIS2) Control Framework (v1.2)

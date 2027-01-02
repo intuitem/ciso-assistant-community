@@ -15,6 +15,9 @@ version: 1
 publication_date: 2026-10-22
 provider: Bundesministerium des Innern
 packager: intuitem
+labels:
+- NIS2
+- GERMANY
 objects:
   frameworks:
   - urn: urn:intuitem:risk:framework:bsi-bsig-nis2-2025

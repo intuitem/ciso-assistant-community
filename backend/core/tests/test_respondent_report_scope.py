@@ -150,6 +150,45 @@ def test_csv_and_xlsx_hold_only_assigned_rows_without_hidden_fields(setup):
 
 
 @pytest.mark.django_db
+def test_xlsx_questions_sheet_holds_only_assigned_rows(setup):
+    client, audit, ra1, ra2, *_ = setup
+    for ra, tag in ((ra1, "RA1"), (ra2, "RA2")):
+        question = Question.objects.create(
+            requirement_node=ra.requirement,
+            urn=f"urn:test:q:{tag.lower()}",
+            text=f"QUESTION_{tag}",
+            type=Question.Type.TEXT,
+            folder=ra.requirement.folder,
+        )
+        Answer.objects.create(
+            requirement_assessment=ra,
+            question=question,
+            value=f"ANSWER_{tag}",
+            folder=ra.folder,
+        )
+
+    def rows(user_client):
+        workbook = openpyxl.load_workbook(
+            io.BytesIO(user_client.get(_url(audit, "xlsx")).content)
+        )
+        header, *values = workbook["Questions"].iter_rows(values_only=True)
+        records = [dict(zip(header, value)) for value in values]
+        return {(r["question"], r["answer"], r["compliance_result"]) for r in records}
+
+    # The respondent does not see the result, nor the other respondent's requirement.
+    assert rows(client) == {("QUESTION_RA1", "ANSWER_RA1", None)}
+
+    auditor = APIClient()
+    auditor.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    assert rows(auditor) == {
+        ("QUESTION_RA1", "ANSWER_RA1", "non_compliant"),
+        ("QUESTION_RA2", "ANSWER_RA2", "non_compliant"),
+    }
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     "action",
     [

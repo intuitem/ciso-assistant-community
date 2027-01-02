@@ -42,6 +42,7 @@
 		name?: string;
 		str?: string;
 		code?: string;
+		path?: { id: string }[];
 	}
 
 	interface Props {
@@ -87,6 +88,8 @@
 		}[];
 		fkOptions?: Record<string, Option[]>;
 		workflowId: string;
+		workflowFolderId?: string | null;
+		rootFolderId?: string | null;
 		versionId?: string | null;
 		registrationsByRef?: Record<string, any>;
 		onRegistrationsChanged?: () => void;
@@ -121,6 +124,8 @@
 		readableModels = [],
 		fkOptions = {},
 		workflowId,
+		workflowFolderId = null,
+		rootFolderId = null,
 		versionId = null,
 		registrationsByRef = {},
 		onRegistrationsChanged,
@@ -246,8 +251,14 @@
 		set_variables: { variables: {} },
 		date_offset: { base: '', days: 30, weeks: 0, output: '' },
 		compute: { expressions: [] },
-		create_object: { model: 'applied_control', fields: { name: '' }, upsert: false },
-		upsert_objects: { model: 'asset', items: '', fields: { name: '' }, on_item_error: 'continue' },
+		create_object: { model: 'applied_control', folder: '', fields: { name: '' }, upsert: false },
+		upsert_objects: {
+			model: 'asset',
+			folder: '',
+			items: '',
+			fields: { name: '' },
+			on_item_error: 'continue'
+		},
 		update_object: { model: 'applied_control', id: '{{payload.object_id}}', fields: {}, m2m: {} },
 		attach_evidence: {
 			evidence: '',
@@ -362,6 +373,31 @@
 	}
 
 	const upsertableModels = $derived(creatableModels.filter((entry) => entry.upsert !== false));
+
+	// Folder pickers only offer what the run may create into: the workflow's
+	// folder and its subfolders. Paths omit the folder itself and Global, so a
+	// top-level domain also has an empty path; only the root id identifies Global.
+	const scopedFolders = $derived.by(() => {
+		const folders = fkOptions['folders'] ?? [];
+		if (!workflowFolderId) return [];
+		if (rootFolderId && workflowFolderId === rootFolderId) return folders;
+		return folders.filter(
+			(option) =>
+				option.id === workflowFolderId ||
+				(option.path ?? []).some((ancestor: { id: string }) => ancestor.id === workflowFolderId)
+		);
+	});
+
+	// Keep an already saved value selectable even when it falls outside the
+	// scoped subtree or is a removed variable, so opening the node does not
+	// blank it out.
+	const savedFolderOption = $derived.by(() => {
+		const value = actionConfig.folder;
+		if (!value) return null;
+		if (scopedFolders.some((option) => option.id === value)) return null;
+		if (variables.some((variable) => '{{' + variable.key + '}}' === value)) return null;
+		return (fkOptions['folders'] ?? []).find((option) => option.id === value) ?? { id: value };
+	});
 
 	function togglePaginate(on: boolean) {
 		if (on)
@@ -641,6 +677,49 @@
 			onChange();
 		} catch {
 			readFilterRawError = true;
+		}
+	}
+
+	// create_object answers table — raw JSON editing, same pattern as the
+	// filter editors above. The local text keeps invalid JSON on screen while
+	// the config keeps its last valid table.
+	let answersRawJson = $state('{}');
+	let answersRawError = $state(false);
+	let answersReloadKey = '';
+	$effect(() => {
+		const nodeId =
+			nodeDomain?.type === 'action' &&
+			actionConfig?.type === 'create_object' &&
+			actionConfig?.model === 'quick_form_response'
+				? selectedNode.id
+				: null;
+		const key = nodeId ? `${nodeId}:${restoreCount}` : '';
+		if (key !== answersReloadKey) {
+			answersReloadKey = key;
+			answersRawError = false;
+			answersRawJson = JSON.stringify(actionConfig?.fields?.answers ?? {}, null, 2);
+		}
+	});
+
+	function syncAnswersRaw() {
+		const text = answersRawJson.trim();
+		if (!text) {
+			delete actionConfig.fields.answers;
+			answersRawError = false;
+			onChange();
+			return;
+		}
+		try {
+			const parsed = JSON.parse(text);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				actionConfig.fields.answers = parsed;
+				answersRawError = false;
+				onChange();
+			} else {
+				answersRawError = true;
+			}
+		} catch {
+			answersRawError = true;
 		}
 	}
 
@@ -1754,6 +1833,37 @@
 							{/each}
 						</select>
 					</label>
+					{#if !creatableEntry?.folder_from}
+						<label>
+							{@render fieldLabel(m.folder())}
+							<select
+								class="select w-full text-sm"
+								bind:value={actionConfig.folder}
+								onchange={onChange}
+							>
+								<option value={''}>—</option>
+								{#if scopedFolders?.length}
+									<optgroup label={safeTranslate('folders')}>
+										{#each scopedFolders as option (option.id)}
+											<option value={option.id}>{optionLabel(option)}</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if variables.length}
+									<optgroup label={m.workflowVariables()}>
+										{#each variables as variable (variable.id)}
+											<option value={'{{' + variable.key + '}}'}>
+												{'{{' + variable.key + '}}'}
+											</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if savedFolderOption}
+									<option value={savedFolderOption.id}>{optionLabel(savedFolderOption)}</option>
+								{/if}
+							</select>
+						</label>
+					{/if}
 					<label
 						class="flex items-center gap-1.5 text-xs text-surface-700-300 cursor-pointer"
 						class:hidden={creatableEntry?.upsert === false}
@@ -1808,7 +1918,21 @@
 					{#each Object.entries(creatableEntry?.params ?? {}) as [paramName, endpoint] (paramName)}
 						<label>
 							{@render fieldLabel(safeTranslate(paramName))}
-							{#if endpoint}
+							{#if paramName === 'answers'}
+								<div class="flex flex-col gap-1">
+									<textarea
+										class="input w-full text-sm font-mono"
+										rows="4"
+										placeholder={'{"urn:question:1": "value"}'}
+										bind:value={answersRawJson}
+										oninput={syncAnswersRaw}
+									></textarea>
+									{#if answersRawError}
+										<span class="text-[10px] text-error-500">{m.invalidJson()}</span>
+									{/if}
+									<span class="text-[10px] text-surface-500">{m.answersPrefillHint()}</span>
+								</div>
+							{:else if endpoint}
 								<select
 									class="select w-full text-sm"
 									bind:value={actionConfig.fields[paramName]}
@@ -1940,6 +2064,37 @@
 							<span class="text-[10px] text-surface-500">(match on {creatableEntry.match_on})</span>
 						{/if}
 					</label>
+					{#if !creatableEntry?.folder_from}
+						<label>
+							{@render fieldLabel(m.folder())}
+							<select
+								class="select w-full text-sm"
+								bind:value={actionConfig.folder}
+								onchange={onChange}
+							>
+								<option value={''}>—</option>
+								{#if scopedFolders?.length}
+									<optgroup label={safeTranslate('folders')}>
+										{#each scopedFolders as option (option.id)}
+											<option value={option.id}>{optionLabel(option)}</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if variables.length}
+									<optgroup label={m.workflowVariables()}>
+										{#each variables as variable (variable.id)}
+											<option value={'{{' + variable.key + '}}'}>
+												{'{{' + variable.key + '}}'}
+											</option>
+										{/each}
+									</optgroup>
+								{/if}
+								{#if savedFolderOption}
+									<option value={savedFolderOption.id}>{optionLabel(savedFolderOption)}</option>
+								{/if}
+							</select>
+						</label>
+					{/if}
 					<label>
 						{@render fieldLabel(m.upsertItems())}
 						<input

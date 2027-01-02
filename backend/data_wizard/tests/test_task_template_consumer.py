@@ -49,7 +49,7 @@ def _run(context, records):
         return ids
 
     with patch(
-        "data_wizard.views.RoleAssignment._get_accessible_ids",
+        "iam.models.RoleAssignment._get_accessible_ids",
         side_effect=_all_ids,
     ):
         return TaskTemplateRecordConsumer(context).process_records(records)

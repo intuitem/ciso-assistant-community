@@ -8,6 +8,8 @@ version: 2
 publication_date: 2025-03-22
 provider: Google
 packager: intuitem
+labels:
+- AI
 translations:
   de:
     name: Google SAIF Framework

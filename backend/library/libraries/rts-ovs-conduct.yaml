@@ -22,6 +22,10 @@ version: 1
 publication_date: 2024-08-12
 provider: ESA
 packager: intuitem
+labels:
+- DORA
+- FINANCE
+- EU
 objects:
   framework:
     urn: urn:intuitem:risk:framework:rts-dora-OVS-conduct

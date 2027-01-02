@@ -389,6 +389,32 @@ class TestUserGroupMembership:
         )
         assert any("builtin" in str(f.get("error", "")).lower() for f in failed)
 
+    def test_cannot_rename_group_to_a_builtin_name(self, app_config):
+        _, group, manager = self._setup_domain()
+        client = _client_for(manager)
+
+        patch = client.patch(
+            reverse("user-groups-detail", args=[group.id]),
+            {"name": "BI-UG-ADM"},
+            format="json",
+        )
+        batch = client.post(
+            reverse("user-groups-batch-action"),
+            {
+                "action": "change_field",
+                "ids": [str(group.id)],
+                "field": "name",
+                "value": "BI-UG-ADM",
+            },
+            format="json",
+        )
+
+        assert patch.status_code == status.HTTP_400_BAD_REQUEST
+        assert "roleNameReserved" in str(patch.data)
+        assert "roleNameReserved" in str(batch.data["failed"])
+        group.refresh_from_db()
+        assert group.name == "D1 team"
+
     def test_cannot_set_builtin_flag(self, app_config):
         """The builtin flag is read-only via the API — it can't be toggled on to
         turn an ordinary object into a protected one."""

@@ -23,6 +23,8 @@ version: 1
 publication_date: '2025-01-22'
 provider: Mitre D3FEND
 packager: intuitem
+labels:
+- INCIDENT-RESPONSE
 objects:
   reference_controls:
   - urn: urn:intuitem:risk:reference-controls:mitre-d3fend:d3-om

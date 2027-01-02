@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import Checkbox from '../Checkbox.svelte';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
@@ -49,6 +50,7 @@
 	label={m.processing()}
 	hidden={initialData.processing}
 />
+<Checkbox {form} field="is_main" label={m.isMain()} helpText={m.isMainHelpText()} />
 
 <Dropdown open={false} style="hover:text-primary-700" icon="fa-solid fa-list" header={m.more()}>
 	<TextField

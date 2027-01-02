@@ -10,7 +10,7 @@ This guide takes a processing from _Not screened yet_ to an accepted DPIA:
 2. the **DPIA** assesses the risks to the people whose data it handles;
 3. accepting the DPIA records it on the processing, along with the measures it picked.
 
-You need an administrator to turn the feature on and load the forms. After that, anyone who can edit a processing can screen it and start its DPIA. A reviewer, typically the DPO, accepts each one. For the reasoning behind each step, see [DPIA and screening](../concepts/dpia.md).
+You need an administrator to turn the feature on, which loads the forms. After that, anyone who can edit a processing can screen it and start its DPIA. A reviewer, typically the DPO, accepts each one. For the reasoning behind each step, see [DPIA and screening](../concepts/dpia.md).
 
 ## 1. Turn on DPIAs
 
@@ -18,9 +18,9 @@ Go to **Settings → Feature flags** and, under **GDPR / Privacy**, turn on **DP
 
 **DPIAs** then appears under **Privacy** in the sidebar.
 
-## 2. Load the forms
+## 2. Check the forms
 
-Go to **Libraries** and load the two forms that ship with the platform:
+Turning on **DPIAs** loads the two forms that ship with the platform. If one is missing, load it from **Libraries**:
 
 | Library | What it is |
 |---|---|

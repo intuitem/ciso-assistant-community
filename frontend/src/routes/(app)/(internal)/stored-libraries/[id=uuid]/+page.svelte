@@ -14,6 +14,7 @@
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
 	import TreeViewItemContent from '../../frameworks/[id=uuid]/TreeViewItemContent.svelte';
 	import TreeExpandCollapseToggle from '#lib/components/TreeView/TreeExpandCollapseToggle.svelte';
+	import FormGuide from '#lib/components/QuickForms/FormGuide.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import InstantiateWorkflows from '#lib/components/Libraries/InstantiateWorkflows.svelte';
 
@@ -243,6 +244,32 @@
 		<InstantiateWorkflows {loadedLibraryId} count={workflowCount} />
 	{/if}
 
+	{#each data.library.quick_forms ?? [] as form, i (i)}
+		{#if data.library.quick_forms.length > 1}
+			<h2 class="font-semibold">{form.name}</h2>
+		{/if}
+		<FormGuide guide={form.guide} description={form.description} />
+		<Dropdown
+			open
+			style="hover:text-indigo-700"
+			icon="fa-solid fa-clipboard-question"
+			header={m.questions()}
+		>
+			<ol class="list-decimal space-y-3 pl-6 text-sm">
+				{#each form.pages as formPage, n (n)}
+					<li>
+						<span class="font-medium">{formPage.name}</span>
+						<ul class="list-disc pl-5 text-surface-700-300">
+							{#each formPage.questions as question, q (q)}
+								<li>{question}</li>
+							{/each}
+						</ul>
+					</li>
+				{/each}
+			</ol>
+		</Dropdown>
+	{/each}
+
 	{#if riskMatrices.length > 0}
 		<Dropdown
 			open={riskMatrices.length == 1}
@@ -252,6 +279,7 @@
 		>
 			<ModelTable
 				source={riskMatricesTable}
+				columnStateKey="library|risk-matrices"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -273,6 +301,7 @@
 		>
 			<ModelTable
 				source={referenceControlsTable}
+				columnStateKey="library|reference-controls"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -291,6 +320,7 @@
 		>
 			<ModelTable
 				source={threatsTable}
+				columnStateKey="library|threats"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}
@@ -309,6 +339,7 @@
 		>
 			<ModelTable
 				source={metricDefinitionsTable}
+				columnStateKey="library|metric-definitions"
 				displayActions={false}
 				pagination={false}
 				rowCount={false}

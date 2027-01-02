@@ -404,11 +404,18 @@
 						</button>
 					{/if}
 					<!-- Export dropdown -->
-					<div class="relative">
+					<!-- Closes once focus leaves the menu, so its links stay reachable by keyboard -->
+					<div
+						class="relative"
+						onfocusout={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+								setTimeout(() => (exportMenuOpen = false), 150);
+							}
+						}}
+					>
 						<button
 							class="bg-surface-600 hover:bg-purple-600 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 w-full cursor-pointer"
 							onclick={() => (exportMenuOpen = !exportMenuOpen)}
-							onblur={() => setTimeout(() => (exportMenuOpen = false), 150)}
 						>
 							<i class="fa-solid fa-download"></i>
 							<span>{m.exportButton()}</span>
@@ -424,6 +431,14 @@
 								>
 									<i class="fa-solid fa-file-excel mr-2"></i>
 									{m.exportExcel()}
+								</a>
+								<a
+									href={`${page.url.pathname}/export/pptx`}
+									class="block px-4 py-2 text-sm text-surface-700-300 hover:bg-surface-100-900 rounded-lg"
+									data-testid="export-option-pptx"
+								>
+									<i class="fa-solid fa-file-powerpoint mr-2"></i>
+									{m.exportEbiosDeck()}
 								</a>
 							</div>
 						{/if}

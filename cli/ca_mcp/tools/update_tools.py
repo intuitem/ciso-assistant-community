@@ -2429,13 +2429,13 @@ async def update_timeline_entry(
 ) -> str:
     """Partially update an incident timeline entry (only provided fields are updated)
 
-    Only manual entries (detection, mitigation, observation) can be modified;
+    Only manual entries (detection, mitigation, observation, decision) can be modified;
     automatic severity/status change entries are read-only history.
 
     Args:
         timeline_entry_id: Timeline entry UUID (see list_objects("timeline_entries"))
         entry: Short entry text, max 200 characters
-        entry_type: detection | mitigation | observation
+        entry_type: detection | mitigation | observation | decision
         timestamp: Date/time of the event (ISO 8601 with timezone, e.g. 2026-01-01T10:00:00Z; must not be in the future)
         observation: Detailed observation notes
         evidences: List of evidence UUIDs (replaces existing; empty list clears)

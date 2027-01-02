@@ -14,6 +14,7 @@ class ProcessingDpiaTarget(Target):
     subject_model = "privacy.Processing"
     permission = "change_processing"
     label = "dpia"
+    effect = "effectProcessingDpia"
 
     def applies_to(self, subject) -> bool:
         return subject.dpia_applies
@@ -44,6 +45,7 @@ class ProcessingControlsTarget(Target):
     subject_model = "privacy.Processing"
     permission = "change_processing"
     label = "associatedControls"
+    effect = "effectProcessingControls"
 
     def current(self, subject):
         controls = list(subject.associated_controls.order_by("name"))

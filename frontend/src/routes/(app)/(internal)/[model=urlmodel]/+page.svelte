@@ -11,6 +11,7 @@
 		type ExportGroup,
 		type ExportOption
 	} from '#lib/components/Modals/ExportModal.svelte';
+	import AvailableForms from '#lib/components/QuickForms/AvailableForms.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import DomainTreeTable from '#lib/components/DomainTree/DomainTreeTable.svelte';
 	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
@@ -188,6 +189,7 @@
 	async function cleanUnusedIamGroups() {
 		if (cleaningIamGroups) return;
 		cleaningIamGroups = true;
+		const openDialog = modalStore.triggerLater();
 		const endpoint = '/fe-api/folders/clean-unused-iam-groups';
 		const failed = () =>
 			toastStore.trigger({ message: m.iamGroupsCleanUnusedFailed(), preset: 'error' });
@@ -201,7 +203,7 @@
 			}
 			// The dialog answers with the domains left ticked, or nothing on cancel.
 			const folders = await new Promise<string[] | undefined>((resolve) =>
-				modalStore.trigger({
+				openDialog({
 					type: 'component',
 					component: { ref: CleanIamGroupsModal, props: { domains } },
 					response: (r: unknown) => resolve(Array.isArray(r) ? r : undefined)
@@ -844,4 +846,7 @@
 			</ModelTable>
 		{/key}
 	</div>
+	{#if data.availableForms?.length}
+		<AvailableForms forms={data.availableForms} />
+	{/if}
 {/if}

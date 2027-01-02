@@ -432,18 +432,8 @@ test('ebios rm study', async ({
 			await expect(page).toHaveURL(/.*workshop-3.*/);
 			await clickRowEdit(page);
 			await expect(page).toHaveURL(/.*edit.*/);
-			await page
-				.locator(
-					'div:nth-child(4) > .flex.flex-col.space-y-4 > span > div:nth-child(3) > .p-1 > label:nth-child(3) > .text-base'
-				)
-				.first()
-				.click();
-			await page
-				.locator(
-					'div:nth-child(4) > .flex.flex-col.space-y-4 > span > div > .p-1 > label:nth-child(2) > .text-base'
-				)
-				.first()
-				.click();
+			await page.locator('label:has(input[name="residual_penetration"][value="2"])').click();
+			await page.locator('label:has(input[name="residual_dependency"][value="1"])').click();
 			await page.getByTestId('save-button').click();
 			await expect(page.getByTestId('modal-title')).not.toBeVisible();
 			await page.getByRole('link', { name: 'Go back to EBIOS RM study' }).click();

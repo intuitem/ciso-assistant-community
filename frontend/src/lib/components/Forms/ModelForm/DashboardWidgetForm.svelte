@@ -142,7 +142,7 @@
 	bind:cachedValue={formDataCache['title']}
 />
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-2 compact:grid-cols-1 gap-4">
 	<Select
 		{form}
 		options={model.selectOptions['chart_type']}

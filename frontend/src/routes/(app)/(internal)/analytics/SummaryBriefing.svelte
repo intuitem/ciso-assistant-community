@@ -643,9 +643,7 @@
 										: 'flex-col px-1'}"
 								>
 									<i
-										class="fa-solid text-sm {down
-											? 'fa-arrow-down'
-											: 'fa-arrow-right rtl:rotate-180'}"
+										class="fa-solid text-sm {down ? 'fa-arrow-down' : 'fa-arrow-right'}"
 										aria-hidden="true"
 									></i>
 									{#if highDrop(i) < 0}

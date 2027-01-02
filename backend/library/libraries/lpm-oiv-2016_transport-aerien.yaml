@@ -16,6 +16,10 @@ version: 1
 publication_date: 2026-04-15
 provider: "Gouvernement fran\xE7ais"
 packager: intuitem
+labels:
+- CRITICAL-INFRASTRUCTURE
+- AVIATION
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:lpm-oiv-2016_transport-aerien

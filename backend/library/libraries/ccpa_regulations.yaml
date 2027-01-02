@@ -11,6 +11,9 @@ version: 1
 publication_date: 2024-07-03
 provider: State of California
 packager: intuitem
+labels:
+- PRIVACY
+- US
 objects:
   framework:
     urn: urn:intuitem:risk:framework:ccpa_regulations

@@ -18,6 +18,8 @@ version: 1
 publication_date: 2026-11-09
 provider: Mouad Lyaazale
 packager: LYSS project
+labels:
+- HARDENING
 objects:
   frameworks:
   - urn: urn:lyss:risk:framework:lyss

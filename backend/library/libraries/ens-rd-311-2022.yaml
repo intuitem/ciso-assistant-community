@@ -21,6 +21,10 @@ publication_date: 2026-06-14
 provider: "Ministerio para la Transformaci\xF3n Digital y de la Funci\xF3n P\xFAblica\
   \ - Gobierno de Espa\xF1a"
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- SPAIN
 translations:
   en:
     name: National Security Framework - ENS (Royal Decree 311/2022)

@@ -176,11 +176,18 @@ class TestSetStatusTransitions:
         assignment.save(update_fields=["status"])
         folder = assignment_fixture["folder"]
 
-        monkeypatch.setattr(
-            core_views,
-            "get_respondent_scoped_folder_ids",
-            lambda user: {folder.id},
-        )
+        for module in (
+            core_views.assets_risk,
+            core_views.base,
+            core_views.compliance,
+            core_views.iam_folders,
+            core_views.library_evidence,
+            core_views.requirements_findings,
+            core_views.tasks,
+        ):
+            monkeypatch.setattr(
+                module, "get_respondent_scoped_folder_ids", lambda user: {folder.id}
+            )
 
         response = _set_status(
             assignment_fixture["actor_client"], assignment.id, "draft"

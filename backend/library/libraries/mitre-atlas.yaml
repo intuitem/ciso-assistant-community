@@ -28,6 +28,8 @@ version: 1
 publication_date: 2026-08-01
 provider: Mitre ATLAS
 packager: intuitem
+labels:
+- AI
 objects:
   ttp_catalogs:
   - urn: urn:intuitem:risk:ttp_catalog:mitre-atlas

@@ -8,6 +8,8 @@ publication_date: 2024-04-07
 version: 3
 provider: OWASP
 packager: intuitem
+labels:
+- APPSEC
 translations:
   fr:
     name: OWASP ASVS 4.0.3

@@ -6,6 +6,11 @@ description: "Guide d'hygiène cybersécurité ANSSI + parcours RGPD pour les pe
 version: 1
 provider: intuitem
 packager: intuitem
+labels:
+- BASELINE
+- PRIVACY
+- SMB
+- FRANCE
 translations:
   en:
     name: French SME - ANSSI Hygiene

@@ -13,7 +13,7 @@ function buildEndpoint(base: string, filterParams: string, extraParams: string =
 }
 
 export const load: PageServerLoad = async ({ fetch, parent, url }) => {
-	const { user } = await parent();
+	const { user, featureflags } = await parent();
 	const includeTeams = url.searchParams.get('include_teams') === 'true';
 	const filterActorIds = url.searchParams.getAll('actor');
 
@@ -107,7 +107,13 @@ export const load: PageServerLoad = async ({ fetch, parent, url }) => {
 	// Fail closed: these sections are scoped to a resolved approver. Without an approver
 	// filter the endpoints would return every item in scope instead of the approver's own.
 	if (approverParams) {
-		countEndpoints.validationFlows = buildEndpoint('/validation-flows', approverParams, 'limit=1');
+		// Journey approvals can be asked for with the validations feature off: only what is
+		// still waiting is listed then.
+		countEndpoints.validationFlows = buildEndpoint(
+			'/validation-flows',
+			approverParams,
+			featureflags?.validation_flows ? 'limit=1' : 'status=submitted&limit=1'
+		);
 		countEndpoints.riskAcceptances = buildEndpoint(
 			'/risk-acceptances',
 			approverParams,

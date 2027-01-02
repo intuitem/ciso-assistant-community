@@ -57,6 +57,28 @@ def print_error(message: str) -> None:
     print(f"❌ [ERROR] {message}", file=sys.stderr)
 
 
+# Exit code for "the input file was rejected" (1 = crash, 2 = argparse usage)
+EXIT_INVALID_CONTENT = 3
+
+
+class LibraryContentError(ValueError):
+    """The workbook content breaks a library rule"""
+
+
+def require(condition, message):
+    """Reject the file if a workbook validation rule isn't met"""
+    if not condition:
+        raise LibraryContentError(message)
+
+
+def content_number(value, field, kind=int):
+    """Convert a workbook value to a number, rejecting the file if it isn't one"""
+    try:
+        return kind(value)
+    except TypeError, ValueError, OverflowError:
+        raise LibraryContentError(f"Invalid {field}: {value!r}. Must be a number.")
+
+
 # --- Translation helpers ------------------------------------------------------
 
 
@@ -308,7 +330,7 @@ def _translated_lines(
     if len(lines) == 1:
         lines *= expected_count
     if len(lines) != expected_count:
-        raise ValueError(
+        raise LibraryContentError(
             f"({context}) Invalid translated {field} count for locale '{lang}': "
             f"{len(lines)} values for {expected_count} expected values."
         )
@@ -423,7 +445,7 @@ def inject_questions_into_node(
         ]
 
         if not node.get("urn"):
-            raise ValueError(
+            raise LibraryContentError(
                 f"(inject_questions_into_node) Missing Framework URNs to compute the 'depends_on' column"
             )
 
@@ -437,7 +459,7 @@ def inject_questions_into_node(
         ]
     # If NO condition [AND]
     elif not raw_condition_str and depends_on_lines:
-        raise ValueError(
+        raise LibraryContentError(
             f"(inject_questions_into_node) Missing value 'condition' to compute 'depends_on' column"
         )
 
@@ -448,7 +470,7 @@ def inject_questions_into_node(
     )
 
     if len(answer_ids) != 1 and len(answer_ids) != len(question_lines):
-        raise ValueError(
+        raise LibraryContentError(
             f"Mismatch between questions and 'answers' for node {node.get('urn')}"
         )
 
@@ -457,7 +479,7 @@ def inject_questions_into_node(
         and len(depends_on_lines) != 1
         and len(depends_on_lines) != len(question_lines)
     ):
-        raise ValueError(
+        raise LibraryContentError(
             f"Mismatch between questions and 'depends_on' for node {node.get('urn')}"
         )
 
@@ -466,7 +488,7 @@ def inject_questions_into_node(
         and len(condition_lines) != 1
         and len(condition_lines) != len(question_lines)
     ):
-        raise ValueError(
+        raise LibraryContentError(
             f"Mismatch between questions and 'condition' for node {node.get('urn')}"
         )
 
@@ -476,7 +498,7 @@ def inject_questions_into_node(
         else None
     )
     if group_lines and len(group_lines) != len(question_lines):
-        raise ValueError(
+        raise LibraryContentError(
             f"Mismatch between questions and 'question_group' for node {node.get('urn')}"
         )
     group_color_lines = (
@@ -486,16 +508,16 @@ def inject_questions_into_node(
     )
     if group_color_lines:
         if not group_lines or len(group_color_lines) != len(question_lines):
-            raise ValueError(
+            raise LibraryContentError(
                 f"Mismatch between questions and 'question_group_color' for node {node.get('urn')}"
             )
         for color, group in zip(group_color_lines, group_lines):
             if color != "/" and not re.fullmatch(r"#([0-9a-fA-F]{6})", color):
-                raise ValueError(
+                raise LibraryContentError(
                     f"Invalid 'question_group_color' value '{color}' for node {node.get('urn')}. Must match #RRGGBB or be '/'"
                 )
             if color != "/" and group == "/":
-                raise ValueError(
+                raise LibraryContentError(
                     f"'question_group_color' '{color}' set on a question without a group for node {node.get('urn')}"
                 )
 
@@ -506,12 +528,12 @@ def inject_questions_into_node(
         answer_meta = answers_dict.get(answer_id)
 
         if not answer_meta:
-            raise ValueError(
+            raise LibraryContentError(
                 f"Unknown answer ID: {answer_id} for node {node.get('urn')}"
             )
         qtype = answer_meta.get("type")
         if qtype not in allowed_types:
-            raise ValueError(
+            raise LibraryContentError(
                 f"Invalid question type '{qtype}' for answer ID: {answer_id}"
             )
         q_urn = f"{node['urn']}:question:{idx + 1}"
@@ -553,7 +575,7 @@ def inject_questions_into_node(
 
                 # Check string format (Format == "x:y,z,a,b,c,..." with x,y,a,b,c,... >= 1)
                 if not re.fullmatch(r"[1-9]\d*:(?:[1-9]\d*)(?:,[1-9]\d*)*", dependency):
-                    raise ValueError(
+                    raise LibraryContentError(
                         f"Invalid 'depends_on' format for question #{str(idx + 1)} for node {node.get('urn')}: '{dependency}'. Expected 'x:y[,z,...]' with x,y,z >= 1"
                     )
 
@@ -579,12 +601,12 @@ def inject_questions_into_node(
                         )
 
                     if not condition:
-                        raise ValueError(
+                        raise LibraryContentError(
                             f"Missing 'condition' for question #{str(idx + 1)} for node {node.get('urn')}. Must be 'any' or 'all' "
                         )
 
                     if condition not in ["any", "all"]:
-                        raise ValueError(
+                        raise LibraryContentError(
                             f"Invalid 'condition' for question #{str(idx + 1)} for node {node.get('urn')}: '{condition}'. Must be 'any' or 'all', '/' (= 'undefined') or empty cell"
                         )
 
@@ -732,10 +754,9 @@ def parse_risk_matrix(meta, content_ws, wb):
             grid_count += 1
         header[col] = i
 
-    assert all(
-        k in header
-        for k in ["type", "id", "color", "abbreviation", "name", "description", "grid0"]
-    )
+    required = ["type", "id", "color", "abbreviation", "name", "description", "grid0"]
+    missing = [column for column in required if column not in header]
+    require(not missing, f"Risk matrix is missing columns: {', '.join(missing)}")
     index = {k: i for i, k in enumerate(header)}
     size_grid = len([h for h in header if h.startswith("grid")])
 
@@ -765,9 +786,12 @@ def parse_risk_matrix(meta, content_ws, wb):
             continue
 
         ctype = str(row[index["type"]].value).strip().lower()
-        assert ctype in ("probability", "impact", "risk")
+        require(
+            ctype in ("probability", "impact", "risk"),
+            f"Invalid risk matrix row type '{ctype}'. Expected probability, impact or risk.",
+        )
 
-        rid = int(row[index["id"]].value)
+        rid = content_number(row[index["id"]].value, "risk matrix id")
         abbrev = str(row[index["abbreviation"]].value or "").strip()
         name = str(row[index["name"]].value or "").strip()
         desc = str(row[index["description"]].value or "").strip()
@@ -794,7 +818,7 @@ def parse_risk_matrix(meta, content_ws, wb):
             grid_color[rid] = []
             for i in range(size_grid):
                 cell = row[index[f"grid{i}"]]
-                grid[rid].append(int(cell.value))
+                grid[rid].append(content_number(cell.value, "risk matrix grid value"))
                 grid_color[rid].append(get_color(wb, cell))
 
     # Build grid from sorted probability IDs
@@ -852,7 +876,7 @@ def _per_choice_lines(data: dict, col: str, n_choices: int, answer_id: str):
         lines *= n_choices
 
     if len(lines) != n_choices:
-        raise ValueError(
+        raise LibraryContentError(
             f"(answers_definition) Invalid {col} count for answer ID '{answer_id}': "
             f"{len(lines)} values for {n_choices} choices."
         )
@@ -1092,7 +1116,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
 
     if answers_block_name:
         if answers_block_name not in object_blocks:
-            raise ValueError(f"Missing answers sheet: '{answers_block_name}'")
+            raise LibraryContentError(f"Missing answers sheet: '{answers_block_name}'")
 
         answers_sheet = object_blocks[answers_block_name]["content_sheet"]
         rows = list(answers_sheet.iter_rows())
@@ -1156,7 +1180,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                         elif v in SEMANTIC_COMPUTE_RESULT_VALUES:
                             choices[i]["compute_result"] = v
                         else:
-                            raise ValueError(
+                            raise LibraryContentError(
                                 f"(answers_definition) Invalid compute_result value '{val}' "
                                 f"for answer ID '{answer_id}', choice #{i + 1}. Must be one of "
                                 f"'compliant', 'non_compliant', 'partially_compliant', "
@@ -1175,7 +1199,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                                 score_to_add = int(val)
                                 choices[i]["add_score"] = score_to_add
                             except TypeError, ValueError:
-                                raise ValueError(
+                                raise LibraryContentError(
                                     f"(answers_definition) Invalid add_score value '{val}' "
                                     f"for answer ID '{answer_id}', choice #{i + 1}. Must be an integer"
                                 )
@@ -1208,7 +1232,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                                 not re.fullmatch(r"#([0-9a-fA-F]{6})", val)
                                 and val.lower() != "/"
                             ):
-                                raise ValueError(
+                                raise LibraryContentError(
                                     f"(answers_definition) Invalid color value '{val}' "
                                     f"for answer ID '{answer_id}', choice #{i + 1}. Must match #RRGGBB, be '/' (= 'undefined') or the cell must be empty."
                                 )
@@ -1242,14 +1266,14 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             print(f'💬 ℹ️  No "Translation" found')
 
     if "min_score" in meta:
-        framework["min_score"] = int(meta["min_score"])
+        framework["min_score"] = content_number(meta["min_score"], "min_score")
     if "max_score" in meta:
-        framework["max_score"] = int(meta["max_score"])
+        framework["max_score"] = content_number(meta["max_score"], "max_score")
 
     if meta.get("result_aggregation"):
         result_aggregation = str(meta["result_aggregation"]).strip().lower()
         if result_aggregation not in ("per_answer", "tiered_all"):
-            raise ValueError(
+            raise LibraryContentError(
                 f'(framework) Invalid result_aggregation "{result_aggregation}": '
                 "expected per_answer or tiered_all."
             )
@@ -1259,9 +1283,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
         try:
             field_visibility = json.loads(meta["field_visibility"])
         except json.JSONDecodeError as e:
-            raise ValueError(f"(framework) Invalid field_visibility JSON: {e}")
+            raise LibraryContentError(f"(framework) Invalid field_visibility JSON: {e}")
         if not isinstance(field_visibility, dict):
-            raise ValueError(
+            raise LibraryContentError(
                 "(framework) field_visibility must be a JSON object "
                 '({"field": {"role": "edit"|"read"|"hidden"}})'
             )
@@ -1277,7 +1301,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
     if meta.get("score_calculation_method"):
         method = str(meta["score_calculation_method"]).strip()
         if method not in ("average", "sum", "average_of_averages"):
-            raise ValueError(
+            raise LibraryContentError(
                 f"(framework) Invalid score_calculation_method {method!r}: "
                 "expected average, sum or average_of_averages"
             )
@@ -1290,7 +1314,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             meta["anchor_na_to_target"]
         ).strip().lower() in ("1", "true", "yes", "x")
     if meta.get("target_score") not in (None, ""):
-        framework["target_score"] = float(meta["target_score"])
+        framework["target_score"] = content_number(
+            meta["target_score"], "target_score", float
+        )
 
     score_name = meta.get("scores_definition")
     if score_name and score_name in object_blocks:
@@ -1300,7 +1326,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
         score_defs = []
         for row, data in score_rows_data:
             score_entry = {
-                "score": int(data.get("score")),
+                "score": content_number(data.get("score"), "score"),
                 "name": str(data.get("name", "")).strip(),
                 "description": (
                     str(data.get("description", "")).strip()
@@ -1337,11 +1363,13 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 ig_entry["default_selected"] = bool(data.get("default_selected"))
             if data.get("target_score") not in (None, ""):
                 if "target_score" not in framework:
-                    raise ValueError(
+                    raise LibraryContentError(
                         f"(framework) Implementation group {ig_entry['ref_id']!r} "
                         "sets a target_score: the framework needs one too"
                     )
-                ig_entry["target_score"] = float(data["target_score"])
+                ig_entry["target_score"] = content_number(
+                    data["target_score"], "target_score", float
+                )
 
             attach_translations_from_row(ig_entry, ig_header, row)
             ig_defs.append(ig_entry)
@@ -1350,7 +1378,9 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
 
     # Audits must accept what the framework proposes (same rules as the loader).
     if framework.get("anchor_na_to_target") and "target_score" not in framework:
-        raise ValueError("(framework) anchor_na_to_target needs a target_score")
+        raise LibraryContentError(
+            "(framework) anchor_na_to_target needs a target_score"
+        )
     scale = (framework.get("min_score", 0), framework.get("max_score", 100))
     targets = [("target_score", framework.get("target_score"))] + [
         (f"implementation group {ig['ref_id']!r} target_score", ig.get("target_score"))
@@ -1358,7 +1388,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
     ]
     for label, target in targets:
         if target is not None and not scale[0] <= target <= scale[1]:
-            raise ValueError(
+            raise LibraryContentError(
                 f"(framework) {label} {target} is outside the scale "
                 f"{scale[0]}-{scale[1]}"
             )
@@ -1382,11 +1412,12 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             if all(value is None or value == "" for value in data.values()):
                 print(f"empty line {counter}")
                 continue
-            depth = int(data.get("depth", 1))
+            depth = content_number(data.get("depth", 1), "depth")
             ref_id = data.get("ref_id")
             ref_id = str(ref_id).strip() if ref_id is not None else None
             name = data.get("name")
             name = str(name).strip() if name is not None else None
+            node_id = str(data.get("node_id") or "").strip()
 
             if depth == previous_depth + 1:
                 parent_for_depth[depth] = previous_node_urn
@@ -1394,7 +1425,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             elif depth <= previous_depth:
                 pass
             else:
-                raise ValueError(
+                raise LibraryContentError(
                     f"Invalid depth jump from {previous_depth} to {depth} at row {counter}"
                 )
 
@@ -1413,8 +1444,8 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     ref_id_urn = f"node{counter - counter_fix}-{counter_fix + 1}"
                 else:
                     # Adds the ability to use the "node_id" column despite compatibility mode set to "1"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     else:
                         ref_id_urn = (
                             ref_id.lower().replace(" ", "-")
@@ -1437,16 +1468,16 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     counter_fix += fix_count
 
                     # If "ref_id" is already defined, use the defined "ref_id"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     # Else if no "ref_id", use the custom node version
                     else:
                         ref_id_urn = f"node{counter + counter_fix}"
 
                 else:
                     # Adds the ability to use the "node_id" column despite compatibility mode set to "3"
-                    if data.get("node_id") and data.get("node_id").strip():
-                        ref_id_urn = data.get("node_id").strip()
+                    if node_id:
+                        ref_id_urn = node_id
                     else:
                         ref_id_urn = (
                             ref_id.lower().replace(" ", "-")
@@ -1457,8 +1488,8 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 urn = f"{base_urn}:{ref_id_urn}"
 
             else:  # If compat mode = {0,2}
-                if data.get("node_id") and data.get("node_id").strip():
-                    urn = f"{base_urn}:{data.get('node_id').strip()}"
+                if node_id:
+                    urn = f"{base_urn}:{node_id}"
                 elif ref_id:
                     # [+] Compat check
                     ref_id_clean = clean_urn_suffix(ref_id, compat_mode=compat_mode)
@@ -1515,7 +1546,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     "recommended",
                     "nice_to_have",
                 ]:
-                    raise ValueError(
+                    raise LibraryContentError(
                         f'(framework_content) Invalid "importance" at row #{row[0].row}: "{data["importance"]}". Must be "mandatory"/"recommended"/"nice_to_have" or empty cell (= "undefined").'
                     )
 
@@ -1533,7 +1564,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                         raise ValueError
                     node["weight"] = w
                 except TypeError, ValueError:
-                    raise ValueError(
+                    raise LibraryContentError(
                         f"(framework) Invalid weight at row #{row[0].row}: {data['weight']}. Must be a strictly positive integer."
                     )
 
@@ -1548,7 +1579,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                     try:
                         node[int_field] = int(data[int_field])
                     except TypeError, ValueError:
-                        raise ValueError(
+                        raise LibraryContentError(
                             f"(framework) Invalid {int_field} at row #{row[0].row}: "
                             f"{data[int_field]}. Must be an integer."
                         )
@@ -1563,7 +1594,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
             if node_scores_name and str(node_scores_name).strip():
                 node_scores_name = str(node_scores_name).strip()
                 if node_scores_name not in object_blocks:
-                    raise ValueError(
+                    raise LibraryContentError(
                         f"(framework) Unknown scores_definition_ref object block "
                         f"'{node_scores_name}' at row #{row[0].row}."
                     )
@@ -1573,7 +1604,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 node_score_defs = []
                 for n_row, n_data in node_score_rows:
                     entry = {
-                        "score": int(n_data.get("score")),
+                        "score": content_number(n_data.get("score"), "score"),
                         "name": str(n_data.get("name", "")).strip(),
                         "description": (
                             str(n_data.get("description", "")).strip()
@@ -1634,7 +1665,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 if node_translations:
                     node["translations"] = node_translations
             if node.get("urn") in all_urns:
-                raise ValueError(f"urn already used: {node.get('urn')}")
+                raise LibraryContentError(f"urn already used: {node.get('urn')}")
             all_urns.add(node.get("urn"))
             requirement_nodes.append(node)
 
@@ -1656,7 +1687,7 @@ def _handle_framework(obj, library, object_blocks, prefix_to_urn, compat_mode, v
                 f"'{ig}' used by {nodes[:3]}{' ...' if len(nodes) > 3 else ''}"
                 for ig, nodes in sorted(orphan_igs.items())
             )
-            raise ValueError(
+            raise LibraryContentError(
                 "(framework) implementation groups used by requirements but missing "
                 f"from the implementation groups definition {sorted(defined_igs)}: {details}"
             )
@@ -1693,7 +1724,7 @@ def _handle_metric_definitions(obj, library, compat_mode, verbose):
             "ref_id": ref_id,
         }
         if entry["urn"].lower() in seen_urns:
-            raise ValueError(
+            raise LibraryContentError(
                 f"(metric_definitions) Duplicate ref_id '{ref_id}' at row #{row[0].row}: urn already used: {entry['urn']}"
             )
         seen_urns.add(entry["urn"].lower())
@@ -1702,7 +1733,7 @@ def _handle_metric_definitions(obj, library, compat_mode, verbose):
         if "category" in data and data["category"]:
             category = str(data["category"]).strip().lower()
             if category not in ("quantitative", "qualitative"):
-                raise ValueError(
+                raise LibraryContentError(
                     f"(metric_definitions) Invalid category '{category}' at row #{row[0].row}. Must be 'quantitative' or 'qualitative'."
                 )
             entry["category"] = category
@@ -1724,7 +1755,7 @@ def _handle_metric_definitions(obj, library, compat_mode, verbose):
             try:
                 entry["default_target"] = float(data["default_target"])
             except TypeError, ValueError:
-                raise ValueError(
+                raise LibraryContentError(
                     f"(metric_definitions) Invalid default_target '{data['default_target']}' at row #{row[0].row}. Must be a number."
                 )
 
@@ -1753,7 +1784,7 @@ def _handle_metric_definitions(obj, library, compat_mode, verbose):
                 if choices:
                     entry["choices_definition"] = choices
             else:
-                raise ValueError(
+                raise LibraryContentError(
                     f"(metric_definitions) Qualitative metric at row #{row[0].row} requires 'choices_definition' column."
                 )
 
@@ -1820,9 +1851,16 @@ def _handle_requirement_mapping_set(obj, library, wb, sheets, compat_mode, verbo
 
         if missing_fields:
             quoted_fields = [f'"{field}"' for field in missing_fields]
-            raise ValueError(
+            raise LibraryContentError(
                 f"(requirement_mapping_set) Missing or empty required field{'s' if len(missing_fields) > 1 else ''} in row #{row[0].row}: {', '.join(quoted_fields)}"
             )
+
+        relationship = data["relationship"]
+        require(
+            isinstance(relationship, str),
+            f"(requirement_mapping_set) Invalid relationship in row #{row[0].row}: {relationship!r}. Must be text.",
+        )
+        relationship = relationship.strip()
 
         # [+] Compat mode set to "2" so it can be compatible with every version of mappings >=v2 without having to choose a specific compat mode
         source_node_id = clean_urn_suffix(source_node_id_raw, compat_mode=2)
@@ -1838,25 +1876,25 @@ def _handle_requirement_mapping_set(obj, library, wb, sheets, compat_mode, verbo
         entry = {
             "source_requirement_urn": source_node_base_urn + ":" + source_node_id,
             "target_requirement_urn": target_node_base_urn + ":" + target_node_id,
-            "relationship": data.get("relationship").strip(),
+            "relationship": relationship,
         }
         entry_revert = {
             "source_requirement_urn": target_node_base_urn + ":" + target_node_id,
             "target_requirement_urn": source_node_base_urn + ":" + source_node_id,
-            "relationship": revert_relationship(data.get("relationship").strip()),
+            "relationship": revert_relationship(relationship),
         }
         if "rationale" in data and data["rationale"]:
-            entry["rationale"] = data.get("rationale").strip()
-            entry_revert["rationale"] = data.get("rationale").strip()
+            entry["rationale"] = str(data.get("rationale")).strip()
+            entry_revert["rationale"] = str(data.get("rationale")).strip()
         if "annotation" in data and data["annotation"]:
-            entry["annotation"] = data.get("annotation").strip()
-            entry_revert["annotation"] = data.get("annotation").strip()
+            entry["annotation"] = str(data.get("annotation")).strip()
+            entry_revert["annotation"] = str(data.get("annotation")).strip()
         if "strength_of_relationship" in data and data["strength_of_relationship"]:
-            entry["strength_of_relationship"] = int(
-                data.get("strength_of_relationship")
+            entry["strength_of_relationship"] = content_number(
+                data.get("strength_of_relationship"), "strength_of_relationship"
             )
-            entry_revert["strength_of_relationship"] = int(
-                data.get("strength_of_relationship")
+            entry_revert["strength_of_relationship"] = content_number(
+                data.get("strength_of_relationship"), "strength_of_relationship"
             )
         requirement_mappings.append(entry)
         requirement_mappings_revert.append(entry_revert)
@@ -2044,13 +2082,19 @@ def create_library(
 
     # Step 1: Load library_meta
     if "library_meta" not in sheets:
-        raise ValueError("Missing 'library_meta' sheet.")
+        raise LibraryContentError("Missing 'library_meta' sheet.")
 
     library_meta_sheet = wb["library_meta"]
     library_meta = parse_key_value_sheet(library_meta_sheet)
 
     if library_meta.get("type") != "library":
-        raise ValueError("'library_meta' must declare type = library")
+        raise LibraryContentError("'library_meta' must declare type = library")
+
+    for field in ("urn", "version"):
+        require(
+            library_meta.get(field) not in (None, ""),
+            f"'library_meta' is missing the required field '{field}'.",
+        )
 
     # Step 2: Format publication_date
     lib_date = library_meta.get("publication_date", datetime.datetime.now())
@@ -2089,7 +2133,7 @@ def create_library(
         "name": library_meta.get("name"),
         "description": library_meta.get("description"),
         "copyright": library_meta.get("copyright"),
-        "version": int(library_meta["version"]),
+        "version": content_number(library_meta["version"], "version"),
         "publication_date": lib_date,
         "provider": library_meta.get("provider"),
         "packager": library_meta.get("packager"),
@@ -2111,7 +2155,7 @@ def create_library(
     translations = extract_translations_from_metadata(library_meta, "library")
     if translations:
         library["translations"] = translations
-    if "dependencies" in library_meta:
+    if library_meta.get("dependencies"):
         dependencies = [
             x.strip()
             for x in re.split(r"[\s,]+", library_meta["dependencies"])
@@ -2233,7 +2277,7 @@ def create_library(
             f"[{obj_type}] {identifier} ({length} chars)"
             for obj_type, identifier, length in violations
         )
-        raise ValueError(
+        raise LibraryContentError(
             f"{len(violations)} object(s) have a 'name' exceeding the {NAME_MAX_LENGTH}-character limit: {details}. "
             f"Please shorten them in the source file."
         )
@@ -2388,6 +2432,9 @@ def main():
                 compat_mode=compat_mode,
                 verbose=args.verbose,
             )
+        except LibraryContentError as e:
+            print_error(str(e))
+            sys.exit(EXIT_INVALID_CONTENT)
         except Exception as e:
             print_error(str(e))
             if not args.verbose:

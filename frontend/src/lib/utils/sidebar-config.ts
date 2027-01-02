@@ -85,6 +85,7 @@ type SidebarFrontendKeys = {
 	genericCollections: boolean;
 	accreditations: boolean;
 	projects: boolean;
+	projectSecurity: boolean;
 	responsibilityMatrices: boolean;
 	risk: boolean;
 	contracts: boolean;
@@ -149,6 +150,7 @@ export function getSidebarVisibleItems(
 		genericCollections: featureFlags?.generic_collections ?? true,
 		accreditations: featureFlags?.accreditations ?? true,
 		projects: featureFlags?.projects ?? true,
+		projectSecurity: featureFlags?.projects ?? true,
 		responsibilityMatrices: featureFlags?.responsibility_matrices ?? true,
 		risk: featureFlags?.risk_management ?? true,
 		contracts: featureFlags?.contracts ?? false,

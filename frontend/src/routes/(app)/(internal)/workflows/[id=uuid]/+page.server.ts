@@ -62,8 +62,14 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	const fkEndpoints = [
 		...new Set([
 			...creatableModels
-				.flatMap((entry: any) => Object.values(entry.fk_fields ?? {}))
-				.filter((endpoint: any) => !templatedOnly.has(endpoint) && !searched.has(endpoint)),
+				.flatMap((entry: any) => [
+					...Object.values(entry.fk_fields ?? {}),
+					...Object.values(entry.params ?? {})
+				])
+				.filter(
+					(endpoint: unknown) =>
+						typeof endpoint === 'string' && !templatedOnly.has(endpoint) && !searched.has(endpoint)
+				),
 			'folders',
 			'filtering-labels',
 			'frameworks'

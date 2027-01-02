@@ -210,6 +210,7 @@
 	}
 
 	async function confirmPurge(asset: { id: string; name: string }) {
+		const openDialog = modalStore.triggerLater();
 		let impact = '';
 		try {
 			const res = await fetch(`/posture-assessments/${data.data.id}/runs?asset=${asset.id}`);
@@ -219,7 +220,7 @@
 		} catch {
 			/* preview is best-effort */
 		}
-		modalStore.trigger({
+		openDialog({
 			type: 'component',
 			title: m.purgeAssetColumn(),
 			body: m.purgeAssetConfirm({ asset: asset.name }) + impact,

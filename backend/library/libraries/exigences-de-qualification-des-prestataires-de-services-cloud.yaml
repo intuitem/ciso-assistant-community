@@ -14,6 +14,9 @@ version: 1
 publication_date: 2026-04-11
 provider: Royaume du Maroc
 packager: Oulkhabou Bassou
+labels:
+- CLOUD
+- MOROCCO
 objects:
   framework:
     urn: urn:bassou:risk:framework:qualification_services_cloud_iiv

@@ -45,6 +45,8 @@
 		workflowDescription?: string | null;
 		initialVersionNumber: number;
 		workflowId: string;
+		workflowFolderId?: string | null;
+		rootFolderId?: string | null;
 		versionId: string;
 		versionStatus: string;
 		readonly: boolean;
@@ -67,6 +69,8 @@
 		workflowDescription = null,
 		initialVersionNumber,
 		workflowId,
+		workflowFolderId = null,
+		rootFolderId = null,
 		versionId,
 		versionStatus,
 		readonly,
@@ -2474,6 +2478,8 @@
 				{readableModels}
 				{fkOptions}
 				{workflowId}
+				{workflowFolderId}
+				{rootFolderId}
 				versionId={activeVersionId}
 				{registrationsByRef}
 				onRegistrationsChanged={refreshRegistrations}

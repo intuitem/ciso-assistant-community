@@ -239,7 +239,7 @@ def test_relink_reuses_existing_sync_mapping(root_folder, servicenow_provider):
             }
 
     viewset = _ViewSet()
-    with patch("core.views.sync_object_to_integrations"):
+    with patch("core.views.assets_risk.sync_object_to_integrations"):
         viewset.perform_update(_Serializer("SYS-1"))
         viewset.perform_update(_Serializer("SYS-2"))  # relink: must not raise
 

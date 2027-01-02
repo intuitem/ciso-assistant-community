@@ -54,7 +54,7 @@
 </script>
 
 <li class="list-none m-0 p-0">
-	<div class="flex items-center" style="padding-left: {Math.min(depth, 6) * 14}px">
+	<div class="flex items-center" style="padding-inline-start: {Math.min(depth, 6) * 14}px">
 		{#if hasChildren}
 			<button
 				type="button"
@@ -62,21 +62,21 @@
 					e.stopPropagation();
 					isExpanded = !isExpanded;
 				}}
-				class="flex-shrink-0 w-5 h-6 flex items-center justify-center text-surface-500 hover:text-surface-600-400 transition-transform duration-150 {isExpanded
+				class="flex-shrink-0 w-5 h-6 compact:w-11 compact:h-11 flex items-center justify-center text-surface-500 hover:text-surface-600-400 transition-transform duration-150 {isExpanded
 					? 'rotate-90'
 					: ''}"
 			>
 				<i class="fa-solid fa-chevron-right text-[9px]"></i>
 			</button>
 		{:else}
-			<span class="w-5 flex-shrink-0"></span>
+			<span class="w-5 compact:w-11 flex-shrink-0"></span>
 		{/if}
 
 		<button
 			type="button"
 			role="option"
 			aria-selected={isSelected}
-			class="flex-1 flex items-center gap-1.5 px-1.5 py-1 text-left rounded text-sm min-w-0 transition-colors
+			class="flex-1 flex items-center gap-1.5 px-1.5 py-1 compact:min-h-11 text-left rounded text-sm min-w-0 transition-colors
 			{isSelected
 				? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300'
 				: node.selectable

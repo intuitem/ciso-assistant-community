@@ -118,6 +118,13 @@
 		return { data: chartData, names };
 	}
 
+	// A sum has no fixed scale to compare the target with
+	let timelineTarget: number | null = $derived(
+		data.compliance_assessment.score_calculation_method === 'sum'
+			? null
+			: (data.compliance_assessment.target_score ?? null)
+	);
+
 	function initTimelineChart(el: HTMLElement, timeline: any[]) {
 		let dispose: (() => void) | undefined;
 		let active = true;
@@ -155,6 +162,18 @@
 						symbol: 'circle',
 						symbolSize: 5
 					});
+					if (timelineTarget !== null) {
+						series.push({
+							name: m.targetScore(),
+							type: 'line',
+							// A lone point draws no line: show its symbol
+							showSymbol: timeline.length === 1,
+							lineStyle: { width: 1.5, type: 'dashed' },
+							yAxisIndex: 1,
+							data: timeline.map(() => timelineTarget),
+							itemStyle: { color: '#f59e0b' }
+						});
+					}
 				}
 				return {
 					backgroundColor: 'transparent',

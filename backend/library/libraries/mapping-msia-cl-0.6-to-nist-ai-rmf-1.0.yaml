@@ -13,11 +13,6 @@ version: 3
 publication_date: 2026-11-16
 provider: Athanor Tech
 packager: Athanor Tech
-labels:
-- MSIA-CL
-- IA
-- GOBERNANZA-IA
-- CHILE
 translations:
   en:
     name: MSIA-CL v0.6 -> NIST AI RMF 1.0

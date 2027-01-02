@@ -16,6 +16,8 @@ version: 1
 publication_date: 2025-06-19
 provider: The MITRE Corporation
 packager: intuitem
+labels:
+- CRYPTOGRAPHY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:pqc-migration-roadmap

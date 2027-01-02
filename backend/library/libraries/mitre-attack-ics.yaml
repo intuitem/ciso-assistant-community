@@ -38,6 +38,8 @@ version: 1
 publication_date: 2026-09-14
 provider: Mitre ATT&CK
 packager: intuitem
+labels:
+- OT
 objects:
   ttp_catalogs:
   - urn: urn:intuitem:risk:ttp_catalog:mitre-attack-ics

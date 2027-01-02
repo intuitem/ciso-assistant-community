@@ -14,6 +14,9 @@ version: 1
 publication_date: 2026-06-23
 provider: NCA
 packager: community
+labels:
+- CLASSIFIED-INFO
+- SAUDI-ARABIA
 objects:
   framework:
     urn: urn:intuitem:risk:framework:dcc-1-2022

@@ -22,6 +22,11 @@ version: 3
 publication_date: 2025-05-02
 provider: New Zealand Government Communications Security Bureau
 packager: DEFEND
+labels:
+- BASELINE
+- CLASSIFIED-INFO
+- GOVERNMENT
+- NEW-ZEALAND
 objects:
   framework:
     urn: urn:defend:risk:framework:nzism-v3

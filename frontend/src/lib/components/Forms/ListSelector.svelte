@@ -305,7 +305,10 @@
 		{@const totalOptions = group.flatOptions.length}
 		{@const selectionState = showGroupHeaders && groupBy ? getGroupSelectionState(group) : 'none'}
 
-		<div class="border border-surface-200-800 rounded-lg" style="margin-left: {depth * 20}px;">
+		<div
+			class="border border-surface-200-800 rounded-lg"
+			style="margin-inline-start: {depth * 20}px;"
+		>
 			{#if showGroupHeaders && groupBy}
 				<div
 					class="px-3 py-2 border-b border-surface-200-800 flex items-center justify-between"

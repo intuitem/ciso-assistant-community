@@ -1620,7 +1620,7 @@
 										class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900 {covered
 											? 'text-surface-500'
 											: ''}"
-										style="padding-left:{0.5 + node.depth * 1.1}rem"
+										style="padding-inline-start:{0.5 + node.depth * 1.1}rem"
 									>
 										<input
 											type="checkbox"
@@ -1781,7 +1781,7 @@
 								dateFromMonths = v === '' ? null : Number(v);
 							}}
 						/>
-						<span aria-hidden="true">→</span>
+						<span class="inline-block rtl:-scale-x-100" aria-hidden="true">→</span>
 						<label class="sr-only" for="date-to">{m.toMonths()}</label>
 						<input
 							id="date-to"
@@ -2588,10 +2588,10 @@
 										onkeydown={(e) => e.stopPropagation()}
 										onchange={(e) => toggleReqs(sectionUrns, e.currentTarget.checked)}
 									/>
-									<span class="inline-block w-3 text-surface-600-400"
+									<span class="inline-block w-3 text-surface-600-400 rtl:-scale-x-100"
 										>{expandedSections.has(section.urn) ? '▾' : '▸'}</span
 									>
-									{section.ref}
+									<bdi>{section.ref}</bdi>
 								</td>
 								<td class="px-3 py-2 w-full max-w-0">
 									<div class="min-w-0">
@@ -2657,10 +2657,10 @@
 											onclick={(e) => onReqCheck(e, req.urn)}
 											onkeydown={(e) => e.stopPropagation()}
 										/>
-										<span class="inline-block w-3 text-surface-500"
+										<span class="inline-block w-3 text-surface-500 rtl:-scale-x-100"
 											>{expandedRows.has(req.urn) ? '▾' : '▸'}</span
 										>
-										{req.ref_id}
+										<bdi>{req.ref_id}</bdi>
 									</td>
 									<td class="px-3 py-2 max-w-0 {isFlat ? '' : 'pl-6'}">
 										<span class="line-clamp-2" title={req.name}>{req.name}</span>

@@ -269,7 +269,8 @@
 	});
 </script>
 
-<div class="gantt-wrapper relative">
+<!-- The chart is drawn and scrolled in pixels from the left. -->
+<div class="gantt-wrapper relative" dir="ltr">
 	<div
 		class="border border-surface-300-700 rounded-lg overflow-auto"
 		style="max-height: 80vh"
@@ -341,22 +342,23 @@
 							class="flex items-center overflow-hidden text-ellipsis whitespace-nowrap"
 							style="height: {ROW_HEIGHT}px; margin-top: {i === 0
 								? 0
-								: ROW_GAP}px; padding-left: {8 + row.depth * 16}px"
+								: ROW_GAP}px; padding-inline-start: {8 + row.depth * 16}px"
 							title={row.label}
 						>
 							{#if row.kind === 'folder-header'}
 								<span class="text-xs font-bold text-surface-700-300 uppercase tracking-wide">
 									<i class="fa-solid fa-folder text-primary-500 mr-1"></i>
-									{row.label}
+									<bdi>{row.label}</bdi>
 								</span>
 							{:else if row.kind === 'category-header'}
 								<span class="text-xs font-semibold text-surface-500">
-									{row.label}
+									<bdi>{row.label}</bdi>
 								</span>
 							{:else if row.item}
 								<a
 									href={row.item.href}
 									class="text-xs text-surface-700-300 hover:text-primary-600 hover:underline truncate"
+									dir="auto"
 									title={row.label}
 								>
 									{row.label}
@@ -524,18 +526,18 @@
 			class="fixed z-50 bg-surface-50-950 shadow-xl border border-surface-200-800 rounded-lg px-3 py-2 text-xs pointer-events-none max-w-xs"
 			style="left: {tooltip.x + 12}px; top: {tooltip.y - 10}px"
 		>
-			<div class="font-bold text-surface-800-200 mb-1">{tooltip.item.name}</div>
+			<div class="font-bold text-surface-800-200 mb-1"><bdi>{tooltip.item.name}</bdi></div>
 			<div class="text-surface-500">
 				<span
 					class="inline-block w-2 h-2 rounded-full mr-1"
 					style="background: {tooltip.item.color}"
 				></span>
-				{tooltip.item.categoryLabel} &middot; {tooltip.item.folder}
+				<bdi>{tooltip.item.categoryLabel}</bdi> &middot; <bdi>{tooltip.item.folder}</bdi>
 			</div>
 			{#if tooltip.item.owners.length > 0}
 				<div class="text-surface-500 mt-0.5">
 					<i class="fa-solid fa-user text-[9px] mr-1"></i>
-					{tooltip.item.owners.join(', ')}
+					<bdi>{tooltip.item.owners.join(', ')}</bdi>
 				</div>
 			{/if}
 			{#if tooltip.item.type === 'milestone'}
@@ -548,7 +550,7 @@
 					{formatDate(tooltip.item.startDate)} &rarr; {formatDate(tooltip.item.endDate)}
 				</div>
 				{#if tooltip.item.progress >= 0}
-					<div class="mt-0.5">{m.progress()}: {tooltip.item.progress}%</div>
+					<div class="mt-0.5"><bdi>{m.progress()}: {tooltip.item.progress}%</bdi></div>
 				{/if}
 			{/if}
 		</div>

@@ -148,6 +148,7 @@
 	const flash = getFlash(pageStore);
 
 	async function modalFindingCreateForm(): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		// The audit's binder is created on first use, so the finding has somewhere to live
 		// and the audit gets its findings list for free.
 		const res = await fetch(
@@ -179,7 +180,7 @@
 				debug: false
 			}
 		};
-		modalStore.trigger({
+		openDialog({
 			type: 'component',
 			component: modalComponent,
 			title: m.raiseFinding()
@@ -311,6 +312,7 @@
 	async function modalConfirmCreateSuggestedControls(id: string, _name: string, _action: string) {
 		if (createAppliedControlsLoading) return;
 		createAppliedControlsLoading = true;
+		const openDialog = modalStore.triggerLater();
 		let previewItems: PreviewItem[] = [];
 		const fetched = await fetchSuggestionsPreview(id);
 		if (fetched) {
@@ -363,7 +365,7 @@
 				}
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	const requirementAssessmentForm = superForm(data.form, {

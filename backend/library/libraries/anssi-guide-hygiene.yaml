@@ -11,6 +11,9 @@ version: 3
 publication_date: 2025-11-28
 provider: ANSSI
 packager: intuitem
+labels:
+- BASELINE
+- FRANCE
 translations:
   en:
     name: Guideline for a healthy information system

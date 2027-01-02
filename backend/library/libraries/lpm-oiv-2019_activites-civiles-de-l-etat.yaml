@@ -16,6 +16,10 @@ version: 3
 publication_date: 2026-04-17
 provider: "Gouvernement fran\xE7ais"
 packager: intuitem
+labels:
+- GOVERNMENT
+- CRITICAL-INFRASTRUCTURE
+- FRANCE
 objects:
   framework:
     urn: urn:intuitem:risk:framework:lpm-oiv-2019

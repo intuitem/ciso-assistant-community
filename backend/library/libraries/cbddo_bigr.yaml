@@ -16,8 +16,9 @@ publication_date: 2026-05-05
 provider: T.C. CBDDO
 packager: celalunalp
 labels:
-- "B\u0130GR"
-- CBDDO
+- BASELINE
+- GOVERNMENT
+- TURKEY
 objects:
   framework:
     urn: urn:intuitem:risk:framework:cbddo_bigr

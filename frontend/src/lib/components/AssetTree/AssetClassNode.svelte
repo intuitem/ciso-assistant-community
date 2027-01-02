@@ -66,7 +66,7 @@
 </script>
 
 <li class="list-none m-0 p-0">
-	<div class="flex items-center gap-1" style="padding-left: {Math.min(depth, 8) * 16}px">
+	<div class="flex items-center gap-1" style="padding-inline-start: {Math.min(depth, 8) * 16}px">
 		<button
 			type="button"
 			onclick={toggle}
@@ -95,7 +95,7 @@
 
 	{#if isExpanded}
 		{#if node.direct_count > 0}
-			<ul class="list-none m-0 p-0" style="padding-left: {Math.min(depth, 8) * 16 + 30}px">
+			<ul class="list-none m-0 p-0" style="padding-inline-start: {Math.min(depth, 8) * 16 + 30}px">
 				{#each assets as asset (asset.id)}
 					<li class="list-none">
 						<Anchor

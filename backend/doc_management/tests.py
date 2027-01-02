@@ -5,6 +5,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APIClient
 from django.db import connection
 from django.db.models import Prefetch
 from django.test.utils import CaptureQueriesContext
@@ -416,6 +418,29 @@ class TestPdfApproverRow:
         rev = self._revision(DocumentRevision.Status.PUBLISHED)
         assert self._reviewer_name(rev) == str(rev.reviewer)
 
+    def test_retired_change_requested_reviewer_is_not_an_approver(self):
+        rev = self._revision(DocumentRevision.Status.CHANGE_REQUESTED)
+        DocumentRevision.objects.create(
+            document=rev.document,
+            version_number=2,
+            status=DocumentRevision.Status.VALIDATED,
+        ).publish()
+        rev.refresh_from_db()
+        assert rev.status == DocumentRevision.Status.DEPRECATED
+        assert self._reviewer_name(rev) == ""
+
+    def test_replaced_published_revision_names_its_approver(self):
+        rev = self._revision(DocumentRevision.Status.VALIDATED)
+        rev.publish()
+        DocumentRevision.objects.create(
+            document=rev.document,
+            version_number=2,
+            status=DocumentRevision.Status.VALIDATED,
+        ).publish()
+        rev.refresh_from_db()
+        assert rev.status == DocumentRevision.Status.DEPRECATED
+        assert self._reviewer_name(rev) == str(rev.reviewer)
+
     def test_validated_revision_names_its_approver(self):
         rev = self._revision(DocumentRevision.Status.VALIDATED)
         assert self._reviewer_name(rev) == str(rev.reviewer)
@@ -638,3 +663,144 @@ def test_upload_link_initial_version_parsing(raw, expected):
 
     data = {} if raw is None else {"initial_version": raw}
     assert _initial_version(SimpleNamespace(data=data)) == expected
+
+
+@pytest.mark.django_db
+class TestPublishRetiresOlderRevisions:
+    def _document(self):
+        folder = Folder.objects.create(
+            name="stale-revision", parent_folder=Folder.get_root_folder()
+        )
+        serializer = ManagedDocumentWriteSerializer(
+            data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
+            context={},
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
+    def _validated(self, document, version_number, content):
+        return DocumentRevision.objects.create(
+            document=document,
+            version_number=version_number,
+            status=DocumentRevision.Status.VALIDATED,
+            content=content,
+        )
+
+    @pytest.mark.parametrize(
+        "older_status",
+        [
+            DocumentRevision.Status.VALIDATED,
+            DocumentRevision.Status.IN_REVIEW,
+            DocumentRevision.Status.CHANGE_REQUESTED,
+            DocumentRevision.Status.DRAFT,
+        ],
+    )
+    def test_an_older_live_revision_is_retired_when_a_newer_one_publishes(
+        self, older_status
+    ):
+        document = self._document()
+        older = document.revisions.first()
+        older.status = older_status
+        older.save()
+        newer = self._validated(document, 2, "the text in force")
+
+        newer.publish()
+
+        older.refresh_from_db()
+        assert older.status == DocumentRevision.Status.DEPRECATED
+
+    def test_a_newer_validated_revision_still_publishes(self):
+        document = self._document()
+        first = document.revisions.first()
+        first.publish()
+        second = self._validated(document, 2, "the new text")
+        second.publish()
+
+        first.refresh_from_db()
+        document.refresh_from_db()
+        assert first.status == DocumentRevision.Status.DEPRECATED
+        assert document.current_revision == second
+
+
+@pytest.mark.django_db
+class TestOneRevisionInProgress:
+    @pytest.fixture
+    def client(self):
+        client = APIClient()
+        client.force_authenticate(User.objects.create_superuser("editor@tests.com"))
+        return client
+
+    @pytest.fixture
+    def revision(self):
+        folder = Folder.objects.create(
+            name="in-progress", parent_folder=Folder.get_root_folder()
+        )
+        serializer = ManagedDocumentWriteSerializer(
+            data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
+            context={},
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save().revisions.first()
+
+    def _set(self, revision, status):
+        DocumentRevision.objects.filter(pk=revision.pk).update(status=status)
+
+    def _post(self, client, revision, action, **data):
+        return client.post(
+            f"/api/document-revisions/{revision.id}/{action}/", data, format="json"
+        )
+
+    def _link(self, client, revision):
+        return client.post(
+            f"/api/managed-documents/{revision.document_id}/link-revision/",
+            {"url": "https://example.com/v2"},
+            format="json",
+        )
+
+    @pytest.mark.parametrize(
+        "live", ["draft", "change_requested", "in_review", "validated"]
+    )
+    def test_no_new_draft_next_to_a_live_revision(self, client, revision, live):
+        self._set(revision, live)
+        response = client.post(
+            f"/api/managed-documents/{revision.document_id}/create-new-draft/"
+        )
+        assert response.status_code == 400
+        assert revision.document.revisions.count() == 1
+
+    @pytest.mark.parametrize("live", ["in_review", "validated"])
+    def test_no_new_file_or_link_next_to_a_submitted_revision(
+        self, client, revision, live
+    ):
+        self._set(revision, live)
+        assert self._link(client, revision).status_code == 400
+        upload = client.post(
+            f"/api/managed-documents/{revision.document_id}/upload-revision/",
+            {"file": SimpleUploadedFile("v2.pdf", b"%PDF-1.4")},
+            format="multipart",
+        )
+        assert upload.status_code == 400
+        assert revision.document.revisions.count() == 1
+
+    def test_replacing_a_returned_link_keeps_the_reviewed_version(
+        self, client, revision
+    ):
+        self._set(revision, "change_requested")
+        assert self._link(client, revision).status_code == 201
+        assert revision.document.revisions.count() == 2
+
+    def test_an_approved_revision_can_be_sent_back(self, client, revision):
+        self._set(revision, "validated")
+        response = self._post(
+            client, revision, "request-changes", reviewer_comments="Typo"
+        )
+        assert response.status_code == 200, response.content
+        revision.refresh_from_db()
+        assert revision.status == DocumentRevision.Status.CHANGE_REQUESTED
+        assert revision.reviewer_comments == "Typo"
+        assert self._post(client, revision, "publish").status_code == 400
+
+    def test_a_published_revision_cannot_be_sent_back(self, client, revision):
+        self._set(revision, "validated")
+        assert self._post(client, revision, "publish").status_code == 200
+        assert self._post(client, revision, "request-changes").status_code == 400

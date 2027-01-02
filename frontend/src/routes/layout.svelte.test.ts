@@ -28,12 +28,11 @@ vi.mock('#lib/components/Modals/ProblematicScenariosModal.svelte', () => ({ defa
 
 afterEach(() => vi.unstubAllGlobals());
 
-// Below lg dialogs are sheets at the bottom of the screen.
+// Below md dialogs are sheets at the bottom of the screen.
 it.each([
 	[390, 'top-center'],
-	[820, 'top-center'],
-	[1023, 'top-center'],
-	[1024, 'bottom-right']
+	[767, 'top-center'],
+	[768, 'bottom-right']
 ])('shows messages away from the bottom sheets at %i px', (width, position) => {
 	vi.stubGlobal('matchMedia', (query: string) => ({
 		matches: width < Number(/width < ([\d.]+)rem/.exec(query)?.[1]) * 16,

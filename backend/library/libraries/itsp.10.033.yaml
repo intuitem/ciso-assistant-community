@@ -24,6 +24,10 @@ version: 1
 publication_date: 2026-03-31
 provider: Communications Security Establishment Canada
 packager: intuitem
+labels:
+- BASELINE
+- GOVERNMENT
+- CANADA
 translations:
   fr:
     name: "[ITSP.10.033] Catalogue des activit\xE9s d\u2019assurance et des contr\xF4\

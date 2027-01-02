@@ -187,6 +187,10 @@ class WorkflowViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     },
                     # A built model is assembled, not matched.
                     "upsert": not entry.get("constructor"),
+                    # Where the model takes its folder from a parent, the
+                    # folder picker is ignored and stays hidden.
+                    "folder_from": entry.get("folder_from")
+                    or getattr(entry["model"], "folder_from", None),
                     # The builder shows what an upsert matches on: its parents too.
                     "match_on": [
                         *_match_fields(entry),

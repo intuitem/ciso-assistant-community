@@ -32,6 +32,10 @@ version: 2
 publication_date: 2026-04-29
 provider: ANSSI
 packager: intuitem
+labels:
+- HARDENING
+- IDENTITY
+- FRANCE
 translations:
   en:
     name: ANSSI - Active Directory (AD) Security Assessment Checklist [April 2026]

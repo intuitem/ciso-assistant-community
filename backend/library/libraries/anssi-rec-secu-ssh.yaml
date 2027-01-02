@@ -18,6 +18,9 @@ version: 1
 publication_date: 2025-05-04
 provider: ANSSI
 packager: protocolpaladin
+labels:
+- HARDENING
+- FRANCE
 objects:
   framework:
     urn: urn:protocolpaladin:risk:framework:anssi-rec-secu-ssh

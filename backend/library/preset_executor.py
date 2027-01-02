@@ -30,6 +30,19 @@ def _tier_fields(step_def: dict) -> dict:
     }
 
 
+def _first_status(journey, step_def: dict) -> str:
+    """A project's gate waits for `replan` to open it: replan never closes an open
+    gate because of a lower tier, so it could not sort out new ones."""
+    fields = _tier_fields(step_def)
+    if (
+        journey.project_id
+        and fields["kind"] == PresetJourneyStep.Kind.GATE
+        and fields["tiers"]
+    ):
+        return PresetJourneyStep.Status.NOT_APPLICABLE
+    return PresetJourneyStep.Status.NOT_STARTED
+
+
 def _resolve_url_refs(url: str | None, object_refs: dict) -> str | None:
     """Substitute {{ref:<name>}} in a step's target_url (e.g. an audit id in the
     path); a URL with an unresolved ref is not linkable, so None."""
@@ -291,7 +304,8 @@ class PresetExecutor:
         - Existing steps (matched by key): update order, title, description, target_model, target_ref.
           Preserves status, notes, completed_at, completed_by.
         - New keys: create new steps with NOT_STARTED status.
-        - Removed keys: delete orphaned steps; a project's journey keeps the started ones.
+        - Removed keys: delete orphaned steps; a project's journey keeps the started
+          ones, and any journey those with an approval request.
         """
         steps_config = self._preset.steps or []
         existing_steps = {step.key: step for step in journey.steps.all()}
@@ -347,7 +361,7 @@ class PresetExecutor:
                     ),
                     target_params=resolved_params,
                     **_tier_fields(step_def),
-                    status=PresetJourneyStep.Status.NOT_STARTED,
+                    status=_first_status(journey, step_def),
                 )
 
         if to_update:
@@ -371,7 +385,10 @@ class PresetExecutor:
         # Delete orphaned steps
         orphaned_keys = set(existing_steps.keys()) - new_keys
         if orphaned_keys:
-            orphaned = journey.steps.filter(key__in=orphaned_keys)
+            # A step whose approval was asked for stays, or its sign-off would be lost.
+            orphaned = journey.steps.filter(
+                key__in=orphaned_keys, validation_flow__isnull=True
+            )
             if _built_for_project(journey):
                 orphaned = orphaned.filter(
                     status__in=[
@@ -417,6 +434,7 @@ class PresetExecutor:
         # Flags that must never be disabled by a preset
         PROTECTED_FLAGS = {"journeys"}
 
+        before = dict(settings_obj.value or {})
         # Start from current value, then set all known flags to False
         value = dict(settings_obj.value or {})
         for flag in all_flags:
@@ -439,6 +457,10 @@ class PresetExecutor:
         settings_obj.save()
 
         clear_feature_flags_cache()
+
+        from library.starters import load_starters_as
+
+        load_starters_as(self._user, before, value)
 
     def _create_folder(self, folder_name: str | None) -> Folder:
         name = folder_name or self._preset.name
@@ -1055,5 +1077,5 @@ class PresetExecutor:
                     step_def.get("target_params"), object_refs
                 ),
                 **_tier_fields(step_def),
-                status=PresetJourneyStep.Status.NOT_STARTED,
+                status=_first_status(journey, step_def),
             )

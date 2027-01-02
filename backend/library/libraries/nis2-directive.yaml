@@ -6,10 +6,13 @@ description: Requirements from article 21 of directive 2022/2555 of the european
   and of the council of 14 December 2022 on measures for a high common level of cybersecurity
   across the Union.
 copyright: European law
-version: 5
+version: 6
 publication_date: 2024-02-11
 provider: EU
 packager: intuitem
+labels:
+- NIS2
+- EU
 translations:
   fr:
     name: Directive NIS 2
@@ -18,7 +21,7 @@ translations:
       \ \xE0 assurer un niveau \xE9lev\xE9 commun de cybers\xE9curit\xE9 dans l\u2019\
       ensemble de l\u2019Union, modifiant le r\xE8glement (UE) no 910/2014 et la directive\
       \ (UE) 2018/1972, et abrogeant la directive (UE) 2016/1148 (directive SRI 2)\
-      \ (Texte pr\xE9sentant de l\u2019int\xE9r\xEAt pour l\u2019EEE)\n"
+      \ (Texte pr\xE9sentant de l\u2019int\xE9r\xEAt pour l\u2019EEE)"
   de:
     name: NIS-2-Richtlinie
     description: "Artikel 21 vom RICHTLINIE (EU) 2022/2555 DES EUROP\xC4ISCHEN PARLAMENTS\
@@ -66,7 +69,7 @@ objects:
           \ l\u2019ensemble de l\u2019Union, modifiant le r\xE8glement (UE) no 910/2014\
           \ et la directive (UE) 2018/1972, et abrogeant la directive (UE) 2016/1148\
           \ (directive SRI 2) (Texte pr\xE9sentant de l\u2019int\xE9r\xEAt pour l\u2019\
-          EEE)\n"
+          EEE)"
       de:
         name: NIS-2-Richtlinie
         description: "Artikel 21 vom RICHTLINIE (EU) 2022/2555 DES EUROP\xC4ISCHEN\
@@ -184,6 +187,10 @@ objects:
         relevant European and international standards, as well as the cost of implementation,
         the measures referred to in the first subparagraph shall ensure a level of
         security of network and information systems appropriate to the risks posed.
+        When assessing the proportionality of those measures, due account shall be
+        taken of the degree of the entity’s exposure to risks, the entity’s size
+        and the likelihood of occurrence of incidents and their severity, including
+        their societal and economic impact.
       translations:
         fr:
           name: null

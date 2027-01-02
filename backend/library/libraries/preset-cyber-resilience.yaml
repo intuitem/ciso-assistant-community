@@ -6,6 +6,9 @@ description: "Programme complet de cyber-résilience basé sur le guide ANSSI de
 version: 2
 provider: intuitem
 packager: intuitem
+labels:
+- RESILIENCE
+- FRANCE
 translations:
   en:
     name: "Cyber Resilience Programme"

@@ -350,7 +350,7 @@ class TestAuditWordExport:
         def fail(doc: DocxTemplate, context: dict) -> bytes:
             raise failure("Traceback ... /srv/secrets")
 
-        monkeypatch.setattr("core.views.render_docx_report_bounded", fail)
+        monkeypatch.setattr("core.views.compliance.render_docx_report_bounded", fail)
         buf = io.BytesIO()
         Document().save(buf)
         self._upload_custom_template(buf.getvalue())
@@ -490,7 +490,7 @@ def test_word_report_for_a_respondent_covers_only_their_assignment(
     respondent(audit, "bob@word-scope.test", [second])
     rendered: list[dict] = []
     monkeypatch.setattr(
-        "core.views.render_docx_report",
+        "core.views.compliance.render_docx_report",
         lambda doc, context: rendered.append(context),
     )
     client = APIClient()

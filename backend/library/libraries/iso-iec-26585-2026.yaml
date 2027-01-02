@@ -13,6 +13,9 @@ version: 1
 publication_date: '2026-11-29'
 provider: ISO/IEC
 packager: intuitem
+labels:
+- APPSEC
+- ISO
 objects:
   framework:
     urn: urn:intuitem:risk:framework:iso-iec-26585-2026

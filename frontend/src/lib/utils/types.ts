@@ -294,6 +294,9 @@ export interface AppliedControlImpact {
 export interface CacheLock {
 	promise: Promise<any>;
 	resolve: (_: any) => any;
+	/** Set once the cache is restored, so a `{#key}` remount doesn't replay it
+	 * over the current selection. */
+	applied?: boolean;
 }
 
 /** A DOM event with `currentTarget` narrowed to the element the handler is bound to. */

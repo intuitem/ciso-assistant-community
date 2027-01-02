@@ -44,6 +44,10 @@ version: 1
 publication_date: 2026-07-21
 provider: Ministry of Defence of the Netherlands
 packager: intuitem
+labels:
+- CLASSIFIED-INFO
+- DEFENCE
+- NETHERLANDS
 translations:
   en:
     name: General Security Requirements for Defence Contracts (ABDO) 2019

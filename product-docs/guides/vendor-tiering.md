@@ -26,7 +26,7 @@ Forms name tiers by a fixed key (`critical`, `important`, `standard`, `low-impac
 
 ## 2. Load a tiering form
 
-Two forms ship with the platform. Go to **Libraries**, search for **Vendor tiering**, and load the one that matches how you want to reason:
+Two forms ship with the platform. **Vendor tiering** is loaded on new installs, and when **Third party** is turned on in the feature flags. To load a form yourself, go to **Libraries** and search for **Vendor tiering**. Pick the one that matches how you want to reason:
 
 | | **Vendor tiering** | **Vendor tiering (EBIOS RM)** |
 |---|---|---|

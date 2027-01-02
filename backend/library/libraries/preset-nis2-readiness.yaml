@@ -6,6 +6,9 @@ description: "Structured preparation programme for the EU NIS2 directive. Loads 
 version: 2
 provider: intuitem
 packager: intuitem
+labels:
+- NIS2
+- EU
 translations:
   fr:
     name: "Préparation NIS2"

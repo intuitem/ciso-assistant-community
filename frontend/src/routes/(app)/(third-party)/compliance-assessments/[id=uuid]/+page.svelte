@@ -598,6 +598,14 @@
 				href: `/compliance-assessments/${id}/export/word`,
 				testId: 'export-option-word'
 			},
+			isInternal &&
+				canReadFullAudit && {
+					titleKey: 'exportAuditDeck',
+					descriptionKey: 'exportAuditDeckDesc',
+					format: 'PPTX' as const,
+					href: `/compliance-assessments/${id}/export/pptx`,
+					testId: 'export-option-pptx'
+				},
 			// Offered to third parties too: the backend redacts per viewer role.
 			{
 				titleKey: 'exportAuditPosture',
@@ -713,6 +721,7 @@
 		name: string,
 		action: string
 	): Promise<void> {
+		const openDialog = modalStore.triggerLater();
 		const requirementAssessmentsSync = await fetch(
 			`/compliance-assessments/${page.params.id}/sync-to-actions`,
 			{ method: 'POST' }
@@ -752,13 +761,14 @@
 				syncingToActionsIsLoading = r;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 	let createAppliedControlsLoading = $state(false);
 
 	async function modalConfirmCreateSuggestedControls(id: string, _name: string, _action: string) {
 		if (createAppliedControlsLoading) return;
 		createAppliedControlsLoading = true;
+		const openDialog = modalStore.triggerLater();
 		type PreviewItem = { id: string; label: string; status: 'create' | 'reuse' | 'linked' };
 		let previewItems: PreviewItem[] = [];
 		try {
@@ -827,7 +837,7 @@
 				createAppliedControlsLoading = false;
 			}
 		};
-		modalStore.trigger(modal);
+		openDialog(modal);
 	}
 
 	let tree = $derived(data.tree);

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from iam.models import FolderMixin
 from tprm.models import Entity
 from core.models import Actor, AppliedControl, Asset, Evidence, Incident, Perimeter
@@ -225,6 +225,11 @@ class Purpose(ProcessingChildMixin, NameDescriptionFolderMixin):
         blank=True,
         null=True,
     )
+    is_main = models.BooleanField(
+        default=False,
+        verbose_name=_("Main purpose"),
+        help_text=_("At most one per processing: marking one unmarks the others"),
+    )
 
     fields_to_check = ["name", "legal_basis", "processing"]
 
@@ -235,7 +240,15 @@ class Purpose(ProcessingChildMixin, NameDescriptionFolderMixin):
 
     def save(self, *args, **kwargs):
         self.folder = self.processing.folder
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.is_main:
+                # Saved one by one so the audit log records the change.
+                for other in self.processing.purposes.filter(is_main=True).exclude(
+                    pk=self.pk
+                ):
+                    other.is_main = False
+                    other.save(update_fields=["is_main"])
 
 
 class PersonalData(ProcessingChildMixin, NameDescriptionFolderMixin):
