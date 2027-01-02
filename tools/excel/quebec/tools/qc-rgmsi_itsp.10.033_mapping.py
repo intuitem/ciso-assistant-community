@@ -10,6 +10,8 @@ French statements:
   Québec adds nothing;
 - superset: same statement, to which Québec adds statements (« Énoncés
   (Québec) ») or sets the values of parameters (« Paramètres »);
+- intersect when an added statement is another way to comply, not one more
+  obligation (ALTERNATIVES);
 - anything else was read by a person and is listed in REVIEWED: equal for a
   rewording, subset when the referential leaves out part of the ITSP.10.033
   statement, intersect when it names other laws or authorities, or when it is
@@ -137,6 +139,15 @@ REVIEWED = {
     ),
 }
 
+# Added statements that are another way to comply, not one more obligation:
+# meeting the referential then no longer implies meeting ITSP.10.033.
+ALTERNATIVES = {
+    "AC-09(03)": (
+        "Québec allows notifications sent to the citizen in place of the "
+        "notice at logon."
+    ),
+}
+
 
 def load_library(path: Path) -> tuple[dict, dict]:
     with open(path, encoding="utf-8") as file:
@@ -179,7 +190,7 @@ def build_mappings(source_framework: dict, target_framework: dict):
         for node in target_framework["requirement_nodes"]
         if node.get("assessable")
     }
-    mappings, skipped, unsettled = [], Counter(), set()
+    mappings, skipped, unsettled, alternatives = [], Counter(), set(), set()
 
     for source in source_framework["requirement_nodes"]:
         ref_id = source["ref_id"]
@@ -203,7 +214,14 @@ def build_mappings(source_framework: dict, target_framework: dict):
             rationale = SEMANTIC
             if note:
                 notes.append(note)
-        if added:
+        relationship = combine(relationship, added, parameters)
+        if ref_id in ALTERNATIVES:
+            if not added:
+                raise ValueError(f"{ref_id} no longer adds a statement")
+            alternatives.add(ref_id)
+            relationship = INTERSECT
+            notes.append(ALTERNATIVES[ref_id])
+        elif added:
             notes.append(ADDED_STATEMENTS_NOTE)
         if parameters:
             notes.append(PARAMETERS_NOTE)
@@ -211,7 +229,7 @@ def build_mappings(source_framework: dict, target_framework: dict):
             (
                 source["urn"],
                 target["urn"],
-                combine(relationship, added, parameters),
+                relationship,
                 rationale,
                 " ".join(notes),
             )
@@ -223,6 +241,8 @@ def build_mappings(source_framework: dict, target_framework: dict):
             f"to review: {sorted(unsettled - set(REVIEWED))}, "
             f"now identical: {sorted(set(REVIEWED) - unsettled)}"
         )
+    if alternatives != set(ALTERNATIVES):
+        raise ValueError(f"Not in the referential: {set(ALTERNATIVES) - alternatives}")
     return mappings, skipped
 
 

@@ -9,7 +9,7 @@ description: "Mapping between Government reference framework of information secu
   \ activities catalogue"
 copyright: intuitem
 version: 1
-publication_date: 2027-01-01
+publication_date: 2027-01-02
 provider: intuitem
 packager: intuitem
 dependencies:
@@ -353,9 +353,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:ac-09(03)
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:ac-09(03)
-      relationship: superset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec adds statements. Qu\xE9bec sets the values of parameters."
+      annotation: "Qu\xE9bec allows notifications sent to the citizen in place of\
+        \ the notice at logon. Qu\xE9bec sets the values of parameters."
     - source_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:ac-09(04)
       target_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:ac-09(04)
       relationship: equal
@@ -4681,9 +4682,10 @@ objects:
       rationale: syntactic
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:ac-09(03)
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:ac-09(03)
-      relationship: subset
+      relationship: intersect
       rationale: semantic
-      annotation: "Qu\xE9bec adds statements. Qu\xE9bec sets the values of parameters."
+      annotation: "Qu\xE9bec allows notifications sent to the citizen in place of\
+        \ the notice at logon. Qu\xE9bec sets the values of parameters."
     - source_requirement_urn: urn:intuitem:risk:req_node:itsp.10.033:ac-09(04)
       target_requirement_urn: urn:intuitem:risk:req_node:qc-rgmsi:ac-09(04)
       relationship: equal

@@ -50,9 +50,9 @@ def test_relationships(mapping_sets):
     }
     assert Counter(row["relationship"] for row in rows.values()) == {
         "equal": 995,
-        "superset": 47,
+        "superset": 46,
         "subset": 8,
-        "intersect": 9,
+        "intersect": 10,
     }
     # Same statement, nothing added.
     assert rows["ac-01"]["relationship"] == "equal"
@@ -67,6 +67,8 @@ def test_relationships(mapping_sets):
     assert rows["sc-401"]["relationship"] == "intersect"
     # Québec allows fewer product categories (stricter) and drops approvals.
     assert rows["sa-04(06)"]["relationship"] == "intersect"
+    # Québec adds an alternative, not one more obligation.
+    assert rows["ac-09(03)"]["relationship"] == "intersect"
     for row in rows.values():
         assert (row["relationship"] == "equal") or row.get("annotation")
 
