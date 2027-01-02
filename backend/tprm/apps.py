@@ -6,5 +6,5 @@ class TprmConfig(AppConfig):
     name = "tprm"
 
     def ready(self):
-        # Registers the `entity.tier` apply-on-accept target.
-        from tprm import tier_target  # noqa: F401
+        # Registers the `entity.tier` and `entity.ebios_criteria` apply-on-accept targets.
+        from tprm import ebios_criteria_target, tier_target  # noqa: F401

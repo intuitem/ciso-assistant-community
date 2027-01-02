@@ -2,6 +2,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { gotoOrLoad } from '#lib/utils/breadcrumbs.js';
 	import { page } from '$app/state';
+	import EbiosCriticality from '#lib/components/DetailView/EbiosCriticality.svelte';
 	import TierBadge from '#lib/components/ModelTable/field/TierBadge.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { canPerformActionOnObject, hasPermissionAnywhere } from '#lib/utils/access-control.js';
@@ -18,6 +19,7 @@
 	let { object, urlModel }: Props = $props();
 
 	const isAsset = $derived(urlModel === 'assets');
+	const isEntity = $derived(urlModel === 'entities');
 	const tier = $derived(isAsset ? object.security_tier : object.tier);
 
 	const toastStore = getToastStore();
@@ -146,7 +148,11 @@
 	>
 		<div class="flex items-center justify-between">
 			<h3 class="font-semibold text-surface-950-50">
-				<i class="fa-solid fa-layer-group mr-2"></i>{isAsset ? m.securityTier() : m.tier()}
+				{#if isEntity}
+					<i class="fa-solid fa-gauge-high mr-2"></i>{m.criticality()}
+				{:else}
+					<i class="fa-solid fa-layer-group mr-2"></i>{isAsset ? m.securityTier() : m.tier()}
+				{/if}
 			</h3>
 			{#if !editing}
 				<div class="flex flex-wrap justify-end gap-2">
@@ -159,7 +165,9 @@
 							aria-expanded={assessments.length > 1 ? choosing : undefined}
 							data-testid="assess-tier-button"
 						>
-							<i class="fa-solid fa-clipboard-check mr-1"></i>{m.assessTier()}
+							<i class="fa-solid fa-clipboard-check mr-1"></i>{isEntity
+								? m.assess()
+								: m.assessTier()}
 							{#if assessments.length > 1}<i class="fa-solid fa-caret-down ml-1"></i>{/if}
 						</button>
 					{/if}
@@ -226,6 +234,11 @@
 				>
 			</div>
 		{:else if tier?.id}
+			{#if isEntity}
+				<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
+					>{m.tier()}</span
+				>
+			{/if}
 			<div class="flex flex-wrap items-center gap-3">
 				<TierBadge cell={tier} />
 				{#if !isAsset}<span class="text-sm text-surface-600-400">
@@ -239,6 +252,9 @@
 			</div>
 		{:else}
 			<p class="text-sm text-surface-600-400">{m.noTierYet()}</p>
+		{/if}
+		{#if isEntity && !editing}
+			<EbiosCriticality {object} />
 		{/if}
 
 		{#if !editing && object.tier_floor}
