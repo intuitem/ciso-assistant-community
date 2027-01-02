@@ -817,8 +817,8 @@
 						type="button"
 						data-testid="control-plan-sort-{column.id}"
 						data-column={column.id}
-						class="relative flex w-full items-center gap-1 min-w-0 text-left text-[11px] font-semibold uppercase tracking-wider transition-colors hover:text-violet-700
-							{sorted ? 'text-violet-700' : 'text-surface-500'}
+						class="relative flex w-full items-center gap-1 min-w-0 text-left text-xs font-semibold transition-colors hover:text-primary-700 dark:hover:text-primary-300
+							{sorted ? 'text-primary-700 dark:text-primary-300' : 'text-surface-500'}
 							{columnDrag ? 'cursor-grabbing' : ''}
 							{dragged ? 'opacity-40' : ''}"
 						title="{m.sortBy()} {column.label()} · {m.dragToReorder()}"
@@ -837,7 +837,7 @@
 							<!-- Where the dragged column will land: on the far side of this one -->
 							<span
 								data-testid="control-plan-column-landing"
-								class="absolute -inset-y-1 w-0.5 rounded bg-violet-500
+								class="absolute -inset-y-1 w-0.5 rounded bg-primary-500
 									{index > draggedIndex ? '-right-[13px]' : '-left-[13px]'}"
 							></span>
 						{/if}
@@ -885,9 +885,9 @@
 		tabindex="0"
 		data-testid="control-plan-column-resizer-{column.id}"
 		title={label}
-		class="pointer-events-auto absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none transition-colors hover:bg-violet-400/60 focus-visible:bg-violet-400/60 focus:outline-none
+		class="pointer-events-auto absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none transition-colors hover:bg-primary-400/60 focus-visible:bg-primary-400/60 focus:outline-none
 			{onBorder ? '-right-1' : '-right-4'}
-			{resizingColumn === column.id ? 'bg-violet-400/60' : ''}"
+			{resizingColumn === column.id ? 'bg-primary-400/60' : ''}"
 		onpointerdown={(event) => startColumnResize(event, column.id)}
 		ondblclick={() =>
 			updateView(
@@ -920,7 +920,7 @@
 				</span>
 				{#if filters.granularity !== 'monthly'}
 					<span
-						class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded"
+						class="inline-flex items-center text-xs font-semibold bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-200 px-1.5 py-0.5 rounded"
 						>{GRANULARITY_LABELS[filters.granularity]()}</span
 					>
 				{/if}
@@ -937,8 +937,8 @@
 						aria-pressed={activePreset === preset.id}
 						class="px-3 py-1.5 text-xs font-medium border-l first:border-l-0 border-surface-200-800 transition-colors duration-150
 							{activePreset === preset.id
-							? 'bg-violet-50 text-violet-700'
-							: 'bg-surface-50-950 text-surface-600-400 hover:text-violet-700'}"
+							? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200'
+							: 'bg-surface-50-950 text-surface-600-400 hover:text-primary-700 dark:hover:text-primary-300'}"
 						onclick={() => setPeriod(preset.period())}
 					>
 						{preset.label()}
@@ -960,7 +960,7 @@
 					data-testid="control-plan-group-by"
 					value={view.grouping}
 					onchange={(event) => setGrouping(event.currentTarget.value as Grouping)}
-					class="py-1.5 pl-1 pr-7 text-xs font-semibold border-0 rounded-lg bg-transparent text-surface-800-200 focus:outline-none focus:ring-2 focus:ring-violet-400"
+					class="py-1.5 pl-1 pr-7 text-xs font-semibold border-0 rounded-lg bg-transparent text-surface-800-200 focus:outline-none focus:ring-2 focus:ring-primary-400"
 				>
 					{#each GROUPINGS as grouping (grouping)}
 						<option value={grouping}>{GROUPING_LABELS[grouping]()}</option>
@@ -973,9 +973,9 @@
 					data-testid="control-plan-columns-toggle"
 					aria-haspopup="true"
 					aria-expanded={openMenu === 'columns'}
-					class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150
+					class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150
 						{openMenu === 'columns'
-						? 'bg-violet-50 border-violet-300 text-violet-700'
+						? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-950 dark:border-primary-700 dark:text-primary-200'
 						: 'bg-surface-50-950 border-surface-200-800 text-surface-600-400 hover:border-surface-300-700'}"
 					title={m.showHideColumns()}
 					onclick={() => toggleMenu('columns')}
@@ -1015,7 +1015,7 @@
 									<button
 										type="button"
 										data-testid="control-plan-column-{id}-{move.testid}"
-										class="px-1.5 py-1.5 text-[9px] text-surface-500 transition-colors hover:text-violet-700 disabled:opacity-30 disabled:hover:text-surface-500"
+										class="px-1.5 py-1.5 text-[9px] text-surface-500 transition-colors hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-30 disabled:hover:text-surface-500"
 										title={move.label}
 										aria-label="{move.label} · {column.label()}"
 										disabled={!neighbour}
@@ -1033,7 +1033,7 @@
 						<button
 							type="button"
 							data-testid="control-plan-columns-reset"
-							class="mt-1 w-full border-t border-surface-200-800 px-2 pt-2 pb-1 text-left text-xs text-surface-600-400 transition-colors hover:text-violet-700"
+							class="mt-1 w-full border-t border-surface-200-800 px-2 pt-2 pb-1 text-left text-xs text-surface-600-400 transition-colors hover:text-primary-700 dark:hover:text-primary-300"
 							onclick={resetColumns}
 						>
 							<i class="fa-solid fa-rotate-left mr-1 text-[10px]"></i>
@@ -1046,9 +1046,9 @@
 				type="button"
 				data-testid="control-plan-outstanding-toggle"
 				aria-pressed={outstandingOnly}
-				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150
+				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150
 					{outstandingOnly
-					? 'bg-red-50 border-red-300 text-red-700'
+					? 'bg-red-50 border-red-300 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-300'
 					: 'bg-surface-50-950 border-surface-200-800 text-surface-600-400 hover:bg-surface-50-950 hover:border-surface-300-700'}"
 				onclick={() => (outstandingOnly = !outstandingOnly)}
 			>
@@ -1065,9 +1065,9 @@
 				type="button"
 				data-testid="control-plan-compact-toggle"
 				aria-pressed={view.compact}
-				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150
+				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150
 					{view.compact
-					? 'bg-violet-50 border-violet-300 text-violet-700'
+					? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-950 dark:border-primary-700 dark:text-primary-200'
 					: 'bg-surface-50-950 border-surface-200-800 text-surface-600-400 hover:bg-surface-50-950 hover:border-surface-300-700'}"
 				onclick={() => updateView({ compact: !view.compact })}
 			>
@@ -1077,9 +1077,9 @@
 			</button>
 			<button
 				type="button"
-				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150
+				class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150
 					{filtersExpanded
-					? 'bg-violet-50 border-violet-300 text-violet-700'
+					? 'bg-primary-50 border-primary-300 text-primary-700 dark:bg-primary-950 dark:border-primary-700 dark:text-primary-200'
 					: 'bg-surface-50-950 border-surface-200-800 text-surface-600-400 hover:bg-surface-50-950 hover:border-surface-300-700'}"
 				onclick={() => (filtersExpanded = !filtersExpanded)}
 			>
@@ -1087,7 +1087,7 @@
 				<span>{m.filters()}</span>
 				{#if activeFilterCount > 0}
 					<span
-						class="inline-flex items-center justify-center w-4 h-4 text-[9px] font-bold rounded-full bg-violet-600 dark:bg-violet-700 text-white"
+						class="inline-flex items-center justify-center w-4 h-4 text-[9px] font-bold rounded-full bg-primary-600 text-white"
 						>{activeFilterCount}</span
 					>
 				{/if}
@@ -1097,9 +1097,7 @@
 
 	<!-- Collapsible filters: each one applies as soon as it changes -->
 	{#if filtersExpanded}
-		<div
-			class="bg-surface-50-950/80 border border-surface-200-800 rounded-xl p-4 transition-all duration-200"
-		>
+		<div class="bg-surface-50-950/80 border border-surface-200-800 rounded-xl p-4">
 			<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
 				<div>
 					<label for="start-period-filter" class="block text-sm font-semibold mb-1"
@@ -1110,7 +1108,7 @@
 						type="month"
 						value={toMonthFormat(data.startYear, data.startMonth)}
 						onchange={(event) => setPeriodBound('start', event.currentTarget.value)}
-						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all"
 					/>
 				</div>
 				<div>
@@ -1122,7 +1120,7 @@
 						type="month"
 						value={toMonthFormat(data.endYear, data.endMonth)}
 						onchange={(event) => setPeriodBound('end', event.currentTarget.value)}
-						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all"
 					/>
 				</div>
 				<div>
@@ -1133,7 +1131,7 @@
 						id="granularity-filter"
 						value={filters.granularity}
 						onchange={(event) => setFilter('granularity', event.currentTarget.value)}
-						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+						class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all"
 					>
 						<option value="weekly">{m.weekly()}</option>
 						<option value="monthly">{m.monthly()}</option>
@@ -1149,7 +1147,7 @@
 							>{m.folder()}</label
 						>
 						<label
-							class="flex items-center gap-1 text-[11px] text-surface-600-400 whitespace-nowrap cursor-pointer"
+							class="flex items-center gap-1 text-xs text-surface-600-400 whitespace-nowrap cursor-pointer"
 						>
 							<input
 								type="checkbox"
@@ -1189,7 +1187,7 @@
 							id="assigned-to-filter"
 							value={filters.assigned_to}
 							onchange={(event) => setFilter('assigned_to', event.currentTarget.value)}
-							class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+							class="w-full px-2.5 py-1.5 text-sm border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all"
 						>
 							<option value="">{m.allActors()}</option>
 							{#each filterOptions.allActors as actor}
@@ -1235,7 +1233,7 @@
 						aria-labelledby="status-filter-label"
 						aria-haspopup="true"
 						aria-expanded={openMenu === 'statuses'}
-						class="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-sm text-left border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition-all"
+						class="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-sm text-left border border-surface-200-800 rounded-lg bg-surface-50-950 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all"
 						title={statusSummary}
 						onclick={() => toggleMenu('statuses')}
 					>
@@ -1287,7 +1285,7 @@
 					<button
 						type="button"
 						onclick={resetFilters}
-						class="flex items-center gap-1.5 px-3 py-1.5 text-sm text-surface-600-400 bg-surface-50-950 border border-surface-200-800 rounded-lg hover:bg-surface-50-950 hover:border-surface-300-700 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-150"
+						class="flex items-center gap-1.5 px-3 py-1.5 text-sm text-surface-600-400 bg-surface-50-950 border border-surface-200-800 rounded-lg hover:bg-surface-50-950 hover:border-surface-300-700 focus:outline-none focus:ring-2 focus:ring-surface-300-700 transition-colors duration-150"
 					>
 						<i class="fa-solid fa-rotate-left text-xs"></i>
 						<span>{m.reset()}</span>
@@ -1344,7 +1342,7 @@
 									{#each monthBands(buckets) as band (band.key)}
 										<th
 											colspan={band.span}
-											class="px-1.5 pb-0.5 text-left text-[11px] font-semibold uppercase tracking-wider text-surface-500 border-l border-surface-200-800 whitespace-nowrap overflow-hidden
+											class="px-1.5 pb-0.5 text-left text-xs font-semibold text-surface-500 border-l border-surface-200-800 whitespace-nowrap overflow-hidden
 												{view.compact ? 'pt-1' : 'pt-2.5'}"
 										>
 											{getMonthName(band.month - 1)}
@@ -1364,9 +1362,9 @@
 									<th
 										data-current-period={isCurrent ? '' : undefined}
 										aria-current={isCurrent ? 'date' : undefined}
-										class="px-0 text-center text-[11px] font-semibold uppercase tracking-wider border-b border-surface-200-800
+										class="px-0 text-center text-xs font-semibold border-b border-surface-200-800
 											{view.compact || granularity === 'weekly' ? 'py-1' : 'py-2.5'}
-											{isCurrent ? 'bg-violet-600 text-white dark:bg-violet-700' : 'text-surface-500'}"
+											{isCurrent ? 'bg-primary-600 text-white dark:bg-primary-700' : 'text-surface-500'}"
 										title={isCurrent
 											? `${m.controlPlanCurrentPeriod()} · ${bucket.start} — ${bucket.end}`
 											: `${bucket.start} — ${bucket.end}`}
@@ -1374,8 +1372,8 @@
 										{getBucketLabel(bucket, granularity)}
 										{#if showBucketYear}
 											<div
-												class="text-[10px] font-normal normal-case leading-tight {isCurrent
-													? 'text-violet-100'
+												class="text-[10px] font-normal leading-tight {isCurrent
+													? 'text-primary-100'
 													: 'text-surface-400'}"
 											>
 												{bucket.key.split('-')[0]}
@@ -1426,7 +1424,7 @@
 												<div
 													class="grid items-center gap-x-6 px-3 {view.compact
 														? 'h-7 text-xs'
-														: 'h-10 text-[13px]'}"
+														: 'h-10 text-sm'}"
 													style:grid-template-columns={gridTemplate}
 												>
 													{#each visibleColumns as column (column.id)}
@@ -1434,7 +1432,7 @@
 															<span class="flex min-w-0 items-center gap-1">
 																<Anchor
 																	href="/task-templates/{task.id}"
-																	class="truncate font-medium text-surface-800-200 hover:text-violet-600 transition-colors"
+																	class="truncate font-medium text-surface-800-200 hover:text-primary-600 dark:hover:text-primary-300 transition-colors"
 																	title={task.name}
 																>
 																	{task.name}
@@ -1444,7 +1442,7 @@
 																		href={task.link}
 																		target="_blank"
 																		rel="noopener noreferrer"
-																		class="shrink-0 text-surface-500 hover:text-violet-600 transition-colors"
+																		class="shrink-0 text-surface-500 hover:text-primary-600 dark:hover:text-primary-300 transition-colors"
 																		title={task.link}
 																	>
 																		<i class="fa-solid fa-arrow-up-right-from-square text-[9px]"
@@ -1476,7 +1474,7 @@
 												{@const cellShape = view.compact ? 'mx-0.5 h-4' : 'mx-0.5 h-6'}
 												<td
 													class="p-0 border-b border-surface-100-900 group-hover/row:bg-surface-100-900
-														{bucket.key === currentBucketKey ? 'bg-violet-100/60 dark:bg-violet-900/30' : ''}"
+														{bucket.key === currentBucketKey ? 'bg-primary-100/60 dark:bg-primary-900/30' : ''}"
 												>
 													{#if firstNodeId}
 														<Anchor
@@ -1534,7 +1532,7 @@
 				</div>
 			{/each}
 			<div class="flex items-center gap-1.5">
-				<div class="w-3 h-3 rounded-sm bg-violet-600 dark:bg-violet-700"></div>
+				<div class="w-3 h-3 rounded-sm bg-primary-600"></div>
 				<span>{m.controlPlanCurrentPeriod()}</span>
 			</div>
 		</div>

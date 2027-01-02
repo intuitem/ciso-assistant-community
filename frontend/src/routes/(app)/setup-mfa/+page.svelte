@@ -61,33 +61,33 @@
 	}
 </script>
 
-<div class="flex items-center justify-center min-h-screen bg-surface-100 p-4">
-	<div class="card bg-surface-50 p-8 shadow-xl space-y-6 overflow-hidden max-w-3xl">
+<div class="flex items-center justify-center min-h-screen bg-surface-100-900 p-4">
+	<div class="card bg-surface-50-950 p-8 shadow-xl space-y-6 overflow-hidden max-w-3xl">
 		<header class="text-center space-y-4">
 			<i class="fa-solid fa-shield-halved text-4xl text-primary-500"></i>
 			<h2 class="h2 font-bold">{m.setupMfa()}</h2>
-			<p class="text-surface-600">{m.mfaRequiredByAdmin()}</p>
+			<p class="text-surface-600-400">{m.mfaRequiredByAdmin()}</p>
 		</header>
 
 		{#if method === 'choose'}
 			<div class="flex flex-col sm:flex-row gap-4 justify-center">
 				<button
-					class="card p-6 bg-inherit hover:bg-surface-200 cursor-pointer flex flex-col items-center space-y-3 flex-1"
+					class="card p-6 bg-inherit hover:bg-surface-200-800 cursor-pointer flex flex-col items-center space-y-3 flex-1"
 					onclick={() => (method = 'totp')}
 				>
 					<i class="fa-solid fa-mobile-screen-button text-3xl text-primary-500"></i>
 					<h4 class="h4 font-medium">{m.authenticatorApp()}</h4>
-					<p class="text-sm text-surface-600 text-center">{m.authenticatorAppDescription()}</p>
+					<p class="text-sm text-surface-600-400 text-center">{m.authenticatorAppDescription()}</p>
 				</button>
 
 				{#if data.webauthnCreationOptions}
 					<button
-						class="card p-6 bg-inherit hover:bg-surface-200 cursor-pointer flex flex-col items-center space-y-3 flex-1"
+						class="card p-6 bg-inherit hover:bg-surface-200-800 cursor-pointer flex flex-col items-center space-y-3 flex-1"
 						onclick={() => (method = 'webauthn')}
 					>
 						<i class="fa-solid fa-fingerprint text-3xl text-primary-500"></i>
 						<h4 class="h4 font-medium">{m.securityKeys()}</h4>
-						<p class="text-sm text-surface-600 text-center">{m.securityKeyDescription()}</p>
+						<p class="text-sm text-surface-600-400 text-center">{m.securityKeyDescription()}</p>
 					</button>
 				{/if}
 			</div>
@@ -95,7 +95,7 @@
 			<div class="flex flex-col md:flex-row gap-8">
 				<div class="flex flex-col space-y-4 items-center min-w-0 max-w-xs">
 					<h4 class="h4">{m.step({ number: 1 })}</h4>
-					<p class="text-surface-900 text-center">{m.authenticatorAppDescription()}</p>
+					<p class="text-surface-900-100 text-center">{m.authenticatorAppDescription()}</p>
 					{#if data.totp?.totp_url}
 						<div class="bg-white p-3 rounded-container">
 							<QR
@@ -126,11 +126,11 @@
 					{/if}
 				</div>
 
-				<div class="hidden md:block w-px bg-surface-300 self-stretch"></div>
+				<div class="hidden md:block w-px bg-surface-300-700 self-stretch"></div>
 
 				<div class="flex flex-col space-y-4 items-center min-w-0 self-center">
 					<h4 class="h4">{m.step({ number: 2 })}</h4>
-					<p class="text-surface-900 text-center">{m.enterCodeGeneratedByApp()}</p>
+					<p class="text-surface-900-100 text-center">{m.enterCodeGeneratedByApp()}</p>
 					<SuperForm
 						dataType="json"
 						action="?/activateTOTP"
@@ -157,7 +157,7 @@
 		{:else if method === 'webauthn'}
 			<div class="flex flex-col items-center space-y-6">
 				<i class="fa-solid fa-fingerprint text-5xl text-primary-500"></i>
-				<p class="text-surface-900 text-center max-w-md">{m.securityKeyDescription()}</p>
+				<p class="text-surface-900-100 text-center max-w-md">{m.securityKeyDescription()}</p>
 				<label class="label w-full max-w-xs">
 					<span>{m.securityKeyName()}</span>
 					<input

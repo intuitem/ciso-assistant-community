@@ -379,6 +379,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 127. ICO Data protection audit framework: the nine audit toolkits, including AI and age appropriate design 🇬🇧
 128. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
 129. COBAC R-2024/01 - Gestion du risque informatique dans les établissements assujettis à la COBAC (CEMAC) 🏦🌍
+130. Référentiel gouvernemental des mesures de sécurité de l’information (Québec), with its confidentiality, integrity and availability profiles 🇨🇦
 
 ### Community contributions
 
