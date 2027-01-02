@@ -1942,6 +1942,13 @@ export function createBuilderState(
 		markDirty();
 	}
 
+	function translatedLabels(translation: unknown): Record<string, string> {
+		return (
+			(translation as { decision_labels?: Record<string, string> } | undefined)?.decision_labels ??
+			{}
+		);
+	}
+
 	function setBaseLocale(newLocale: string) {
 		const fw = get(framework);
 		const oldLocale = fw.locale ?? 'en';
@@ -1955,15 +1962,24 @@ export function createBuilderState(
 		if (fw.description) demoted.description = fw.description;
 		if (fw.annotation) demoted.annotation = fw.annotation;
 		if (fw.use_when) demoted.use_when = fw.use_when;
-		if (fw.decision_labels && Object.keys(fw.decision_labels).length) {
-			demoted.decision_labels = fw.decision_labels;
-		}
+		// A pair the base does not define may still be kept as a translation of this locale.
+		const baseLabels = fw.decision_labels ?? {};
+		const demotedLabels = { ...translatedLabels(fwTrans[oldLocale]), ...baseLabels };
+		if (Object.keys(demotedLabels).length) demoted.decision_labels = demotedLabels;
 		fwTrans[oldLocale] = demoted as Record<string, string>;
 		// Promote translations[newLocale] to base fields
 		const promoted = fwTrans[newLocale] ?? {};
 		delete fwTrans[newLocale];
-		const promotedLabels = (promoted as unknown as Record<string, unknown>).decision_labels as
-			Record<string, string> | undefined;
+		// Every language falls back to the base labels: a pair only becomes the base wording
+		// when the old base had one, else readers of other languages would get this one.
+		const nextLabels: Record<string, string> = { ...baseLabels };
+		const keptLabels: Record<string, string> = {};
+		for (const [key, label] of Object.entries(translatedLabels(promoted))) {
+			(key in baseLabels ? nextLabels : keptLabels)[key] = label;
+		}
+		if (Object.keys(keptLabels).length) {
+			fwTrans[newLocale] = { decision_labels: keptLabels } as unknown as Record<string, string>;
+		}
 
 		// Swap nested translations in scores_definition entries
 		const swappedScores = swapJsonEntryTranslations(fw.scores_definition, oldLocale, newLocale, [
@@ -2023,10 +2039,7 @@ export function createBuilderState(
 			annotation: promoted.annotation || f.annotation,
 			// Never the old language's: without one, the description is shown.
 			use_when: promoted.use_when || null,
-			decision_labels:
-				promotedLabels && Object.keys(promotedLabels).length
-					? promotedLabels
-					: (fw.decision_labels ?? {}),
+			decision_labels: nextLabels,
 			translations: fwTrans,
 			scores_definition: swappedScores,
 			implementation_groups_definition: swappedIgs,

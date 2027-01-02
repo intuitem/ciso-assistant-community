@@ -48,14 +48,18 @@ vi.mock('#paraglide/messages.js', () => {
 
 import Page from './+page.svelte';
 
-function pageData(status: string, observation: string | null = 'First line\nSecond line') {
+function pageData(
+	status: string,
+	observation: string | null = 'First line\nSecond line',
+	resolution = status === 'closed' ? 'rejected' : ''
+) {
 	return {
 		response: {
 			id: 'resp-1',
 			ref_id: 'REF-000001',
 			name: 'Access request',
 			status,
-			resolution: status === 'closed' ? 'rejected' : '',
+			resolution,
 			observation,
 			quick_form: { id: 'form-1', name: 'Access form', str: 'Access form' },
 			folder: { id: 'folder-1', str: 'Acme' },
@@ -103,11 +107,11 @@ function pageData(status: string, observation: string | null = 'First line\nSeco
 	};
 }
 
-function open(status: string, observation: string | null = 'First line\nSecond line') {
+function open(status: string, observation?: string | null, resolution?: string) {
 	page.url = new URL('http://localhost/quick-form-responses/resp-1');
 	page.params = { id: 'resp-1' };
 	page.data = { user: { id: 'user-1' } };
-	return render(Page, { props: { data: pageData(status, observation) } } as never);
+	return render(Page, { props: { data: pageData(status, observation, resolution) } } as never);
 }
 
 function noteBox() {
@@ -142,6 +146,24 @@ describe('reviewer note on a quick form response', () => {
 		expect(box.className).toContain('border-surface-200-800');
 		expect(box.className).toContain('bg-surface-100-900');
 		expect(box.className).not.toContain('warning');
+	});
+
+	it('names the result of a closed response', () => {
+		open('closed');
+		expect(screen.getByTestId('response-resolution')).toHaveTextContent('quickFormRejected');
+		cleanup();
+		const data = pageData('closed');
+		data.response.decision_labels = { reject: 'Refuse', rejected: 'Refused' };
+		render(Page, { props: { data } } as never);
+		expect(screen.getByTestId('response-resolution')).toHaveTextContent('Refused');
+		cleanup();
+		open('in_review');
+		expect(screen.queryByTestId('response-resolution')).toBeNull();
+	});
+
+	it('hides the note of a request its author dropped', () => {
+		open('closed', undefined, 'dropped');
+		expect(screen.queryByText(/First line/)).toBeNull();
 	});
 
 	it('keeps the note hidden while the response is submitted', () => {

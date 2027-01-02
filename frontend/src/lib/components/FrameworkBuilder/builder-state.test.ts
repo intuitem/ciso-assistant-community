@@ -916,6 +916,45 @@ describe('translation operations on top-level requirement nodes', () => {
 		).toEqual(english);
 	});
 
+	it('setBaseLocale keeps the decision labels the new language does not translate', () => {
+		const english = { accept: 'Grant', accepted: 'Granted', reject: 'Refuse', rejected: 'Refused' };
+		const french = { accept: 'Accorder', accepted: 'Accordé' };
+		const fw = makeFramework({
+			locale: 'en',
+			available_languages: ['en', 'fr'],
+			decision_labels: english,
+			translations: { fr: { decision_labels: french } } as unknown as Framework['translations']
+		});
+		const s = createBuilderState(fw, [], []);
+		s.setBaseLocale('fr');
+		const draft = serializeDraft(get(s.framework), []);
+		expect(draft.framework_meta.decision_labels).toEqual({
+			accept: 'Accorder',
+			accepted: 'Accordé',
+			reject: 'Refuse',
+			rejected: 'Refused'
+		});
+	});
+
+	it('setBaseLocale keeps labels without a base wording in their own language', () => {
+		const french = { accept: 'Accorder', accepted: 'Accordé' };
+		const fw = makeFramework({
+			locale: 'en',
+			available_languages: ['en', 'fr'],
+			decision_labels: {},
+			translations: { fr: { decision_labels: french } } as unknown as Framework['translations']
+		});
+		const s = createBuilderState(fw, [], []);
+		for (const locale of ['fr', 'en', 'fr']) {
+			s.setBaseLocale(locale);
+			const next = get(s.framework);
+			expect(next.locale).toBe(locale);
+			expect(next.decision_labels).toEqual({});
+			expect(next.translations?.fr?.decision_labels).toEqual(french);
+			expect(next.translations?.en?.decision_labels).toBeUndefined();
+		}
+	});
+
 	it('getTranslationProgress counts questions and choices on a top-level node', () => {
 		const s = seedTopLevelWithQuestion();
 		// 3 translatable strings: node.name, question.text, choice.value — all already have fr.

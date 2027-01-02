@@ -15,7 +15,8 @@ def _labels_block_error(labels, where: str) -> str | None:
         return None
     if not isinstance(labels, dict):
         return f"{where} must be an object"
-    unknown = sorted(set(labels) - set(DECISION_LABEL_KEYS))
+    # A YAML key may be a number or a boolean.
+    unknown = sorted(str(key) for key in labels if key not in DECISION_LABEL_KEYS)
     if unknown:
         return (
             f"{where} has unknown key(s): {', '.join(unknown)} "

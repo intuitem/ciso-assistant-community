@@ -273,6 +273,8 @@ def test_incomplete_decision_label_pair_in_translation_is_rejected(app_config, l
     "labels, expected",
     [
         ({"maybe": "Perhaps"}, "unknown key"),
+        ({1: "Perhaps"}, "unknown key(s): 1"),
+        ({1: "Perhaps", "maybe": "Perhaps"}, "unknown key(s): 1, maybe"),
         ({"accept": "", "accepted": ""}, "non-empty text"),
         ({"accept": "   ", "accepted": "   "}, "non-empty text"),
         ({"accept": 42, "accepted": "Admissible"}, "non-empty text"),

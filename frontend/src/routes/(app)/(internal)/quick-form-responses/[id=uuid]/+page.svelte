@@ -46,6 +46,15 @@
 			string
 		>
 	);
+	const RESOLUTION: Record<string, string> = {
+		accepted: m.quickFormAccepted(),
+		rejected: m.quickFormRejected(),
+		dropped: m.quickFormDropped(),
+		auto: m.quickFormAutoClosed()
+	};
+	const resolutionLabel = $derived(
+		decisionLabels[response.resolution] ?? RESOLUTION[response.resolution]
+	);
 	const visiblePages = $derived((content.pages ?? []).filter((p: any) => !p.hidden));
 	const formQuestions = $derived(allQuestions(content.pages ?? []));
 
@@ -538,6 +547,10 @@
 				<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
 					{safeTranslate(response.status)}
 				</span>
+				{#if resolutionLabel}
+					<span class="badge preset-tonal" data-testid="response-resolution">{resolutionLabel}</span
+					>
+				{/if}
 			</div>
 		</div>
 
@@ -692,7 +705,8 @@
 			</div>
 		{/if}
 
-		{#if response.observation && (response.status === 'draft' || response.status === 'closed')}
+		<!-- On a request its author dropped, the note is not the reviewer's. -->
+		{#if response.observation && (response.status === 'draft' || ['accepted', 'rejected'].includes(response.resolution))}
 			<div
 				class="rounded-lg border p-3 text-sm {response.status === 'draft'
 					? 'border-warning-300 bg-warning-50 dark:bg-warning-500/10'
